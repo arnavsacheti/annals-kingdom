@@ -1,0 +1,266 @@
+[
+ {
+  "id": "AN1",
+  "question": "Registration before medium; the drawn city reads the raster's placement and comes last.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method",
+  "evidence": "refs:C9 [S], gap-G7:G7-9 [D], dossier key distinction"
+ },
+ {
+  "id": "AN2",
+  "question": "Instrument first: no accept file cites a [D] figure until `remeasure.json` holds it; verdict confirmed iff |delta| ≤ max(10 % of |value|, floor[unit]) with the per-unit floors of §2.4; Anchor 1b must reproduce tc-4 within ±0.25 rms.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method",
+  "evidence": "184 disputed items; gap-coasts:tc-4 [S]"
+ },
+ {
+  "id": "AN3",
+  "question": "Scoring: absolute tool targets, scored by `tools/anchor-drift.js --score`; central accept files, red-before and green in rehearsal on a `--root` copy, sha-locked; tool-creating units rehearsed against central expected outputs; every unit compares against its own before-capture; identity only outside tool-derived regions; declared keys bounded by `allowed_declared` (which always includes the AN32 mobile byte and request leaves of any unit that edits a served file) with `declare.surplus_keys` = 0; counts gate, times advise.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method",
+  "evidence": "mobile lane's 8 lost runs; ST8; A-U12; T1, T2, T4, T8"
+ },
+ {
+  "id": "AN4",
+  "question": "Point convention measured per glyph by Anchor 1b (○ and ◉ separately; candidates ring −(1,1), ring centre, marker, census marker). ◉ targets (Hordon, Summarch, Tamaron) default to ring centre unless the table shows otherwise. Only verdict-\"move\" rows move; the 87 unmoved on-ring rows of the 98-anchor scope stay byte-identical; `sea` fields re-measured in the same edit (OQ5).",
+  "default": "per-glyph, measured",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "`anchors-off-print.json`: about 66 of the 88 on-ring rows lie within 0.2 px of ring −(1,1); 12 marker-less Leponnia towns sit 1-3 px E/SE (Tarap note); the one ◉ (Epēshu) sits at ring centre (0.05 px); gap-G0:G0-3 [S]"
+ },
+ {
+  "id": "AN5",
+  "question": "Anchor verdicts: the G0-1 table (45 move / 2 keep / 4 owner calls over 138). Paga: anchor and marker to the ○ near (2074,809). Paril: a move, made in Anchor 3c with the census rows. Drāmūz: fix the marker, keep the anchor. Penthelon, Kolens and Sjefenhold kept off-dot with written reasons; Ūmak-nūs-Ion (a duplicate of Iimak-nūs-Ion) kept off-dot by default, decided with the census rows. Trio → Anchor 6; Epēshu never moved (OQ1-OQ4).",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "gap-G0:G0-1 [S], gap-G0:G0-4 [S], gap-anchor:C3 [S], own-atlas:b3 [D], `anchors-off-print.json` verdicts"
+ },
+ {
+  "id": "AN6",
+  "question": "The trio moves only in Anchor 6, after Filigree 4 and \"Traced road network\", with one re-cut recorded by a central mobile step; any data edit that would change a trio plan or approach set is deferred with it.",
+  "default": "as stated",
+  "owner_gated": true,
+  "status": "locked by owner answer 5",
+  "evidence": "owner answer 5; own-atlas:c4 [D]; gap-anchor:C7 [D]"
+ },
+ {
+  "id": "AN7",
+  "question": "Summarch moves by translation onto its ring; every exact twin moves with it (count gate 0); (545,80) kept; the DM river-side mismatch accepted and recorded (OQ7).",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "ties:Summarch [S]; shift:summarch-anchor-literal [S]; canon:C13 [D]"
+ },
+ {
+  "id": "AN8",
+  "question": "Camera: the cap never drops below the current zoom (locked); one `capAt` for `worldCityUpdate` and every fly; hysteresis enter 3 / leave 4·footR and off screen, switch only if ≥ 1·footR nearer; a per-descent arrival token; exitChart and `#view` fixes (the cap for the first `worldCityUpdate` comes from the requested view; the writer uses zoom-scaled precision, decimals = min(3, max(0, ceil((z − NZ)·log10 2))) with NZ = 4, so every view at z ≤ 4 writes exactly today's string and the mobile reference's landscape `tap_epeshu.opened_hash` \"#view=1236,1417,3.30\" stays byte-identical, while the round-trip error stays ≤ 0.5 screen px up to z11.5; chosen over declaring `atlas.<p>.tap_epeshu.opened_hash` and over keeping `toFixed(0)`, which loses up to 90 screen px at z11.5; a reference `#view=` string at z > 4 found when an accept file is authored is declared as a concrete leaf and scored by parse-equality); fly targets `min(request, capAt(dest))`; plan generation by pans, pinches and prewarm unchanged; no swap mid-fly, an immediate swap at rest.",
+  "default": "as stated",
+  "owner_gated": true,
+  "status": "cap clause locked by owner answer 3; the rest overridable",
+  "evidence": "shift:maxzoom-ease-down [S]; own-atlas:a3 [D]; C8, T6; `docs/mobile/captures/rebase-13.json` landscape `tap_epeshu.opened_hash`; `maps-site/index.html` `setHash('#view='+c.x.toFixed(0)` with `NZ=4`"
+ },
+ {
+  "id": "AN9",
+  "question": "Epēshu record: translate + uniform scale only; s from 4o in [0.6, 1.0]; centre = interior coast best fit at s (adaptive grid, `edge_hit` false); the pick is recorded once, `from` is provenance only, a moved best fit is re-fitted at the recorded s, never re-asked; no rotation, no warp; the atlas and Epēshu's anchor never move (OQ10).",
+  "default": "per owner pick",
+  "owner_gated": true,
+  "status": "s and its range locked by owner answer 4; fixed parts overridable",
+  "evidence": "gap-coasts:tc-4 [S], gap-G0:G0-11 [S], gap-G0:G0-14 [S], gap-G0:G0-15 [D]; EV2, OWN-2"
+ },
+ {
+  "id": "AN10",
+  "question": "One record, every reader: `placedAnchor(key)` (pass-through from Anchor 2, filled by Anchor 4) passed to overlay, wash (both unpinned `washMake` call sites), POIs, deep links, fly destination, catchment, cap and the drawn layer; data by tool in `maps-site/data/city-registration.json`; generated towns get the raw anchor.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "gap-consumers:C9 [S]; own-atlas:b5 [S]; F17"
+ },
+ {
+  "id": "AN11",
+  "question": "Seam: a single-ring percent `clip-path` = print land ∩ chart land, plus an SVG sea fill as `L.imageOverlay` in `pCityWash` zIndex 2; band 2 shows the land wash (OQ9). Seam targets bracketed from the sheet at the chosen DP; print agreement stated in atlas px. No PNG mask, pre-warp or opaque base.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "gap-G8:G8-5 [S]; gap-G8:G8-1/G8-6/G8-8/G8-9 [D]; T16, F10"
+ },
+ {
+  "id": "AN12",
+  "question": "The modal chart stays in its own chart-px frame; Back restores the saved view (OQ11).",
+  "default": "modal",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "POLISH \"Region-chart zoom-through\"; shift:chart-frame-unregistered [D]"
+ },
+ {
+  "id": "AN13",
+  "question": "The swipe/opacity audit is tools-only; no URL flag or debug parameter in `maps-site` (OQ12).",
+  "default": "tools-only",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "R7"
+ },
+ {
+  "id": "AN14",
+  "question": "Ownership: a standalone track; reaches Filigree 2 through README §7 rows that cite only literals present at HEAD; closes R21's rows under the Anchor 3 title; never a `Filigree data —` title; no density-bible edit; never edits another track's DELIVERED-listed file (OQ14).",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "own-atlas:v1/v2/v5 [S]; `docs/living/design/DELIVERED.json`; C3, C4"
+ },
+ {
+  "id": "AN15",
+  "question": "Drawn band: hand-off at the source's native zoom (`cityMaxZ` with the record: 1 texel per CSS px), the same zoom on every device; crossfade ≤ 0.25 zoom (R6); top `Z_STREET` 11.5; cap 11.5 inside a drawn catchment (generated towns: 3·footR, set by Anchor 7; Epēshu and Summarch: 3·footR·s around the registered record, set by Anchor 8 through `capAt` and `cityRecord.hasDrawn`); flies still land at z_native − 0.5 on the painted view (OQ18 d).",
+  "default": "as stated",
+  "owner_gated": true,
+  "status": "locked by owner answer 2 (the hand-off past the sharp limit); the numbers overridable",
+  "evidence": "owner answer 2; mobile `q1_2026_10_07`; R6; gap-G0:G0-17 [S]; gap-G0:G0-18 [D]"
+ },
+ {
+  "id": "AN16",
+  "question": "Renderer: one custom canvas layer `cityDraw` in `pCity`; crisp redraw on every per-frame `zoom`/`move` (flyTo, pinch); on `zoomanim` (button, wheel, keys) the L.Renderer-style transform for ≤ 250 ms, crisp redraw on `zoomend`; screen-px strokes; merged by class (≤ 30 paths); view-chunked for the DM cities; no SVG city, no `createPane`, no WebGL, no global `preferCanvas` (OQ20, 2D part; closes O47).",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "vlod:VL9 [S]; Leaflet 1.9.4 `_animateZoom`; shift:svg-css-scale-bloom [D]; own-atlas:c6 [D]; LC7; LC13; F6"
+ },
+ {
+  "id": "AN17",
+  "question": "Clicks: through the single A-U3 resolver, candidates collapsed per POI identity; named footprints (28 canon POIs; `gen.pois` footprints: the smallest recorded building or square polygon containing the point, else a disc of 22 CSS px at z_native + 0.5) open their card; plain buildings carry ids and a desktop hover outline but take no tap; nothing at rest; no block labels (OQ19).",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "R4; R7 (\"none opens no card\"); density-bible FM4; own-atlas:d3 [S]; T12, F13"
+ },
+ {
+  "id": "AN18",
+  "question": "Generated towns: geometry recorded from the one existing `genCityCanvas` call (`genCityGeom`) against `geom-canon.json`, keyed with the raster it was recorded from; never an edit, never a fork; if 7a's parity fails, \"Anchor later · geometry sibling fork\" is raised for review, never a silent fork.",
+  "default": "recorder",
+  "owner_gated": true,
+  "status": "locked by owner answer 6 (a sibling, never an edit)",
+  "evidence": "gap-vecbudget:C8 [D]; own-atlas:c2 [S]; T10"
+ },
+ {
+  "id": "AN19",
+  "question": "DM cities: a full-building trace of the chart pyramids, badges masked (hand-reviewed), three LODs, `CHUNK_PX` 512, `?t=VEC_V` delivery; DP-loss scored in `iouVsTracedMask` with raw floors for building and water. DM level of detail by zoom, frozen per city and per s in the `bands.json` DM rows (7a, from the 7t trace): DP 2 chart px over [z_native, z_native + 0.5), DP 1 to z_native + 1.0, DP 0.5 to 11.5, the same zooms on every device, with the on-screen tolerance and the worst-view vertices per LOD on iphone13 and desktop2x recorded; a DM city whose worst view exceeds `V_ceiling_phone` raises \"Anchor later · DM chart budget\" above Anchor 8.",
+  "default": "as stated",
+  "owner_gated": true,
+  "status": "trace locked by owner answer 1; method overridable",
+  "evidence": "owner answer 1; gap-G0:G0-19 [S]; gap-G0:G0-20 [S]; T15, EV7"
+ },
+ {
+  "id": "AN20",
+  "question": "Hashes: per-town, per-LOD `geomSha` (canonical per `geom-canon.json`) in `geom-shas.json`; per-chunk sha in `geom/dm.json`; per-town `plan-shas` per DPR class; `cityCanvasSha` stays the mobile track's, changed only in Anchor 6 and recorded by the central mobile step; a drawn city sits beside the `data:` raster, never replacing it.",
+  "default": "as stated",
+  "owner_gated": true,
+  "status": "cityCanvasSha clause locked by owner answer 5; the rest overridable",
+  "evidence": "own-atlas:c4 [D]; mobile README (\"a 1x desktop is its own class\")"
+ },
+ {
+  "id": "AN21",
+  "question": "Twins alias table: exact copies of a town's old coordinate move with it; intentional offsets, approximate pips and road geometry stay (Summarch's second visit; the Sepos pip; the Sun Road).",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "gap-consumers:C10 refuted note; shift:route-faction-coords-off-town [D]"
+ },
+ {
+  "id": "AN22",
+  "question": "The sim stays out: no `index.html` edit, no `cityLabels` move, no `planStreetsFor` change; S13/S22 measured and handed over; a labels follow is a separate owner-gated item (OQ21-OQ23).",
+  "default": "sim out",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "own-sim:S12 [S], S13 [D]; ST1"
+ },
+ {
+  "id": "AN23",
+  "question": "Roads and rivers: measured, not re-traced or edited here (the Sun Road 31.3 px goes to \"Traced road network\", OQ15). Rivers enter plans only by the `genCityCanvas` owner (Filigree 3 slice C, or \"Living later · trace the rivers\"); P15 is reported, not fixed, by this track.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method (pins)",
+  "evidence": "gap-print:vop-01 [D]; gap-G0:G0-7 [S], G0-9 [S]; C2, OWN-6"
+ },
+ {
+  "id": "AN24",
+  "question": "One record serves all three eras; no per-era fields.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "gap-G9:G9-1 [S]"
+ },
+ {
+  "id": "AN25",
+  "question": "Budget: an independent ceiling `V_ceiling_phone` = 8,500 vertices per view (gap-vecbudget:C1 [S]: the counterfactual capital whole in one view), with `V_ceiling_desktop` = `V_ceiling_phone` × (desktop2x CSS area / iphone13 CSS area), fixed in the Anchor 7a accept file before the census runs and never derived from it (7d or P11 may lower it centrally, never raise it); the per-town and DM-row budget gates score against the ceiling, so they can trip. The regression constants `V_max_phone` / `V_max_desktop` = min(census maximum worst view × 1.25, ceiling) are provisional constants derived from deterministic counts (the 7a census maximum worst view × 1.25, seeded by `vectorWorthyVertices` and the DM per-view estimate), written with source and headroom into `budget.json`; P11 timing is advisory only; the owner-run 7d check confirms or lowers them, and if it has not run when Anchor 7 queues, this ruling records the risk as accepted and 9r becomes the confirmation; builds gate on deterministic counts against whichever value `budget.json` holds at accept time; the dossier's 8,462 vertices is provisional only.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "gap-vecbudget:C3 [D]; vlod:VL17 [S]; ST8; dossier O46; `tools/mobile-capture.js` \"real clock, informational only\"; F8; gap-vecbudget:C1 [S] (2,065 features / 8.5k vertices, counterfactual capital)"
+ },
+ {
+  "id": "AN26",
+  "question": "Street-poster crossfade source (OQ20, crossfade-source part; O53): inside the Epēshu window with `living=1`, the painted chart holds to z_native, the drawn Epēshu holds from z_native to the H2z threshold, and the H2z crossfade takes the drawn Epēshu as its source (not the raster overlay), starting no lower than Z_STREET − 0.25 and lasting ≤ 0.25 zoom (R6), so the poster stays reachable under the 11.5 cap. Frozen in `bands.json` as `h2z_source:'cityDraw'` and `h2z_min_z`; Living 2 decides alongside LC7; this track does not edit LC7.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable (defaulted from owner answers 2 and 6)",
+  "evidence": "owner answers 2 and 6; POLISH \"Living 3z\"; `docs/living/README.md` LV6; dossier OQ20, O53; OWN-3"
+ },
+ {
+  "id": "AN27",
+  "question": "Generated-town level of detail: three deterministic levels on the class-merged geometry (G0 full; G1 DP 0.5 canvas px; G2 DP 1 canvas px with small decoration classes, named by the census, dropped), switched by zoom (G2 over [z_native, z_native + 0.5], G1 to z_native + 1.0, G0 above), plus a per-class bounding-box cull; one `budget.json` row per town; a town whose coarsest level still exceeds `V_ceiling_phone` (AN25) raises \"Anchor later · generated-town budget\".",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "owner answer 6 (LOD and a phone budget per town); generated-plan-vector-budget.json `population.stats`; OWN-4, T11, F9"
+ },
+ {
+  "id": "AN28",
+  "question": "The drawn layer paints its own opaque ground (and water) inside its footprint and fades in above the unchanged plan; the plan and the wash are never faded by this track; `worldOpacityUpdate`/`overlayOpacity` stay Filigree's. Only if this fails its budget: an `overlayCeil(key,z)` hook agreed with Filigree through a §7 row (\"Anchor later · overlay ceiling hook\").",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "`function overlayOpacity` (1 above 7.8); §2.7 Filigree owns the ramps; F11"
+ },
+ {
+  "id": "AN29",
+  "question": "The print stays under every zoom the camera allows: the base tile layer's `maxZoom` is `Math.ceil(Z_STREET)+(RETINA?1:0)` (effective 12 on every DPR); the map's maxZoom stays `Z_STREET`; `maxNativeZoom` and `TILES_V` unchanged.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "overridable",
+  "evidence": "`makeBase` `maxZoom:Z_STREET` with `detectRetina:true`; Leaflet 1.9.4 `e.maxZoom=Math.max(e.minZoom,e.maxZoom-1)` and `o>this.options.maxZoom` in `_setView`; shift:retina-base-dropout [D]; F12"
+ },
+ {
+  "id": "AN30",
+  "question": "\"Anchor later · …\" entries are runnable: `anchor-build` accepts their titles; the central session appends their units and authors their accept and red records when a deferred verdict trips; no item waits on an entry that is not in POLISH.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method",
+  "evidence": "F12"
+ },
+ {
+  "id": "AN31",
+  "question": "Anchor 4's three placements, computed in code and recorded as `anchor4_window` in `docs/anchor/state.json`: A (pick recorded before \"Mobile · Filigree 3 phone slice pass\" reaches the head; Anchor 4 before the slice pass), B (recorded later but before Anchor 6 reaches the head; Anchor 4 directly above Anchor 6, Anchor 4f below it, and Anchor 6's 4f edge applies), C (4o still open when Anchor 6 reaches the head; Anchor 4 and 4f park directly above Anchor 8, Anchors 6, the Mobile rebase line, 7t, 7a, 7d and 7 proceed, and Anchor 4 in C re-scores Anchor 7's accept file). If Living 1 reaches the head while Anchor 9 is held only by an open 4o, Living 1 does not wait: it freezes LV1-LV9, `docs/anchor/handoff/living-refreeze.json` names the views that meet the Epēshu or Summarch wash extent at z ≥ 6.8 (LV5, LV6), and when Anchor 4 lands the central, living-owned line \"Living re-freeze · LV5/LV6 after Anchor 4\" is raised directly below it (one documented re-freeze, dossier §5.7 step 3). Living 2 reads `bands.json` as 7a's draft (`frozen:false`) until Anchor 9 freezes it. The `mode:'plan'` preview shows `chain_ok:true` in all three placements.",
+  "default": "Living 1 does not wait; one recorded re-freeze",
+  "owner_gated": false,
+  "status": "overridable (the 4o blocking scope is locked by owner answer 4: only Anchor 4 waits)",
+  "evidence": "owner answer 4; docs/living/README.md ('delete docs/living/gates/views.json and docs/living/gates/view/ to re-freeze'); dossier Window B note (own-atlas b12, gap-consumers:C7: registration after the LV5/LV6 freeze costs one documented re-freeze)"
+ },
+ {
+  "id": "AN32",
+  "question": "Mobile byte and request leaves: every unit that edits a served file (Anchors 2, 3, 3c, 4, 6, 7, 8, their fix items and any 'Anchor later' entry that does) declares in `allowed_declared` the concrete `atlas.<p>.first_load.*` and `atlas.<p>.repeat_visit.*` leaves it moves on all five profiles, as `docs/mobile/units.json` does ('byte keys this unit moves, declared per profile'). The list is computed by `anchor-drift.js --byte-leaves <unit>` from the reference capture (every leaf whose request set contains a file the unit writes; `max_asset.bytes` only if the unit writes the file `max_asset.path` names, /maps-site/ = 68,739 B at rebase-13, or could exceed it). Code units: `first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes}` and `repeat_visit.bytes`, each `between [ref, ref + max(512 B, 1.10 × rehearsal delta)]`. Data units: `first_load.{bytes, by_cat.data.bytes}` and `repeat_visit.bytes` (plus html_other and max_asset if a `maps-site/index.html` literal is written), each `<= ref + max(256 B, 1.10 × rehearsal delta)` because a coordinate rewrite may shrink gzip. A unit that adds a boot fetch (Anchor 4: `data/city-registration.json`, fetched in the boot `Promise.all`, never inlined) also declares `first_load.requests`, `first_load.by_cat.data.requests`, `repeat_visit.requests` and `repeat_visit.cache_hits` scored `== ref + 1`, with `declared_first_view_growth {requests: 1}`. Expected deltas are written into the accept file from the rehearsal capture before the red record is made; request counts of every other unit stay identity-checked.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method",
+  "evidence": "tools/mobile-capture.js `strip` (only timing, shots, meta, reach_vs_controls, extra_errors are dropped) and acceptScore's 'unchanged' failures; docs/mobile/units.json; docs/mobile/accept/A-U1.json `between` byte checks; docs/mobile/captures/rebase-13.json first_load (max_asset /maps-site/ 68,739; by_cat.data 16 requests)"
+ },
+ {
+  "id": "AN33",
+  "question": "The generated-town set is derived, never typed: `anchor-measure --census-set` writes `docs/anchor/measure/town-set@<unit>.json` (sorted names, kinds, N, the town/village/ruin split, sha; the names `ensureCityGen` generates: CITY_ANCHORS keys from `city-anchors.json` plus the `maps-site/index.html` literals, minus canon-registered cities; 136 = 17/116/3 at HEAD), cross-checked against the live app. Every accept file reads N and the split from the latest town-set file. Anchor 3c lists names the census added, takes their plan shas by name, and freezes the 12-town profile sample and the 12-town tap sample once in `docs/anchor/measure/samples.json` (xmur3 over the sorted names of town-set@3c); items before 3c use a provisional sample derived from their own town set.",
+  "default": "as stated",
+  "owner_gated": false,
+  "status": "fixed by method",
+  "evidence": "POLISH 'Census second pass — orphan ○ dots & unmarkered towns'; generated-plan-vector-budget.json population.scope and counts; maps-site/data/city-anchors.json (136 keys incl. Epēshu) and the Summarch/Penthelon literals"
+ }
+]

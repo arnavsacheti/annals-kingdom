@@ -1,0 +1,2565 @@
+[
+ {
+  "id": "Anchor 0r",
+  "title": "Anchor 0r · Stage the track and the Filigree 2 reuse rows (docs-only, central, now)",
+  "track": "anchor",
+  "scope": "One docs-only central commit between mobile runs: staged anchor-build/anchor-review workflows and tools/anchor-drift.js (hold, staged check, install window, snapshot/check/restore, and the scorer --lint-accept/--score wrapping mobile-capture's lintAccept/acceptScore, with an OPS literal self-tested against const OPS = [) under docs/anchor/design/ with DELIVERED.json; docs/anchor README, rulings (AN1-AN33), units, .gitignore (shots/); four rows in docs/filigree/README.md section 7 Reuse map citing only literals present at HEAD: (1) placement through cityBox/ensureCityOverlay with placedAnchor and the per-city record as a future contract, not an anchor; (2) presentation timing to slice A/D; (3) R21 Hordon/Maeges anchor and Draamuz marker rows -> the exact Anchor 3 title; (4) P15 river crossings -> slice C (genCityCanvas owner), never this track. The Anchor block in POLISH.md (no 'Filigree data —' title), this item checked by its own commit. Follow-up rows (function placedAnchor after Anchor 2; city-registration.json after Anchor 4) only while Filigree 2 has not run.",
+  "files": [
+   "docs/anchor/design/workflows/anchor-build.js",
+   "docs/anchor/design/workflows/anchor-review.js",
+   "docs/anchor/design/tools/anchor-drift.js",
+   "docs/anchor/design/DELIVERED.json",
+   "docs/anchor/README.md",
+   "docs/anchor/rulings.json",
+   "docs/anchor/units.json",
+   "docs/anchor/.gitignore",
+   "docs/filigree/README.md",
+   "POLISH.md"
+  ],
+  "depends_on": [],
+  "settles": [
+   "own-atlas:v2",
+   "own-atlas:v5",
+   "own-atlas:v1",
+   "shift:tier-classes-zoomend-only",
+   "shift:opacity-steps-on-animated-zoom"
+  ],
+  "targets": [
+   {
+    "name": "commit_paths_outside_docs_and_POLISH",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "git diff --name-only (central)",
+    "remeasure_first": false
+   },
+   {
+    "name": "reuse_row_patterns_unresolved",
+    "value": 0,
+    "unit": "patterns in the four section-7 rows that grep -nF cannot find at HEAD",
+    "measured_by": "grep -nF per pattern (central)",
+    "remeasure_first": false
+   },
+   {
+    "name": "density_bible_sha_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256sum docs/filigree/density-bible.{md,json}",
+    "remeasure_first": false
+   },
+   {
+    "name": "root_gitignore_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256sum .gitignore vs DELIVERED",
+    "remeasure_first": false
+   },
+   {
+    "name": "street_drift_exit",
+    "value": 0,
+    "unit": "exit code",
+    "measured_by": "node tools/street-drift.js",
+    "remeasure_first": false
+   },
+   {
+    "name": "living_drift_staged_result_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/living-drift.js --staged (before vs after)",
+    "remeasure_first": false
+   },
+   {
+    "name": "delivered_hash_mismatches",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node docs/anchor/design/tools/anchor-drift.js --staged",
+    "remeasure_first": false
+   },
+   {
+    "name": "unchecked_filigree_data_titles",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "grep '^- \\[ \\] \\*\\*Filigree data —' POLISH.md",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "docs-only (docs/ and POLISH.md)",
+   "no DELIVERED-listed file of another track edited (root .gitignore untouched)",
+   "each staged .js passes node --check",
+   "run between mobile runs, never during mobile-build/mobile-review"
+  ],
+  "ug3_consequences": "None (no app file; outside the mobile tree snapshot).",
+  "owner_gate": null,
+  "queue": "Now, between mobile runs; before Filigree 2. POLISH position: directly after 'Atlas reduced motion…', checked by its own commit."
+ },
+ {
+  "id": "Anchor 0",
+  "title": "Anchor 0 · Install the anchor workflows (central)",
+  "track": "anchor",
+  "scope": "Central install after Mobile 14: copy the two staged workflows to .claude/workflows/ and anchor-drift.js to tools/, byte for byte; remove staged copies; own commit absorbed by the next cut.",
+  "files": [
+   ".claude/workflows/anchor-build.js",
+   ".claude/workflows/anchor-review.js",
+   "tools/anchor-drift.js",
+   "docs/anchor/design/"
+  ],
+  "depends_on": [
+   "Anchor 0r",
+   "Mobile 9",
+   "Mobile 14"
+  ],
+  "settles": [
+   "own-atlas:q1"
+  ],
+  "targets": [
+   {
+    "name": "installed_sha_vs_delivered_mismatch",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256sum vs docs/anchor/design/DELIVERED.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "other_track_workflow_sha_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256sum .claude/workflows/{filigree,street,mobile}-*.js",
+    "remeasure_first": false
+   },
+   {
+    "name": "install_window_open",
+    "value": true,
+    "unit": "bool",
+    "measured_by": "node tools/anchor-drift.js --install-window and node tools/living-drift.js --install-window",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor_drift_self_test_exit",
+    "value": 0,
+    "unit": "exit code (OPS literal equals mobile-capture's; --lint-accept/--score agree with lintAccept/acceptScore on mobile fixtures)",
+    "measured_by": "node tools/anchor-drift.js --self-test",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_preview_chain_ok",
+    "value": true,
+    "unit": "bool, in each Anchor 4 placement A, B and C (AN31), no cycle",
+    "measured_by": "Workflow anchor-build mode:'plan'",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_preview_4o_blocked_outside_allowed",
+    "value": 0,
+    "unit": "items other than Anchor 4, 4f, 4r, 8, 9, 9r showing 'Anchor 4o' in transitive blocked_by with 4o unanswered, in each placement; Living 1 never",
+    "measured_by": "Workflow anchor-build mode:'plan' / node tools/anchor-drift.js --plan-preview",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_preview_window_c_unblocked",
+    "value": 0,
+    "unit": "items among Anchor 6, 'Mobile rebase · trio cityCanvasSha re-cut (central)', 7t, 7a, 7d, 7 and Living 1 blocked in the placement-C preview (4o still open when Anchor 6 reaches the head)",
+    "measured_by": "node tools/anchor-drift.js --plan-preview --placement C",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "central session only",
+   "no Mobile 9/14 (fix K) open",
+   "node tools/street-drift.js exits 0",
+   "never in the same commit as Living 0"
+  ],
+  "ug3_consequences": "None; pipeline_sha gains two keys and the next mobile run rebases through its own (pipeline) trigger.",
+  "owner_gate": null,
+  "queue": "After Anchor 0r, before Filigree 2 (Window A head)."
+ },
+ {
+  "id": "Anchor 1a",
+  "title": "Anchor 1a · The harness, the camera baseline and the plan hashes (tool)",
+  "track": "anchor",
+  "scope": "tools/anchor-measure.js harness (--capture, --ref, --only, --compare, --declare, --compare-city-canvas, --root DIR, --jobs, --self-test; PROFILES read from mobile-capture's export, all five; shared LOCK_FILE; never port 8544; mobile-capture only as a subprocess with --shots-dir docs/anchor/shots/<unit>); camera probes P1, P2, P5-P9, P12, 12-pan sweep, bisector oscillation, every fly entry, scripted pinch/wheel descent; the generated-town set derived from the tree (docs/anchor/measure/town-set@1a.json: CITY_ANCHORS keys, city-anchors.json plus the index.html literals, minus canon-registered cities, i.e. the names ensureCityGen generates; N and the town/village/ruin split; 136 = 17/116/3 at HEAD, AN33) and plan-shas for all N towns generated BY NAME (fresh page per town, ATLAS.descend, cityReg url stable over two reads >= 500 ms apart after the mask applies; path recorded), per DPR class; camera baseline (two runs), camera remeasure rows with the per-unit floors; 5-town run-time calibration. No app file edited.",
+  "files": [
+   "tools/anchor-measure.js",
+   "docs/anchor/measure/probes.json",
+   "docs/anchor/measure/baseline-camera.json",
+   "docs/anchor/measure/remeasure.json",
+   "docs/anchor/measure/plan-shas.json",
+   "docs/anchor/measure/town-set@1a.json",
+   "docs/anchor/measure/run-time.json"
+  ],
+  "depends_on": [
+   "Anchor 0"
+  ],
+  "settles": [
+   "shift:catchment-swap-pop",
+   "shift:ensurearrival-hijack",
+   "shift:hard-arrival-setview",
+   "shift:setminmax-zoom-race",
+   "shift:view-hash-lossy",
+   "shift:midfly-mask-callback",
+   "shift:eager-overlay-swap-on-fly",
+   "shift:synthetic-to-melded-swap",
+   "shift:flyto-unclamped-target",
+   "shift:retina-base-dropout",
+   "refs:C1"
+  ],
+  "targets": [
+   {
+    "name": "self_test_exit",
+    "value": 0,
+    "unit": "exit code (includes: five-profile gates ran Object.keys(PROFILES); every remeasure unit has a floor)",
+    "measured_by": "node tools/anchor-measure.js --self-test",
+    "remeasure_first": false
+   },
+   {
+    "name": "camera_baseline_runs_differing_keys",
+    "value": 0,
+    "unit": "count (outside timing/shots)",
+    "measured_by": "node tools/anchor-measure.js --compare",
+    "remeasure_first": false
+   },
+   {
+    "name": "camera_probes_without_value_or_deferral",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "docs/anchor/measure/probes.json vs baseline-camera.json/deferred.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "cam.ease_down.dz_max_at_head",
+    "value": ">= 1.0",
+    "unit": "zoom levels, known positive (P1 after panBy([1800,0]) at Kanae; shift:maxzoom-ease-down [S])",
+    "measured_by": "node tools/anchor-measure.js --probe P1",
+    "remeasure_first": false
+   },
+   {
+    "name": "base.tiles_visible_at_z10_5_dpr_gt1",
+    "value": 0,
+    "unit": "tiles, known positive at HEAD (iphone13, pixel7, desktop2x)",
+    "measured_by": "node tools/anchor-measure.js --probe P12",
+    "remeasure_first": false
+   },
+   {
+    "name": "p5.maeges_selects_hordon_plan_at_head",
+    "value": true,
+    "unit": "bool, known positive",
+    "measured_by": "node tools/anchor-measure.js --probe P5",
+    "remeasure_first": false
+   },
+   {
+    "name": "town_set.static_vs_live_mismatch",
+    "value": 0,
+    "unit": "names differing between the static derivation (city-anchors.json + literals - canon) and the live set (ATLAS.cityAnchors keys whose cityReg entry is absent or prov invented)",
+    "measured_by": "node tools/anchor-measure.js --census-set",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas_rows",
+    "value": "N(town-set@1a) (136 at HEAD)",
+    "unit": "towns (N derived, never typed; AN33)",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas.ungenerated",
+    "value": 0,
+    "unit": "towns",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas.twin_duplicate",
+    "value": 0,
+    "unit": "pairs with the same sha and the same anchor",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas_unequal_within_dpr_class",
+    "value": 0,
+    "unit": "count (all N on desktop and iphone13; a provisional 12-town sample on pixel7, landscape, desktop2x, derived from town-set@1a and re-frozen at Anchor 3c; both runs)",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas",
+    "remeasure_first": false
+   },
+   {
+    "name": "app_tree_sha_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/**",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "rehearsed against a centrally written synthetic capture, scored by anchor-drift --score (T1)",
+   "remeasure verdict confirmed iff |delta| <= max(10 % of |dossier value|, floor[unit]); floors: atlas_px 0.5, atlas_px2 1, screen_px 1, zoom 0.05, deg 1, deltaE 1, ms 50, count 0, bool/categorical exact",
+   "every mobile-capture call passes --shots-dir under docs/anchor/shots/",
+   "lock held during browser work; port != 8544",
+   "per-town probes run as a background job with --jobs and resume by town; wall-time estimate recorded"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "Window A, directly after Anchor 0."
+ },
+ {
+  "id": "Anchor 2",
+  "title": "Anchor 2 · The camera stays where the reader leaves it",
+  "track": "anchor",
+  "scope": "maps-site/index.html lifecycle code (none pinned): cap never below the current zoom (owner answer 3); catchment hysteresis; per-descent arrival token; exitChart restore after clamps; #view: cap for the first worldCityUpdate from the request; the writer uses zoom-scaled precision d = min(3, max(0, ceil((z - NZ) * log10 2))) with NZ = 4, so every view at z <= 4 writes exactly today's string (the mobile reference's landscape tap_epeshu.opened_hash \"#view=1236,1417,3.30\" stays byte-identical) and the round-trip error stays <= 0.5 screen px up to z11.5 (AN8); fly clamp min(request, capAt(dest)) at fly entry points only, generation through flyIntoCity as today, worldCityUpdate's 'if(near&&z>6.5)ensureCityGen(near.name);' and the prewarm line byte-identical; overlay swap waits for moveend only while a fly animates, swaps at once at rest; makeBase tile maxZoom = Math.ceil(Z_STREET)+(RETINA?1:0) (AN29); new capAt(x,y) and pass-through placedAnchor(key); the 'function handleHash' declaration byte-identical.",
+  "files": [
+   "maps-site/index.html"
+  ],
+  "depends_on": [
+   "Anchor 1a"
+  ],
+  "settles": [
+   "shift:maxzoom-ease-down",
+   "refs:C3",
+   "own-atlas:a3",
+   "shift:catchment-swap-pop",
+   "shift:ensurearrival-hijack",
+   "shift:hard-arrival-setview",
+   "shift:setminmax-zoom-race",
+   "shift:view-hash-lossy",
+   "shift:midfly-mask-callback",
+   "shift:eager-overlay-swap-on-fly",
+   "shift:synthetic-to-melded-swap",
+   "shift:flyto-unclamped-target",
+   "shift:ceiling-by-centre-not-cursor",
+   "shift:retina-base-dropout"
+  ],
+  "targets": [
+   {
+    "name": "cam.ease_down.dz_max",
+    "value": "<= 0.001",
+    "unit": "zoom levels (3 s, no input; dossier ~2.3 Kanae / 1.885 Epēshu)",
+    "measured_by": "node tools/anchor-measure.js --probe P1",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.cap_below_zoom",
+    "value": 0,
+    "unit": "events",
+    "measured_by": "node tools/anchor-measure.js --probe sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "cam.unrequested_zoom_changes",
+    "value": 0,
+    "unit": "count (12-pan sweep)",
+    "measured_by": "node tools/anchor-measure.js --probe sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "cam.jump_after_input",
+    "value": 0,
+    "unit": "view changes after a drag at t=300 ms (dossier ~4.7 levels)",
+    "measured_by": "node tools/anchor-measure.js --probe P8",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.exitchart.centre_err",
+    "value": "<= 1.0",
+    "unit": "atlas px (dossier ~1113)",
+    "measured_by": "node tools/anchor-measure.js --probe P6",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.exitchart.zoom_err",
+    "value": "<= 0.01",
+    "unit": "zoom levels",
+    "measured_by": "node tools/anchor-measure.js --probe P6",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.view_boot.zoom_err",
+    "value": "<= 0.01",
+    "unit": "zoom levels vs min(request, capAt)",
+    "measured_by": "node tools/anchor-measure.js --probe P9",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.view_boot.centre_err",
+    "value": "<= 0.1",
+    "unit": "atlas px",
+    "measured_by": "node tools/anchor-measure.js --probe P9",
+    "remeasure_first": true
+   },
+   {
+    "name": "view_hash.roundtrip_screen_err",
+    "value": "<= 0.5",
+    "unit": "screen px between a view and the view parsed back from the hash its moveend wrote, at z 6.15, 9.5, 10.5 and 11.5 (integer px today loses up to 0.5 atlas px = 90 screen px at z11.5)",
+    "measured_by": "node tools/anchor-measure.js --probe P9",
+    "remeasure_first": false
+   },
+   {
+    "name": "view_hash.reference_strings_changed",
+    "value": 0,
+    "unit": "'#view=' strings in the mobile reference capture (atlas.<p>.tap_epeshu.opened_hash and tap_fixture rows; one at rebase-13, landscape z3.30) whose re-captured value differs; a reference string at z > 4 found at authoring is declared as a concrete leaf and scored here by parse-equality instead",
+    "measured_by": "node tools/anchor-measure.js --probe view-hash --ref docs/anchor/captures/anchor-2-before.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "cam.midfly_no_overlay_frames",
+    "value": 0,
+    "unit": "rAF frames with z >= 6.8",
+    "measured_by": "node tools/anchor-measure.js --probe P7",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.poi_dest_drift",
+    "value": "<= 1",
+    "unit": "atlas px",
+    "measured_by": "node tools/anchor-measure.js --probe P2",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.catchment_swaps_10_oscillations",
+    "value": "<= 1",
+    "unit": "overlay swaps",
+    "measured_by": "node tools/anchor-measure.js --probe catchment",
+    "remeasure_first": true
+   },
+   {
+    "name": "cam.fly_overshoot",
+    "value": 0,
+    "unit": "count over every fly entry",
+    "measured_by": "node tools/anchor-measure.js --probe flies",
+    "remeasure_first": true
+   },
+   {
+    "name": "gen.setview_probe_complete",
+    "value": "N(town-set@2) minus listed twins (Maeges at HEAD)",
+    "unit": "towns whose setView-path plan sha equals Anchor 2-before",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas --path setView --ref docs/anchor/captures/anchor-2-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "gen.pinch_descent_registered",
+    "value": 1,
+    "unit": "per kind: an ungenerated village, a ruin and a town after a scripted pinch/wheel past z6.5, no fly",
+    "measured_by": "node tools/anchor-measure.js --probe pinch-gen",
+    "remeasure_first": false
+   },
+   {
+    "name": "cam.melded_swap_pending_after_settle",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-measure.js --probe P7",
+    "remeasure_first": false
+   },
+   {
+    "name": "base.tiles_visible_z10_5_11_11_5",
+    "value": "> 0",
+    "unit": "tiles per view (iphone13, pixel7, desktop2x, desktop; three eras)",
+    "measured_by": "node tools/anchor-measure.js --probe P12",
+    "remeasure_first": false
+   },
+   {
+    "name": "placedAnchor_vs_CITY_ANCHORS_mismatch",
+    "value": 0,
+    "unit": "keys (deep-equal)",
+    "measured_by": "node tools/anchor-measure.js --probe consumers",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (code unit: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes, each between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys --declare emits outside allowed_declared (scored at red-record time)",
+    "measured_by": "node tools/anchor-measure.js --declare <unit> vs accept allowed_declared",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_identity_failing_keys",
+    "value": 0,
+    "unit": "count (declared set = the one locked in .red.json)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "shots_dir_outside_docs_anchor_shots",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "path check on the capture meta",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "atlas_fn_sha, clock tokens 1/2, panes, ATLAS.tiers() unchanged",
+   "city_canvas key set and values unchanged",
+   "other tracks' flag-1 literals read live (filigree-1, street-1, living-1 ANCHORS) still resolve; 'function handleHash' declaration byte-identical",
+   "allowed_declared = the AN32 code-unit byte leaves on all five profiles (concrete atlas.<p>.… keys) and nothing else; opened_hash is not declared because the writer keeps z <= 4 strings byte-identical; declared_first_view_growth {bytes: the bound, requests: 0}",
+   "syntax one-liner",
+   "street-drift exits 0"
+  ],
+  "ug3_consequences": "None by construction; cityCanvasSha unchanged on all five profiles (gated).",
+  "owner_gate": null,
+  "queue": "Window A, directly after Anchor 1a; then the central session adds function placedAnchor to the section-7 placement row if Filigree 2 has not run."
+ },
+ {
+  "id": "Anchor 1b",
+  "title": "Anchor 1b · The registration instrument and the Epēshu sheet (tool)",
+  "track": "anchor",
+  "scope": "Extends tools/anchor-measure.js: print and art models; registration probes P4, the road chamfer metric (printed dotted-road centroids vs the shipped polylines of maps-site/data/named-ways.json, per footprint and network-wide; never the unloaded traced-roads.json fragments) and the Sun Road offset (the Road that Walks with the Sun, gap-print:vop-01, median 31.3 atlas px, to re-measure) written to docs/anchor/measure/roads.json for \"Traced road network\", P13, P15 (report only), P18, P19, R1, R2, stub miss; the anchor-to-ring table for 138 anchors with a per-glyph convention block (○ and ◉ separately: ring -(1,1), ring centre, marker, census marker); G0-3 as a report only (fresh context per (town, convention), city-anchors.json rewritten by page.route before boot); P14/P16 seam probes at DP 0.25 and 0.5; full baseline M0; remaining remeasure rows; deferred.json; expected/anchor-3.json; the Epēshu scale sheet (s 0.60..1.00 by 0.05; adaptive centre grid ±16 extended by 8 up to ±32 on an edge hit; per-column measures incl. after-clip seam bands at the chosen DP; coast fit and sim fit highlighted; no preference); optional S13/S22 reports.",
+  "files": [
+   "tools/anchor-measure.js",
+   "docs/anchor/measure/print-model.json",
+   "docs/anchor/measure/baseline.json",
+   "docs/anchor/measure/remeasure.json",
+   "docs/anchor/measure/roads.json",
+   "docs/anchor/measure/deferred.json",
+   "docs/anchor/measure/anchor-rings-table.json",
+   "docs/anchor/measure/g0-3.json",
+   "docs/anchor/measure/epeshu-scale-options.json",
+   "docs/anchor/measure/epeshu-scale-options.md",
+   "docs/anchor/measure/expected/anchor-3.json",
+   "docs/anchor/evidence/epeshu-scale-options.jpg"
+  ],
+  "depends_on": [
+   "Anchor 1a"
+  ],
+  "settles": [
+   "shift:canon-art-fit-by-box",
+   "shift:crossfade-double-image",
+   "gap-G0:G0-2",
+   "gap-G0:G0-15",
+   "gap-G0:G0-18",
+   "gap-G8:G8-1",
+   "gap-G8:G8-4",
+   "gap-G8:G8-8",
+   "gap-G8:G8-9",
+   "gap-G8:G8-11",
+   "gap-anchor:C2",
+   "gap-anchor:C5",
+   "gap-anchor:C6",
+   "gap-print:vop-01",
+   "own-sim:S13",
+   "own-sim:S22"
+  ],
+  "targets": [
+   {
+    "name": "self_test_exit",
+    "value": 0,
+    "unit": "exit code",
+    "measured_by": "node tools/anchor-measure.js --self-test",
+    "remeasure_first": false
+   },
+   {
+    "name": "baseline_runs_differing_keys",
+    "value": 0,
+    "unit": "count (outside timing/shots)",
+    "measured_by": "node tools/anchor-measure.js --compare",
+    "remeasure_first": false
+   },
+   {
+    "name": "probes_without_value_or_deferral",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "docs/anchor/measure/probes.json vs baseline.json/deferred.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "remeasure_rows_missing_for_cited_D_ids",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "docs/anchor/measure/remeasure.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "roads.missing_measures",
+    "value": 0,
+    "unit": "count over {sun_road.offset_px with its remeasure row, chamfer rms/p95 art->print and print->art per footprint window, network-wide road-dot coverage, named-ways.json sha}",
+    "measured_by": "node tools/anchor-measure.js --probe roads",
+    "remeasure_first": false
+   },
+   {
+    "name": "rings.within3px_of_98",
+    "value": 88,
+    "unit": "anchors, known positive (anchors-off-print.json summary)",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "rings.over3px_set_mismatch",
+    "value": 0,
+    "unit": "names vs anchors-off-print.json summary.over_3px (10)",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "rings.gt5px_count",
+    "value": "39 within the remeasure tolerance",
+    "unit": "anchors, known positive (shift:anchor-on-label [S])",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "penthelon.literal_to_ring",
+    "value": "112.8 ± 0.5",
+    "unit": "atlas px, known positive",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "summarch.literal_to_ring",
+    "value": "findings value ± 0.5",
+    "unit": "atlas px, known positive (shift:summarch-anchor-literal [S], read at authoring)",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "rings.convention_blocks",
+    "value": 2,
+    "unit": "glyph classes (○, ◉) each with candidate counts and residuals",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "tc4_reproduction_abs_delta",
+    "value": "<= 0.25",
+    "unit": "atlas px rms (vs 3.58 at 0.60x +3E)",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit",
+    "remeasure_first": false
+   },
+   {
+    "name": "G0-12_reproduction_rel_delta",
+    "value": "<= 10",
+    "unit": "% (vs 91.9 / 74.4 px2 at 0.6x+3E)",
+    "measured_by": "node tools/anchor-measure.js --probe P13",
+    "remeasure_first": false
+   },
+   {
+    "name": "scale_sheet.columns",
+    "value": 9,
+    "unit": "columns (0.60..1.00 by 0.05)",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit",
+    "remeasure_first": false
+   },
+   {
+    "name": "scale_sheet.missing_measures",
+    "value": 0,
+    "unit": "count over the per-column measure set",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit",
+    "remeasure_first": false
+   },
+   {
+    "name": "scale_sheet.highlighted",
+    "value": 2,
+    "unit": "columns (coast fit, sim fit)",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit",
+    "remeasure_first": false
+   },
+   {
+    "name": "scale_sheet.edge_hit_columns",
+    "value": 0,
+    "unit": "columns whose best centre lies on the final grid boundary",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit",
+    "remeasure_first": false
+   },
+   {
+    "name": "scale_sheet.preference_words",
+    "value": 0,
+    "unit": "count (tool lint of the .md)",
+    "measured_by": "node tools/anchor-measure.js --lint-sheet",
+    "remeasure_first": false
+   },
+   {
+    "name": "scale_sheet.jpg_kb",
+    "value": "<= 300",
+    "unit": "KB (3 placements x 2 views)",
+    "measured_by": "stat docs/anchor/evidence/epeshu-scale-options.jpg",
+    "remeasure_first": false
+   },
+   {
+    "name": "app_tree_sha_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/**",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "rehearsed against a central expected output (T1)",
+   "g0-3.json labelled report-only: never a gate reference for any later item",
+   "a tc-4 or edge_hit failure fails the item with the cause written down; Anchors 2 and 7t are not blocked by it",
+   "S13/S22 failure only adds a deferred.json row",
+   "lock held; port != 8544"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "Window A, directly after Anchor 2."
+ },
+ {
+  "id": "Anchor 4o",
+  "title": "Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)",
+  "track": "anchor",
+  "scope": "Once the sheet passes every Anchor 1b sheet gate, the central session shows it to the owner (coast fit ~0.6x / 3.58 rms and sim fit ~1.0x side by side). The owner picks s in [0.60, 1.00]; recorded once as epeshu_scale_pick {s, answered, from: sheet@sha (provenance only)} in docs/anchor/owner-answers.json, and the sheet seen is frozen as docs/anchor/evidence/epeshu-scale-options@<sha>.{json,md,jpg}. Central step in the same docs-only commit, after the pick is recorded and before Anchor 4's expected record, accept file and red record are authored: node tools/anchor-measure.js --probe epeshu-fit --s <pick> (same adaptive window and edge_hit check) writes docs/anchor/measure/epeshu-fit-at-pick.json {s, centre, rms, sheet_sha, edge_hit}; Anchor 4 only reads it. If a later re-measure moves the fit, Anchor 4's preflight returns held: epeshu-fit-at-pick stale and the central session re-runs this step and re-authors Anchor 4's expected record and red record; the owner is never re-asked. The same commit records anchor4_window (A if recorded before 'Mobile · Filigree 3 phone slice pass' reaches the head, else B); the central session records C if Anchor 6 reaches the head with the pick still open (AN31).",
+  "files": [
+   "docs/anchor/owner-answers.json",
+   "docs/anchor/evidence/",
+   "docs/anchor/measure/epeshu-fit-at-pick.json (central step)",
+   "docs/anchor/state.json (anchor4_window)"
+  ],
+  "depends_on": [
+   "Anchor 1b"
+  ],
+  "settles": [
+   "gap-G0:G0-15"
+  ],
+  "targets": [
+   {
+    "name": "epeshu_scale_pick.present_and_parses",
+    "value": true,
+    "unit": "bool",
+    "measured_by": "Anchor 4 preflight parse of docs/anchor/owner-answers.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "epeshu_scale_pick.s",
+    "value": "between 0.60 1.00",
+    "unit": "scale factor",
+    "measured_by": "Anchor 4 preflight parse of docs/anchor/owner-answers.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "sheet_gates_green_before_shown",
+    "value": true,
+    "unit": "bool",
+    "measured_by": "Anchor 1b sheet targets",
+    "remeasure_first": false
+   },
+   {
+    "name": "epeshu_fit_at_pick.present_before_anchor4_accept",
+    "value": true,
+    "unit": "bool: the file exists, its s equals the pick, edge_hit false, committed before docs/anchor/accept/anchor-4.json is authored",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit --s <pick> --check docs/anchor/measure/epeshu-fit-at-pick.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor4_window_recorded",
+    "value": true,
+    "unit": "bool: docs/anchor/state.json anchor4_window in {A, B, C}",
+    "measured_by": "node tools/anchor-drift.js --plan-preview",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "missing or out-of-range pick: Anchor 4 returns 'blocked: epeshu_scale_pick missing or out of range'",
+   "`from` is provenance only, never a validity test",
+   "blocks Anchor 4 (and through it 4f, 4r, 8, 9, 9r) only; never Anchor 6, 7a, 7t, 7, the Mobile rebase line or Living 1 (AN31)"
+  ],
+  "ug3_consequences": "None (docs only).",
+  "owner_gate": {
+   "question": "Pick Epēshu's scale s in [0.60, 1.00] from the measured sheet (coast fit about 0.6x / 3.58 atlas px rms, sim fit about 1.0x, shown side by side).",
+   "default": "none: Anchor 4 waits (Window A); if the pick lands after the slice pass reaches the head, Window B (directly above Anchor 6); if Anchor 6 reaches the head first, Window C (Anchor 4 and 4f directly above Anchor 8; AN31)",
+   "asked": "once, when the sheet exists; never again"
+  },
+  "queue": "Raised as soon as Anchor 1b lands; answer before Filigree 3 starts (Window A), else before Anchor 6 reaches the head (Window B), else Anchor 4 parks above Anchor 8 (Window C)."
+ },
+ {
+  "id": "Anchor 3",
+  "title": "Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)",
+  "track": "anchor",
+  "scope": "tools/anchor-rings.js (--write, --check, --plan, --include) moves the verdict-'move' rows to their glyph's measured convention point (AN4 from the Anchor 1b table; ◉ default ring centre): Summarch by translation with every exact twin (aliases.json; (545,80), the Sepos pip and road geometry kept); Hordon to its own ◉ (1124,1690); Paga anchor and marker to the ○ near (2074,809); Drāmūz marker onto its ring. Held: the trio (Anchor 6), the census rows incl. Paril (a move made in 3c), Shengo, Pish (3c); Epēshu never. Keeps with reasons: Penthelon, Kolens, Sjefenhold; Ūmak-nūs-Ion by default. Trio-affecting twins deferred to Anchor 6. Preflight reads rulings overrides for AN4, AN5, AN7. Central: drop Filigree 2 polish_inserts naming Hordon/Maeges or Drāmūz; check off any such line already written. Gazetteer and manifest regenerated.",
+  "files": [
+   "tools/anchor-rings.js",
+   "maps-site/data/city-anchors.json",
+   "maps-site/index.html",
+   "maps-site/data/factions.json",
+   "maps-site/data/party.json",
+   "maps-site/data/party-route.json",
+   "maps-site/data/maps_markers.json",
+   "maps-site/data/gazetteer.json",
+   "maps-site/data/offline-manifest.json",
+   "docs/anchor/data/aliases.json",
+   "docs/anchor/data/exceptions.json"
+  ],
+  "depends_on": [
+   "Anchor 1b"
+  ],
+  "settles": [
+   "shift:anchor-on-label",
+   "shift:summarch-anchor-literal",
+   "ties:Summarch",
+   "shift:hordon-maeges-duplicate",
+   "gap-G0:G0-1",
+   "gap-G0:G0-3",
+   "gap-anchor:C1",
+   "gap-anchor:C2",
+   "gap-anchor:C3",
+   "gap-consumers:C11",
+   "shift:route-faction-coords-off-town"
+  ],
+  "targets": [
+   {
+    "name": "anchor.moved_ring_dist_max",
+    "value": "<= 0.5",
+    "unit": "atlas px from the glyph's measured convention point",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor.unmoved_changed",
+    "value": 0,
+    "unit": "rows (every row the tool does not move, incl. the 87 unmoved on-ring anchors of OQ1; Paril is a move, in 3c)",
+    "measured_by": "node tools/anchor-rings.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor.offring_unlisted",
+    "value": 0,
+    "unit": "rows > 3 px not in held/keeps/deferred",
+    "measured_by": "node tools/anchor-rings.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor.exception_without_reason",
+    "value": 0,
+    "unit": "rows",
+    "measured_by": "node tools/anchor-rings.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor.shared_ring",
+    "value": 0,
+    "unit": "rings claimed twice",
+    "measured_by": "node tools/anchor-rings.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "summarch.twin_offset_max",
+    "value": "<= 0.25",
+    "unit": "atlas px from the Summarch convention point (ring centre ~(542.0,50.0))",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": true
+   },
+   {
+    "name": "summarch.old_literal_pair_count",
+    "value": 0,
+    "unit": "occurrences of 523/58 in maps-site/index.html and data/{factions,party,party-route}.json",
+    "measured_by": "grep (tool)",
+    "remeasure_first": false
+   },
+   {
+    "name": "alias.unresolved",
+    "value": 0,
+    "unit": "old-coordinate copies neither moved nor listed",
+    "measured_by": "node tools/anchor-rings.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "hordon.maeges.max_unrequested_dz",
+    "value": "<= 0.15",
+    "unit": "zoom levels (dossier 2.33)",
+    "measured_by": "node tools/anchor-measure.js --probe P5",
+    "remeasure_first": true
+   },
+   {
+    "name": "summarch.ringdot_to_plan_centre",
+    "value": "<= 1",
+    "unit": "atlas px at z7.3",
+    "measured_by": "node tools/anchor-measure.js --probe P4",
+    "remeasure_first": true
+   },
+   {
+    "name": "write_vs_expected_bytes_differ",
+    "value": 0,
+    "unit": "bytes (--write on a fresh copy vs docs/anchor/measure/expected/anchor-3.json)",
+    "measured_by": "node tools/anchor-rings.js --write (mktemp copy) + cmp",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas.trio_changed",
+    "value": 0,
+    "unit": "entries vs Anchor 3-before",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/anchor-3-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas.unexpected_changed",
+    "value": 0,
+    "unit": "entries outside moved anchors and twins vs Anchor 3-before",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/anchor-3-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "cityCanvasSha_changed_profiles",
+    "value": 0,
+    "unit": "profiles (five)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (data unit with one maps-site/index.html literal: first_load.{bytes, by_cat.data.bytes, by_cat.html_other.bytes, max_asset.bytes} and repeat_visit.bytes, each <= ref + max(256 B, 1.10 x rehearsal delta) (a coordinate rewrite may shrink gzip); every request count unchanged; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys --declare emits outside allowed_declared (scored at red-record time)",
+    "measured_by": "node tools/anchor-measure.js --declare <unit> vs accept allowed_declared",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_identity_failing_keys",
+    "value": 0,
+    "unit": "count (declared set = the one locked in .red.json)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "shots_dir_outside_docs_anchor_shots",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "path check on the capture meta",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "--check two runs byte-identical; --check fails any moved row not at its glyph's convention point",
+   "build-gazetteer and offline manifest regenerate byte-identically; manifest --check exits 0",
+   "identity outside tool-derived regions; allowed_declared = the gazetteer/search-row keys plus the AN32 byte leaves (data class, and html_other/max_asset for the Summarch literal) on all five profiles",
+   "writable set = files ∪ anchor-rings --plan alias resolution, refused outside maps-site/data/, maps-site/index.html, docs/anchor/data/",
+   "reports: P15, stub-miss, F01-F12 hex class sets, living sea-mask pass count"
+  ],
+  "ug3_consequences": "Data plus one maps-site/index.html literal (mobile's app_sha trigger fires); atlas_fn_sha unchanged; cityCanvasSha unchanged by construction (trio held, trio-affecting twins deferred, guarded by plan-shas).",
+  "owner_gate": null,
+  "queue": "Window A, after Anchor 4o is raised; before 'Living · the sheet-wide sea mask (tool)'."
+ },
+ {
+  "id": "Anchor 4",
+  "title": "Anchor 4 · The two DM charts registered: one record, every reader",
+  "track": "anchor",
+  "scope": "maps-site/index.html (unpinned) + maps-site/data/city-registration.json by tools/anchor-register.js from the pick and the centrally written epeshu-fit-at-pick.json (read only; a stale fit returns held): the record is FETCHED at boot, as a 17th getJSON('data/city-registration.json') in the existing boot Promise.all, applied in meshedWorldInit beside CITY_ANCHORS before the first worldCityUpdate and handleHash (never inlined: the tool owns the file and Living reads it through ATLAS.cityRecord), so the mobile first view gains exactly one request; placedAnchor (Anchor 2's pass-through) filled from the record; cityBox/cityMaxZ scale footR by s; every consumer (overlay, both washMake call sites, buildWorldPOIs, worldPOICoord, flyIntoCity, nearestCity, capAt) reads it; Epēshu translate + scale, percent clip-path polygon (print land ∩ chart land, DP 0.25 or 0.5) on the img, SVG sea fill in pCityWash zIndex 2; Summarch translation only; ATLAS.cityRecord; modal chart unchanged; registerCityOverlay literal kept; manifest regenerated. P4's gate replaces dossier P4's unreachable '≤2 screen px at z7.3' (tc-4 [S] best 3.58 atlas px rms; G0-11 [S] no warp); the residual is handled by the clip, the fill and the crossfade. Window B or C: records filigree_slice_c_epeshu_views_superseded in state.json and the central session raises Anchor 4f. Window C (parked directly above Anchor 8, after Anchor 7): the record keeps the cityRecord fields Anchor 7 added and Anchor 7's accept file is re-scored green.",
+  "files": [
+   "maps-site/index.html",
+   "maps-site/data/city-registration.json",
+   "tools/anchor-register.js",
+   "maps-site/data/offline-manifest.json",
+   "docs/anchor/handoff/living-refreeze.json (Window C only, if Living 1 froze first)"
+  ],
+  "depends_on": [
+   "Anchor 4o",
+   "Anchor 2",
+   "Anchor 3"
+  ],
+  "settles": [
+   "shift:canon-art-fit-by-box",
+   "ties:Epēshu",
+   "gap-consumers:C9",
+   "shift:canon-hard-edge-seam",
+   "gap-G0:G0-11",
+   "gap-G0:G0-12",
+   "gap-G0:G0-17",
+   "gap-G8:G8-5",
+   "gap-G8:G8-1",
+   "gap-G8:G8-4",
+   "gap-G8:G8-9",
+   "gap-G8:G8-11",
+   "gap-G9:G9-1",
+   "gap-coasts:tc-4",
+   "gap-coasts:tc-6",
+   "own-atlas:b5",
+   "gap-mobile:C3",
+   "refs:C2"
+  ],
+  "targets": [
+   {
+    "name": "epeshu_fit_at_pick.stale",
+    "value": 0,
+    "unit": "bool as 0/1: a preflight re-fit at the recorded s differs from docs/anchor/measure/epeshu-fit-at-pick.json (then held; central re-fit and re-authoring)",
+    "measured_by": "node tools/anchor-measure.js --probe epeshu-fit --s <pick> --check docs/anchor/measure/epeshu-fit-at-pick.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "reg.epeshu.art_to_print_rms",
+    "value": "<= [sweep rms at s] + 0.10",
+    "unit": "atlas px (dossier 3.58 at 0.6x+3E; 5.88-7.21 at 1.0x); replaces dossier P4's <=2 screen px",
+    "measured_by": "node tools/anchor-measure.js --probe P4",
+    "remeasure_first": true
+   },
+   {
+    "name": "reg.epeshu.print_to_art_rms",
+    "value": "<= [sweep at s] + 0.10",
+    "unit": "atlas px",
+    "measured_by": "node tools/anchor-measure.js --probe P4",
+    "remeasure_first": true
+   },
+   {
+    "name": "reg.consumer_spread",
+    "value": 0.0,
+    "unit": "atlas px across overlay, wash, 19+9 POI halos, worldPOICoord, cityMaxZ, capAt, fly dest",
+    "measured_by": "node tools/anchor-measure.js --probe consumers",
+    "remeasure_first": false
+   },
+   {
+    "name": "reg.halo_to_badge",
+    "value": "<= 0.5",
+    "unit": "screen px at z9",
+    "measured_by": "node tools/anchor-measure.js --probe consumers",
+    "remeasure_first": false
+   },
+   {
+    "name": "seam.band1_visible",
+    "value": "<= [sheet after-clip band 1 at s and chosen DP] * 1.10 + 0.5",
+    "unit": "atlas px2 (today 666.5 at the box)",
+    "measured_by": "node tools/anchor-measure.js --probe P13",
+    "remeasure_first": true
+   },
+   {
+    "name": "seam.band2_visible",
+    "value": "<= [sheet after-clip band 2 at s and chosen DP] * 1.10 + 0.5",
+    "unit": "atlas px2",
+    "measured_by": "node tools/anchor-measure.js --probe P13",
+    "remeasure_first": true
+   },
+   {
+    "name": "clip.polygon_vs_record_screen",
+    "value": "<= 1",
+    "unit": "screen px at rest and every rAF of flyTo, pinch, descend('Epēshu')",
+    "measured_by": "node tools/anchor-measure.js --probe P14",
+    "remeasure_first": true
+   },
+   {
+    "name": "clip.polygon_vs_img_transform_during_zoomanim",
+    "value": "<= 0.5",
+    "unit": "screen px during a button/wheel zoom transition",
+    "measured_by": "node tools/anchor-measure.js --probe P14",
+    "remeasure_first": true
+   },
+   {
+    "name": "clip.ring_hausdorff_to_print_land",
+    "value": "<= DP + 0.5",
+    "unit": "atlas px (static)",
+    "measured_by": "node tools/anchor-measure.js --probe P14",
+    "remeasure_first": true
+   },
+   {
+    "name": "clip.chart_colour_in_seam_band_z7_3",
+    "value": "<= 1",
+    "unit": "% of seam-band screen pixels at z7.3",
+    "measured_by": "node tools/anchor-measure.js --probe P14",
+    "remeasure_first": true
+   },
+   {
+    "name": "fill.deltaE76",
+    "value": "<= 5",
+    "unit": "vs print sea [159,152,117] (wash today 14.1)",
+    "measured_by": "node tools/anchor-measure.js --probe P16",
+    "remeasure_first": true
+   },
+   {
+    "name": "R1.img_vs_box",
+    "value": "<= 1",
+    "unit": "screen px at rest and per frame",
+    "measured_by": "node tools/anchor-measure.js --probe R1",
+    "remeasure_first": false
+   },
+   {
+    "name": "P19.era_move",
+    "value": 0,
+    "unit": "px across modern/war/imperial",
+    "measured_by": "node tools/anchor-measure.js --probe P19",
+    "remeasure_first": false
+   },
+   {
+    "name": "cityMaxZ.epeshu_err",
+    "value": "<= 0.001",
+    "unit": "zoom vs 4+log2(3072/(52*s))",
+    "measured_by": "node tools/anchor-measure.js --probe bands",
+    "remeasure_first": false
+   },
+   {
+    "name": "deeplink.poi_err",
+    "value": "<= 0.5",
+    "unit": "atlas px for #chart=Epēshu&poi=n",
+    "measured_by": "node tools/anchor-measure.js --probe deeplinks",
+    "remeasure_first": false
+   },
+   {
+    "name": "identity_outside_footprints_failing",
+    "value": 0,
+    "unit": "keys/pixels on five profiles vs Anchor 4-before",
+    "measured_by": "node tools/anchor-measure.js --probe identity --ref docs/anchor/captures/anchor-4-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "register_check_exit",
+    "value": 0,
+    "unit": "exit code",
+    "measured_by": "node tools/anchor-register.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "write_vs_expected_bytes_differ",
+    "value": 0,
+    "unit": "bytes (--write on a fresh copy vs the central expected record)",
+    "measured_by": "node tools/anchor-register.js --write (mktemp copy) + cmp",
+    "remeasure_first": false
+   },
+   {
+    "name": "first_view.added_requests",
+    "value": 1,
+    "unit": "requests on every profile (data/city-registration.json); declared_first_view_growth {bytes: the bound, requests: 1}",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (code + one fetched data file: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes, by_cat.data.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; first_load.requests, by_cat.data.requests, repeat_visit.requests and repeat_visit.cache_hits == ref + 1; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys --declare emits outside allowed_declared (scored at red-record time)",
+    "measured_by": "node tools/anchor-measure.js --declare <unit> vs accept allowed_declared",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_identity_failing_keys",
+    "value": 0,
+    "unit": "count (declared set = the one locked in .red.json)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "shots_dir_outside_docs_anchor_shots",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "path check on the capture meta",
+    "remeasure_first": false
+   },
+   {
+    "name": "record_ready_before_first_worldCityUpdate",
+    "value": true,
+    "unit": "bool: placedAnchor returns the record on the first worldCityUpdate and the first handleHash (#chart=Epēshu and #view deep links at boot)",
+    "measured_by": "node tools/anchor-measure.js --probe P9",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "atlas_fn_sha, TILES_V, panes, clock tokens unchanged",
+   "cityCanvasSha unchanged",
+   "A-U11 preview->full swap keeps bounds, clip, fill",
+   "CITY_ANCHORS never written (F10 anchor stays 1236.1,1415)",
+   "allowed_declared = the AN32 leaves of a code unit that adds one boot fetch (bytes and request counts, concrete keys, five profiles) and nothing else",
+   "preflight compares a re-fit at the recorded s with epeshu-fit-at-pick.json; a difference returns held (central re-fit, accept file re-authored); never re-asks"
+  ],
+  "ug3_consequences": "None; the pinned washMake follows the record through its a argument; the placement change is declared in state.json (own-atlas:b5).",
+  "owner_gate": null,
+  "queue": "Window A once 4o is recorded, before 'Mobile · Filigree 3 phone slice pass'; Window B (pick recorded before Anchor 6 reaches the head): directly above Anchor 6, Anchor 4f below it; Window C (pick still open when Anchor 6 reaches the head): directly above Anchor 8, Anchor 4f below it (AN31).",
+  "depends_on_by_window": {
+   "A": [],
+   "B": [
+    "Filigree 4 · Review → punch list"
+   ],
+   "C": [
+    "Filigree 4 · Review → punch list",
+    "Anchor 6",
+    "Anchor 7"
+   ]
+  }
+ },
+ {
+  "id": "Anchor 4f",
+  "title": "Anchor 4f · Filigree slice C Epēshu gate re-shoot (central, filigree tools; Window B or C only)",
+  "track": "anchor (central, filigree tools)",
+  "conditional": "raised only when Anchor 4 runs in Window B or Window C",
+  "scope": "Central-owned; the only step allowed to write docs/filigree/gates/**: re-run Filigree's own slice C Epēshu gate capture against the registered record; never touch gates/hexes.json, gates/hex/*.jpg, gates/3-handtest-questions.json. If Filigree's tools cannot re-shoot a closed gate, record the supersession in docs/anchor/state.json only.",
+  "files": [
+   "docs/filigree/gates/ (slice C Epēshu views only)",
+   "docs/anchor/state.json"
+  ],
+  "depends_on": [
+   "Anchor 4"
+  ],
+  "settles": [],
+  "targets": [
+   {
+    "name": "frozen_filigree_files_changed",
+    "value": 0,
+    "unit": "files",
+    "measured_by": "sha256 of gates/hexes.json, gates/hex/*.jpg, gates/3-handtest-questions.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "superseded_key_recorded",
+    "value": true,
+    "unit": "bool",
+    "measured_by": "docs/anchor/state.json filigree_slice_c_epeshu_views_superseded",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "title avoids 'Filigree data —', 'Filigree 3 stuck unit', 'Filigree 4 punch c'",
+   "done before Anchor 6 (Window B) or before Anchor 8 (Window C)"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "Window B: directly below Anchor 4, above Anchor 6. Window C: directly below Anchor 4, above Anchor 8."
+ },
+ {
+  "id": "Anchor 4r",
+  "title": "Anchor 4r · Registration on real phones (OWNER-RUN, optional)",
+  "track": "anchor (owner-run)",
+  "scope": "iPhone (Safari) and Android: Epēshu and Summarch at z7.3 and the cap, clip edge in a pinch (O28), fill tone, no ease-out after a pan, the print under z11.5. Notes in docs/anchor/devices.json; findings directly above Anchor 5.",
+  "files": [
+   "docs/anchor/devices.json"
+  ],
+  "depends_on": [
+   "Anchor 4"
+  ],
+  "settles": [],
+  "targets": [],
+  "gates": [
+   "gates nothing; a polish run leaves it unchecked and takes the next item"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "After Anchor 4; may fold into Mobile 15 or Anchor 9r."
+ },
+ {
+  "id": "Anchor 3c",
+  "title": "Anchor 3c · The census rows (anchor data)",
+  "track": "anchor",
+  "scope": "tools/anchor-rings.js --write --include census: Shengo, the six trace records (Pomos, Ishin, Pish, Ītor Hāspira, Ūmak-nūs-Ion, Paril), plus any anchor whose marker the census adds or moves; sea fields; alias-table twins; gazetteer and manifest. Then the town set is re-derived (town-set@3c.json); every name the census added is listed and its plan sha taken by name (plan-shas@3c.json holds all N rows, added names flagged); the two samples are frozen once, here, in docs/anchor/measure/samples.json (xmur3('anchor|profiles') and xmur3('anchor|taps') over the sorted names of town-set@3c per kind) and every later accept file reads N, the kind split and the samples from these files (AN33). Never the trio or Epēshu. Preflight reads rulings overrides for AN4, AN5. When checked, the central session (mobile rules, never an anchor agent) sets ref_stale:true in docs/mobile/state.json or re-takes the reference, declaring no cityCanvasSha change.",
+  "files": [
+   "maps-site/data/city-anchors.json",
+   "maps-site/data/maps_markers.json",
+   "maps-site/data/factions.json",
+   "maps-site/data/party.json",
+   "maps-site/data/party-route.json",
+   "maps-site/index.html (literal twins only)",
+   "maps-site/data/gazetteer.json",
+   "maps-site/data/offline-manifest.json",
+   "docs/anchor/data/aliases.json",
+   "docs/anchor/data/exceptions.json",
+   "docs/anchor/measure/town-set@3c.json",
+   "docs/anchor/measure/plan-shas@3c.json",
+   "docs/anchor/measure/samples.json"
+  ],
+  "depends_on": [
+   "Census second pass — orphan ○ dots & unmarkered towns",
+   "Anchor 3"
+  ],
+  "settles": [
+   "gap-G0:G0-4"
+  ],
+  "targets": [
+   {
+    "name": "anchor.moved_ring_dist_max",
+    "value": "<= 0.5",
+    "unit": "atlas px from the glyph's convention point",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor.unmoved_changed",
+    "value": 0,
+    "unit": "rows",
+    "measured_by": "node tools/anchor-rings.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas.trio_changed",
+    "value": 0,
+    "unit": "entries vs Anchor 3c-before",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/anchor-3c-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "cityCanvasSha_changed_profiles",
+    "value": 0,
+    "unit": "profiles (five)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "samples_frozen",
+    "value": 2,
+    "unit": "samples (profiles, taps) in samples.json with the town-set@3c sha; taps sample 5 towns, 4 villages, all ruins, the tool failing if a kind is short",
+    "measured_by": "node tools/anchor-measure.js --freeze-samples",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas_at_3c_rows",
+    "value": "N(town-set@3c)",
+    "unit": "towns per DPR class (all N on desktop and iphone13)",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas",
+    "remeasure_first": false
+   },
+   {
+    "name": "town_set.added_without_plan_sha",
+    "value": 0,
+    "unit": "names in town-set@3c.json not in town-set@1a.json without a plan-shas@3c.json row per DPR class",
+    "measured_by": "node tools/anchor-measure.js --census-set --probe plan-shas --only-added",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (data unit: first_load.{bytes, by_cat.data.bytes} and repeat_visit.bytes <= ref + max(256 B, 1.10 x rehearsal delta), plus html_other/max_asset only if a literal twin in maps-site/index.html is written; request counts unchanged; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys --declare emits outside allowed_declared (scored at red-record time)",
+    "measured_by": "node tools/anchor-measure.js --declare <unit> vs accept allowed_declared",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_identity_failing_keys",
+    "value": 0,
+    "unit": "count (declared set = the one locked in .red.json)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "shots_dir_outside_docs_anchor_shots",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "path check on the capture meta",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "as Anchor 3 for these rows; allowed_declared = the gazetteer/search-row keys plus the AN32 data-unit byte leaves on all five profiles",
+   "writable set = files ∪ anchor-rings --plan alias resolution",
+   "F01-F12 hex report",
+   "central mobile ref_stale step recorded in docs/anchor/state.json"
+  ],
+  "ug3_consequences": "Unchanged, declared; data-only, so the central session marks the mobile reference stale.",
+  "owner_gate": null,
+  "queue": "Directly below 'Census second pass', above Anchor 5."
+ },
+ {
+  "id": "Anchor 5",
+  "title": "Anchor 5 · Registration review",
+  "track": "anchor",
+  "scope": "anchor-review lane 'registration' over Anchors 2, 3, 3c, plus Anchor 4 in Window A. Baseline M1 is a fresh capture taken by the review and serves only this review and Filigree 3 slice C.",
+  "files": [
+   "docs/anchor/measure/final-registration.json",
+   "docs/anchor/review/registration.json"
+  ],
+  "depends_on": [
+   "Anchor 2",
+   "Anchor 3",
+   "Anchor 3c"
+  ],
+  "depends_on_window_a": [
+   "Anchor 4"
+  ],
+  "settles": [],
+  "targets": [
+   {
+    "name": "lane_accept_files_red",
+    "value": 0,
+    "unit": "count on a fresh capture (baseline M1)",
+    "measured_by": "node tools/anchor-drift.js --score (each)",
+    "remeasure_first": false
+   },
+   {
+    "name": "compare_drift",
+    "value": 0,
+    "unit": "deterministic keys",
+    "measured_by": "node tools/anchor-measure.js --compare",
+    "remeasure_first": false
+   },
+   {
+    "name": "page_errors",
+    "value": 0,
+    "unit": "count on five profiles",
+    "measured_by": "node tools/anchor-measure.js --probe errors",
+    "remeasure_first": false
+   },
+   {
+    "name": "data_tool_check_exit",
+    "value": 0,
+    "unit": "exit code",
+    "measured_by": "node tools/anchor-rings.js --check && (Window A) node tools/anchor-register.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "surviving_blocker_or_major",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "anchor-review judge",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "'Anchor later' entries from deferred.json inserted above before it runs",
+   "surviving majors become 'Anchor 5 (fix K)'",
+   "depends_on_window_a: Anchor 4 is required only if epeshu_scale_pick was recorded before 'Mobile · Filigree 3 phone slice pass' reached the head"
+  ],
+  "ug3_consequences": "Re-checked: no pin and no cityCanvasSha change across the lane.",
+  "owner_gate": null,
+  "queue": "Directly below Anchor 3c, above 'Mobile · Filigree 3 phone slice pass'."
+ },
+ {
+  "id": "Anchor 6",
+  "title": "Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)",
+  "track": "anchor",
+  "scope": "tools/anchor-rings.js --write --include trio: Tamaron ◉ (1659,1554), Sokundo ○ (1478,1450), Kanae ○ (1523,1490) at the measured per-glyph convention, detector-refined after a crop check; sea fields; deferred twins (not road geometry); gazetteer and manifest. Preflight 'Anchor 6m': anchor-rings --plan gives the points; anchor-measure --probe G0-3 --coords <points> in fresh pages with page.route-rewritten city-anchors.json on the pre-unit (post-Filigree-4, post-Traced-road-network) tree writes docs/anchor/measure/pre-anchor6/{g0-3.json, plan-shas.json} with atlas_fn_sha and road-data sha, sha-locked in anchor-6.red.json. Mobile accept waives UG3 with a written reason (static gates cover atlas_fn_sha, clock tokens, sim fingerprints) and declares concrete leaves atlas.<p>.cityCanvasSha and atlas.<p>.city_canvas.{Tamaron,Sokundo,Kanae} for the five profiles, plus the AN32 data-unit byte leaves (first_load.{bytes, by_cat.data.bytes}, repeat_visit.bytes; html_other/max_asset if a literal twin is written). Writes docs/anchor/handoff/cityCanvasSha.json; the central line 'Mobile rebase · trio cityCanvasSha re-cut (central)' sits directly below.",
+  "files": [
+   "maps-site/data/city-anchors.json",
+   "maps-site/data/maps_markers.json",
+   "maps-site/data/factions.json",
+   "maps-site/data/party.json",
+   "maps-site/data/party-route.json",
+   "maps-site/index.html (literal twins only)",
+   "maps-site/data/gazetteer.json",
+   "maps-site/data/offline-manifest.json",
+   "docs/anchor/data/aliases.json",
+   "docs/anchor/data/exceptions.json",
+   "docs/anchor/state.json",
+   "docs/anchor/handoff/sea-mask.json",
+   "docs/anchor/handoff/cityCanvasSha.json",
+   "docs/anchor/measure/pre-anchor6/"
+  ],
+  "depends_on": [
+   "Filigree 4 · Review → punch list",
+   "Traced road network (USER FLAG)",
+   "Anchor 5"
+  ],
+  "settles": [
+   "gap-G0:G0-2",
+   "gap-consumers:C5",
+   "own-atlas:c4",
+   "gap-anchor:C6",
+   "gap-anchor:C7"
+  ],
+  "targets": [
+   {
+    "name": "trio.ring_dist_max",
+    "value": "<= 0.5",
+    "unit": "atlas px from the glyph's convention point",
+    "measured_by": "node tools/anchor-measure.js --probe rings",
+    "remeasure_first": true
+   },
+   {
+    "name": "trio.crop_fit_residual",
+    "value": "<= 0.5",
+    "unit": "px (Sokundo, Kanae)",
+    "measured_by": "node tools/anchor-measure.js --probe crop",
+    "remeasure_first": true
+   },
+   {
+    "name": "city_canvas.differing",
+    "value": 3,
+    "unit": "exactly the trio",
+    "measured_by": "node tools/anchor-measure.js --compare-city-canvas docs/anchor/captures/anchor-6-before.json <after> <after2>",
+    "remeasure_first": false
+   },
+   {
+    "name": "city_canvas.keyset_changed",
+    "value": 0,
+    "unit": "keys",
+    "measured_by": "node tools/anchor-measure.js --compare-city-canvas",
+    "remeasure_first": false
+   },
+   {
+    "name": "city_canvas.dpr_gt1_classes",
+    "value": 1,
+    "unit": "classes (1x desktop scored as its own class)",
+    "measured_by": "node tools/anchor-measure.js --compare-city-canvas",
+    "remeasure_first": false
+   },
+   {
+    "name": "city_canvas.unstable",
+    "value": 0,
+    "unit": "count across two captures",
+    "measured_by": "node tools/anchor-measure.js --compare-city-canvas",
+    "remeasure_first": false
+   },
+   {
+    "name": "trio_hash_vs_prediction_mismatch",
+    "value": 0,
+    "unit": "count per DPR class vs docs/anchor/measure/pre-anchor6/g0-3.json (locked in anchor-6.red.json)",
+    "measured_by": "node tools/anchor-measure.js --probe G0-3 --ref docs/anchor/measure/pre-anchor6/g0-3.json",
+    "remeasure_first": true
+   },
+   {
+    "name": "prediction_stale",
+    "value": 0,
+    "unit": "live atlas_fn_sha or road-data sha differs from the prediction file (stale => re-author, never accept)",
+    "measured_by": "node tools/anchor-measure.js --probe pins",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas.unexpected_changed",
+    "value": 0,
+    "unit": "entries outside trio and deferred twins vs Anchor 6-before",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/anchor-6-before.anchor.json",
+    "remeasure_first": true
+   },
+   {
+    "name": "static.atlas_fn_sha_changed",
+    "value": 0,
+    "unit": "entries",
+    "measured_by": "node tools/anchor-measure.js --probe pins",
+    "remeasure_first": false
+   },
+   {
+    "name": "static.clock_tokens_multiset_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-measure.js --probe pins",
+    "remeasure_first": false
+   },
+   {
+    "name": "static.sim_fingerprint_changed",
+    "value": 0,
+    "unit": "profiles x seeds (epeshu, tamar1374; fingerprint, rng_next)",
+    "measured_by": "node tools/anchor-measure.js --probe sim-fingerprint",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_other_keys_changed",
+    "value": 0,
+    "unit": "keys outside allowed_declared and tool-derived regions",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "handoff_after_vs_accepted_capture_mismatch",
+    "value": 0,
+    "unit": "values",
+    "measured_by": "docs/anchor/handoff/cityCanvasSha.json vs docs/anchor/captures/anchor-6.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_rebase_line_present",
+    "value": true,
+    "unit": "bool (directly below Anchor 6 before it is checked)",
+    "measured_by": "grep POLISH.md",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (data unit: <= ref + max(256 B, 1.10 x rehearsal delta); request counts unchanged; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys outside the concrete trio leaves and the AN32 byte leaves",
+    "measured_by": "node tools/anchor-measure.js --declare <unit>",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "mobile accept waives UG3 with the written reason; never declares atlas.*.cityCanvasSha",
+   "Anchor 1b's g0-3.json is never the reference",
+   "no Street 3/4, Living 3 or sea-mask run live",
+   "reports: trio filigree fixtures re-scored read-only; sea-mask pass set; P15 at the trio"
+  ],
+  "ug3_consequences": "The single intended cityCanvasSha change: concrete leaf keys, UG3 waived with a reason and replaced by anchor-measure static gates, counts by --compare-city-canvas, recorded in docs/anchor/handoff/cityCanvasSha.json for the central mobile step.",
+  "owner_gate": null,
+  "queue": "Directly below 'Filigree 4 · Review → punch list' (below Anchor 4f in Window B; in Window C it does not wait for Anchor 4), above 'Mobile rebase · trio cityCanvasSha re-cut (central)' and 'Mobile later · census pin names on phones'; before Street 3 starts (or between its runs) and the sea mask.",
+  "depends_on_by_window": {
+   "B": [
+    "Anchor 4f"
+   ]
+  },
+  "depends_on_note": "The Anchor 4f edge applies only when docs/anchor/state.json anchor4_window = B. In Window A, Anchor 4 precedes through Anchor 5; in Window C (4o still open when Anchor 6 reaches the head), Anchor 4 and 4f park above Anchor 8 and Anchor 6 proceeds (AN31)."
+ },
+ {
+  "id": "Mobile rebase · trio re-cut",
+  "title": "Mobile rebase · trio cityCanvasSha re-cut (central)",
+  "track": "mobile (central, mobile-owned)",
+  "scope": "Central session under the mobile track's rules (never an anchor agent): re-take the mobile reference with tools/mobile-capture.js (--shots-dir outside docs/mobile); check the only change is the trio's atlas.<p>.city_canvas and atlas.<p>.cityCanvasSha values in docs/anchor/handoff/cityCanvasSha.json; record in docs/mobile/state.json rebase[] (or set ref_stale:true) and update docs/mobile/final.json.",
+  "files": [
+   "docs/mobile/state.json",
+   "docs/mobile/final.json"
+  ],
+  "depends_on": [
+   "Anchor 6"
+  ],
+  "settles": [],
+  "targets": [
+   {
+    "name": "changed_keys_outside_handoff",
+    "value": 0,
+    "unit": "keys",
+    "measured_by": "mobile-capture --compare vs docs/anchor/handoff/cityCanvasSha.json (central)",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "must be checked before any later Mobile item runs",
+   "owner answer 5: the one re-cut, recorded once"
+  ],
+  "ug3_consequences": "Records the single declared cityCanvasSha change on the mobile side.",
+  "owner_gate": null,
+  "queue": "Directly below Anchor 6, above 'Mobile later · census pin names on phones'."
+ },
+ {
+  "id": "Anchor 7t",
+  "title": "Anchor 7t · The chart tracer (tool, offline data)",
+  "track": "anchor",
+  "scope": "tools/anchor-trace.js: decode maps-site/charts/{epeshu,summarch} in Playwright Chromium, classify to the budget palette, mask the 28 badges and legend (hand-reviewed trace-masks.json), marching squares + DP at 2/1/0.5 chart px, chunk on CHUNK_PX = 512 aligned to chart px (0,0), POI footprints under badges, ground/hinterland and water kept as fills (AN28); docs/anchor/trace/ and docs/anchor/geom/dm.json (per-chunk sha, CHUNK_PX, manifest). Writes no app file.",
+  "files": [
+   "tools/anchor-trace.js",
+   "docs/anchor/trace/epeshu/",
+   "docs/anchor/trace/summarch/",
+   "docs/anchor/data/trace-masks.json",
+   "docs/anchor/geom/dm.json"
+  ],
+  "depends_on": [
+   "Anchor 1a"
+  ],
+  "settles": [
+   "gap-G0:G0-19",
+   "gap-G0:G0-20",
+   "gap-G0:G0-21"
+  ],
+  "targets": [
+   {
+    "name": "trace_check_two_runs_differ",
+    "value": 0,
+    "unit": "bytes",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "decode.mosaic_sha_mismatch",
+    "value": 0,
+    "unit": "cities vs inputs.<city>.mosaicPixelSha256 (or a centrally recorded per-decoder value with the PIL delta reported)",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "decode.building_count_rel_delta",
+    "value": "<= 2",
+    "unit": "% vs buildingCount.<city>.conn4['6'] (Epēshu 25,371; Summarch 3,772)",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "decode.class_fraction_delta",
+    "value": "<= 1",
+    "unit": "pt vs semanticClasses.<city>.pixelFractionPct",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "epeshu.building_iouVsTracedMask_dp0_5",
+    "value": ">= 0.95",
+    "unit": "IoU (budget 0.966)",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "epeshu.building_iouVsTracedMask_dp1",
+    "value": ">= 0.88",
+    "unit": "IoU (budget 0.883)",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "summarch.building_iouVsTracedMask_dp1",
+    "value": ">= 0.95",
+    "unit": "IoU (budget 0.959)",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "water_coast_iouVsTracedMask",
+    "value": ">= 0.98",
+    "unit": "IoU both cities",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "summarch.wall_iouVsTracedMask",
+    "value": ">= 0.96",
+    "unit": "IoU (budget 0.967)",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "epeshu.building_iouVsRawClassMask_dp0_5",
+    "value": ">= 0.95",
+    "unit": "IoU floor",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "epeshu.water_iouVsRawClassMask",
+    "value": ">= 0.90",
+    "unit": "IoU floor",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": true
+   },
+   {
+    "name": "zero_area_polygons",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "building_px_in_badge_discs",
+    "value": 0,
+    "unit": "px",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "pois_with_footprint",
+    "value": 28,
+    "unit": "of 28",
+    "measured_by": "node tools/anchor-trace.js --check",
+    "remeasure_first": false
+   },
+   {
+    "name": "chunk_px",
+    "value": 512,
+    "unit": "chart px (recorded in dm.json and the manifest)",
+    "measured_by": "docs/anchor/geom/dm.json",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "rehearsed against a central expected output (T1)",
+   "per-chunk vertices and gzip bytes per LOD recorded",
+   "writes no app file",
+   "runs only when anchor-drift --hold is clear"
+  ],
+  "ug3_consequences": "None (static asset from canon art).",
+  "owner_gate": null,
+  "queue": "Floating after Anchor 1a when the hold is clear; listed directly above Anchor 7a; must land before Anchor 7a (its DM rows read 7t's per-chunk counts) and so before Anchor 8."
+ },
+ {
+  "id": "Anchor 7a",
+  "title": "Anchor 7a · Measure the drawn band on the final generator (tool)",
+  "track": "anchor",
+  "scope": "Extends tools/anchor-measure.js: geom-canon.json (recording boundary, class table by op signature, merge/order rules, 0.25 px quantisation, text excluded, golden geomSha vectors for Kanae, Tamaron and one ruin); recorder parity from outside; geometry census per town per LOD (G0 full, G1 DP 0.5 canvas px, G2 DP 1 with census-named decoration classes dropped), keyed with the melded raster's sha; POI footprints (smallest containing building/square polygon, else a 22 CSS px disc at z_native+0.5); budget.json towns[] rows (N from town-set@7a.json, equal to town-set@3c unless a later item changed the set, listed); an INDEPENDENT ceiling fixed in the 7a accept file before the census runs, V_ceiling_phone = 8,500 vertices per view (gap-vecbudget:C1 [S]: the whole counterfactual capital, 2,065 features / 8.5k vertices, in one view; a 7d or P11 result may lower it centrally, never raise it) and V_ceiling_desktop = V_ceiling_phone x (desktop2x CSS area / iphone13 CSS area), recorded with source; the gate constants V_max = min(census max worst view x 1.25, V_ceiling), so the per-town gate against V_ceiling can trip; a DM rows block in bands.json and budget.json from the Anchor 7t trace: per city (Epēshu, Summarch) and per s (the nine sheet columns plus the recorded pick if any) the DP-to-zoom ladder (DP 2 chart px over [z_native, z_native + 0.5), DP 1 to z_native + 1.0, DP 0.5 to 11.5, mirroring G2/G1/G0, same zooms on every device, with the on-screen DP tolerance in CSS px per step) and the worst-view vertices per LOD on iphone13 and desktop2x; P11 timing advisory; bands.json draft with generated and DM LOD thresholds and h2z_source/h2z_min_z (AN26); plan-shas@7a.json; run-time calibration, --jobs, resume. Re-runs in full if a genCityCanvas edit lands before Anchor 7's accept file.",
+  "files": [
+   "tools/anchor-measure.js",
+   "docs/anchor/measure/geom-canon.json",
+   "docs/anchor/measure/geom-shas.json",
+   "docs/anchor/measure/budget.json",
+   "docs/anchor/measure/bands.json",
+   "docs/anchor/measure/drawn-band.json",
+   "docs/anchor/measure/plan-shas@7a.json",
+   "docs/anchor/measure/town-set@7a.json"
+  ],
+  "depends_on": [
+   "Anchor 6",
+   "Anchor 7t",
+   "Filigree 4 · Review → punch list"
+  ],
+  "settles": [
+   "vlod:VL17",
+   "vlod:VL12",
+   "gap-vecbudget:C2",
+   "gap-vecbudget:C3",
+   "gap-vecbudget:C4",
+   "gap-vecbudget:C8",
+   "gap-G7:G7-3",
+   "gap-G7:G7-10",
+   "shift:svg-css-scale-bloom",
+   "shift:gen-jank-frame-drops"
+  ],
+  "targets": [
+   {
+    "name": "self_test_exit",
+    "value": 0,
+    "unit": "exit code",
+    "measured_by": "node tools/anchor-measure.js --self-test",
+    "remeasure_first": false
+   },
+   {
+    "name": "golden_vectors_mismatch",
+    "value": 0,
+    "unit": "of 3 (Kanae, Tamaron, one ruin)",
+    "measured_by": "node tools/anchor-measure.js --probe geom",
+    "remeasure_first": false
+   },
+   {
+    "name": "recorder_parity.plan_shas_diff",
+    "value": 0,
+    "unit": "towns per DPR class (all N on desktop and iphone13; the samples.json 12-town sample on the other three)",
+    "measured_by": "node tools/anchor-measure.js --probe recorder-parity",
+    "remeasure_first": false
+   },
+   {
+    "name": "geom_shas_rows",
+    "value": "N x 3",
+    "unit": "rows (N from town-set@7a.json; 408 if N = 136)",
+    "measured_by": "node tools/anchor-measure.js --probe geom",
+    "remeasure_first": false
+   },
+   {
+    "name": "geom_shas_unequal_per_dpr_class_or_runs",
+    "value": 0,
+    "unit": "towns",
+    "measured_by": "node tools/anchor-measure.js --probe geom",
+    "remeasure_first": false
+   },
+   {
+    "name": "geom.lod_levels_per_town",
+    "value": ">= 2",
+    "unit": "levels for N/N towns",
+    "measured_by": "node tools/anchor-measure.js --probe geom",
+    "remeasure_first": false
+   },
+   {
+    "name": "pois_without_footprint",
+    "value": 0,
+    "unit": "POIs over all N towns",
+    "measured_by": "node tools/anchor-measure.js --probe geom",
+    "remeasure_first": false
+   },
+   {
+    "name": "footprints_with_two_pois",
+    "value": 0,
+    "unit": "footprints",
+    "measured_by": "node tools/anchor-measure.js --probe geom",
+    "remeasure_first": false
+   },
+   {
+    "name": "budget.town_rows",
+    "value": "N",
+    "unit": "rows (two runs equal)",
+    "measured_by": "node tools/anchor-measure.js --probe budget",
+    "remeasure_first": false
+   },
+   {
+    "name": "budget_constants_present",
+    "value": 4,
+    "unit": "V_ceiling_phone, V_ceiling_desktop (fixed before the census, with source) and V_max_phone, V_max_desktop (min of census x 1.25 and the ceiling)",
+    "measured_by": "node tools/anchor-measure.js --probe budget",
+    "remeasure_first": true
+   },
+   {
+    "name": "budget.towns_over_vceiling_phone_at_coarsest",
+    "value": 0,
+    "unit": "towns whose coarsest-LOD worst view exceeds V_ceiling_phone (independent of the census, so it can trip; else 'Anchor later · generated-town budget' above Anchor 7)",
+    "measured_by": "node tools/anchor-measure.js --probe budget",
+    "remeasure_first": true
+   },
+   {
+    "name": "dm_rows.missing",
+    "value": 0,
+    "unit": "cells missing in the DM block (2 cities x s columns x 3 LODs x {zoom range, CSS-px tolerance, worst-view vertices on iphone13 and desktop2x})",
+    "measured_by": "node tools/anchor-measure.js --probe dm-budget",
+    "remeasure_first": false
+   },
+   {
+    "name": "dm_rows.over_vceiling_phone_at_pick",
+    "value": 0,
+    "unit": "LOD steps of a DM city whose worst view exceeds V_ceiling_phone at the recorded s (at every column if 4o is open; reported, and a trip raises 'Anchor later · DM chart budget' above Anchor 8)",
+    "measured_by": "node tools/anchor-measure.js --probe dm-budget",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas_at_7a_rows",
+    "value": "N",
+    "unit": "towns per DPR class",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas",
+    "remeasure_first": false
+   },
+   {
+    "name": "app_tree_sha_changed",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "sha256 of maps-site/**",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "rehearsed against central golden vectors (T1)",
+   "two runs equal on deterministic keys",
+   "parity failure raises 'Anchor later · geometry sibling fork' (never a silent fork)",
+   "P11 and all timing keys advisory (AN25); V_ceiling is fixed in the accept file before the census and is never derived from it",
+   "background job with --jobs; wall-time estimate recorded"
+  ],
+  "ug3_consequences": "None in the repo.",
+  "owner_gate": null,
+  "queue": "After Street 4 (or between Street 3 runs, never beside a Street 3/4/punch run), after Anchor 6; before Living 1."
+ },
+ {
+  "id": "Anchor 7d",
+  "title": "Anchor 7d · Drawn-city frame feel on real phones (OWNER-RUN, optional)",
+  "track": "anchor (owner-run)",
+  "scope": "After 7a, before Anchor 7's accept file: on an iPhone and an Android phone, pinch and flyIntoCity past the hand-off on a throwaway build (the Anchor 7 rehearsal copy, served from a mktemp tree, never port 8544) of the drawn Kanae, Tamaron and the Epēshu trace at the provisional V_max_phone. Results to docs/anchor/devices.json; confirm or lower the constants (appended to budget.json). If declined or not run when Anchor 7 queues, the central session records AN25's risk acceptance and 9r becomes the confirmation.",
+  "files": [
+   "docs/anchor/devices.json",
+   "docs/anchor/measure/budget.json"
+  ],
+  "depends_on": [
+   "Anchor 7a"
+  ],
+  "settles": [],
+  "targets": [],
+  "gates": [
+   "gates nothing; a polish run leaves it unchecked and takes the next item"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "Directly below Anchor 7a; may share Mobile 15's or Anchor 4r's session."
+ },
+ {
+  "id": "Anchor 7",
+  "title": "Anchor 7 · Detail past the plan: the drawn-city layer and every generated town",
+  "track": "anchor",
+  "scope": "maps-site/index.html (unpinned): genCityGeom records the one existing genCityCanvas call per geom-canon.json into CITYVEC keyed by (town, raster sha), written in the same synchronous step as each registerCityOverlay call site; LODs G0/G1/G2 and POI footprints; per-class bbox cull; one cityDraw canvas layer in pCity: crisp per-frame redraw on zoom/move (flyTo, pinch), L.Renderer-style transform on zoomanim (<= 250 ms) and crisp redraw on zoomend; paints its own opaque ground and fades in above the unchanged plan over [z_native, z_native+0.25]; plan and wash never faded (overlayOpacity/worldOpacityUpdate untouched); capAt 11.5 inside a generated town's 3·footR once cityRecord.hasDrawn (the DM cities get theirs in Anchor 8); clicks through the A-U3 resolver with candidates collapsed per (town, POI n); hooks cityGeomSha(name, lod), drawnStats (vertices after cull, paths, active LOD), cityRecord extended.",
+  "files": [
+   "maps-site/index.html"
+  ],
+  "depends_on": [
+   "Anchor 7a",
+   "Anchor 6",
+   "Anchor 5"
+  ],
+  "settles": [
+   "gap-vecbudget:C1",
+   "gap-vecbudget:C5",
+   "gap-vecbudget:C7",
+   "vlod:VL9",
+   "gap-G7:G7-1",
+   "own-atlas:d3"
+  ],
+  "targets": [
+   {
+    "name": "geom_parity.mismatched",
+    "value": 0,
+    "unit": "of N towns x 3 LODs (N from town-set@7a; live vs geom-shas.json, per DPR class, two runs)",
+    "measured_by": "node tools/anchor-measure.js --probe geom-live",
+    "remeasure_first": false
+   },
+   {
+    "name": "golden_vectors_live_mismatch",
+    "value": 0,
+    "unit": "of 3",
+    "measured_by": "node tools/anchor-measure.js --probe geom-live",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.geom_raster_pair_mismatch",
+    "value": 0,
+    "unit": "towns (CITYVEC raster key vs live CITYREG url hash) after settle on descend, setView and deep-link paths; synthetic pair before the mask lands",
+    "measured_by": "node tools/anchor-measure.js --probe geom-pair",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_shas_vs_before",
+    "value": 0,
+    "unit": "differing towns vs Anchor 7-before (= plan-shas@7a.json)",
+    "measured_by": "node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/anchor-7-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.vertices_per_view_phone",
+    "value": "<= V_max_phone",
+    "unit": "post-cull vertices at the active LOD (V_max_phone = min(census x 1.25, V_ceiling_phone), budget.json)",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": true
+   },
+   {
+    "name": "drawn.vertices_per_view_desktop",
+    "value": "<= V_max_desktop",
+    "unit": "post-cull vertices at the active LOD",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": true
+   },
+   {
+    "name": "budget.towns_over_vceiling_phone_at_coarsest",
+    "value": 0,
+    "unit": "towns (against the independent V_ceiling_phone)",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.lod_vs_budget_mismatch",
+    "value": 0,
+    "unit": "views where drawnStats().lod differs from budget.json",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.merged_paths",
+    "value": "<= 30",
+    "unit": "paths per frame",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.unlisted_raster_op_classes",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.geometry_bytes_fetched",
+    "value": 0,
+    "unit": "bytes",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.opacity_below_z_native",
+    "value": 0,
+    "unit": "opacity",
+    "measured_by": "node tools/anchor-measure.js --probe bands",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.opacity_at_z_native_plus_0_25",
+    "value": 1,
+    "unit": "opacity",
+    "measured_by": "node tools/anchor-measure.js --probe bands",
+    "remeasure_first": false
+   },
+   {
+    "name": "overlay_wash_opacity_vs_overlayOpacity",
+    "value": 0,
+    "unit": "swept zooms where CITYVIEW.overlay/wash opacity != overlayOpacity(z)",
+    "measured_by": "node tools/anchor-measure.js --probe bands",
+    "remeasure_first": false
+   },
+   {
+    "name": "opacity_fn_source_sha_changed",
+    "value": 0,
+    "unit": "functions (worldOpacityUpdate, overlayOpacity)",
+    "measured_by": "node tools/anchor-measure.js --probe pins",
+    "remeasure_first": false
+   },
+   {
+    "name": "plan_px_through_drawn_footprint_at_z_native_plus_0_25",
+    "value": 0,
+    "unit": "px",
+    "measured_by": "node tools/anchor-measure.js --probe ground",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.vs_raster_offset",
+    "value": 0.0,
+    "unit": "atlas px at rest and every rAF of flyTo and pinch",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-offset",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.vs_overlay_offset_during_zoomanim",
+    "value": "<= 0.5",
+    "unit": "screen px during a discrete-zoom transition",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-offset",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.stroke_width_spread",
+    "value": "<= 0.25",
+    "unit": "CSS px at rest across the band",
+    "measured_by": "node tools/anchor-measure.js --probe strokes",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.pois_tested",
+    "value": ">= 36",
+    "unit": "POIs (samples.json taps sample frozen at Anchor 3c: 5 towns, 4 villages, all 3 ruins; iphone13 + pixel7)",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.poi_open_rate",
+    "value": 100,
+    "unit": "% at footprint centroid, z_native + 0.5 (frozen 12-town sample)",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.wrong_card",
+    "value": 0,
+    "unit": "count (frozen 12-town sample: 5 towns, 4 villages, all 3 ruins)",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.chooser_own_poi",
+    "value": 0,
+    "unit": "choosers raised by a footprint and its own badge",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.plain_building_cards",
+    "value": 0,
+    "unit": "cards opened",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.all_towns",
+    "value": 100,
+    "unit": "% of gen.pois footprints over N/N towns resolving to their own card (0 wrong, 0 misses; one plain-building centroid per town opens none)",
+    "measured_by": "node tools/anchor-measure.js --probe taps-all",
+    "remeasure_first": false
+   },
+   {
+    "name": "rest.halo_px_and_text_nodes",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-measure.js --probe rest",
+    "remeasure_first": false
+   },
+   {
+    "name": "first_view.added_requests",
+    "value": 0,
+    "unit": "requests on iphone13",
+    "measured_by": "node tools/anchor-measure.js --probe firstview",
+    "remeasure_first": false
+   },
+   {
+    "name": "first_view.byte_growth_iphone13",
+    "value": "<= [set centrally from the rehearsal reference patch's first-view delta + 10 %]",
+    "unit": "B on iphone13, the same bound as the declared atlas.iphone13.first_load.bytes leaf (AN32), so the target and the declaration agree",
+    "measured_by": "node tools/anchor-measure.js --probe firstview",
+    "remeasure_first": true
+   },
+   {
+    "name": "cityCanvasSha_changed_profiles",
+    "value": 0,
+    "unit": "profiles",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (code unit: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys --declare emits outside allowed_declared (scored at red-record time)",
+    "measured_by": "node tools/anchor-measure.js --declare <unit> vs accept allowed_declared",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_identity_failing_keys",
+    "value": 0,
+    "unit": "count (declared set = the one locked in .red.json)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "shots_dir_outside_docs_anchor_shots",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "path check on the capture meta",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "atlas_fn_sha, clock tokens 1/2, panes unchanged",
+   "Anchor 2 camera probes still green",
+   "allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+   "zero console errors",
+   "timings recorded, advisory",
+   "7a re-run first if genCityCanvas changed since 7a",
+   "tap sample read from docs/anchor/measure/samples.json (frozen at Anchor 3c, xmur3('anchor|taps') over sorted names per kind); N and the kind split read from town-set@7a.json; the tool fails if a kind has fewer members than asked"
+  ],
+  "ug3_consequences": "Unchanged and gated: the sibling calls the pinned genCityCanvas, never edits it; trio entries stay raster data: URLs.",
+  "owner_gate": null,
+  "queue": "After Anchor 7a (and 7d if run); between Street 3 runs or after Street 4; before Living 1."
+ },
+ {
+  "id": "Living re-freeze · LV5/LV6 after Anchor 4",
+  "title": "Living re-freeze · LV5/LV6 after Anchor 4 (central, living-owned; Window C only)",
+  "track": "living (central)",
+  "conditional": "raised only if Living 1 froze docs/living/gates/views.json before Anchor 4 landed (Window C with 4o open when Living 1 reached the head); the central session raises it only once Anchor 4 has landed, so it never exists while 4o is open and never appears in a 4o blocked_by in the plan preview",
+  "scope": "The central session, under the living track's rules (never an anchor agent), re-freezes the views whose frame meets the Epēshu or Summarch wash extent (footprint x 1.7) at z >= 6.8 (LV5 and LV6 at HEAD), by the rule docs/living/README.md gives ('delete docs/living/gates/views.json and docs/living/gates/view/ to re-freeze'), reading docs/anchor/handoff/living-refreeze.json (the LV ids, the city-registration.json sha, the views' before/after stills).",
+  "files": [
+   "docs/living/gates/ (living-owned)",
+   "docs/anchor/handoff/living-refreeze.json"
+  ],
+  "depends_on": [
+   "Anchor 4",
+   "Living 1 · Research → living bible (USER REQUEST)"
+  ],
+  "settles": [],
+  "targets": [
+   {
+    "name": "refrozen_views_outside_handoff",
+    "value": 0,
+    "unit": "LV views re-frozen that the hand-off does not name",
+    "measured_by": "diff docs/living/gates/views.json against the hand-off list",
+    "remeasure_first": false
+   },
+   {
+    "name": "handoff_reg_sha_mismatch",
+    "value": 0,
+    "unit": "the city-registration.json sha in the hand-off vs the live file",
+    "measured_by": "sha256",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "never written by an anchor agent",
+   "before Living 2 resumes any frozen probe that reads LV5/LV6"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "Window C only: directly below Anchor 4 (and 4f), above Anchor 8."
+ },
+ {
+  "id": "Anchor 8",
+  "title": "Anchor 8 · Detail past the chart: Epēshu and Summarch drawn from the DM charts",
+  "track": "anchor",
+  "scope": "Extend capAt and cityRecord for the two DM cities: cityRecord('Epēshu'|'Summarch').hasDrawn = true, top = Z_STREET 11.5, catchment = 3·footR·s around placedAnchor (the Anchor 4 record), so the camera can enter [z_native, 11.5] there; flyIntoCity still lands at z_native - 0.5. LOD by zoom from the bands.json DM rows at the recorded s (DP 2 over [z_native, z_native + 0.5), DP 1 to z_native + 1.0, DP 0.5 above). Install the 7t trace as maps-site/drawn/{epeshu,summarch}/<lod>/<cx>_<cy>.json (CHUNK_PX 512) + manifest, ?t=VEC_V; cityDraw gains view-centre chunk loading, the DM LOD ladder, LRU; fetches only past z_native - 0.25; traced ground and water painted as the layer's own ground (AN28); AN16 frame rule; placement only through placedAnchor and the Anchor 4 record, same clip; 28 canon POIs open their card, collapsed per POI identity; chunk caps derived per profile from the viewport footprint and CHUNK_PX (formula in bands.json); in-flight cap 4 as a labelled design constant; manifest regenerated.",
+  "files": [
+   "maps-site/index.html",
+   "maps-site/drawn/epeshu/",
+   "maps-site/drawn/summarch/",
+   "maps-site/data/offline-manifest.json",
+   "docs/anchor/measure/bands.json"
+  ],
+  "depends_on": [
+   "Anchor 7t",
+   "Anchor 7",
+   "Anchor 4"
+  ],
+  "settles": [
+   "gap-G0:G0-18",
+   "gap-G7:G7-9",
+   "refs:C9",
+   "gap-G0:G0-13"
+  ],
+  "targets": [
+   {
+    "name": "capAt.dm_catchment",
+    "value": 11.5,
+    "unit": "zoom inside each DM catchment (3·footR·s around the registered centre, Epēshu and Summarch), and Z_OPEN_MAX outside it",
+    "measured_by": "node tools/anchor-measure.js --probe capAt",
+    "remeasure_first": false
+   },
+   {
+    "name": "cityRecord.dm_hasDrawn_top",
+    "value": true,
+    "unit": "bool: cityRecord('Epēshu') and cityRecord('Summarch') report hasDrawn true and top 11.5",
+    "measured_by": "node tools/anchor-measure.js --probe bands",
+    "remeasure_first": false
+   },
+   {
+    "name": "fly.dm_landing_zoom_err",
+    "value": "<= 0.01",
+    "unit": "zoom vs z_native - 0.5 for flyIntoCity Epēshu and Summarch (the fly still lands on the painted chart)",
+    "measured_by": "node tools/anchor-measure.js --probe P9",
+    "remeasure_first": false
+   },
+   {
+    "name": "pinch.dm_drawn_opacity_at_z_native_plus_0_25",
+    "value": 1,
+    "unit": "opacity after a scripted pinch from z_native - 0.5 to z_native + 0.25 with no fly, both DM cities",
+    "measured_by": "node tools/anchor-measure.js --probe band-entry",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor2_accept_rescored_red",
+    "value": 0,
+    "unit": "keys red when Anchor 2's accept file is re-scored on the Anchor 8 capture (camera probes still green)",
+    "measured_by": "node tools/anchor-drift.js --score docs/anchor/accept/anchor-2.json --capture docs/anchor/captures/anchor-8.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.lod_vs_bands_mismatch",
+    "value": 0,
+    "unit": "swept views where drawnStats().lod differs from the bands.json DM ladder at the recorded s",
+    "measured_by": "node tools/anchor-measure.js --probe bands",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.vs_overlay_offset",
+    "value": 0.0,
+    "unit": "atlas px (19 + 9 badges)",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-offset",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.water_edge_vs_overlay",
+    "value": "<= DP of the LOD bands.json serves at z_native for the recorded s (DP 2 chart px, converted to atlas px) + 0.10",
+    "unit": "atlas px",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-offset",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.coast_vs_print_rms",
+    "value": "<= [Anchor 4 accepted P4] + 0.10",
+    "unit": "atlas px",
+    "measured_by": "node tools/anchor-measure.js --probe P4",
+    "remeasure_first": true
+   },
+   {
+    "name": "drawn.seam_bands_visible",
+    "value": "<= [Anchor 4 accepted P13 at that LOD]",
+    "unit": "atlas px2",
+    "measured_by": "node tools/anchor-measure.js --probe P13",
+    "remeasure_first": true
+   },
+   {
+    "name": "drawn.vertices_per_view_phone",
+    "value": "<= V_max_phone",
+    "unit": "vertices per swept view (V_max_phone; the bands.json DM row at the recorded s gives the expected worst view per LOD)",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": true
+   },
+   {
+    "name": "drawn.vertices_per_view_desktop",
+    "value": "<= V_max_desktop",
+    "unit": "vertices",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-sweep",
+    "remeasure_first": true
+   },
+   {
+    "name": "chunks.requests_per_band_entry",
+    "value": "<= [derived: (ceil(vw/CHUNK_PX)+1) x (ceil(vh/CHUNK_PX)+1) + prefetch ring, per profile at z_native - 0.25]",
+    "unit": "requests",
+    "measured_by": "node tools/anchor-measure.js --probe chunks",
+    "remeasure_first": true
+   },
+   {
+    "name": "chunks.in_flight_max",
+    "value": "<= 4",
+    "unit": "requests (design constant: per-origin concurrency, chosen 4)",
+    "measured_by": "node tools/anchor-measure.js --probe chunks",
+    "remeasure_first": true
+   },
+   {
+    "name": "chunks.bytes_first_band_entry",
+    "value": "<= [set centrally from 7t sizes]",
+    "unit": "KB gzip",
+    "measured_by": "node tools/anchor-measure.js --probe chunks",
+    "remeasure_first": true
+   },
+   {
+    "name": "plan_px_through_drawn_footprint_at_z_native_plus_0_25",
+    "value": 0,
+    "unit": "px",
+    "measured_by": "node tools/anchor-measure.js --probe ground",
+    "remeasure_first": false
+   },
+   {
+    "name": "installed_vs_trace_sha_mismatch",
+    "value": 0,
+    "unit": "files",
+    "measured_by": "sha256 vs docs/anchor/geom/dm.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "requests_without_VEC_V",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-measure.js --probe chunks",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.poi_open",
+    "value": 28,
+    "unit": "of 28 at z_native + 0.5 (iphone13, pixel7)",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "taps.wrong_card",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-measure.js --probe taps",
+    "remeasure_first": false
+   },
+   {
+    "name": "drawn.vs_overlay_offset_during_zoomanim",
+    "value": "<= 0.5",
+    "unit": "screen px",
+    "measured_by": "node tools/anchor-measure.js --probe drawn-offset",
+    "remeasure_first": false
+   },
+   {
+    "name": "bytes_below_z_native_minus_0_25",
+    "value": 0,
+    "unit": "bytes",
+    "measured_by": "node tools/anchor-measure.js --probe chunks",
+    "remeasure_first": false
+   },
+   {
+    "name": "overlay_below_z_native_diff",
+    "value": 0,
+    "unit": "px inside the footprint at z7.3 vs Anchor 8-before",
+    "measured_by": "node tools/anchor-measure.js --probe footprint-shots --ref docs/anchor/captures/anchor-8-before.anchor.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile.byte_leaves_out_of_bound",
+    "value": 0,
+    "unit": "declared byte/request leaves outside their bound on all five profiles (code unit (drawn chunks are lazy and never in the first view): first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)",
+    "measured_by": "anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "declare.surplus_keys",
+    "value": 0,
+    "unit": "keys --declare emits outside allowed_declared (scored at red-record time)",
+    "measured_by": "node tools/anchor-measure.js --declare <unit> vs accept allowed_declared",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_identity_failing_keys",
+    "value": 0,
+    "unit": "count (declared set = the one locked in .red.json)",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "shots_dir_outside_docs_anchor_shots",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "path check on the capture meta",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "manifest --check exits 0",
+   "cityCanvasSha, pins, panes, clock tokens unchanged",
+   "allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+   "first view +0 requests",
+   "nothing at rest; no labels (R4, R7)",
+   "M1 never used as a reference"
+  ],
+  "ug3_consequences": "None (canon static data outside CITYREG).",
+  "owner_gate": null,
+  "queue": "After Anchor 7; before Anchor 9 and Living 1.",
+  "depends_on_by_window": {
+   "C": [
+    "Anchor 4f"
+   ]
+  },
+  "depends_on_note": "Also any 'Anchor later · DM chart budget' entry present in POLISH above it."
+ },
+ {
+  "id": "Anchor 9",
+  "title": "Anchor 9 · Drawn-city review",
+  "track": "anchor",
+  "scope": "anchor-review lane 'drawn' over Anchors 6, 7a, 7t, 7, 8 (+ Anchor 4 if it ran in Window B or C); freezes bands.json (generated and DM ladders) for Living 2 with h2z_source:'cityDraw' and h2z_min_z (AN26).",
+  "files": [
+   "docs/anchor/final.json",
+   "docs/anchor/measure/bands.json",
+   "docs/anchor/review/drawn.json"
+  ],
+  "depends_on": [
+   "Anchor 8"
+  ],
+  "settles": [],
+  "targets": [
+   {
+    "name": "geom_reproduction_mismatch",
+    "value": 0,
+    "unit": "towns x LODs + chunks (geom-shas.json, geom/dm.json vs live)",
+    "measured_by": "node tools/anchor-measure.js --probe geom-live",
+    "remeasure_first": false
+   },
+   {
+    "name": "budget_sweeps_red",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/anchor-drift.js --score (each)",
+    "remeasure_first": false
+   },
+   {
+    "name": "cityCanvasSha_changes_besides_anchor6",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+    "remeasure_first": false
+   },
+   {
+    "name": "mobile_rebase_line_checked",
+    "value": true,
+    "unit": "bool",
+    "measured_by": "grep POLISH.md",
+    "remeasure_first": false
+   },
+   {
+    "name": "anchor4_targets_red_M2",
+    "value": 0,
+    "unit": "count on M2, a fresh capture Anchor 9 takes",
+    "measured_by": "node tools/anchor-drift.js --score docs/anchor/accept/anchor-4.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "bands_json_has_h2z_fields",
+    "value": true,
+    "unit": "bool",
+    "measured_by": "docs/anchor/measure/bands.json",
+    "remeasure_first": false
+   },
+   {
+    "name": "page_errors",
+    "value": 0,
+    "unit": "count on five profiles",
+    "measured_by": "node tools/anchor-measure.js --probe errors",
+    "remeasure_first": false
+   },
+   {
+    "name": "surviving_blocker_or_major",
+    "value": 0,
+    "unit": "count",
+    "measured_by": "anchor-review judge",
+    "remeasure_first": false
+   },
+   {
+    "name": "dm_capAt_and_band_green",
+    "value": true,
+    "unit": "bool: Anchor 8 capAt, landing and pinch-entry targets green on M2",
+    "measured_by": "node tools/anchor-drift.js --score docs/anchor/accept/anchor-8.json --capture <M2>",
+    "remeasure_first": false
+   }
+  ],
+  "gates": [
+   "'Anchor later' entries inserted above first",
+   "surviving majors become 'Anchor 9 (fix K)'"
+  ],
+  "ug3_consequences": "Re-checked: the Anchor 6 re-cut is the only cityCanvasSha change.",
+  "owner_gate": null,
+  "queue": "After Anchor 8; before Living 1, unless Anchor 4 is parked by an open 4o (Window C), in which case Living 1 does not wait (AN31)."
+ },
+ {
+  "id": "Anchor 9r",
+  "title": "Anchor 9r · Drawn cities on real phones (OWNER-RUN, optional)",
+  "track": "anchor (owner-run)",
+  "scope": "iPhone and Android: pinch past Epēshu's and a town's hand-off; fly in and leave; pan out to sea at z9; the clip edge; tap a footprint and a plain building; frame feel. If 7d did not run, this is the AN25 confirmation and may raise 'Anchor later · lower V_max_phone'.",
+  "files": [
+   "docs/anchor/devices.json"
+  ],
+  "depends_on": [
+   "Anchor 9"
+  ],
+  "settles": [],
+  "targets": [],
+  "gates": [
+   "gates nothing; a polish run leaves it unchecked and takes the next item"
+  ],
+  "ug3_consequences": "None.",
+  "owner_gate": null,
+  "queue": "After Anchor 9; may share Mobile 15's session."
+ }
+]
