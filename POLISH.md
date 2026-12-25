@@ -295,6 +295,16 @@ Agents never run git.
     hooks a same-origin three.min.js from its load event (SIM_LOCAL_HOOK, self-tested and checked
     in a browser), the sim lane re-takes a both-surface reference before D4 (ref_stale), and D4's
     acceptance scores desktop identity against that reference instead of R1.
+  - Second run (2026-12-25): D4 passed (three r128 and IM Fell English served from vendor/, no
+    foreign origins). S-U1 met its own bullets and failed only on keys its accept file never
+    declared: a turned phone is a coarse pointer too, so landscape text rose to 13 px (was 10.5) and
+    18 controls that could not be reached on a turned phone became reachable in ≤ 2 taps; the
+    coarse-pointer CSS and the masthead script add 1,166 B to the first view; and the landscape
+    close view drew 28 calls instead of 29 because the reach probe walks more ledger states on the
+    virtual clock before the views are taken (canvas size unchanged, portrait views unchanged).
+    Central ruling: those keys are declared, first-view growth ≤ 2,048 B and 0 requests, and the
+    run's final page (rebuilt byte-for-byte from its edit log) passes every check against the
+    ruled file, so the rerun starts from it. S-U2 was skipped behind it.
 - [ ] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
@@ -328,6 +338,10 @@ Agents never run git.
     "sim_after_mobile_pass" features grep-confirmed in index.html (else the street block's sentence
     is edited).
   - Prerequisites: Mobile 10-13. Must pass before Street 1.
+  - Carry (D4 review, one minor and two nits): opened from disk (file://), index.html logs two
+    console errors (the crossorigin script refused, then the fallback) before three.js loads; the
+    load-failure message still says three.js "failed to load from CDN"; README still says three.js
+    r128 comes from a CDN.
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night
