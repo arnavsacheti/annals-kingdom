@@ -477,7 +477,8 @@
       "standard sheet: no scrim, map pans while the drawer is at peek; handle >= 48 px; every control with primary:true in controls.json (metrics.md section 5) has its centre inside the bottom 25% of the viewport",
       "landscape 844x340: drawer is a right-side sheet <= 50% wide, no horizontal overflow",
       "desktop and desktop2x DOM layout and shots identical to R1",
-      "new aria-labels and titles use table vocabulary and are listed under \"Player-visible strings\" in docs/mobile/README.md: handle \"Draw the sheet up or down\", layers \"Layers of the chart\", close \"Close the card\"; never menu, drawer, modal, dismiss, toggle or \"Drag handle\""
+      "new aria-labels and titles use table vocabulary and are listed under \"Player-visible strings\" in docs/mobile/README.md: handle \"Draw the sheet up or down\", layers \"Layers of the chart\", close \"Close the card\"; never menu, drawer, modal, dismiss, toggle or \"Drag handle\"",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 6"
   },
@@ -502,7 +503,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/A-U10.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "coarse + portrait: minZoom = min(fillZoom, fitWidthZoom); share_visible at The Whole Chart >= 0.95 on iphone13 (was 0.361) and pixel7 (was 0.29-0.30)",
       "pixels sampled outside the chart rect equal the parchment colour (no void)",
-      "ATLAS.tiers() b, c and d unchanged from A-U2 on every profile (from B0 when A-U2 is deferred-5b); `a` is reported per profile and is expected to drop on coarse portrait because minZoom is lowered here; desktop minZoom and The Whole Chart view identical to R1"
+      "ATLAS.tiers() b, c and d unchanged from A-U2 on every profile (from B0 when A-U2 is deferred-5b); `a` is reported per profile and is expected to drop on coarse portrait because minZoom is lowered here; desktop minZoom and The Whole Chart view identical to R1",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 6",
     "owner_gate": {
@@ -538,7 +540,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/A-U11.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "tools/art-previews.js (ImageMagick convert, 720 px long side, fixed quality) is byte-identical on rerun; each preview <= 180 KB",
       "#chart=Epēshu: bytes before the full image starts <= 250 KB; no asset > 500 KB has a requestWillBeSent timestamp (CDP) earlier than its preview's (was 2,171,881 B first)",
-      "after load the full image is the same file and the final shot equals R1 at max zoom; registerCityOverlay literal kept"
+      "after load the full image is the same file and the final shot equals R1 at max zoom; registerCityOverlay literal kept",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 6"
   },
@@ -570,7 +573,8 @@
       "a changed index.html on the server shows \"A newer chart has been drawn — unroll it\" within one reload; sw-kill.js unregisters and deletes every cache",
       "manifest regenerated with --atlas; --check passes",
       "test matrix (origin, flag, scope): (1) http://localhost:PORT/ no flag: 0 registrations; (2) same with ?sw=1: registers with scope \"/\" (the atlas served from its own root); (3) Pages replay http://localhost:PORT/annals-kingdom/ and /annals-kingdom/maps-site/ with ?sw=1: the atlas worker scope is /annals-kingdom/maps-site/ and does not control the sim page; (4) the production path (HTTPS host, no flag) is tested only as the pure function, true; webdriver true and localhost both false. Sandbox cannot verify a real HTTPS host: that row is proposal until Mobile 15",
-      "the \"changed index.html\" check uses tools/mobile-capture.js --mutate-html, which serves a temp copy of the tree whose index.html has one trailing `<!-- v2 -->` comment appended after the first visit"
+      "the \"changed index.html\" check uses tools/mobile-capture.js --mutate-html, which serves a temp copy of the tree whose index.html has one trailing `<!-- v2 -->` comment appended after the first visit",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 7"
   },
@@ -597,7 +601,8 @@
       "nothing downloads until the tap (with and without emulated Save-Data, 10 s watch); the tap calls navigator.storage.persist() once",
       "after Keep + context.setOffline(true): the kept era pans z0-4 with 0 failed tile requests and the open city chart opens; the Elder Chart (R14's era layer) is kept only if it was on",
       "the row is re-offered while the pack is incomplete or storage.persisted() is false",
-      "\"Keep the chart lit\" present iff \"wakeLock\" in navigator && isSecureContext; a rejected request (Chromium under automation may reject) is handled with 0 console errors; lock released on hidden, re-taken on visible when granted; the real lock and storage.persisted() are proposal until Mobile 15, the sandbox pass condition is the presence rule plus the handled rejection"
+      "\"Keep the chart lit\" present iff \"wakeLock\" in navigator && isSecureContext; a rejected request (Chromium under automation may reject) is handled with 0 console errors; lock released on hidden, re-taken on visible when granted; the real lock and storage.persisted() are proposal until Mobile 15, the sandbox pass condition is the presence rule plus the handled rejection",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 7"
   },
@@ -622,7 +627,8 @@
       "peek height 100-140 px (name, kind, primary action); half = 50%; full; handle >= 48 px; a synthesized 120 px swipe-down on the handle closes it",
       "card targets under 44 px = 0 (was 17 of 21; close 30x30); jbar never intersects the sheet at peek or half (the shared CSS variable replaces calc(64% + 10px))",
       "the A-U1 closed-sheet checks still hold; desktop side panel identical to R1",
-      "new aria-labels and titles use table vocabulary and are listed under \"Player-visible strings\": the sheet handle is \"Draw the sheet up or down\", the close control \"Close the card\"; no \"dismiss\", \"drawer\" or \"modal\""
+      "new aria-labels and titles use table vocabulary and are listed under \"Player-visible strings\": the sheet handle is \"Draw the sheet up or down\", the close control \"Close the card\"; no \"dismiss\", \"drawer\" or \"modal\"",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 8"
   },
@@ -648,7 +654,8 @@
       "hover_ungated = 0 (was 29): every :hover rule inside @media (hover:hover)",
       "a 650 ms press on 5 pins shows the name and leaves location.hash unchanged; a tap on a realm highlights it",
       "POI halo ring visible on hover:none (computed opacity > 0); census pins carry 44 px pads; 0 census mousemove listeners under hover:none",
-      "desktop hover shots identical to R1; the ranked label budget (A12 part b) is NOT built here (deferred)"
+      "desktop hover shots identical to R1; the ranked label budget (A12 part b) is NOT built here (deferred)",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 8"
   },
@@ -672,7 +679,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/A-U6.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "coarse: search input computed font-size >= 16 px; focusing it leaves visualViewport.scale = 1",
       "suggestion rows >= 44 px; with visualViewport height emulated at 300 (Emulation.setDeviceMetricsOverride: exercises the layout path only) the list bottom <= 300; the real iOS keyboard is proposal until Mobile 15",
-      "desktop identical"
+      "desktop identical",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 8"
   },
@@ -698,7 +706,8 @@
       "coarse: one zoom-button press changes zoom by 0.5; fine pointers keep today's step",
       "with navigator.connection.saveData emulated true (init script + Save-Data: on header, metrics.md section 3) the base layer has updateWhenIdle true; absent API = unchanged; deterministic proxy: under a scripted pan (5 steps, 400 ms apart on the virtual clock, then idle 3 s) the count of tile requests during the pan with saveData true is <= with saveData false; the real-network benefit is unmeasured until Mobile 15",
       "keepBuffer stays 4 and detectRetina stays on (no blank tiles on pan-back); desktop identical",
-      "last atlas app-file edit: regenerate `node tools/build-offline-manifest.js --atlas` and `--check` passes (the file set changed since D7); the manifest is part of this unit's output"
+      "last atlas app-file edit: regenerate `node tools/build-offline-manifest.js --atlas` and `--check` passes (the file set changed since D7); the manifest is part of this unit's output",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 8"
   },
@@ -721,7 +730,8 @@
     "acceptance": [
       "night-pinch and day-pinch captures on iphone13 and pixel7 with --cpu 4: LoAF p95 and long-frame counts recorded",
       "verdict recorded by sonnet/medium: keep filter:invert if night LoAF p95 <= 1.25 x day and <= 50 ms; else insert POLISH \"Mobile later · night tiles\" below Filigree 4 (the only edit, to POLISH.md, made by the central session). The numbers are ADVISORY in the sandbox: SwiftShader tile compositing says nothing about a phone GPU, so a fail only queues the item for Mobile 15 confirmation",
-      "maps-site/index.html sha unchanged by this unit; no file other than captures/A-U12.json and (conditionally) POLISH.md changes"
+      "maps-site/index.html sha unchanged by this unit; no file other than captures/A-U12.json and (conditionally) POLISH.md changes",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 8"
   },
@@ -767,7 +777,8 @@
       "foreign_origins = 0 on the sim (was cdnjs + Google Fonts); no render-blocking foreign stylesheet",
       "sources (npm): `npm pack three@0.128.0` -> package/build/three.min.js with sha256 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2 (docs/mobile/inputs/vendor-shas.txt); `npm pack @fontsource/im-fell-english@5.3.0` -> package/files/im-fell-english-latin-400-{normal,italic}.woff2 (shas in vendor-shas.txt) plus LICENSE. If the cdnjs r128 file the page loads today differs byte-wise from the npm file (cdnjs is unreachable from the sandbox: record \"cdnjs: unverified\"), vendor the npm file anyway and write both shas to vendor/three.js/r128/SOURCE.txt; THREE.REVISION === \"128\"; a Playwright route on **/three.js/r128/three.min.js fires for the vendored URL (street probe and filigree sandbox recipes still apply)",
       "IM Fell English 400/400i latin woff2 loaded (document.fonts.check); macrons fall back exactly as today (fontsource ships latin only: verified in the packed package, which lists only latin files; recorded, not a regression)",
-      "desktop calls/tris at 3 views equal B0; desktop identity (UG8) is scored against R1, the font-faithful reference (the capture tool serves IM Fell English from this same fontsource file, so R1 already renders the face): desktop and desktop2x shots <= 0.5% from R1; metrics equal R1 except the network keys this unit moves (first_load bytes/requests/foreign_origins/routed/aborted/max_asset and by_cat.html_other, repeat_visit), declared per profile"
+      "desktop calls/tris at 3 views equal B0; desktop identity (UG8) is scored against R1, the font-faithful reference (the capture tool serves IM Fell English from this same fontsource file, so R1 already renders the face): desktop and desktop2x shots <= 0.5% from R1; metrics equal R1 except the network keys this unit moves (first_load bytes/requests/foreign_origins/routed/aborted/max_asset and by_cat.html_other, repeat_visit), declared per profile",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 10"
   },
@@ -792,7 +803,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U1.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "iphone13 and pixel7: visible HUD and ledger controls under 44 px = 0 of 13 (was 11); slider thumbs >= 28 px in >= 44 px rows; ledger tabs and fold >= 44",
       "viewport meta has neither maximum-scale nor user-scalable; a scripted double-tap on a speed button leaves visualViewport.scale = 1; a canvas pinch moves the camera (CAM changes), not the page",
-      "HUD text >= 13 px on coarse; desktop computed-style snapshot identical"
+      "HUD text >= 13 px on coarse; desktop computed-style snapshot identical",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 10"
   },
@@ -817,7 +829,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U2.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "after Hide the court, one tap on the 44 px \"❦ Return the court\" tab shows the HUD on iphone13 and pixel7; the button title no longer promises \"tap the map edge\" and reads \"Bring back the court\" on coarse pointers (\"Bring back the court (H)\" on fine pointers)",
       "a 44 px close button in #mapPanel closes the chart by touch; it reads \"Close the chart\" on coarse pointers and \"Close the chart (Esc)\" on fine pointers only; H and Esc still work; the keydown handler's sha (metrics.md section 10) is unchanged: the button has its own click listener",
-      "voice read (docs/mobile/voice-rubric.md over the listed player-visible strings) passes; VOCAB/VOCAB_ST (the consts read from .claude/workflows/filigree-1-research.js:97 and the street config) 0 hits"
+      "voice read (docs/mobile/voice-rubric.md over the listed player-visible strings) passes; VOCAB/VOCAB_ST (the consts read from .claude/workflows/filigree-1-research.js:97 and the street config) 0 hits",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 10"
   },
@@ -843,7 +856,8 @@
       "desktop class: getContextAttributes().antialias true, powerPreference high-performance, PCFSoftShadowMap, shadow mapSize 2048, today's pixel-ratio rule; calls/tris at 3 views (virtual clock) equal B0. Measured on 1366x768@1 and 1440x900@2 (fine pointer) with navigator.hardwareConcurrency x deviceMemory pinned to every pair of {2,4,8} x {1,2,4,8} (--hw-cores / --device-memory): the class is \"desktop\" and getContextAttributes, shadow type, mapSize and renderer.getPixelRatio() equal B0 in all 12 combinations; on iphone13 and pixel7 the class is \"phone\" in all 12",
       "phone class (auto on iphone13/pixel7 and with ?dc=phone): antialias false, powerPreference default, PCFShadowMap, mapSize 1024, pixel ratio 1.6",
       "fingerprints (epeshu and tamar1374) equal B0 on all five profiles with the auto-detected class, under ?dc=desktop and ?dc=phone, and under the host-property matrix above; W.rng.gen/hist/amb cursors equal before and after any class choice; every InstancedMesh count equal across classes (no instance trimming: W.treeIndex addresses instances by index); ANNALS.stats() keys unchanged",
-      "benefit is unmeasured until Mobile 15 and the ST8 phone run (SwiftShader says nothing about phones); deterministic proxies recorded for the class change on iphone13 vs desktop: shadow-map texels x shadow casters (mapSize^2 x count of castShadow meshes), renderer.info.memory.{geometries,textures}, and drawing-buffer pixels (innerWidth x innerHeight x ratio^2); the phone class must be strictly lower on each"
+      "benefit is unmeasured until Mobile 15 and the ST8 phone run (SwiftShader says nothing about phones); deterministic proxies recorded for the class change on iphone13 vs desktop: shadow-map texels x shadow casters (mapSize^2 x count of castShadow meshes), renderer.info.memory.{geometries,textures}, and drawing-buffer pixels (innerWidth x innerHeight x ratio^2); the phone class must be strictly lower on each",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 11"
   },
@@ -872,7 +886,8 @@
       "live loop on the virtual clock at speed > 0: (a) 60 fps, (b) the 30 fps phone cap (?dc=phone, <= 31 frames per virtual second at a 60 Hz rAF), (c) a forced ladder step-down and step-up, (d) a hidden/resume cycle; each run stopped at the same W.dayTicked (day-aligned, fractional clock excluded) yields an identical sha256 fingerprint for epeshu and tamar1374; W.rng.gen/hist/amb cursors are identical before and after any class, viewport or ladder step",
       "deviceReport({seconds:10, date}) returns {date, index_sha, cls, frame_cap, seconds:[10 x {t, fps, degrade_step}]}; clock-token occurrences in index.html stay exactly 37 and the per-line token multiset equals B0 (UG3): timing from the rAF timestamp only",
       "literal `let fpsAvg = 60, degradeStep` kept; degradeStep keeps 1/2/3; phone extra rungs live in a separate ladder state",
-      "pixel ratio comes from ONE pure function pixelRatioFor(cls, devicePixelRatio, step) = min(class ratio, step ratio) (step >= 1 gives 1), owned by this unit and unit-tested under node on class x step; initRenderer, the ladder and S-U6's resize path call only it"
+      "pixel ratio comes from ONE pure function pixelRatioFor(cls, devicePixelRatio, step) = min(class ratio, step ratio) (step >= 1 gives 1), owned by this unit and unit-tested under node on class x step; initRenderer, the ladder and S-U6's resize path call only it",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 11"
   },
@@ -898,7 +913,8 @@
       "WEBGL_lose_context lose -> restore (run at degradeStep 0 and at 3, on desktop and on ?dc=phone, and a second round trip also passes): ANNALS.world is the same object; stats() minus fps, chronicle length and fingerprint equal before and after; centre pixel non-black within 2 s and within tolerance of the pre-loss shot; 0 console errors. If WEBGL_lose_context is unavailable (tool records ctxloss:'unavailable') this bullet is proposal until Mobile 15",
       "hidden for 10 s: 0 frames rendered, 0 sim days advanced; the first dt after resume <= 0.05; ANNALS.step(n) still drives frames",
       "rebuild from CPU-side state only, proven: instrumented entry points genTerrain, forgeWorld, buildSettlementMeshes and buildRoads have a call count of 0 across lose/restore; W.rng.gen, hist and amb cursors equal before and after; geometry and InstancedMesh object identity and every W.treeIndex {mesh,i} entry unchanged; no CPU attribute array freed (array lengths unchanged) and the terrTex canvas is the same object",
-      "ladder state re-applied after restore: the pre-loss degradeStep, renderer.getPixelRatio(), terrain castShadow, shadowMap.enabled and shadow map size are equal before and after; the webglcontextlost event is default-prevented (event.defaultPrevented true), without which the context never restores"
+      "ladder state re-applied after restore: the pre-loss degradeStep, renderer.getPixelRatio(), terrain castShadow, shadowMap.enabled and shadow map size are equal before and after; the webglcontextlost event is default-prevented (event.defaultPrevented true), without which the context never restores",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 11"
   },
@@ -928,7 +944,8 @@
       "with ?sw=1: an offline reload after a first visit reaches ANNALS.ready with 0 failed requests; fingerprint equal offline vs online",
       "Pages staging replay (/annals-kingdom/): the sim worker returns early for maps-site/ and docs/ paths (network log shows those served by network or the atlas worker)",
       "sw-kill.js unregisters and deletes caches; manifest regenerated with --sim; --check passes",
-      "scope test follows the D7 matrix for the sim worker: no scope collision with the atlas worker on the Pages replay (each controls only its own pages); the fixture for a changed sim index.html is the same --mutate-html option"
+      "scope test follows the D7 matrix for the sim worker: no scope collision with the atlas worker on the Pages replay (each controls only its own pages); the fixture for a changed sim index.html is the same --mutate-html option",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 12"
   },
@@ -953,7 +970,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/D10.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "ledger World tab row shows the exact size from offline-manifest.json before any byte moves; fetched bytes within 5%; nothing downloads before the tap; the size is written \"about <n> MB\" (rounded), and the visible row avoids \"Save\", \"Download\", \"Install\" and \"Offline mode\"",
       "wake row present iff supported and secure; released on hidden, re-taken on visible when granted; a rejected request is handled with 0 console errors (real lock = proposal until Mobile 15)",
-      "no clock token added; status computed from cache contents; 0 console errors"
+      "no clock token added; status computed from cache contents; 0 console errors",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 12"
   },
@@ -978,7 +996,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U6.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "10 resizes within 100 ms -> 1 setSize; after rotation 390x664 -> 664x390 -> back renderer.getPixelRatio() equals pixelRatioFor(cls, dpr, step) for the current ladder step: at degradeStep 0 the class value, and after a virtual-clock ladder step 1 the ladder-adjusted value (min of class and step ratio) with degradeStep unchanged by the rotation; a ladder step-up restores the class ratio",
       "graphs canvas buffer <= 2x its CSS size; 1 allocation across 10 redraws (instrumented)",
-      "S-U6 takes the ratio only from S-U4's pixelRatioFor (node/pure test of the function lives in S-U4)"
+      "S-U6 takes the ratio only from S-U4's pixelRatioFor (node/pure test of the function lives in S-U4)",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 13"
   },
@@ -1002,7 +1021,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U7.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "portrait iphone13 and pixel7: the top chrome's lowest edge <= 10% of viewport height (was 15-22%); speed controls inside the bottom 25%; bottom bar <= 64 px + safe-area inset",
       "landscape 844x340: no two controls overlap (pairwise rect intersection 0), top chrome <= 20% of height",
-      "desktop computed-style snapshot identical"
+      "desktop computed-style snapshot identical",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 13"
   },
@@ -1026,7 +1046,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U8.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "pixel7: ledger at peek <= 35% and at half <= 50% of the height (was 60%); handle >= 48 px",
       "the last slider is reachable by in-sheet scroll (scrolled into view, elementFromPoint hits it); desktop identical",
-      "new aria-labels and titles use table vocabulary (sheet handle \"Draw the sheet up or down\"; no \"drawer\", \"menu\", \"modal\", \"dismiss\", \"toggle\") and are listed under \"Player-visible strings\""
+      "new aria-labels and titles use table vocabulary (sheet handle \"Draw the sheet up or down\"; no \"drawer\", \"menu\", \"modal\", \"dismiss\", \"toggle\") and are listed under \"Player-visible strings\"",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 13"
   },
@@ -1050,7 +1071,8 @@
       "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U9.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
       "coarse first load shows \"One finger turns the sky · two fingers walk the land · draw two fingers together to come near · touch to look · touch twice to journey\"; one touch dismisses; not shown on the next load (localStorage in try/catch; without storage it shows again and still dismisses)",
       "never shown on desktop or desktop2x; hint text differs by pointer type",
-      "VOCAB/VOCAB_ST 0 hits (no \"coach\"); voice read passes"
+      "VOCAB/VOCAB_ST 0 hits (no \"coach\"); voice read passes",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 13"
   },
@@ -1076,7 +1098,8 @@
       "a \"Night ink\" toggle in the ledger World tab (localStorage in try/catch) whose on state reads \"Night ink: lit by Tamar's dark hour\" and off state \"Day ink\" (never \"Dark mode\" or \"Theme\"); auto under prefers-color-scheme: dark only on coarse pointers",
       "WCAG 1.4.3 >= 4.5:1 for HUD, ledger and sheet text in both themes (computed colours)",
       "canvas-region shots identical (the 3D scene untouched); desktop control (light, fine pointer) identical",
-      "last sim app-file edit: regenerate `node tools/build-offline-manifest.js --sim` and `--check` passes (the file set changed since D8); the manifest is part of this unit's output"
+      "last sim app-file edit: regenerate `node tools/build-offline-manifest.js --sim` and `--check` passes (the file set changed since D8); the manifest is part of this unit's output",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
     ],
     "run": "Mobile 13"
   },
