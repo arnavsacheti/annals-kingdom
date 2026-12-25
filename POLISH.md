@@ -260,6 +260,15 @@ Agents never run git.
     0.0255 on pixel7). Central ruling: A-U10 declares 1,024 B of growth and both cover keys, held at
     ≤ 0.12. Its finished page, rebuilt byte-for-byte from its edit log, passes every check against
     the ruled file, so the rerun starts from it. A-U11 was skipped behind it.
+  - Fourth run (2026-12-25): A-U10 passed: on a portrait touch screen The Whole Chart fits the
+    chart's width, letterboxed on the tiles' own margin colour, by day and by night; the opening view,
+    fly targets and the desktop are unchanged, and the floor is refitted when a phone turns inside a
+    city chart. A-U11 met every bullet (720 px previews of the Epēshu and Summarch plates, 105 KB and
+    81 KB, swapped for the full plate once it loads, touch screens only) and failed UG10 by 268 B of
+    new code. One of its four measurements also flipped desktop2x's last reach step (the tool's tap on
+    Epēshu found The Orondēs and Pebros's Army) with no file changed; a fine pointer runs the same
+    code as before, so that is a flake of the tool. Central ruling: A-U11 declares 1,024 B of growth;
+    its files, rebuilt byte-for-byte from its edit log, start the rerun.
 - [ ] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
   worker (registers only on a secure, non-localhost host and never under automation, unless ?sw=1;
   kill switch); "Keep this chart for the table — <size>", with the exact size from the manifest
@@ -307,6 +316,14 @@ Agents never run git.
     not fold the list; the one-row phone header cuts the title's gloss at "— the …" (iphone13) to
     "— the Wide W…" (landscape) and nothing else shows it in full; nit: the thumb-bar handle is drawn
     as three bars (reads as a menu), the card's as a grabber pill.
+  - Carry (A-U10 review, minors): on pixel7 a thin bright tile seam runs into the letterbox below the
+    chart (the floor zoom puts the tiles' padding past contentBounds on screen); on upright touch
+    screens the night ground stays lighter at deep zoom too, not only around the letterboxed Whole
+    Chart (two finders).
+  - Carry (tool, A-U11's run): the capture's last desktop2x reach step (tapAtZoom on Epēshu after the
+    reach walk) once found The Orondēs and Pebros's Army instead of Epēshu's marker and card with no
+    file changed (1 of 4 measurements). Find the race (a leftover view or state from the walk) and
+    make the step wait for it, so a lane review never fails on it.
 - [ ] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).
