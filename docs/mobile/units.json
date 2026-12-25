@@ -478,7 +478,9 @@
       "landscape 844x340: drawer is a right-side sheet <= 50% wide, no horizontal overflow",
       "desktop and desktop2x DOM layout and shots identical to R1",
       "new aria-labels and titles use table vocabulary and are listed under \"Player-visible strings\" in docs/mobile/README.md: handle \"Draw the sheet up or down\", layers \"Layers of the chart\", close \"Close the card\"; never menu, drawer, modal, dismiss, toggle or \"Drag handle\"",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-25): R1’s shot files (docs/mobile/shots/R1/, git-ignored) were lost with the container reset. Wherever this unit’s bullets say R1 for desktop shots or metrics, score against the accept file’s baseline (the loop’s reference) instead; never write a check with ref \"R1\" or \"B0\" for shots",
+      "central ruling (2026-12-25, after A-U8’s first run, which met every check of its own and failed only on keys its intended layout moves): the one-row header and the table bar make the phone chart taller, so fillZoom, which is ATLAS.tiers().a, rises on the phones (first run: iphone13 1.9 → 2.1, pixel7 2.4 → 2.45, landscape 0.7 → 1.05), tiers_derived follows it, and the deeper fit draws fewer, larger first-load tiles. Declare on iphone13, pixel7 and landscape only: tiers.a; tiers_derived.fit, .B and .C; first_load.requests and .bytes; first_load.by_cat.tiles.requests and .bytes; first_load.by_cat.html_other.requests and .bytes; repeat_visit.requests, .cache_hits and .bytes. ATLAS.tiers() b, c and d stay 3.4, 4.2 and 7.5 on every profile (the owner’s pin); A-U10 lowers a again on portrait. html_other.requests covers one font face the taller chart can now show: the first run fetched eb-garamond-latin-ext-400-italic.woff2 (45,468 B) on pixel7’s first load in some captures and only on iphone13’s repeat visit in others. Run --accept twice on the finished tree; if a phone’s first_load.requests or repeat_visit.requests differs between the two, say in notes which face and which text, because later units score against this capture"
     ],
     "run": "Mobile 6"
   },
@@ -504,7 +506,8 @@
       "coarse + portrait: minZoom = min(fillZoom, fitWidthZoom); share_visible at The Whole Chart >= 0.95 on iphone13 (was 0.361) and pixel7 (was 0.29-0.30)",
       "pixels sampled outside the chart rect equal the parchment colour (no void)",
       "ATLAS.tiers() b, c and d unchanged from A-U2 on every profile (from B0 when A-U2 is deferred-5b); `a` is reported per profile and is expected to drop on coarse portrait because minZoom is lowered here; desktop minZoom and The Whole Chart view identical to R1",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-25): R1’s shot files (docs/mobile/shots/R1/, git-ignored) were lost with the container reset. Wherever this unit’s bullets say R1 for desktop shots or metrics, score against the accept file’s baseline (the loop’s reference) instead; never write a check with ref \"R1\" or \"B0\" for shots"
     ],
     "run": "Mobile 6",
     "owner_gate": {
@@ -541,7 +544,8 @@
       "tools/art-previews.js (ImageMagick convert, 720 px long side, fixed quality) is byte-identical on rerun; each preview <= 180 KB",
       "#chart=Epēshu: bytes before the full image starts <= 250 KB; no asset > 500 KB has a requestWillBeSent timestamp (CDP) earlier than its preview's (was 2,171,881 B first)",
       "after load the full image is the same file and the final shot equals R1 at max zoom; registerCityOverlay literal kept",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-25): R1’s shot files (docs/mobile/shots/R1/, git-ignored) were lost with the container reset. Wherever this unit’s bullets say R1 for desktop shots or metrics, score against the accept file’s baseline (the loop’s reference) instead; never write a check with ref \"R1\" or \"B0\" for shots"
     ],
     "run": "Mobile 6"
   },
@@ -628,7 +632,8 @@
       "card targets under 44 px = 0 (was 17 of 21; close 30x30); jbar never intersects the sheet at peek or half (the shared CSS variable replaces calc(64% + 10px))",
       "the A-U1 closed-sheet checks still hold; desktop side panel identical to R1",
       "new aria-labels and titles use table vocabulary and are listed under \"Player-visible strings\": the sheet handle is \"Draw the sheet up or down\", the close control \"Close the card\"; no \"dismiss\", \"drawer\" or \"modal\"",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-25): R1’s shot files (docs/mobile/shots/R1/, git-ignored) were lost with the container reset. Wherever this unit’s bullets say R1 for desktop shots or metrics, score against the accept file’s baseline (the loop’s reference) instead; never write a check with ref \"R1\" or \"B0\" for shots"
     ],
     "run": "Mobile 8"
   },
@@ -655,7 +660,8 @@
       "a 650 ms press on 5 pins shows the name and leaves location.hash unchanged; a tap on a realm highlights it",
       "POI halo ring visible on hover:none (computed opacity > 0); census pins carry 44 px pads; 0 census mousemove listeners under hover:none",
       "desktop hover shots identical to R1; the ranked label budget (A12 part b) is NOT built here (deferred)",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-25): R1’s shot files (docs/mobile/shots/R1/, git-ignored) were lost with the container reset. Wherever this unit’s bullets say R1 for desktop shots or metrics, score against the accept file’s baseline (the loop’s reference) instead; never write a check with ref \"R1\" or \"B0\" for shots"
     ],
     "run": "Mobile 8"
   },

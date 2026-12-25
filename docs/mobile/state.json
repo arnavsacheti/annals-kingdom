@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "item": "Mobile 5",
+  "item": "Mobile 6",
   "app_sha": {
     "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
     "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
@@ -150,6 +150,162 @@
       },
       "failing": [],
       "ref_before": "rebase-20"
+    },
+    "A-U8": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/A-U8.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U8.json": "8876557c33a2330228b63da8c5267280e147cb5a2e3cd61779e4a12ea9cf9200",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "failing": [
+        {
+          "expected": "54",
+          "got": "49",
+          "key": "atlas.iphone13.first_load.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "25",
+          "got": "20",
+          "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "348016",
+          "got": "291521",
+          "key": "atlas.iphone13.first_load.by_cat.tiles.bytes",
+          "op": "unchanged"
+        },
+        {
+          "expected": "54",
+          "got": "50",
+          "key": "atlas.iphone13.repeat_visit.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "54",
+          "got": "50",
+          "key": "atlas.iphone13.repeat_visit.cache_hits",
+          "op": "unchanged"
+        },
+        {
+          "expected": "1.9000000000000001",
+          "got": "2.1",
+          "key": "atlas.iphone13.tiers.a",
+          "op": "unchanged"
+        },
+        {
+          "expected": "1.9",
+          "got": "2.1",
+          "key": "atlas.iphone13.tiers_derived.fit",
+          "op": "unchanged"
+        },
+        {
+          "expected": "2.9333",
+          "got": "3.0667",
+          "key": "atlas.iphone13.tiers_derived.B",
+          "op": "unchanged"
+        },
+        {
+          "expected": "3.9667",
+          "got": "4.0333",
+          "key": "atlas.iphone13.tiers_derived.C",
+          "op": "unchanged"
+        },
+        {
+          "expected": "44",
+          "got": "45",
+          "key": "atlas.pixel7.first_load.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "13",
+          "got": "14",
+          "key": "atlas.pixel7.first_load.by_cat.html_other.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "2.4000000000000004",
+          "got": "2.45",
+          "key": "atlas.pixel7.tiers.a",
+          "op": "unchanged"
+        },
+        {
+          "expected": "2.4",
+          "got": "2.45",
+          "key": "atlas.pixel7.tiers_derived.fit",
+          "op": "unchanged"
+        },
+        {
+          "expected": "3.2667",
+          "got": "3.3",
+          "key": "atlas.pixel7.tiers_derived.B",
+          "op": "unchanged"
+        },
+        {
+          "expected": "4.1333",
+          "got": "4.15",
+          "key": "atlas.pixel7.tiers_derived.C",
+          "op": "unchanged"
+        },
+        {
+          "expected": "0.7000000000000001",
+          "got": "1.05",
+          "key": "atlas.landscape.tiers.a",
+          "op": "unchanged"
+        },
+        {
+          "expected": "0.7",
+          "got": "1.05",
+          "key": "atlas.landscape.tiers_derived.fit",
+          "op": "unchanged"
+        },
+        {
+          "expected": "2.1333",
+          "got": "2.3667",
+          "key": "atlas.landscape.tiers_derived.B",
+          "op": "unchanged"
+        },
+        {
+          "expected": "3.5667",
+          "got": "3.6833",
+          "key": "atlas.landscape.tiers_derived.C",
+          "op": "unchanged"
+        }
+      ],
+      "ref_before": "after-A-U4"
+    },
+    "A-U10": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: A-U8 is failed"
+        }
+      ],
+      "ref_before": null
+    },
+    "A-U11": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: A-U10 is skipped"
+        }
+      ],
+      "ref_before": null
     }
   },
   "rebase": [
