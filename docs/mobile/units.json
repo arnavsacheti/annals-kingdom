@@ -832,7 +832,8 @@
       "after Hide the court, one tap on the 44 px \"❦ Return the court\" tab shows the HUD on iphone13 and pixel7; the button title no longer promises \"tap the map edge\" and reads \"Bring back the court\" on coarse pointers (\"Bring back the court (H)\" on fine pointers)",
       "a 44 px close button in #mapPanel closes the chart by touch; it reads \"Close the chart\" on coarse pointers and \"Close the chart (Esc)\" on fine pointers only; H and Esc still work; the keydown handler's sha (metrics.md section 10) is unchanged: the button has its own click listener",
       "voice read (docs/mobile/voice-rubric.md over the listed player-visible strings) passes; VOCAB/VOCAB_ST (the consts read from .claude/workflows/filigree-1-research.js:97 and the street config) 0 hits",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 1,024 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 1024, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 10"
   },
@@ -859,7 +860,8 @@
       "phone class (auto on iphone13/pixel7 and with ?dc=phone): antialias false, powerPreference default, PCFShadowMap, mapSize 1024, pixel ratio 1.6",
       "fingerprints (epeshu and tamar1374) equal B0 on all five profiles with the auto-detected class, under ?dc=desktop and ?dc=phone, and under the host-property matrix above; W.rng.gen/hist/amb cursors equal before and after any class choice; every InstancedMesh count equal across classes (no instance trimming: W.treeIndex addresses instances by index); ANNALS.stats() keys unchanged",
       "benefit is unmeasured until Mobile 15 and the ST8 phone run (SwiftShader says nothing about phones); deterministic proxies recorded for the class change on iphone13 vs desktop: shadow-map texels x shadow casters (mapSize^2 x count of castShadow meshes), renderer.info.memory.{geometries,textures}, and drawing-buffer pixels (innerWidth x innerHeight x ratio^2); the phone class must be strictly lower on each",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 11"
   },
@@ -889,7 +891,8 @@
       "deviceReport({seconds:10, date}) returns {date, index_sha, cls, frame_cap, seconds:[10 x {t, fps, degrade_step}]}; clock-token occurrences in index.html stay exactly 37 and the per-line token multiset equals B0 (UG3): timing from the rAF timestamp only",
       "literal `let fpsAvg = 60, degradeStep` kept; degradeStep keeps 1/2/3; phone extra rungs live in a separate ladder state",
       "pixel ratio comes from ONE pure function pixelRatioFor(cls, devicePixelRatio, step) = min(class ratio, step ratio) (step >= 1 gives 1), owned by this unit and unit-tested under node on class x step; initRenderer, the ladder and S-U6's resize path call only it",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 3,072 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 3072, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 11"
   },
@@ -916,7 +919,8 @@
       "hidden for 10 s: 0 frames rendered, 0 sim days advanced; the first dt after resume <= 0.05; ANNALS.step(n) still drives frames",
       "rebuild from CPU-side state only, proven: instrumented entry points genTerrain, forgeWorld, buildSettlementMeshes and buildRoads have a call count of 0 across lose/restore; W.rng.gen, hist and amb cursors equal before and after; geometry and InstancedMesh object identity and every W.treeIndex {mesh,i} entry unchanged; no CPU attribute array freed (array lengths unchanged) and the terrTex canvas is the same object",
       "ladder state re-applied after restore: the pre-loss degradeStep, renderer.getPixelRatio(), terrain castShadow, shadowMap.enabled and shadow map size are equal before and after; the webglcontextlost event is default-prevented (event.defaultPrevented true), without which the context never restores",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 11"
   },
@@ -947,7 +951,8 @@
       "Pages staging replay (/annals-kingdom/): the sim worker returns early for maps-site/ and docs/ paths (network log shows those served by network or the atlas worker)",
       "sw-kill.js unregisters and deletes caches; manifest regenerated with --sim; --check passes",
       "scope test follows the D7 matrix for the sim worker: no scope collision with the atlas worker on the Pages replay (each controls only its own pages); the fixture for a changed sim index.html is the same --mutate-html option",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 12"
   },
@@ -973,7 +978,8 @@
       "ledger World tab row shows the exact size from offline-manifest.json before any byte moves; fetched bytes within 5%; nothing downloads before the tap; the size is written \"about <n> MB\" (rounded), and the visible row avoids \"Save\", \"Download\", \"Install\" and \"Offline mode\"",
       "wake row present iff supported and secure; released on hidden, re-taken on visible when granted; a rejected request is handled with 0 console errors (real lock = proposal until Mobile 15)",
       "no clock token added; status computed from cache contents; 0 console errors",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 3,072 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 3072, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. No first-view request: offline-manifest.json is read when the ledger’s World tab row is first drawn, not at load. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 12"
   },
@@ -999,7 +1005,8 @@
       "10 resizes within 100 ms -> 1 setSize; after rotation 390x664 -> 664x390 -> back renderer.getPixelRatio() equals pixelRatioFor(cls, dpr, step) for the current ladder step: at degradeStep 0 the class value, and after a virtual-clock ladder step 1 the ladder-adjusted value (min of class and step ratio) with degradeStep unchanged by the rotation; a ladder step-up restores the class ratio",
       "graphs canvas buffer <= 2x its CSS size; 1 allocation across 10 redraws (instrumented)",
       "S-U6 takes the ratio only from S-U4's pixelRatioFor (node/pure test of the function lives in S-U4)",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 1,024 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 1024, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 13"
   },
@@ -1024,7 +1031,8 @@
       "portrait iphone13 and pixel7: the top chrome's lowest edge <= 10% of viewport height (was 15-22%); speed controls inside the bottom 25%; bottom bar <= 64 px + safe-area inset",
       "landscape 844x340: no two controls overlap (pairwise rect intersection 0), top chrome <= 20% of height",
       "desktop computed-style snapshot identical",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 13"
   },
@@ -1050,7 +1058,8 @@
       "the last slider is reachable by in-sheet scroll (scrolled into view, elementFromPoint hits it); desktop identical",
       "new aria-labels and titles use table vocabulary (sheet handle \"Draw the sheet up or down\"; no \"drawer\", \"menu\", \"modal\", \"dismiss\", \"toggle\") and are listed under \"Player-visible strings\"",
       "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
-      "central note (2026-12-25): the capture tool cuts every control name to its first 24 characters, so the sheet handle “Draw the sheet up or down” is recorded as `button:Draw the sheet up or dow`; a check on the handle names that id (--lint-accept rejects the longer one)."
+      "central note (2026-12-25): the capture tool cuts every control name to its first 24 characters, so the sheet handle “Draw the sheet up or down” is recorded as `button:Draw the sheet up or dow`; a check on the handle names that id (--lint-accept rejects the longer one).",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 13"
   },
@@ -1075,7 +1084,8 @@
       "coarse first load shows \"One finger turns the sky · two fingers walk the land · draw two fingers together to come near · touch to look · touch twice to journey\"; one touch dismisses; not shown on the next load (localStorage in try/catch; without storage it shows again and still dismisses)",
       "never shown on desktop or desktop2x; hint text differs by pointer type",
       "VOCAB/VOCAB_ST 0 hits (no \"coach\"); voice read passes",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 13"
   },
@@ -1102,7 +1112,8 @@
       "WCAG 1.4.3 >= 4.5:1 for HUD, ledger and sheet text in both themes (computed colours)",
       "canvas-region shots identical (the 3D scene untouched); desktop control (light, fine pointer) identical",
       "last sim app-file edit: regenerate `node tools/build-offline-manifest.js --sim` and `--check` passes (the file set changed since D8); the manifest is part of this unit's output",
-      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 2,048 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 2048, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
     "run": "Mobile 13"
   },
