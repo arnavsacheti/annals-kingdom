@@ -324,12 +324,22 @@ Agents never run git.
   - Done when: the ladder's node unit test passes; the ladder fires within 10 s on a throttled phone
     profile and never at a virtual 60 fps; desktop calls and tris identical; fingerprints identical
     under both classes; a context loss restores the same world; ANNALS.stats() keys unchanged.
-  - Prerequisites: Mobile 10. Before Street 1.
+  - Prerequisites: Mobile 3 (D4). Runs in the second sim lane beside Mobile 10. Before Street 1.
+  - Lane plan (2026-12-25, to land sooner): the sim lane splits in two. The second sim lane
+    (worktree wt-sim2, branch mobile-sim2-lane, state docs/mobile/state-sim2.json) runs Mobile 11,
+    then Mobile 12, which also takes S-U6 (resize and graphs canvas: it needs S-U4's pixelRatioFor,
+    not the layout units). The first sim lane runs Mobile 10, then Mobile 13's S-U7, S-U8 and S-U9
+    (S-U3 now depends on D4 and S-U7 on S-U2: neither used the unit before it). The lanes join when
+    both are done: the second lane's commits merge into the first, its unit records fold into
+    state-sim.json, and the next run re-captures the joined page. S-U10 (Night ink, and the last
+    manifest regeneration) depends on S-U6 as well as S-U9, so it runs after the join; then Mobile 14.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
   - Done when: offline reload reaches ANNALS.ready with 0 failed requests and the same fingerprint;
     the sim worker never answers a maps-site/ request; the size is within 5%; no clock token added.
+  - Also S-U6 (debounced resize with the class pixel ratio; a capped graphs canvas), moved here from
+    Mobile 13 by the lane plan under Mobile 11.
   - Prerequisites: Mobile 11. Before Street 1.
 - [ ] **Mobile 13 · Sim: resize, phone layout, ledger sheet, first touch, night ink (USER REQUEST)**
   — debounced resize with the class pixel ratio, and a capped graphs canvas (S9, S14); speed
@@ -341,7 +351,8 @@ Agents never run git.
     land · draw two fingers together to come near · touch to look · touch twice to journey"; Night
     ink reads "Night ink: lit by Tamar's dark hour" / "Day ink"; new aria-labels use table
     vocabulary (never menu, drawer, modal, dismiss, toggle, "Dark mode" or "Theme").
-  - Prerequisites: Mobile 12. Before Street 1.
+  - Prerequisites: Mobile 10 for S-U7, S-U8 and S-U9; S-U10 also waits for Mobile 12 (the lanes
+    join first). S-U6 moved to Mobile 12 (lane plan under Mobile 11). Before Street 1.
 - [ ] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
   identity, phone parity, lifecycle, voice), each finding reproduced and refuted, then an opus/high
   judge; majors become fix items directly above this one.
