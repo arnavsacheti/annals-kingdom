@@ -2,7 +2,7 @@
   "version": 1,
   "item": "Mobile 10",
   "app_sha": {
-    "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+    "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
     "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
   },
   "baselines": {
@@ -152,164 +152,115 @@
       "ref_before": "rebase-20"
     },
     "D4": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/D4.json",
       "files_sha": {
-        "docs/mobile/accept/D4.json": "3e5227dd1a3acec4b47dd2099a201e25435b9c104731be13f487c16692e96a03",
-        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-        "vendor/three.js/r128/three.min.js": null
+        "docs/mobile/accept/D4.json": "27dbdec01403e30c5d96805f63d37e242b91db8b19391b754d505e288eae9d49",
+        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
+        "vendor/fonts/im-fell-english-LICENSE.txt": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+        "vendor/fonts/im-fell-english-latin-400-italic.woff2": "8fc678575e83868f82ce5aa6e023f056ea68d480e16dd108b3e14bc375c8fdea",
+        "vendor/fonts/im-fell-english-latin-400-normal.woff2": "248300df1647bec49155a5cada1d65f719ae633ef48564d1f19b135a8a5b7f5f",
+        "vendor/three.js/r128/three.min.js": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+      },
+      "failing": [],
+      "ref_before": "rebase-22"
+    },
+    "S-U1": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/S-U1.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U1.json": "12bddb6f494b01524e22df6305b81771b33b8b12a470be5409375f60a2d40010",
+        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321"
       },
       "failing": [
         {
-          "expected": "0.005",
-          "got": "1",
-          "key": "sim.desktop.shot_diff",
-          "op": "<="
-        },
-        {
-          "expected": "equal to R1 except declared",
-          "got": "seeds.epeshu.ctxloss.available: false vs true; seeds.epeshu.ctxloss.lost: undefined vs true; seeds.epeshu.ctxloss.restored: undefined vs true; seeds.epeshu.ctxloss.stats_ok: undefined vs true; renderer: null vs {\"pixelRatio\":1,\"size\":[1366,768],\"antialias\":true,\"powerPreference\":\"high-performance...",
-          "key": "sim.desktop.metrics",
-          "op": "deep-equals"
-        },
-        {
-          "expected": "0.005",
-          "got": "1",
-          "key": "sim.desktop2x.shot_diff",
-          "op": "<="
-        },
-        {
-          "expected": "equal to R1 except declared",
-          "got": "seeds.epeshu.ctxloss.available: false vs true; seeds.epeshu.ctxloss.lost: undefined vs true; seeds.epeshu.ctxloss.restored: undefined vs true; seeds.epeshu.ctxloss.stats_ok: undefined vs true; renderer: null vs {\"pixelRatio\":2,\"size\":[1440,900],\"antialias\":true,\"powerPreference\":\"high-performance...",
-          "key": "sim.desktop2x.metrics",
-          "op": "deep-equals"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.iphone13.epeshu.fingerprint",
+          "expected": "<= 1014561",
+          "got": "1015727",
+          "key": "UG10.sim.iphone13.bytes",
           "op": "gate"
         },
         {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.iphone13.tamar1374.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.pixel7.epeshu.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.pixel7.tamar1374.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.landscape.epeshu.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.landscape.tamar1374.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.desktop.epeshu.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.desktop.tamar1374.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.desktop2x.epeshu.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "present in B0",
-          "got": "B0 has none",
-          "key": "UG3.sim.desktop2x.tamar1374.fingerprint",
-          "op": "gate"
-        },
-        {
-          "expected": "B0 has desktop",
-          "got": "missing",
-          "key": "UG8.sim.desktop.metrics",
-          "op": "gate"
-        },
-        {
-          "expected": "B0 has desktop2x",
-          "got": "missing",
-          "key": "UG8.sim.desktop2x.metrics",
-          "op": "gate"
-        },
-        {
-          "expected": "captured on iphone13 and in B0",
-          "got": "B0 missing",
-          "key": "UG10.sim.iphone13.first_load",
-          "op": "gate"
-        },
-        {
-          "expected": "after-A-U4 has the profile",
-          "got": "missing",
-          "key": "sim.iphone13",
+          "expected": "29",
+          "got": "28",
+          "key": "sim.landscape.seeds.epeshu.views.close.calls",
           "op": "unchanged"
         },
         {
-          "expected": "after-A-U4 has the profile",
-          "got": "missing",
-          "key": "sim.pixel7",
+          "expected": "1184248",
+          "got": "1184240",
+          "key": "sim.landscape.seeds.epeshu.views.close.tris",
           "op": "unchanged"
         },
         {
-          "expected": "after-A-U4 has the profile",
-          "got": "missing",
+          "expected": "10.5",
+          "got": "13",
+          "key": "sim.landscape.min_font_px.px",
+          "op": "unchanged"
+        },
+        {
+          "expected": "SPAN.mmHint",
+          "got": "SPAN.orn",
+          "key": "sim.landscape.min_font_px.who",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "0",
+          "key": "sim.landscape.reach.button:All",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "0",
+          "key": "sim.landscape.reach.button:Crown",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "1",
+          "key": "sim.landscape.reach.button:World",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "1",
+          "key": "sim.landscape.reach.button:Fold the ledger away",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "1",
+          "key": "sim.landscape.reach.slider:",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "1",
+          "key": "sim.landscape.reach.slider:#2",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.button:Flood the river",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.button:Declare a drought",
+          "op": "unchanged"
+        },
+        {
+          "expected": "equal to after-D4",
+          "got": "10 more keys differ",
           "key": "sim.landscape",
           "op": "unchanged"
-        },
-        {
-          "expected": "after-A-U4 has the profile",
-          "got": "missing",
-          "key": "sim.desktop",
-          "op": "unchanged"
-        },
-        {
-          "expected": "after-A-U4 has the profile",
-          "got": "missing",
-          "key": "sim.desktop2x",
-          "op": "unchanged"
         }
       ],
-      "ref_before": "after-A-U4"
-    },
-    "S-U1": {
-      "status": "skipped",
-      "attempts": 0,
-      "capture": null,
-      "files_sha": {},
-      "failing": [
-        {
-          "key": "skipped",
-          "op": "loop",
-          "expected": "a run",
-          "got": "dependency not satisfied: D4 is failed"
-        }
-      ],
-      "ref_before": null
+      "ref_before": "after-D4"
     },
     "S-U2": {
       "status": "skipped",
@@ -321,7 +272,7 @@
           "key": "skipped",
           "op": "loop",
           "expected": "a run",
-          "got": "dependency not satisfied: S-U1 is skipped"
+          "got": "dependency not satisfied: S-U1 is failed"
         }
       ],
       "ref_before": null
@@ -609,7 +560,33 @@
       },
       "reason": "unit passed",
       "ref": "after-A-U4"
+    },
+    {
+      "before_unit": "D4",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "reason": "the last passed unit's capture was not taken as the reference",
+      "ref": "rebase-22"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D4",
+      "app_sha_before": {
+        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "reason": "unit passed",
+      "ref": "after-D4"
     }
-  ],
-  "ref_stale": true
+  ]
 }

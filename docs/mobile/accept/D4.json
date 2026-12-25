@@ -1,0 +1,963 @@
+{
+ "unit": "D4",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "clock": "virtual",
+ "files_touched": [
+  "index.html",
+  "vendor/three.js/r128/three.min.js",
+  "vendor/fonts/",
+  "docs/mobile/accept/D4.json"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "rebase-22",
+ "declared_change_keys": [
+  "sim.iphone13.first_load.bytes",
+  "sim.iphone13.first_load.requests",
+  "sim.iphone13.first_load.foreign_origins",
+  "sim.iphone13.first_load.routed",
+  "sim.iphone13.first_load.aborted",
+  "sim.iphone13.first_load.max_asset.bytes",
+  "sim.iphone13.first_load.by_cat.html_other.requests",
+  "sim.iphone13.first_load.by_cat.html_other.bytes",
+  "sim.iphone13.net_total.bytes",
+  "sim.iphone13.net_total.requests",
+  "sim.iphone13.net_total.foreign_origins",
+  "sim.iphone13.net_total.routed",
+  "sim.iphone13.net_total.aborted",
+  "sim.iphone13.net_total.max_asset.bytes",
+  "sim.iphone13.net_total.by_cat.html_other.requests",
+  "sim.iphone13.net_total.by_cat.html_other.bytes",
+  "sim.iphone13.repeat_visit",
+  "sim.pixel7.first_load.bytes",
+  "sim.pixel7.first_load.requests",
+  "sim.pixel7.first_load.foreign_origins",
+  "sim.pixel7.first_load.routed",
+  "sim.pixel7.first_load.aborted",
+  "sim.pixel7.first_load.max_asset.bytes",
+  "sim.pixel7.first_load.by_cat.html_other.requests",
+  "sim.pixel7.first_load.by_cat.html_other.bytes",
+  "sim.pixel7.net_total.bytes",
+  "sim.pixel7.net_total.requests",
+  "sim.pixel7.net_total.foreign_origins",
+  "sim.pixel7.net_total.routed",
+  "sim.pixel7.net_total.aborted",
+  "sim.pixel7.net_total.max_asset.bytes",
+  "sim.pixel7.net_total.by_cat.html_other.requests",
+  "sim.pixel7.net_total.by_cat.html_other.bytes",
+  "sim.pixel7.repeat_visit",
+  "sim.landscape.first_load.bytes",
+  "sim.landscape.first_load.requests",
+  "sim.landscape.first_load.foreign_origins",
+  "sim.landscape.first_load.routed",
+  "sim.landscape.first_load.aborted",
+  "sim.landscape.first_load.max_asset.bytes",
+  "sim.landscape.first_load.by_cat.html_other.requests",
+  "sim.landscape.first_load.by_cat.html_other.bytes",
+  "sim.landscape.net_total.bytes",
+  "sim.landscape.net_total.requests",
+  "sim.landscape.net_total.foreign_origins",
+  "sim.landscape.net_total.routed",
+  "sim.landscape.net_total.aborted",
+  "sim.landscape.net_total.max_asset.bytes",
+  "sim.landscape.net_total.by_cat.html_other.requests",
+  "sim.landscape.net_total.by_cat.html_other.bytes",
+  "sim.landscape.repeat_visit",
+  "sim.desktop.first_load.bytes",
+  "sim.desktop.first_load.requests",
+  "sim.desktop.first_load.foreign_origins",
+  "sim.desktop.first_load.routed",
+  "sim.desktop.first_load.aborted",
+  "sim.desktop.first_load.max_asset.bytes",
+  "sim.desktop.first_load.by_cat.html_other.requests",
+  "sim.desktop.first_load.by_cat.html_other.bytes",
+  "sim.desktop.net_total.bytes",
+  "sim.desktop.net_total.requests",
+  "sim.desktop.net_total.foreign_origins",
+  "sim.desktop.net_total.routed",
+  "sim.desktop.net_total.aborted",
+  "sim.desktop.net_total.max_asset.bytes",
+  "sim.desktop.net_total.by_cat.html_other.requests",
+  "sim.desktop.net_total.by_cat.html_other.bytes",
+  "sim.desktop.repeat_visit",
+  "sim.desktop2x.first_load.bytes",
+  "sim.desktop2x.first_load.requests",
+  "sim.desktop2x.first_load.foreign_origins",
+  "sim.desktop2x.first_load.routed",
+  "sim.desktop2x.first_load.aborted",
+  "sim.desktop2x.first_load.max_asset.bytes",
+  "sim.desktop2x.first_load.by_cat.html_other.requests",
+  "sim.desktop2x.first_load.by_cat.html_other.bytes",
+  "sim.desktop2x.net_total.bytes",
+  "sim.desktop2x.net_total.requests",
+  "sim.desktop2x.net_total.foreign_origins",
+  "sim.desktop2x.net_total.routed",
+  "sim.desktop2x.net_total.aborted",
+  "sim.desktop2x.net_total.max_asset.bytes",
+  "sim.desktop2x.net_total.by_cat.html_other.requests",
+  "sim.desktop2x.net_total.by_cat.html_other.bytes",
+  "sim.desktop2x.repeat_visit"
+ ],
+ "declared_first_view_growth": {
+  "bytes": 320000,
+  "requests": 4
+ },
+ "mask": [],
+ "strings": [],
+ "checks": [
+  {
+   "key": "sim.iphone13.first_load.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.iphone13.first_load.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.iphone13.first_load.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.iphone13.net_total.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.iphone13.net_total.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.iphone13.net_total.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.iphone13.first_load.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.iphone13.first_load.by_cat.html_other.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.iphone13.first_load.bytes",
+   "op": "between",
+   "value": [
+    956236,
+    1066236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.iphone13.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    745236,
+    752236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.iphone13.first_load.max_asset.path",
+   "op": "==",
+   "value": "/",
+   "was": "/"
+  },
+  {
+   "key": "sim.pixel7.first_load.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.pixel7.first_load.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.pixel7.first_load.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.pixel7.net_total.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.pixel7.net_total.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.pixel7.net_total.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.pixel7.first_load.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.pixel7.first_load.by_cat.html_other.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.pixel7.first_load.bytes",
+   "op": "between",
+   "value": [
+    956236,
+    1066236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.pixel7.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    745236,
+    752236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.pixel7.first_load.max_asset.path",
+   "op": "==",
+   "value": "/",
+   "was": "/"
+  },
+  {
+   "key": "sim.landscape.first_load.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.landscape.first_load.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.landscape.first_load.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.landscape.net_total.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.landscape.net_total.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.landscape.net_total.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.landscape.first_load.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.landscape.first_load.by_cat.html_other.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.landscape.first_load.bytes",
+   "op": "between",
+   "value": [
+    956236,
+    1066236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.landscape.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    745236,
+    752236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.landscape.first_load.max_asset.path",
+   "op": "==",
+   "value": "/",
+   "was": "/"
+  },
+  {
+   "key": "sim.desktop.first_load.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.desktop.first_load.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.desktop.first_load.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.desktop.net_total.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.desktop.net_total.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.desktop.net_total.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.desktop.first_load.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.desktop.first_load.by_cat.html_other.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.desktop.first_load.bytes",
+   "op": "between",
+   "value": [
+    956236,
+    1066236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.desktop.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    745236,
+    752236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.desktop.first_load.max_asset.path",
+   "op": "==",
+   "value": "/",
+   "was": "/"
+  },
+  {
+   "key": "sim.desktop2x.first_load.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.desktop2x.first_load.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.desktop2x.first_load.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.desktop2x.net_total.foreign_origins",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    "https://cdnjs.cloudflare.com",
+    "https://fonts.googleapis.com",
+    "https://fonts.gstatic.com"
+   ]
+  },
+  {
+   "key": "sim.desktop2x.net_total.routed",
+   "op": "deep-equals",
+   "value": [],
+   "was": [
+    {
+     "host": "fonts.googleapis.com",
+     "path": "/css2",
+     "length": 818
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-italic.woff2",
+     "length": 57808
+    },
+    {
+     "host": "fonts.gstatic.com",
+     "path": "im-fell-english/im-fell-english-latin-400-normal.woff2",
+     "length": 59880
+    },
+    {
+     "host": "cdnjs.cloudflare.com",
+     "path": "r128/three.min.js",
+     "length": 603706
+    }
+   ]
+  },
+  {
+   "key": "sim.desktop2x.net_total.aborted",
+   "op": "deep-equals",
+   "value": [],
+   "was": []
+  },
+  {
+   "key": "sim.desktop2x.first_load.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.desktop2x.first_load.by_cat.html_other.requests",
+   "op": "between",
+   "value": [
+    4,
+    5
+   ],
+   "was": 1
+  },
+  {
+   "key": "sim.desktop2x.first_load.bytes",
+   "op": "between",
+   "value": [
+    956236,
+    1066236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.desktop2x.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    745236,
+    752236
+   ],
+   "was": 746236
+  },
+  {
+   "key": "sim.desktop2x.first_load.max_asset.path",
+   "op": "==",
+   "value": "/",
+   "was": "/"
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.overview.calls",
+   "op": "==",
+   "value": 28,
+   "was": 28
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.overview.tris",
+   "op": "==",
+   "value": 1056322,
+   "was": 1056322
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.mid.calls",
+   "op": "==",
+   "value": 29,
+   "was": 29
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.mid.tris",
+   "op": "==",
+   "value": 1196999,
+   "was": 1196999
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.close.calls",
+   "op": "==",
+   "value": 28,
+   "was": 28
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.close.tris",
+   "op": "==",
+   "value": 1184240,
+   "was": 1184240
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.overview.calls",
+   "op": "==",
+   "value": 37,
+   "was": 37
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.overview.tris",
+   "op": "==",
+   "value": 1596206,
+   "was": 1596206
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.mid.calls",
+   "op": "==",
+   "value": 20,
+   "was": 20
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.mid.tris",
+   "op": "==",
+   "value": 717433,
+   "was": 717433
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.close.calls",
+   "op": "==",
+   "value": 30,
+   "was": 30
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.close.tris",
+   "op": "==",
+   "value": 1481559,
+   "was": 1481559
+  },
+  {
+   "key": "sim.desktop.shot_diff.1-default",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "rebase-22"
+  },
+  {
+   "key": "sim.desktop.shot_diff.2-ledger",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "rebase-22"
+  },
+  {
+   "key": "sim.desktop.metrics",
+   "op": "deep-equals",
+   "ref": "rebase-22",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.overview.calls",
+   "op": "==",
+   "value": 27,
+   "was": 27
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.overview.tris",
+   "op": "==",
+   "value": 1001722,
+   "was": 1001722
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.mid.calls",
+   "op": "==",
+   "value": 29,
+   "was": 29
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.mid.tris",
+   "op": "==",
+   "value": 1196999,
+   "was": 1196999
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.close.calls",
+   "op": "==",
+   "value": 27,
+   "was": 27
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.close.tris",
+   "op": "==",
+   "value": 1106968,
+   "was": 1106968
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.overview.calls",
+   "op": "==",
+   "value": 36,
+   "was": 36
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.overview.tris",
+   "op": "==",
+   "value": 1557466,
+   "was": 1557466
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.mid.calls",
+   "op": "==",
+   "value": 20,
+   "was": 20
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.mid.tris",
+   "op": "==",
+   "value": 717433,
+   "was": 717433
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.close.calls",
+   "op": "==",
+   "value": 30,
+   "was": 30
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.close.tris",
+   "op": "==",
+   "value": 1481559,
+   "was": 1481559
+  },
+  {
+   "key": "sim.desktop2x.shot_diff.1-default",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "rebase-22"
+  },
+  {
+   "key": "sim.desktop2x.shot_diff.2-ledger",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "rebase-22"
+  },
+  {
+   "key": "sim.desktop2x.metrics",
+   "op": "deep-equals",
+   "ref": "rebase-22",
+   "except": [
+    "declared_change_keys"
+   ]
+  }
+ ],
+ "unscored": [
+  "UG1-UG11 pass on iphone13, pixel7, desktop and desktop2x (scored by the gates in --accept; the accept file is authored before the implementer runs and handed over read-only)",
+  "no render-blocking foreign stylesheet (the tool scores foreign_origins = [] but not render blocking)",
+  "sources (npm): npm pack three@0.128.0 -> package/build/three.min.js with sha256 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2 (docs/mobile/inputs/vendor-shas.txt); npm pack @fontsource/im-fell-english@5.3.0 -> package/files/im-fell-english-latin-400-{normal,italic}.woff2 (shas in vendor-shas.txt) plus LICENSE",
+  "the cdnjs r128 file was verified byte-identical to the npm file in the first run (sha256 9274bbce...1ce2), so vendor/three.js/r128/SOURCE.txt is not required",
+  "THREE.REVISION === \"128\"",
+  "a Playwright route on **/three.js/r128/three.min.js fires for the vendored URL (street probe and filigree sandbox recipes still apply)",
+  "IM Fell English 400/400i latin woff2 loaded (document.fonts.check)",
+  "macrons fall back exactly as today (fontsource ships latin only; recorded, not a regression)",
+  "baseline rebase-22 stands in for R1, the font-faithful reference (same index.html sha, IM Fell English served from the same fontsource file); no check uses ref R1 or B0",
+  "sandbox note: never start server.js for a throwaway server (PORT=0 binds 8544); measure through node tools/mobile-capture.js or an own static server on an explicit free port",
+  "capture tool note: the renderer is hooked for a same-origin three.min.js too (SIM_LOCAL_HOOK; not counted as routed), so renderer and ctxloss read as through the CDN route"
+ ]
+}
