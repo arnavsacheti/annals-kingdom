@@ -277,7 +277,7 @@ Agents never run git.
     before its 2,171,881 B file (Summarch 81 KB). iPhone first load 760,597 B / 50 requests (was
     766,800 / 54); pixel7 691,692 / 45 (the taller chart's larger first-load tiles, declared). Desktop
     shots identical in every unit. Minors carried to Mobile 9.
-- [ ] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
+- [x] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
   worker (registers only on a secure, non-localhost host and never under automation, unless ?sw=1;
   kill switch); "Keep this chart for the table — <size>", with the exact size from the manifest
   shown first; "Keep the chart lit" (A10, A20).
@@ -285,6 +285,15 @@ Agents never run git.
     5% of the bytes fetched; nothing downloads before the tap; 0 registrations under Playwright
     without ?sw=1; the kill switch clears everything.
   - Prerequisites: Mobile 6.
+  - Result (2026-12-25): both units passed (D7 on its first attempt, D9 on its third). 0 worker
+    registrations under the capture tool without ?sw=1; with ?sw=1 an offline reload brought back
+    all 35 tiles seen with 0 failed requests, and serving sw-kill.js as sw.js left 0 registrations
+    and no caches. Before the press only the manifest and one font were fetched (10 s watch); the
+    press fetched 9,493,909 B in 854 files, and offline the modern and war eras panned zoom 0-4 with
+    no failed tile. The unit's label rounded to whole megabytes ("about 9 MB", 5.2% short of what it
+    fetched); a central fix quotes two significant figures ("about 9.5 MB", always within 5%) and
+    regenerates the offline manifest. iPhone first load 763,333 B / 50 requests (+2,736 B over
+    Mobile 6), repeat visit 4,843 B with every request from cache; desktop draws nothing new.
 - [ ] **Mobile 8 · Atlas: card sheet, touch parity, search, zoom steps, night measured (USER
   REQUEST)** — the place card as a peek/half/full sheet (A13); :hover gated, halo ring, realm tap,
   long-press name peek, census pads (A15, A12 part a); search at 16 px with 44 px rows (A17);
@@ -328,14 +337,28 @@ Agents never run git.
     chart (the floor zoom puts the tiles' padding past contentBounds on screen); on upright touch
     screens the night ground stays lighter at deep zoom too, not only around the letterboxed Whole
     Chart (two finders).
-  - Carry (tool, A-U11's run): the capture's last desktop2x reach step (tapAtZoom on Epēshu after the
-    reach walk) once found The Orondēs and Pebros's Army instead of Epēshu's marker and card with no
-    file changed (1 of 4 measurements). Find the race (a leftover view or state from the walk) and
-    make the step wait for it, so a lane review never fails on it.
+  - Carry (tool, A-U11's run) — fixed 2026-12-25, central: the capture's last desktop2x reach step
+    (tapAtZoom on Epēshu after the reach walk) once found The Orondēs and Pebros's Army instead of
+    Epēshu's marker and card with no file changed. The step now waits for a still chart and retries
+    the tap once when Epēshu's card is not open; re-measuring A-U11's page matched its recorded
+    reference exactly.
   - Carry (A-U11 review, one minor and a nit): on touch screens a failed full-plate fetch still swaps
     the loaded preview for the broken full image (im.onerror calls ov.setUrl(url)), leaving the chart
     blank (two finders); bullet 3's 250 KB holds as chart-art bytes only, counted from navigation the
     page has about 780 KB before the full plate starts (642 KB before the unit, already over 250 KB).
+  - Carry (D7 review, nit): on landscape phones the "newer chart" notice (z 1600, 62-106 px) sits
+    over the first rows of an open layers list.
+  - Carry (D9 review, minors and nits): the keep row unhides only once the manifest, the caches and
+    storage.persisted() resolve, after the layers mark has already scrolled, so on first open the
+    layers list sits about 50 px lower; once every file is kept but storage is not persisted, the row
+    still quotes the whole pack size though a press would fetch nothing; a war or imperial pack omits
+    the modern tiles/5 that opening a city samples (sampleCityMask), so descending into a city
+    offline in those eras logs failed requests; nits: the two new rows are outside the TDMOVE
+    home/away handling, and a narrow (<= 640 px) desktop window that pressed "Keep the chart lit"
+    keeps the wake lock, with no visible control, after it is widened.
+  - Carry (tool, D9's run): the desktop2x repeat visit sometimes fetches eb-garamond latin-ext 400
+    italic (165 requests instead of 164) with no file changed. Make the repeat-visit step wait for
+    the fonts to settle, so a lane review never fails on it.
 - [ ] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).

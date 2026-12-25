@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "item": "Mobile 6",
+  "item": "Mobile 7",
   "app_sha": {
     "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-    "maps-site/index.html": "80e11e43f907e9b6aafaf476fa8e68876a3227cd5ad31fbc281591891b18df07"
+    "maps-site/index.html": "4e6fb18ba0cf02fbbe078e2cc8b74618642972bbcaafc443de249ee8c3d6eb30"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -186,6 +186,31 @@
       },
       "failing": [],
       "ref_before": "after-A-U10"
+    },
+    "D7": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/D7.json",
+      "files_sha": {
+        "docs/mobile/accept/D7.json": "dcad5d5f27ca63d15e842ae596f0bb6a61443026c144548cf5303ec353745346",
+        "maps-site/data/offline-manifest.json": "e661add5d6574f7150006571a547e65af28623bf9a593365072ef8f6232d34c3",
+        "maps-site/index.html": "11cc2791d1021142e3ed32744de926b00aba68e4344b91720486c25947a44715",
+        "maps-site/sw-kill.js": "c69c632f912292c8a7c2ad75d4fa9d58e322380049e6d88e9c4d318a641e5a42",
+        "maps-site/sw.js": "c91ddb2300a185988991d4f544069fa44bf27e3ec912d69d7974436a5585fd61"
+      },
+      "failing": [],
+      "ref_before": "after-A-U11"
+    },
+    "D9": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/D9.json",
+      "files_sha": {
+        "docs/mobile/accept/D9.json": "52ce5c883eb70777d8c9bfae026ae49d56d0a2d6aa5b74274ac373748ae50195",
+        "maps-site/index.html": "4e6fb18ba0cf02fbbe078e2cc8b74618642972bbcaafc443de249ee8c3d6eb30"
+      },
+      "failing": [],
+      "ref_before": "after-D7"
     }
   },
   "rebase": [
@@ -512,6 +537,34 @@
       },
       "reason": "unit passed",
       "ref": "after-A-U11"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D7",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "11cc2791d1021142e3ed32744de926b00aba68e4344b91720486c25947a44715"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "11cc2791d1021142e3ed32744de926b00aba68e4344b91720486c25947a44715"
+      },
+      "reason": "unit passed",
+      "ref": "after-D7"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D9",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "4e6fb18ba0cf02fbbe078e2cc8b74618642972bbcaafc443de249ee8c3d6eb30"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "4e6fb18ba0cf02fbbe078e2cc8b74618642972bbcaafc443de249ee8c3d6eb30"
+      },
+      "reason": "unit passed",
+      "ref": "after-D9"
     }
   ]
 }
