@@ -874,7 +874,7 @@
       "S2"
     ],
     "depends_on": [
-      "S-U2"
+      "D4"
     ],
     "model": "opus",
     "effort": "high",
@@ -1033,7 +1033,7 @@
       "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
       "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 1,024 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 1024, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. Spend only what the unit needs; never trim, reword or move code to land a byte count."
     ],
-    "run": "Mobile 13"
+    "run": "Mobile 12"
   },
   {
     "id": "S-U7",
@@ -1047,7 +1047,7 @@
       "S10"
     ],
     "depends_on": [
-      "S-U6"
+      "S-U2"
     ],
     "model": "sonnet",
     "effort": "high",
@@ -1127,7 +1127,8 @@
       "S18"
     ],
     "depends_on": [
-      "S-U9"
+      "S-U9",
+      "S-U6"
     ],
     "model": "sonnet",
     "effort": "high",
