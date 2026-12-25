@@ -251,6 +251,15 @@ Agents never run git.
     rerun starts from it. Font question settled: the extra phone first-load request is the italic
     Garamond latin-ext face for "Nīmlad" in the Contents foot, the same in all five captures. A-U10
     and A-U11 were skipped behind it again.
+  - Third run (2026-12-25): A-U8 passed. Its reviewers found two real defects, both fixed in the
+    run: the table sheet reopened at the layers list's old scroll (hiding the era, journey, Groups,
+    Company and links), and a desktop window narrowed past 640 px and widened again put the layers
+    control above the era control. A-U10 met its own checks and failed only on effects it causes:
+    304 B of new CSS and script on the iphone13 first load, and the scale bar, whose round distance
+    widens or narrows at the lower Whole Chart zoom (chrome cover 0.033 → 0.0355 on iphone13, 0.027 →
+    0.0255 on pixel7). Central ruling: A-U10 declares 1,024 B of growth and both cover keys, held at
+    ≤ 0.12. Its finished page, rebuilt byte-for-byte from its edit log, passes every check against
+    the ruled file, so the rerun starts from it. A-U11 was skipped behind it.
 - [ ] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
   worker (registers only on a secure, non-localhost host and never under automation, unless ?sw=1;
   kill switch); "Keep this chart for the table — <size>", with the exact size from the manifest
@@ -290,6 +299,14 @@ Agents never run git.
     suggestion rows stay 33 px (older than A-U4, outside the capture inventory); at 320 px the
     header clips Sim 6 px more and the journey timestamp runs under its close button; nits: chips
     past a one-row strip on narrow short screens scroll sideways with no cue.
+  - Carry (A-U8 review, minors and nits): an open place card covers the whole thumb bar on portrait
+    phones, so search, zoom, the layers mark and the sheet handle need the card closed first (two
+    finders); in landscape the primary controls sit in the top row, not the bottom quarter (the
+    accept file scores bottom25 on the portrait phones only); in the landscape side sheet 4 of 16
+    layer rows need a scroll (12 reachable, up from 2); a second press of "Layers of the chart" does
+    not fold the list; the one-row phone header cuts the title's gloss at "— the …" (iphone13) to
+    "— the Wide W…" (landscape) and nothing else shows it in full; nit: the thumb-bar handle is drawn
+    as three bars (reads as a menu), the card's as a grabber pill.
 - [ ] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).
