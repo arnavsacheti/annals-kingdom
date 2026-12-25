@@ -3,7 +3,7 @@
   "item": "Mobile 6",
   "app_sha": {
     "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-    "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+    "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -152,67 +152,45 @@
       "ref_before": "rebase-20"
     },
     "A-U8": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 2,
       "capture": "docs/mobile/captures/A-U8.json",
       "files_sha": {
-        "docs/mobile/accept/A-U8.json": "204cf63b1ddab50bd090a6d578625941326bbc5a7ae1cd18e8738986eeb57401",
-        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+        "docs/mobile/accept/A-U8.json": "3b26bf2dd2b7e6ee00dd57f74c547d6a41649149d816d596011b077ed9af05af",
+        "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
       },
-      "failing": [
-        {
-          "expected": "48",
-          "got": "key absent from the capture",
-          "key": "atlas.iphone13.primary.button:Draw the sheet up or down.h",
-          "op": ">="
-        },
-        {
-          "expected": "48",
-          "got": "key absent from the capture",
-          "key": "atlas.iphone13.primary.button:Draw the sheet up or down.w",
-          "op": ">="
-        },
-        {
-          "expected": "true",
-          "got": "key absent from the capture",
-          "key": "atlas.iphone13.primary.button:Draw the sheet up or down.bottom25",
-          "op": "=="
-        },
-        {
-          "expected": "48",
-          "got": "key absent from the capture",
-          "key": "atlas.pixel7.primary.button:Draw the sheet up or down.h",
-          "op": ">="
-        },
-        {
-          "expected": "48",
-          "got": "key absent from the capture",
-          "key": "atlas.pixel7.primary.button:Draw the sheet up or down.w",
-          "op": ">="
-        },
-        {
-          "expected": "true",
-          "got": "key absent from the capture",
-          "key": "atlas.pixel7.primary.button:Draw the sheet up or down.bottom25",
-          "op": "=="
-        }
-      ],
+      "failing": [],
       "ref_before": "after-A-U4"
     },
     "A-U10": {
-      "status": "skipped",
-      "attempts": 0,
-      "capture": null,
-      "files_sha": {},
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/A-U10.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U10.json": "7af685d4ceaf0396d7b4759bf9eea7ab8de81e27f4cae94e7e6194395f6f2aa4",
+        "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
+      },
       "failing": [
         {
-          "key": "skipped",
-          "op": "loop",
-          "expected": "a run",
-          "got": "dependency not satisfied: A-U8 is failed"
+          "expected": "<= 759959",
+          "got": "760263",
+          "key": "UG10.atlas.iphone13.bytes",
+          "op": "gate"
+        },
+        {
+          "expected": "0.033",
+          "got": "0.0355",
+          "key": "atlas.iphone13.chrome_cover.whole",
+          "op": "unchanged"
+        },
+        {
+          "expected": "0.027",
+          "got": "0.0255",
+          "key": "atlas.pixel7.chrome_cover.whole",
+          "op": "unchanged"
         }
       ],
-      "ref_before": null
+      "ref_before": "after-A-U8"
     },
     "A-U11": {
       "status": "skipped",
@@ -224,7 +202,7 @@
           "key": "skipped",
           "op": "loop",
           "expected": "a run",
-          "got": "dependency not satisfied: A-U10 is skipped"
+          "got": "dependency not satisfied: A-U10 is failed"
         }
       ],
       "ref_before": null
@@ -512,6 +490,20 @@
       },
       "reason": "unit passed",
       "ref": "after-A-U4"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U8",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U8"
     }
   ]
 }

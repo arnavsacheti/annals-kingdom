@@ -821,6 +821,105 @@
     .panel-open:has(#jbar:not([hidden])) #panel{max-height:calc(100% - 168px);}
     #jbar button{padding-left:2px;padding-right:2px;}
   }
+  /* ---- the table drawer (A4, A6, A16, A21): on a phone the header keeps one row, the thumb bar
+     holds search, zoom, the layers mark and the handle, and the era, layers list, journey, groups,
+     Company, links and colophon share one standard sheet (no scrim). The script moves the nodes in
+     under the same query and back out of it, so nothing here can reach a desktop. ---- */
+  #tbar,.sheet-handle{display:none;}
+  .sheet-handle{position:relative;padding:0;color:var(--ink2);cursor:grab;touch-action:none;}
+  .sheet-handle::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:12px;margin:-6px 0 0 -13px;
+    background:linear-gradient(currentColor,currentColor) 0 0/100% 2px no-repeat,
+      linear-gradient(currentColor,currentColor) 0 5px/100% 2px no-repeat,
+      linear-gradient(currentColor,currentColor) 0 10px/100% 2px no-repeat;}
+  #panel .sheet-handle::before{width:40px;height:5px;margin:-2.5px 0 0 -20px;border-radius:3px;background:var(--line2);}
+  @media (max-width:640px), (pointer:coarse) and (max-height:500px){
+    header{flex-wrap:nowrap;gap:8px;height:calc(50px + env(safe-area-inset-top));overflow:hidden;
+      padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));}
+    header h1{flex:1 1 auto;min-width:0;font-size:16px;line-height:21px;white-space:nowrap;overflow:hidden;
+      text-overflow:ellipsis;text-align:left;}
+    header .links{flex:0 0 auto;order:0;gap:6px;}
+    header .links a,header .links button{margin:0;}
+    #app>footer{display:none;}
+    #tbar{display:flex;align-items:center;gap:6px;position:relative;z-index:1050;flex:0 0 auto;
+      background:linear-gradient(180deg,var(--panel),var(--panel2));}
+    #tbar .search-wrap{flex:1 1 auto;min-width:0;max-width:none;order:0;}
+    #tbar #search{height:44px;}
+    #tbar #suggest{top:auto;bottom:100%;margin:0 0 4px;max-height:min(280px,50vh);}
+    #tbar .leaflet-control{float:none;clear:none;margin:0;flex:0 0 auto;}
+    #tbar .leaflet-control-zoom{display:flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;}
+    #tbar .leaflet-control-zoom a{border:0;border-radius:0;}
+    #tbar .leaflet-control-zoom a+a{border-left:1px solid var(--line2);}
+    #tbar .leaflet-control-layers-toggle{display:block;flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line2);
+      border-radius:6px;background:var(--panel) url(vendor/leaflet@1.9.4/dist/images/layers-2x.png) no-repeat 50% 50%/26px 26px;}
+    .sheet-handle{display:block;flex:0 0 auto;}
+    #tbar>.sheet-handle{width:48px;height:48px;border:1px solid var(--line2);border-radius:8px;background:var(--parch2);}
+    #tdrawer{display:none;overflow:hidden auto;overscroll-behavior:contain;
+      padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
+      background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:0 -6px 22px rgba(44,36,24,.35);}
+    #tdrawer:is([data-sheet-stop=half],[data-sheet-stop=full]){display:block;}
+    .td-in{display:flex;flex-direction:column;gap:8px;padding:8px 0 12px;}
+    .td-tools{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;}
+    #tdrawer .leaflet-control{float:none;clear:none;margin:0;}
+    #tdrawer .dock{display:contents;}
+    #tdrawer .era-ctrl{max-width:none;box-shadow:none;}
+    #tdrawer .jrn-ctrl,#tdrawer .grp-btn{box-shadow:none;}
+    #tdrawer .jrn-ctrl button{padding:8px 10px;}
+    #tdrawer .grp-btn{padding:6px 10px;}
+    #tdrawer .strip{flex:1 1 100%;flex-wrap:wrap;overflow:visible;max-width:none;box-shadow:none;border-radius:8px;}
+    #tbar .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px;}
+    #tdrawer .links{margin:0;flex-wrap:wrap;gap:6px;}
+    #tdrawer .links a{margin:0;}
+    #tdrawer .leaflet-control-layers{display:block;box-shadow:none;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;}
+    #tdrawer .leaflet-control-layers-list{display:block;height:auto!important;overflow:visible!important;padding:0;}
+    #tdrawer .leaflet-control-layers-overlays{column-count:2;column-gap:10px;}
+    #tdrawer .leaflet-control-layers label{break-inside:avoid;min-height:44px;display:flex;align-items:center;margin:0;}
+    #tdrawer .prov-legend{width:auto;min-width:0;}
+    #tdrawer footer{display:block;padding:0;background:none;border:0;}
+    #app:has(#map.chart-mode) :is(#tdrawer .era-ctrl,#tdrawer .jrn-ctrl,#tdrawer .leaflet-control-layers,#tdrawer .dock,
+      #tbar .leaflet-control-layers-toggle){display:none!important;}
+    /* the card is the sheet while it is open: peek shows its name and first action in the thumb's reach */
+    #panel{position:fixed;z-index:1100;max-width:none;}
+    #panel>.sheet-handle{align-self:center;width:96px;height:48px;border:0;background:none;}
+    .panel-close{top:2px;}
+    .panel-body{padding-top:4px;}
+    .card-plate{margin-top:-4px;}
+    #panel[data-sheet-stop=peek] .panel-body{overflow:hidden;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek] :is(.card-plate,.card-etym,.edge-note),
+    #panel[data-sheet-stop=peek] .chart-btn~*{display:none;}
+    .panel-open .leaflet-top.leaflet-left,.panel-open .leaflet-bottom.leaflet-left{margin-left:0;}
+  }
+  @media (max-width:640px){
+    #tbar{height:calc(60px + env(safe-area-inset-bottom));border-top:2px solid var(--line2);box-shadow:0 -2px 8px rgba(44,36,24,.2);
+      padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));}
+    #tdrawer{position:absolute;left:0;right:0;bottom:100%;border-top:2px solid var(--line2);border-radius:14px 14px 0 0;}
+    #tdrawer[data-sheet-stop=half]{height:min(46vh,100vh - 110px);height:min(46dvh,100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+    #tdrawer[data-sheet-stop=full]{height:calc(100vh - 110px);height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+    #panel{height:64%;}
+    #panel[data-sheet-stop=peek]{height:auto;max-height:calc(25% + 20px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=full]{height:calc(100% - 50px - env(safe-area-inset-top));}
+    #stage.panel-open #jbar{bottom:calc(var(--card-rise,0px) + 10px);}
+    #stage.panel-open:has(#jbar:not([hidden])) #panel{max-height:calc(100% - 172px - env(safe-area-inset-top));}
+  }
+  @media (min-width:641px) and (pointer:coarse) and (max-height:500px){
+    /* a turned phone: the header and the thumb bar share one row; the sheets stand at the right, half the width at most */
+    #app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);}
+    header{grid-column:1;grid-row:1;height:calc(50px + env(safe-area-inset-top));}
+    #tbar{grid-column:2;grid-row:1;z-index:1150;height:calc(50px + env(safe-area-inset-top));
+      padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 2px;
+      border-bottom:2px solid var(--line2);box-shadow:0 2px 8px rgba(44,36,24,.25);}
+    #tbar .search-wrap{flex:0 1 220px;}
+    #tbar #suggest{top:100%;bottom:auto;margin:2px 0 0;}
+    #stage{grid-column:1/-1;grid-row:2;padding-bottom:env(safe-area-inset-bottom);}
+    #tdrawer{position:fixed;top:calc(50px + env(safe-area-inset-top));bottom:0;right:0;width:min(50vw,400px);
+      padding-bottom:env(safe-area-inset-bottom);border-left:2px solid var(--line2);border-radius:12px 0 0 0;}
+    #panel{left:auto;right:0;top:auto;bottom:0;width:min(50vw,400px);height:calc(100% - 50px - env(safe-area-inset-top));
+      transform:translateX(104%);border-right:0;border-left:2px solid var(--line2);border-radius:12px 0 0 0;
+      box-shadow:-6px 0 22px rgba(44,36,24,.35);padding-left:0;padding-right:env(safe-area-inset-right);}
+    #panel:not(.open){visibility:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1),visibility 0s .28s;}
+    .panel-close{right:calc(11px + env(safe-area-inset-right));}
+    #panel[data-sheet-stop=peek]{height:auto;max-height:min(200px,100% - 50px - env(safe-area-inset-top));}
+    .panel-open #jbar{left:max(12px,env(safe-area-inset-left));right:calc(min(50vw,400px) + 12px);transform:none;width:auto;}
+  }
 </style>
 </head>
 <body>
@@ -843,6 +942,8 @@
   <div id="stage">
     <div id="map"></div>
     <aside id="panel" aria-hidden="true" role="dialog" aria-label="Place details">
+      <button id="panelHandle" type="button" class="sheet-handle" data-sheet-handle aria-expanded="false"
+        aria-label="Draw the sheet up or down" title="Draw the sheet up or down"></button>
       <button id="panelClose" class="panel-close" aria-label="Close panel" title="Close">×</button>
       <div id="panelBody" class="panel-body"></div>
     </aside>
@@ -866,6 +967,17 @@
         <label><input id="jbar-reduce" type="checkbox"> Reduced motion</label>
         <span class="sp"></span>
         <button id="jbar-close" type="button" aria-label="Close journey" title="Close journey">✕</button>
+      </div>
+    </div>
+  </div>
+  <div id="tbar">
+    <button id="tdHandle" type="button" class="sheet-handle" data-sheet-handle aria-controls="tdrawer" aria-expanded="false"
+      aria-label="Draw the sheet up or down" title="Draw the sheet up or down"></button>
+    <div id="tdrawer" data-sheet data-sheet-stop="peek">
+      <div id="tdIn" class="td-in">
+        <div id="tdTools" class="td-tools"></div>
+        <div id="tdLinks" class="links"></div>
+        <div id="tdLayers"></div>
       </div>
     </div>
   </div>
@@ -969,6 +1081,29 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
   var TIER_CEIL=RETINA?5:6;
   var FOOT_R={capital:26,town:14,village:9,ruin:8};   // footprint radius, world px, by kind
 
+  // ---- the table drawer (A4, A6, A16, A21): a phone (narrow, or short under a coarse pointer)
+  // keeps a one-row header; the thumb bar holds search, zoom, the layers mark and the handle, and
+  // the era, layers list, journey, groups, Company, links and colophon move into the sheet above
+  // it. Each node remembers its home and goes back when the query stops matching. The bar is
+  // laid out before the map is made, so the fit zoom reads the chart's own height.
+  var PHONE=window.matchMedia?matchMedia('(max-width:640px), (pointer:coarse) and (max-height:500px)'):{matches:false},
+      SIDE=window.matchMedia?matchMedia('(min-width:641px) and (pointer:coarse) and (max-height:500px)'):{matches:false};
+  var tbar=document.getElementById('tbar'), tdrawer=document.getElementById('tdrawer'),
+      tdHandle=document.getElementById('tdHandle'), TDMOVE=[];
+  function tdPlace(x){
+    var on=PHONE.matches, n=x.node;
+    if(on&&n.parentNode!==x.to){x.home=n.parentNode;x.next=n.nextSibling;x.first=!n.previousSibling;
+      x.to.insertBefore(n,x.before||null);}
+    else if(!on&&x.home&&n.parentNode===x.to)
+      x.home.insertBefore(n,x.next&&x.next.parentNode===x.home?x.next:x.first?x.home.firstChild:null);
+    if(x.cb&&x.was!==on){x.was=on;x.cb(on);}
+  }
+  function tdAdd(node,to,before,cb){if(!node)return;var x={node:node,to:to,before:before,cb:cb};TDMOVE.push(x);tdPlace(x);}
+  tdAdd(document.querySelector('header .search-wrap'),tbar,tdHandle);
+  Array.prototype.forEach.call(document.querySelectorAll('header .links a'),function(a){
+    tdAdd(a,document.getElementById('tdLinks'));});
+  tdAdd(document.querySelector('#app>footer'),document.getElementById('tdIn'));
+
   // Map maxZoom starts at Z_STREET (soft ceiling); worldCityUpdate narrows it live.
   // Base tiles upscale past maxNativeZoom into a faint parchment ghost (opacity ~0.12)
   // and the page bg matches, so blank/upscaled tiles beyond the ghost never read as void.
@@ -976,6 +1111,7 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
     zoomControl:true,attributionControl:true,maxBoundsViscosity:1.0,
     zoomSnap:0,zoomDelta:.25,wheelPxPerZoomLevel:80,wheelDebounceTime:20,
     fadeAnimation:true});
+  tdAdd(map.zoomControl.getContainer(),tbar,tdHandle);
   // the focusable map div ships with no accessible name/role (Leaflet #9119)
   map.getContainer().setAttribute('role','region');
   map.getContainer().setAttribute('aria-label','Map of the Wide World — arrow keys pan, plus and minus zoom');
@@ -1253,13 +1389,97 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
   document.getElementById('panelClose').addEventListener('click',closePanel);
   function showPanel(html){
     shutChooser();
+    var was=panel.classList.contains('open');
     panelBody.innerHTML=html; panelBody.scrollTop=0;
     panel.classList.add('open'); stage.classList.add('panel-open');
     panel.setAttribute('aria-hidden','false');
+    if(PHONE.matches){if(!was)cardStop('peek');drawerStop('peek');}   // a card opens at peek, the table sheet goes down
+    jbarRide();
   }
+  // ---- standard sheets (phones): peek, half, full; no scrim, so the chart pans at peek. The open
+  // card is the sheet; otherwise the table drawer is. A turned phone has no full: its sheets stand
+  // at the right edge, and half already reaches the header.
+  var STOPS=['peek','half','full'], lcOpen=false,
+      panelHandle=document.getElementById('panelHandle'), tdLayers=document.getElementById('tdLayers');
+  function drawerStop(k){
+    var was=tdrawer.getAttribute('data-sheet-stop');
+    if(k==='peek')tdrawer.scrollTop=0;   // before the sheet hides: a box that is not displayed keeps its offset
+    tdrawer.setAttribute('data-sheet-stop',k); tdHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
+    if(k!=='peek'&&(!was||was==='peek'))tdrawer.scrollTop=0;
+    if(k==='peek'&&lcOpen){lcOpen=false;if(layersCtrl)layersCtrl.collapse();}
+  }
+  function cardStop(k){
+    panel.setAttribute('data-sheet-stop',k); panelHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
+    if(k!=='half')panelBody.scrollTop=0;
+    jbarRide();
+  }
+  function sheetNow(){return panel.classList.contains('open')?'card':'drawer';}
+  var SHEET={stop:function(k){
+    var card=sheetNow()==='card';
+    if(k==null)return (card?panel:tdrawer).getAttribute('data-sheet-stop');
+    if(STOPS.indexOf(k)<0)return null;
+    if(SIDE.matches&&k==='full')k='half';
+    if(card)cardStop(k);else drawerStop(k);
+    return k;}};
+  function sheetWire(h,el,set){   // a press steps the sheet up (and from the top back down); a drag moves it by stops
+    var y0=null,dragged=false;
+    function step(d){var i=STOPS.indexOf(el.getAttribute('data-sheet-stop')),top=SIDE.matches?1:2;
+      i=d==null?(i>=top?0:i+1):Math.max(0,Math.min(top,i+d));set(STOPS[i]);}
+    h.addEventListener('pointerdown',function(e){y0=e.clientY;dragged=false;});
+    h.addEventListener('pointermove',function(e){if(y0!=null&&Math.abs(e.clientY-y0)>12)dragged=true;});
+    h.addEventListener('pointerup',function(e){if(y0==null)return;var dy=e.clientY-y0;y0=null;
+      if(dragged)step((dy<0?1:-1)*Math.max(1,Math.round(Math.abs(dy)/120)));});
+    h.addEventListener('pointercancel',function(){y0=null;});
+    h.addEventListener('click',function(){if(dragged){dragged=false;return;}step(null);});
+  }
+  sheetWire(tdHandle,tdrawer,drawerStop);
+  sheetWire(panelHandle,panel,cardStop);
+  function tdMode(on){
+    var pc=document.getElementById('panelClose');
+    pc.setAttribute('aria-label',on?'Close the card':'Close panel'); pc.title=on?'Close the card':'Close';
+    if(on){panel.setAttribute('data-sheet','');if(!panel.hasAttribute('data-sheet-stop'))cardStop('peek');}
+    else{panel.removeAttribute('data-sheet');panel.removeAttribute('data-sheet-stop');drawerStop('peek');}
+  }
+  if(PHONE.matches)tdMode(true);
+  function tdAll(){   // back home in reverse, so nodes that left one parent together keep their order
+    var on=PHONE.matches;(on?TDMOVE:TDMOVE.slice().reverse()).forEach(tdPlace);tdMode(on);}
+  if(PHONE.addEventListener)PHONE.addEventListener('change',tdAll);else if(PHONE.addListener)PHONE.addListener(tdAll);
+  document.getElementById('search').addEventListener('focus',function(){if(PHONE.matches)drawerStop('peek');});
+  map.on('click',function(){if(PHONE.matches)drawerStop('peek');});
+  function tdControls(){   // after the era, layers, journey and Company controls exist
+    var tools=document.getElementById('tdTools');
+    tdAdd(document.querySelector('#map .era-ctrl'),tools);
+    tdAdd(document.querySelector('#map .jrn-ctrl'),tools);
+    tdAdd(document.querySelector('#map .dock'),tools);
+    var jc=document.querySelector('.jrn-ctrl');
+    if(jc)jc.addEventListener('click',function(){if(PHONE.matches)drawerStop('peek');});
+    if(!layersCtrl)return;
+    var lc=layersCtrl.getContainer(), lk=layersCtrl._layersLink,
+        hov={mouseenter:layersCtrl._expandSafely,mouseleave:layersCtrl.collapse};
+    tdAdd(lc,tdLayers,null,function(on){(on?L.DomEvent.off:L.DomEvent.on)(lc,hov,layersCtrl);});
+    tdAdd(lk,tbar,tdHandle,function(on){
+      lk.title=on?'Layers of the chart':'Layers';
+      if(on)lk.setAttribute('aria-label','Layers of the chart');else lk.removeAttribute('aria-label');});
+    // the layers mark opens the sheet on the list; folding the list lets the sheet down again
+    new MutationObserver(function(){
+      if(!PHONE.matches)return;
+      var open=lc.classList.contains('leaflet-control-layers-expanded');
+      if(open&&!lcOpen){lcOpen=true;
+        drawerStop(SIDE.matches?'half':'full');tdrawer.scrollTop=tdLayers.offsetTop-8;}
+      else if(!open&&lcOpen){lcOpen=false;drawerStop('peek');}
+    }).observe(lc,{attributes:true,attributeFilter:['class']});
+  }
+  // the journey bar rides above an open card (the card sheet now stands on the viewport, over the thumb bar)
+  function jbarRide(){
+    if(!PHONE.matches&&!stage.style.getPropertyValue('--card-rise'))return;
+    var rise=PHONE.matches&&panel.classList.contains('open')?Math.max(0,stage.getBoundingClientRect().bottom-(innerHeight-panel.offsetHeight)):0;
+    stage.style.setProperty('--card-rise',rise+'px');
+  }
+  if(window.ResizeObserver)new ResizeObserver(jbarRide).observe(panel);
   function closePanel(){
     panel.classList.remove('open'); stage.classList.remove('panel-open');
     panel.setAttribute('aria-hidden','true');
+    jbarRide();
     stopJourney();
     if(CHART.on)setHash('#chart='+encodeURIComponent(CHART.name));
     else history.replaceState(null,'',location.pathname+location.search);
@@ -3921,6 +4141,7 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
     addJourneyControl();
     addScaleControl();
     addCompanyDock();                     // after scale → strip sits above the scale bar
+    tdControls();
 
     // master toggle drives the sub-layers + strip. Coordination is DEFERRED to a
     // timeout so it runs AFTER Control.Layers' _onInputClick finishes its own add/
@@ -3998,6 +4219,7 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
       descend:function(n,poi){return flyIntoCity(n,poi||0);},
       registerCityOverlay:registerCityOverlay,
       tiers:function(){return {a:tierZoom('a'),b:tierZoom('b'),c:tierZoom('c'),d:Z_TIER_D};},
+      get sheet(){return PHONE.matches?SHEET:undefined;},   // the standard sheets live on phones only
       cityAnchors:CITY_ANCHORS, cityReg:CITYREG, cityTraits:CITY_TRAITS};
   });
 })();
