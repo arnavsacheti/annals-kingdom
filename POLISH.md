@@ -333,6 +333,12 @@ Agents never run git.
     both are done: the second lane's commits merge into the first, its unit records fold into
     state-sim.json, and the next run re-captures the joined page. S-U10 (Night ink, and the last
     manifest regeneration) depends on S-U6 as well as S-U9, so it runs after the join; then Mobile 14.
+  - First run (2026-12-25, second sim lane): S-U3 failed on its reference, not its code. after-D4
+    (and rebase-22, taken the same way) recorded no sim controls on iphone13 and pixel7 and desktop
+    targets_under_44 0/0, where B0 and every later capture of the same page record 53/56 controls
+    and 20/20; the new worktree also lacked after-D4's shot files. Both fixers proved it and changed
+    nothing. The lane's state now marks the reference stale (the loop re-captures it before S-U3),
+    the shot files are copied in, and S-U3's page, rebuilt byte-for-byte, starts the rerun.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
