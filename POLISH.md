@@ -288,6 +288,13 @@ Agents never run git.
     through a third checkout, never into a checkout whose loop is running, so neither lane re-bases
     on the other's work. state-sim.json folds into the sim checkout's state.json before Mobile 14
     (the review reads state.json), and into the branch's when the lanes are joined.
+  - First run (2026-12-25): D4 failed on the measuring setup, not the change (its own before/after
+    capture diffed 0 px; three r128 and both IM Fell faces loaded; 0 foreign origins). The
+    reference after-A-U4 carried the atlas only, R1's shot files were lost with the container
+    reset, and the capture tool hooked the renderer only on the CDN route. Central fix: the tool
+    hooks a same-origin three.min.js from its load event (SIM_LOCAL_HOOK, self-tested and checked
+    in a browser), the sim lane re-takes a both-surface reference before D4 (ref_stale), and D4's
+    acceptance scores desktop identity against that reference instead of R1.
 - [ ] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,

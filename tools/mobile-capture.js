@@ -398,6 +398,8 @@ class Net {   // metrics.md section 1: only responses of the app's own origin co
 }
 
 const SIM_RENDERER_HOOK = '\n;(function(){try{var T=THREE,O=T.WebGLRenderer;function R(a){var r=new O(a);window.__mcR=r;var rr=r.render;r.render=function(s,c){window.__mcS=s;window.__mcC=c;return rr.apply(this,arguments)};return r}R.prototype=O.prototype;T.WebGLRenderer=R}catch(e){}})();\n'
+// a same-origin three.min.js (vendored by D4) is never routed, so the hook runs from that script element's load event, which fires right after the script executes, where the routed copy runs its appended hook; a foreign three.min.js keeps the appended copy
+const SIM_LOCAL_HOOK = "document.addEventListener('load',function(e){var s=e.target;if(!s||s.tagName!=='SCRIPT'||!/three\\.js\\/r128\\/three\\.min\\.js/.test(s.src||''))return;try{if(new URL(s.src,location.href).origin!==location.origin)return}catch(x){return}" + SIM_RENDERER_HOOK + "},true);"
 const CDP_FETCH_PATTERNS = [{urlPattern: 'https://*', requestStage: 'Request'}]   // the app is served from http://localhost, so only foreign https pauses
 const fetchPaused = url => CDP_FETCH_PATTERNS.some(p => new RegExp('^' + p.urlPattern.replace(/[.+^${}()|[\]\\/]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$').test(url))   // CDP urlPattern: * any run, ? one character
 function cdnRoute(cdn, kind, url) {   // the one decision for a foreign request, under page.route or CDP Fetch: {body, contentType} fulfils from --cdn-dir, null aborts
@@ -503,6 +505,7 @@ async function openPage(env, key, kind, opts) {   // a fresh context + page with
     return r ? route.fulfill(r) : route.abort()
   })
   await page.addInitScript(`(${pinInstall.toString()})(${JSON.stringify({hw: opts.hw, mem: opts.mem, saveData: !!opts.saveData})})`)
+  if (kind === 'sim') await page.addInitScript(SIM_LOCAL_HOOK)
   await page.addInitScript(`(${pageLib.toString()})()`)
   if (opts.vclock) await page.addInitScript(`(${vclockInstall.toString()})(${JSON.stringify({auto: opts.vclock === 'auto'})})`)
   return {ctx, page, cdp, net, rec, routed, aborted, close: () => ctx.close()}
@@ -1855,6 +1858,11 @@ async function selfTest() {
     ok('cdn route: the leaflet glob fulfils from disk with its type', lj && String(lj.body) === 'L=1' && lj.contentType === 'text/javascript' && lc && lc.contentType === 'text/css' && lp && lp.contentType === 'image/png' && lp.body.equals(Buffer.from([137, 80])), JSON.stringify([lj, lc, lp].map(x => x && x.contentType)))
     const ta = cdnRoute(cdn, 'atlas', T3), ts = cdnRoute(cdn, 'sim', T3)
     ok('cdn route: the three glob fulfils, with the renderer hook only for sim', ta && ta.body === 'var THREE={}' && ta.contentType === 'text/javascript' && ts && ts.body === 'var THREE={}' + SIM_RENDERER_HOOK)
+    const local = src => { let h = null; const win = {}, O = function () { this.render = () => 0 }, T = {WebGLRenderer: O}
+      new Function('document', 'location', 'window', 'THREE', 'URL', SIM_LOCAL_HOOK)({addEventListener: (t, f, c) => { if (t === 'load' && c === true) h = f }}, {href: 'http://127.0.0.1:9/', origin: 'http://127.0.0.1:9'}, win, T, URL)
+      if (h) h({target: {tagName: 'SCRIPT', src}}); if (T.WebGLRenderer === O) return false
+      const r = new T.WebGLRenderer({}); return win.__mcR === r && r instanceof O }
+    ok('sim hook: a same-origin three.min.js load hooks the renderer; a foreign three.min.js (its routed copy carries the hook) or another script does not', local('http://127.0.0.1:9/vendor/three.js/r128/three.min.js') && !local(T3) && !local('http://127.0.0.1:9/app.js'))
     ok('cdn route: a font host, a missing leaflet file and a CDN without --cdn-dir abort', cdnRoute(cdn, 'atlas', 'https://fonts.googleapis.com/css2?family=EB+Garamond') === null && cdnRoute(cdn, 'atlas', U + 'nope.js') === null && cdnRoute(null, 'atlas', U + 'leaflet.js') === null && cdnRoute(null, 'sim', T3) === null)
     ok('cdp fetch: https://* pauses foreign https, never the http app origin', fetchPaused(U + 'leaflet.js') && fetchPaused('https://fonts.googleapis.com/css2?family=X') && !fetchPaused('http://localhost:8544/maps-site/?v=mc') && !fetchPaused('http://127.0.0.1:20001/'))
     const hc = fulfilHeaders(lj, {url: U + 'leaflet.js', headers: {Origin: 'http://localhost:1'}}), hn = fulfilHeaders(lj, {url: U + 'leaflet.js', headers: {}}), hv = (h, n) => (h.find(x => x.name === n) || {}).value
