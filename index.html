@@ -20,9 +20,13 @@
 <meta name="twitter:title" content="The Annals — a living kingdom">
 <meta name="twitter:description" content="A procedural medieval realm that lives, trades, wars, and burns — its chronicle writes itself. Every seed is a different kingdom.">
 <meta name="twitter:image" content="https://annals-kingdom.netlify.app/share.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'IM Fell English';font-style:normal;font-weight:400;font-display:swap;
+  src:url(vendor/fonts/im-fell-english-latin-400-normal.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IM Fell English';font-style:italic;font-weight:400;font-display:swap;
+  src:url(vendor/fonts/im-fell-english-latin-400-italic.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   --parch:#ece0c4; --parch2:#e0d1ac; --ink:#2b2320; --ink-soft:#4a4034;
   --gold:#c9a227; --rule:#b3a075;
@@ -460,7 +464,9 @@ body.aiming #app canvas{cursor:crosshair}
   <button onclick="location.reload()" style="font-family:var(--serif);padding:4px 14px;cursor:pointer">Begin again</button>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script src="vendor/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+<script>/* opened from disk, the crossorigin tag above is refused; load the same file plainly */
+if(!window.THREE && location.protocol === 'file:') document.write('<script src="vendor/three.js/r128/three.min.js"><\/script>');</script>
 <script>
 'use strict';
 (function(){
