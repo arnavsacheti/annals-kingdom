@@ -382,7 +382,9 @@ Agents never run git.
   - Result (2026-12-25): staged and reviewed in seven review rounds (two runs) — 102 then 97
     confirmed findings fixed; blockers per round 11→3→1→0 in the second run. Gates G1–G15 pass
     (drift self-test 106/106, `--staged` 7/7, placements A/B/C chain_ok). Round 4's 15 fixes
-    (7 major, 8 minor) are not yet re-reviewed: one verify pass follows before Anchor 0.
+    (7 major, 8 minor) re-checked by a final verify pass: all 15 hold; a contract audit found one
+    more major (geom-live's `mismatch` key had no `contract:` bullet; fixed) and an end-to-end dry run
+    of the helper commands found none. Gates G1–G15 pass again.
 - [ ] **Anchor 0 · Install the anchor workflows (central)** — central: once
   `node docs/anchor/design/tools/anchor-drift.js --install-window` prints `"open":true` AND
   `node tools/living-drift.js --install-window` prints `"edit_ok":true` (not its `open`, which
