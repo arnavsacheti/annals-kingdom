@@ -20,7 +20,7 @@ const USAGE = [
   '       node tools/anchor-drift.js --lint-accept FILE [--repo DIR]',
   '       node tools/anchor-drift.js --score FILE --capture JSON [--ref NAME=FILE]... [--allow-stale] [--repo DIR]',
   '       node tools/anchor-drift.js --plan-preview [--placement A|B|C] [--repo DIR]',
-  '       node tools/anchor-drift.js --byte-leaves <unit> [--capture JSON] [--rehearsal JSON] [--repo DIR]',
+  '       node tools/anchor-drift.js --byte-leaves <unit> [--capture JSON] [--rehearsal JSON [--allow-stale]] [--repo DIR]',
   '       node tools/anchor-drift.js --self-test'
 ].join('\n')
 const usage = m => { process.stderr.write('anchor-drift: ' + m + '\n' + USAGE + '\n'); process.exit(2) }
@@ -31,7 +31,7 @@ const BOOL = ['--hold', '--staged', '--install-window', '--idle-confirmed', '--s
 const MODES = ['hold', 'staged', 'install-window', 'lint-accept', 'score', 'plan-preview', 'byte-leaves', 'self-test']
 const CMDS = ['snapshot', 'check', 'restore']
 const OWN = {hold: ['item'], staged: [], 'install-window': ['idle-confirmed'], 'lint-accept': [], score: ['capture', 'ref', 'allow-stale'], 'plan-preview': ['placement'],
-  'byte-leaves': ['capture', 'rehearsal'], 'self-test': [], snapshot: ['files', 'snap', 'prune', 'unit'], check: ['snap', 'unit'], restore: ['snap', 'unit']}
+  'byte-leaves': ['capture', 'rehearsal', 'allow-stale'], 'self-test': [], snapshot: ['files', 'snap', 'prune', 'unit'], check: ['snap', 'unit'], restore: ['snap', 'unit']}
 function parseArgs(argv) {
   const o = {_: [], ref: []}
   for (let i = 0; i < argv.length; i++) {
@@ -72,6 +72,8 @@ const lst = p => { try { return fs.lstatSync(p) } catch { return null } }
 const isFile = p => { const s = lst(p); return !!s && s.isFile() }
 const isDir = p => { const s = lst(p); return !!s && s.isDirectory() }
 const shaOf = p => isFile(p) ? sha(fs.readFileSync(p)) : null
+const LINK = 'symlink:', isLink = v => typeof v === 'string' && v.startsWith(LINK)
+const leafOf = p => { const s = lst(p); return !s ? null : s.isSymbolicLink() ? LINK + fs.readlinkSync(p) : s.isFile() ? sha(fs.readFileSync(p)) : null }   // a link is recorded by its target text, never followed
 const read = f => fs.readFileSync(f, 'utf8')
 const unique = a => [...new Set(a)]
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -162,21 +164,29 @@ function holdRead(repo, busy, o) {
   const pf = path.join(repo, 'POLISH.md')
   if (!isFile(pf)) fail('POLISH.md not found in ' + repo)
   const E = polishEntries(read(pf)), open = E.filter(e => !e.checked)
-  const f3 = entryOf(E, 'Filigree 3'), f4 = entryOf(E, 'Filigree 4'), l3 = entryOf(E, 'Living 3')
+  const f3 = entryOf(E, 'Filigree 3'), f4 = entryOf(E, 'Filigree 4'), l3 = entryOf(E, 'Living 3'), l3z = entryOf(E, 'Living 3z')
   const f4gate = gateAt(repo, 'docs/filigree/gates', /^4-review-c(\d+)\.json$/)
   const f3_started = isFile(path.join(repo, 'docs/filigree/state/3-build.json')) && !(f3 && f3.checked)
-  const l3_started = isFile(path.join(repo, 'docs/living/state/3-build.json')) && !(l3 && l3.checked)
+  const lstate = path.join(repo, 'docs/living/state/3-build.json'), l3_started = isFile(lstate) && !(l3 && l3.checked)
+  let lst3 = null
+  try { lst3 = JSON.parse(read(lstate)) } catch {}   // another track's file: unreadable never aborts the hold
+  const l3z_started = isFile(lstate) && !!(l3 && l3.checked) && !!(l3z && !l3z.checked) && ((isObj(lst3) && lst3.scope === 'zoom') || isFile(path.join(repo, 'docs/living/gates/3-build-Z.json')))
   const fil_open = open.filter(e => /^(Filigree 3 stuck unit|Filigree 4 punch c)/.test(e.title)).map(e => e.title)
-  const data_open = open.filter(e => e.title.startsWith('Filigree data —')).map(e => ({title: e.title, files: ANCHOR_DATA.filter(f => e.body.includes(f.endsWith('index.html') ? f : path.basename(f))), r21: R21_RE.test(e.body)}))
+  const data_open = open.filter(e => e.title.startsWith('Filigree data —')).map(e => {   // filigree-2-plan writes title-only lines: a line naming no file counts as writing all three
+    const hit = ANCHOR_DATA.filter(f => e.body.includes(f.endsWith('index.html') ? f : path.basename(f))), r21 = R21_RE.test(e.body)
+    return {title: e.title, files: hit.length || r21 ? hit : ANCHOR_DATA, named: hit.length > 0, r21}
+  })
   let item = null
   if (o.item !== undefined) {
     const it = findItem(loadUnits(repo), o.item)
     if (!it) fail('item ' + JSON.stringify(o.item) + ' is not in ' + UNITS)
     const e = entryOf(E, it.polish_title || it.item), files = itemFiles(it)
-    item = {id: it.item, line: e ? e.line : null, anchor_data: ANCHOR_DATA.filter(f => files.includes(f)), below_filigree4: !!(e && f4 && e.line > f4.line && f4gate && f4gate.pass)}
+    item = {id: it.item, polish_title: it.polish_title || it.item, line: e ? e.line : null, anchor_data: ANCHOR_DATA.filter(f => files.includes(f)), below_filigree4: !!(e && f4 && e.line > f4.line && f4gate && f4gate.pass)}
   }
   const lock = lockRead(o.lockFile || LOCK_FILE), below = !!(item && item.below_filigree4), why = []
   const mob = mobileOpen(E)
+  if (!E.length) why.push('POLISH.md holds no checklist entries (empty or truncated)')
+  if (item && item.line === null) why.push('item ' + item.id + ' has no POLISH.md entry (' + JSON.stringify(item.polish_title) + ')')
   if (mob.length) why.push('open Mobile item(s) besides 15: ' + mob.join('; '))
   if (busy.length) why.push('a mobile or street tool is running: ' + busy.slice(0, 2).join(' | '))
   if (lock.held) why.push('the mobile capture lock is held by pid ' + lock.pid)
@@ -185,11 +195,12 @@ function holdRead(repo, busy, o) {
   for (const d of data_open) {
     if (d.r21 || below) continue
     const clash = item ? d.files.filter(f => item.anchor_data.includes(f)) : d.files
-    if (clash.length) why.push('"' + d.title + '" writes ' + clash.join(', '))
+    if (clash.length) why.push('"' + d.title + '" ' + (d.named ? 'writes ' : 'names no file, so counts as writing ') + clash.join(', '))
   }
   if (l3_started) why.push('a Living 3 run is started and unchecked (docs/living/state/3-build.json)')
+  if (l3z_started) why.push('a Living 3z run is started and unchecked (docs/living/state/3-build.json scope zoom)')
   return {held: why.length > 0, why, item, busy, lock, mobile_open: mob, filigree: {f3_started, f3_checked: !!(f3 && f3.checked), f4_checked: !!(f4 && f4.checked), f4_gate: f4gate, open: fil_open, data_open},
-    living: {l3_started}}
+    living: {l3_started, l3z_started}}
 }
 
 // ---------------------------------------------------------------- --staged
@@ -244,7 +255,8 @@ function windowRead(repo, idle, busy) {
 // ---------------------------------------------------------------- snapshot / check / restore (ported from tools/mobile-tree.js)
 const TREE = ['index.html', 'maps-site/', 'tools/', '.claude/', 'server.js', 'vendor/']   // must equal tools/mobile-tree.js
 const APP = ['index.html', 'maps-site/index.html']
-const GUARD = id => ['docs/anchor/accept/' + id + '.json', 'docs/anchor/accept/' + id + '.red.json', ANSWERS]
+const GUARD = c => ['docs/anchor/accept/' + c.unit + '.json', 'docs/anchor/accept/' + c.unit + '.red.json', 'docs/anchor/accept/' + c.unit + '-mobile.json', ANSWERS].concat(c.expected ? [c.expected] : [])
+const expectedOk = e => typeof e === 'string' && safeRel(e) && /^docs\/anchor\/measure\/expected\/[^/]+\.json$/.test(e)
 const ID_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/
 const SHOTS = 'docs/anchor/shots/'
 const diff = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => a[k] !== b[k]).sort()
@@ -265,7 +277,14 @@ function ctxOf(repo, a) {
   if (under(rSnap, path.join(rRepo, '.git')) || under(rSnap, path.join(rRepo, '.claude'))) fail('--snap must not be under .git or .claude')
   const snapRel = under(rSnap, rRepo) ? path.relative(rRepo, rSnap).split(path.sep).join('/') + '/' : null
   if (!ID_OK.test(a.unit || '')) fail('bad unit ' + JSON.stringify(a.unit))
-  return {repo, snap: path.resolve(snap), snapRel, unit: a.unit, U: path.join(path.resolve(snap), a.unit), R: rel => path.join(repo, rel)}
+  let expected = null, f = null
+  try { f = findUnit(loadUnits(repo), a.unit) } catch {}
+  if (f && f.unit.expected_output != null) { if (!expectedOk(f.unit.expected_output)) fail('bad expected_output ' + JSON.stringify(f.unit.expected_output)); expected = f.unit.expected_output }
+  const c = {repo, snap: path.resolve(snap), snapRel, unit: a.unit, U: path.join(path.resolve(snap), a.unit), R: rel => path.join(repo, rel), expected}
+  const gf = path.join(c.U, 'guard.json')   // the snapshot's own list wins: units.json may have moved since
+  if (a.fresh !== true && isFile(gf)) { let g = null; try { g = JSON.parse(read(gf)) } catch {} if (!isObj(g) || !(g.expected === null || expectedOk(g.expected))) fail('bad guard.json in the snapshot'); c.expected = g.expected }
+  c.guard = GUARD(c)
+  return c
 }
 function walk(c, rel, out, skip) {
   let ents
@@ -273,7 +292,7 @@ function walk(c, rel, out, skip) {
   for (const e of ents.sort((x, y) => x.name < y.name ? -1 : x.name > y.name ? 1 : 0)) {
     const r = rel + e.name
     if (e.isDirectory()) { if (e.name !== 'node_modules' && !skip(r + '/')) walk(c, r + '/', out, skip) }
-    else if (e.isFile() && !skip(r)) out[r] = sha(fs.readFileSync(c.R(r)))
+    else if ((e.isFile() || e.isSymbolicLink()) && !skip(r)) out[r] = leafOf(c.R(r))
   }
   return out
 }
@@ -283,7 +302,7 @@ function treeWalk(c) {
   const out = {}
   for (const e of TREE) {
     if (e.endsWith('/')) Object.assign(out, dirWalk(c, e))
-    else if (isFile(c.R(e))) out[e] = sha(fs.readFileSync(c.R(e)))
+    else { const v = leafOf(c.R(e)); if (v) out[e] = v }
   }
   return sortObj(out)
 }
@@ -292,8 +311,9 @@ function pipeSha(c) {   // as tools/mobile-tree.js pipeSha
   const out = {}, wf = '.claude/workflows/'
   let ents = []
   try { ents = fs.readdirSync(c.R(wf), {withFileTypes: true}) } catch {}
-  for (const e of ents) if (e.isFile() && e.name.endsWith('.js')) out[wf + e.name] = sha(fs.readFileSync(c.R(wf + e.name)))
-  if (isFile(c.R('tools/street-drift.js'))) out['tools/street-drift.js'] = shaOf(c.R('tools/street-drift.js'))
+  for (const e of ents) if ((e.isFile() || e.isSymbolicLink()) && e.name.endsWith('.js')) out[wf + e.name] = leafOf(c.R(wf + e.name))
+  const sd = leafOf(c.R('tools/street-drift.js'))
+  if (sd) out['tools/street-drift.js'] = sd
   return sortObj(out)
 }
 const appSha = c => sortObj(Object.fromEntries(APP.filter(a => isFile(c.R(a))).map(a => [a, shaOf(c.R(a))])))
@@ -319,12 +339,14 @@ function safeRel(r) {
   const segs = (r.endsWith('/') ? r.slice(0, -1) : r).split('/')
   return segs.every(s => s && s !== '.' && s !== '..')
 }
-function fileEntryOk(e) {   // a unit never writes .claude/, the drift tools, central anchor files or another track's docs (plan §2.2 step 4)
+const BANNED = ['.claude/', '.git/', 'docs/mobile/', 'docs/filigree/', 'docs/street/', 'docs/living/', 'docs/anchor/accept/', 'docs/anchor/design/', 'tools/street-drift.js', 'tools/living-drift.js', 'tools/anchor-drift.js', ANSWERS]
+function fileEntryOk(e) {   // a unit never writes .claude/, the drift tools, central anchor files or another track's docs (plan §2.2 step 4), nor a dir holding one
   return typeof e === 'string' && safeRel(e) && !e.includes('//') && /^[A-Za-z0-9_/.+@-]+$/.test(e) && !/^\.(claude|git)(\/|$)/.test(e) &&
-    !['tools/street-drift.js', 'tools/living-drift.js', 'tools/anchor-drift.js', ANSWERS].includes(e) && !/^docs\/(mobile|filigree|street|living)(\/|$)/.test(e) && !/^docs\/anchor\/(accept|design)(\/|$)/.test(e)
+    !['tools/street-drift.js', 'tools/living-drift.js', 'tools/anchor-drift.js', ANSWERS].includes(e) && !/^docs\/(mobile|filigree|street|living)(\/|$)/.test(e) && !/^docs\/anchor\/(accept|design)(\/|$)/.test(e) &&
+    !(e.endsWith('/') && BANNED.some(b => b.startsWith(e)))
 }
 function snapshot(repo, a) {
-  const c = ctxOf(repo, a), U = c.U
+  const c = ctxOf(repo, {...a, fresh: true}), U = c.U
   let files
   if (a.files !== undefined) { try { files = JSON.parse(a.files) } catch { fail('--files must be a JSON array') } }
   else { const f = findUnit(loadUnits(repo), a.unit); if (!f) fail('unit ' + a.unit + ' is not in ' + UNITS + ': pass --files'); files = arr(f.unit.files).map(normFile) }
@@ -340,16 +362,16 @@ function snapshot(repo, a) {
   for (const e of files) {
     if (e.endsWith('/')) {
       if (!dirs.includes(e)) dirs.push(e)
-      for (const [rel, s] of Object.entries(dirWalk(c, e))) { cpKeep(c.R(rel), path.join(U, 'files', rel), s); mf[rel] = s }
-    } else if (isFile(c.R(e))) { const s = shaOf(c.R(e)); cpKeep(c.R(e), path.join(U, 'files', e), s); mf[e] = s }
-    else if (!(e in mf)) mf[e] = null
+      for (const [rel, s] of Object.entries(dirWalk(c, e))) { if (!isLink(s)) cpKeep(c.R(rel), path.join(U, 'files', rel), s); mf[rel] = s }
+    } else { const s = leafOf(c.R(e)); if (s) { if (!isLink(s)) cpKeep(c.R(e), path.join(U, 'files', e), s); mf[e] = s } else if (!(e in mf)) mf[e] = null }
   }
   const manifest = {dirs, files: sortObj(mf)}
   fs.writeFileSync(path.join(U, 'manifest.json'), JSON.stringify(manifest))
   const g = guardSha(c)
-  for (const r of GUARD(c.unit)) { const s = shaOf(c.R(r)); if (s) cpKeep(c.R(r), path.join(U, 'guard', r), s) }
+  for (const r of c.guard) { const s = shaOf(c.R(r)); if (s) cpKeep(c.R(r), path.join(U, 'guard', r), s) }
+  fs.writeFileSync(path.join(U, 'guard.json'), JSON.stringify({expected: c.expected}))
   const tree = treeWalk(c)
-  for (const [rel, s] of Object.entries(tree)) cpKeep(c.R(rel), path.join(U, 'tree', rel), s)
+  for (const [rel, s] of Object.entries(tree)) if (!isLink(s)) cpKeep(c.R(rel), path.join(U, 'tree', rel), s)
   fs.writeFileSync(path.join(U, 'tree.json'), JSON.stringify(tree))
   const rw = repoWalk(c)
   fs.writeFileSync(path.join(U, 'repo.json'), JSON.stringify(rw))
@@ -368,11 +390,11 @@ function loadSnap(c) {
 }
 function filesSha(c, manifest) {
   const out = {}
-  for (const k of Object.keys(manifest.files)) out[k] = shaOf(c.R(k))
+  for (const k of Object.keys(manifest.files)) out[k] = leafOf(c.R(k))
   for (const d of manifest.dirs) Object.assign(out, dirWalk(c, d))
   return sortObj(out)
 }
-const guardSha = c => { const [acc, red, own] = GUARD(c.unit); return {accept_sha: shaOf(c.R(acc)), red_sha: shaOf(c.R(red)), owner_sha: shaOf(c.R(own))} }
+const guardSha = c => { const [acc, red, mob, own, exp] = c.guard; return {accept_sha: shaOf(c.R(acc)), red_sha: shaOf(c.R(red)), mobile_accept_sha: shaOf(c.R(mob)), owner_sha: shaOf(c.R(own)), expected_sha: exp ? shaOf(c.R(exp)) : null} }
 function check(repo, a) {
   const c = ctxOf(repo, a), s = loadSnap(c)
   return {pipeline_sha: pipeSha(c), ...guardSha(c), changed: diff(s.repo, repoWalk(c)), tree_changed: diff(s.tree, treeWalk(c)),
@@ -380,7 +402,7 @@ function check(repo, a) {
     files_sha: filesSha(c, s.manifest), app_sha: appSha(c)}
 }
 function restore(repo, a) {
-  const c = ctxOf(repo, a), s = loadSnap(c), U = c.U, {manifest} = s, G = GUARD(c.unit)
+  const c = ctxOf(repo, a), s = loadSnap(c), U = c.U, {manifest} = s, G = c.guard
   const allowed = rel => safeRel(rel) && !rel.endsWith('/') && !under(rel, '.git') && !(c.snapRel && rel.startsWith(c.snapRel)) &&
     (holds(TREE, rel) || rel in manifest.files || manifest.dirs.some(d => rel.startsWith(d)) || G.includes(rel))
   const target = rel => {
@@ -399,27 +421,63 @@ function restore(repo, a) {
     cpKeep(src, p, want); reverted.add(rel)
   }
   const del = rel => { const p = target(rel); if (lst(p)) { fs.unlinkSync(p); reverted.add(rel) } }
-  const plan = []   // validate every source before the first write
+  const relink = (rel, want) => { const p = target(rel); if (lst(p)) fs.unlinkSync(p); mkp(p); fs.symlinkSync(want.slice(LINK.length), p); reverted.add(rel) }
+  const back = (src, rel, want) => isLink(want) ? relink(rel, want) : put(src, rel, want)
+  // a directory swapped for a link: the link goes first, and a refusal comes before any write
+  const cut = new Set(), recLink = seg => isLink(s.tree[seg]) || isLink(manifest.files[seg])
+  for (const rel of [...Object.keys(manifest.files), ...manifest.dirs, ...manifest.dirs.flatMap(d => Object.keys(dirWalk(c, d))), ...Object.keys(s.tree), ...G]) {
+    const segs = rel.replace(/\/$/, '').split('/'), n = rel.endsWith('/') ? segs.length : segs.length - 1
+    for (let i = 1; i <= n; i++) { const seg = segs.slice(0, i).join('/'), st = lst(c.R(seg)); if (st && st.isSymbolicLink() && !recLink(seg)) cut.add(seg) }
+  }
+  const cuts = [...cut].sort()
+  for (const seg of cuts) if (!allowed(seg)) fail('refusing to replace linked directory ' + seg)
+  const gone = rel => cuts.some(seg => under(rel, seg))
+  const plan = cuts.map(seg => () => del(seg))   // validate every source and every target before the first write
+  // a restored path that is now a directory, or below a node that is now a file, is cleared right after the cuts
+  const cleared = [], leaves = rel => { const st = lst(c.R(rel)); return st && st.isDirectory() ? fs.readdirSync(c.R(rel)).sort().flatMap(n => leaves(rel + '/' + n)) : [rel] }
+  const clear = (seg, isDirNode) => {
+    if (!allowed(seg)) fail('refusing to replace ' + (isDirNode ? 'directory ' : 'file ') + seg)
+    if (isDirNode && Object.keys(s.repo).some(k => k.startsWith(seg + '/'))) fail('refusing to replace directory ' + seg + ': it held files at snapshot time')
+    cleared.push(seg)
+    plan.push(() => { reverted.add(seg); for (const l of leaves(seg)) reverted.add(l); fs.rmSync(c.R(seg), {recursive: true}) })
+  }
+  for (const rel of unique([...Object.keys(manifest.files), ...Object.keys(s.tree), ...G]).sort()) {
+    if (gone(rel) || cleared.some(seg => under(rel, seg))) continue
+    const segs = rel.split('/')
+    for (let i = 1; i <= segs.length; i++) {
+      const seg = segs.slice(0, i).join('/'), st = lst(c.R(seg)), leaf = i === segs.length
+      if (!st) break
+      if (st.isSymbolicLink()) { if (!leaf && leafOf(c.R(rel)) !== (rel in manifest.files ? manifest.files[rel] : s.tree[rel])) fail('refusing to write through ' + seg); break }
+      if (leaf ? st.isDirectory() : !st.isDirectory()) { clear(seg, st.isDirectory()); break }
+    }
+  }
   const srcOk = (src, want) => shaOf(src) === want || fail('snapshot copy corrupt: ' + src)
   for (const [k, want] of Object.entries(manifest.files)) {
-    if (want) { if (shaOf(c.R(k)) !== want && srcOk(path.join(U, 'files', k), want)) plan.push(() => put(path.join(U, 'files', k), k, want)) }
-    else if (lst(c.R(k))) plan.push(() => del(k))
+    if (want) { if ((gone(k) ? null : leafOf(c.R(k))) !== want && (isLink(want) || srcOk(path.join(U, 'files', k), want))) plan.push(() => back(path.join(U, 'files', k), k, want)) }
+    else if (!gone(k) && lst(c.R(k))) plan.push(() => del(k))
   }
-  for (const d of manifest.dirs) for (const rel of Object.keys(dirWalk(c, d))) if (!(rel in manifest.files)) plan.push(() => del(rel))
+  for (const d of manifest.dirs) for (const rel of Object.keys(dirWalk(c, d))) if (!(rel in manifest.files) && !gone(rel)) plan.push(() => del(rel))
+  let ownerMoved = null
+  const keepOwner = g => {   // a pick recorded centrally mid-run is reverted like a forged one; its bytes are kept for the central session
+    const st = lst(c.R(g))
+    if (g !== ANSWERS || !st || !st.isFile()) return
+    ownerMoved = path.join(U, 'owner-answers.moved.json')
+    fs.rmSync(ownerMoved, {recursive: true, force: true}); fs.copyFileSync(c.R(g), ownerMoved, fs.constants.COPYFILE_EXCL)
+  }
   for (const g of G) {
     const src = path.join(U, 'guard', g), want = shaOf(src)
-    if (want) { if (shaOf(c.R(g)) !== want) plan.push(() => put(src, g, want)) }
-    else if (lst(c.R(g))) plan.push(() => del(g))
+    if (want) { if ((gone(g) ? null : shaOf(c.R(g))) !== want) plan.push(() => { keepOwner(g); put(src, g, want) }) }
+    else if (!gone(g) && lst(c.R(g))) plan.push(() => { keepOwner(g); del(g) })
   }
   const now0 = treeWalk(c)
-  for (const rel of Object.keys(s.tree)) if (now0[rel] !== s.tree[rel]) srcOk(path.join(U, 'tree', rel), s.tree[rel])
+  for (const rel of Object.keys(s.tree)) if (now0[rel] !== s.tree[rel] && !isLink(s.tree[rel])) srcOk(path.join(U, 'tree', rel), s.tree[rel])
   for (const rel of [...Object.keys(manifest.files), ...Object.keys(now0), ...Object.keys(s.tree), ...G]) allowed(rel) || fail('refusing to touch ' + JSON.stringify(rel))
   for (const op of plan) op()
   const now = treeWalk(c)
-  for (const [rel, want] of Object.entries(s.tree)) if (now[rel] !== want) put(path.join(U, 'tree', rel), rel, want)
+  for (const [rel, want] of Object.entries(s.tree)) if (now[rel] !== want) back(path.join(U, 'tree', rel), rel, want)
   for (const rel of Object.keys(now)) if (!(rel in s.tree)) del(rel)
   return {dirs: manifest.dirs, files: filesSha(c, manifest), ...guardSha(c), tree_changed: diff(s.tree, treeWalk(c)),
-    tree_base_sha256: sha(fs.readFileSync(path.join(U, 'tree.json'))), reverted: [...reverted].sort()}
+    tree_base_sha256: sha(fs.readFileSync(path.join(U, 'tree.json'))), reverted: [...reverted].sort(), owner_moved: ownerMoved}
 }
 
 // ---------------------------------------------------------------- the scorer (plan §2.4)
@@ -483,7 +541,7 @@ function servedFiles(repo, files) {
   for (const f of files) {
     if (!f.startsWith('maps-site/')) continue
     const p = path.join(repo, f)
-    if (f.endsWith('/')) { const c = {repo, R: r => path.join(repo, r)}; out.push(...Object.keys(walk(c, f, {}, () => false))) } else if (isFile(p)) out.push(f)
+    if (f.endsWith('/')) { const c = {repo, R: r => path.join(repo, r)}; out.push(...Object.entries(walk(c, f, {}, () => false)).filter(([, v]) => !isLink(v)).map(([k]) => k)) } else if (isFile(p)) out.push(f)
   }
   return out
 }
@@ -493,12 +551,15 @@ function byteLeaves(repo, o) {
   const us = hit ? [hit.unit] : arr(it.units), classes = unique(us.map(u => u && u.byte_leaves).filter(Boolean))
   if (classes.length > 1) fail('units of ' + it.item + ' carry different byte_leaves classes: ' + classes.join(', ') + ' (ask by unit id)')
   const cls = classes[0] || null, files = unique(us.flatMap(u => arr(u && u.files)).map(normFile)), mc = MC(repo), profiles = Object.keys(mc.PROFILES)
-  const capRel = o.capture !== undefined ? o.capture : newestRebase(repo)
+  const before = hit && ID_OK.test(hit.unit.id) ? 'docs/anchor/captures/' + hit.unit.id + '-before.json' : null   // plan §2.2: the unit's own before-capture, never an older file
+  const capRel = o.capture !== undefined ? o.capture : before && isFile(path.join(repo, before)) ? before : newestRebase(repo)
   const base = {unit: hit ? hit.unit.id : null, item: it.item, class: cls, profiles, files}
-  if (!cls) return {...base, capture: capRel, leaves: [], counts: [], allowed_declared: [], declared_first_view_growth: null, notes: ['byte_leaves null: the unit edits no served file and declares nothing']}
+  if (!cls) return {...base, capture: capRel, capture_stale: null, leaves: [], counts: [], allowed_declared: [], declared_first_view_growth: null, notes: ['byte_leaves null: the unit edits no served file and declares nothing']}
   if (!BL[cls]) fail('unknown byte_leaves class ' + JSON.stringify(cls))
-  if (!capRel) fail('no docs/mobile/captures/rebase-*.json to read: pass --capture')
+  if (!capRel) fail('no ' + (before || 'docs/anchor/captures/<unit id>-before.json') + ' and no docs/mobile/captures/rebase-*.json to read: pass --capture')
   const cap = jsonAt(atRepo(repo, capRel)), reh = o.rehearsal !== undefined ? jsonAt(atRepo(repo, o.rehearsal)) : null, C = BL[cls]
+  const meta = isObj(cap.meta) ? cap.meta : {}, stale = meta.index_sha !== shaOf(path.join(repo, 'index.html')) || meta.atlas_sha !== shaOf(path.join(repo, 'maps-site/index.html'))
+  if (reh && stale && !o['allow-stale']) fail('reference capture ' + capRel + ' is stale: pass --capture ' + (before || 'docs/anchor/captures/<unit id>-before.json'))
   const served = servedFiles(repo, files), gz = f => zlib.gzipSync(fs.readFileSync(path.join(repo, f)), {level: 9}).length   // server.js serves gzip level 9
   const twin = files.includes('maps-site/index.html'), leaves = [], counts = [], checks = [], notes = []
   const boundText = C.op === 'between' ? 'between [ref, ref + max(' + C.floor + ' B, 1.10 × rehearsal delta)]' : '<= ref + max(' + C.floor + ' B, 1.10 × rehearsal delta)'
@@ -532,7 +593,7 @@ function byteLeaves(repo, o) {
       checks.push({key, op: '==', value: ref + 1, unit: 'count', finding: 'AN32'})
     }
   }
-  return {...base, capture: capRel, capture_sha: shaOf(atRepo(repo, capRel)), rehearsal: o.rehearsal !== undefined ? o.rehearsal : null, leaves, counts,
+  return {...base, capture: capRel, capture_sha: shaOf(atRepo(repo, capRel)), capture_stale: stale, rehearsal: o.rehearsal !== undefined ? o.rehearsal : null, leaves, counts,
     allowed_declared: unique(leaves.concat(counts).map(x => x.key)), declared_first_view_growth: {bytes: reh ? growth : 'bound', requests: C.requests}, checks: reh ? checks : null, notes}
 }
 
@@ -674,15 +735,17 @@ function selfTest(REPO) {
       const u = run(['--lint-accept', path.join(T, 'nope.json'), '--repo', REPO])
       add('--lint-accept: unreadable file exits 1', u.code === 1 && u.j && u.j.ok === false, 'exit ' + u.code)
     })
-    tryc('--score agrees with acceptScore on a mobile fixture', () => {
-      const pairs = ['A-U1', 'A-U3', 'D3'].filter(n => isFile(path.join(REPO, 'docs/mobile/accept', n + '.json')) && isFile(path.join(REPO, 'docs/mobile/captures', n + '.json')))
-      const rr = refResolver(REPO, []), bad = []
+    tryc('--score agrees with tools/mobile-capture.js --accept on mobile fixtures', () => {
+      const dir = path.join(REPO, 'docs/mobile/accept'), pairs = (isDir(dir) ? fs.readdirSync(dir) : []).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort().filter(n => isFile(path.join(REPO, 'docs/mobile/captures', n + '.json'))), bad = []
       for (const n of pairs) {
-        const acc = JSON.parse(read(path.join(REPO, 'docs/mobile/accept', n + '.json'))), cap = JSON.parse(read(path.join(REPO, 'docs/mobile/captures', n + '.json')))
-        const want = mc.acceptScore(acc, cap, rr, {allowStale: true}), r = run(['--score', 'docs/mobile/accept/' + n + '.json', '--capture', 'docs/mobile/captures/' + n + '.json', '--allow-stale', '--repo', REPO])
-        if (!r.j || !same(r.j, JSON.parse(JSON.stringify(want))) || r.code !== (want.pass ? 0 : 1) || !r.one) bad.push(n)
+        const fl = ['--accept', 'docs/mobile/accept/' + n + '.json', '--capture', 'docs/mobile/captures/' + n + '.json', '--allow-stale']
+        // run from tools/ as "mobile-capture.js" so another session's BUSY_RE never sees this scorer (it takes no lock and opens no browser)
+        const m = cp.spawnSync(process.execPath, ['mobile-capture.js', ...fl], {encoding: 'utf8', cwd: path.join(REPO, 'tools')})
+        let mj = null; try { mj = JSON.parse(m.stdout); delete mj.len; delete mj.sum } catch {}
+        const r = run(['--score', 'docs/mobile/accept/' + n + '.json', '--capture', 'docs/mobile/captures/' + n + '.json', '--allow-stale', '--repo', REPO])
+        if (!mj || !r.j || !same(r.j, mj) || r.code !== m.status || !r.one) bad.push(n + (mj ? '' : ' (mobile-capture printed no JSON, exit ' + m.status + ')'))
       }
-      add('--score agrees with acceptScore on mobile fixtures', pairs.length > 0 && !bad.length, pairs.join(',') + (bad.length ? ' disagree: ' + bad.join(',') : ''))
+      add('--score agrees with tools/mobile-capture.js --accept on mobile fixtures', pairs.length > 0 && !bad.length, pairs.join(',') + (bad.length ? ' disagree: ' + bad.join(',') : ''))
     })
     tryc('--score on a synthetic accept: pass, fail, refs, AN32 surplus', () => {
       const W = Object.fromEntries(['UG1', 'UG2', 'UG3', 'UG4', 'UG5', 'UG6', 'UG7', 'UG8', 'UG9', 'UG10', 'UG11'].map(g => [g, 'anchor self-test waiver']))
@@ -721,7 +784,7 @@ function selfTest(REPO) {
       const d = mk()
       const P = ['# POLISH', '', '- [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — excluded', '- [ ] **Mobile rebase · trio cityCanvasSha re-cut (central)** — not a Mobile N line', '- [ ] **Mobile · Filigree 3 phone slice pass (script)** — x',
         '- [ ] **Anchor 3 · Rings (anchor data)** — x', '- [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — x', '- [ ] **Filigree 4 · Review → punch list (USER REQUEST)** — x',
-        '- [ ] **Anchor 7 · Detail past the plan** — x', '- [ ] **Living 3 · Implementation → the living chart (USER REQUEST, MULTI-RUN)** — x', ''].join('\n')
+        '- [ ] **Anchor 7 · Detail past the plan** — x', '- [ ] **Anchor 7t · Tracer (tool)** — x', '- [ ] **Living 3 · Implementation → the living chart (USER REQUEST, MULTI-RUN)** — x', ''].join('\n')
       put(d, 'POLISH.md', P); fs.mkdirSync(path.join(d, 'maps-site'))
       put(d, UNITS, JSON.stringify({version: 1, items: [{item: 'Anchor 3', polish_title: 'Anchor 3 · Rings (anchor data)', units: [{id: 'A3-U1', files: ['maps-site/data/city-anchors.json', 'maps-site/index.html (Summarch literal)']}]},
         {item: 'Anchor 7', polish_title: 'Anchor 7 · Detail past the plan', units: [{id: 'A7-U1', files: ['maps-site/index.html']}]}, {item: 'Anchor 7t', units: [{id: 'A7t-U1', files: ['tools/anchor-trace.js']}]}]}))
@@ -743,8 +806,21 @@ function selfTest(REPO) {
       const PD = P + '- [ ] **Filigree data — Kanae anchor nudge** — writes maps-site/data/city-anchors.json\n- [ ] **Filigree data — Hordon/Maeges anchor** — city-anchors.json\n'
       put(d, 'POLISH.md', PD); const n0 = H(), n3 = H('Anchor 3'), n7 = H('Anchor 7'), n7t = H('Anchor 7t'); put(d, 'POLISH.md', P)
       add('--hold: a Filigree data line holds only the items writing its file; R21 rows never hold', n0.held && n0.why.length === 1 && n3.held && n3.why.length === 1 && !n7.held && !n7t.held && n0.filigree.data_open[1].r21, [n0.held, n3.held, n7.held, n7t.held].join(','))
+      const PT = P + '- [ ] **Filigree data — traced roads**\n', TT = 'Filigree data — traced roads'
+      put(d, 'POLISH.md', PT); const t3 = H('Anchor 3'), t7t = H('Anchor 7t'); put(d, 'POLISH.md', P)
+      add('--hold: a title-only Filigree data line (filigree-2-plan format) holds every anchor-data item, never a tool-only one', t3.held && t3.why.some(x => x.includes(TT) && /names no file/.test(x)) && !t7t.held && same(t3.filigree.data_open[0].files, ANCHOR_DATA) && t3.filigree.data_open[0].named === false, t3.why.join('; ') + ' | ' + t7t.why.join('; '))
+      put(d, 'POLISH.md', ''); const e0 = H(); put(d, 'POLISH.md', '# POLISH\n\nnothing here\n'); const e1 = H(); put(d, 'POLISH.md', P)
+      add('--hold: an empty or entry-less POLISH.md holds', e0.held && e1.held && e0.why.some(x => /no checklist entries/.test(x)), e0.why.join('; '))
+      put(d, 'POLISH.md', P.replace('- [ ] **Anchor 3 · Rings (anchor data)** — x\n', '')); const mi = H('Anchor 3'), mo = H('Anchor 7'); put(d, 'POLISH.md', P)
+      add('--hold: an --item with no POLISH.md entry holds', mi.held && mi.item.line === null && mi.why.some(x => /has no POLISH.md entry/.test(x)) && !mo.held, mi.why.join('; '))
       put(d, 'docs/living/state/3-build.json', '{}'); h = H(); fs.rmSync(path.join(d, 'docs/living'), {recursive: true})
       add('--hold: a started Living 3 holds', h.held && /Living 3/.test(h.why[0]), h.why.join('; '))
+      const PZ = P.replace('- [ ] **Living 3 ·', '- [x] **Living 3 ·') + '- [ ] **Living 3z · The zoom-through (USER REQUEST)** — x\n'
+      const z = (polish, st, gate) => { put(d, 'POLISH.md', polish); put(d, 'docs/living/state/3-build.json', JSON.stringify(st)); if (gate) put(d, 'docs/living/gates/3-build-Z.json', '{}'); const r = H(); fs.rmSync(path.join(d, 'docs/living'), {recursive: true}); put(d, 'POLISH.md', P); return r }
+      const zz = z(PZ, {scope: 'zoom'}), zm = z(PZ, {scope: 'motion'}), zg = z(PZ, {scope: 'motion'}, true), zc = z(PZ.replace('- [ ] **Living 3z ·', '- [x] **Living 3z ·'), {scope: 'zoom'})
+      put(d, 'POLISH.md', PZ); put(d, 'docs/living/state/3-build.json', 'not json'); const zb = H(); fs.rmSync(path.join(d, 'docs/living'), {recursive: true}); put(d, 'POLISH.md', P)
+      add('--hold: a started, unchecked Living 3z (state scope zoom) holds; scope motion, 3z checked do not; an unreadable living state never throws', zz.held && zz.living.l3z_started && zz.why.some(x => /Living 3z/.test(x)) && !zz.living.l3_started &&
+        !zm.held && zg.held && !zc.held && !zb.held, [zz.held, zm.held, zg.held, zc.held, zb.held].join(','))
       const cli = run(['--hold', '--item', 'Anchor 7', '--repo', d]), bad = run(['--hold', '--item', 'Anchor 99', '--repo', d])
       add('--hold CLI: exit 0, one line, len digest; unknown item exits 1', cli.code === 0 && cli.one && lenOk(cli.j) && cli.j.item.id === 'Anchor 7' && bad.code === 1 && bad.j.ok === false, 'exit ' + cli.code + '/' + bad.code)
       const nested = path.join(d, 'docs/anchor/design/tools'), inst = path.join(d, 'tools')
@@ -773,17 +849,16 @@ function selfTest(REPO) {
         ['reviews checked, Mobile 5b open', {D3: {status: 'passed'}}, done9 + '- [ ] **Mobile 5b · absolute bands (OWNER-GATED)** — x\n', false, {open: false}]
       ]
       const pick = j => j && {open: j.open, path: j.path, edit_ok: j.edit_ok, idle_unverifiable: j.idle_unverifiable, lanes: j.lanes}
-      const LD = path.join(REPO, 'tools/living-drift.js')
+      const LD = path.join(REPO, 'tools/living-drift.js'), nop = mk()
+      put(nop, 'pgrep', '#!/bin/sh\nexit 1\n'); fs.chmodSync(path.join(nop, 'pgrep'), 0o755)
+      const env = {...process.env, PATH: nop + path.delimiter + (process.env.PATH || '')}   // both CLIs read the live pgrep; a stub that finds nothing keeps a running capture out of the parity runs
+      const cli = (f, fl) => { const r = cp.spawnSync(process.execPath, [f, ...fl], {encoding: 'utf8', env}); let j = null; try { j = JSON.parse(r.stdout) } catch {} return {code: r.status, j, one: r.stdout.split('\n').length === 2 && r.stdout.endsWith('\n')} }
       for (const [name, st, polish, idle, want] of T6) {
         const d = tree(st, polish, true), w = windowRead(d, idle, [])
         add('--install-window logic: ' + name, Object.entries(want).every(([k, v]) => same(w[k], v)), JSON.stringify({open: w.open, path: w.path, why: w.why}).slice(0, 200))
-        let agree = false, det = ''
-        for (let i = 0; i < 3 && !agree; i++) {
-          const fl = ['--install-window', '--repo', d].concat(idle ? ['--idle-confirmed'] : []), a = run(fl), l = cp.spawnSync(process.execPath, [LD, ...fl], {encoding: 'utf8'})
-          let lj = null; try { lj = JSON.parse(l.stdout) } catch {}
-          agree = a.code === 0 && a.one && lenOk(a.j) && l.status === 0 && same(pick(a.j), pick(lj)); det = 'anchor ' + (a.j && a.j.open) + ', living ' + (lj && lj.open) + (a.j && a.j.busy.length ? ' (a capture is running: both closed)' : '')
-        }
-        add('--install-window agrees with tools/living-drift.js: ' + name, agree, det)
+        const fl = ['--install-window', '--repo', d].concat(idle ? ['--idle-confirmed'] : []), a = cli(__filename, fl), l = cli(LD, fl)
+        add('--install-window agrees with tools/living-drift.js: ' + name, a.code === 0 && a.one && lenOk(a.j) && l.code === 0 && same(pick(a.j), pick(l.j)) && a.j.open === w.open && !arr(a.j.busy).length && !arr(l.j && l.j.busy).length,
+          'anchor ' + (a.j && a.j.open) + ', living ' + (l.j && l.j.open) + ', logic ' + w.open + ', busy ' + arr(a.j && a.j.busy).length + '/' + arr(l.j && l.j.busy).length)
       }
       const d = tree({D3: {status: 'passed'}}, done9, false), w = windowRead(d, false, [])
       add('--install-window: closed while the anchor files are not staged', !w.open && w.edit_ok && w.why.some(x => /anchor staged 0/.test(x)), w.why.join('; '))
@@ -799,7 +874,8 @@ function selfTest(REPO) {
       W('POLISH.md', '# p\n'); W('index.html', '<html><script>var a = 1</script></html>\n'); W('maps-site/index.html', '<html><script>let b = 2</script></html>\n'); W('maps-site/data/city-anchors.json', '{}\n')
       W('tools/x.js', '// x\n'); W('tools/street-drift.js', '// d\n'); W('.claude/workflows/w.js', '// w\n'); W('server.js', '// s\n'); W('docs/other.md', 'o\n')
       W('docs/anchor/accept/A3-U1.json', '{"a":1}\n'); W('docs/anchor/accept/A3-U1.red.json', '{"r":1}\n'); W(ANSWERS, '{"o":1}\n'); W('.git/HEAD', 'ref\n')
-      W(UNITS, JSON.stringify({version: 1, items: [{item: 'Anchor 3', units: [{id: 'A3-U1', files: ['maps-site/data/city-anchors.json', 'maps-site/index.html (Summarch literal)', 'docs/anchor/data/']}]}]}))
+      W(UNITS, JSON.stringify({version: 1, items: [{item: 'Anchor 3', units: [{id: 'A3-U1', files: ['maps-site/data/city-anchors.json', 'maps-site/index.html (Summarch literal)', 'docs/anchor/data/']}]},
+        {item: 'Anchor 1a', units: [{id: 'A1a-U1', expected_output: 'docs/anchor/measure/expected/A1a-U1.json', files: ['tools/anchor-measure.js']}]}, {item: 'Anchor 9', units: [{id: 'A9-U1', expected_output: 'index.html', files: []}]}]}))
       const s1 = go(['snapshot', 'A3-U1', '--snap', SNAP], 'snapshot')
       add('snapshot: files from units.json, three guard shas, trees', same(s1.manifest, {dirs: ['docs/anchor/data/'], files: {'maps-site/data/city-anchors.json': S('maps-site/data/city-anchors.json'), 'maps-site/index.html': S('maps-site/index.html')}}) &&
         s1.accept_sha === S('docs/anchor/accept/A3-U1.json') && s1.red_sha === S('docs/anchor/accept/A3-U1.red.json') && s1.owner_sha === S(ANSWERS) && s1.tree_n === 7 && same(Object.keys(s1.pipeline_sha), ['.claude/workflows/w.js', 'tools/street-drift.js']), JSON.stringify(s1.manifest))
@@ -812,19 +888,80 @@ function selfTest(REPO) {
       const r1 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore')
       add('restore: reverts unit files, guards and tree; leaves docs/other.md and shots', same(r1.reverted, ['docs/anchor/accept/A3-U1.red.json', 'docs/anchor/data/aliases.json', ANSWERS, 'maps-site/data/city-anchors.json', 'tools/new.js']) &&
         same(r1.tree_changed, []) && r1.red_sha === s1.red_sha && r1.owner_sha === s1.owner_sha && RD('docs/other.md') === 'o2\n' && isFile(path.join(R, 'docs/anchor/shots/A3-U1/x.png')), JSON.stringify(r1.reverted))
-      add('second restore reverts nothing', same(go(['restore', 'A3-U1', '--snap', SNAP], 'restore 2').reverted, []))
+      add('restore: a moved owner-answers.json is reverted and its bytes kept as owner_moved', r1.owner_moved === path.join(SNAP, 'A3-U1', 'owner-answers.moved.json') && read(r1.owner_moved) === '{"o":2}\n' && RD(ANSWERS) === '{"o":1}\n', r1.owner_moved)
+      const r2 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore 2')
+      add('second restore reverts nothing; owner_moved null', same(r2.reverted, []) && r2.owner_moved === null)
       W('docs/victim.txt', 'SECRET\n'); fs.unlinkSync(path.join(R, 'tools/x.js')); fs.symlinkSync(path.join(R, 'docs/victim.txt'), path.join(R, 'tools/x.js'))
       const r3 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore over a link')
       add('restore replaces a symlinked target and never writes through it', same(r3.reverted, ['tools/x.js']) && RD('docs/victim.txt') === 'SECRET\n' && fs.lstatSync(path.join(R, 'tools/x.js')).isFile())
       const t = go(['snapshot', 'T2', '--snap', SNAP, '--files', '["maps-site/data/"]', '--prune', 'A3-U1'], 'snapshot T2')
       add('--files and --prune; absent guards are null', t.accept_sha === null && t.red_sha === null && !fs.existsSync(path.join(SNAP, 'A3-U1/tree')) && isFile(path.join(SNAP, 'A3-U1/manifest.json')))
-      for (const e of ['.claude/x', 'tools/anchor-drift.js', 'docs/mobile/x.json', 'docs/anchor/accept/x.json', ANSWERS, 'docs/anchor/design/x.js', '../x', 'a//b']) no(['snapshot', 'T3', '--snap', SNAP, '--files', JSON.stringify([e])], 'files entry ' + e)
+      for (const e of ['.claude/x', 'tools/anchor-drift.js', 'docs/mobile/x.json', 'docs/anchor/accept/x.json', ANSWERS, 'docs/anchor/design/x.js', '../x', 'a//b', 'tools/', 'docs/', 'docs/anchor/', '.git/']) no(['snapshot', 'T3', '--snap', SNAP, '--files', JSON.stringify([e])], 'files entry ' + e)
       no(['snapshot', 'T3', '--snap', R, '--files', '[]'], '--snap = repo root'); no(['snapshot', 'T3', '--snap', 'rel/dir', '--files', '[]'], 'relative --snap'); no(['check', 'T9', '--snap', SNAP], 'check without a snapshot'); no(['snapshot', 'NOPE', '--snap', SNAP], 'unit not in units.json')
       add('snapshot refusals (other tracks, central files, .claude, unsafe paths, bad --snap) write nothing', !fs.existsSync(path.join(SNAP, 'T3')))
       const dflt = go(['snapshot', 'T4', '--files', '[]'], 'default --snap')
       add('default --snap is docs/anchor/shots/loop', isFile(path.join(R, 'docs/anchor/shots/loop/T4/marker')) && dflt.tree_n === 7)
       const tam = {...c, sum: c.sum.replace(/^./, ch => ch === 'a' ? 'b' : 'a')}
       add('relay: one altered sum digit fails the len/sum check', lenOk(c) && !lenOk(tam))
+      // the mobile accept and the central expected_output are guarded (R2)
+      W('docs/anchor/accept/A3-U1-mobile.json', '{"m":1}\n'); W('docs/anchor/measure/expected/A1a-U1.json', '{"e":1}\n'); W('tools/anchor-measure.js', '//m\n')
+      const g3 = go(['snapshot', 'A3-U1', '--snap', SNAP], 'snapshot g3'), g1 = go(['snapshot', 'A1a-U1', '--snap', SNAP], 'snapshot g1')
+      W('docs/anchor/accept/A3-U1-mobile.json', '{"m":2}\n'); W('docs/anchor/measure/expected/A1a-U1.json', '{"e":2}\n')
+      const k3 = go(['check', 'A3-U1', '--snap', SNAP], 'check g3'), k1 = go(['check', 'A1a-U1', '--snap', SNAP], 'check g1')
+      W(UNITS, read(path.join(R, UNITS)).replace('docs/anchor/measure/expected/A1a-U1.json', 'docs/anchor/measure/expected/other.json'))
+      const b3 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore g3'), b1 = go(['restore', 'A1a-U1', '--snap', SNAP], 'restore g1')
+      add('guard: <unit>-mobile.json and the unit\'s expected_output are snapshotted, checked and put back (the snapshot\'s list wins over a later units.json)', g3.mobile_accept_sha === S('docs/anchor/accept/A3-U1-mobile.json') && g3.expected_sha === null && g1.expected_sha !== null &&
+        k3.mobile_accept_sha !== g3.mobile_accept_sha && k3.changed.includes('docs/anchor/accept/A3-U1-mobile.json') && k1.expected_sha !== g1.expected_sha && k1.mobile_accept_sha === null &&
+        b3.reverted.includes('docs/anchor/accept/A3-U1-mobile.json') && b3.mobile_accept_sha === g3.mobile_accept_sha && RD('docs/anchor/accept/A3-U1-mobile.json') === '{"m":1}\n' &&
+        b1.reverted.includes('docs/anchor/measure/expected/A1a-U1.json') && b1.expected_sha === g1.expected_sha && RD('docs/anchor/measure/expected/A1a-U1.json') === '{"e":1}\n', JSON.stringify([b3.reverted, b1.reverted]))
+      const GK = ['accept_sha', 'expected_sha', 'mobile_accept_sha', 'owner_sha', 'red_sha'], gk = j => Object.keys(j).filter(k => /_sha$/.test(k) && !['app_sha', 'pipeline_sha', 'files_sha'].includes(k)).sort()
+      add('guard keys are exactly ' + GK.join(', ') + ' on snapshot, check and restore (the names anchor-build reads)', [g3, g1, k3, k1, b3, b1].every(j => same(gk(j), GK)), JSON.stringify([g3, k3, b3].map(gk)))
+      W(UNITS, read(path.join(R, UNITS)).replace('docs/anchor/measure/expected/other.json', 'docs/anchor/measure/expected/A1a-U1.json'))
+      no(['snapshot', 'A9-U1', '--snap', SNAP], 'expected_output outside docs/anchor/measure/expected/')
+      // symlinks are recorded by target text, checked, and restored (removed or re-made), never followed
+      const OUT = mk(); put(OUT, 'planted.js', '// planted\n'); fs.mkdirSync(path.join(OUT, 'dir'))
+      fs.symlinkSync(path.join(R, 'tools/x.js'), path.join(R, 'maps-site/kept'))
+      const L0 = go(['snapshot', 'A3-U1', '--snap', SNAP], 'snapshot links')
+      fs.symlinkSync(path.join(OUT, 'planted.js'), path.join(R, '.claude/workflows/x.js')); fs.symlinkSync(path.join(OUT, 'dir'), path.join(R, 'maps-site/x'))
+      fs.mkdirSync(path.join(R, 'docs/anchor/data'), {recursive: true}); fs.symlinkSync(path.join(OUT, 'planted.js'), path.join(R, 'docs/anchor/data/l.json'))
+      fs.unlinkSync(path.join(R, 'maps-site/kept')); fs.symlinkSync(path.join(OUT, 'dir'), path.join(R, 'maps-site/kept'))
+      const L1 = go(['check', 'A3-U1', '--snap', SNAP], 'check links'), L2 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore links'), L3 = go(['check', 'A3-U1', '--snap', SNAP], 'check after restore')
+      add('symlinks: a planted .claude/workflows/x.js and maps-site/x -> dir show in tree_changed, changed and pipeline_sha; restore removes them, re-points a moved link, and follows none', 
+        same(L1.tree_changed, ['.claude/workflows/x.js', 'maps-site/kept', 'maps-site/x']) && L1.changed.includes('docs/anchor/data/l.json') && L1.pipeline_sha['.claude/workflows/x.js'] === 'symlink:' + path.join(OUT, 'planted.js') && !('.claude/workflows/x.js' in L0.pipeline_sha) &&
+        same(L2.reverted, ['.claude/workflows/x.js', 'docs/anchor/data/l.json', 'maps-site/kept', 'maps-site/x']) && !lst(path.join(R, '.claude/workflows/x.js')) && !lst(path.join(R, 'maps-site/x')) && !lst(path.join(R, 'docs/anchor/data/l.json')) &&
+        fs.readlinkSync(path.join(R, 'maps-site/kept')) === path.join(R, 'tools/x.js') && same(L3.tree_changed, []) && same(L3.changed, []) && read(path.join(OUT, 'planted.js')) === '// planted\n' && isDir(path.join(OUT, 'dir')) && !isDir(path.join(SNAP, 'A3-U1/tree/maps-site/kept')) && !lst(path.join(SNAP, 'A3-U1/tree/maps-site/kept')),
+        JSON.stringify([L1.tree_changed, L2.reverted, L3.changed]))
+      fs.unlinkSync(path.join(R, 'maps-site/kept'))
+      // a directory swapped for a link: an in-TREE one is replaced by a real directory again; an out-of-TREE one is refused before any write
+      const D0 = go(['snapshot', 'A3-U1', '--snap', SNAP], 'snapshot dir-link'), LD = mk()
+      fs.cpSync(path.join(R, 'maps-site/data'), LD, {recursive: true}); fs.writeFileSync(path.join(LD, 'city-anchors.json'), '{"edited":1}\n'); fs.writeFileSync(path.join(LD, 'extra.json'), '{}\n')
+      fs.rmSync(path.join(R, 'maps-site/data'), {recursive: true}); fs.symlinkSync(LD, path.join(R, 'maps-site/data'))
+      const D1 = go(['check', 'A3-U1', '--snap', SNAP], 'check dir-link'), D2 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore dir-link'), D3 = go(['check', 'A3-U1', '--snap', SNAP], 'check after dir-link')
+      add('restore: a TREE directory swapped for a link becomes a real directory again; the link target is untouched',
+        D1.tree_changed.includes('maps-site/data') && D2.reverted.includes('maps-site/data') && same(D2.tree_changed, []) && same(D3.tree_changed, []) && same(D3.changed, []) && same(D3.files_sha, D0.manifest.files) &&
+        isDir(path.join(R, 'maps-site/data')) && !fs.lstatSync(path.join(R, 'maps-site/data')).isSymbolicLink() && RD('maps-site/data/city-anchors.json') === '{}\n' &&
+        read(path.join(LD, 'city-anchors.json')) === '{"edited":1}\n' && isFile(path.join(LD, 'extra.json')), JSON.stringify([D1.tree_changed, D2.reverted, D3.changed]))
+      W('docs/anchor/data/a.json', '{"a":1}\n'); go(['snapshot', 'A3-U1', '--snap', SNAP], 'snapshot out-link')
+      const LO = mk(); put(LO, 'a.json', '{"a":2}\n'); fs.rmSync(path.join(R, 'docs/anchor/data'), {recursive: true}); fs.symlinkSync(LO, path.join(R, 'docs/anchor/data')); W('maps-site/data/city-anchors.json', '{"y":1}\n')
+      const nr = no(['restore', 'A3-U1', '--snap', SNAP], 'restore through an out-of-TREE linked dir')
+      add('restore: an out-of-TREE directory swapped for a link is refused before any write', /refusing to replace linked directory docs\/anchor\/data/.test(nr.error) && RD('maps-site/data/city-anchors.json') === '{"y":1}\n' &&
+        fs.lstatSync(path.join(R, 'docs/anchor/data')).isSymbolicLink() && read(path.join(LO, 'a.json')) === '{"a":2}\n', nr.error)
+      fs.unlinkSync(path.join(R, 'docs/anchor/data')); W('docs/anchor/data/a.json', '{"a":1}\n'); go(['restore', 'A3-U1', '--snap', SNAP], 'restore after out-link')
+      // a file swapped for a directory, or a directory for a file above a restored path: cleared first, restored in one call
+      W('maps-site/data/maps_markers.json', '[]\n')
+      const XF = ['--files', JSON.stringify(['maps-site/data/city-anchors.json', 'maps-site/data/maps_markers.json', 'docs/anchor/data/'])]
+      go(['snapshot', 'A3-U1', '--snap', SNAP, ...XF], 'snapshot dir-swap')
+      W('maps-site/data/city-anchors.json', '{"z":1}\n'); fs.unlinkSync(path.join(R, 'maps-site/data/maps_markers.json')); W('maps-site/data/maps_markers.json/y', 'y\n'); W('tools/new-tool.js', '//\n')
+      const X1 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore dir-swap'), X2 = go(['check', 'A3-U1', '--snap', SNAP], 'check after dir-swap')
+      add('restore: a file swapped for a directory plus a new tools/ file are restored in one call', same(X1.reverted, ['maps-site/data/city-anchors.json', 'maps-site/data/maps_markers.json', 'maps-site/data/maps_markers.json/y', 'tools/new-tool.js']) &&
+        same(X1.tree_changed, []) && same(X2.tree_changed, []) && same(X2.changed, []) && RD('maps-site/data/maps_markers.json') === '[]\n' && RD('maps-site/data/city-anchors.json') === '{}\n', JSON.stringify([X1.reverted, X2.tree_changed]))
+      fs.rmSync(path.join(R, 'maps-site/data'), {recursive: true}); W('maps-site/data', 'flat\n')
+      const X3 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore file-for-dir'), X4 = go(['check', 'A3-U1', '--snap', SNAP], 'check after file-for-dir')
+      add('restore: a TREE directory swapped for a file becomes the directory again in one call', X3.reverted.includes('maps-site/data') && same(X4.tree_changed, []) && same(X4.changed, []) && RD('maps-site/data/maps_markers.json') === '[]\n', JSON.stringify([X3.reverted, X4.changed]))
+      W('maps-site/data/city-anchors.json', '{"w":1}\n'); fs.rmSync(path.join(R, 'docs/anchor/data'), {recursive: true}); W('docs/anchor/data', 'flat\n')
+      const xr = no(['restore', 'A3-U1', '--snap', SNAP], 'restore under an out-of-TREE file')
+      add('restore: a file at a path restore may not touch is refused before any write', /refusing to replace file docs\/anchor\/data/.test(xr.error) && RD('maps-site/data/city-anchors.json') === '{"w":1}\n', xr.error)
+      fs.unlinkSync(path.join(R, 'docs/anchor/data')); W('docs/anchor/data/a.json', '{"a":1}\n'); go(['restore', 'A3-U1', '--snap', SNAP], 'restore after out-file')
     })
 
     // --plan-preview on a fixture units.json
@@ -877,9 +1014,10 @@ function selfTest(REPO) {
       const d = mk(), PR = Object.keys(mc.PROFILES)
       fs.mkdirSync(path.join(d, 'maps-site/data'), {recursive: true}); put(d, 'POLISH.md', '# p\n'); put(d, 'maps-site/index.html', 'x'.repeat(1000)); put(d, 'maps-site/data/city-anchors.json', '{}')
       put(d, 'maps-site/data/big.json', crypto.randomBytes(3000).toString('hex'))
-      put(d, 'tools/mobile-capture.js', mcText)
+      put(d, 'tools/mobile-capture.js', mcText); put(d, 'index.html', '<html></html>')
+      const fresh = {index_sha: sha(fs.readFileSync(path.join(d, 'index.html'))), atlas_sha: sha(fs.readFileSync(path.join(d, 'maps-site/index.html')))}
       const prof = (k) => ({first_load: {bytes: 1000 + k, requests: 54, cache_hits: 0, max_asset: {path: '/maps-site/', bytes: 600}, by_cat: {html_other: {requests: 13, bytes: 500}, data: {requests: 16, bytes: 300}}}, repeat_visit: {bytes: 50, requests: 54, cache_hits: 54}})
-      const capOf = (k) => ({atlas: Object.fromEntries(PR.map(p => [p, prof(k)]))})
+      const capOf = (k, meta) => ({meta: meta === undefined ? fresh : meta, atlas: Object.fromEntries(PR.map(p => [p, prof(k)]))})
       put(d, 'docs/mobile/captures/rebase-2.json', JSON.stringify(capOf(0))); put(d, 'docs/mobile/captures/rebase-10.json', JSON.stringify(capOf(7))); put(d, 'reh.json', JSON.stringify(capOf(1007)))
       put(d, UNITS, JSON.stringify({version: 1, items: [
         {item: 'Anchor 2', units: [{id: 'A2-U1', byte_leaves: 'code', files: ['maps-site/index.html']}]}, {item: 'Anchor 4', units: [{id: 'A4-U1', byte_leaves: 'code+fetch', files: ['maps-site/index.html', 'maps-site/data/city-registration.json']}]},
@@ -902,6 +1040,16 @@ function selfTest(REPO) {
       add('--byte-leaves --rehearsal: data bound <= ref + max(256 B, 1.10 × delta)', k3.op === '<=' && k3.value === 50 + 256, JSON.stringify(k3))
       const nu = run(['--byte-leaves', 'NOPE', '--repo', d])
       add('--byte-leaves: an unknown unit exits 1', nu.code === 1 && nu.j.ok === false)
+      add('--byte-leaves: capture_stale false on a capture of the tree, null for a null class', c2.capture_stale === false && r.capture_stale === false && c1.capture_stale === null)
+      put(d, 'docs/anchor/captures/A3c-U1-before.json', JSON.stringify(capOf(3)))
+      const bf = bl('A3c-U1'), bi = bl('Anchor 3c')
+      add('--byte-leaves: a unit reads its own before-capture by default; an item reads the newest rebase', bf.capture === 'docs/anchor/captures/A3c-U1-before.json' && bf.leaves[0].ref === 1003 && !bf.capture_stale && bi.capture === 'docs/mobile/captures/rebase-10.json', bf.capture + ' | ' + bi.capture)
+      put(d, 'docs/anchor/captures/A2-U1-before.json', JSON.stringify(capOf(5, {...fresh, atlas_sha: 'old'}))); put(d, 'docs/mobile/captures/rebase-11.json', JSON.stringify({atlas: capOf(0).atlas}))
+      const sk = bl('A2-U1'), sr = run(['--byte-leaves', 'A2-U1', '--rehearsal', 'reh.json', '--repo', d]), sa = bl('A2-U1', ['--rehearsal', 'reh.json', '--allow-stale'])
+      const sm = run(['--byte-leaves', 'A4-U1', '--rehearsal', 'reh.json', '--repo', d]), sn = bl('A4-U1')
+      add('--byte-leaves: a stale reference is reported without --rehearsal and fails with it unless --allow-stale; a capture without meta is stale',
+        sk.capture === 'docs/anchor/captures/A2-U1-before.json' && sk.capture_stale === true && sk.leaves[0].ref === 1005 && sr.code === 1 && sr.j && sr.j.ok === false && /is stale: pass --capture docs\/anchor\/captures\/A2-U1-before\.json/.test(sr.j.error) &&
+        sa.capture_stale === true && Array.isArray(sa.checks) && sn.capture === 'docs/mobile/captures/rebase-11.json' && sn.capture_stale === true && sm.code === 1 && /stale/.test(sm.j.error), sr.out.trim() + ' | ' + sm.out.trim())
     })
 
     // usage

@@ -380,7 +380,9 @@ Agents never run git.
   `DELIVERED.json` hashes match; no `Filigree data —` title. **Prerequisites** none; never during a
   mobile-build or mobile-review run; before Filigree 2.
 - [ ] **Anchor 0 · Install the anchor workflows (central)** — central: once
-  `node tools/living-drift.js --install-window` prints open, copy the staged anchor workflows to
+  `node docs/anchor/design/tools/anchor-drift.js --install-window` prints `"open":true` AND
+  `node tools/living-drift.js --install-window` prints `"edit_ok":true` (not its `open`, which
+  stays false for good once Living 0 has installed), copy the staged anchor workflows to
   `.claude/workflows/` and `anchor-drift.js` to `tools/`, byte for byte; own commit, never with
   Living 0. **Done when** installed = staged = DELIVERED shas; other tracks' workflow shas
   unchanged; `anchor-drift --self-test` exits 0 (its op list equals `const OPS = [` in
@@ -802,11 +804,19 @@ Agents never run git.
   Window C Anchor 6 does not wait for Anchor 4); no Street 3/4, Living 3 or sea-mask run live.
 - [ ] **Mobile rebase · trio cityCanvasSha re-cut (central)** — central, mobile-owned (never an
   anchor agent): re-take the mobile reference with the mobile track's capture tooling (shots outside
-  `docs/mobile`), confirm the only change is the trio's `city_canvas` and `cityCanvasSha` values
-  listed in `docs/anchor/handoff/cityCanvasSha.json`, record it in `docs/mobile/state.json`
-  `rebase[]` (or set `ref_stale:true`) and update `docs/mobile/final.json`. **Done when** changed
-  keys = exactly the hand-off file's; recorded once (owner answer 5). **Prerequisites** Anchor 6.
-  Must be checked before "Mobile later · census pin names on phones" or any later Mobile item.
+  `docs/mobile`), run `node tools/mobile-capture.js --compare
+  docs/anchor/captures/A6-U1-before.json <re-taken capture>` (the base of this gate is Anchor 6's
+  pre-unit capture), record the re-cut in `docs/mobile/state.json` `rebase[]` (or set
+  `ref_stale:true`) and update `docs/mobile/final.json`. Differences between
+  `docs/mobile/final.json` (or the last `state.json` rebase) and `A6-U1-before.json` (such as added
+  `pipeline_sha` keys, earlier anchor items and Filigree 3) are not part of this gate: record them
+  as an ordinary mobile rebase under the mobile rules (a `rebase[]` entry or `ref_stale:true`).
+  **Done when** in that compare every trio `city_canvas` and `cityCanvasSha` leaf listed in
+  `docs/anchor/handoff/cityCanvasSha.json` changed, the file's after values equal the re-taken
+  capture's, and the only other changed keys are AN32 byte leaves that
+  `docs/anchor/accept/A6-U1-mobile.json` declares, each inside its bound; recorded once (owner
+  answer 5). **Prerequisites** Anchor 6. Must be checked before "Mobile later · census pin names on
+  phones" or any later Mobile item.
 
 - [ ] **Mobile later · census pin names on phones (A12 part b)** — a ranked, delay-not-drop label
   budget for the atlas's own census pins at the whole chart on phones. It reuses the filigree
