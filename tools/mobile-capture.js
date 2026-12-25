@@ -1189,6 +1189,8 @@ const OPS = ['==', '!=', '<', '<=', '>', '>=', 'between', 'within', 'deep-equals
 const GATE_PROFILES = {UG2: ['iphone13', 'pixel7', 'desktop', 'desktop2x'], UG3: ['iphone13', 'pixel7', 'landscape', 'desktop', 'desktop2x']}   // README/plan: UG3 on all five profiles; UG2 on the four gated ones
 const REQUIRED_SEEDS = ['epeshu', 'tamar1374']   // UG3 fingerprints both canon seeds on every profile; no declaration or --seeds override removes one
 const ALL_GATES = ['UG1', 'UG2', 'UG3', 'UG4', 'UG5', 'UG6', 'UG7', 'UG8', 'UG9', 'UG10', 'UG11']
+const NAME_CUT = 24, ROLE_ID = /^(link|button|combobox|textbox|checkbox|radio|slider|generic):(.*?)(#\d+)?$/   // pageLib.nameOf keeps a control's first 24 characters, so a longer role:name segment never occurs in a capture
+const overCut = k => k.split('.').filter(g => { const m = ROLE_ID.exec(g); return m && m[2].length > NAME_CUT }).map(g => { const m = ROLE_ID.exec(g); return JSON.stringify(g) + ' is longer than the 24-character name cut; the capture records it as ' + JSON.stringify(m[1] + ':' + m[2].slice(0, NAME_CUT) + (m[3] || '')) })
 function lintAccept(a) {
   const e = []
   if (!isObj(a)) return ['not an object']
@@ -1208,6 +1210,7 @@ function lintAccept(a) {
     else for (const k of a.declared_change_keys) {
       const sg = k.split('.')   // a declared key names a concrete surface.profile.metric; a '*' may stand only for a whole middle segment
       if (sg.length < 3 || sg.some(x => x === '') || sg.some(x => x.includes('*') && x !== '*') || sg[0] === '*' || sg[1] === '*' || sg[sg.length - 1] === '*') e.push('declared_change_keys: ' + JSON.stringify(k) + ' is too broad (surface.profile.metric at least; no * in the surface, profile or last segment)')
+      for (const x of overCut(k)) e.push('declared_change_keys: ' + x)
     }
   }
   if (a.declared_clock_lines !== undefined && (!Array.isArray(a.declared_clock_lines) || a.declared_clock_lines.some(l => typeof l !== 'string' || l.trim().length < 12))) e.push('declared_clock_lines: strings of at least 12 characters (a line of code)')
@@ -1225,6 +1228,7 @@ function lintAccept(a) {
     const w = 'checks[' + i + ']'
     if (!isObj(c)) return e.push(w + ': object')
     if (typeof c.key !== 'string' || !c.key) e.push(w + ': key string required')
+    else for (const x of overCut(c.key)) e.push(w + ': ' + x)
     if (!OPS.includes(c.op)) e.push(w + ': unknown op ' + JSON.stringify(c.op))
     else {
       if (c.op === 'absent') { if (c.value !== undefined) e.push(w + ': absent takes no value') }
@@ -1621,6 +1625,8 @@ async function selfTest() {
   const a5 = {...a1, checks: [{key: 'atlas.desktop.nope', op: 'absent'}, {key: 'atlas.desktop.doc_scroll', op: '==', value: 768}]}; ok('accept: an errored profile cannot pass an absent check', !acceptScore(a5, {atlas: {desktop: {error: 'boom'}}}, self, {allowStale: true}).pass)
   const a6 = {...a1, declared_change_keys: ['atlas']}; ok('lint: a declared key broader than surface.profile.key is rejected', lintAccept(a6).some(x => /too broad/.test(x)))
   const a7 = {...a1, gates: ['UG1'], waive: {}}; ok('lint: an unlisted, unwaived gate is rejected', lintAccept(a7).some(x => /UG2 is neither/.test(x)))
+  for (const [k, want] of [['atlas.iphone13.primary.button:Draw the sheet up or down.h', true], ['atlas.iphone13.primary.button:Draw the sheet up or down#2.w', true], ['atlas.iphone13.primary.button:Draw the sheet up or dow.h', false], ['atlas.iphone13.primary.button:Draw the sheet up or dow#2.w', false], ['atlas.iphone13.taps.A place name longer than twenty-four.x', false]]) ok('lint: control id ' + JSON.stringify(k) + (want ? ' past the 24-character name cut is rejected' : ' is accepted'), lintAccept({...a1, checks: [{key: k, op: '>=', value: 48}]}).some(x => /24-character name cut/.test(x)) === want)
+  ok('lint: a declared key past the name cut is rejected, naming the recorded id', lintAccept({...a1, declared_change_keys: ['atlas.iphone13.primary.button:Draw the sheet up or down']}).some(x => /declared_change_keys/.test(x) && x.includes('"button:Draw the sheet up or dow"')))
   for (const [k, want] of [[['atlas.*.*'], true], [['atlas.iphone13.*'], true], [['*.iphone13.doc_scroll'], true], [['atlas.*.doc_scroll'], true], [['atlas.iphone13.doc_*'], true], [['atlas.iphone13.doc_scroll'], false], [['atlas.iphone13.tiers.*.w'], false]]) ok('lint: declared key ' + JSON.stringify(k) + (want ? ' is rejected' : ' is accepted'), lintAccept({...a1, declared_change_keys: k}).some(x => /too broad/.test(x)) === want)
   // the fingerprint is the street probe's record: a one-day departDay shift, a chronicle text change or --perturb each change the sha
   {

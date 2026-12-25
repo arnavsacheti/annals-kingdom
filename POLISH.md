@@ -242,6 +242,15 @@ Agents never run git.
     (eb-garamond-latin-ext-400-italic.woff2) loaded on pixel7's first load in some captures and on
     iphone13's repeat visit in others; the rerun checks whether that timing holds still. A-U10 and
     A-U11 were skipped behind it.
+  - Second run (2026-12-25): A-U8 passed every check except six that named the sheet handle by its
+    full label. The capture tool cuts control names to 24 characters, so it records the handle as
+    `button:Draw the sheet up or dow`; the handle itself is 48×48 px in the bottom quarter on both
+    phones. Central fix: those six checks are re-keyed, `--lint-accept` now rejects an id past the
+    cut, and docs/mobile/metrics.md says the cut applies to every name. The run's finished page,
+    rebuilt byte-for-byte from its edit log, passes every check against the re-keyed file, so the
+    rerun starts from it. Font question settled: the extra phone first-load request is the italic
+    Garamond latin-ext face for "Nīmlad" in the Contents foot, the same in all five captures. A-U10
+    and A-U11 were skipped behind it again.
 - [ ] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
   worker (registers only on a secure, non-localhost host and never under automation, unless ?sw=1;
   kill switch); "Keep this chart for the table — <size>", with the exact size from the manifest
