@@ -280,6 +280,14 @@ Agents never run git.
   - Done when: 0 foreign origins; 0 of 13 controls under 44 px (was 11); one tap restores the court
     and one closes the chart; the keydown handler unchanged; the desktop reference re-taken once.
   - Prerequisites: Mobile 3. Before Street 1.
+  - Parallel lane (central, 2026-12-25, the owner asked for speed): the sim lane (Mobile 10-14) runs
+    beside the atlas lane (Mobile 6-9) from a second checkout of this branch with its own loop
+    state, mobile-build args {repo: <that checkout>, state: "docs/mobile/state-sim.json"} (forked
+    from state.json after Mobile 5). The lanes touch disjoint files; their captures take turns on
+    the capture tool's machine-wide lock. The central session merges each lane onto the branch
+    through a third checkout, never into a checkout whose loop is running, so neither lane re-bases
+    on the other's work. state-sim.json folds into the sim checkout's state.json before Mobile 14
+    (the review reads state.json), and into the branch's when the lanes are joined.
 - [ ] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
