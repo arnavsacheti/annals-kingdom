@@ -142,21 +142,147 @@
     },
     "A-U4": {
       "status": "failed",
-      "attempts": 4,
+      "attempts": 3,
       "capture": "docs/mobile/captures/A-U4.json",
       "files_sha": {
-        "docs/mobile/accept/A-U4.json": "6e1d5ddf2a0445d23a6f10fc2cc0e9922946bd9c6038dc68525cab5008b0a952",
+        "docs/mobile/accept/A-U4.json": "a95f0b39bc7483db252ccfff8574b8bf4a97ebd4c1f09bbabde3d8f24d07dcbb",
         "maps-site/index.html": "7601b85c703861100faf49228bc822949ab17fa83e0e038d41aa892fceb3eb0a"
       },
       "failing": [
         {
-          "key": "review.acceptance.major",
-          "op": "loop",
-          "expected": "no surviving blocker or major",
-          "got": "Company chips stay about 26-30 px: the 'toggles all >= 44' and under-44 <= 5% bullets are unmet for them :: The coarse block only adds `.co-chip:after{inset:-2px}` (maps-site/index.html:748-749). That gives a hit box of about 30 px on a 26x26 chip (CSS at line 525), so each chip stays well under 44."
+          "expected": "[764670,765694]",
+          "got": "766004",
+          "key": "atlas.iphone13.first_load.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[71216,72240]",
+          "got": "72550",
+          "key": "atlas.iphone13.first_load.max_asset.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[348227,349251]",
+          "got": "349561",
+          "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[639270,640294]",
+          "got": "640604",
+          "key": "atlas.pixel7.first_load.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[71216,72240]",
+          "got": "72550",
+          "key": "atlas.pixel7.first_load.max_asset.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[348227,349251]",
+          "got": "349561",
+          "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[575176,576200]",
+          "got": "576510",
+          "key": "atlas.landscape.first_load.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[71216,72240]",
+          "got": "72550",
+          "key": "atlas.landscape.first_load.max_asset.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[348227,349251]",
+          "got": "349561",
+          "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[574612,575636]",
+          "got": "575946",
+          "key": "atlas.desktop.first_load.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[71216,72240]",
+          "got": "72550",
+          "key": "atlas.desktop.first_load.max_asset.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[347663,348687]",
+          "got": "348997",
+          "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[1900689,1901713]",
+          "got": "1902023",
+          "key": "atlas.desktop2x.first_load.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[71216,72240]",
+          "got": "72550",
+          "key": "atlas.desktop2x.first_load.max_asset.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "[348227,349251]",
+          "got": "349561",
+          "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+          "op": "between"
+        },
+        {
+          "expected": "equal to rebase-20 except declared",
+          "got": "repeat_visit.requests: 165 vs 164; repeat_visit.cache_hits: 165 vs 164",
+          "key": "atlas.desktop2x.metrics",
+          "op": "deep-equals"
+        },
+        {
+          "expected": "equal to B0 except declared",
+          "got": "repeat_visit.requests 165 vs 164; repeat_visit.cache_hits 165 vs 164",
+          "key": "UG8.atlas.desktop2x.metrics",
+          "op": "gate"
+        },
+        {
+          "expected": "<= 765694",
+          "got": "766004",
+          "key": "UG10.atlas.iphone13.bytes",
+          "op": "gate"
+        },
+        {
+          "expected": "44",
+          "got": "45",
+          "key": "atlas.pixel7.repeat_visit.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "44",
+          "got": "45",
+          "key": "atlas.pixel7.repeat_visit.cache_hits",
+          "op": "unchanged"
+        },
+        {
+          "expected": "164",
+          "got": "165",
+          "key": "atlas.desktop2x.repeat_visit.requests",
+          "op": "unchanged"
+        },
+        {
+          "expected": "164",
+          "got": "165",
+          "key": "atlas.desktop2x.repeat_visit.cache_hits",
+          "op": "unchanged"
         }
       ],
-      "ref_before": "after-A-U3"
+      "ref_before": "rebase-20"
     }
   },
   "rebase": [
@@ -414,7 +540,19 @@
       },
       "reason": "unit passed",
       "ref": "after-A-U3"
+    },
+    {
+      "before_unit": "A-U4",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "7601b85c703861100faf49228bc822949ab17fa83e0e038d41aa892fceb3eb0a"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "7601b85c703861100faf49228bc822949ab17fa83e0e038d41aa892fceb3eb0a"
+      },
+      "reason": "the last passed unit's capture was not taken as the reference",
+      "ref": "rebase-20"
     }
-  ],
-  "ref_stale": true
+  ]
 }
