@@ -235,6 +235,13 @@ Agents never run git.
     layers "Layers of the chart", close "Close the card"); never menu, drawer, modal, dismiss or
     toggle in visible or accessible text.
   - Prerequisites: Mobile 5.
+  - First run (2026-12-25): A-U8 met every check of its own and failed only on keys its intended
+    layout moves. The taller phone chart raises fillZoom (tier a: iphone13 1.9 → 2.1, pixel7 2.4 →
+    2.45, landscape 0.7 → 1.05) and draws fewer, larger first-load tiles; tiers b, c and d stayed
+    pinned. Central ruling: A-U8 declares those keys on the phones. One font face
+    (eb-garamond-latin-ext-400-italic.woff2) loaded on pixel7's first load in some captures and on
+    iphone13's repeat visit in others; the rerun checks whether that timing holds still. A-U10 and
+    A-U11 were skipped behind it.
 - [ ] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
   worker (registers only on a secure, non-localhost host and never under automation, unless ?sw=1;
   kill switch); "Keep this chart for the table — <size>", with the exact size from the manifest
