@@ -886,6 +886,12 @@
     #tdrawer .leaflet-control-layers label{break-inside:avoid;min-height:44px;display:flex;align-items:center;margin:0;}
     #tdrawer .prov-legend{width:auto;min-width:0;}
     #tdrawer footer{display:block;padding:0;background:none;border:0;}
+    #tdrawer .td-row{flex:1 0 auto;min-height:44px;margin:0;padding:8px 10px;cursor:pointer;color:var(--ink);
+      font:16px 'EB Garamond','EB Garamond fb',serif;border:1px solid var(--line2);border-radius:6px;
+      background:linear-gradient(var(--bronze),var(--bronze)) 0 100%/var(--kept,0%) 4px no-repeat var(--parch2);}
+    #tdrawer #tdKeep{flex-basis:100%;}
+    #tdrawer .td-row[hidden]{display:none;}
+    #tdrawer .td-row[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#f5ecd6;}
     #app:has(#map.chart-mode) :is(#tdrawer .era-ctrl,#tdrawer .jrn-ctrl,#tdrawer .leaflet-control-layers,#tdrawer .dock,
       #tbar .leaflet-control-layers-toggle){display:none!important;}
     /* the card is the sheet while it is open: peek shows its name and first action in the thumb's reach */
@@ -1047,10 +1053,13 @@ function swShouldRegister(o){
   if(/[?&]sw=1(&|$)/.test(o.search||''))return true;
   return !!o.isSecureContext&&!o.webdriver&&!/^(localhost|127\.0\.0\.1)$/.test(o.hostname||'');
 }
+function swOn(){
+  return swShouldRegister({hostname:location.hostname,isSecureContext:window.isSecureContext,
+    webdriver:navigator.webdriver,search:location.search,hasSW:!!navigator.serviceWorker});
+}
 (function(){
   var sw=navigator.serviceWorker;
-  if(!swShouldRegister({hostname:location.hostname,isSecureContext:window.isSecureContext,
-    webdriver:navigator.webdriver,search:location.search,hasSW:!!sw}))return;
+  if(!swOn())return;
   sw.onmessage=function(e){
     if(!e.data||!e.data.newer||document.getElementById('newer'))return;
     var b=document.createElement('button');b.id='newer';b.type='button';
@@ -1451,6 +1460,7 @@ function swShouldRegister(o){
     tdrawer.setAttribute('data-sheet-stop',k); tdHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
     if(k!=='peek'&&(!was||was==='peek'))tdrawer.scrollTop=0;
     if(k==='peek'&&lcOpen){lcOpen=false;if(layersCtrl)layersCtrl.collapse();}
+    if(k!=='peek'&&PHONE.matches)tdRows();
   }
   function cardStop(k){
     panel.setAttribute('data-sheet-stop',k); panelHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
@@ -1512,6 +1522,98 @@ function swShouldRegister(o){
         drawerStop(SIDE.matches?'half':'full');tdrawer.scrollTop=tdLayers.offsetTop-8;}
       else if(!open&&lcOpen){lcOpen=false;drawerStop('peek');}
     }).observe(lc,{attributes:true,attributeFilter:['class']});
+  }
+  // ---- kept for the table: two sheet rows, made when the sheet first opens. They stand after the
+  // links, so the layers list keeps the place the layers mark opens on. The pack is sized from
+  // the offline manifest and stored under sw.js's cache names; nothing moves before the press. It is
+  // the shell, this era's tiles for map zoom 0-4, the open (else the party's) city plate and any open chart.
+  var tdMade=false, keepBtn=null, keepBusy=false, keepManifest=null, keepMiss=[], keepSize=0, keepWhole=0;
+  function tdRow(id,text){
+    var b=L.DomUtil.create('button','td-row');b.id=id;b.type='button';b.textContent=text;
+    document.getElementById('tdLinks').appendChild(b);return b;
+  }
+  function tdRows(){
+    if(!tdMade){tdMade=true;litInit();keepInit();}
+    keepRefresh();
+  }
+  function keepInit(){
+    if(!window.caches||!swOn())return;
+    keepBtn=tdRow('tdKeep','');keepBtn.hidden=true;keepBtn.onclick=keepPress;
+    tdrawer.addEventListener('change',keepRefresh);   // another era is another chart
+  }
+  function keepPack(files){
+    var era=curBase===BASES.war?'-war':curBase===BASES.imperial?'-imperial':'',
+        tiles=new RegExp('^tiles'+era+'/['+(RETINA?'1-5':'0-4')+']/'), city={}, tree=null;
+    function add(u){if(u&&u.indexOf('art/')===0)city[u.split('?')[0]]=1;}
+    var last=ROUTE[ROUTE.length-1], reg=CITYREG[CITYVIEW.name||cityAnchorKey(last&&last.name)];
+    if(reg){add(reg.url);add(PREVIEW[reg.url]);}
+    if(CHART.on){if(CHART.def.kind==='tiles')tree=CHART.def.path+'/';else city[CHART.def.path]=1;}
+    return files.filter(function(f){var p=f.path;
+      return p==='index.html'||tiles.test(p)||city[p]||(tree&&p.indexOf(tree)===0)||
+        /^data\/(?!lexicon)|^vendor\/(?!.*(LICENSE|SHA256SUMS))/.test(p);
+    }).map(function(f){var p=f.path, page=p==='index.html', data=/^data\//.test(p);
+      return {n:f.bytes, c:page?'atlas-shell':data?'atlas-data':'atlas-raster-t'+TILES_V,
+        u:page?location.origin+location.pathname:new URL(data||/^vendor\//.test(p)?p:tv(p),location.href).href};
+    });
+  }
+  function keepFill(part){keepBtn.style.setProperty('--kept',Math.round(part*100)+'%');}
+  function keepRefresh(){
+    if(!keepBtn||keepBusy)return;
+    if(!keepManifest)keepManifest=getJSON('data/offline-manifest.json');
+    var s=navigator.storage;
+    Promise.all([keepManifest,
+      Promise.all(['atlas-shell','atlas-data','atlas-raster-t'+TILES_V].map(function(n){
+        return caches.open(n).then(function(c){return c.keys();});})),
+      s&&s.persisted?s.persisted().catch(function(){return false;}):false
+    ]).then(function(r){
+      if(!r[0]||!r[0].files){keepManifest=null;return;}
+      if(keepBusy)return;
+      var have=new Set(), pack=keepPack(r[0].files), sum=function(a){return a.reduce(function(t,x){return t+x.n;},0);};
+      r[1].forEach(function(keys){keys.forEach(function(q){have.add(q.url);});});
+      keepMiss=pack.filter(function(x){return !have.has(x.u);});
+      keepSize=sum(keepMiss);
+      // the size that still has to travel; once all of the same pack is here, the offer stands as made
+      var whole=sum(pack);
+      if(keepSize||whole!==keepWhole)keepBtn.textContent='Keep this chart for the table — about '+
+        Math.max(1,Math.round((keepSize||whole)/1e6))+' MB';
+      keepWhole=whole;
+      keepFill(keepMiss.length?0:1);
+      keepBtn.hidden=!keepMiss.length&&r[2];
+    }).catch(function(){});
+  }
+  function keepPress(){
+    if(keepBusy)return;
+    keepBusy=true;keepBtn.setAttribute('aria-busy','true');
+    var s=navigator.storage, firm=s&&s.persist?s.persist().catch(function(){}):null,
+        list=keepMiss, i=0, done=0;
+    function next(){
+      var x=list[i++];if(!x)return null;
+      return fetch(x.u).then(function(r){
+        if(r.status!==200||r.type!=='basic')throw r.status;
+        return caches.open(x.c).then(function(c){return c.put(x.u,r);});
+      }).then(function(){done+=x.n;keepFill(done/keepSize);},function(){}).then(next);
+    }
+    Promise.all([firm,next(),next(),next(),next(),next(),next()]).then(function(){
+      keepBusy=false;keepBtn.removeAttribute('aria-busy');keepRefresh();});
+  }
+  // the screen stays awake while the row is pressed; the lock is let go when hidden and taken again after
+  function litInit(){
+    if(!('wakeLock' in navigator&&window.isSecureContext))return;
+    var b=tdRow('tdLit','Keep the chart lit'), want=false, lock=null;
+    function paint(){b.setAttribute('aria-pressed',want?'true':'false');}
+    function quit(l){l.release().catch(function(){});}
+    function take(){
+      if(!want||lock||document.visibilityState!=='visible')return;
+      navigator.wakeLock.request('screen').then(function(l){
+        if(!want||lock||document.visibilityState!=='visible'){quit(l);return;}
+        lock=l;l.addEventListener('release',function(){if(lock===l)lock=null;});
+      },function(){want=false;paint();});
+    }
+    function drop(){if(lock){var l=lock;lock=null;quit(l);}}
+    b.onclick=function(){want=!want;paint();if(want)take();else drop();};
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible')take();else drop();});
+    paint();
   }
   // the journey bar rides above an open card (the card sheet now stands on the viewport, over the thumb bar)
   function jbarRide(){
