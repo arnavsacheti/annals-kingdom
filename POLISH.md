@@ -305,6 +305,17 @@ Agents never run git.
     Central ruling: those keys are declared, first-view growth ≤ 2,048 B and 0 requests, and the
     run's final page (rebuilt byte-for-byte from its edit log) passes every check against the
     ruled file, so the rerun starts from it. S-U2 was skipped behind it.
+  - Third run (2026-12-25): S-U1 started from the rebuilt page and passed every measured check in
+    all three of its measurements, but each review round found real small-screen layout defects
+    from the taller 44 px rows. Fixed in the run: the open ledger covered the person card; Charts
+    crushed the chronicle filter strip on a turned phone; the realm charts could not be scrolled by
+    touch; the bottom of the Prosperity chart was cut off in portrait; the Overlays list ran off the
+    top above an unfolded chronicle. Still standing after the second fix round: on a turned phone
+    (844×340) the chronicle body shrinks from 193 px to 86 px (38 px during a war), and on a short
+    coarse screen (667×375) the taller person card runs off the top, so its close cannot be reached.
+    Central plan: sweep every small coarse layout against the pre-unit page at once, fix what it
+    finds in one design, verify with the capture tool, and start the rerun from that page. S-U2 was
+    skipped behind it.
 - [ ] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
