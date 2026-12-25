@@ -3,7 +3,7 @@
   "item": "Mobile 6",
   "app_sha": {
     "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-    "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
+    "maps-site/index.html": "289619312b5d998e22b61f901accd1ceeb352277e5df72cee7ed51a2b6d044a9"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -163,49 +163,96 @@
       "ref_before": "after-A-U4"
     },
     "A-U10": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/A-U10.json",
       "files_sha": {
-        "docs/mobile/accept/A-U10.json": "7af685d4ceaf0396d7b4759bf9eea7ab8de81e27f4cae94e7e6194395f6f2aa4",
-        "maps-site/index.html": "9ecf8257e54f189b62942bca4b2abc94d6e18a1bd93e124d649d3a936a9f349a"
+        "docs/mobile/accept/A-U10.json": "68c9651e307ee11ee42165a11c0b733415d1734fbdfd0fc5999bb629600b7319",
+        "maps-site/index.html": "289619312b5d998e22b61f901accd1ceeb352277e5df72cee7ed51a2b6d044a9"
+      },
+      "failing": [],
+      "ref_before": "after-A-U8"
+    },
+    "A-U11": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/A-U11.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U11.json": "bd74405b65a3b6d73292713cac4f7dee4c67a643e52fcb4a56cc2e66889d7768",
+        "maps-site/art/overlay-Epeshu-720.jpg": null,
+        "maps-site/art/overlay-Summarch-720.jpg": null,
+        "maps-site/index.html": "289619312b5d998e22b61f901accd1ceeb352277e5df72cee7ed51a2b6d044a9",
+        "tools/art-previews.js": null
       },
       "failing": [
         {
-          "expected": "<= 759959",
-          "got": "760263",
+          "expected": "equal to after-A-U10 except declared",
+          "got": "controls: [{\"id\":\"textbox:Search places…\",\"w\":360,\"h\":34,\"marker\":false,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Switch to night map\",\"w\":37.5,\"h\":31,\"marker\":false,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Contents\",\"w\":78,\"h\":31,\"marker\":false,\"primary\":false,\"re...",
+          "key": "atlas.desktop2x.metrics",
+          "op": "deep-equals"
+        },
+        {
+          "expected": "equal to B0 except declared",
+          "got": "controls [{\"id\":\"textbox:Search places…\",\"w\":360,\"h\":34,\"marker\":false,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Switch to night map\",\"w\":37.5,\"h\":31,\"marker\":false,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Contents\",\"w\":78,\"h\":31,\"marker\":false,\"primary\":false,\"rea...",
+          "key": "UG8.atlas.desktop2x.metrics",
+          "op": "gate"
+        },
+        {
+          "expected": "<= 760329",
+          "got": "760597",
           "key": "UG10.atlas.iphone13.bytes",
           "op": "gate"
         },
         {
-          "expected": "0.033",
-          "got": "0.0355",
-          "key": "atlas.iphone13.chrome_cover.whole",
+          "expected": "[{\"id\":\"textbox:Search places…\",\"w\":360,\"h\":34,\"marker\":false,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Switch to night map\",\"w\":37.5,\"h\":31,\"marker\":false,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Contents\",\"w\":78,\"h\":31,\"marker\":false,\"primary\":false,\"reach\":0,\"bo...",
+          "got": "[{\"id\":\"textbox:Search places…\",\"w\":360,\"h\":34,\"marker\":false,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Switch to night map\",\"w\":37.5,\"h\":31,\"marker\":false,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Contents\",\"w\":78,\"h\":31,\"marker\":false,\"primary\":false,\"reach\":0,\"bo...",
+          "key": "atlas.desktop2x.controls",
           "op": "unchanged"
         },
         {
-          "expected": "0.027",
-          "got": "0.0255",
-          "key": "atlas.pixel7.chrome_cover.whole",
+          "expected": "null",
+          "got": "1",
+          "key": "atlas.desktop2x.reach.button:The Orondēs",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "1",
+          "key": "atlas.desktop2x.reach.button:Pebros's Army",
+          "op": "unchanged"
+        },
+        {
+          "expected": "1",
+          "got": "null",
+          "key": "atlas.desktop2x.reach.button:Epēshu — settlements",
+          "op": "unchanged"
+        },
+        {
+          "expected": "1",
+          "got": "null",
+          "key": "atlas.desktop2x.reach.button:Close panel",
+          "op": "unchanged"
+        },
+        {
+          "expected": "1",
+          "got": "null",
+          "key": "atlas.desktop2x.reach.button:⚘ Descend into Epēshu",
+          "op": "unchanged"
+        },
+        {
+          "expected": "{\"reach\":1,\"bottom25\":false,\"w\":30,\"h\":30}",
+          "got": "null",
+          "key": "atlas.desktop2x.primary.button:Close panel",
+          "op": "unchanged"
+        },
+        {
+          "expected": "{\"reach\":1,\"bottom25\":false,\"w\":298,\"h\":43}",
+          "got": "null",
+          "key": "atlas.desktop2x.primary.button:⚘ Descend into Epēshu",
           "op": "unchanged"
         }
       ],
-      "ref_before": "after-A-U8"
-    },
-    "A-U11": {
-      "status": "skipped",
-      "attempts": 0,
-      "capture": null,
-      "files_sha": {},
-      "failing": [
-        {
-          "key": "skipped",
-          "op": "loop",
-          "expected": "a run",
-          "got": "dependency not satisfied: A-U10 is failed"
-        }
-      ],
-      "ref_before": null
+      "ref_before": "after-A-U10"
     }
   },
   "rebase": [
@@ -504,6 +551,20 @@
       },
       "reason": "unit passed",
       "ref": "after-A-U8"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U10",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "289619312b5d998e22b61f901accd1ceeb352277e5df72cee7ed51a2b6d044a9"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "289619312b5d998e22b61f901accd1ceeb352277e5df72cee7ed51a2b6d044a9"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U10"
     }
   ]
 }

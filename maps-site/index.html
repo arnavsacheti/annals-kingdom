@@ -181,6 +181,12 @@
 
   #stage{flex:1 1 auto;position:relative;display:flex;min-height:0;}
   #map{flex:1 1 auto;height:100%;background:#d9cba7;}
+  /* an upright touch screen letterboxes the Whole Chart: the ground around it takes the colour
+     of the tiles' own margin (as inverted by night), or a band shows under the chart */
+  @media (pointer:coarse) and (orientation:portrait){
+    #map:not(.chart-mode){background:#d8cdaf;}
+    body[data-theme="night"] #map:not(.chart-mode){background:#282e3e;}
+  }
 
   footer{padding:5px 16px;background:var(--panel2);border-top:1px solid var(--line2);
     font-family:'EB Garamond','EB Garamond fb',serif;font-size:13px;line-height:17px;color:var(--muted);
@@ -1183,19 +1189,27 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
   // ---- initial view: vertical-lock so the atlas ALWAYS fills the height ----
   // minZoom is the smallest z with (IMG_H·2^(z−NZ)) ≥ viewport height, snapped up
   // to zoomSnap; below it parchment void would show above/below. Horizontal panning
-  // stays free inside maxBounds (Google-Maps side-scroll feel). fitZoom is tier A and
-  // the floor of the absolute B/C bands; fly targets still ride on it (relZoom).
+  // stays free inside maxBounds (Google-Maps side-scroll feel). The chart opens at that
+  // fill zoom and fly targets ride on it (relZoom). fitZoom is the floor (minZoom, tier A):
+  // the same, except on an upright touch screen, which may zoom out until the chart's width
+  // fits, letterboxed on parchment.
   function fillZoom(){
     var vh=map.getSize().y||map.getContainer().clientHeight||IMG_H;
     var z=NZ+Math.log(vh/IMG_H)/Math.LN2;   // IMG_H·2^(z−NZ) = vh
     var snap=0.05;                          // fine quantum: near-exact fill, zoom itself is continuous
     return Math.ceil(z/snap)*snap;
   }
+  var UPRIGHT=window.matchMedia?matchMedia('(pointer:coarse) and (orientation:portrait)'):{matches:false};
+  function floorZoom(fill){
+    if(!UPRIGHT.matches)return fill;
+    var vw=map.getSize().x||map.getContainer().clientWidth||IMG_W;
+    return Math.min(fill,NZ+Math.log(vw/IMG_W)/Math.LN2);
+  }
   var EPESHU=[1222,1404];                   // Leponnia/Epēshu — initial centre
-  var fitZoom=fillZoom();
+  var openZoom=fillZoom(), fitZoom=floorZoom(openZoom);
   map.setMinZoom(fitZoom);
   map.setMaxBounds(contentBounds);          // exact atlas rectangle, viscosity 1.0
-  map.setView(px(EPESHU[0],EPESHU[1]),fitZoom,{animate:false});
+  map.setView(px(EPESHU[0],EPESHU[1]),openZoom,{animate:false});
   map.panInsideBounds(contentBounds,{animate:false});  // close the 1px clamp seam
   // keep it filled across viewport resizes (never leave void at min zoom)
   var _rzT;
@@ -1207,7 +1221,7 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
       if(map.getZoom()<cz)map.setView(CHART.cb.getCenter(),cz,{animate:false});
       return;
     }
-    fitZoom=fillZoom(); map.setMinZoom(fitZoom);
+    openZoom=fillZoom(); fitZoom=floorZoom(openZoom); map.setMinZoom(fitZoom);
     if(map.getZoom()<fitZoom)map.setView(px(EPESHU[0],EPESHU[1]),fitZoom,{animate:false});
     updScale(); updTier();
   }
@@ -1599,7 +1613,8 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
     '⚑ The Company',' ⚑ Origin homelands',' ⋯ Origin trails','⛊ Faction seats',
     '≈ Ways & Waters',' ⛵ Sea lanes',' ⌖ Named ways'];
   var THEMES={
-    whole:function(){DEFAULT_ON.forEach(layerOn);layerOff(' ◌ District borders');},
+    whole:function(){DEFAULT_ON.forEach(layerOn);layerOff(' ◌ District borders');
+      if(UPRIGHT.matches&&!CHART.on)map.fitBounds(contentBounds,{animate:false});},
     realms:function(){
       layerOn('⚑ Realm Boundaries');layerOn('✦ Major Regions');layerOn('◆ Minor Regions');
       CO_LABELS.forEach(layerOff);WW_LABELS.forEach(layerOff);},
@@ -1650,13 +1665,13 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
   function tierZoom(t){
     return t==='c'?Math.max(Z_TIER_C,fitZoom):t==='b'?Math.max(Z_TIER_B,fitZoom):fitZoom;
   }
-  // the old relative bands: thirds of fit..TIER_CEIL (the fixed atlas ceiling, not
-  // the live dynamic maxZoom). Flies keep them so no desktop fly target moves, and
-  // never land short of the revealed tier.
+  // the old relative bands: thirds of fill..TIER_CEIL (the fixed atlas ceiling, not
+  // the live dynamic maxZoom). Flies keep them so no fly target moves, and never
+  // land short of the revealed tier.
   function relZoom(t){
-    var range=TIER_CEIL-fitZoom;
-    if(range<=0)return fitZoom;
-    return t==='c'?fitZoom+2*range/3:t==='b'?fitZoom+range/3:fitZoom;
+    var range=TIER_CEIL-openZoom;
+    if(range<=0)return openZoom;
+    return t==='c'?openZoom+2*range/3:t==='b'?openZoom+range/3:openZoom;
   }
   function flyZoom(t){return Math.max(relZoom(t),tierZoom(t));}
   function revealZoom(type){
@@ -2237,6 +2252,8 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
     map.setView(s.center,s.zoom,{animate:false});
     map.options.zoomSnap=sn;
     map.setMaxBounds(s.maxBounds);
+    // a touch screen may have turned while the chart was open: the saved floor is then stale
+    if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)refit();
     updTier(); updScale(); worldOpacityUpdate(); worldCityUpdate();  // re-establish meshed world
     if(!(s.hash&&/(?:place|company|faction)=/.test(s.hash)&&restorePanel(s.hash)))
       closePanel();
