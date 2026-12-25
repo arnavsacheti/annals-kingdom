@@ -424,6 +424,12 @@ Agents never run git.
     and 20/20; the new worktree also lacked after-D4's shot files. Both fixers proved it and changed
     nothing. The lane's state now marks the reference stale (the loop re-captures it before S-U3),
     the shot files are copied in, and S-U3's page, rebuilt byte-for-byte, starts the rerun.
+  - Second run (2026-12-25): S-U3 failed again on the tool, not its code: the capture tool took
+    control inventories while the sim's loading veil still covered the page (a real 1300 ms timer the
+    virtual clock does not drive), which also explains the empty phone lists in after-D4 and
+    rebase-24; a usage limit then stopped the run before it could restore. The tool now waits for
+    the veil (two captures of the same page agree on every field), the page was restored by hand,
+    and the loop re-captures the reference before S-U3, starting from the second run's page.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
