@@ -850,7 +850,13 @@ async function captureAtlas(env, key, o) {
     const restore = async () => { await page.evaluate(() => { const l = document.querySelector('.leaflet-control-layers'); if (l) l.classList.remove('leaflet-control-layers-expanded'); const c = document.getElementById('panelClose'); if (c && document.getElementById('panel').getAttribute('aria-hidden') === 'false') c.click() }).catch(() => {}); await sleep(250) }
     const rp = await reachProbe(P, prof, 'atlas', restore)
     R.controls = rp.start.map(c => ({id: c.id, w: c.w, h: c.h, marker: c.marker, primary: isPrimary('atlas', c), reach: rp.reach[c.id], bottom25: c.bottom25}))
-    await tapAtZoom('Epēshu', 4.2).catch(() => {})
+    // the walk can leave a late pan behind (seen once on desktop2x under load: the tap met the Lepon
+    // camp's marks, not Epēshu); wait for a still chart, and retry once only when Epēshu's card is not open
+    const still = () => page.evaluate(() => new Promise(res => { const M = window.ATLAS.map; let t = 0; const done = () => { M.off('move', bump); clearTimeout(t); res() }; const bump = () => { clearTimeout(t); t = setTimeout(done, 800) }; M.on('move', bump); bump(); setTimeout(done, 6000) })).catch(() => {})
+    const opened = r => !!(r && r.panel_open && r.panel_title === 'Epēshu')
+    await still()
+    const ez = await tapAtZoom('Epēshu', 4.2).catch(() => null)
+    if (ez && ez.found && !opened(ez)) { await page.keyboard.press('Escape').catch(() => {}); await restore(); await still(); await tapAtZoom('Epēshu', 4.2).catch(() => {}) }
     let firstAction = true
     for (const c of await inventory(P)) {
       if (R.controls.find(x => x.id === c.id)) continue
