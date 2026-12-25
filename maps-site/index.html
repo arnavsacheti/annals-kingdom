@@ -1574,8 +1574,9 @@ function swOn(){
       keepSize=sum(keepMiss);
       // the size that still has to travel; once all of the same pack is here, the offer stands as made
       var whole=sum(pack);
+      // two significant figures keep the quoted size within 5% of what the press fetches
       if(keepSize||whole!==keepWhole)keepBtn.textContent='Keep this chart for the table — about '+
-        Math.max(1,Math.round((keepSize||whole)/1e6))+' MB';
+        Number(((keepSize||whole)/1e6).toPrecision(2))+' MB';
       keepWhole=whole;
       keepFill(keepMiss.length?0:1);
       keepBtn.hidden=!keepMiss.length&&r[2];
