@@ -2415,6 +2415,26 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
     return g;
   }
 
+  // ---- 720 px previews of the canon plates: a touch screen unrolls the small sheet first,
+  // then the same full file replaces it. A fine pointer asks for the full plate at once. ----
+  var PREVIEW={};
+  PREVIEW[tv('art/overlay-Epeshu.jpg')]=tv('art/overlay-Epeshu-720.jpg');
+  PREVIEW[tv('art/overlay-Summarch.jpg')]=tv('art/overlay-Summarch-720.jpg');
+  function cityPlate(url,cb,o){
+    var small=window.matchMedia&&matchMedia('(pointer:coarse)').matches&&PREVIEW[url];
+    var ov=L.imageOverlay(small||url,cb,o);
+    if(small){
+      var full=function(){
+        ov.off('load error',full);             // before setUrl, which fires load again
+        var im=new Image();
+        im.onload=im.onerror=function(){ov.setUrl(url);};
+        im.src=url;
+      };
+      ov.on('load error',full);
+    }
+    return ov;
+  }
+
   // ---- instantiate / GC the single active city overlay + its POIs ----
   function ensureCityOverlay(name){
     var key=name?cityAnchorKey(name):null;
@@ -2432,7 +2452,7 @@ var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
     if(!ov){
       var box=cityBox(a,reg.w,reg.h);
       var cb=L.latLngBounds(px(box.x0,box.y0),px(box.x1,box.y1));
-      ov=L.imageOverlay(reg.url,cb,{pane:'pCity',opacity:0,interactive:false,attribution:ATTR});
+      ov=cityPlate(reg.url,cb,{pane:'pCity',opacity:0,interactive:false,attribution:ATTR});
       lruPut(key,ov);
     }
     ov.setOpacity(overlayOpacity(map.getZoom()));
