@@ -926,7 +926,7 @@ async function extraSafeArea(env, key, o, surface, url, sink = {}) {
     try { await P.cdp.send('Emulation.setSafeAreaInsetsOverride', {insets: ins}) } catch (e) { cmd = 'unavailable' }
     await P.page.goto(url, {waitUntil: 'load'})
     if (surface === 'atlas') { await P.page.waitForFunction(() => window.ATLAS && window.ATLAS.ready); await settle(P, 400, 60000, true); await P.page.locator('.tcard[data-theme=whole]').tap(); await sleep(600); await settle(P, 600) }
-    else { await simReady(P); await pump(P, 3) }
+    else { await simReady(P); await pump(P, 3); await veilGone(P) }
     const prof = o.profile
     const rules = await P.page.evaluate('(' + safeAreaRules + ')(document.styleSheets)')
     const r = await P.page.evaluate(([ins, vw, vh, rules]) => {
@@ -989,11 +989,23 @@ async function simReady(P) {   // zero frames before ANNALS.ready: nothing ticks
   }
   throw new Error('ANNALS never became ready')
 }
+// ANNALS.ready comes with the veil's fade, but #loading (full screen, z 50) leaves the page only on a real 1300 ms setTimeout,
+// which the virtual clock does not drive: until then it takes every hit test, and an inventory taken in that gap is empty
+async function veilGone(P) {
+  const t0 = Date.now()
+  while (Date.now() - t0 < 15000) {
+    const up = await P.page.evaluate(() => { const l = document.getElementById('loading'); return !!l && getComputedStyle(l).display !== 'none' }).catch(() => false)
+    if (!up) return true
+    await sleep(100)
+  }
+  return false
+}
 async function simStart(P, base, seed, o) {
   await P.page.goto(base + '/' + VERSION_HINT + (o.query ? '&' + o.query.replace(/^[?&]/, '') : '') + '#s=' + seed, {waitUntil: 'load'})
   await simReady(P)
   await P.page.evaluate(() => { window.ANNALS.speed(0); window.ANNALS.hold(1e12) })
   await pump(P, 3)
+  await veilGone(P)
 }
 const TAP_VIEWS = [['whole', null, null], ['leponnia_z3_5', 'Epēshu', 3.5], ['epeshu_z4_55', 'Epēshu', 4.55], ['epeshu_z4_95', 'Epēshu', 4.95], ['city_z6_15', 'Epēshu', 6.15]]   // [id, centre on, absolute zoom]: the views A-U3 names
 // view ids become key segments: no '.' in them, or a declared 'tap_fixture.views.*.x' glob never matches (it split 'leponnia_z3.5' in two)
