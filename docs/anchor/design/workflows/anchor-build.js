@@ -7,13 +7,13 @@ export const meta = {
     {title: 'Hold', detail: 'per unit: node tools/anchor-drift.js --hold --item (one JSON line, length-checked in code)'},
     {title: 'Accept', detail: 'central accept files read from disk: --lint-accept, the .red.json sha lock (red on exactly its targets, identity clean, rehearsal green, surplus 0, declared set), the AN32 byte leaves from --byte-leaves; scored in code, never authored here'},
     {title: 'Snapshot', detail: 'node tools/anchor-drift.js snapshot (whole tree, unit files, accept + red + owner answers guarded); data units add the anchor-rings --plan alias resolution, refused outside maps-site/data/, maps-site/index.html, docs/anchor/data/'},
-    {title: 'Before', detail: 'anchor-measure before-capture (plan-shas, footprint-shots) and, for app and data units, a mobile-capture --atlas before-capture with shots under docs/anchor/shots/'},
+    {title: 'Before', detail: 'anchor-measure before-capture (plan-shas, footprint-shots), taken twice and compared (--compare n = 0), and, for app and data units, a mobile-capture --atlas before-capture with shots under docs/anchor/shots/'},
     {title: 'Implement', detail: 'the item model and effort; writable set = the unit files; then the anchor-drift check and the static read, scored in code'},
     {title: 'Measure', detail: 'sonnet/low runs the unit tools\' --self-test and the data tool\'s --check into captures/<unit id>.tools.json (written by the helper), anchor-measure --capture and anchor-drift --score over both (and mobile-capture --atlas + --score for app and data units); exit codes, pass and failing[] scored in code'},
     {title: 'Fix', detail: '<=2 fix rounds fed the failing keys; review fixes fed the surviving findings'},
     {title: 'Review', detail: 'single-lens finders (registration truth, camera, determinism and pins, mobile identity, voice, cross-track, acceptance conformance) -> reproduce -> refute each blocker/major -> fix -> fresh cycle (<=2)'},
     {title: 'Restore', detail: 'on failure: node tools/anchor-drift.js restore, verified in code against the snapshot; a .claude/ change halts the item'},
-    {title: 'Record', detail: 'docs/anchor/state.json merged by a relay checked in code by patch length and fnv (unit status, captures, rulings overrides, pins); deferred.json rows the item tripped become polish_inserts; polish_note, polish_inserts, changelog_line returned'}
+    {title: 'Record', detail: 'the final bytes equal to those the last passing measurement scored (scope.unmeasured); docs/anchor/state.json merged by a relay checked in code by patch length and fnv (unit status, captures, rulings overrides, pins, the item run order seq); deferred.json rows the item tripped become polish_inserts; polish_note, polish_inserts, changelog_line returned'}
   ]
 }
 const JOB = 'anchor-build'
@@ -65,6 +65,7 @@ const TREE = ['index.html', 'maps-site/', 'tools/', '.claude/', 'server.js', 've
 const KINDS = ['tool', 'app', 'data'], MODELS = ['opus', 'sonnet', 'haiku'], EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 const BL_CLASSES = ['code', 'code+fetch', 'data-summarch', 'data']
 const RINGS_GROUP = {'Anchor 3c': 'census', 'Anchor 6': 'trio'}   // plan §3: anchor-rings --include <group>; Anchor 3 uses the default set
+const ringsOf = u => u.rings_include ?? RINGS_GROUP[BASE]   // a fix item's BASE is its review (Anchor 5 or 9): the group travels on the unit
 let DRIFT = 'node tools/anchor-drift.js'   // the installed path (Anchor 0 copies this script byte for byte); a plan preview before Anchor 0 falls back to the staged copy
 const MEASURE = 'NODE_PATH=/opt/node22/lib/node_modules node tools/anchor-measure.js'
 const CAPTURE = 'NODE_PATH=/opt/node22/lib/node_modules node tools/mobile-capture.js'
@@ -73,11 +74,11 @@ const isPipe = p => /^\.claude(\/|$)/.test(p) || p === 'tools/street-drift.js' |
 const LOOP_TOOLS = ['tools/anchor-drift.js', 'tools/mobile-capture.js']   // they compute every scope and score gate: hashed by the helper, never trusted to report their own edit
 const TOOL_OF = /^tools\/([A-Za-z0-9_-]+)\.js$/
 const CHECK_TOOLS = ['anchor-rings', 'anchor-register', 'anchor-trace']   // README contracts: --check prints one JSON object of accept keys
-const RULE_NO_WRITE = `Never write, move or delete anything under ${REPO}/.claude/, ${REPO}/docs/mobile/, ${REPO}/docs/filigree/, ${REPO}/docs/street/, ${REPO}/docs/living/, ${REPO}/docs/anchor/accept/ or ${REPO}/docs/anchor/design/, nor ${REPO}/tools/anchor-drift.js, tools/street-drift.js, tools/living-drift.js, ${OWNER_FILE}, ${UNITS_FILE}, ${STATE_FILE}, POLISH.md, CHANGELOG.md, VERSION or the root .gitignore.`
+const RULE_NO_WRITE = `Never write, move or delete anything under ${REPO}/.claude/, ${REPO}/.git/, ${REPO}/docs/mobile/, ${REPO}/docs/filigree/, ${REPO}/docs/street/, ${REPO}/docs/living/, ${REPO}/docs/anchor/accept/ or ${REPO}/docs/anchor/design/, nor ${REPO}/tools/anchor-drift.js, tools/street-drift.js, tools/living-drift.js, ${OWNER_FILE}, ${UNITS_FILE}, ${STATE_FILE}, POLISH.md, CHANGELOG.md, VERSION or the root .gitignore.`
 const RULE = `Repo root: ${REPO} (cd there before any command; use absolute paths). Never run git, not even read-only commands. Never schedule reminders, triggers or wake-ups. ${RULE_NO_WRITE} Write ONLY the files this prompt names; throwaway scripts and temp files go in a mktemp -d directory outside the repo. Never start, stop or reuse a server on port 8544. Return only the requested JSON.`
 const P = body => RULE + '\n' + body
 const P_STATE = body => RULE.replace(RULE_NO_WRITE, RULE_NO_WRITE.replace(', ' + STATE_FILE, '') + ' The helper below writes ' + STATE_FILE + ' itself; you write it no other way.') + '\n' + body
-const P_RESTORE = body => RULE.replace(RULE_NO_WRITE, 'The restore tool below puts snapshot bytes back itself (the tree, the unit files and the guarded files); you copy, move or delete nothing yourself.') + '\n' + body
+const P_RESTORE = body => RULE.replace(RULE_NO_WRITE, 'The restore tool below puts snapshot bytes back itself (the tree, the unit files and the guarded files other than ' + OWNER_FILE + ', which it only reports); you copy, move or delete nothing yourself.') + '\n' + body
 const CDN = A.cdnDir || '<D>'
 const CDN_STEP = A.cdnDir ? '' : 'First, in a mktemp -d directory D, run "npm pack leaflet@1.9.4 three@0.128.0 @fontsource/eb-garamond@5.3.0 @fontsource/lora@5.3.0 @fontsource/ibm-plex-mono@5.3.0 @fontsource/im-fell-english@5.3.0" (quiet) once; <D> below is its absolute path. Then:'
 const BUSY = 'Before each browser run (anchor-measure or mobile-capture), if `pgrep -f \'tools/(mobile-capture|anchor-measure)[.]js\'` finds one already running (an earlier attempt), wait for it to exit (poll every 30 s): never start a second one, never kill it.'   // the [.] keeps pgrep from matching a shell that carries the pattern itself
@@ -113,6 +114,9 @@ const countFiles = d => { let n = 0; const walk = p => { let es = []; try { es =
 const planFiles = j => { const out = new Set(); const walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (isObj(v)) for (const [k, x] of Object.entries(v)) { if ((k === 'file' || k === 'path') && typeof x === 'string') out.add(x); else if (k === 'files' && Array.isArray(x)) x.forEach(s => { if (typeof s === 'string') out.add(s); else walk(s) }); else walk(x) } }; walk(j); return [...out].sort() }
 const dfr = () => { const p = 'docs/anchor/measure/deferred.json', D = json(R(p)), ok = isObj(D.parsed) && Array.isArray(D.parsed.rows), rows = ok ? D.parsed.rows.filter(isObj) : []
   return {exists: D.exists, error: D.error, rows_ok: !D.exists || ok, sha256: shaF(R(p)), sig: Object.fromEntries(rows.map(r => [String(r.probe), fnv(JSON.stringify(canon(r)))])), tripped: rows.filter(r => r.verdict === 'tripped' || r.tripped === true)} }
+const polRows = () => (txt(R('POLISH.md')) || '').split('\n').map(l => /^- \[([ xX])\] \*\*(.+?)\*\*/.exec(l)).filter(Boolean)
+const polLook = () => { const pol = polRows()
+  return n => { const m = pol.find(x => x[2] === n || x[2].startsWith(n + ' ·')); return m ? {present: true, checked: m[1] !== ' '} : {present: false, checked: false} } }
 const BACKSTOP = ['function registerCityOverlay', 'function washMake', 'function sampleCityMask', 'function genCityCanvas', 'function xmur3', 'function mulberry32', 'function handleHash', 'function setEra', 'var THEMES=', 'var DEFAULT_ON=', 'var TIER_CEIL=', 'var Z_STREET=', 'function worldOpacityUpdate', 'window.ATLAS=', '!/^#view=/.test(location.hash)']
 if (mode === 'pre') {
   const all = items(), it = all.find(x => isObj(x) && x.item === av[0]) || null
@@ -126,13 +130,16 @@ if (mode === 'pre') {
     rulings_ok: isObj(RU.parsed) && Array.isArray(RU.parsed.rulings),
     overrides: Object.fromEntries(arr(it && it.rulings).filter(k => typeof ov[k] === 'string' && ov[k].trim()).map(k => [k, ov[k]])),
     item_checked: !!it && checked(it.polish_title || it.item), living1_checked: checked('Living 1 ·'), living_views_frozen: isF(R('docs/living/gates/views.json')),
+    raised: (lk => Object.fromEntries(['Anchor 4f', 'Living re-freeze'].map(n => [n, lk(n)])))(polLook()),
+    superseded_reg_sha: st && isObj(st.filigree_slice_c_epeshu_views_superseded) && typeof st.filigree_slice_c_epeshu_views_superseded.reg_sha === 'string' ? st.filigree_slice_c_epeshu_views_superseded.reg_sha : null,
     server_landed: isObj(MS.parsed) && isObj(MS.parsed.units) && isObj(MS.parsed.units.D1) && MS.parsed.units.D1.status === 'passed',
     tools: Object.fromEntries(['tools/anchor-measure.js', 'tools/anchor-rings.js', 'tools/anchor-register.js', 'tools/anchor-trace.js', 'tools/anchor-drift.js', 'tools/mobile-capture.js'].map(p => [p, isF(R(p))])),
     app_sha: {'index.html': shaF(R('index.html')), 'maps-site/index.html': shaF(R('maps-site/index.html'))}, deferred: dfr()})
 } else if (mode === 'deferred') {
-  const d = dfr(), pol = (txt(R('POLISH.md')) || '').split('\n').map(l => /^- \[([ xX])\] \*\*(.+?)\*\*/.exec(l)).filter(Boolean)
-  const look = n => { const m = pol.find(x => x[2] === n || x[2].startsWith(n + ' ·')); return m ? {present: true, checked: m[1] !== ' '} : {present: false, checked: false} }
-  emit({deferred: d, polish: Object.fromEntries([...new Set(d.tripped.flatMap(r => [r.title, r.above]).filter(x => typeof x === 'string'))].map(n => [n, look(n)]))})
+  const d = dfr(), look = polLook()
+  emit({deferred: d, reg_sha: shaF(R('maps-site/data/city-registration.json')), polish: Object.fromEntries([...new Set(d.tripped.flatMap(r => [r.title, r.above]).filter(x => typeof x === 'string'))].map(n => [n, look(n)])),
+    order: polRows().filter(m => /^Anchor /.test(m[2])).map(m => ({title: m[2], checked: m[1] !== ' '})),   // POLISH order, for the re-run entries of a row raised after its target ran
+    unit_ids: Object.fromEntries(items().filter(x => isObj(x) && typeof x.item === 'string').map(x => [x.item, arr(x.units).map(u => isObj(u) ? u.id : null).filter(i => typeof i === 'string')]))})
 } else if (mode === 'unit') {
   const id = av[0], T = av[1]
   let u = null
@@ -148,7 +155,8 @@ if (mode === 'pre') {
       declared: strs(isObj(mob.parsed) ? mob.parsed.declared_change_keys : null), allowed: strs(isObj(mob.parsed) ? mob.parsed.allowed_declared : null), lint: lint('lm')},
     red: red && {path: redP, exists: red.exists, error: red.error, sha256: shaF(R(redP)), parsed: red.parsed},
     expected: typeof u.expected_output === 'string' ? {path: u.expected_output, sha256: shaF(R(u.expected_output))} : null,
-    byte_leaves: bl === null ? null : {relay_ok: lenOk(bl), error: isObj(bl) && typeof bl.error === 'string' ? bl.error : null, class: isObj(bl) ? bl.class ?? null : null, allowed_declared: strs(isObj(bl) ? bl.allowed_declared : null) || []}})
+    pre_anchor6: {g0_3_sha256: shaF(R('docs/anchor/measure/pre-anchor6/g0-3.json')), plan_shas_sha256: shaF(R('docs/anchor/measure/pre-anchor6/plan-shas.json'))},
+    byte_leaves: bl === null ? null : {relay_ok: lenOk(bl), error: isObj(bl) && typeof bl.error === 'string' ? bl.error : null, class: isObj(bl) ? bl.class ?? null : null, allowed_declared: strs(isObj(bl) ? bl.allowed_declared : null) || [], capture: isObj(bl) ? bl.capture ?? null : null, capture_stale: isObj(bl) ? bl.capture_stale ?? null : null}})
 } else if (mode === 'static') {
   const mc = (await import(url.pathToFileURL(R('tools/mobile-capture.js')).href)).default, rc = mc.repoChecks(), ca = rc.clock_tokens.atlas
   const liv = isF(R('.claude/workflows/living-1-research.js')) ? '.claude/workflows/living-1-research.js' : 'docs/living/design/workflows/living-1-research.js'
@@ -179,8 +187,8 @@ if (mode === 'pre') {
     if (mobile) for (const [pk, v] of Object.entries(isObj(j) && isObj(j.atlas) ? j.atlas : {})) if (isObj(v) && v.error) errs.push('atlas.' + pk + ': ' + String(v.error).slice(0, 120))
     return {path: p, sha256: shaF(R(p)), index_sha: m.index_sha ?? null, atlas_sha: m.atlas_sha ?? null, unit: m.unit ?? null, ...(mobile ? {profile_errors: errs} : {})}
   }
-  const tj = json(path.join(T, 'tools.json')).parsed
-  emit({unit: id, ab: k('ab'), mb: k('mb'), ac: k('ac'), mc: k('mc'), as: score('as'), ms: score('ms'), refit: {...k('refit'), result: json(path.join(T, 'refit.out')).parsed}, plan: {...k('plan'), files: planFiles(json(path.join(T, 'plan.json')).parsed)},
+  const tj = json(path.join(T, 'tools.json')).parsed, bc = json(path.join(T, 'bc.json')).parsed
+  emit({unit: id, ab: k('ab'), ab2: k('ab2'), bc: {...k('bc'), n: isObj(bc) && Number.isInteger(bc.n) ? bc.n : null, keys: isObj(bc) && Array.isArray(bc.keys) ? bc.keys.slice(0, 20) : null}, mb: k('mb'), ac: k('ac'), mc: k('mc'), as: score('as'), ms: score('ms'), refit: {...k('refit'), result: json(path.join(T, 'refit.out')).parsed}, plan: {...k('plan'), files: planFiles(json(path.join(T, 'plan.json')).parsed)},
     tools: tj === null ? null : {relay_ok: lenOk(tj), error: isObj(tj) && typeof tj.error === 'string' ? tj.error : null, line: isObj(tj) ? tj : null},
     captures: {before_anchor: cap(C + '-before.anchor.json', false), before_mobile: cap(C + '-before.json', true), anchor: cap(C + '.anchor.json', false), mobile: cap(C + '.json', true), tools: cap(C + '.tools.json', false)},
     shots: {unit: countFiles(R('docs/anchor/shots/' + id)), before: countFiles(R('docs/anchor/shots/' + id + '-before'))}})
@@ -193,13 +201,18 @@ if (mode === 'pre') {
   if (s.version !== undefined && s.version !== 1) die('docs/anchor/state.json version is not 1')
   s.version = 1
   for (const k of ['units', 'items']) { if (s[k] !== undefined && !isObj(s[k])) die(k + ' in docs/anchor/state.json is not an object'); s[k] = {...(s[k] || {}), ...(isObj(p[k]) ? p[k] : {})} }
+  for (const [k, v] of Object.entries(isObj(p.items) ? p.items : {})) {   // run order for anchor-review's re-run backstop: seq "next" takes the next integer, resolved here from disk
+    if (!isObj(v) || v.seq === undefined) continue
+    if (v.seq !== 'next') die('refused items.' + k + '.seq (only "next")')
+    s.seq = (Number.isInteger(s.seq) && s.seq >= 0 ? s.seq : 0) + 1; s.items[k] = {...v, seq: s.seq}
+  }
   for (const k of Object.keys(isObj(p.set) ? p.set : {})) {   // values come from disk, never from the relayed patch
     if (k === 'filigree_slice_c_epeshu_views_superseded') { const g = shaF(R('maps-site/data/city-registration.json')); if (!g) die('maps-site/data/city-registration.json is absent'); s[k] = {by: 'Anchor 4', reg_sha: g} }
     else if (k === 'pre_anchor6') { const a = shaF(R('docs/anchor/measure/pre-anchor6/g0-3.json')), b = shaF(R('docs/anchor/measure/pre-anchor6/plan-shas.json')); if (!a || !b) die('docs/anchor/measure/pre-anchor6/{g0-3,plan-shas}.json is absent'); s[k] = {g0_3_sha: a, plan_shas_sha: b} }
     else die('refused state key ' + k)
   }
   fs.writeFileSync(R('docs/anchor/state.json'), JSON.stringify(s, null, 2) + '\n')
-  emit({path: 'docs/anchor/state.json', sha256: shaF(R('docs/anchor/state.json')), patch_len: JSON.stringify(p).length, patch_fnv: fnv(JSON.stringify(canon(p))), units_n: Object.keys(s.units).length, items_n: Object.keys(s.items).length,
+  emit({path: 'docs/anchor/state.json', sha256: shaF(R('docs/anchor/state.json')), patch_len: JSON.stringify(p).length, patch_fnv: fnv(JSON.stringify(canon(p))), units_n: Object.keys(s.units).length, items_n: Object.keys(s.items).length, seq: s.seq ?? null,
     set: Object.fromEntries(Object.keys(isObj(p.set) ? p.set : {}).map(k => [k, s[k]]))})
 } else if (mode === 'wcopy' || mode === 'write') {   // T1: the unit's write_cmd on a fresh copy whose outputs are reset to their snapshot state
   const T = av[0], id = av[1], C = path.join(T, 'copy')
@@ -217,20 +230,24 @@ if (mode === 'pre') {
     for (const p of ['index.html', 'maps-site', 'tools', 'server.js', 'vendor', 'docs/anchor', ...arr(u.files).map(x => String(x).replace(/\/$/, ''))]) {
       if (fs.existsSync(R(p))) fs.cpSync(R(p), path.join(C, p), {recursive: true, filter: src => !skip.some(k => src === k || src.startsWith(k + '/'))})
     }
-    const reset = [], unreset = []
+    const reset = [], unreset = [], corrupt = []
     for (const p of Object.keys(outputs || {})) {
       if (!safe(p)) { unreset.push(String(p)); continue }
-      const dst = path.join(C, p), from = Object.prototype.hasOwnProperty.call(mf.files, p) ? (mf.files[p] ? path.join(U, 'files', p) : null) : mf.dirs.some(d => p.startsWith(d)) ? null : typeof tr[p] === 'string' ? path.join(U, 'tree', p) : undefined
+      const inMf = Object.prototype.hasOwnProperty.call(mf.files, p)
+      const dst = path.join(C, p), from = inMf ? (mf.files[p] ? path.join(U, 'files', p) : null) : mf.dirs.some(d => p.startsWith(d)) ? null : typeof tr[p] === 'string' ? path.join(U, 'tree', p) : undefined
       if (from === undefined) { unreset.push(p); continue }
+      const want = from ? (inMf ? mf.files[p] : tr[p]) : null
+      if (from && (String(want).startsWith('symlink:') || shaF(from) !== want)) { corrupt.push(p); continue }   // nothing watches files/ and tree/: each copy must still equal the sha its list records
       fs.rmSync(dst, {force: true})
       if (from) { fs.mkdirSync(path.dirname(dst), {recursive: true}); fs.copyFileSync(from, dst) }
       reset.push(p)
     }
-    emit({unit: id, copy: C, n: countFiles(C), reset: reset.sort(), unreset: unreset.sort()})
+    emit({unit: id, copy: C, n: countFiles(C), reset: reset.sort(), unreset: unreset.sort(), corrupt: corrupt.sort(), tree_sha256: shaF(path.join(U, 'tree.json')), manifest_fnv: fnv(JSON.stringify(canon(mf)))})
   } else {
     const wc = json(path.join(T, 'wcopy.json')).parsed
     emit({unit: id, write_cmd: typeof u.write_cmd === 'string' ? u.write_cmd : null,
-      copy: wc === null ? null : {relay_ok: lenOk(wc), error: isObj(wc) && typeof wc.error === 'string' ? wc.error : null, n: isObj(wc) ? wc.n ?? null : null, reset: strs(isObj(wc) ? wc.reset : null) || [], unreset: strs(isObj(wc) ? wc.unreset : null) || []},
+      copy: wc === null ? null : {relay_ok: lenOk(wc), error: isObj(wc) && typeof wc.error === 'string' ? wc.error : null, n: isObj(wc) ? wc.n ?? null : null, reset: strs(isObj(wc) ? wc.reset : null) || [], unreset: strs(isObj(wc) ? wc.unreset : null) || [],
+        corrupt: strs(isObj(wc) ? wc.corrupt : null), tree_sha256: isObj(wc) ? wc.tree_sha256 ?? null : null, manifest_fnv: isObj(wc) ? wc.manifest_fnv ?? null : null},
       run: {code: code(path.join(T, 'w.code')), err: tail(path.join(T, 'w.err'))},
       expected: {path: u.expected_output ?? null, exists: ex.exists, error: ex.error, sha256: typeof u.expected_output === 'string' ? shaF(R(u.expected_output)) : null, outputs},
       written: Object.fromEntries(Object.keys(outputs || {}).filter(safe).map(p => [p, shaF(path.join(C, p))])),
@@ -240,7 +257,16 @@ if (mode === 'pre') {
 } else if (mode === 'tools') {   // av: T, unit id, then <k>:<tool>:self_test|check (T/<k>.code, T/<k>.out) and wv:<tool>:<n>
   const T = av[0], id = av[1], spec = av.slice(2), keys = {}, errors = [], runs = {}
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/.test(String(id))) die('unsafe unit id')
-  const put = (x, v) => { if (Object.prototype.hasOwnProperty.call(keys, x)) errors.push('key clash: ' + x); else keys[x] = v }
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
+  const put = (x, v) => {   // nested by '.' path: acceptScore resolves keys by splitting on '.'
+    const ks = String(x).split('.')
+    if (ks.some(k => !k || k === '__proto__' || k === 'constructor' || k === 'prototype')) return errors.push('bad key: ' + x)
+    let o = keys
+    for (const k of ks.slice(0, -1)) { if (!own(o, k)) o[k] = {}; else if (!isObj(o[k])) return errors.push('key clash: ' + x); o = o[k] }
+    const l = ks[ks.length - 1]
+    if (own(o, l)) errors.push('key clash: ' + x); else o[l] = v
+  }
+  const putAll = (o, pre) => { for (const [x, v] of Object.entries(o)) { const k = pre ? pre + '.' + x : x; if (isObj(v) && Object.keys(v).length) putAll(v, k); else put(k, v) } }
   for (const s of spec) {
     const [k, tool, kind] = s.split(':')
     if (k === 'wv') { put(tool + '.write_vs_expected_bytes_differ', Number(kind)); continue }
@@ -250,7 +276,7 @@ if (mode === 'pre') {
     if (kind === 'self_test') { put(tool + '.self_test_exit', c); continue }
     put(tool + '.check_exit', c)
     const o = json(path.join(T, k + '.out')).parsed
-    if (isObj(o)) for (const [x, v] of Object.entries(o)) put(x, v)
+    if (isObj(o)) putAll(o, '')
     else errors.push(tool + ' --check printed no JSON object')
   }
   const p = 'docs/anchor/captures/' + id + '.tools.json'
@@ -341,6 +367,10 @@ const UNITS = Array.isArray(IT.units) ? IT.units.filter(isObj) : []
 const TITLE = IT.polish_title || IT.item
 if (pre.state.exists && (pre.state.error || (pre.state.version !== null && pre.state.version !== 1) || !pre.state.units_ok)) die(STATE_FILE + ' is malformed (want {version:1, units:{}, items:{}, anchor4_window, ...}): ' + (pre.state.error || 'version ' + pre.state.version))
 const WINDOW = pre.state.anchor4_window
+const REFREEZE_OWED = WINDOW === 'C' && (pre.living1_checked === true || pre.living_views_frozen === true)   // Living 1 froze docs/living/gates/views.json first, checked or not
+const CONDS = {window_c_living_frozen: () => REFREEZE_OWED}   // units.json conditional_files: written iff the condition holds, absent otherwise (README)
+const condOf = u => isObj(u.conditional_files) ? u.conditional_files : {}
+const COND_FILES = UNITS.flatMap(u => Object.keys(condOf(u)))
 const OVR = isObj(pre.overrides) ? pre.overrides : {}
 if (!pre.rulings_ok) log('docs/anchor/rulings.json is missing or has no rulings array: the rulings defaults of plan §4 apply')
 
@@ -365,7 +395,8 @@ const OI = isObj(IT.owner_input) ? IT.owner_input : null
 const PICK = OI ? pickOf(pre.owner.value) : undefined
 const RANGE = OI && Array.isArray(OI.range) && OI.range.length === 2 ? OI.range : [-Infinity, Infinity]
 const ownerWhy = !OI ? '' : (typeof PICK !== 'number' || PICK < RANGE[0] || PICK > RANGE[1]) ? 'blocked: ' + OI.key + ' missing or out of range' : !WINDOW ? 'blocked: anchor4_window not recorded in ' + STATE_FILE + ' (the central 4o commit records A or B; the central session records C)' : ''
-const OWNER_TEXT = OI && !ownerWhy ? `Owner pick (read only): ${OI.key} s = ${PICK} (${OI.file || OWNER_FILE}); placement anchor4_window = ${WINDOW}. Read docs/anchor/measure/epeshu-fit-at-pick.json (central; never write it). In Window B or C keep every cityRecord field an earlier Anchor 7 added and keep Anchor 7's accept file green.` : ''
+const COND_TEXT = COND_FILES.length ? (REFREEZE_OWED ? `This run must write ${COND_FILES.join(', ')}: Window C, and Living 1 froze docs/living/gates/views.json before Anchor 4 landed; name in it the views to re-freeze (LV5/LV6) by the rule docs/anchor/README.md §7 "Conditional files" gives (plan.md §3 "Living re-freeze · LV5/LV6 after Anchor 4": the LV ids whose frame meets the Epēshu or Summarch wash extent, footprint x 1.7, at z >= 6.8, the city-registration.json sha and before/after stills).` : `This run must not create ${COND_FILES.join(', ')} (written only in Window C after Living 1 froze docs/living/gates/views.json); T1 fails it if present.`) : ''
+const OWNER_TEXT = (OI && !ownerWhy ? `Owner pick (read only): ${OI.key} s = ${PICK} (${OI.file || OWNER_FILE}); placement anchor4_window = ${WINDOW}. Read docs/anchor/measure/epeshu-fit-at-pick.json (central; never write it).${WINDOW === 'C' ? ' In Window C Anchor 7 has run: keep every cityRecord field it added (hasDrawn, top, catchment); this unit\'s accept file carries Anchor 7\'s checks (finding "Anchor 7 re-score (AN31)"), so they stay green.' : ''}` : '') + (COND_TEXT ? ' ' + COND_TEXT : '')
 const OVR_TEXT = Object.keys(OVR).length ? 'Rulings overrides in docs/anchor/rulings.json (they replace the defaults for this item):\n' + Object.entries(OVR).map(([k, v]) => k + ': ' + v).join('\n') : 'No rulings override applies to this item: the defaults in docs/anchor/rulings.json stand for ' + (IT.rulings || []).join(', ') + '.'
 
 // static refusals (code): never a central file, never a unit without its central accept file, red record and byte-leaves class
@@ -382,10 +413,14 @@ function refusal(u) {
   if (!served && u.mobile_accept != null) return 'mobile_accept set on a unit that edits no served file'
   if (served && !BL_CLASSES.includes(u.byte_leaves)) return 'byte_leaves must be one of ' + BL_CLASSES.join('|') + ' for a unit that edits a served file (AN32)'
   if (!served && u.byte_leaves != null) return 'byte_leaves set on a unit that edits no served file'
+  if (u.rings_include != null && !['census', 'trio'].includes(u.rings_include)) return 'rings_include must be census|trio (it reaches a shell line)'
+  if (u.rings_include != null && RINGS_GROUP[BASE] !== undefined && u.rings_include !== RINGS_GROUP[BASE]) return 'rings_include ' + u.rings_include + ' disagrees with ' + BASE + ' (--include ' + RINGS_GROUP[BASE] + ')'
   if (u.creates_tool === true && !(typeof u.expected_output === 'string' && PATH_OK.test(u.expected_output) && segsOk(u.expected_output))) return 'a tool-creating unit names its central expected_output'
   if (u.write_cmd != null && (u.creates_tool !== true || !WRITE_CMD_OK.test(u.write_cmd))) return 'write_cmd must be "node tools/<tool>.js [args]" (letters, digits and _ / . = , + @ - only) on a tool-creating unit'
   if (u.creates_tool === true && !A1A && u.write_cmd == null) return 'a tool-creating unit names its write_cmd (T1: run on a fresh copy, scored against ' + u.expected_output + ')'
   if (!Array.isArray(u.acceptance) || !u.acceptance.length || u.acceptance.some(x => typeof x !== 'string')) return 'acceptance must be a non-empty array of strings'
+  if (u.conditional_files != null && (!isObj(u.conditional_files) || Object.entries(u.conditional_files).some(([f, c]) => f.endsWith('/') || !u.files.includes(f) || !Object.prototype.hasOwnProperty.call(CONDS, c)))) return 'conditional_files must map unit files (not directories) to one of ' + Object.keys(CONDS).join('|')
+  if (Object.keys(condOf(u)).length && u.creates_tool !== true) return 'conditional_files is scored by T1, which runs only on a tool-creating unit'
   return ''
 }
 async function unitRead(u, phaseName) {   // the accept files as the tools read them from disk, never as anyone retells them
@@ -415,6 +450,7 @@ function acceptWhy(u, ur) {   // plan §2.2 step 2: present, red, rehearsed, sha
         const bl = ur.byte_leaves
         if (!bl || !bl.relay_ok) why.push('byte leaves unreadable (node tools/anchor-drift.js --byte-leaves ' + u.id + '): ' + ((bl && bl.error) || 'no line'))
         else {
+          if (bl.capture_stale === true) why.push('AN32: the byte bounds were cut from ' + bl.capture + ', a capture of another tree; take the unit\'s before-capture on this tree and re-author ' + u.mobile_accept + ' and ' + redPath(u) + ' (README §7)')
           if (bl.class !== u.byte_leaves) why.push('byte leaves class ' + JSON.stringify(bl.class) + ' != units.json ' + JSON.stringify(u.byte_leaves))
           const miss = bl.allowed_declared.filter(k => !m.allowed.includes(k)), unbound = bl.allowed_declared.filter(k => !(m.check_keys || []).includes(k))
           if (miss.length) why.push('AN32: byte leaves not in allowed_declared: ' + miss.slice(0, 8).join(', ') + (miss.length > 8 ? ' (+' + (miss.length - 8) + ')' : ''))
@@ -432,7 +468,14 @@ function acceptWhy(u, ur) {   // plan §2.2 step 2: present, red, rehearsed, sha
   if (u.creates_tool === true) {
     if (!ur.expected || !hex(ur.expected.sha256)) why.push('expected output ' + u.expected_output + ' is missing (authored centrally before the red record)')
     else if (R.expected_output_sha256 !== ur.expected.sha256) why.push('sha lock: the red record names expected output ' + R.expected_output_sha256 + ', the file is ' + ur.expected.sha256)
-    if (!A1A && !(a.check_keys || []).some(k => /write_vs_expected_bytes_differ$/.test(k))) why.push('a tool-creating unit scores write_vs_expected_bytes_differ (the tool\'s --write on a fresh copy against ' + u.expected_output + ')')
+    const wk = ((/^node tools\/([A-Za-z0-9_-]+)\.js/.exec(u.write_cmd || '') || [])[1] || '<tool>') + '.write_vs_expected_bytes_differ'   // as the helper's tools mode writes it
+    if (!A1A && !(a.check_keys || []).includes(wk)) why.push('a tool-creating unit scores ' + wk + ' (the tool\'s --write on a fresh copy against ' + u.expected_output + ')')
+  }
+  if (BASE === 'Anchor 6') {   // README §7 "Anchor 6m": the central prediction files are sha-locked in the red record
+    const pa = isObj(R.pre_anchor6) ? R.pre_anchor6 : null, disk = isObj(ur.pre_anchor6) ? ur.pre_anchor6 : {}
+    if (!pa) why.push('the red record has no pre_anchor6 {g0_3_sha256, plan_shas_sha256} (run "Anchor 6m" before the red record)')
+    else for (const k of ['g0_3_sha256', 'plan_shas_sha256']) if (!hex(disk[k])) why.push('docs/anchor/measure/pre-anchor6/' + (k === 'g0_3_sha256' ? 'g0-3' : 'plan-shas') + '.json is missing ("Anchor 6m" is central)')
+      else if (pa[k] !== disk[k]) why.push('sha lock: the red record names pre_anchor6.' + k + ' ' + pa[k] + ', the file is ' + disk[k] + ' (re-run "Anchor 6m" and re-author the red record)')
   }
   if (red.pass !== false) why.push('red.pass must be false (the accept file failed on the current tree)')
   if (!strArr(red.targets) || !red.targets.length) why.push('red.targets must list the target keys')
@@ -456,7 +499,7 @@ if (MODE === 'plan') {
     const aw = ur ? acceptWhy(u, ur) : []
     schedule.push({id: u.id, title: u.title || '', files: u.files, served: Array.isArray(u.files) ? servesFiles(u) : false, creates_tool: u.creates_tool === true, byte_leaves: u.byte_leaves ?? null,
       action: d.action === 'run' && aw.length ? 'refused' : d.action, why: d.why || aw.join('; '), accept_ok: d.action === 'run' ? !aw.length : null,
-      writable_extra: RINGS_GROUP[BASE] !== undefined || BASE === 'Anchor 3' ? 'resolved at run time by tools/anchor-rings.js --plan' + (RINGS_GROUP[BASE] ? ' --include ' + RINGS_GROUP[BASE] : '') : null})
+      writable_extra: ringsOf(u) !== undefined || BASE === 'Anchor 3' || IT.kind === 'data' ? 'resolved at run time by tools/anchor-rings.js --plan' + (ringsOf(u) ? ' --include ' + ringsOf(u) : '') : null})
   }
   return {job: JOB, item: ITEM, date: DATE, mode: MODE, pass: false, reason: itemWhy.length ? 'not-a-build-item' : 'plan', polish_title: TITLE, kind: IT.kind, runner: IT.runner, model: IT.model, effort: IT.effort,
     item_why: itemWhy, hold: hold0 && hold0.ok === true ? {held: hold0.held, why: hold0.why} : {held: true, why: ['hold read failed: ' + ((hold0 && hold0.error) || 'died')]},
@@ -469,7 +512,7 @@ const results = [], live = {}, polishInserts = [], notes = []
 const finish = (reason, extra) => {
   const pass = reason === 'done' && results.length > 0 && results.every(r => r.status === 'passed')
   return {job: JOB, item: ITEM, date: DATE, mode: MODE, pass, reason, polish_title: TITLE, units: results, dependency: DEP, anchor4_window: WINDOW, rulings_overrides: OVR, state_file: STATE_FILE,
-    polish_note: pass ? ITEM + ': every unit passed (' + results.map(r => r.id).join(', ') + '); the central session commits each unit and checks the item' + (notes.length ? '; ' + notes.join('; ') : '') : ITEM + ' stays unchecked: ' + reason + (extra && extra.why ? ' (' + String(extra.why).slice(0, 400) + ')' : '') + (results.some(r => r.status !== 'passed') ? '; ' + results.filter(r => r.status !== 'passed').map(r => r.id + ' ' + r.status + (r.why ? ' (' + r.why + ')' : '')).join('; ') : ''),
+    polish_note: pass ? ITEM + ': every unit passed (' + results.map(r => r.id).join(', ') + '); the central session commits each unit and checks the item' + (notes.length ? '; ' + notes.join('; ') : '') : ITEM + ' stays unchecked: ' + reason + (extra && extra.why ? ' (' + String(extra.why).slice(0, 400) + ')' : '') + (results.some(r => r.status !== 'passed') ? '; ' + results.filter(r => r.status !== 'passed').map(r => r.id + ' ' + r.status + (r.why ? ' (' + r.why + ')' : '') + ((r.agent_notes || []).length ? '; agent notes: ' + r.agent_notes.join(' | ') : '')).join('; ') : ''),
     polish_inserts: pass ? polishInserts : [], changelog_line: pass ? '- ' + TITLE + ' (units ' + results.map(r => r.id).join(', ') + ').' : '', ...(extra || {})}
 }
 if (itemWhy.length) return finish('not-a-build-item', {why: itemWhy.join('; ')})
@@ -478,7 +521,7 @@ if (hold0.held) return finish('held', {why: (hold0.why || []).join('; '), held_w
 if (ownerWhy) return finish('blocked', {why: ownerWhy})
 if (!DEP.ok) return finish('blocked', {why: DEP.why.join('; ')})
 if (OI) {   // Anchor 4 preflight: a re-fit at the recorded s must equal the centrally written fit (plan §3 Anchor 4o)
-  const rf = await hrun('re-fit at the pick', 'Preflight', [`${MEASURE} --probe epeshu-fit --s ${PICK} --check docs/anchor/measure/epeshu-fit-at-pick.json > T/refit.out 2> T/refit.err; echo $? > T/refit.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/refit.code')})`], T => `runs ${T} refit`)
+  const rf = await hrun('re-fit at the pick', 'Preflight', [`${CDN_STEP} ${MEASURE} --probe epeshu-fit --s ${PICK} --check docs/anchor/measure/epeshu-fit-at-pick.json --cdn-dir ${CDN} > T/refit.out 2> T/refit.err; echo $? > T/refit.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/refit.code')})`], T => `runs ${T} refit`)
   if (!rf || rf.ok !== true) return finish('stopped', {why: 're-fit read died: ' + ((rf && rf.error) || 'not relayed intact')})
   const fit = rf.refit.result   // contract (Anchor 1b, units.json A1b-U3): exit 0 fresh, 1 stale, 2 error; stdout is logged, never scored
   if (rf.refit.code === 1) return finish('held', {why: 'held: epeshu-fit-at-pick stale (the central session re-runs the 4o fit at the recorded s and re-authors Anchor 4\'s expected record and red record; the owner is never re-asked)'})
@@ -526,7 +569,7 @@ function setUnit(u, status, extra) {
   PATCH.units[u.id] = {status, item: ITEM, date: DATE, attempts: ATT[u.id] || 0, why: extra.why || '', failing, captures: extra.captures || null, files_sha: extra.files_sha || {}, rulings_overrides: OVR,
     ...(status === 'passed' ? {pins: {atlas_fn_sha: 'unchanged', cityCanvasSha: u.files.includes('docs/anchor/handoff/cityCanvasSha.json') ? 're-cut' : 'unchanged'}} : {})}
   live[u.id] = status
-  results.push({id: u.id, status, why: extra.why || '', attempts: ATT[u.id] || 0, failing: failing.slice(0, 20)})
+  results.push({id: u.id, status, why: extra.why || '', attempts: ATT[u.id] || 0, failing: failing.slice(0, 20), agent_notes: NOTES[u.id] || []})   // run result only, never the state.json row
 }
 
 const SNAPDIR = id => SNAP + '/' + id
@@ -541,7 +584,9 @@ const HARD = `Hard rules (docs/anchor/README.md, docs/anchor/plan/plan.md §2.2 
 - Voice: any new player-visible word is bronze-age Nīmlad (the Kembar, years A.B.), never saint, abbey, priest, baron or other Christian-medieval vocabulary.
 - Tools: CommonJS, terse vanilla Node, no new dependency, comments only for constraints the code cannot express; a browser run takes the shared capture lock, never port 8544, shots only under docs/anchor/shots/.`
 
-const selfCheck = u => `You may self-check: node tools/anchor-drift.js --score ${u.accept} --capture <a capture you take into a mktemp -d directory with tools/anchor-measure.js --shots-dir docs/anchor/shots/${u.id}-self.anchor>${u.mobile_accept ? `, and a mobile capture (${CAPTURE} --atlas --unit ${u.id}-self --shots-dir docs/anchor/shots/${u.id}-self --out <mktemp dir>/m.json${srvFlag(u)}, with --cdn-dir as the sandbox needs) scored with node tools/anchor-drift.js --score ${u.mobile_accept} --capture <that file> --ref ${u.id}-before=docs/anchor/captures/${u.id}-before.json` : ''}. ${BUSY}`
+const CDN_SELF = A.cdnDir ? A.cdnDir : '<D> (a mktemp -d directory where you ran "npm pack leaflet@1.9.4 three@0.128.0 @fontsource/eb-garamond@5.3.0 @fontsource/lora@5.3.0 @fontsource/ibm-plex-mono@5.3.0 @fontsource/im-fell-english@5.3.0" once: CDNs are blocked in the sandbox)'
+const selfCheck = u => { const ba = BEFORE[u.id] && BEFORE[u.id].anchor ? capRel(u, '-before.anchor') : null
+  return `You may self-check: node tools/anchor-drift.js --score ${u.accept} --capture <a capture you take into a mktemp -d directory with tools/anchor-measure.js --shots-dir docs/anchor/shots/${u.id}-self.anchor${ba ? ' --ref ' + ba : ''} --cdn-dir ${CDN_SELF}>${ba ? ` --ref ${u.id}-before=${ba}` : ''} (keys named <tool>.self_test_exit, <tool>.check_exit, <tool>.write_vs_expected_bytes_differ and those a data tool's --check prints are scored only from the loop's tools capture ${capRel(u, '.tools')}, so a self-check score without it reports them absent: expected, not a defect; README §7 step 2 shows how to build one into a mktemp -d directory)${u.mobile_accept ? `, and a mobile capture (${CAPTURE} --atlas --unit ${u.id}-self --shots-dir docs/anchor/shots/${u.id}-self --out <mktemp dir>/m.json${srvFlag(u)} --cdn-dir ${A.cdnDir ? A.cdnDir : '<D>'}) scored with node tools/anchor-drift.js --score ${u.mobile_accept} --capture <that file> --ref ${u.id}-before=docs/anchor/captures/${u.id}-before.json` : ''}. ${BUSY}` }
 async function implement(u, writable) {
   return agent(P(`Implement anchor unit ${u.id}: "${u.title || ''}" of the POLISH item "${TITLE}" (kind ${IT.kind}). Read first: docs/anchor/README.md, docs/anchor/plan/plan.md (§2.2, §2.4 and the section "### ${BASE}"), docs/anchor/plan/items.json (the "${BASE}" entry: targets and gates), docs/anchor/rulings.json (rulings ${(IT.rulings || []).join(', ') || 'none'}).
 Writable paths (nothing else; directories end in "/"): ${JSON.stringify(writable)}. ${appOf(u.files).length ? 'Your only app file is ' + appOf(u.files)[0] + '.' : 'You edit no app file.'}
@@ -567,8 +612,9 @@ ${u.acceptance.map((b, i) => (i + 1) + '. ' + b).join('\n')}
 Return {summary, files_changed, strings_added, notes}.`), {label: 'fix ' + u.id + ' ' + what + ' r' + round, phase: 'Fix', ...fixModel(), schema: IMPL})
 }
 
-let SNAPS = {}, STATIC0 = {}, WRITABLE = {}, BEFORE = {}, UR = {}
-const GUARDS = u => [['accept_sha', u.accept], ['red_sha', redPath(u)], ['owner_sha', OWNER_FILE], ...(u.mobile_accept ? [['mobile_sha', u.mobile_accept]] : []), ...(u.creates_tool === true && u.expected_output ? [['expected_sha', u.expected_output]] : [])]   // keys as tools/anchor-drift.js guardSha emits them
+let SNAPS = {}, STATIC0 = {}, WRITABLE = {}, BEFORE = {}, UR = {}, LAST = {}, NOTES = {}
+const noteOf = (u, r) => { if (r && typeof r.notes === 'string' && r.notes.trim()) (NOTES[u.id] = NOTES[u.id] || []).push(r.notes.trim().slice(0, 400)) }   // HARD: a metric left failing on purpose is explained here
+const GUARDS = u => [['accept_sha', u.accept], ['red_sha', redPath(u)], ['owner_sha', OWNER_FILE], ...(u.mobile_accept ? [['mobile_accept_sha', u.mobile_accept]] : []), ...(u.creates_tool === true && u.expected_output ? [['expected_sha', u.expected_output]] : [])]   // keys as tools/anchor-drift.js guardSha emits them
 const checkCmd = u => `${DRIFT} check ${u.id} --snap ${SNAP}`
 function checkWhy(u, snap, c) {   // UG1, UG11, the guards and the write scope: all scored here
   if (!c || c.ok !== true) return [F('check.digest', 'the tool output relayed intact', c ? (c.error || 'tool refused') : 'died twice')]   // a relay error, not a breach: the key stays outside /^(UG11|scope|guard)/
@@ -578,6 +624,7 @@ function checkWhy(u, snap, c) {   // UG1, UG11, the guards and the write scope: 
   for (const [k, n] of GUARDS(u)) if (c[k] === undefined || snap[k] === undefined) out.push(F('guard.' + n, 'a guard sha the tool emits', 'key ' + k + ' absent'))   // the tool emits null, never undefined, for an absent file
     else if (c[k] !== snap[k]) out.push(F('guard.' + n, 'unchanged since the snapshot (' + snap[k] + ')', c[k]))
   if (c.tree_base_sha256 !== snap.tree_sha256) out.push(F('scope.snapshot', 'the snapshot tree manifest untouched (' + snap.tree_sha256 + ')', c.tree_base_sha256))
+  if (c.meta_base_sha256 !== snap.meta_sha256) out.push(F('scope.snapshot', 'the snapshot metadata (manifest.json, repo.json, guard.json, tree.json, guard/) untouched (' + snap.meta_sha256 + ')', c.meta_base_sha256 ?? 'absent'))
   for (const p of c.tree_changed || []) if (isPipe(p)) out.push(F('UG11.' + p, 'unchanged since the snapshot (script and loop files are central-session only)', 'changed'))
     else if (OTHER.includes(p)) out.push(F('scope.' + p, 'never written by a run (a DELIVERED-listed file of another track)', 'changed (tree manifest)'))
     else if (!holdsPath(writable, p)) out.push(F('scope.' + p, 'a write inside the unit files', 'changed (tree manifest)'))
@@ -603,12 +650,18 @@ function scoreOne(sc, u, what) {   // one --score run: exit code, pass and faili
   if (sc.code === 0 && r.pass === true && !r.failing.length && r.unit === u.id) return {pass: true, failing: []}
   return {failing: (r.failing.length ? r.failing : [F('measure.' + what + '.unit', u.id, r.unit)]).slice(0, 60)}
 }
+const BROWSER_WRITE = u => /^node tools\/anchor-measure\.js /.test(u.write_cmd || '')   // its outputs are page measurements: CDNs are blocked in the sandbox
 async function writeCheck(u, tag) {   // T1, scored here: write_cmd on a fresh copy leaves exactly the expected record's outputs; every unit file exists
   const steps = u.write_cmd ? [`node T/h.mjs wcopy T ${u.id} ${SNAPDIR(u.id)} > T/wcopy.json 2> T/wcopy.err`,
-    `(cd T/copy && ${u.write_cmd}) > T/w.out 2> T/w.err; echo $? > T/w.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/w.code')})`] : []
+    `${BROWSER_WRITE(u) ? CDN_STEP + ' ' : ''}(cd T/copy && ${BROWSER_WRITE(u) ? 'NODE_PATH=/opt/node22/lib/node_modules ' + u.write_cmd + ' --cdn-dir ' + CDN : u.write_cmd}) > T/w.out 2> T/w.err; echo $? > T/w.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/w.code')})`] : []
   const r = await hrun('write check ' + u.id + ' ' + tag, 'Measure', steps.map(s => s + ' Write nothing else.'), T => `write ${T} ${u.id}`)
   if (!r || r.ok !== true) return {infra: true, failing: [F('T1.relay', 'the write check relayed intact', (r && r.error) || 'died')]}
-  const out = Object.entries(r.unit_files || {}).filter(([, ok]) => ok !== true).map(([p]) => F('T1.exists.' + p, 'present after the unit', 'absent'))
+  const cf = condOf(u), out = []
+  for (const [p, ok] of Object.entries(r.unit_files || {})) {
+    const want = Object.prototype.hasOwnProperty.call(cf, p) ? CONDS[cf[p]]() : true
+    if (want && ok !== true) out.push(F('T1.exists.' + p, 'present after the unit', 'absent'))
+    else if (!want && ok === true) out.push(F('T1.absent.' + p, 'absent (' + cf[p] + ' does not hold: anchor4_window ' + WINDOW + ', Living 1 ' + (pre.living1_checked || pre.living_views_frozen ? 'frozen' : 'not frozen') + ')', 'present'))
+  }
   if (!u.write_cmd) return {failing: out}
   const ex = r.expected || {}, outs = isObj(ex.outputs) ? ex.outputs : null, want = (UR[u.id] && UR[u.id].expected && UR[u.id].expected.sha256) || null
   if (r.write_cmd !== u.write_cmd) out.push(F('T1.write_cmd', u.write_cmd, r.write_cmd))
@@ -616,6 +669,8 @@ async function writeCheck(u, tag) {   // T1, scored here: write_cmd on a fresh c
   if (!outs || !Object.keys(outs).length || !Object.values(outs).every(hex)) return {failing: [...out, F('T1.expected.outputs', 'outputs: {<repo-relative path>: <sha256>}, non-empty', ex.error || JSON.stringify(ex.outputs ?? null))]}
   const c = r.copy
   if (!c || !c.relay_ok) return {infra: true, failing: [...out, F('T1.copy', 'a fresh copy made', (c && c.error) || 'no copy record')]}
+  const lists = [c.tree_sha256 === SNAPS[u.id].tree_sha256 ? '' : 'tree.json ' + c.tree_sha256, c.manifest_fnv === fnv(JSON.stringify(canonJ(SNAPS[u.id].manifest))) ? '' : 'manifest.json ' + c.manifest_fnv].filter(Boolean)
+  if (!strArr(c.corrupt) || c.corrupt.length || lists.length) return {failing: [...out, F('scope.snapshot.copy', 'snapshot copies equal to manifest.json/tree.json as the snapshot recorded them', [...lists, ...(strArr(c.corrupt) ? c.corrupt : ['corrupt list absent'])].join(', '))]}   // HARD_RE: restore
   if (c.unreset.length) out.push(F('T1.copy.unreset', 'every output inside the unit files (reset to the snapshot)', c.unreset.join(', ')))
   if (r.run.code === null) return {infra: true, failing: [...out, F('T1.write.exit', u.write_cmd + ' ran', 'no exit code')]}
   if (r.run.code !== 0) return {failing: [...out, F('T1.write.exit', u.write_cmd + ' exits 0', 'exit ' + r.run.code + ' ' + String(r.run.err).slice(-200))]}
@@ -631,12 +686,17 @@ function beforeWhy(u, r) {   // the identity references (--ref) stay the bytes t
   for (const [k, ck] of [['anchor', 'before_anchor'], ['mobile', 'before_mobile']]) if (b[k] && (cp[ck] || {}).sha256 !== sh[k]) out.push(F('guard.before_capture.' + k, sh[k], (cp[ck] || {}).sha256 ?? 'absent'))
   return out
 }
+function capturedWhy(u, r) {   // the scored captures stay the bytes the last passing measurement scored; LOOP_OUT exempts them from scope
+  const lc = (LAST[u.id] && LAST[u.id].captures) || {}, cp = (r && r.captures) || {}, out = []
+  for (const k of ['anchor', 'mobile', 'tools']) if (lc[k + '_sha256'] && (cp[k] || {}).sha256 !== lc[k + '_sha256']) out.push(F('guard.capture.' + k, lc[k + '_sha256'], (cp[k] || {}).sha256 ?? 'absent'))
+  return out
+}
 function toolRuns(u) {   // README contracts: every tool a unit creates or extends has --self-test; the data tools' --check prints its accept keys
   const runs = []
   for (const f of u.files) { const m = TOOL_OF.exec(f); if (m) runs.push({tool: m[1], kind: 'self_test', cmd: 'node ' + f + ' --self-test'}) }
   const w = /^node tools\/([A-Za-z0-9_-]+)\.js/.exec(u.write_cmd || '')
   const ct = w && CHECK_TOOLS.includes(w[1]) ? w[1] : IT.kind === 'data' && pre.tools['tools/anchor-rings.js'] ? 'anchor-rings' : null
-  if (ct) runs.push({tool: ct, kind: 'check', cmd: 'node tools/' + ct + '.js --check' + (ct === 'anchor-rings' && RINGS_GROUP[BASE] ? ' --include ' + RINGS_GROUP[BASE] : '')})
+  if (ct) runs.push({tool: ct, kind: 'check', cmd: 'node tools/' + ct + '.js --check' + (ct === 'anchor-rings' && ringsOf(u) ? ' --include ' + ringsOf(u) : '')})
   return {runs: runs.map((x, i) => ({...x, k: 't' + i})), wv: w && u.creates_tool === true ? w[1] : null}
 }
 async function measure(u, cur, tag) {
@@ -652,10 +712,10 @@ async function measure(u, cur, tag) {
   const steps = [
     ...tr.runs.map(x => `${x.cmd} > T/${x.k}.out 2> T/${x.k}.err; echo $? > T/${x.k}.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/' + x.k + '.code')})`),
     ...(spec.length ? [`node T/h.mjs tools T ${u.id} ${spec.join(' ')} > T/tools.json 2> T/tools.err`] : []),
-    `${MEASURE} --capture ${capRel(u, '.anchor')} --shots-dir docs/anchor/shots/${u.id}.anchor${before.anchor ? ' --ref ' + capRel(u, '-before.anchor') : ''}${JOBS > 1 ? ' --jobs ' + JOBS : ''} > T/ac.out 2> T/ac.err; echo $? > T/ac.code (${LONG_RUN})`,
+    `${CDN_STEP} ${MEASURE} --capture ${capRel(u, '.anchor')} --shots-dir docs/anchor/shots/${u.id}.anchor${before.anchor ? ' --ref ' + capRel(u, '-before.anchor') : ''}${JOBS > 1 ? ' --jobs ' + JOBS : ''} --cdn-dir ${CDN} > T/ac.out 2> T/ac.err; echo $? > T/ac.code (${LONG_RUN})`,
     `only if T/ac.code holds 0: ${DRIFT} --score ${u.accept} --capture ${capRel(u, '.anchor')}${spec.length ? ' --capture ' + capRel(u, '.tools') : ''}${before.anchor ? ` --ref ${u.id}-before=${capRel(u, '-before.anchor')}` : ''} > T/as.json 2> T/as.err; echo $? > T/as.code`]
   if (served) steps.push(
-    `${CDN_STEP} ${CAPTURE} --atlas --unit ${u.id} --shots-dir docs/anchor/shots/${u.id} --out ${capRel(u, '')} --jobs ${JOBS}${srvFlag(u)} --cdn-dir ${CDN} > T/mc.out 2> T/mc.err; echo $? > T/mc.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/mc.code')})`,
+    `${CAPTURE} --atlas --unit ${u.id} --shots-dir docs/anchor/shots/${u.id} --out ${capRel(u, '')} --jobs ${JOBS}${srvFlag(u)} --cdn-dir ${CDN} > T/mc.out 2> T/mc.err; echo $? > T/mc.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/mc.code')})`,
     `only if T/mc.code holds 0: ${DRIFT} --score ${u.mobile_accept} --capture ${capRel(u, '')} --ref ${u.id}-before=${capRel(u, '-before')} > T/ms.json 2> T/ms.err; echo $? > T/ms.code`)
   const r = await hrun('measure ' + u.id + ' ' + tag, 'Measure', steps.map(s => s + ' Write nothing else.'), T => `runs ${T} ${u.id}`)
   if (!r || r.ok !== true) return {pass: false, infra: true, failing: [F('measure.relay', 'the measurement relayed intact', (r && r.error) || 'died')]}
@@ -674,6 +734,7 @@ async function measure(u, cur, tag) {
     const l = r.tools.line
     if (!r.captures.tools || r.captures.tools.sha256 !== l.sha256) failing.push(F('measure.tools.file', 'the scored ' + capRel(u, '.tools') + ' as the helper wrote it (' + l.sha256 + ')', r.captures.tools ? r.captures.tools.sha256 : 'absent'))
     for (const e of Array.isArray(l.errors) ? l.errors : ['errors list absent']) failing.push(F('measure.tools.error', 'every tool run left its exit code and printed keys', e))
+    for (const x of Object.values(isObj(l.runs) ? l.runs : {})) if (isObj(x) && x.code !== null && x.code !== 0) failing.push(F(x.tool + '.' + (x.kind === 'self_test' ? 'self_test_exit' : 'check_exit'), 'exit 0', 'exit ' + x.code + ' ' + String(x.err || '').slice(-200)))   // R8: scored here whatever the accept file holds
   }
   if (served) {
     if (r.mc.code !== 0) return {pass: false, infra: r.mc.code === null || r.mc.code === 2, failing: [...failing, F('measure.mobile_capture', 'tools/mobile-capture.js --atlas exits 0', 'exit ' + r.mc.code + ' ' + String(r.mc.err).slice(-200))]}
@@ -685,7 +746,8 @@ async function measure(u, cur, tag) {
     if (m.infra) return {pass: false, infra: true, failing: [...failing, ...m.failing]}
     failing.push(...m.failing)
   }
-  return {pass: !failing.length, failing, captures: {anchor: capRel(u, '.anchor'), anchor_before: before.anchor ? capRel(u, '-before.anchor') : null, mobile: served ? capRel(u, '') : null, mobile_before: served ? capRel(u, '-before') : null}}
+  return {pass: !failing.length, failing, captures: {anchor: capRel(u, '.anchor'), anchor_before: before.anchor ? capRel(u, '-before.anchor') : null, mobile: served ? capRel(u, '') : null, mobile_before: served ? capRel(u, '-before') : null,
+    anchor_sha256: ca ? ca.sha256 : null, mobile_sha256: served && r.captures.mobile ? r.captures.mobile.sha256 : null, tools_sha256: spec.length && r.captures.tools ? r.captures.tools.sha256 : null}}   // the bytes this measurement scored: the final read and anchor-review compare them
 }
 async function gateAndMeasure(u, fixes, tag) {   // check (UG1, UG11, guards, scope) + static gates -> measure -> <= fixes rounds
   let round = 0
@@ -698,10 +760,11 @@ async function gateAndMeasure(u, fixes, tag) {   // check (UG1, UG11, guards, sc
     let m = cw.length || sw.length ? {pass: false, failing: [...cw, ...sw]} : await measure(u, c, t)
     if (m.infra) { log(u.id + ': measurement infra failure; one retry'); m = await measure(u, c, t + ' infra-retry') }
     if (m.hard || (m.failing || []).some(f => HARD_RE.test(f.key))) return {ok: false, failing: m.failing, hard: true}   // a moved before-capture: restore, no fix round
-    if (m.pass) return {ok: true, files_sha: c.files_sha, app_sha: c.app_sha, captures: m.captures}
+    if (m.pass) { LAST[u.id] = {files_sha: c.files_sha, app_sha: c.app_sha, captures: m.captures}; return {ok: true, files_sha: c.files_sha, app_sha: c.app_sha, captures: m.captures} }
     if (m.infra || round >= fixes) return {ok: false, failing: m.failing}
     round++
     const fx = await fixer(u, WRITABLE[u.id], 'failing gates and measured keys', m.failing, round)
+    noteOf(u, fx)
     if (!fx) return {ok: false, failing: [F('fix.died', 'a fix', 'died')]}
     ATT[u.id] = (ATT[u.id] || 0) + 1
   }
@@ -745,7 +808,7 @@ ${u.acceptance.map((b, i) => (i + 1) + '. ' + b).join('\n')}`), {label: 'review 
           const rf = await agent(P(`Try to REFUTE this review finding by checking the actual files (read only; write nothing). ${diffHow(u.id)}\n${fx}${rp ? '\nReproduction: ' + rp.how : ''}\nrefuted = true only with concrete evidence that it is wrong, not caused by this unit's diff, or below major severity; when uncertain, refuted = false. Return {refuted, reason}.`),
             {label: 'refute ' + u.id + ' ' + L.id + ' #' + (i + 1) + ' c' + c, phase: 'Review', schema: REFUTE, model: 'sonnet', effort: 'medium'})
           return {survives: !(rf && rf.refuted === true)}
-        })).then(vs => ({lens: L.id, survivors: serious.filter((f, i) => vs[i] && vs[i].survives).map(f => ({...f, lens: L.id}))}))
+        })).then(vs => ({lens: L.id, survivors: serious.filter((f, i) => !vs[i] || vs[i].survives !== false).map(f => ({...f, lens: L.id}))}))
       })
     const died = per.filter(x => !x || x.died)
     if (died.length) return {ok: false, failing: [F('review.died', 'every lens reports', died.length + ' lens(es) died')]}
@@ -755,6 +818,7 @@ ${u.acceptance.map((b, i) => (i + 1) + '. ' + b).join('\n')}`), {label: 'review 
     const failing = surv.map(f => F('review.' + f.lens + '.' + f.severity, 'no surviving blocker or major', f.title + ' :: ' + f.evidence))
     if (c === CYCLES) return {ok: false, failing}
     const fx = await fixer(u, WRITABLE[u.id], 'review findings', surv, c + 1)
+    noteOf(u, fx)
     if (!fx) return {ok: false, failing: [F('review.fix.died', 'a fix', 'died')]}
     ATT[u.id] = (ATT[u.id] || 0) + 1
     const g = await gateAndMeasure(u, 1, 'review-fix c' + (c + 1))
@@ -762,19 +826,25 @@ ${u.acceptance.map((b, i) => (i + 1) + '. ' + b).join('\n')}`), {label: 'review 
   }
   return {ok: false, failing: [F('review.cycles', 'clean within ' + CYCLES + ' cycles', 'not clean')]}
 }
-async function restore(u, snap) {   // puts back the unit files, the guarded files and every tree path that moved; verified in code against the snapshot
+async function restore(u, snap) {   // puts back the unit files, the guarded files but owner-answers.json, and every tree path that moved; verified in code against the snapshot
   const reverted = new Set()
   for (let k = 0; k < 2; k++) {
-    const r = await drift('restore ' + u.id + (k ? ' (again)' : ''), 'Restore', `${DRIFT} restore ${u.id} --snap ${SNAP}`, true)
+    const r = await drift('restore ' + u.id + (k ? ' (again)' : ''), 'Restore', `${DRIFT} restore ${u.id} --meta-sha ${snap.meta_sha256} --snap ${SNAP}`, true)
     for (const p of (r && r.reverted) || []) reverted.add(p)
+    const own = r && r.ok === true && isObj(r.owner_changed) ? r.owner_changed : null
+    const ownWhy = own ? 'owner-answers.json changed during the unit (snapshot ' + String(own.snapshot_sha ?? 'absent').slice(0, 8) + ', now ' + String(own.now_sha ?? 'absent').slice(0, 8) + '); restore left it untouched: the central session confirms it is a recorded owner answer, or puts back ' + SNAPDIR(u.id) + '/guard/' + OWNER_FILE : ''
     const bad = !r || r.ok !== true ? ['restore died or refused' + (r && r.error ? ': ' + r.error : '')] : [
       same(r.files, snap.manifest.files) ? '' : 'unit files ' + diffKeys(snap.manifest.files, r.files).slice(0, 5).join(', '),
-      ...GUARDS(u).map(([x]) => (r[x] ?? null) === (snap[x] ?? null) ? '' : 'guard ' + x),
+      same(r.dirs, snap.manifest.dirs) ? '' : 'unit dirs ' + JSON.stringify(r.dirs ?? null).slice(0, 200),
+      ...GUARDS(u).filter(([x]) => x !== 'owner_sha').map(([x]) => (r[x] ?? null) === (snap[x] ?? null) ? '' : 'guard ' + x),   // R2: restore never writes owner-answers.json; owner_changed reports it
       r.tree_base_sha256 === snap.tree_sha256 ? '' : 'the snapshot tree manifest itself moved',
+      r.meta_base_sha256 === snap.meta_sha256 ? '' : 'the snapshot metadata moved (' + r.meta_base_sha256 + ')',
       (r.tree_changed || []).length ? 'tree paths still differ: ' + r.tree_changed.slice(0, 8).join(', ') : ''].filter(Boolean)
-    if (!bad.length) return {ok: true, reverted: [...reverted].sort()}
+    const blocked = r && r.ok === true && Array.isArray(r.blocked) ? r.blocked : []   // README §7 Restore: left alone by the tool, reported here as unrestorable
+    if (!bad.length) return own ? {ok: false, owner: true, reverted: [...reverted].sort(), blocked, why: ownWhy} : {ok: true, reverted: [...reverted].sort(), blocked}
     log(u.id + ': restore did not reproduce the snapshot (' + bad.join('; ') + ')')
-    if (k) return {ok: false, reverted: [...reverted].sort(), why: bad.join('; ')}
+    const untrusted = bad.some(b => /snapshot tree manifest itself moved|snapshot metadata moved|snapshot copy corrupt/.test(b))   // tree.json and the metadata bind every copy: a moved one leaves nothing in the snapshot to trust
+    if (k || untrusted) return {ok: false, untrusted, reverted: [...reverted].sort(), blocked, why: [...bad, ownWhy].filter(Boolean).join('; ')}
   }
 }
 
@@ -793,7 +863,7 @@ for (const u of UNITS) {
   if (aw.length) return finish('refused', {stopped_at: u.id, why: u.id + ': ' + aw.join('; '), refused_why: aw})
   let writable = u.files.slice()
   if (IT.kind === 'data' && (pre.tools['tools/anchor-rings.js'] || BASE !== 'Anchor 3')) {   // F15: the unit files plus the tool's alias resolution, refused outside the data paths
-    const g = RINGS_GROUP[BASE]
+    const g = ringsOf(u)
     const pl = await hrun('alias resolution ' + u.id, 'Snapshot', [`node tools/anchor-rings.js --plan${g ? ' --include ' + g : ''} > T/plan.json 2> T/plan.err; echo $? > T/plan.code (read-only; write nothing else)`], T => `runs ${T} ${u.id}`)
     if (!pl || pl.ok !== true || pl.plan.code !== 0) return finish('refused', {stopped_at: u.id, why: u.id + ': node tools/anchor-rings.js --plan' + (g ? ' --include ' + g : '') + ' did not run (' + (!pl ? 'died' : pl.ok !== true ? (pl.error || 'relay failed') : 'exit ' + pl.plan.code + ' ' + String(pl.plan.err).slice(-200)) + ')'})
     const extra = pl.plan.files.filter(f => !holdsPath(writable, f))
@@ -807,8 +877,8 @@ for (const u of UNITS) {
   phase('Snapshot')
   const prune = Object.entries({...(pre.state.status || {}), ...live}).filter(([id, s]) => s === 'passed' && id !== u.id && ID_OK.test(id)).map(([id]) => id)
   const snap = await drift('snapshot ' + u.id, 'Snapshot', `${DRIFT} snapshot ${u.id} --snap ${SNAP} --files '${JSON.stringify(writable)}'${prune.length ? ' --prune ' + prune.join(',') : ''}`)
-  if (!snap || snap.ok !== true || !isObj(snap.manifest) || snap.accept_sha !== ur.accept.sha256 || snap.red_sha !== ur.red.sha256 || !hex(snap.tree_sha256) || !(snap.tree_n >= APP.length) ||
-    (servesFiles(u) && snap.mobile_sha !== ur.mobile.sha256) || (u.creates_tool === true && snap.expected_sha !== ur.expected.sha256))
+  if (!snap || snap.ok !== true || !isObj(snap.manifest) || snap.accept_sha !== ur.accept.sha256 || snap.red_sha !== ur.red.sha256 || !hex(snap.tree_sha256) || !hex(snap.meta_sha256) || !(snap.tree_n >= APP.length) ||
+    (servesFiles(u) && snap.mobile_accept_sha !== ur.mobile.sha256) || (u.creates_tool === true && snap.expected_sha !== ur.expected.sha256))
     return finish('stopped', {stopped_at: u.id, why: 'snapshot failed or the accept files moved after the accept read: ' + ((snap && snap.error) || (snap ? 'mismatch' : 'died'))})
   SNAPS[u.id] = snap; ATT[u.id] = 0
   STATIC0[u.id] = await staticRead('static read ' + u.id + ' (snapshot)', 'Snapshot')
@@ -818,14 +888,18 @@ for (const u of UNITS) {
   let bcap = {}
   if (wantA || wantM) {   // T4: every identity check scores against these, never an older file
     const steps = []
-    if (wantA) steps.push(`${MEASURE} --capture ${capRel(u, '-before.anchor')} --shots-dir docs/anchor/shots/${u.id}-before.anchor --only plan-shas,footprint-shots${JOBS > 1 ? ' --jobs ' + JOBS : ''} > T/ab.out 2> T/ab.err; echo $? > T/ab.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/ab.code')})`)
-    if (wantM) steps.push(`${CDN_STEP} ${CAPTURE} --atlas --unit ${u.id}-before --shots-dir docs/anchor/shots/${u.id}-before --out ${capRel(u, '-before')} --jobs ${JOBS}${srvFlag(u)} --cdn-dir ${CDN} > T/mb.out 2> T/mb.err; echo $? > T/mb.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/mb.code')})`)
+    if (wantA) steps.push(`${CDN_STEP} ${MEASURE} --capture ${capRel(u, '-before.anchor')} --shots-dir docs/anchor/shots/${u.id}-before.anchor --only plan-shas,footprint-shots${JOBS > 1 ? ' --jobs ' + JOBS : ''} --cdn-dir ${CDN} > T/ab.out 2> T/ab.err; echo $? > T/ab.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/ab.code')})`,
+      `${MEASURE} --capture T/before2.anchor.json --shots-dir docs/anchor/shots/${u.id}-before2.anchor --only plan-shas,footprint-shots${JOBS > 1 ? ' --jobs ' + JOBS : ''} --cdn-dir ${CDN} > T/ab2.out 2> T/ab2.err; echo $? > T/ab2.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/ab2.code')})`,
+      `only if T/ab.code and T/ab2.code both hold 0: ${MEASURE} --compare ${capRel(u, '-before.anchor')} T/before2.anchor.json > T/bc.json 2> T/bc.err; echo $? > T/bc.code`)   // plan §2.2 step 3: two runs equal on deterministic keys
+    if (wantM) steps.push(`${wantA ? '' : CDN_STEP + ' '}${CAPTURE} --atlas --unit ${u.id}-before --shots-dir docs/anchor/shots/${u.id}-before --out ${capRel(u, '-before')} --jobs ${JOBS}${srvFlag(u)} --cdn-dir ${CDN} > T/mb.out 2> T/mb.err; echo $? > T/mb.code (${LONG_RUN.replace(/T\/ac\.code/g, 'T/mb.code')})`)
     let b = null
     for (let k = 0; k < 2; k++) {
       b = await hrun('before-capture ' + u.id + (k ? ' (retry)' : ''), 'Before', steps.map(s => s + ' Write nothing else.'), T => `runs ${T} ${u.id}`)
       const bw = !b || b.ok !== true ? ['relay ' + ((b && b.error) || 'died')] : [
         !wantA || (b.ab.code === 0 && b.captures.before_anchor && b.captures.before_anchor.index_sha === snap.app_sha['index.html'] && b.captures.before_anchor.atlas_sha === snap.app_sha['maps-site/index.html']) ? '' :
           'anchor-measure before-capture exit ' + b.ab.code + ' ' + JSON.stringify(b.captures.before_anchor).slice(0, 200) + ' ' + String(b.ab.err).slice(-160),
+        !wantA || (b.ab2 && b.ab2.code === 0 && b.bc && b.bc.n === 0) ? '' :   // the A1a-U1 --compare contract fixes n, not an exit code
+          'anchor-measure before-capture not deterministic: second run exit ' + (b.ab2 && b.ab2.code) + ', --compare n ' + (b.bc && b.bc.n) + ' (exit ' + (b.bc && b.bc.code) + ') keys ' + JSON.stringify((b.bc && b.bc.keys) ?? null).slice(0, 200) + ' ' + String((b.ab2 && b.ab2.err) || (b.bc && b.bc.err) || '').slice(-160),
         !wantM || (b.mb.code === 0 && b.captures.before_mobile && b.captures.before_mobile.atlas_sha === snap.app_sha['maps-site/index.html'] && b.captures.before_mobile.index_sha === snap.app_sha['index.html'] && !b.captures.before_mobile.profile_errors.length && b.shots.before > 0) ? '' :
           'mobile before-capture exit ' + b.mb.code + ' ' + JSON.stringify(b.captures.before_mobile).slice(0, 200) + ' ' + String(b.mb.err).slice(-160)].filter(Boolean)
       if (!bw.length) { bcap = b.captures; break }
@@ -836,9 +910,9 @@ for (const u of UNITS) {
   BEFORE[u.id] = {anchor: !!wantA, mobile: wantM, sha: {anchor: wantA ? bcap.before_anchor.sha256 : null, mobile: wantM ? bcap.before_mobile.sha256 : null}}
   phase('Implement')
   const im = await implement(u, writable)
+  noteOf(u, im)
   ATT[u.id]++
   let outcome = im ? await gateAndMeasure(u, MAXFIX, 'implement') : {ok: false, failing: [F('implement.died', 'an implementation', 'died')]}
-  let caps = outcome.captures || null
   if (outcome.ok) {
     phase('Review')
     const rv = await review(u)
@@ -846,13 +920,15 @@ for (const u of UNITS) {
   }
   if (outcome.ok) {
     const fin = await drift('final check ' + u.id, 'Record', checkCmd(u))
-    const br = BEFORE[u.id].anchor || BEFORE[u.id].mobile ? await hrun('before-capture read ' + u.id + ' (final)', 'Record', [], T => `runs ${T} ${u.id}`) : null   // covers writes by the read-only review lenses after the last measure
+    const br = await hrun('capture read ' + u.id + ' (final)', 'Record', [], T => `runs ${T} ${u.id}`)   // covers writes by the read-only review lenses after the last measure
     const fw = [...checkWhy(u, snap, fin), ...staticWhy(STATIC0[u.id], await staticRead('static read ' + u.id + ' (final)', 'Record')),
-      ...(BEFORE[u.id].anchor || BEFORE[u.id].mobile ? (br && br.ok === true ? beforeWhy(u, br) : [F('before.read', 'the before-capture read relayed intact', (br && br.error) || 'died')]) : [])]
+      ...(br && br.ok === true ? [...beforeWhy(u, br), ...capturedWhy(u, br)] : [F('capture.read', 'the capture read relayed intact', (br && br.error) || 'died')]),
+      ...(fin && fin.ok === true && !(LAST[u.id] && same(fin.files_sha, LAST[u.id].files_sha) && same(fin.app_sha, LAST[u.id].app_sha)) ?   // writes after the last passing measurement (review lenses, reproduce, refute)
+        [F('scope.unmeasured', 'the bytes the last passing measurement scored', LAST[u.id] ? diffKeys(LAST[u.id].files_sha, fin.files_sha).concat(same(fin.app_sha, LAST[u.id].app_sha) ? [] : ['app_sha']).join(', ') : 'no passing measurement recorded')] : [])]
     if (fw.length) outcome = {ok: false, failing: fw, hard: fw.some(f => HARD_RE.test(f.key))}
     else {
       phase('Record')
-      setUnit(u, 'passed', {captures: caps, files_sha: fin.files_sha, failing: []})
+      setUnit(u, 'passed', {captures: LAST[u.id].captures, files_sha: fin.files_sha, failing: []})
       if (BASE === 'Anchor 6' && !PATCH.set.pre_anchor6) PATCH.set.pre_anchor6 = {g0_3_sha: 'disk', plan_shas_sha: 'disk'}   // the state helper reads both shas from docs/anchor/measure/pre-anchor6/
       await recordState('record ' + u.id + ' passed')
       log(u.id + ': passed (' + ATT[u.id] + ' attempt(s))')
@@ -866,10 +942,10 @@ for (const u of UNITS) {
   const breaches = [...new Set([...(outcome.failing || []), ...dw].filter(f => HARD_RE.test(f.key)).map(f => f.key))]
   const pipeHit = [...new Set([...breaches.filter(k => /^UG11\./.test(k)).map(k => k === 'UG11.pipeline_sha' ? 'the pipeline scripts (.claude/workflows/*.js or tools/street-drift.js)' : k.slice(5)), ...back.reverted.filter(isPipe)])]
   const GUARD = GUARDS(u).map(g => g[1])
-  const lost = dmg && dmg.ok === true ? (dmg.changed || []).filter(p => !holdsPath(writable, p) && !GUARD.includes(p) && !holdsPath(TREE, p) && !LOOP_OUT(u)(p)) : ['(the pre-restore read died: writes outside the snapshotted paths are unknown)']   // no snapshot copy exists for these
-  setUnit(u, 'failed', {captures: caps, files_sha: back.ok ? snap.manifest.files : {}, failing: outcome.failing || [], why: back.ok ? 'restored from the snapshot' + (back.reverted.length ? ' (' + back.reverted.length + ' path(s) put back)' : '') : 'RESTORE FAILED: ' + back.why})
+  const lost = [...new Set([...(dmg && dmg.ok === true ? (dmg.changed || []).filter(p => !holdsPath(writable, p) && !GUARD.includes(p) && !holdsPath(TREE, p) && !LOOP_OUT(u)(p)) : ['(the pre-restore read died: writes outside the snapshotted paths are unknown)']), ...(back.blocked || [])])]   // no snapshot copy exists for these
+  setUnit(u, 'failed', {captures: LAST[u.id] ? LAST[u.id].captures : null, files_sha: back.ok || back.owner ? snap.manifest.files : {}, failing: outcome.failing || [], why: back.ok ? 'restored from the snapshot' + (back.reverted.length ? ' (' + back.reverted.length + ' path(s) put back)' : '') : 'RESTORE FAILED: ' + back.why})
   await recordState('record ' + u.id + ' failed')
-  const why = [!back.ok ? 'restore did not reproduce the snapshot (' + back.why + '); the central session must restore ' + JSON.stringify(writable) + ', ' + JSON.stringify(GUARD) + ' and the tree from ' + SNAPDIR(u.id) + ' (files/, guard/, tree/ with tree.json)' : '',
+  const why = [back.owner ? back.why : back.untrusted ? 'restore refused or failed because the snapshot itself moved (' + back.why + '): the snapshot under ' + SNAPDIR(u.id) + ' is untrusted, so the central session restores ' + JSON.stringify(writable) + ', ' + JSON.stringify(GUARD.filter(g => g !== OWNER_FILE)) + ' and the tree (' + TREE.join(', ') + ') from git, never from the snapshot' : !back.ok ? 'restore did not reproduce the snapshot (' + back.why + '); the central session must restore ' + JSON.stringify(writable) + ', ' + JSON.stringify(GUARD.filter(g => g !== OWNER_FILE)) + ' and the tree from ' + SNAPDIR(u.id) + ' (files/, guard/, tree/ with tree.json)' : '',
     pipeHit.length ? 'UG11: the unit run changed ' + pipeHit.join(', ') + (back.ok ? ' (put back from the snapshot)' : '') + '; the item halts until the central session has checked the pipeline and the loop tools (tools/anchor-drift.js, tools/mobile-capture.js)' : '',
     lost.length ? 'the unit wrote outside every snapshotted path, so nothing could put these back: ' + lost.slice(0, 20).join(', ') : '',
     breaches.length ? 'breaches: ' + breaches.slice(0, 20).join(', ') : '',
@@ -878,25 +954,33 @@ for (const u of UNITS) {
 }
 
 // ---- 3. item record and the conditional lines it raises ----
+const arr = v => Array.isArray(v) ? v : []
+const rerunTitle = (x, title) => `${x} re-run · after ${title}`   // as anchor-review raises them: the same titles and text
+const rerunEntry = (x, title, ids) => `- [ ] **${rerunTitle(x, title)}** — ${x} already ran on the tree before "${title}" changed it, so its recorded outputs are stale; it runs again on the changed tree (plan.md 2.6). Before it runs, the central session re-authors on the changed tree each served unit's before-capture, mobile accept and red record (README §7 "Byte leaves"; the build refuses byte bounds cut from another tree).\n  - Done when: every unit of ${x} (${ids.join(', ') || 'from docs/anchor/units.json'}) records status "passed" again in docs/anchor/state.json after "${title}".\n  - Prerequisites: "${title}" and every re-run entry above this one checked. Goes directly below the previous entry; runner anchor-build item "${x}" with args.rerun ${JSON.stringify(ids)}.`
 phase('Record')
 if (results.length && results.every(r => r.status === 'passed')) {
-  PATCH.items[ITEM] = {status: 'passed', date: DATE, units: results.map(r => r.id), rulings_overrides: OVR, ...(WINDOW && OI ? {anchor4_window: WINDOW} : {})}
+  PATCH.items[ITEM] = {status: 'passed', date: DATE, units: results.map(r => r.id), rulings_overrides: OVR, seq: 'next', ...(WINDOW && OI ? {anchor4_window: WINDOW} : {})}   // the helper resolves seq from state.json (README "state.json"); an args.rerun run overwrites it
   const cond = id => (pre.conditional || []).find(x => x.item === id || String(x.polish_title).startsWith(id + ' ·'))
+  const dq = await hrun('deferred read', 'Record', [], () => 'deferred')   // plan §2.6: rows this item tripped are raised now, before the entries they sit above run
   if (OI && (WINDOW === 'B' || WINDOW === 'C')) {   // plan §3 Anchor 4: Window B or C supersedes slice C's Epēshu gate views and raises Anchor 4f
     PATCH.set.filigree_slice_c_epeshu_views_superseded = {by: 'Anchor 4', reg_sha: 'disk'}   // the state helper puts the sha of maps-site/data/city-registration.json in from disk
-    const f4 = cond('Anchor 4f')
-    polishInserts.push({where: 'directly below the "' + TITLE + '" entry in POLISH.md', text: '- [ ] **' + (f4 ? f4.polish_title : 'Anchor 4f') + '** — raised by anchor-build ' + DATE + ': Anchor 4 landed in Window ' + WINDOW + '; re-shoot Filigree slice C\'s Epēshu gate pictures against the registered record (central, filigree tools).'})
-    if (WINDOW === 'C' && (pre.living1_checked || pre.living_views_frozen)) {   // Living 1 froze docs/living/gates/views.json first, checked or not
-      const lr = cond('Living re-freeze')
-      polishInserts.push({where: 'directly below the Anchor 4f entry in POLISH.md', text: '- [ ] **' + (lr ? lr.polish_title : 'Living re-freeze · LV5/LV6 after Anchor 4') + '** — raised by anchor-build ' + DATE + ': Living 1 froze LV1-LV9 before Anchor 4 landed; re-freeze the views docs/anchor/handoff/living-refreeze.json names by the rule docs/living/README.md gives (central, living-owned).'})
+    const f4 = cond('Anchor 4f'), lr = cond('Living re-freeze'), rz = isObj(pre.raised) ? pre.raised : {}, has = n => !!(rz[n] && rz[n].present)   // a re-run never raises a title POLISH already holds (anchor-drift entryOf reads the first match)
+    const moved = dq && dq.ok === true ? dq.reg_sha !== pre.superseded_reg_sha : true   // an unread record counts as moved: the note asks for a hand check
+    if (!has('Anchor 4f')) polishInserts.push({where: 'directly below the "' + TITLE + '" entry in POLISH.md', text: '- [ ] **' + (f4 ? f4.polish_title : 'Anchor 4f') + '** — raised by anchor-build ' + DATE + ': Anchor 4 landed in Window ' + WINDOW + '; re-shoot Filigree slice C\'s Epēshu gate pictures against the registered record (central, filigree tools).'})
+    else if (rz['Anchor 4f'].checked && moved) notes.push('maps-site/data/city-registration.json ' + (dq && dq.ok === true ? 'changed' : 'could not be compared') + ' since Anchor 4f was checked (state reg_sha ' + pre.superseded_reg_sha + '): the central session re-shoots Filigree slice C\'s Epēshu gate pictures by hand under the existing Anchor 4f entry (no second entry raised)')
+    if (REFREEZE_OWED) {
+      if (!has('Living re-freeze')) polishInserts.push({where: 'directly below the Anchor 4f entry in POLISH.md', text: '- [ ] **' + (lr ? lr.polish_title : 'Living re-freeze · LV5/LV6 after Anchor 4') + '** — raised by anchor-build ' + DATE + ': Living 1 froze LV1-LV9 before Anchor 4 landed; re-freeze the views docs/anchor/handoff/living-refreeze.json names by the rule docs/living/README.md gives (central, living-owned).'})
+      else if (rz['Living re-freeze'].checked && moved) notes.push('the registered record changed after the Living re-freeze was checked: the central session re-checks the views docs/anchor/handoff/living-refreeze.json names by hand (no second entry raised)')
     }
   }
-  const dq = await hrun('deferred read', 'Record', [], () => 'deferred')   // plan §2.6: rows this item tripped are raised now, before the entries they sit above run
   const d0 = pre.deferred || {}, d1 = dq && dq.ok === true ? dq.deferred : null
   if (!d1) notes.push('deferred.json read failed (' + ((dq && dq.error) || 'died or not relayed intact twice') + '): rows this item tripped are not raised; anchor-review stays the backstop')
   else if (!d1.rows_ok) notes.push('docs/anchor/measure/deferred.json has no rows array (' + (d1.error || 'schema') + '): nothing raised')
   else if (d1.sha256 !== d0.sha256) {
     const name = v => typeof v === 'string' && v !== '' && v === v.trim() && v.length <= 160 && !/[\n*]/.test(v) ? v : null, str = (v, n) => typeof v === 'string' && v.trim() && !/\n/.test(v) ? v.trim().slice(0, n) : null
+    const ord = Array.isArray(dq.order) ? dq.order.filter(e => isObj(e) && typeof e.title === 'string') : [], idx = n => ord.findIndex(e => e.title === n || e.title.startsWith(n + ' ·')), uid = isObj(dq.unit_ids) ? dq.unit_ids : {}
+    const CHAIN = {registration: WINDOW === 'A' ? ['Anchor 4'] : [], drawn: ['Anchor 7a', 'Anchor 7', 'Anchor 8', ...(WINDOW === 'B' || WINDOW === 'C' ? ['Anchor 4'] : [])]}   // anchor-review's CHAIN: the lane's later_above less the review, plus Anchor 4 by the window
+    const SPAN = {registration: [null, 'Anchor 5'], drawn: ['Anchor 5', 'Anchor 9']}
     for (const row of d1.tripped || []) {
       const pr = String(row.probe), sig = (d1.sig || {})[pr]
       if (sig !== undefined && (d0.sig || {})[pr] === sig) continue   // tripped before this item: not this item's to raise
@@ -907,6 +991,16 @@ if (results.length && results.every(r => r.status === 'passed')) {
       const where = pa.present && !pa.checked ? 'directly above the "' + ab + '" entry in POLISH.md' : 'directly below the "' + TITLE + '" entry in POLISH.md'
       polishInserts.push({where, text: '- [ ] **' + t + '** — raised by anchor-build ' + DATE + ': deferred.json probe ' + pr + ' tripped (' + (str(row.trips_when, 300) || 'trips_when not given') + '); ' + (str(row.action, 400) || 'action not given') + '.'})
       notes.push('deferred.json probe ' + pr + ' tripped: "' + t + '" raised ' + where + (pa.present && !pa.checked ? '' : ' (' + ab + (pa.present ? ' has already run' : ' is not in POLISH') + ')'))
+      if (pa.present && pa.checked) {   // its target ran before the change: it and every later lane member already checked run again (anchor-review adds any missing)
+        const ch = CHAIN[row.class].filter(x => idx(x) >= 0).sort((a, b) => idx(a) - idx(b)), lo = SPAN[row.class][0] ? idx(SPAN[row.class][0]) : -1, hi = idx(SPAN[row.class][1]) < 0 ? Infinity : idx(SPAN[row.class][1]), x0 = ch.find(x => ab === x || ab.startsWith(x + ' ·'))
+        let prev = t
+        for (const x of x0 ? ch.slice(ch.indexOf(x0)) : []) {
+          const i = idx(x), rt = rerunTitle(x, t)
+          if (i <= lo || i >= hi || !ord[i].checked) continue
+          if (idx(rt) < 0) { polishInserts.push({where: 'directly below the "' + prev + '" entry in POLISH.md', text: rerunEntry(x, t, arr(uid[x]))}); notes.push('"' + rt + '" raised directly below "' + prev + '"') }
+          prev = rt
+        }
+      }
     }
   }
   await recordState('record ' + ITEM)

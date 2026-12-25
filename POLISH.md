@@ -379,6 +379,10 @@ Agents never run git.
   0; `node tools/living-drift.js --staged` unchanged; staged `.js` pass `node --check`;
   `DELIVERED.json` hashes match; no `Filigree data —` title. **Prerequisites** none; never during a
   mobile-build or mobile-review run; before Filigree 2.
+  - Result (2026-12-25): staged and reviewed in seven review rounds (two runs) — 102 then 97
+    confirmed findings fixed; blockers per round 11→3→1→0 in the second run. Gates G1–G15 pass
+    (drift self-test 106/106, `--staged` 7/7, placements A/B/C chain_ok). Round 4's 15 fixes
+    (7 major, 8 minor) are not yet re-reviewed: one verify pass follows before Anchor 0.
 - [ ] **Anchor 0 · Install the anchor workflows (central)** — central: once
   `node docs/anchor/design/tools/anchor-drift.js --install-window` prints `"open":true` AND
   `node tools/living-drift.js --install-window` prints `"edit_ok":true` (not its `open`, which
@@ -436,7 +440,7 @@ Agents never run git.
   3.58 atlas px rms; sim fit about 1.0x). Recorded once in `docs/anchor/owner-answers.json` as
   `epeshu_scale_pick` (`from` = the sheet's sha, provenance only) with the sheet frozen under
   `docs/anchor/evidence/`; never asked again. In the same docs-only commit the central session runs
-  `anchor-measure --probe epeshu-fit --s <pick>` into `docs/anchor/measure/epeshu-fit-at-pick.json`
+  `node tools/anchor-measure.js --probe epeshu-fit --s <pick> --out docs/anchor/measure/epeshu-fit-at-pick.json --cdn-dir <D>`
   (before Anchor 4's expected record, accept file and red record are authored; a later moved fit is
   re-fitted centrally, never re-asked) and records `anchor4_window`. **Done when** the pick exists,
   parses and 0.60 ≤ s ≤ 1.00. A polish run leaves this unchecked and takes the next item; it blocks
@@ -803,17 +807,21 @@ Agents never run git.
   "Traced road network" checked; Anchor 5 (and Anchor 4f only when Anchor 4 ran in Window B; in
   Window C Anchor 6 does not wait for Anchor 4); no Street 3/4, Living 3 or sea-mask run live.
 - [ ] **Mobile rebase · trio cityCanvasSha re-cut (central)** — central, mobile-owned (never an
-  anchor agent): re-take the mobile reference with the mobile track's capture tooling (shots outside
-  `docs/mobile`), run `node tools/mobile-capture.js --compare
-  docs/anchor/captures/A6-U1-before.json <re-taken capture>` (the base of this gate is Anchor 6's
-  pre-unit capture), record the re-cut in `docs/mobile/state.json` `rebase[]` (or set
-  `ref_stale:true`) and update `docs/mobile/final.json`. Differences between
+  anchor agent): re-take the mobile reference with the mobile track's capture tooling (both
+  surfaces, under the mobile rules; shots outside `docs/mobile`), with `--server spawn` and a
+  `--cdn-dir` that holds the fonts, as Anchor 6's pre-unit capture was taken. Then, from the repo
+  root, list the changed keys of the atlas surface:
+  `node -e 'const {compareCaptures}=require("./tools/mobile-capture.js");const r=f=>JSON.parse(require("fs").readFileSync(f));console.log(JSON.stringify(compareCaptures(r("docs/anchor/captures/A6-U1-before.json"),r(process.argv[1])).filter(d=>d.key.startsWith("atlas.")).map(d=>d.key)))' <re-taken capture>`.
+  The base of this gate is Anchor 6's pre-unit capture, which is atlas-only: a `sim` key, any
+  `sim.*` key and every other key outside `atlas.*` are outside this gate. Do not score it from
+  `--compare`, which lists only the first 40 keys. Record the re-cut in `docs/mobile/state.json`
+  `rebase[]` (or set `ref_stale:true`) and update `docs/mobile/final.json`. Differences between
   `docs/mobile/final.json` (or the last `state.json` rebase) and `A6-U1-before.json` (such as added
   `pipeline_sha` keys, earlier anchor items and Filigree 3) are not part of this gate: record them
   as an ordinary mobile rebase under the mobile rules (a `rebase[]` entry or `ref_stale:true`).
-  **Done when** in that compare every trio `city_canvas` and `cityCanvasSha` leaf listed in
-  `docs/anchor/handoff/cityCanvasSha.json` changed, the file's after values equal the re-taken
-  capture's, and the only other changed keys are AN32 byte leaves that
+  **Done when** in that list every trio `city_canvas` and `cityCanvasSha` leaf named in
+  `docs/anchor/handoff/cityCanvasSha.json` appears, the file's after values equal the re-taken
+  capture's, and the only other keys are AN32 byte leaves that
   `docs/anchor/accept/A6-U1-mobile.json` declares, each inside its bound; recorded once (owner
   answer 5). **Prerequisites** Anchor 6. Must be checked before "Mobile later · census pin names on
   phones" or any later Mobile item.
@@ -1008,8 +1016,8 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
     declared hook lines change; zero console errors on `#s=epeshu` and `#s=tamar1374`.
 - [ ] **Anchor 7t · The chart tracer (tool, offline data)** — `tools/anchor-trace.js`: trace the DM
   charts of Epēshu and Summarch (no generator sources exist) into class polygons at three LODs,
-  badges masked by a hand-reviewed mask file, chunked on a 512 chart-px grid, POI footprints under
-  the badges; offline data under `docs/anchor/trace/` and `docs/anchor/geom/dm.json`. Floating: any
+  badges masked by the central, hand-reviewed `docs/anchor/data/trace-masks.json` (read only; its sha
+  in the expected output), chunked on a 512 chart-px grid, POI footprints under the badges; offline data under `docs/anchor/trace/` and `docs/anchor/geom/dm.json`. Floating: any
   time after Anchor 1a when the hold is clear. **Done when** two runs byte-identical; decode matches
   the budget's mosaic sha (or a recorded per-decoder value), building counts within ±2 %, class
   fractions within ±1 pt; `iouVsTracedMask` targets met with raw-mask floors for building and water;
@@ -1022,9 +1030,10 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   ceiling) (sandbox timing advisory; AN25); a DM rows block from the 7t trace (per city and per s:
   the DP-to-zoom ladder and worst-view vertices per LOD on iphone13 and desktop2x); `bands.json`
   draft (LOD thresholds; street-poster crossfade source = the drawn Epēshu, AN26);
-  `plan-shas@7a.json`. **Done when** golden vectors reproduce; parity 0 differences per DPR class; N
-  × 3 rows equal across runs; 0 POIs without a footprint; N budget rows with the two ceilings and
-  two constants; 0 towns over `V_ceiling_phone` at their coarsest LOD (else "Anchor later ·
+  `plan-shas@7a.json`. **Done when** golden vectors reproduce; recorder parity is reported per DPR
+  class (any difference raises "Anchor later · geometry sibling fork" above Anchor 7); N × 3 rows
+  equal across runs; 0 POIs without a footprint; N budget rows with the two ceilings and two
+  constants; 0 towns over `V_ceiling_phone` at their coarsest LOD (else "Anchor later ·
   generated-town budget" is raised); the DM block complete, a DM step over the ceiling at the
   recorded s raising "Anchor later · DM chart budget" above Anchor 8; app tree unchanged. Re-run in
   full if `genCityCanvas` changes before Anchor 7's accept file. **Prerequisites** Anchor 6; Anchor
@@ -1048,8 +1057,9 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   taps: 12-town frozen sample (5 towns, 4 villages, all 3 ruins, ≥ 36 POIs) 100 % with 0 wrong
   cards, and all N towns by the deterministic probe; first view +0 requests; mobile identity with
   only the AN32 code-unit byte leaves declared, their iphone13 bound equal to the first-view growth
-  target. **Prerequisites** Anchor 7a (re-run if the generator changed since), Anchor 6, Anchor 5;
-  any "Anchor later" entry present above it.
+  target. **Prerequisites** Anchor 7a (re-run if the generator changed since), Anchor 6,
+  "Mobile rebase · trio cityCanvasSha re-cut (central)", Anchor 5; any "Anchor later" entry present
+  above it.
 - [ ] **Anchor 8 · Detail past the chart: Epēshu and Summarch drawn from the DM charts** — Epēshu
   and Summarch drawn from the traced DM charts (owner answer 1) past the chart's native zoom:
   `capAt` and `cityRecord` extended for both (hasDrawn, top 11.5, catchment 3·footR·s around the
@@ -1065,7 +1075,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   code-unit byte leaves declared. **Prerequisites** Anchors 7t, 7 and 4 (and 4f in Window C); any
   "Anchor later · DM chart budget" entry present above it.
 - [ ] **Anchor 9 · Drawn-city review** — `anchor-review` lane `drawn` over Anchors 6, 7a, 7t, 7, 8
-  (and 4 if it ran in Window B or C); freezes `docs/anchor/measure/bands.json` for Living 2 (with
+  (and 4 if it ran in Window B or C, or in Window A after Anchor 5 ran); freezes `docs/anchor/measure/bands.json` for Living 2 (with
   the AN26 crossfade-source default). **Done when** geometry reproduces live; every budget sweep
   green; the Anchor 6 re-cut is the only `cityCanvasSha` change and the mobile rebase line is
   checked; Anchor 4 targets green on a fresh capture; 0 page errors; 0 surviving blocker/major
