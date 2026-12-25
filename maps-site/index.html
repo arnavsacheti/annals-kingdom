@@ -148,6 +148,11 @@
     justify-content:center;padding:32px 20px;overflow:auto;
     background:radial-gradient(130% 120% at 50% -10%,var(--parch2),var(--parch) 58%,var(--panel2));}
   #contents[hidden]{display:none;}
+  /* the worker's word that a newer chart waits on the server (D7); drawn only when it says so */
+  #newer{position:fixed;left:0;right:0;top:64px;margin:0 auto;z-index:1600;
+    width:max-content;max-width:calc(100% - 24px);min-height:44px;padding:8px 16px;font:16px 'EB Garamond','EB Garamond fb',serif;
+    color:var(--ink);background:var(--panel);border:1.5px solid var(--line2);border-radius:6px;
+    box-shadow:0 2px 8px rgba(44,36,24,.3);cursor:pointer;}
   .contents-inner{width:100%;max-width:940px;text-align:center;}
   .contents-head{margin-bottom:26px;}
   .contents-kicker{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;text-transform:uppercase;
@@ -1036,6 +1041,31 @@
 <script>
 "use strict";
 var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
+// ---- atlas worker (D7): a real host on its own, or ?sw=1 for the tests; never under automation or on localhost
+function swShouldRegister(o){
+  if(!o.hasSW)return false;
+  if(/[?&]sw=1(&|$)/.test(o.search||''))return true;
+  return !!o.isSecureContext&&!o.webdriver&&!/^(localhost|127\.0\.0\.1)$/.test(o.hostname||'');
+}
+(function(){
+  var sw=navigator.serviceWorker;
+  if(!swShouldRegister({hostname:location.hostname,isSecureContext:window.isSecureContext,
+    webdriver:navigator.webdriver,search:location.search,hasSW:!!sw}))return;
+  sw.onmessage=function(e){
+    if(!e.data||!e.data.newer||document.getElementById('newer'))return;
+    var b=document.createElement('button');b.id='newer';b.type='button';
+    b.textContent='A newer chart has been drawn — unroll it';
+    var h=document.querySelector('header');if(h)b.style.top=Math.round(h.getBoundingClientRect().bottom+12)+'px';   // below the header and its safe-area pad
+    b.onclick=function(){location.reload();};document.body.appendChild(b);
+  };
+  // first visit: hand the worker what was fetched before it took the page, so those marks are kept
+  sw.addEventListener('controllerchange',function(){var c=sw.controller;if(c)c.postMessage({seen:[location.href]
+    .concat(performance.getEntriesByType('resource').map(function(r){return r.name;}))});});
+  window.addEventListener('load',function(){
+    if(sw.controller)sw.controller.postMessage({ask:1});
+    sw.register('sw.js?tiles='+TILES_V).catch(function(){});
+  });
+})();
 (function(){
   var NZ=4, IMG_W=4390, IMG_H=2188, TILE_W=4608, TILE_H=2304;
   var WIKI_BASE='https://princexizor.ddns.net/';
