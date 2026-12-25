@@ -224,7 +224,7 @@ Agents never run git.
     majors (the Company strip over Follow the journey, Zoom in and Layers on 568-667 px landscape;
     the chips over the open era list; the journey bar cut to a sliver on short screens; the
     attribution link's invisible hit box over the chart). Its minors are carried to Mobile 9.
-- [ ] **Mobile 6 · Atlas: the table drawer, the whole chart, light overlays (USER REQUEST)** —
+- [x] **Mobile 6 · Atlas: the table drawer, the whole chart, light overlays (USER REQUEST)** —
   one-row header, a thumb-zone cluster, and era, layers, Groups, the Company and journeys in one
   bottom sheet (a side sheet in landscape) (A4, A6, A16, A21); The Whole Chart letterboxed to the
   phone's width (A5); 720 px overlay previews before the full plate (A7).
@@ -269,6 +269,14 @@ Agents never run git.
     Epēshu found The Orondēs and Pebros's Army) with no file changed; a fine pointer runs the same
     code as before, so that is a flake of the tool. Central ruling: A-U11 declares 1,024 B of growth;
     its files, rebuilt byte-for-byte from its edit log, start the rerun.
+  - Result (2026-12-25): A-U8, A-U10 and A-U11 passed the loop (A-U11 on its fifth run, from its
+    rebuilt files, with no review fix). Chrome cover at The Whole Chart 3.6% iphone13, 2.6% pixel7,
+    2.7% landscape (was 29%/21%); the card at peek 27%/21%/27%; the whole chart is 100% visible on
+    both phones (was 38%/28%); every control within one tap of a reachable one (reach_max 1 on all
+    five profiles); 0 targets under 44 px on the phones. The Epēshu plate unrolls a 105 KB preview
+    before its 2,171,881 B file (Summarch 81 KB). iPhone first load 760,597 B / 50 requests (was
+    766,800 / 54); pixel7 691,692 / 45 (the taller chart's larger first-load tiles, declared). Desktop
+    shots identical in every unit. Minors carried to Mobile 9.
 - [ ] **Mobile 7 · Atlas: kept for the table and kept lit (USER REQUEST)** — the atlas service
   worker (registers only on a secure, non-localhost host and never under automation, unless ?sw=1;
   kill switch); "Keep this chart for the table — <size>", with the exact size from the manifest
@@ -324,6 +332,10 @@ Agents never run git.
     reach walk) once found The Orondēs and Pebros's Army instead of Epēshu's marker and card with no
     file changed (1 of 4 measurements). Find the race (a leftover view or state from the walk) and
     make the step wait for it, so a lane review never fails on it.
+  - Carry (A-U11 review, one minor and a nit): on touch screens a failed full-plate fetch still swaps
+    the loaded preview for the broken full image (im.onerror calls ov.setUrl(url)), leaving the chart
+    blank (two finders); bullet 3's 250 KB holds as chart-art bytes only, counted from navigation the
+    page has about 780 KB before the full plate starts (642 KB before the unit, already over 250 KB).
 - [ ] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).
