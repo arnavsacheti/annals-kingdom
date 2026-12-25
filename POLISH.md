@@ -202,7 +202,7 @@ Agents never run git.
     (was −61/−73); viewport-fit=cover with all four insets handled, 0 controls in any inset band
     (portrait 47/34, turned 47/47/21); desktop and desktop2x shots identical. Tool fixes on the way:
     safe-area rules counted under CSS nesting, the turned phone's side insets emulated.
-- [ ] **Mobile 5 · Atlas: absolute bands and the right tap (USER REQUEST)** — reveal tiers pinned to
+- [x] **Mobile 5 · Atlas: absolute bands and the right tap (USER REQUEST)** — reveal tiers pinned to
   absolute zooms at the earlier of the two desktops (A19); one glyph-centre tap resolver with a
   "which mark?" chooser, so faded glyphs never take a tap (A2); 44 px controls and invisible marker
   pads (A3). Resolves "Tier-hidden markers intercept clicks".
@@ -213,6 +213,17 @@ Agents never run git.
     a desktop moves more than 0.35 zoom (computed: the 1x desktop's tier C moves 0.58 earlier).
     Without the answer, A19 and A5 move to a "Mobile 5b · absolute bands (OWNER-GATED)" item
     directly above Filigree 2, and the lane continues.
+  - Result (2026-12-25): A-U2, A-U3 and A-U4 passed the loop (owner: same zoom everywhere, so "no
+    desktop later" holds on the two gated desktops only). Tiers B/C/D 3.40/4.20/7.50 on all five
+    profiles; A stays each screen's whole-chart fit. 0 wrong-card taps in 31/35/35 fixture taps; the
+    Epēshu tap at z4.55 offers "Epēshu — settlement / The Lektān Priesthood — faction" and opens
+    Epēshu. Targets under 44 px: 1/29 on both phones, 1/37 landscape (was ~98%); every marker has a
+    44 px pad that never decides a tap. iPhone first load 766,800 B / 54 requests (was 762,552);
+    desktop shots identical. A-U4 took three runs and two byte rulings (1,024 → 1,792 → 2,304 B);
+    the last run started from the second run's reviewed fixes and its own reviews fixed four more
+    majors (the Company strip over Follow the journey, Zoom in and Layers on 568-667 px landscape;
+    the chips over the open era list; the journey bar cut to a sliver on short screens; the
+    attribution link's invisible hit box over the chart). Its minors are carried to Mobile 9.
 - [ ] **Mobile 6 · Atlas: the table drawer, the whole chart, light overlays (USER REQUEST)** —
   one-row header, a thumb-zone cluster, and era, layers, Groups, the Company and journeys in one
   bottom sheet (a side sheet in landscape) (A4, A6, A16, A21); The Whole Chart letterboxed to the
@@ -252,6 +263,17 @@ Agents never run git.
   - Prerequisites: Mobile 4-8. Must pass before Filigree 2.
   - Carry (A-U1 review, minor): `safe center` on older WebKit; the transport bar's side insets on
     721-774 px landscape phones. Rule on both with the lane diff.
+  - Carry (A-U4 review, minor; Mobile 6 rebuilds most of this chrome, so rule on what survives it):
+    the attribution link's 44 px tab paints a blank parchment square above "Leaflet" in every coarse
+    view, and at 568x320 it overlaps Follow the journey (that corner's tap leaves for leafletjs.com);
+    with the era menu open over a card on portrait phones the raised top-right stack covers the
+    card's close button; with the era list open in landscape the Layers button drops under the
+    footer; 641-720 px landscape with a journey and a card open puts Speed and Reduced motion under
+    the card; at 667x331 the two-row Company strip covers Follow/Stop the journey beside a card;
+    "The Company" label overprints Groups & Powers beside a card on short screens; search
+    suggestion rows stay 33 px (older than A-U4, outside the capture inventory); at 320 px the
+    header clips Sim 6 px more and the journey timestamp runs under its close button; nits: chips
+    past a one-row strip on narrow short screens scroll sideways with no cue.
 - [ ] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).

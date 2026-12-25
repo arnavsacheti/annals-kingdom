@@ -3,7 +3,7 @@
   "item": "Mobile 5",
   "app_sha": {
     "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-    "maps-site/index.html": "7601b85c703861100faf49228bc822949ab17fa83e0e038d41aa892fceb3eb0a"
+    "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -141,111 +141,14 @@
       "ref_before": "rebase-18"
     },
     "A-U4": {
-      "status": "failed",
+      "status": "passed",
       "attempts": 3,
       "capture": "docs/mobile/captures/A-U4.json",
       "files_sha": {
-        "docs/mobile/accept/A-U4.json": "81e3878ecbc2a51298458627941674f3272739dff243c1a3123c1dfb3562ca43",
-        "maps-site/index.html": "7601b85c703861100faf49228bc822949ab17fa83e0e038d41aa892fceb3eb0a"
+        "docs/mobile/accept/A-U4.json": "c2c32ebcaf8ea09a91be71bde71d01704d7d834d1f9da5b301b723859d6ec5ef",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
       },
-      "failing": [
-        {
-          "expected": "[764670,766462]",
-          "got": "766488",
-          "key": "atlas.iphone13.first_load.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[71216,73008]",
-          "got": "73034",
-          "key": "atlas.iphone13.first_load.max_asset.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[348227,350019]",
-          "got": "350045",
-          "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[639270,641062]",
-          "got": "641088",
-          "key": "atlas.pixel7.first_load.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[71216,73008]",
-          "got": "73034",
-          "key": "atlas.pixel7.first_load.max_asset.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[348227,350019]",
-          "got": "350045",
-          "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[575176,576968]",
-          "got": "576994",
-          "key": "atlas.landscape.first_load.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[71216,73008]",
-          "got": "73034",
-          "key": "atlas.landscape.first_load.max_asset.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[348227,350019]",
-          "got": "350045",
-          "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[574612,576404]",
-          "got": "576430",
-          "key": "atlas.desktop.first_load.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[71216,73008]",
-          "got": "73034",
-          "key": "atlas.desktop.first_load.max_asset.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[347663,349455]",
-          "got": "349481",
-          "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[1900689,1902481]",
-          "got": "1902507",
-          "key": "atlas.desktop2x.first_load.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[71216,73008]",
-          "got": "73034",
-          "key": "atlas.desktop2x.first_load.max_asset.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "[348227,350019]",
-          "got": "350045",
-          "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
-          "op": "between"
-        },
-        {
-          "expected": "<= 766462",
-          "got": "766488",
-          "key": "UG10.atlas.iphone13.bytes",
-          "op": "gate"
-        }
-      ],
+      "failing": [],
       "ref_before": "rebase-20"
     }
   },
@@ -517,6 +420,20 @@
       },
       "reason": "the last passed unit's capture was not taken as the reference",
       "ref": "rebase-20"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U4",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U4"
     }
   ]
 }
