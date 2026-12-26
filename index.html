@@ -54,9 +54,9 @@ canvas{display:block;touch-action:none}
 #hud .title{font-size:19px;letter-spacing:.04em;font-variant:small-caps}
 #hud .hudlinks{display:inline-flex;gap:6px}
 #hud .hudlink{font-size:12.5px;color:var(--ink);text-decoration:none;cursor:pointer;
-  border:1px solid var(--rule);border-radius:4px;padding:2px 8px;background:rgba(255,252,240,.55);
+  border:1px solid var(--rule);border-radius:4px;padding:2px 8px;background:var(--field,rgba(255,252,240,.55));
   transition:background .15s,color .15s}
-#hud .hudlink:hover{background:var(--gold);color:#fff}
+#hud .hudlink:hover{background:var(--gold);color:var(--gold-ink,#fff)}
 #hud .title .orn{color:var(--gold);font-size:15px;padding:0 6px}
 #hud .date{font-size:14.5px;color:var(--ink-soft);font-style:italic;text-align:center}
 #warStrip{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:19;cursor:pointer;
@@ -76,7 +76,7 @@ canvas{display:block;touch-action:none}
 .ubtn{font-family:var(--serif);font-size:13.5px;color:var(--ink);background:transparent;
   border:1px solid #8a7a54;border-radius:2px;padding:3px 10px;cursor:pointer}
 .ubtn:hover{background:rgba(120,95,40,.14)}
-.uin{font-family:var(--serif);font-size:13.5px;color:var(--ink);background:rgba(255,252,240,.6);
+.uin{font-family:var(--serif);font-size:13.5px;color:var(--ink);background:var(--field,rgba(255,252,240,.6));
   border:1px solid var(--rule);border-radius:2px;padding:3px 7px;width:110px}
 .hudstat{font-size:13.5px;color:var(--ink-soft)}
 .hudstat b{color:var(--ink);font-weight:normal}
@@ -124,7 +124,7 @@ canvas{display:block;touch-action:none}
 #quickIcons button{width:34px;height:34px;font-size:17px;line-height:1;cursor:pointer;border-radius:3px;
   background:linear-gradient(175deg,var(--parch),var(--parch2));border:1px solid var(--rule);
   box-shadow:0 2px 8px rgba(0,0,0,.4);padding:0}
-#quickIcons button:hover{background:#e6d8b6}
+#quickIcons button:hover{background:var(--lift,#e6d8b6)}
 #quickIcons button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold), 0 2px 8px rgba(0,0,0,.4)}
 @keyframes chipPulse{0%,100%{box-shadow:0 0 0 1px var(--gold), 0 2px 8px rgba(0,0,0,.4)}
   50%{box-shadow:0 0 12px 3px rgba(201,162,39,.8), 0 2px 8px rgba(0,0,0,.4)}}
@@ -184,7 +184,7 @@ body.aiming #app canvas{cursor:crosshair}
 .dhint{font-size:11.5px;color:#6b5d49;font-style:italic;margin-top:10px;line-height:1.5}
 #drawerHandle{position:fixed;left:12px;top:66px;z-index:19;padding:6px 12px;cursor:pointer;
   font-variant:small-caps;font-size:14px;user-select:none}
-#drawerHandle:hover{background:#e2d4ae}
+#drawerHandle:hover{background:var(--lift,#e2d4ae)}
 .sheet-handle{display:none}
 .flash{color:#7a5d10;font-size:12px;font-style:italic;margin-left:4px;opacity:0;transition:opacity .4s}
 .ubtn.keeprow{background:linear-gradient(#8a6f2a,#8a6f2a) 0 100%/var(--kept,0%) 3px no-repeat}
@@ -554,6 +554,30 @@ body.aiming #app canvas{cursor:crosshair}
 @media (pointer:coarse) and (min-width: 761px) and (max-height: 500px){
   #firstTouch{left:calc(50% - 56px)}   /* between the minimap and the chronicle */
 }
+/* ---------- day ink on touch: the faint hands darkened to 4.5:1 on the sheet's deeper edge ---------- */
+@media (pointer:coarse){
+  :root{--gold-ink:var(--ink)}
+  .ce .d,#beatCard .bd,.hp-sub,.dhint{color:#655844}
+  .flash,#speeds button.on,#inspector .crn{color:#6b4f10}
+  .hrow.exiled{opacity:1}
+  .hrow.exiled b{color:var(--ink-soft)}
+  .hrow.exiled img{opacity:.55}
+  #mapArtToggle{background:linear-gradient(175deg,var(--parch),var(--parch2))}   /* it lies on the painted chart */
+}
+/* ---------- night ink (touch screens): the court, ledger and sheets; the land and its painted charts keep their own light ---------- */
+:root[data-ink=night]{color-scheme:dark;--parch:#2c2622;--parch2:#231e1c;--ink:#eadfc4;--ink-soft:#c9bb9f;--rule:#6f6044;
+  --field:rgba(255,238,200,.08);--lift:#3d3429;--gold-ink:#231e1c}
+:root[data-ink=night] #dndSettlements{background:var(--field);color:var(--ink)}
+:root[data-ink=night] #dndSettlements::placeholder{color:var(--ink-soft)}
+:root[data-ink=night] :is(.ce .d,#beatCard .bd,.hp-sub,.dhint){color:#b7a889}
+:root[data-ink=night] :is(.flash,#speeds button.on,#chronChips button.on,.mythrow button.on,#overlayRow button.on,
+  .ce.crown,.ce.reign,#inspector .tl .tn,#inspector .irow .tn,#inspector .crn){color:#e6c766}
+:root[data-ink=night] .ce.fate{color:#e9ab93}
+:root[data-ink=night] .ce.war{color:#f09c8c}
+:root[data-ink=night] .ce.myth{color:#ceb0e2}
+:root[data-ink=night] #errbox pre{color:#f09c8c}
+:root[data-ink=night] #loading{background:radial-gradient(ellipse at 50% 40%, #2c2622 0%, #1b1716 100%)}
+:root[data-ink=night] #loading .frame{background:transparent}
 </style>
 </head>
 <body>
@@ -649,6 +673,7 @@ body.aiming #app canvas{cursor:crosshair}
       <button class="ubtn" id="btnHideUI" title="Hide the court (H)">Hide the court</button>
       <button class="ubtn" id="btnStats" title="Show frame statistics (F)">FPS</button>
       <span class="flash" id="flash"></span></div>
+    <button class="ubtn act hidden" id="btnInk">Day ink</button>
     <div class="dhint" style="margin-top:6px">Overlays live under the 🗺 button, top right.</div>
     <div class="dhint">drag to orbit · wheel to zoom · right-drag to pan · double-click to travel · click to inspect<br>
     by touch: one finger orbits · pinch zooms · two fingers pan · tap inspects · double-tap travels<br>
@@ -6661,6 +6686,29 @@ function initUI(){
     if(coarse.matches) for(const [v, side] of [['t','top'], ['r','right'], ['b','bottom'], ['l','left']]) root.setProperty('--sa'+v, 'env(safe-area-inset-'+side+')');
     ro.observe(hud); ro.observe(war);
   }
+  // night ink is offered on touch screens only (a fine pointer keeps the desktop ledger as it was);
+  // a chosen ink is kept, and until one is chosen the device's dark setting decides
+  if(coarse.matches){
+    const dark = matchMedia('(prefers-color-scheme: dark)'), inkBtn = document.getElementById('btnInk');
+    let chosenInk = null;
+    try{ chosenInk = localStorage.getItem('annals.ink'); }catch(e){}
+    const setInk = ()=>{
+      const night = chosenInk ? chosenInk === 'night' : dark.matches;
+      if(night) document.documentElement.dataset.ink = 'night';
+      else delete document.documentElement.dataset.ink;
+      inkBtn.textContent = night ? 'Night ink: lit by Tamar\'s dark hour' : 'Day ink';
+      // the charts are painted, so they are redrawn in the new ink
+      if(!document.getElementById('graphsBox').classList.contains('hidden')) drawGraphs();
+    };
+    inkBtn.addEventListener('click', ()=>{
+      chosenInk = document.documentElement.dataset.ink === 'night' ? 'day' : 'night';
+      try{ localStorage.setItem('annals.ink', chosenInk); }catch(e){}
+      setInk();
+    });
+    if(dark.addEventListener) dark.addEventListener('change', setInk);
+    inkBtn.classList.remove('hidden');
+    setInk();
+  }
   // the hint panel's two pointer lines give way to the touch words; the keys stay for a paired keyboard
   if(coarse.matches){
     const hint = document.querySelector('#tab-world .dhint:last-child');
@@ -7159,19 +7207,22 @@ function drawGraphs(){
   g.clearRect(0, 0, w, h);
   const S2 = W.series;
   W._graphDay = W.dayTicked;
+  const k = matchMedia('(pointer:coarse)').matches ? 13 : 0, F = n => Math.max(k, n)+'px Georgia';
+  // the hand the charts are drawn in: night ink, else day ink (darker on touch, as in the stylesheet)
+  const night = document.documentElement.dataset.ink === 'night', pick = (day, touch, dk) => night ? dk : k ? touch : day;
+  const soft = pick('#6b5c49', '#655844', '#c9bb9f'), hand = pick('#2b2119', '#2b2119', '#eadfc4');
   if(S2.length < 4){
-    g.fillStyle = '#6b5c49'; g.font = 'italic 13px Georgia';
+    g.fillStyle = soft; g.font = 'italic 13px Georgia';
     g.fillText('The annals are young. Give it a season or two.', 10, 40);
     return;
   }
-  const k = matchMedia('(pointer:coarse)').matches ? 13 : 0, F = n => Math.max(k, n)+'px Georgia';
   const x0 = k ? 52 : 40, x1 = w - 10;
   const d0 = S2[0].d, d1 = S2[S2.length-1].d;
   const X = d => x0 + (d - d0)/(d1 - d0 + 1)*(x1 - x0);
   const plots = [
-    {t: 'Souls', get: p => p.pop, col: '#2b2119', fmt: v => fmt(Math.round(v))},
-    {t: 'Treasury', get: p => p.gold, col: '#8a6d1c', fmt: v => fmt(Math.round(v))},
-    {t: 'Prosperity', get: p => p.pros, col: '#3f6633', fmt: v => v.toFixed(2), fix: [0, 1]}
+    {t: 'Souls', get: p => p.pop, col: hand, fmt: v => fmt(Math.round(v))},
+    {t: 'Treasury', get: p => p.gold, col: pick('#8a6d1c', '#6b4f10', '#e6c766'), fmt: v => fmt(Math.round(v))},
+    {t: 'Prosperity', get: p => p.pros, col: pick('#3f6633', '#385a2d', '#a2cd8d'), fmt: v => v.toFixed(2), fix: [0, 1]}
   ];
   const ph = 140, gap = 8;
   plots.forEach((pl, pi) => {
@@ -7189,23 +7240,23 @@ function drawGraphs(){
         }
       }
     };
-    band(p => p.war, 'rgba(139,26,26,0.11)');
-    band(p => p.pl, 'rgba(74,42,92,0.11)');
+    band(p => p.war, night ? 'rgba(240,110,90,0.18)' : 'rgba(139,26,26,0.11)');
+    band(p => p.pl, night ? 'rgba(180,140,220,0.18)' : 'rgba(74,42,92,0.11)');
     let lo = pl.fix ? pl.fix[0] : Infinity, hi = pl.fix ? pl.fix[1] : -Infinity;
     if(!pl.fix) S2.forEach(p => { const v = pl.get(p); if(v < lo) lo = v; if(v > hi) hi = v; });
     if(hi <= lo) hi = lo + 1;
     const Y = v => by - (v - lo)/(hi - lo)*(by - ty - 14);
     // baseline + year ticks
-    g.strokeStyle = 'rgba(43,33,25,0.4)'; g.lineWidth = 1;
+    g.strokeStyle = night ? 'rgba(234,223,196,0.4)' : 'rgba(43,33,25,0.4)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(x0, by + 0.5); g.lineTo(x1, by + 0.5); g.stroke();
     const yr0 = Math.ceil(d0/360), yr1 = Math.max(yr0, Math.floor(d1/360));
     const stepY = Math.max(1, Math.round((yr1 - yr0)/5) || 1);
     g.font = F(10); g.textAlign = 'center';
     for(let y2 = yr0; y2 <= yr1; y2 += stepY){
       const xx = X(y2*360);
-      g.strokeStyle = 'rgba(43,33,25,0.10)';
+      g.strokeStyle = night ? 'rgba(234,223,196,0.10)' : 'rgba(43,33,25,0.10)';
       g.beginPath(); g.moveTo(xx, ty + 10); g.lineTo(xx, by); g.stroke();
-      g.fillStyle = '#6b5c49';
+      g.fillStyle = soft;
       g.fillText((YEAR_AB + y2) + '', xx, by + 11);
     }
     // the line itself
@@ -7214,9 +7265,9 @@ function drawGraphs(){
     S2.forEach((p, i) => { const xx = X(p.d), yy = Y(pl.get(p)); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); });
     g.stroke();
     // labels: title, scale, latest value
-    g.textAlign = 'left'; g.font = 'small-caps 600 '+F(12); g.fillStyle = '#2b2119';
+    g.textAlign = 'left'; g.font = 'small-caps 600 '+F(12); g.fillStyle = hand;
     g.fillText(pl.t, x0, ty + 6);
-    g.font = F(9.5); g.fillStyle = '#6b5c49'; g.textAlign = 'right';
+    g.font = F(9.5); g.fillStyle = soft; g.textAlign = 'right';
     g.fillText(pl.fmt(hi), x0 - 4, ty + 16);
     g.fillText(pl.fmt(lo), x0 - 4, by + 2);
     g.font = 'bold '+F(11); g.fillStyle = pl.col;
@@ -7224,8 +7275,8 @@ function drawGraphs(){
     g.textAlign = 'left';
   });
   g.font = 'italic '+F(10);
-  g.fillStyle = 'rgba(139,26,26,0.75)'; g.fillText('▮ war', x0, h - 6);
-  g.fillStyle = 'rgba(74,42,92,0.75)'; g.fillText('▮ plague', x0 + (k ? 50 : 38), h - 6);
+  g.fillStyle = pick('rgba(139,26,26,0.75)', 'rgba(139,26,26,0.9)', '#f09c8c'); g.fillText('▮ war', x0, h - 6);
+  g.fillStyle = pick('rgba(74,42,92,0.75)', 'rgba(74,42,92,0.9)', '#ceb0e2'); g.fillText('▮ plague', x0 + (k ? 50 : 38), h - 6);
 }
 function refreshGraphs(){
   const box = document.getElementById('graphsBox');

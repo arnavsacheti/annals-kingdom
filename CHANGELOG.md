@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.6] — 2026-12-26
+- Night ink for the sim on touch screens (Mobile 13 done): the masthead, ledger and sheets
+  take a dark ink that stays readable at the table after dusk, with text contrast of at
+  least 4.5:1 in both inks. It follows the device's dark setting until chosen; the button
+  reads "Night ink: lit by Tamar's dark hour" / "Day ink", and a choice is kept. The
+  painted charts redraw in the chosen ink. The desktop keeps its ledger as it was.
+
 ## [0.12.0-alpha.5] — 2026-12-26
 - The sim laid out for a phone (Mobile 13, three of its four units): on a portrait phone
   the speed controls sit in a bar along the bottom, within thumb reach, and the masthead
