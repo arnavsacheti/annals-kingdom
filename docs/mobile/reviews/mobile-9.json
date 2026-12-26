@@ -23,16 +23,17 @@
     "A-U6",
     "A-U7",
     "A-U12",
-    "M9-F1"
+    "M9-F1",
+    "M9-F2"
   ],
   "deferred_units": [],
-  "pass": false,
-  "reason": "2 surviving blocker/major finding(s); the combined acceptance fails (2 failing key(s)); scored in code, not by votes",
+  "pass": true,
+  "reason": "no surviving blocker or major",
   "inputs": {
     "diff": {
-      "path": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9b.diff",
-      "sha256": "c1cfa0b6f343c86b6654308575faa912b988d9af4028d5e63302b666a2766d52",
-      "bytes": 750488,
+      "path": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9c.diff",
+      "sha256": "7016f1ea4bcf956825a91af6aaaa63a7ffa5ca4022fe94e12c01ed2e59394655",
+      "bytes": 1020801,
       "files": [
         "docs/mobile/README.md",
         "docs/mobile/accept/A-U0.json",
@@ -59,11 +60,13 @@
         "docs/mobile/accept/D8.json",
         "docs/mobile/accept/D9.json",
         "docs/mobile/accept/M9-F1.json",
+        "docs/mobile/accept/M9-F2.json",
         "docs/mobile/accept/S-U1.json",
         "docs/mobile/accept/S-U2.json",
         "docs/mobile/accept/S-U3.json",
         "docs/mobile/accept/S-U4.json",
         "docs/mobile/accept/S-U5.json",
+        "docs/mobile/accept/S-U6.json",
         "docs/mobile/attempts/A-U4-2026-12-25.diff",
         "docs/mobile/gates.md",
         "docs/mobile/metrics.md",
@@ -82,7 +85,7 @@
     },
     "capture": {
       "path": "docs/mobile/captures/review-mobile-9.json",
-      "sha256": "87b745861b240eed946a13caf37c863378b63dd055a91bf8748a2837be9c5394",
+      "sha256": "126ecda8f98b91a6518599752403f8dbc7e5a7f28dac9365c77e6ea65e2302d5",
       "profiles": {
         "atlas": "iphone13,pixel7,landscape,desktop,desktop2x"
       },
@@ -90,12 +93,12 @@
     },
     "evidence": {
       "path": "docs/mobile/reviews/mobile-9.evidence.json",
-      "sha256": "c010e401e73d1a9a0e52321a9b4fc5a8f1ebcee5c9697ab04be0734cdb7cf9f6"
+      "sha256": "f6af0718215d6ec47787a5585a623fbf0938d816e5210ec5ba256d03d4d75ae7"
     },
     "combined_accept": "docs/mobile/reviews/mobile-9.accept.json",
     "app_sha": {
       "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316",
-      "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+      "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
     },
     "references": {
       "B0": "docs/mobile/baseline.json",
@@ -115,9 +118,9 @@
     "accept": {
       "none": false,
       "lint_ok": true,
-      "pass": false,
-      "failing": 2,
-      "failing_n": 2,
+      "pass": true,
+      "failing": 0,
+      "failing_n": 0,
       "baseline": "rebase-901"
     },
     "drift": [
@@ -135,12 +138,12 @@
       "lens": "determinism",
       "model": "opus",
       "effort": "high",
-      "found": 0,
+      "found": 1,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
       "survived": 0,
-      "refuted": 0,
+      "refuted": 1,
       "not_real": 0,
       "unverified": 0,
       "died": 0
@@ -149,11 +152,11 @@
       "lens": "desktop",
       "model": "opus",
       "effort": "high",
-      "found": 3,
+      "found": 1,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
-      "survived": 2,
+      "survived": 0,
       "refuted": 1,
       "not_real": 0,
       "unverified": 0,
@@ -177,12 +180,12 @@
       "lens": "voice",
       "model": "opus",
       "effort": "high",
-      "found": 2,
+      "found": 3,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
       "survived": 2,
-      "refuted": 0,
+      "refuted": 1,
       "not_real": 0,
       "unverified": 0,
       "died": 0
@@ -191,18 +194,18 @@
       "lens": "quality",
       "model": "opus",
       "effort": "high",
-      "found": 2,
+      "found": 4,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
-      "survived": 1,
+      "survived": 3,
       "refuted": 1,
       "not_real": 0,
       "unverified": 0,
       "died": 0
     }
   },
-  "code_candidates": 2,
+  "code_candidates": 0,
   "verify": {
     "reproduce": {
       "model": "sonnet",
@@ -223,90 +226,46 @@
     "effort": "high"
   },
   "rounds": 1,
-  "agents": 37,
-  "blockers_majors": [
-    {
-      "uid": "code.C1",
-      "severity": "major",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s)",
-      "where": "meta.atlas_sha",
-      "fix": "Centrally, make the combiner take each meta.*_sha pin from the last unit or rebase capture that changed that file (atlas: after-M9-F1, ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1), regenerate docs/mobile/reviews/mobile-9.accept.json, and change no app code.",
-      "done_when": "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1.",
-      "unit_hint": "new"
-    },
-    {
-      "uid": "L2.r0.1",
-      "severity": "major",
-      "lens": "L2",
-      "title": "Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends",
-      "where": "maps-site/index.html:1246",
-      "fix": "In maps-site/index.html makeBase, change the condition to `navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches` so fine-pointer desktops keep Leaflet's own updateWhenIdle default.",
-      "done_when": "`grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false.",
-      "unit_hint": "A-U7"
-    }
-  ],
+  "agents": 42,
+  "blockers_majors": [],
   "survivors": [
     {
-      "uid": "code.C1",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s)",
-      "where": "meta.atlas_sha",
-      "severity_guess": "major",
-      "votes": null,
+      "uid": "L4.r0.1",
+      "lens": "L4",
+      "title": "The UG9 code check scores only VOCAB, never VOCAB_ST, and its jargon regex leaves out 'save'. The three new docs also give three different jargon lists.",
+      "where": "tools/mobile-capture.js:1208 and :1483; docs/mobile/README.md:38; docs/mobile/voice-rubric.md:10; docs/mobile/gates.md:17",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
       "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"meta.atlas_sha\",\"op\":\"==\",\"expected\":\"3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0\",\"got\":\"ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1\"}]"
+        "kind": "cmd",
+        "ref": "grep -n 'R.vocab =\\|const jargon' tools/mobile-capture.js shows that R.vocab is read only from the 'const VOCAB =' line, with no VOCAB_ST. The jargon regex is (tap|click|swipe|pinch|drawer|modal|menu|toggle|dismiss|app|download|install|offline mode|dark mode|theme|settings) and has no 'save'. README section 3 lists 'save' but leaves out click, app and settings. gates.md leaves out click, app, settings and save. gates.md and the rubric both say UG9 checks VOCAB and VOCAB_ST in code. Every atlas string added in this diff passes both regexes and the full jargon list (checked by building VOCAB_ST from filigree-1-research.js and street-1-research.js), so no string the player sees fails today. The gate itself is weaker than its own rules say."
       },
-      "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "Centrally, make the combiner take each meta.*_sha pin from the last unit or rebase capture that changed that file (atlas: after-M9-F1, ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1), regenerate docs/mobile/reviews/mobile-9.accept.json, and change no app code.",
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9c && grep -n 'R.vocab = \\|const jargon' tools/mobile-capture.js && grep -n 'Avoid these words' docs/mobile/README.md && grep -n 'Interface jargon' docs/mobile/voice-rubric.md && grep -o 'Avoid menu[^.]*' docs/mobile/gates.md",
+      "fix": "In tools/mobile-capture.js, build VOCAB_ST the way tools/street-drift.js does and test every listed string against it in the UG9 check. Add 'save' to the jargon regex. Then make README section 3, the gates.md UG9 detail and voice-rubric.md rule 2 list the same 17 words: the rubric's 16 plus 'save'.",
       "unit_hint": "new",
-      "severity": "major",
-      "severity_source": "code",
-      "reproduce_out": "",
-      "refute_why": "",
-      "severity_why": "",
-      "final": "major",
+      "severity": "nit",
+      "severity_source": "vote",
+      "reproduce_out": "mobile-capture.js:1208 sets R.vocab from `const VOCAB =` only; no VOCAB_ST anywhere in the file, and UG9 (:1481-1491) tests only that. The jargon regex at :1483 has no 'save'. Node check: \"Save the chart\" passes VOCAB and jargon; \"The signal fires\" passes both though a VOCAB_ST-style regex (adds 'signals?') hits. Doc lists differ: README:38 has 'save' but no click/app/settings; gates.md:17 lacks c",
+      "refute_why": "The finding is confirmed. mobile-capture.js:1208 reads only `const VOCAB =`, and the jargon regex at line 1483 has no 'save'. README, gates.md and voice-rubric.md are all new files in this diff, and they give three different jargon lists. The rubric also says the code check covers VOCAB_ST, which it",
+      "severity_why": "Confirmed: the UG9 code (tools/mobile-capture.js:1481-1491) tests only VOCAB and a jargon regex without 'save', although gates.md requires VOCAB and VOCAB_ST and the three docs' word lists differ, but the finding shows no shipped string failing, so this is a tooling and docs consistency gap with no ",
+      "final": "nit",
       "judge": {
-        "severity": "major",
-        "why": "The combined accept file still pins meta.atlas_sha to A-U12's page (3522b8f1...), but M9-F1, the lane's last atlas unit, legitimately produced ec5845ad..., so this is a combine-tool fault (an early unit's pin not superseded, the same class the M9-F1 central note names) and not an app defect; a code-"
+        "severity": "nit",
+        "why": "The UG9 code check reads only VOCAB and its jargon regex has no 'save', and the three new docs list different jargon words, so the gate is weaker than its own rules. No string the player sees fails today, so nothing on screen is wrong."
       },
-      "done_when": "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1.",
+      "done_when": "`grep -c VOCAB_ST tools/mobile-capture.js` prints at least 1, the `const jargon` line matches `\\bsave\\b`, a UG9 run on the strings 'The signal fires' and 'Save the chart' reports 1 hit each, and the jargon word sets taken from README.md section 3, gates.md and voice-rubric.md rule 2 are identical (17 words).",
       "same_as": ""
     },
     {
-      "uid": "code.C2",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at meta.index_sha: 1 key(s)",
-      "where": "meta.index_sha",
-      "severity_guess": "major",
-      "votes": null,
-      "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"meta.index_sha\",\"op\":\"==\",\"expected\":\"b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099\",\"got\":\"2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316\"}]"
-      },
-      "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "In the same central re-combine, take meta.index_sha from the rebase reference capture (2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316), not from A-U12's accept file, and change no app file.",
-      "unit_hint": "new",
-      "severity": "major",
-      "severity_source": "code",
-      "reproduce_out": "",
-      "refute_why": "",
-      "severity_why": "",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "Same combine fault for index.html: meta.index_sha is pinned to A-U12's pre-rebase b424f235..., while the review tree's index.html (2be30bd3...) equals the run's rebase reference (rebase-34/rebase-901), and the tool itself reports 'index.html equals the baseline', so no lane edit is involved."
-      },
-      "done_when": "The same --accept command exits 0 with result.failing_n 0, and the accept file's meta.index_sha value is 2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316.",
-      "same_as": "code.C1"
-    },
-    {
-      "uid": "L2.r0.1",
-      "lens": "L2",
-      "title": "Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends",
-      "where": "maps-site/index.html:1246",
-      "severity_guess": "minor",
+      "uid": "L4.r0.2",
+      "lens": "L4",
+      "title": "The 'Keep this chart for the table' row can show sizes such as 'about 0.0021 MB' when only a little of the pack is still missing",
+      "where": "maps-site/index.html:1637",
+      "severity_guess": "nit",
       "votes": {
         "reproduce": true,
         "refute": false,
@@ -314,156 +273,125 @@
       },
       "evidence": {
         "kind": "diff",
-        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9b.diff:17152 (+ if(navigator.connection&&navigator.connection.saveData)o.updateWhenIdle=true;) inside makeBase(), which every profile runs"
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9c.diff, maps-site/index.html hunk, diff line ~21169 (l4-maps.diff:1326): the row text is 'Keep this chart for the table — about '+Number(((keepSize||whole)/1e6).toPrecision(2))+' MB'. keepSize counts only the files still missing, for example ones whose fetch failed and that keepPress skipped, or a nearly complete cache. A missing remainder of 2.1 KB prints 'about 0.0021 MB' and 48 KB prints 'about 0.048 MB'. That reads as software output, not the rounded size the rubric asks for ('sizes are rounded')."
       },
-      "repro_cmd": "grep -n 'saveData' /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b/maps-site/index.html",
-      "fix": "In maps-site/index.html makeBase, change the condition to `navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches` so fine-pointer desktops keep Leaflet's own updateWhenIdle default.",
-      "unit_hint": "A-U7",
-      "severity": "major",
-      "severity_source": "vote",
-      "reproduce_out": "Static check, no browser run. maps-site/index.html:1246 sets updateWhenIdle=true on saveData alone, inside makeBase (all 3 eras), no pointer test. Vendored Leaflet 1.9.4 defaults it to L.Browser.mobile and binds 'moveend' not 'move' when true, so desktop Save-Data loads base tiles at pan end. Caveat: inputs.json:179 scopes the fix to \"Coarse pointer\", but A-U7's saveData acceptance bullet in units",
-      "refute_why": "A-U7 bullet 3 in units.json and the accept file sets the rule as \"saveData true => base updateWhenIdle true; absent API = unchanged\". It has no coarse-pointer condition, and the code does exactly that. The vendored Leaflet 1.9.4 already defaults updateWhenIdle to b.mobile, so phones behave this way ",
-      "severity_why": "A18's fix in docs/mobile/inputs.json puts the Save-Data idle tiles under \"Coarse pointer:\", but maps-site/index.html:1246 applies them to every profile, so a fine-pointer desktop reporting saveData gets base tiles only when a pan ends (later, which the rubric classes as major), although exposure is ",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "makeBase sets updateWhenIdle=true on saveData alone, so a fine-pointer desktop with Save-Data on gets its base tiles only when a pan ends, later than Leaflet's desktop default; the planning input A18 scoped this fix to coarse pointers, and making a desktop later is major even though A-U7's bullet le"
-      },
-      "done_when": "`grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false.",
-      "same_as": ""
-    },
-    {
-      "uid": "L4.r0.1",
-      "lens": "L4",
-      "title": "The three jargon lists for UG9 disagree, and the scored one leaves out \"save\"",
-      "where": "docs/mobile/voice-rubric.md:10, docs/mobile/README.md:38, tools/mobile-capture.js:1483",
-      "severity_guess": "nit",
-      "votes": {
-        "reproduce": true,
-        "refute": true,
-        "severity": true
-      },
-      "evidence": {
-        "kind": "cmd",
-        "ref": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && sed -n 10p docs/mobile/voice-rubric.md && sed -n 38p docs/mobile/README.md && sed -n 1483p tools/mobile-capture.js — README section 3 bans \"save\" but leaves out click, app and settings. voice-rubric rule 2 and the scorer's jargon regex list click, app and settings but leave out \"save\". The rubric's own footer still says the visible rows never use \"Save\". All of the change's atlas strings currently pass either list. They were checked with the VOCAB and VOCAB_ST regexes read from the workflow files plus the union of the jargon words, and none matched."
-      },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && grep -nE 'Avoid these words|Interface jargon' docs/mobile/README.md docs/mobile/voice-rubric.md && sed -n 1483p tools/mobile-capture.js",
-      "fix": "Write one union list (tap, click, swipe, pinch, drawer, modal, menu, toggle, dismiss, app, download, install, offline mode, dark mode, theme, settings, save) into docs/mobile/README.md section 3, docs/mobile/voice-rubric.md rule 2, docs/mobile/metrics.md and the gates.md UG9 note, and have the central session add 'save' to the jargon regex at tools/mobile-capture.js:1483.",
-      "unit_hint": "new",
+      "repro_cmd": "node -e 'for(const b of [2100,48000,52345678])console.log(\"Keep this chart for the table — about \"+Number((b/1e6).toPrecision(2))+\" MB\")'",
+      "fix": "At maps-site/index.html:1637, show whole MB when the size is 1 MB or more, and below 1 MB show a fixed table phrase such as 'about 1 MB' or 'less than a megabyte'. Add the new string to README section 3 in the same change, and keep the full-pack size within 5% of the bytes fetched.",
+      "unit_hint": "D9",
       "severity": "nit",
       "severity_source": "vote",
-      "reproduce_out": "grep/sed: README.md:38 bans \"save\" but omits click, app, settings. voice-rubric.md:10 (and metrics.md:92) list click, app, settings but omit \"save\". tools/mobile-capture.js:1483 jargon regex matches the rubric list; running it in node: \"Save the chart\" -> false; click/app/settings -> true. voice-rubric.md:31 and README.md:68 say visible rows never use \"Save\". So the lists disagree and the scored o",
-      "refute_why": "The finding stands. The diff adds both docs/mobile/README.md and voice-rubric.md as new files. README:38 bans \"save\" but leaves out click, app and settings. voice-rubric rule 2, metrics.md:92 and the scorer regex at mobile-capture.js:1483 leave out \"save\", although the rubric's footer says the visib",
-      "severity_why": "The mismatch is real (README line 38 bans \"save\" but omits click, app and settings, while voice-rubric rule 2 and the UG9 regex at tools/mobile-capture.js:1483 do the reverse on those words), but it is only docs/tooling inconsistency: no current atlas string violates either list, so no gate result o",
+      "reproduce_out": "Read maps-site/index.html:1629-1638: keepSize = bytes of only the missing files, printed as Number((size/1e6).toPrecision(2))+' MB' with no floor or unit switch. Ran that expression in node: 2100 B -> 'about 0.0021 MB', 48000 -> '0.048 MB', 52345678 -> '52 MB'. Real manifest files give the same: data/detail-charts.json (877 B) -> '0.00088 MB'. The row stays shown while anything is missing. Verifie",
+      "refute_why": "This format is the one the unit itself requires. D9.json and units.json fix the row as 'about <n> MB' with fetched bytes within 5% of the shown size. The central lane note (units.json:1076) orders Number((bytes/1e6).toPrecision(2)) so the size stays within 5% at any size. That is still rounding, to ",
+      "severity_why": "The code at maps-site/index.html:1637-1638 does print figures like \"about 0.048 MB\" when only a small remainder is uncached, but that needs a nearly complete cache, the number is still accurate and rounded to two significant figures as the README requires, and no acceptance, gate or control is affec",
       "final": "nit",
       "judge": {
         "severity": "nit",
-        "why": "The UG9 jargon list differs between README section 3, voice-rubric rule 2 / metrics.md and the scorer regex (only the README bans 'save'; only the others ban click, app and settings), but every current atlas string passes the union list, so nothing visible to the player is wrong."
+        "why": "When only a little of the pack is still missing, the D9 row shows sizes like 'about 0.0021 MB'. That reads as software output, though the unit's 'about <n> MB' format and its 5% rule still hold, and the full-pack offer (about 52 MB) reads correctly."
       },
-      "done_when": "Each of the four docs lists all 17 words, and the scorer's jargon regex run in node returns true for 'Save the chart' and still false for every string in docs/mobile/README.md's Player-visible strings list.",
-      "same_as": ""
-    },
-    {
-      "uid": "L4.r0.2",
-      "lens": "L4",
-      "title": "The UG9 scorer checks only VOCAB, but gates.md requires 0 hits for VOCAB and VOCAB_ST",
-      "where": "tools/mobile-capture.js:1208 and :1482-1487 vs docs/mobile/gates.md:13",
-      "severity_guess": "nit",
-      "votes": {
-        "reproduce": true,
-        "refute": false,
-        "severity": true
-      },
-      "evidence": {
-        "kind": "cmd",
-        "ref": "grep -c VOCAB_ST /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b/tools/mobile-capture.js prints 0. The tool reads only the `const VOCAB =` line (R.vocab). So mobile-9.accept.json's UG9 result never covers the street extension (signals?, police, cars? and the rest). The atlas strings in this change were checked by hand against VOCAB_ST, built as tools/street-drift.js builds it, and are clean, so nothing visible to the player goes wrong today."
-      },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && grep -c VOCAB_ST tools/mobile-capture.js; grep -n 'VOCAB_ST' docs/mobile/gates.md",
-      "fix": "Centrally, have tools/mobile-capture.js build VOCAB_ST the way tools/street-drift.js does (the VOCAB line plus the street-config VOCAB_ST line, through new Function) and fail UG9 on any accept.strings entry that matches either regex.",
-      "unit_hint": "new",
-      "severity": "minor",
-      "severity_source": "vote",
-      "reproduce_out": "grep -c VOCAB_ST tools/mobile-capture.js = 0. Line 1208 reads only `const VOCAB =`; the UG9 block (1481-1491) tests only that regex. gates.md:13 requires 0 hits for VOCAB and VOCAB_ST (metrics.md:92 too). Node check with both regexes read from the workflow files: \"signal\", \"signals\", \"police\", \"car\", \"cars\" give VOCAB false, VOCAB_ST true, so the tool's UG9 would pass them. I did not re-check the ",
-      "refute_why": "tools/mobile-capture.js is not in mobile-9b.diff, so the scorer gap predates this change and the change cannot affect it. The README in the diff states that the tool scores VOCAB, jargon and the listing and leaves the rest to a model step. Gates.md sets a rule for the strings, not for the tool. I re",
-      "severity_why": "gates.md UG9 requires 0 hits for both VOCAB and VOCAB_ST but the scorer in tools/mobile-capture.js (lines 1208, 1482-1487) tests only VOCAB, a real enforcement gap, though no current string violates it and nothing a player sees is affected.",
-      "final": "minor",
-      "judge": {
-        "severity": "minor",
-        "why": "gates.md UG9 requires 0 hits for VOCAB and VOCAB_ST, but tools/mobile-capture.js reads only the VOCAB line, so the scored UG9 would pass street-only words (signal, police, cars); this is a scorer gap that predates the lane, and the current atlas strings are clean against VOCAB_ST when checked by han"
-      },
-      "done_when": "`grep -c VOCAB_ST tools/mobile-capture.js` prints at least 1; an accept file whose strings include 'police' gets UG9 in result.failing; and the mobile-9 combined accept still scores UG9 as passing.",
+      "done_when": "`node -e` running the row-formatting expression from maps-site/index.html on 2100, 48000, 877 and 52345678 bytes prints no number with a fractional part below 1 (the last still prints 'about 52 MB'), and the D9 accept check for bytes within 5% still passes.",
       "same_as": ""
     },
     {
       "uid": "L5.r0.1",
       "lens": "L5",
-      "title": "The phone header cuts the chart's title to fit: '— the Wide World' is lost behind an ellipsis on every phone profile, and the phone has no other way to show it",
-      "where": "maps-site/index.html:850-851 (A-U8 one-row header: header h1{...white-space:nowrap;overflow:hidden;text-overflow:ellipsis})",
+      "title": "Phone header cuts the chart's title to fit: '— the Wide World' is ellipsized away on every phone profile and is shown nowhere else",
+      "where": "maps-site/index.html:850-851 (A-U8 phone block: header h1{...white-space:nowrap;overflow:hidden;text-overflow:ellipsis})",
       "severity_guess": "minor",
-      "votes": {
-        "reproduce": true,
-        "refute": false,
-        "severity": true
-      },
-      "evidence": {
-        "kind": "shot",
-        "ref": "docs/mobile/shots/review-mobile-9/atlas-iphone13-2-whole-chart.png and atlas-pixel7-2-whole-chart.png (header reads 'Agrakh Nīmilkad Utheg — the …' / '— the Wid…'), atlas-landscape-3-layers.png ('— the Wide W…'); desktop shot atlas-desktop-4-place-card.png shows the full 'Agrakh Nīmilkad Utheg — the Wide World'. Diff hunk: /tmp/claude-0/s/848456082722/scratchpad/mobile-9b.diff line 16882"
-      },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && sed -n 848,852p maps-site/index.html && grep -n 'the Wide World</span></h1>' maps-site/index.html && grep -c 'title=\"Agrakh' maps-site/index.html",
-      "fix": "In the A-U8 phone header CSS (maps-site/index.html:850-851), stop clipping the h1: step its font size down (not below 12 px) or let the '— the Wide World' span wrap or move into the table sheet, keeping header_h within A-U8's declared value and leaving desktop unchanged.",
-      "unit_hint": "A-U8",
-      "severity": "minor",
-      "severity_source": "vote",
-      "reproduce_out": "Own capture (spawn server, temp shots): header reads \"Agrakh Nīmilkad Utheg — the …\" (iphone13), \"— the Wid…\" (pixel7), \"— the Wide W…\" (landscape). CSS at maps-site/index.html:850-851 is nowrap + ellipsis. The h1 (line 965) has no title attr (grep count 0). The Contents screen shows \"The Annals of Nīmlad / Contents\", not the chart title; the phone attribution omits \"the Wide World\". The full stri",
-      "refute_why": "The ellipsis follows directly from A-U8's required one-row phone header (inputs.json A4 fix \"header to one row\"; units.json A-U8), and accept/A-U8.json declares header_h for iphone13 and pixel7. No UG gate or rule covers truncated title text. The chart's name stays visible (\"Agrakh Nīmilkad Utheg\", ",
-      "severity_why": "The phone rule at maps-site/index.html:850-851 (nowrap with ellipsis) visibly cuts the title's \"— the Wide World\" gloss with no on-screen way to read it, but the full text stays in the DOM and the page title and the gloss is not a chart class, map name or control, so it is a visible phone defect rat",
-      "final": "minor",
-      "judge": {
-        "severity": "minor",
-        "why": "A-U8's required one-row phone header clips the chart title with an ellipsis ('— the …' on iphone13, '— the Wid…' on pixel7) and nothing else on the phone shows the full title; the chart's own name stays visible, so this is a visible phone defect inside the rules, not a dropped name."
-      },
-      "done_when": "On iphone13, pixel7 and landscape, a page probe of `header h1` gives scrollWidth <= clientWidth and textContent containing 'the Wide World'; A-U8's header_h keys still pass; and the desktop and desktop2x shot diffs stay 0.",
-      "same_as": ""
-    },
-    {
-      "uid": "L2.r1.1",
-      "lens": "L2",
-      "title": "Vendoring the fonts (D3) dropped Lora's math subset, so the ≈ on the Contents 'Ways & Waters' card falls back from Lora to Georgia/system serif on desktop; the capture can't see this because its Google Fonts stand-in serves only latin + latin-ext",
-      "where": "maps-site/index.html:1046 (<span class=\"tg\">≈</span> inside .tcard, which is set in Lora) and the Lora @font-face block at maps-site/index.html:24-29 (diff hunk @@ -2,13 +2,53 @@, lines 24-29: latin and latin-ext unicode-ranges only, neither covers U+2248)",
-      "severity_guess": "nit",
       "votes": {
         "reproduce": true,
         "refute": true,
         "severity": true
       },
       "evidence": {
-        "kind": "cmd",
-        "ref": "python3 -I /tmp/claude-0/s/848456082722/scratchpad/tmp.lhgYTrf3w2/py/cmap.py on the @fontsource/lora@5.3.0 files prints 'lora-math-400-normal.woff ≈≥' and nothing for lora-latin-400-normal.woff or lora-latin-ext-400-normal.woff. The vendored maps-site/vendor/fonts/lora-latin{,-ext}-400-normal.woff2 are byte-identical to those fontsource files (same sha256). The removed Google css2 link (family=Lora:ital,wght@0,400;...) also returned Lora's math subset (unicode.json math range U+2216-22FF), so before D3 production drew this glyph in Lora. tools/mobile-capture.js:419 sets FONT_SUBSETS=['latin-ext','latin'], so rebase-901 and R1 were drawn without the math face as well. That is why the 1-contents shot diff of 0 cannot show the change."
+        "kind": "shot",
+        "ref": "docs/mobile/shots/review-mobile-9/atlas-iphone13-2-whole-chart.png (header reads 'Agrakh Nīmilkad Utheg — the …'; pixel7 shows '— the Wid…', landscape '— the Wide W…') vs docs/mobile/shots/rebase-901/atlas-iphone13-2-whole-chart.png (full 'Agrakh Nīmilkad Utheg — the Wide World')"
       },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad && grep -n '<span class=\"tg\">≈' wt-rev9b/maps-site/index.html && grep -o '\"math\": \"[^\"]*U+2216-22FF' cdn-atlas/_x/@fontsource/lora/unicode.json && python3 -I tmp.lhgYTrf3w2/py/cmap.py cdn-atlas/_x/@fontsource/lora/files/lora-math-400-normal.woff,cdn-atlas/_x/@fontsource/lora/files/lora-latin-400-normal.woff,cdn-atlas/_x/@fontsource/lora/files/lora-latin-ext-400-normal.woff '≈'",
-      "fix": "Vendor @fontsource/lora's lora-math-400-normal.woff2 (OFL) into maps-site/vendor/fonts/, declare it as a Lora 400 @font-face with unicode-range U+2248, add U+2248 to the 'Lora fb' range, and declare any first-view byte growth in the unit's accept file.",
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9c && sed -n 848,852p maps-site/index.html && grep -n 'the Wide World</span>' maps-site/index.html",
+      "fix": "In the A-U8 phone block (maps-site/index.html:850-851), let the h1 wrap to two lines at a smaller size that fits the 50 px header, or carry the full title, '— the Wide World' span included, as the table sheet's heading. Keep chrome_cover.whole at or below 0.12.",
+      "unit_hint": "A-U8",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Fresh capture (temp dir, atlas, spawn server): header reads \"Agrakh Nīmilkad Utheg — the …\" (iphone13), \"— the Wid…\" (pixel7), \"— the Wide W…\" (landscape). CSS at maps-site/index.html:850-851 sets nowrap+ellipsis, overriding the wrap rule at :696. The rebase-901 iphone13 shot shows the full title. The only h1 is at :965; the iphone13 Contents and layers-sheet shots I checked don't show the full ti",
+      "refute_why": "The finding holds. Before this change, phones showed the whole title 'Agrakh Nīmilkad Utheg — the Wide World' (rebase-901 shot). A-U8's phone block (index.html:850-851) adds nowrap plus an ellipsis, and the review-mobile-9 iphone13 shot cuts it to '— the …'. Its accept file declares only the header ",
+      "severity_why": "The A-U8 one-row phone header visibly ellipsizes the '— the Wide World' gloss (confirmed in the iphone13 shot), but the chart's own name stays on screen and the full text remains in the DOM and page title, so it is a visible phone defect and not a dropped name, class or control.",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "The A-U8 phone header rule (nowrap with an ellipsis) cuts '— the Wide World' from the chart's title on iphone13, pixel7 and landscape, and the full title appears nowhere else on a phone. This is a visible phone defect inside the one-row-header rule, not a dropped map name."
+      },
+      "done_when": "In a fresh atlas capture on iphone13, pixel7 and landscape, the full text 'Agrakh Nīmilkad Utheg — the Wide World' is visible without an ellipsis (header h1 scrollWidth <= clientWidth, or the sheet heading shows it), chrome_cover.whole <= 0.12, and the desktop and desktop2x shots stay within 0.5% of the reference.",
+      "same_as": ""
+    },
+    {
+      "uid": "L5.r0.2",
+      "lens": "L5",
+      "title": "A failed full-plate download drops the 720 px city preview a phone already shows, leaving no plate at all",
+      "where": "maps-site/index.html:2635 (cityPlate: im.onload=im.onerror=function(){ov.setUrl(url);})",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "diff",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9c.diff, maps-site/index.html hunk @@ -1949,6 +2620,26 @@ (cityPlate): the onerror path calls ov.setUrl(url) as well, so the loaded preview's <img> src is replaced by the failed 2.1 MB overlay-Epeshu.jpg (1.3 MB Summarch)"
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9c && sed -n 2628,2640p maps-site/index.html && ls -l maps-site/art/overlay-Epeshu.jpg maps-site/art/overlay-Epeshu-720.jpg",
+      "fix": "At maps-site/index.html:2635, call ov.setUrl(url) only from im.onload and do nothing on im.onerror, so the preview stays in place when the full plate fails.",
+      "unit_hint": "A-U11",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "maps-site/index.html:2635 sets im.onload=im.onerror=ov.setUrl(url). Ran the real cityPlate block in node (stub L/Image, coarse pointer, full fetch erroring): img src went from overlay-Epeshu-720.jpg to overlay-Epeshu.jpg (2,171,695 B; preview 105,415 B) after the error. Leaflet 1.9.4 setUrl assigns _image.src directly, no errorOverlayUrl, listeners already off, so no restore. The blank plate follo",
+      "refute_why": "Confirmed. In cityPlate (maps-site/index.html:2635) the probe runs im.onload=im.onerror=function(){ov.setUrl(url)}. In Leaflet 1.9.4, setUrl just sets _image.src=url. The plate's options set no errorOverlayUrl, so on failure the loaded 105 KB preview is replaced by the 2.17 MB plate that failed and ",
+      "severity_why": "cityPlate at maps-site/index.html:2635 also calls ov.setUrl(url) on the Image's onerror, so a failed full download replaces an already loaded 720 px preview with a broken image; it needs a network failure and is no worse than having no preview at all, but it is a visible phone defect with a trivial ",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "In cityPlate, im.onerror calls ov.setUrl(url), so if the full plate fails to fetch on a coarse pointer, the 720 px preview already on screen is swapped for the broken full image and the city plate goes blank."
+      },
+      "done_when": "On a coarse-pointer profile, set up a Playwright route that aborts art/overlay-Epeshu.jpg and open #chart=Epēshu. After 10 s the city overlay <img> src still ends in overlay-Epeshu-720.jpg with naturalWidth > 0. With the route removed, the src becomes overlay-Epeshu.jpg, as A-U11 requires.",
+      "same_as": ""
+    },
+    {
+      "uid": "L5.r0.3",
+      "lens": "L5",
+      "title": "Vendored Lora keeps only the latin and latin-ext subsets, so the Contents 'Roads & Waters' icon (≈, U+2248) loses the Lora math glyph Google served and falls back to the system serif on desktop",
+      "where": "maps-site/index.html:18-33 (@font-face list) and :1046 (<span class=\"tg\">≈</span> inside .tcard, font-family 'Lora','Lora fb',serif)",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "ls maps-site/vendor/fonts | grep -c lora-math prints 0. The fontsource Lora 5.3.0 package (the Google subsets) has a lora-math face whose unicode-range includes U+2216-22FF, and that face's cmap contains ≈ (a parse of lora-math-400-normal.woff lists ≈≥≤). Neither the latin and latin-ext faces nor 'Lora fb' (U+0000-036F, 1D00-1EFF, 2000-20CF, 2100-2122) cover U+2248."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9c && ls maps-site/vendor/fonts | grep -c lora-math; grep -o 'U+2216-22FF' /tmp/claude-0/s/848456082722/scratchpad/cdn-atlas/_x/@fontsource/lora/400.css; grep -n 'class=\"tg\">≈' maps-site/index.html",
+      "fix": "Amend D3's file list to vendor @fontsource/lora 5.3.0 lora-math-400-normal.woff2 (plus OFL) with its fontsource unicode-range @font-face. Record its sha in maps-site/vendor/SHA256SUMS, and declare its first-view bytes if the Contents view requests it.",
       "unit_hint": "D3",
       "severity": "nit",
       "severity_source": "vote",
-      "reproduce_out": "grep/cmap: index.html:1046 ≈ in .tcard (font 'Lora','Lora fb',serif; .tg sets no family). Vendored Lora faces are latin/latin-ext only; their unicode-ranges and 'Lora fb' exclude U+2248. Only lora-math has ≈ (latin, latin-ext print none); vendored woff2 sha256 = fontsource's. unicode.json math covers U+2216-22FF; diff removed the Google Lora link; capture FONT_SUBSETS=['latin-ext','latin']. So ≈ f",
-      "refute_why": "The finding is accurate. The ≈ badge (maps-site/index.html:1046) was there before this change, and .tcard sets it in 'Lora','Lora fb',serif. The vendored Lora faces are byte-identical to fontsource latin/latin-ext and have no ≈. Lora's math subset (U+2216-22FF) has it, and the removed Google css2 li",
-      "severity_why": "The vendored Lora faces (and the 'Lora fb' range) exclude U+2248, which fontsource ships only in Lora's math subset, so the Contents card's ≈ now falls back to Georgia/serif, but it is one decorative 22px glyph that still renders at the same size in a fixed 44px disc, far inside UG8's 0.5% tolerance",
+      "reproduce_out": "vendor/fonts: 0 lora-math files (only latin, latin-ext). No Lora or 'Lora fb' unicode-range covers U+2248. .tg (line 1046) inherits 'Lora','Lora fb',serif from .tcard, so it falls to serif. My cmap parse of fontsource lora-*-400 woff: math has U+2248; latin, latin-ext, symbols don't. Math face range includes U+2216-22FF. The diff removes the Google css2 Lora link. Checked statically, no browser re",
+      "refute_why": "The latin + latin-ext subset choice is declared and required. D3's accept file and its units.json entry name \"exactly\" the <family>-{latin,latin-ext} woff2 files for vendoring, and the index.html comment repeats \"latin + latin-ext only\". No gate or rule asks for Google's math or symbols subsets. The",
+      "severity_why": "Neither the vendored Lora faces nor 'Lora fb' cover U+2248, so the .tg icon now falls back to a system serif, but it is one decorative glyph still shown at the same size in its 44px circle, with no name or control lost and no evidence of UG8 drift beyond tolerance (that Google actually served Lora's",
       "final": "nit",
       "judge": {
         "severity": "nit",
-        "why": "Vendoring the Lora fonts (D3) kept only the latin and latin-ext subsets, so the ≈ badge on the Contents 'Ways & Waters' card is now drawn in the fallback serif instead of Lora; it is one glyph, it still renders, it stays inside UG8 tolerance, and the capture's latin-only Google Fonts stand-in cannot"
+        "why": "D3 vendors only Lora's latin and latin-ext subsets, as its unit names exactly, so the Contents '≈' (U+2248) icon falls back to the system serif. That is a small glyph-face change in one icon, not a dropped control or a gate failure."
       },
-      "done_when": "`grep -c 'U+2248' maps-site/index.html` prints at least 2, maps-site/vendor/fonts/lora-math-400-normal.woff2 exists, and on the desktop Contents view `document.fonts.check('16px Lora','≈')` is true with that face's status 'loaded'.",
+      "done_when": "`ls maps-site/vendor/fonts | grep -c lora-math` prints at least 1, and on desktop the Contents capture's `document.fonts.check('16px Lora','≈')` is true and the platform font CDP reports for the .tg span is Lora. UG10 stays within the declared growth.",
       "same_as": ""
     }
   ],
   "unverified": [],
   "dropped": [
     {
-      "uid": "L2.r0.2",
-      "lens": "L2",
-      "title": "The phone class (PHONE query) turns on for a fine pointer whenever a desktop window is 640 px wide or less",
-      "where": "maps-site/index.html:1154",
+      "uid": "L1.r0.1",
+      "lens": "L1",
+      "title": "The seeded city plan's bytes depend on whether the vendored IBM Plex Mono webfont has loaded when genCityCanvas runs, so the plan is not a pure function of the seed",
+      "where": "maps-site/index.html:3570 (g.font='19px \"IBM Plex Mono\", monospace' in genCityCanvas's watermark), made live by the D3 @font-face for 'IBM Plex Mono' 400 (/tmp/claude-0/s/848456082722/scratchpad/mobile-9c.diff, maps-site/index.html hunk, about line 20874)",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -471,13 +399,27 @@
         "severity": false
       },
       "why": "refuted",
-      "refute_why": "Width-only scoping is what the spec asks for. A-U8 (units.json:475, accept/A-U8.json:663) scopes the new layout to \"(max-width:640px), (max-height:500px) and (pointer:coarse)\". B0 already did the same"
+      "refute_why": "This predates the change. The pre-change maps-site/index.html already loaded IBM Plex Mono 400 from Google Fonts with swap, so in production the watermark at line 3570 already depended on whether the "
+    },
+    {
+      "uid": "L2.r0.1",
+      "lens": "L2",
+      "title": "The phone drawer and peek-card class is chosen by width alone, so a fine-pointer desktop window 640 px wide or narrower gets the phone path",
+      "where": "maps-site/index.html:1154 (PHONE matchMedia), :847 (drawer CSS block), :1486 (card opens at peek)",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": false
+      },
+      "why": "refuted",
+      "refute_why": "The query is the spec. Brief A16 orders \"(max-width:640px), (max-height:500px) and (pointer:coarse)\", and accept/A-U4.json bullet 2 declares those exact conditions. The width-only branch is older than"
     },
     {
       "uid": "L3.r0.1",
       "lens": "L3",
-      "title": "On a portrait phone the 'Layers of the chart' button opens the table sheet at full, so the open list hides the whole chart and undoes A-U1's layers-cover bound",
-      "where": "maps-site/index.html:1562 (drawerStop(SIDE.matches?'half':'full')); metric atlas.iphone13.chrome_cover.layers / atlas.pixel7.chrome_cover.layers",
+      "title": "Landscape side sheet hides 4 of the 16 layer rows below the fold: checkbox:#13-#16 cannot be reached in landscape",
+      "where": "maps-site/index.html:943 (landscape #tdrawer, top 50 px to bottom) with :886 (#tdrawer overlays column-count:2); metric atlas.landscape.reach / atlas.landscape.layers",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -485,72 +427,40 @@
         "severity": false
       },
       "why": "refuted",
-      "refute_why": "The growth is a declared change. A-U8, the unit that moved the layers list inside the sheet, lists chrome_cover.layers for iphone13, pixel7 and landscape in its declared_change_keys. A-U9 then set a n"
+      "refute_why": "The landscape #tdrawer is fixed with top:50px and bottom:0, and it has overflow:hidden auto (maps-site/index.html:868, 943). That makes it a scrolling sheet about 290 px tall, so rows 13-16 can be rea"
+    },
+    {
+      "uid": "L4.r1.1",
+      "lens": "L4",
+      "title": "The chooser's close button is labelled 'Close the card', but pressing it brings an open place card back instead of closing it",
+      "where": "maps-site/index.html:1023 (chooser-x label); maps-site/index.html:1473-1476 (shutChooser); maps-site/index.html:4286-4289 (the open card is veiled, then the close button is wired)",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": false
+      },
+      "why": "refuted",
+      "refute_why": "The label is a fixed, declared string. docs/mobile/README.md section 3 line 44 maps \"close control of a sheet, the tap chooser or the place card\" to \"Close the card\". units.json A-U3 (central ruling 2"
     },
     {
       "uid": "L5.r1.1",
       "lens": "L5",
-      "title": "On the landscape phone profile, 4 of the 16 layer toggles stay out of reach after the layers mark opens the side sheet",
-      "where": "maps-site/index.html:886 (#tdrawer .leaflet-control-layers-overlays{column-count:2}) with the SIDE sheet at :943; metric atlas.landscape.layers / atlas.landscape.reach in docs/mobile/captures/review-mobile-9.json",
+      "title": "Coarse-pointer marker pads: the IntersectionObserver observes each new icon on every layeradd and never unobserves, so every removed marker icon stays retained for the life of the page",
+      "where": "maps-site/index.html:1199-1206 (A-U4 pad block: new IntersectionObserver / map.on('layeradd') / seen.observe)",
       "severity_guess": "minor",
       "votes": {
-        "reproduce": true,
+        "reproduce": false,
         "refute": false,
         "severity": false
       },
       "why": "refuted",
-      "refute_why": "Rows 13-16 are in a sheet that scrolls, so they are reachable with one swipe. #tdrawer is overflow:hidden auto (index.html:868), fixed from top 50 to bottom 0 (:943), and touch-action:none is set only"
+      "refute_why": "An IntersectionObserver holds its targets weakly in every engine. Blink keeps observations as WeakMember and lets the target element keep them alive; WebKit and Gecko do the same. Leaflet's _removeIco"
     }
   ],
-  "gaps": [
-    "find loop stopped at its cap with survivors from L2"
-  ],
-  "polish_inserts": [
-    "- [ ] **Mobile 9 fix 1 · Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s) (USER REQUEST)** — Centrally, make the combiner take each meta.*_sha pin from the last unit or rebase capture that changed that file (atlas: after-M9-F1, ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1), regenerate docs/mobile/reviews/mobile-9.accept.json, and change no app code. (major; review mobile-9 code.C1; unit hint new; lane atlas).\n  - Done when: `node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F1, run \"Mobile 9 (fix 1)\" (mobile-build item \"Mobile 9 (fix 1)\").",
-    "- [ ] **Mobile 9 fix 2 · Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends (USER REQUEST)** — In maps-site/index.html makeBase, change the condition to `navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches` so fine-pointer desktops keep Leaflet's own updateWhenIdle default. (major; review mobile-9 L2.r0.1; unit hint A-U7; lane atlas).\n  - Done when: `grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F2, run \"Mobile 9 (fix 2)\" (mobile-build item \"Mobile 9 (fix 2)\")."
-  ],
-  "fix_units": [
-    {
-      "id": "mobile-9-F1",
-      "run": "Mobile 9 (fix 1)",
-      "lane": "atlas",
-      "kind": "logic",
-      "files": [
-        "maps-site/index.html",
-        "docs/mobile/accept/mobile-9-F1.json"
-      ],
-      "model": "sonnet",
-      "effort": "high",
-      "defects": [],
-      "depends_on": [],
-      "title": "Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s)",
-      "acceptance": [
-        "UG1-UG11 as every unit",
-        "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1."
-      ],
-      "from_review": "docs/mobile/reviews/mobile-9.json#code.C1"
-    },
-    {
-      "id": "mobile-9-F2",
-      "run": "Mobile 9 (fix 2)",
-      "lane": "atlas",
-      "kind": "logic",
-      "files": [
-        "maps-site/index.html",
-        "docs/mobile/accept/mobile-9-F2.json"
-      ],
-      "model": "sonnet",
-      "effort": "high",
-      "defects": [],
-      "depends_on": [],
-      "title": "Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends",
-      "acceptance": [
-        "UG1-UG11 as every unit",
-        "`grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false."
-      ],
-      "from_review": "docs/mobile/reviews/mobile-9.json#L2.r0.1"
-    }
-  ],
-  "filigree2_ready": false,
+  "gaps": [],
+  "polish_inserts": [],
+  "fix_units": [],
+  "filigree2_ready": true,
   "note_g9": "G9 also needs the staged Pages replay, both desktops re-captured and docs/mobile/final.json with ATLAS.tiers() per profile (central)"
 }

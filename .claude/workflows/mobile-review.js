@@ -14,7 +14,7 @@ export const meta = {
 const JOB = 'mobile-review'
 const A = (args && typeof args === 'object' && !Array.isArray(args)) ? args : {}
 const die = m => { throw new Error(JOB + ': ' + m) }
-const ARG_KEYS = ['item', 'lane', 'units', 'date', 'mode', 'repo', 'diff', 'cdnDir', 'maxRounds']
+const ARG_KEYS = ['item', 'lane', 'units', 'date', 'mode', 'repo', 'diff', 'cdnDir', 'maxRounds', 'start_ref', 'bridge', 'extra_units']
 for (const k of Object.keys(A)) if (!ARG_KEYS.includes(k)) die('unknown arg ' + k + ' (accepted: ' + ARG_KEYS.join(', ') + ')')
 const DATE = A.date
 const dayOk = d => { if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const [y, m, n] = d.split('-').map(Number); return m >= 1 && m <= 12 && n >= 1 && n <= [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] }

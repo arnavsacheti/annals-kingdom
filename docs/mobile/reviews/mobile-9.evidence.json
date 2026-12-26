@@ -5,7 +5,7 @@
   "compare_b0": {
     "exit": 1,
     "n": 1056,
-    "result": {
+    "output": {
       "agree": false,
       "differing_keys": [
         {
@@ -16,7 +16,7 @@
         {
           "key": "repo.sha.atlas",
           "a": "82914a386a72375ff5f5d97c990342fd9328acc5350c9a5e2b612f7fee4018dc",
-          "b": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+          "b": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
         },
         {
           "key": "repo.sha.server",
@@ -49,7 +49,7 @@
         {
           "key": "atlas.iphone13.first_load.bytes",
           "a": 729636,
-          "b": 765723
+          "b": 765726
         },
         {
           "key": "atlas.iphone13.first_load.requests",
@@ -59,7 +59,7 @@
         {
           "key": "atlas.iphone13.first_load.max_asset.bytes",
           "a": 211860,
-          "b": 83018
+          "b": 83021
         },
         {
           "key": "atlas.iphone13.first_load.by_cat.html_other.requests",
@@ -69,7 +69,7 @@
         {
           "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
           "a": 211860,
-          "b": 405775
+          "b": 405778
         },
         {
           "key": "atlas.iphone13.first_load.by_cat.data.bytes",
@@ -250,8 +250,8 @@
   },
   "compare_r1": {
     "exit": 1,
-    "n": 969,
-    "result": {
+    "n": null,
+    "output": {
       "agree": false,
       "differing_keys": [
         {
@@ -262,7 +262,7 @@
         {
           "key": "repo.sha.atlas",
           "a": "d5eb3e61077c4f0bec796d2fc043bee3732b9119592334747380894bbc0f410c",
-          "b": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+          "b": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
         },
         {
           "key": "repo.syntax.index",
@@ -287,7 +287,7 @@
         {
           "key": "atlas.iphone13.first_load.bytes",
           "a": 484535,
-          "b": 765723
+          "b": 765726
         },
         {
           "key": "atlas.iphone13.first_load.requests",
@@ -297,7 +297,7 @@
         {
           "key": "atlas.iphone13.first_load.max_asset.bytes",
           "a": 68392,
-          "b": 83018
+          "b": 83021
         },
         {
           "key": "atlas.iphone13.first_load.by_cat.html_other.requests",
@@ -307,7 +307,7 @@
         {
           "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
           "a": 68392,
-          "b": 405775
+          "b": 405778
         },
         {
           "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
@@ -551,29 +551,20 @@
     }
   },
   "accept": {
-    "lint_exit": 0,
-    "lint": {
-      "ok": true,
-      "errors": []
+    "combine": {
+      "out": "docs/mobile/reviews/mobile-9.accept.json",
+      "checks": 265,
+      "dropped": 743,
+      "invariants": 8,
+      "gates": 11,
+      "declared": 320
     },
-    "accept_exit": 1,
-    "result": {
+    "lint_exit": 0,
+    "accept_exit": 0,
+    "accept_result": {
       "unit": "review-mobile-9",
-      "pass": false,
-      "failing": [
-        {
-          "key": "meta.atlas_sha",
-          "op": "==",
-          "expected": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0",
-          "got": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
-        },
-        {
-          "key": "meta.index_sha",
-          "op": "==",
-          "expected": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
-          "got": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316"
-        }
-      ],
+      "pass": true,
+      "failing": [],
       "notes": {
         "atlas.desktop.shot_diff.1-contents": {
           "1-contents": 0
@@ -603,26 +594,30 @@
         "UG9": "voice read (sonnet/low) is outside the tool; VOCAB, jargon and the README listing are scored here"
       }
     },
-    "failing_n": 2,
-    "combine_stdout": {
-      "out": "docs/mobile/reviews/mobile-9.accept.json",
-      "checks": 262,
-      "dropped": 688,
-      "invariants": 8,
-      "gates": 11,
-      "declared": 320
-    }
+    "failing_n": 0,
+    "accept_failing": [],
+    "gates": [
+      "UG1",
+      "UG2",
+      "UG3",
+      "UG4",
+      "UG5",
+      "UG6",
+      "UG7",
+      "UG8",
+      "UG9",
+      "UG10",
+      "UG11"
+    ],
+    "waived": []
   },
   "drift": {
-    "drift_exit": 0,
-    "drift_self_test_exit": 0,
-    "drift_stdout": "ok   D0 filigree preludes identical\nok   D1 street-1-research.js: derived ok\nok   D1 street-2-plan.js: derived ok\nok   D1 street-3-build.js: derived ok\nok   D1 street-4-review.js: derived ok\nok   D2 street preludes identical\nok   D3 sandbox recipe in step with filigree-3\nok   D4 recordD verbatim\nok   D5 citations and street rulings ok\nok   D6 street-1-research.js: meta ok\nok   D6 street-2-plan.js: meta ok\nok   D6 street-3-build.js: meta ok\nok   D6 street-4-review.js: meta ok\nstreet drift: ok\n",
-    "self_test_stdout": "ok   self-test faithful copies pass; one-word R6 edit caught by D1 and D2\nstreet drift: ok\n"
+    "exit": 0,
+    "self_test_exit": 0
   },
   "manifest": {
     "atlas_exit": 0,
-    "sim_exit": null,
-    "stdout": ""
+    "sim_exit": null
   },
   "grep_missing": []
 }
