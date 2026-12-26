@@ -2210,12 +2210,28 @@ let renderTod = 0.34;      // visual time-of-day, decoupled from sim speed
 let fpsAvg = 60, degradeStep = 0, degradeTimer = 0;
 const ARCH_CACHE = new Map();
 
+// Device class, chosen once before the context exists (antialias and powerPreference are fixed at creation).
+// Presentation only: never the seed, the seeded streams or instance counts. Tablet takes desktop settings.
+let DEVICE = null;
+function chooseDevice(){
+  const q = new URLSearchParams(location.search).get('dc');
+  const forced = q === 'desktop' || q === 'tablet' || q === 'phone';
+  const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');
+  const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
+  // host hints only lower the starting rung inside the auto phone gate; they never change the class
+  const rung = !forced && cls === 'phone' && (mem > 0 && mem <= 2 || cores > 0 && cores <= 4) ? 1 : 0;
+  return {cls, phone: cls === 'phone', rung};
+}
+
 function initRenderer(){
-  renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, innerWidth <= 760 ? 1.6 : 2));
+  if(!DEVICE) DEVICE = chooseDevice();
+  renderer = DEVICE.phone ? new THREE.WebGLRenderer({antialias:false, powerPreference:'default'})
+                          : new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(DEVICE.phone ? Math.min(window.devicePixelRatio||1, DEVICE.rung ? 1 : 1.6)
+                                      : Math.min(window.devicePixelRatio||1, innerWidth <= 760 ? 1.6 : 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = DEVICE.phone ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   document.getElementById('app').appendChild(renderer.domElement);
   camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 2, CAM_FAR);
   window.addEventListener('resize', ()=>{
@@ -7182,7 +7198,8 @@ async function forgeWorld(seed){
     scene.add(hemiLight);
     sunLight = new THREE.DirectionalLight(0xfff4d8, 1.1);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
+    const shadowRes = DEVICE.phone ? 1024 : 2048;
+    sunLight.shadow.mapSize.set(shadowRes, shadowRes);
     sunLight.shadow.camera.near = 50;
     sunLight.shadow.camera.far = 7000;
     sunLight.shadow.bias = -0.0005;
