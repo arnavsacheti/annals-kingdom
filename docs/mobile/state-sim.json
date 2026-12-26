@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "item": "Mobile 10",
+  "item": "Mobile 13",
   "app_sha": {
     "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316",
     "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
@@ -187,6 +187,165 @@
       },
       "failing": [],
       "ref_before": "after-S-U1"
+    },
+    "S-U7": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/S-U7.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U7.json": "edbe95a9d26528dea6649f347e75d824175cf8386749fd4905c122a05cac478f",
+        "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316"
+      },
+      "failing": [
+        {
+          "expected": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":59.5,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":58,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":44,\"h\":44,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Watching ...",
+          "got": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":59.5,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":58,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":44,\"h\":44,\"primary\":true,\"reach\":0,\"bottom25\":true},{\"id\":\"button:Watching p...",
+          "key": "sim.iphone13.controls",
+          "op": "unchanged"
+        },
+        {
+          "expected": "[8,130,374,376]",
+          "got": "[8,70,374,376]",
+          "key": "sim.iphone13.ledger.rect",
+          "op": "unchanged"
+        },
+        {
+          "expected": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":59.5,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":58,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":44,\"h\":44,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Watching ...",
+          "got": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":59.5,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":58,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":44,\"h\":44,\"primary\":true,\"reach\":0,\"bottom25\":true},{\"id\":\"button:Watching p...",
+          "key": "sim.pixel7.controls",
+          "op": "unchanged"
+        },
+        {
+          "expected": "[8,130,396,481]",
+          "got": "[8,70,396,481]",
+          "key": "sim.pixel7.ledger.rect",
+          "op": "unchanged"
+        },
+        {
+          "expected": "56",
+          "got": "64",
+          "key": "sim.landscape.top_occupancy.px",
+          "op": "unchanged"
+        },
+        {
+          "expected": "0.165",
+          "got": "0.188",
+          "key": "sim.landscape.top_occupancy.frac",
+          "op": "unchanged"
+        },
+        {
+          "expected": "quickIcons",
+          "got": "hud",
+          "key": "sim.landscape.top_occupancy.who",
+          "op": "unchanged"
+        },
+        {
+          "expected": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":59.5,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":58,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":44,\"h\":44,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Watching ...",
+          "got": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":59.5,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":58,\"h\":44,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":44,\"h\":44,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Watching ...",
+          "key": "sim.landscape.controls",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.button:Found a village ⌖",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.button:Grant 5,000 gold",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.button:Raze building ⌖",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.textbox:dndHeightmap",
+          "op": "unchanged"
+        },
+        {
+          "expected": "null",
+          "got": "2",
+          "key": "sim.landscape.reach.textbox:[{\"name\":\"Epēshu\",\"kind\"",
+          "op": "unchanged"
+        },
+        {
+          "expected": "[12,142,460,184]",
+          "got": "[12,70,460,256]",
+          "key": "sim.landscape.ledger.rect",
+          "op": "unchanged"
+        },
+        {
+          "expected": "0.295",
+          "got": "0.41",
+          "key": "sim.landscape.ledger.cover",
+          "op": "unchanged"
+        },
+        {
+          "expected": "8",
+          "got": "10",
+          "key": "sim.landscape.ledger.controls",
+          "op": "unchanged"
+        },
+        {
+          "expected": "equal to after-S-U2",
+          "got": "2 more keys differ",
+          "key": "sim.landscape",
+          "op": "unchanged"
+        }
+      ],
+      "ref_before": "after-S-U2"
+    },
+    "S-U8": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: S-U7 is failed"
+        }
+      ],
+      "ref_before": null
+    },
+    "S-U9": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: S-U8 is skipped"
+        }
+      ],
+      "ref_before": null
+    },
+    "S-U10": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: S-U9 is skipped; S-U6 is not run"
+        }
+      ],
+      "ref_before": null
     }
   },
   "rebase": [
