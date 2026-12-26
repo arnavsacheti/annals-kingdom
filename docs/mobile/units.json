@@ -764,6 +764,38 @@
     "run": "Mobile 8"
   },
   {
+    "id": "M9-F1",
+    "run": "Mobile 9 (fix 1)",
+    "lane": "atlas",
+    "title": "Atlas: the city-mask tiles read as before D5, and the kept chart holds them offline",
+    "files": [
+      "maps-site/index.html",
+      "maps-site/sw.js",
+      "maps-site/data/offline-manifest.json",
+      "docs/mobile/accept/M9-F1.json"
+    ],
+    "kind": "logic",
+    "defects": [],
+    "depends_on": [],
+    "model": "sonnet",
+    "effort": "high",
+    "from_review": [
+      "docs/mobile/reviews/mobile-9.json#L1.r0.1",
+      "docs/mobile/reviews/mobile-9.json#L1.r0.2"
+    ],
+    "acceptance": [
+      "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/M9-F1.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
+      "sampleCityMask is byte-for-byte its pre-D5 source again: the one line D5 changed goes back to im.src='tiles/5/'+tx+'/'+ty+'.jpg' (no tv()), so repo.atlas_fn_sha.sampleCityMask in the capture equals B0's (docs/mobile/baseline.json; it starts e60b02d9) and UG3.atlas_fn_sha.sampleCityMask no longer fails. No other line of xmur3, mulberry32, genCityCanvas, washMake or sampleCityMask changes.",
+      "maps-site/sw.js serves the unversioned mask reads (same-origin GET tiles/5/<x>/<y>.jpg with no ?t=) cache-first from the raster cache atlas-raster-t<TILES_V>, like the ?t= rasters, so a TILES_V bump still renews them; no other request class changes kind, and the header comment says so in one line.",
+      "keepPack always adds, for every city whose plan comes from sampleCityMask, the base-era tiles/5 tiles its mask reads (the same tx0..tx1 x ty0..ty1 arithmetic as sampleCityMask, shared rather than copied, and without touching sampleCityMask), as the unversioned URL in atlas-raster-t<TILES_V>, whatever RETINA and the era; the drawer's 'about <n> MB' includes them (regenerate maps-site/data/offline-manifest.json with node tools/build-offline-manifest.js --atlas only if its listing must change; --check passes).",
+      "For RETINA in {0,1} and era in {base, -war, -imperial}, keepPack's list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae (shown by a page-side probe in the accept checks, not by reading code). After Keep and context.setOffline(true) under ?sw=1, a descent to each of the three gives a cityCanvasSha equal to the online one, with 0 failed requests for the mask tiles.",
+      "Online behaviour is otherwise unchanged: cityCanvasSha unchanged on all five profiles, desktop and desktop2x screenshots identical, and if the unversioned mask reads add requests to a measured phase, they are the pre-D5 behaviour and are declared by key in the accept file (with the count), nothing else.",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-26): this one unit answers review findings L1.r0.1 and L1.r0.2 together because both are the mask tile's URL. The review's C1-C5 (combined acceptance at each profile) are review-tool faults (a Chromium 141 start reference whose screenshots the container reset lost, and early units' pins not superseded by later units) and are fixed centrally in the review, not here; do not change code to satisfy them.",
+      "central ruling (2026-12-26, after the first run failed only on two scoring faults): (1) UG3's city-plan function pin now compares with B0, the track's start, not with the run's reference (rebase-34 already held D5's changed sampleCityMask, so restoring B0's line could never match it); (2) docs/mobile/accept/M9-F1.json declares declared_first_view_growth {bytes: 512, requests: 0} for the maskReads()/keepPack code (+387 B measured). The first run's implementation, replayed from its edit record, is /tmp/claude-0/s/848456082722/scratchpad/m9f1/M9-F1-run1.patch (unified diff of maps-site/index.html and maps-site/sw.js; the page it gives hashes ec5845ad..., the page the first run measured). With both rulings, that run's capture scores 0 failing keys. Apply the patch (patch -p0 or by hand), regenerate maps-site/data/offline-manifest.json with node tools/build-offline-manifest.js --atlas, check it with --check --atlas, and verify bullets 3-6 as the first run did (its probe: 142 mask entries in the pack for DPR 1 and 3 in every era; offline ?sw=1 cityCanvasSha equal to online for Tamaron, Sokundo, Kanae and Epeshu). Change it only where a check or a reviewer finding requires."
+    ]
+  },
+  {
     "id": "G9",
     "run": "Mobile 9",
     "title": "CENTRAL gate: atlas lane complete before Filigree 2",
@@ -1013,7 +1045,8 @@
       "no clock token added; status computed from cache contents; 0 console errors",
       "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
       "central ruling (2026-12-25, before the first run): this unit’s code lands in the served index.html, which every first view of the sim loads, so it may add up to 3,072 B to the iphone13 first load and 0 requests: the accept file sets declared_first_view_growth {bytes: 3072, requests: 0}, and the first_load byte keys that the HTML growth moves (first_load.bytes, first_load.max_asset.bytes, first_load.by_cat.html_other.bytes) are declared change keys on every profile, desktop included. No first-view request: offline-manifest.json is read when the ledger’s World tab row is first drawn, not at load. Spend only what the unit needs; never trim, reword or move code to land a byte count.",
-      "lane note (central, 2026-12-26): the atlas's D9 row (maps-site/index.html ~line 1579) first rounded the pack size to whole megabytes, so a 9.49 MB pack read 'about 9 MB', 5.2% short of the 5% bound; it now writes Number((bytes/1e6).toPrecision(2)) + ' MB' ('about 9.5 MB'). Round the sim's size the same way, so the visible 'about <n> MB' stays within 5% of the fetched bytes at any size."
+      "lane note (central, 2026-12-26): the atlas's D9 row (maps-site/index.html ~line 1579) first rounded the pack size to whole megabytes, so a 9.49 MB pack read 'about 9 MB', 5.2% short of the 5% bound; it now writes Number((bytes/1e6).toPrecision(2)) + ' MB' ('about 9.5 MB'). Round the sim's size the same way, so the visible 'about <n> MB' stays within 5% of the fetched bytes at any size.",
+      "central ruling (2026-12-26, after the first run failed): the rows must be reachable wherever the ledger opens on a touch screen. On touch screens wider than 760px the open ledger stacks above the HUD and minimap (z-index 21) and scrolls within the viewport (max-height calc(100dvh - 78px), overflow-y auto); screens taller than 600px still stop above the minimap; desktop (fine pointer) is unchanged. This necessarily moves three landscape keys, which docs/mobile/accept/D10.json now declares: sim.landscape.controls, sim.landscape.reach and sim.landscape.ledger (the ledger rect shrinks to the viewport; World, the fold button, the sliders and the World-tab controls become reachable; controls below the ledger's new bottom are reached by scrolling it). Do not undo the scroll rule to restore those keys. Proof: real taps at 844x340 and 932x430 open the ledger, the World tab and both rows, and fold the ledger, with 0 console errors. Leave out env(safe-area-inset-bottom) in that max-height (it moves safe_area.env_rules on the phones)."
     ],
     "run": "Mobile 12"
   },

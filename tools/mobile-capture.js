@@ -1430,7 +1430,8 @@ function gateResults(accept, cap, refOf, notes) {
             if (!deepEq(proj(a), proj(b))) add('UG3.clock_tokens.' + k + '.' + pw + '.multiset', 'equal to B0', 'differs')
           }
         }
-        for (const n of Object.keys(R0.atlas_fn_sha || {})) if (!rep.atlas_fn_sha || rep.atlas_fn_sha[n] !== R0.atlas_fn_sha[n]) add('UG3.atlas_fn_sha.' + n, 'unchanged', 'changed')
+        const F0 = ((refOf('B0') || {}).repo || R0).atlas_fn_sha || {}   // the city-plan functions are pinned to B0, the track's start, not to a moving reference: a unit restoring one must not fail against a reference that already held the change
+        for (const n of Object.keys(F0)) if (!rep.atlas_fn_sha || rep.atlas_fn_sha[n] !== F0[n]) add('UG3.atlas_fn_sha.' + n, 'equal to B0', 'changed')
       }
       // equal across profiles within a pixel-ratio class: at devicePixelRatio 1 the canvas text is hinted differently, so the 1x desktop is its own class (B0 finding, docs/mobile/README.md Instrument)
       for (const grp of [true, false]) {
@@ -1784,6 +1785,11 @@ async function selfTest() {
     ok('UG3: a substring of the new lines does not cover them', run(['performance.now() }', 'Math.random()*Date.now()']).length > 0, JSON.stringify(run(['performance.now() }'])))
     ok('UG3: the two whole lines cover exactly themselves', run(['function ladderTick(){ return performance.now() }', 'const seedJitter = Math.random()*Date.now()']).length === 0, JSON.stringify(run(['function ladderTick(){ return performance.now() }', 'const seedJitter = Math.random()*Date.now()'])))
     ok('UG3: a declared line that is in neither file fails', run(['const nothingLikeThisExists = Date.now()']).some(x => x.key === 'UG3.declared_clock_lines'))
+    {
+      const fr = (f, n) => ({...mkRepo(b0t), atlas_fn_sha: {sampleCityMask: f}}), B0f = {repo: fr('b0'), sim: B.sim}, Rf = {repo: fr('d5'), sim: B.sim}
+      const fn = (f) => gateResults({gates: ['UG3'], profiles: ['desktop'], baseline: 'R'}, {repo: fr(f), sim: B.sim}, n => n === 'B0' ? B0f : Rf, {}).filter(x => /atlas_fn_sha/.test(x.key))
+      ok('UG3: the city-plan pin compares with B0, not the baseline', fn('b0').length === 0 && fn('d5').length === 1, JSON.stringify([fn('b0'), fn('d5')]))
+    }
     const cap2 = {repo: mkRepo(cpt + 'const another = Math.random()\n'), sim: {desktop: {seeds}}}
     ok('UG3: an extra undeclared occurrence still fails beside declared lines', run(['function ladderTick(){ return performance.now() }', 'const seedJitter = Math.random()*Date.now()'], cap2).length > 0)
     const g3 = lintAccept({unit: 'FX', profiles: ['desktop'], gates: ['UG3'], waive: Object.fromEntries(ALL_GATES.filter(g => g !== 'UG3').map(g => [g, 'fixture without a tree'])), checks: []})

@@ -1,0 +1,357 @@
+{
+  "unit": "M9-F1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "clock": "virtual",
+  "files_touched": [
+    "maps-site/index.html",
+    "maps-site/sw.js",
+    "maps-site/data/offline-manifest.json",
+    "docs/mobile/accept/M9-F1.json"
+  ],
+  "gates": [
+    "UG1",
+    "UG2",
+    "UG3",
+    "UG4",
+    "UG5",
+    "UG6",
+    "UG7",
+    "UG8",
+    "UG9",
+    "UG10",
+    "UG11"
+  ],
+  "baseline": "rebase-34",
+  "declared_change_keys": [
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.iphone13.first_load.by_cat.html_other.bytes",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes",
+    "atlas.pixel7.first_load.by_cat.html_other.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.landscape.first_load.by_cat.html_other.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop.first_load.by_cat.html_other.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.desktop2x.first_load.by_cat.html_other.bytes"
+  ],
+  "mask": [],
+  "strings": [],
+  "checks": [
+    {
+      "key": "repo.atlas_fn_sha.sampleCityMask",
+      "op": "==",
+      "value": "e60b02d95f37dcbe1b014362e34e9434a20d82697daf406cd152299685c99dce",
+      "was": "3eafcaf93958317963bbc578877d7cbf320db349c82bd25d62e5cfa978cb67d7"
+    },
+    {
+      "key": "repo.atlas_fn_sha.xmur3",
+      "op": "==",
+      "value": "aa5dba1f3bc99cb962693dc3a9aebbd6adfa0ccaa254a7f189744953964d9a25",
+      "was": "aa5dba1f3bc99cb962693dc3a9aebbd6adfa0ccaa254a7f189744953964d9a25"
+    },
+    {
+      "key": "repo.atlas_fn_sha.mulberry32",
+      "op": "==",
+      "value": "5c6206458f3930b36d23c1049a42114353dad286be69be8b54ae43ababd028b1",
+      "was": "5c6206458f3930b36d23c1049a42114353dad286be69be8b54ae43ababd028b1"
+    },
+    {
+      "key": "repo.atlas_fn_sha.genCityCanvas",
+      "op": "==",
+      "value": "e02f117c31ef6dd03d6a7d927c345115176a48123824bfaac0ad33479bc56366",
+      "was": "e02f117c31ef6dd03d6a7d927c345115176a48123824bfaac0ad33479bc56366"
+    },
+    {
+      "key": "repo.atlas_fn_sha.washMake",
+      "op": "==",
+      "value": "2decf2772e17a94f5a5ccaec08130135815766bc2786a2cb46abcc40cb5a2e0e",
+      "was": "2decf2772e17a94f5a5ccaec08130135815766bc2786a2cb46abcc40cb5a2e0e"
+    },
+    {
+      "key": "atlas.iphone13.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.iphone13.first_load.requests",
+      "op": "==",
+      "value": 50,
+      "was": 50
+    },
+    {
+      "key": "atlas.iphone13.repeat_visit.requests",
+      "op": "==",
+      "value": 50,
+      "was": 50
+    },
+    {
+      "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 20,
+      "was": 20
+    },
+    {
+      "key": "atlas.iphone13.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 291521,
+      "was": 291521,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.iphone13.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.pixel7.first_load.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.pixel7.repeat_visit.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.pixel7.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 15,
+      "was": 15
+    },
+    {
+      "key": "atlas.pixel7.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 222616,
+      "was": 222616,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.pixel7.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.landscape.first_load.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.landscape.repeat_visit.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.landscape.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 15,
+      "was": 15
+    },
+    {
+      "key": "atlas.landscape.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 158522,
+      "was": 158522,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.landscape.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.desktop.first_load.requests",
+      "op": "==",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.desktop.repeat_visit.requests",
+      "op": "==",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.desktop.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 15,
+      "was": 15
+    },
+    {
+      "key": "atlas.desktop.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 158522,
+      "was": 158522,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.desktop.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.desktop2x.first_load.requests",
+      "op": "==",
+      "value": 164,
+      "was": 164
+    },
+    {
+      "key": "atlas.desktop2x.repeat_visit.requests",
+      "op": "==",
+      "value": 164,
+      "was": 164
+    },
+    {
+      "key": "atlas.desktop2x.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 135,
+      "was": 135
+    },
+    {
+      "key": "atlas.desktop2x.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 1484035,
+      "was": 1484035,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.desktop2x.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.shot_diff.1-contents",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.2-whole-chart",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.3-layers",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.4-place-card",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.1-contents",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.3-layers",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.4-place-card",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-34"
+    }
+  ],
+  "unscored": [
+    "maps-site/sw.js serves the unversioned mask reads (same-origin GET tiles/5/<x>/<y>.jpg with no ?t=) cache-first from the raster cache atlas-raster-t<TILES_V>, like the ?t= rasters, so a TILES_V bump still renews them; no other request class changes kind, and the header comment says so in one line.",
+    "keepPack always adds, for every city whose plan comes from sampleCityMask, the base-era tiles/5 tiles its mask reads (the same tx0..tx1 x ty0..ty1 arithmetic as sampleCityMask, shared rather than copied, and without touching sampleCityMask), as the unversioned URL in atlas-raster-t<TILES_V>, whatever RETINA and the era; the drawer's 'about <n> MB' includes them (regenerate maps-site/data/offline-manifest.json with node tools/build-offline-manifest.js --atlas only if its listing must change; --check passes).",
+    "For RETINA in {0,1} and era in {base, -war, -imperial}, keepPack's list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae (shown by a page-side probe in the accept checks, not by reading code). After Keep and context.setOffline(true) under ?sw=1, a descent to each of the three gives a cityCanvasSha equal to the online one, with 0 failed requests for the mask tiles.",
+    "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+    "central note (2026-12-26): this one unit answers review findings L1.r0.1 and L1.r0.2 together because both are the mask tile's URL. The review's C1-C5 (combined acceptance at each profile) are review-tool faults (a Chromium 141 start reference whose screenshots the container reset lost, and early units' pins not superseded by later units) and are fixed centrally in the review, not here; do not change code to satisfy them."
+  ],
+  "note": "For central: UG3 compares repo.atlas_fn_sha with the baseline (rebase-34, which holds the D5 sha of sampleCityMask), so restoring the B0 sha as bullet 2 requires will read as changed there; declared_change_keys does not cover repo keys. UG10 allows 0 bytes of first-view growth because no bullet declares any.",
+  "declared_first_view_growth": {
+    "bytes": 512,
+    "requests": 0
+  }
+}

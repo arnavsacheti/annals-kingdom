@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "item": "Mobile 8",
+  "item": "Mobile 9 (fix 1)",
   "app_sha": {
-    "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+    "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316",
     "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
   },
   "baselines": {
@@ -258,28 +258,42 @@
       "ref_before": "after-A-U6"
     },
     "A-U12": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/A-U12.json",
       "files_sha": {
-        "POLISH.md": "a5ff769f184e5a2e6c77eb786b573397441d6e97d329108d7c4fcb218d866a53",
-        "docs/mobile/captures/A-U12.json": null
+        "POLISH.md": "dfe777d98122bd0c69d8d0a24a1aed7fd65c9541651d2da89653e6660179d51a",
+        "docs/mobile/captures/A-U12-pinch.json": "5b4530d21a5e0506edcc14db8e7dc7d53314391987a62af9faaf0227401b45cc",
+        "docs/mobile/captures/A-U12.json": "07fbd793b206c3c9c9646c6511413e91d68d66f8f0b954120164062cfae45ab0"
+      },
+      "failing": [],
+      "ref_before": "rebase-32"
+    },
+    "M9-F1": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/M9-F1.json",
+      "files_sha": {
+        "docs/mobile/accept/M9-F1.json": "86c8bb12e8a183acfd0b9bd8de65256ac057b244e393a86015d08d0479a38e5e",
+        "maps-site/data/offline-manifest.json": "8ac7c4fbd635df8a6c42a9860373985f50f6d0cca79e666acabd3a8ed0dd655b",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0",
+        "maps-site/sw.js": "c91ddb2300a185988991d4f544069fa44bf27e3ec912d69d7974436a5585fd61"
       },
       "failing": [
         {
-          "key": "review.acceptance.major",
-          "op": "loop",
-          "expected": "no surviving blocker or major",
-          "got": "Bullet 1 unmet: the unit's capture holds no night/day pinch LoAF numbers and was not taken at --cpu 4 :: docs/mobile/captures/A-U12.json, the unit's only changed file, has meta.cpu=1 and throttle=null. All five profiles' atlas.<profile>.timing hold only wall_ms, with no night_loaf p95, frames or ove"
+          "expected": "unchanged",
+          "got": "changed",
+          "key": "UG3.atlas_fn_sha.sampleCityMask",
+          "op": "gate"
         },
         {
-          "key": "review.acceptance.major",
-          "op": "loop",
-          "expected": "no surviving blocker or major",
-          "got": "The pinch LoAF figures are page-load frames, not pinch frames, so the night/day verdict is invalid :: extraLoaf installs a buffered long-animation-frame observer before goto and never clears window.__loaf before touchStart, so p95 of the 4 entries is the largest frame since page load. I reproduced i"
+          "expected": "<= 765336",
+          "got": "765723",
+          "key": "UG10.atlas.iphone13.bytes",
+          "op": "gate"
         }
       ],
-      "ref_before": "after-A-U7"
+      "ref_before": "rebase-34"
     }
   },
   "rebase": [
@@ -703,6 +717,46 @@
       },
       "reason": "unit passed",
       "ref": "after-A-U7"
+    },
+    {
+      "before_unit": "A-U12",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "app_sha_after": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "reason": "app file(s) changed outside the loop: index.html",
+      "ref": "rebase-32"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U12",
+      "app_sha_before": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "app_sha_after": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U12"
+    },
+    {
+      "before_unit": "M9-F1",
+      "app_sha_before": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "app_sha_after": {
+        "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "reason": "app file(s) changed outside the loop: index.html",
+      "ref": "rebase-34"
     }
   ]
 }

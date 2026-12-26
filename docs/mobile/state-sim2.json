@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "item": "Mobile 11",
+  "item": "Mobile 12",
   "app_sha": {
-    "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
-    "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+    "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd",
+    "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -237,6 +237,42 @@
       },
       "failing": [],
       "ref_before": "after-S-U4"
+    },
+    "D8": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/D8.json",
+      "files_sha": {
+        "docs/mobile/accept/D8.json": "12cf031cb1237e488d1e76cea7cab7928a412c94ae77f93c03df2ae1c663c78d",
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "offline-manifest.json": "e2ea2685e6a6a3d0696424a2f9c170e608f3fb6a1a1d0ee24e9039a82ba24fde",
+        "sw-kill.js": "ffb4fd9eb529183225701cdb560d78e839ca3935e485ae57c5dba6183681906b",
+        "sw.js": "92f2d248a3beacaca42e26e70ac2c3bb26049d32f81e517807b90b8b1ba94f88"
+      },
+      "failing": [],
+      "ref_before": "rebase-29"
+    },
+    "D10": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/D10.json",
+      "files_sha": {
+        "docs/mobile/accept/D10.json": "3b6e33d7723e51c83fd98907d3605e9831bb82ca7317fc407c07a19a7f3744c1",
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac"
+      },
+      "failing": [],
+      "ref_before": "after-D8"
+    },
+    "S-U6": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U6.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U6.json": "ce754c00ec5f025dbccaddae9a8b816504563ce83a19b42ed77f9746f6c1dd69",
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd"
+      },
+      "failing": [],
+      "ref_before": "after-D10"
     }
   },
   "rebase": [
@@ -616,6 +652,61 @@
       },
       "reason": "unit passed",
       "ref": "after-S-U5"
+    },
+    {
+      "before_unit": "D8",
+      "app_sha_before": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "app file(s) changed outside the loop: maps-site/index.html",
+      "ref": "rebase-29"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D8",
+      "app_sha_before": {
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-D8"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D10",
+      "app_sha_before": {
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-D10"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U6",
+      "app_sha_before": {
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U6"
     }
   ]
 }

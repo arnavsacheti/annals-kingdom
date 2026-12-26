@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.3] — 2026-12-26
+- The sim kept for the table (Mobile 12): the sim has its own offline worker, scoped to the
+  sim page alone (network-first page, cache-first `vendor/` and fonts, a kill switch in
+  `sw-kill.js`, registered only where it is safe); on a touch screen the ledger's World tab
+  offers "Keep the realm for the table" with its size and "Keep the chronicle lit" (holds
+  the screen awake while the page is shown). On a turned phone the open ledger stacks above
+  the HUD and scrolls, so the new rows stay in reach.
+- Rotating or resizing a phone re-sizes the 3D view once, at the device class's pixel
+  ratio, after the resize settles; the Charts canvas is capped at twice its size on screen.
+- Lane reviews score one combined acceptance built in code (`tools/mobile-combine-accept.js`).
+
 ## [0.12.0-alpha.2] — 2026-12-26
 - The sim within reach on a phone (Mobile 10): every control is at least 44 px with 13 px
   HUD text, and the page may be zoomed again; "Hide the court" leaves a "Return the court"
