@@ -1243,7 +1243,7 @@ function swOn(){
       tileSize:256,noWrap:true,bounds:tileBounds,detectRetina:true,keepBuffer:4,
       attribution:ATTR};
     // set only when asked: an undefined key would override Leaflet's own mobile default
-    if(navigator.connection&&navigator.connection.saveData)o.updateWhenIdle=true;
+    if(navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches)o.updateWhenIdle=true;
     return L.tileLayer(path+'{z}/{x}/{y}.jpg?t='+TILES_V,o);
   }
   var BASES={

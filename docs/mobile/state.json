@@ -3,7 +3,7 @@
   "item": "Mobile 9 (fix 2)",
   "app_sha": {
     "index.html": "c7c1427914d6357fb11137ce34c06542cd9a161d2ef9d913d89277534b7d512d",
-    "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+    "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -283,21 +283,15 @@
       "ref_before": "rebase-35"
     },
     "M9-F2": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/M9-F2.json",
       "files_sha": {
-        "docs/mobile/accept/M9-F2.json": "35379457f3e36c67cbbca3c23d60d50c135e8e76b6b30bc5b7fa08bd6ac0238c",
-        "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+        "docs/mobile/accept/M9-F2.json": "08216a17486b1f7d970a397949c059f4597c81842b1b16d50d916d1abbc7ecaf",
+        "maps-site/data/offline-manifest.json": "3d8b494bdee64ca539897f88f2b63117fcdf24778f54f4eeecab525bd44e8d95",
+        "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
       },
-      "failing": [
-        {
-          "key": "review.desktop.major",
-          "op": "loop",
-          "expected": "no surviving blocker or major",
-          "got": "Atlas offline manifest left stale: `build-offline-manifest.js --atlas --check` now fails :: This is outside the desktop lens proper, but the unit's diff causes it. The diff adds 40 bytes to maps-site/index.html (272154 -> 272194). maps-site/data/offline-manifest.json still records {\"bytes\": 272154, "
-        }
-      ],
+      "failing": [],
       "ref_before": "rebase-37"
     }
   },
@@ -802,6 +796,20 @@
       },
       "reason": "app file(s) changed outside the loop: index.html",
       "ref": "rebase-37"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "M9-F2",
+      "app_sha_before": {
+        "index.html": "c7c1427914d6357fb11137ce34c06542cd9a161d2ef9d913d89277534b7d512d",
+        "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
+      },
+      "app_sha_after": {
+        "index.html": "c7c1427914d6357fb11137ce34c06542cd9a161d2ef9d913d89277534b7d512d",
+        "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
+      },
+      "reason": "unit passed",
+      "ref": "after-M9-F2"
     }
   ]
 }
