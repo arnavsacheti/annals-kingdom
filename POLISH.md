@@ -317,6 +317,27 @@ Agents never run git.
     filter confirmed live (invert(1) brightness(0.92) saturate(0.6)). Night is not slower than
     day, so "Mobile later · night tiles" is not inserted; Mobile 15 still pinches night on a real
     phone.
+- [ ] **Mobile 9 fix 1 · The city-mask tiles read as before D5, and the kept chart holds them offline (USER REQUEST)** —
+  Mobile 9's first review (2026-12-26, docs/mobile/reviews/mobile-9.json) kept four majors. Two are
+  real and share one cause, the mask tile's URL: D5 made sampleCityMask read `tv('tiles/5/...')`,
+  breaking UG3's "the diff touches none of sampleCityMask" (every city plan still came out
+  identical), and "Keep this chart" keeps tiles/5 only on a retina screen in the base era, so
+  offline an invented town's plan could change (L1.r0.1, L1.r0.2). Unit M9-F1 restores the line,
+  lets the atlas worker hold the unversioned mask reads, and always keeps them in the pack.
+  - Done when: M9-F1 passes (docs/mobile/units.json), then a re-run of Mobile 9 leaves no blocker
+    or major.
+  - The other two majors (C1, C4; with C2, C3, C5, one per profile) are faults in the review's
+    combined acceptance, not in the atlas: its start reference rebase-9 was captured on Chromium
+    141 and its screenshots were lost in the container reset (every city canvas hash matches
+    across all units on one browser and differs only between 141 and 159), and it strings all
+    17 units' checks together, so early pins (header 116 px, hover 32) fail after later units
+    changed them on purpose. Fixed centrally before the re-run: a Chromium 159 capture of the
+    lane's starting tree, and later units' pins replace earlier ones for the same key.
+  - Carry (Mobile 9 review, four minors and a nit, for the re-run and Mobile 15): the worker can
+    raise "A newer chart has been drawn" on a page already served the new page (L3.r0.1); a card at
+    peek covers the thumb bar (L3.r0.3); the one-row phone header cuts the atlas title and nothing
+    shows it whole (L5.r0.1); on touch screens a failed full-plate fetch blanks a loaded preview
+    (L5.r0.2); the coarse-pointer pad observer never unobserves removed icons (L5.r0.3).
 - [ ] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
   diff and its captures (delay-not-drop, desktop identity, tap correctness, bytes, voice). Each
   finding is reproduced and refuted; an opus/high judge rules. Surviving majors become fix items

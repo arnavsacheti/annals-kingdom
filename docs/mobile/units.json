@@ -764,6 +764,37 @@
     "run": "Mobile 8"
   },
   {
+    "id": "M9-F1",
+    "run": "Mobile 9 (fix 1)",
+    "lane": "atlas",
+    "title": "Atlas: the city-mask tiles read as before D5, and the kept chart holds them offline",
+    "files": [
+      "maps-site/index.html",
+      "maps-site/sw.js",
+      "maps-site/data/offline-manifest.json",
+      "docs/mobile/accept/M9-F1.json"
+    ],
+    "kind": "logic",
+    "defects": [],
+    "depends_on": [],
+    "model": "sonnet",
+    "effort": "high",
+    "from_review": [
+      "docs/mobile/reviews/mobile-9.json#L1.r0.1",
+      "docs/mobile/reviews/mobile-9.json#L1.r0.2"
+    ],
+    "acceptance": [
+      "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/M9-F1.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
+      "sampleCityMask is byte-for-byte its pre-D5 source again: the one line D5 changed goes back to im.src='tiles/5/'+tx+'/'+ty+'.jpg' (no tv()), so repo.atlas_fn_sha.sampleCityMask in the capture equals B0's (docs/mobile/baseline.json; it starts e60b02d9) and UG3.atlas_fn_sha.sampleCityMask no longer fails. No other line of xmur3, mulberry32, genCityCanvas, washMake or sampleCityMask changes.",
+      "maps-site/sw.js serves the unversioned mask reads (same-origin GET tiles/5/<x>/<y>.jpg with no ?t=) cache-first from the raster cache atlas-raster-t<TILES_V>, like the ?t= rasters, so a TILES_V bump still renews them; no other request class changes kind, and the header comment says so in one line.",
+      "keepPack always adds, for every city whose plan comes from sampleCityMask, the base-era tiles/5 tiles its mask reads (the same tx0..tx1 x ty0..ty1 arithmetic as sampleCityMask, shared rather than copied, and without touching sampleCityMask), as the unversioned URL in atlas-raster-t<TILES_V>, whatever RETINA and the era; the drawer's 'about <n> MB' includes them (regenerate maps-site/data/offline-manifest.json with node tools/build-offline-manifest.js --atlas only if its listing must change; --check passes).",
+      "For RETINA in {0,1} and era in {base, -war, -imperial}, keepPack's list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae (shown by a page-side probe in the accept checks, not by reading code). After Keep and context.setOffline(true) under ?sw=1, a descent to each of the three gives a cityCanvasSha equal to the online one, with 0 failed requests for the mask tiles.",
+      "Online behaviour is otherwise unchanged: cityCanvasSha unchanged on all five profiles, desktop and desktop2x screenshots identical, and if the unversioned mask reads add requests to a measured phase, they are the pre-D5 behaviour and are declared by key in the accept file (with the count), nothing else.",
+      "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+      "central note (2026-12-26): this one unit answers review findings L1.r0.1 and L1.r0.2 together because both are the mask tile's URL. The review's C1-C5 (combined acceptance at each profile) are review-tool faults (a Chromium 141 start reference whose screenshots the container reset lost, and early units' pins not superseded by later units) and are fixed centrally in the review, not here; do not change code to satisfy them."
+    ]
+  },
+  {
     "id": "G9",
     "run": "Mobile 9",
     "title": "CENTRAL gate: atlas lane complete before Filigree 2",
