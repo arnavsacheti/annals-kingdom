@@ -436,6 +436,11 @@ Agents never run git.
     so 8 atlas keys read "missing" with maps-site/index.html unchanged. The tool now leaves out a
     surface the reference lacks while that surface's file is the reference's; S-U4's final page
     (with the first fixer's 30 fps cap pacing fix) was rebuilt byte-for-byte and starts the rerun.
+  - Fourth run (2026-12-26): S-U4 passed. S-U5's code met every check but the epeshu overview
+    triangle count (21,420 lower everywhere): the capture's hidden-tab probe used to tick the opening
+    camera flight inside Epēshu's LOD switch before the views; with the required pause it no longer
+    does. Those five keys are now declared in S-U5's accept file, and S-U5's page, rebuilt
+    byte-for-byte, starts the rerun.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
