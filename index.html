@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Annals — a living kingdom</title>
 <meta name="description" content="A procedurally generated medieval realm that lives on its own: harvests and plagues, dynasties and wars, dragons and omens — while its chronicle writes itself. Every seed forges a different kingdom.">
 <meta name="theme-color" content="#2b2320">
@@ -216,7 +216,9 @@ body.aiming #app canvas{cursor:crosshair}
 #mapOverlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
   background:rgba(16,11,6,.72)}
 #mapOverlay.hidden{display:none}
-#mapPanel{position:relative;padding:10px;width:min(88vh,88vw);height:min(88vh,88vw)}
+/* the chart leaves a band below it or beside it for its close button, so no name lies under the button */
+#mapPanel{position:relative;padding:10px;width:min(88vh,88vw,max(100vh - 82px,100vw - 294px));
+  height:min(88vh,88vw,max(100vh - 82px,100vw - 294px))}
 #mapCv{display:block;width:100%;height:100%;border:1px solid var(--rule);border-radius:2px;cursor:crosshair}
 #mapTitle{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;
   padding:3px 22px;font-variant:small-caps;font-size:20px;letter-spacing:.06em;color:var(--ink);white-space:nowrap;
@@ -227,6 +229,12 @@ body.aiming #app canvas{cursor:crosshair}
   color:#f4ecd8;text-shadow:0 1px 3px rgba(0,0,0,.95)}
 #mapArtToggle{position:absolute;right:20px;top:20px;z-index:3}
 #mapArtToggle.hidden{display:none}
+#mapClose,#courtTab{min-width:44px;min-height:44px;white-space:nowrap;
+  background:linear-gradient(175deg,var(--parch),var(--parch2))}
+#mapClose{position:fixed;right:calc(8px + var(--sar, 0px));bottom:calc(8px + var(--sab, 0px))}
+/* the way back from a hidden court; the herald's card rides above it */
+#courtTab{position:fixed;left:50%;bottom:calc(8px + var(--sab, 0px));transform:translateX(-50%);z-index:23}
+#courtTab:not(.hidden)~#beatCard{bottom:calc(60px + var(--sab, 0px))}
 
 /* ---------- small screens: same kingdom, folded for the pocket ---------- */
 @media (max-width: 760px){
@@ -260,7 +268,7 @@ body.aiming #app canvas{cursor:crosshair}
   #camFrame{inset:4px}
   #stats{bottom:auto;top:calc(108px + env(safe-area-inset-top));right:8px}
   #minimap{display:none}
-  #mapPanel{width:94vw;height:94vw}
+  #mapPanel{width:min(94vw,max(100vh - 82px,100vw - 294px));height:min(94vw,max(100vh - 82px,100vw - 294px))}
   #mapTitle{font-size:16px;padding:2px 14px}
   .ubtn{padding:8px 12px;font-size:14px}
   #drawer .drow{flex-wrap:wrap;row-gap:6px}
@@ -301,6 +309,121 @@ body.aiming #app canvas{cursor:crosshair}
 #errbox pre{font-size:12px;color:#7a3020;white-space:pre-wrap;text-align:left;margin:10px 0;
   font-family:Consolas,monospace;max-height:200px;overflow:auto}
 .hidden{display:none!important}
+/* ---------- fingers: 44 px targets and 13 px text; placed last so it wins over the rules above ---------- */
+@media (pointer:coarse){
+  /* page zoom stays open on the chrome; double-tap zoom does not, and a pinch begun on a chart name must not zoom the page
+     (once zoomed, the map lets a pinch undo it) */
+  *,.zoomed canvas,.zoomed .lbl{touch-action:manipulation}
+  .lbl{touch-action:none}
+  #hud .hudlink,#monTxt:not(:empty),#speeds button,#warStrip,.ubtn,.mythrow button,#drawerTabs button,#drawerHandle,
+  #chronHead button,#chronChips button,#overlayRow button,#errbox button,#inspector .ih .x,#inspector .irow .tn{
+    min-width:44px;min-height:44px}
+  #hud .hudlink,#monTxt:not(:empty),#warStrip,#inspector .ih .x,#inspector .irow .tn{display:inline-flex;align-items:center;justify-content:center}
+  #monTxt:not(:empty){gap:.3em}
+  #quickIcons button{width:44px;height:44px}
+  #drawerTabs{gap:2px;padding:0 6px}
+  #drawerTabs #drawerFold{font-size:14px}
+  .hrow,.ce:not(.year):not(.reign){min-height:44px}
+  #inspector .tree .tn{display:inline-block;min-width:44px;line-height:44px}
+  .uin,#dndHeightmap{min-height:44px}
+  /* 16 px keeps iOS from zooming the page when a field takes focus */
+  .uin,#dndSettlements{font-size:16px!important}
+  .srow input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent}
+  .srow input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(120,95,40,.35)}
+  .srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;
+    border-radius:50%;background:#8a6f2a;border:2px solid var(--parch)}
+  .srow input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(120,95,40,.35)}
+  .srow input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#8a6f2a;border:2px solid var(--parch)}
+  #hud .hudlink,.ce .d,#chronChips button,#beatCard .bd,.ovTitle,
+  .actrow .ubtn,.mythrow button,#overlayRow button,.hp-sub,.dhint,.flash,#inspector .ih .kd,#inspector .tree,
+  #inspector .ts,#stats,#minimap .mmHint,#mapFooter{font-size:13px}
+  #tab-world label,#dndHeightmap{font-size:13px!important}
+  #speeds{gap:0}
+  #speeds button{padding:0 2px}
+  #chronHead,#chronChips{flex-shrink:0;padding-top:0;padding-bottom:0}
+  #chronChips{gap:2px;padding:0 2px}
+  #chronChips button{flex-shrink:0;padding:0 4px}
+  #drawer .drow{flex-wrap:wrap}
+  /* --hud-b (the masthead's foot) and --top-b (the foot of the band under it: ledger tab and war strip) are measured in initUI */
+  #warStrip{top:calc(var(--hud-b, 106px) + 6px);left:109px;right:8px;margin:0 auto;transform:none;width:fit-content;
+    white-space:normal;text-align:center;z-index:17}
+  #drawer,#drawerHandle{top:calc(var(--hud-b, 106px) + 6px)}
+  /* ledger 21 < director 22 < card 23 < court buttons 24 < overlays 25 */
+  #drawer{z-index:21;max-height:calc(100dvh - var(--hud-b, 106px) - 20px);overflow-y:auto}
+  #stats{top:calc(var(--top-b, 156px) + 6px);bottom:auto;left:109px;right:auto;z-index:17}
+  #inspector{z-index:23;overflow-y:auto;overscroll-behavior:contain}
+  #inspector .ih,#inspector .ibtns{position:sticky;z-index:1}
+  #inspector .ih{top:-10px;margin-top:-10px;padding-top:10px;background:var(--parch);align-items:center}
+  #inspector .ibtns{bottom:-10px;margin-bottom:-10px;padding-bottom:10px;background:var(--parch2)}
+  #inspector .tree{max-height:none}
+  #inspector .irow{align-items:baseline}
+  #ovMenu{max-height:60dvh;overflow-y:auto;z-index:25;width:min(308px, calc(100vw - 70px))}
+  #ovMenu #overlayRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:2px;margin:0}
+  #ovMenu #overlayRow button{padding:0 4px}
+  #graphsBox{min-height:0;overflow-y:auto}
+  /* the chart is only painted, so a finger drawn across it scrolls its box */
+  #graphsCv{touch-action:pan-y;height:472px}
+}
+@media (pointer:coarse) and (min-width: 761px){
+  /* the masthead and war strip keep left of the chronicle */
+  #hud{left:8px;transform:none;max-width:calc(100vw - 334px);column-gap:10px;padding:4px 10px}
+  #warStrip{right:326px}
+  #stats{left:auto;right:326px}
+  #drawer{width:300px}
+  #chron{top:64px}
+  #chronChips{overflow-x:auto}
+  #ovMenu{top:62px;max-height:calc(100dvh - 70px)}
+  #inspector{max-height:calc(100dvh - var(--top-b, 156px) - 212px)}
+  #beatCard{left:210px;right:322px;margin:0 auto;transform:none;width:fit-content}
+}
+@media (pointer:coarse) and (min-width: 761px) and (max-height: 500px){
+  #minimapCv{width:clamp(110px, calc(100dvh - var(--top-b, 156px) - 32px), 178px);height:auto}
+  #drawer{width:min(460px, calc(100vw - 384px))}
+  #tab-acts .actrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+}
+@media (pointer:coarse) and (max-width: 760px){
+  /* centred by margins: a half-width shift would cap the masthead at half the screen */
+  #hud{left:0;right:0;margin:0 auto;width:fit-content;transform:none;padding:4px 6px;column-gap:6px}
+  #hud .title .orn,#hud .date,.hudstat,#warStrip{font-size:13px}
+  #drawer{max-height:calc(min(60dvh + 102px, 100dvh - 67px - var(--sab, 0px)) - var(--hud-b, 106px))}
+  body.aiming #drawer{max-height:30dvh}
+  #drawerFold{order:-1}
+  #inspector{bottom:calc(60px + var(--sab, 0px));
+    max-height:max(200px, calc(100dvh - var(--top-b, 156px) - 66px - var(--sab, 0px)))}
+  #inspector.wide{width:min(360px, calc(100vw - 68px))}
+}
+@media (pointer:coarse) and (max-width: 760px) and (orientation: portrait){
+  #chron:not(.folded){height:46dvh}
+  #chron:not(.folded)~#quickIcons{flex-direction:row;bottom:calc(46dvh + 14px + var(--sab, 0px))}
+  #drawer:not(.hidden)~#chron:not(.folded)~#quickIcons{flex-direction:column;bottom:calc(8px + var(--sab, 0px))}
+  #chron:not(.folded)~#ovMenu,#chron:not(.folded)~#beatCard{bottom:calc(46dvh + 64px + var(--sab, 0px));
+    max-height:calc(54dvh - 72px - var(--sab, 0px))}
+  #chron:not(.folded)~#inspector{bottom:calc(8px + var(--sab, 0px));max-height:calc(46dvh - 50px)}
+}
+@media (pointer:coarse) and (max-width: 380px) and (orientation: portrait){
+  #chron:not(.folded)~#beatCard{bottom:calc(12px + var(--sab, 0px))}
+}
+@media (pointer:coarse) and (max-width: 760px) and (orientation: landscape){
+  #quickIcons,#chron:not(.folded)~#quickIcons{flex-direction:column;bottom:calc(61px + var(--sab, 0px))}
+  #warStrip{right:calc(190px + var(--sar, 0px));z-index:19}
+  #chron:not(.folded){left:109px;right:calc(60px + var(--sar, 0px));
+    max-height:calc(100dvh - var(--hud-b, 106px) - 14px - var(--sab, 0px))}
+  #drawer{right:140px;max-height:calc(100dvh - var(--hud-b, 106px) - 14px - var(--sab, 0px))}
+  #ovMenu,#chron:not(.folded)~#ovMenu{top:calc(var(--top-b, 156px) + 6px);bottom:auto;max-height:calc(100dvh - var(--top-b, 156px) - 14px)}
+  #drawerFold{order:0}
+}
+@media (pointer:coarse) and (max-height: 500px) and (orientation: landscape){
+  #inspector{bottom:calc(8px + var(--sab, 0px));max-height:calc(100dvh - var(--hud-b, 106px) - 14px - var(--sab, 0px))}
+}
+@media (pointer:coarse) and (min-width: 960px) and (min-height: 501px){
+  #drawer:not(.hidden)~#inspector{left:324px}
+}
+/* court hidden: the inspector and the herald's card end above the tab; last, to outrank the sheet rules */
+@media (pointer:coarse){
+  #courtTab:not(.hidden)~#inspector{bottom:calc(60px + var(--sab, 0px));
+    max-height:calc(100dvh - var(--hud-b, 106px) - 66px - var(--sab, 0px))}
+  #courtTab:not(.hidden)~#beatCard{bottom:calc(60px + var(--sab, 0px))}
+}
 </style>
 </head>
 <body>
@@ -392,7 +515,7 @@ body.aiming #app canvas{cursor:crosshair}
       <button class="ubtn" id="btnLabels" title="Toggle place names (L)">Labels</button>
       <button class="ubtn" id="btnWatch" title="Watch mode (C) — the realm narrates itself">Watch</button>
       <button class="ubtn" id="btnDirector" title="The director takes the camera when you are idle (G)">Director: on</button>
-      <button class="ubtn" id="btnHideUI" title="Hide the court (H) — tap the map edge to return">Hide the court</button>
+      <button class="ubtn" id="btnHideUI" title="Hide the court (H)">Hide the court</button>
       <button class="ubtn" id="btnStats" title="Show frame statistics (F)">FPS</button>
       <span class="flash" id="flash"></span></div>
     <div class="dhint" style="margin-top:6px">Overlays live under the 🗺 button, top right.</div>
@@ -417,6 +540,7 @@ body.aiming #app canvas{cursor:crosshair}
   <div id="graphsBox" class="hidden"><canvas id="graphsCv"></canvas></div>
 </div>
 
+<button id="courtTab" class="ubtn hidden" title="Bring back the court (H)">❦ Return the court</button>
 <div id="inspector" class="parch"></div>
 <div id="beatCard" class="parch"><span class="bd" id="beatDate"></span><div class="bt" id="beatText"></div></div>
 <div id="watchDate" class="parch"></div>
@@ -444,6 +568,7 @@ body.aiming #app canvas{cursor:crosshair}
     <div id="mapTitle"></div>
     <div id="mapFooter">click to travel · Esc to close</div>
     <button id="mapArtToggle" class="ubtn hidden">Chart</button>
+    <button id="mapClose" class="ubtn">Close the chart (Esc)</button>
   </div>
 </div>
 
@@ -6111,10 +6236,10 @@ function initInput(){
   // Safari's trackpad pinch never reaches the wheel handler — it fires proprietary
   // gesture events (and zooms the page unless we claim them)
   let gestT = null;
-  el.addEventListener('gesturestart', e => { e.preventDefault(); gestT = CAM.tT; });
+  el.addEventListener('gesturestart', e => { if(document.body.classList.contains('zoomed')) return; e.preventDefault(); gestT = CAM.tT; });
   el.addEventListener('gesturechange', e => {
-    e.preventDefault();
     if(gestT === null) return;
+    e.preventDefault();
     CAM.lastInput = performance.now(); CAM.intro = false;
     CAM.tT = clamp(gestT - Math.log2(e.scale || 1) * 0.5, 0, 1);
   });
@@ -6320,6 +6445,7 @@ function toggleUI(){
   uiHidden = !uiHidden;
   for(const id of ['hud','drawer','drawerHandle','chron','inspector','minimap'])
     document.getElementById(id).style.display = uiHidden ? 'none' : '';
+  document.getElementById('courtTab').classList.toggle('hidden', !uiHidden);
 }
 function updateHUD(){
   const day = W.clock.day;
@@ -6346,6 +6472,22 @@ function initUI(){
   document.querySelectorAll('#speeds button').forEach(b => {
     b.addEventListener('click', ()=> setSpeed(+b.dataset.s));
   });
+  // on touch screens the masthead's height varies with its wrapping, so the panels below follow its measured foot
+  const coarse = matchMedia('(pointer:coarse)');
+  if(window.ResizeObserver){
+    const hud = document.getElementById('hud'), war = document.getElementById('warStrip'), root = document.documentElement.style;
+    const ro = new ResizeObserver(()=>{
+      if(!hud.offsetHeight || !coarse.matches) return;   // court hidden: keep the last measure
+      const foot = hud.offsetTop + hud.offsetHeight;
+      root.setProperty('--hud-b', foot+'px');
+      // insets for the coarse rules, so the stylesheet keeps its own safe-area rules
+      root.setProperty('--sab', 'env(safe-area-inset-bottom)'); root.setProperty('--sar', 'env(safe-area-inset-right)');
+      root.setProperty('--top-b', Math.max(foot + 50, war.offsetHeight ? war.offsetTop + war.offsetHeight : 0)+'px');
+    });
+    ro.observe(hud); ro.observe(war);
+  }
+  // zoomed in from the chrome, the page must be able to zoom back out from the map
+  if(window.visualViewport) visualViewport.addEventListener('resize', ()=> document.body.classList.toggle('zoomed', coarse.matches && visualViewport.scale > 1.01));
   document.getElementById('btnReforge').addEventListener('click', ()=>{
     const s = document.getElementById('seedIn').value.trim() || String(Math.floor(Math.random()*9000000)+1000000);
     history.replaceState(null, '', '#s='+encodeURIComponent(s));
@@ -6405,6 +6547,11 @@ function initUI(){
   });
   document.getElementById('btnLabels').addEventListener('click', ()=>{ labelsOn = !labelsOn; });
   document.getElementById('btnHideUI').addEventListener('click', toggleUI);
+  const tab = document.getElementById('courtTab'), shut = document.getElementById('mapClose');
+  tab.addEventListener('click', toggleUI);
+  shut.addEventListener('click', closeMap);
+  // a finger has no keys to be told of
+  if(coarse.matches){ tab.title = 'Bring back the court'; shut.textContent = 'Close the chart'; }
   document.getElementById('btnStats').addEventListener('click', ()=>{ statsOn = !statsOn; document.getElementById('stats').style.display = statsOn?'block':'none'; });
   window.addEventListener('hashchange', ()=>{
     const m = location.hash.match(/s=([^&]+)/);
@@ -6434,6 +6581,11 @@ function initUI(){
       if(W && W.rates) readRates();
     };
     r.addEventListener('input', upd);
+    // a scroll begun on a slider gives back the value its touch set
+    let v, p;
+    r.addEventListener('touchstart', e => { v = r.value; p = e.touches[0]; }, {passive: true});
+    r.addEventListener('touchmove', e => { const t = e.touches[0];
+      if(coarse.matches && Math.abs(t.clientY - p.clientY) > Math.abs(t.clientX - p.clientX) + 4 && r.value != v){ r.value = v; upd(); } }, {passive: true});
     upd();
   });
   // chronicle
@@ -6530,6 +6682,7 @@ function showInspector(html){
   el.classList.remove('wide');
   el.innerHTML = html;
   el.style.display = 'block';
+  el.scrollTop = 0;
 }
 function inspRow(k, v){ return '<div class="irow"><span class="k">'+k+'</span><span>'+v+'</span></div>'; }
 function inspectSettlement(s){
@@ -6809,7 +6962,8 @@ function drawGraphs(){
     g.fillText('The annals are young. Give it a season or two.', 10, 40);
     return;
   }
-  const x0 = 40, x1 = w - 10;
+  const k = matchMedia('(pointer:coarse)').matches ? 13 : 0, F = n => Math.max(k, n)+'px Georgia';
+  const x0 = k ? 52 : 40, x1 = w - 10;
   const d0 = S2[0].d, d1 = S2[S2.length-1].d;
   const X = d => x0 + (d - d0)/(d1 - d0 + 1)*(x1 - x0);
   const plots = [
@@ -6844,7 +6998,7 @@ function drawGraphs(){
     g.beginPath(); g.moveTo(x0, by + 0.5); g.lineTo(x1, by + 0.5); g.stroke();
     const yr0 = Math.ceil(d0/360), yr1 = Math.max(yr0, Math.floor(d1/360));
     const stepY = Math.max(1, Math.round((yr1 - yr0)/5) || 1);
-    g.font = '10px Georgia'; g.textAlign = 'center';
+    g.font = F(10); g.textAlign = 'center';
     for(let y2 = yr0; y2 <= yr1; y2 += stepY){
       const xx = X(y2*360);
       g.strokeStyle = 'rgba(43,33,25,0.10)';
@@ -6858,18 +7012,18 @@ function drawGraphs(){
     S2.forEach((p, i) => { const xx = X(p.d), yy = Y(pl.get(p)); i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); });
     g.stroke();
     // labels: title, scale, latest value
-    g.textAlign = 'left'; g.font = 'small-caps 600 12px Georgia'; g.fillStyle = '#2b2119';
+    g.textAlign = 'left'; g.font = 'small-caps 600 '+F(12); g.fillStyle = '#2b2119';
     g.fillText(pl.t, x0, ty + 6);
-    g.font = '9.5px Georgia'; g.fillStyle = '#6b5c49'; g.textAlign = 'right';
+    g.font = F(9.5); g.fillStyle = '#6b5c49'; g.textAlign = 'right';
     g.fillText(pl.fmt(hi), x0 - 4, ty + 16);
     g.fillText(pl.fmt(lo), x0 - 4, by + 2);
-    g.font = 'bold 11px Georgia'; g.fillStyle = pl.col;
+    g.font = 'bold '+F(11); g.fillStyle = pl.col;
     g.fillText(pl.fmt(pl.get(S2[S2.length-1])), x1, ty + 6);
     g.textAlign = 'left';
   });
-  g.font = 'italic 10px Georgia';
+  g.font = 'italic '+F(10);
   g.fillStyle = 'rgba(139,26,26,0.75)'; g.fillText('▮ war', x0, h - 6);
-  g.fillStyle = 'rgba(74,42,92,0.75)'; g.fillText('▮ plague', x0 + 38, h - 6);
+  g.fillStyle = 'rgba(74,42,92,0.75)'; g.fillText('▮ plague', x0 + (k ? 50 : 38), h - 6);
 }
 function refreshGraphs(){
   const box = document.getElementById('graphsBox');
@@ -6902,6 +7056,7 @@ function hideBeatCard(){ document.getElementById('beatCard').style.display = 'no
 function setWatch(on){
   watchMode = on;
   uiHidden = on;
+  document.getElementById('courtTab').classList.add('hidden');   // watch mode has its own way back
   ['hud','drawer','drawerHandle','chron','inspector','stats','warStrip'].forEach(id => {
     const el = document.getElementById(id);
     if(el) el.style.display = on ? 'none' : '';

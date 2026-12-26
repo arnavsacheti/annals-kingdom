@@ -25,7 +25,7 @@
   "UG10",
   "UG11"
  ],
- "baseline": "after-D4",
+ "baseline": "rebase-24",
  "declared_change_keys": [
   "sim.iphone13.env.viewport_meta",
   "sim.iphone13.first_load.bytes",
@@ -75,7 +75,15 @@
   "sim.landscape.min_font_px",
   "sim.landscape.reach",
   "sim.landscape.targets_under_44",
-  "sim.landscape.seeds.epeshu.views.close"
+  "sim.landscape.seeds.epeshu.views.close",
+  "sim.iphone13.targets_under_44",
+  "sim.iphone13.controls",
+  "sim.iphone13.primary",
+  "sim.iphone13.reach",
+  "sim.pixel7.targets_under_44",
+  "sim.pixel7.controls",
+  "sim.pixel7.primary",
+  "sim.pixel7.reach"
  ],
  "mask": [],
  "strings": [],
@@ -84,19 +92,19 @@
    "key": "sim.iphone13.ledger.under44",
    "op": "==",
    "value": 0,
-   "was": 11
+   "was": 17
   },
   {
    "key": "sim.iphone13.ledger.controls",
    "op": ">=",
    "value": 5,
-   "was": 11
+   "was": 18
   },
   {
    "key": "sim.iphone13.targets_under_44.count",
    "op": "==",
    "value": 0,
-   "was": 0
+   "was": 14
   },
   {
    "key": "sim.iphone13.min_font_px.px",
@@ -108,19 +116,19 @@
    "key": "sim.pixel7.ledger.under44",
    "op": "==",
    "value": 0,
-   "was": 13
+   "was": 17
   },
   {
    "key": "sim.pixel7.ledger.controls",
    "op": ">=",
    "value": 5,
-   "was": 13
+   "was": 18
   },
   {
    "key": "sim.pixel7.targets_under_44.count",
    "op": "==",
    "value": 0,
-   "was": 0
+   "was": 14
   },
   {
    "key": "sim.pixel7.min_font_px.px",
@@ -162,18 +170,18 @@
    "key": "sim.desktop.shot_diff.1-default",
    "op": "<=",
    "value": 0.005,
-   "ref": "after-D4"
+   "ref": "rebase-24"
   },
   {
    "key": "sim.desktop.shot_diff.2-ledger",
    "op": "<=",
    "value": 0.005,
-   "ref": "after-D4"
+   "ref": "rebase-24"
   },
   {
    "key": "sim.desktop.metrics",
    "op": "deep-equals",
-   "ref": "after-D4",
+   "ref": "rebase-24",
    "except": [
     "declared_change_keys"
    ]
@@ -182,18 +190,18 @@
    "key": "sim.desktop2x.shot_diff.1-default",
    "op": "<=",
    "value": 0.005,
-   "ref": "after-D4"
+   "ref": "rebase-24"
   },
   {
    "key": "sim.desktop2x.shot_diff.2-ledger",
    "op": "<=",
    "value": 0.005,
-   "ref": "after-D4"
+   "ref": "rebase-24"
   },
   {
    "key": "sim.desktop2x.metrics",
    "op": "deep-equals",
-   "ref": "after-D4",
+   "ref": "rebase-24",
    "except": [
     "declared_change_keys"
    ]
@@ -214,17 +222,18 @@
    "key": "sim.landscape.targets_under_44.count",
    "op": "==",
    "value": 0,
-   "was": 0
+   "was": 18
   }
  ],
  "unscored": [
   "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U1.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
-  "iphone13 and pixel7: visible HUD and ledger controls under 44 px = 0 of 13 (was 11): the HUD part is not measured by the tool (the after-D4 phone start inventory is empty, targets_under_44 0 of 0, so that check is vacuous); the lens must measure every visible HUD control",
+  "iphone13 and pixel7: visible HUD and ledger controls under 44 px = 0 of 13 (was 11): the tool scores the start inventory (targets_under_44, rebase-24: 14 of 14) and the ledger controls (17 of 18); the lens must still measure every visible HUD control",
   "slider thumbs >= 28 px in >= 44 px rows; ledger tabs and fold >= 44 (the tool scores only the ledger controls' border boxes, not the thumb size)",
   "a scripted double-tap on a speed button leaves visualViewport.scale = 1; a canvas pinch moves the camera (CAM changes), not the page",
   "HUD text >= 13 px on coarse (the tool scores the smallest visible chrome text on iphone13 and pixel7 with the ledger closed; landscape and ledger text are not scored); desktop computed-style snapshot identical",
   "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
-  "central ruling (2026-12-25, after S-U1’s second run): first-view growth is declared at 2,048 B and 0 requests for the coarse-pointer CSS and the masthead script (measured +1,166 B on iphone13); a turned phone is a coarse pointer, so landscape min_font_px and reach are declared like the portrait phones’; landscape targets_under_44 is declared because its start inventory varies with timing (count stays 0, checked); landscape views.close is declared because the reach probe walks more ledger states on the virtual clock before the views are sampled (canvas 1688x680 unchanged; the portrait phones’ views did not move)."
+  "central ruling (2026-12-25, after S-U1’s second run): first-view growth is declared at 2,048 B and 0 requests for the coarse-pointer CSS and the masthead script (measured +1,166 B on iphone13); a turned phone is a coarse pointer, so landscape min_font_px and reach are declared like the portrait phones’; landscape targets_under_44 is declared because its start inventory varies with timing (count stays 0, checked); landscape views.close is declared because the reach probe walks more ledger states on the virtual clock before the views are sampled (canvas 1688x680 unchanged; the portrait phones’ views did not move).",
+  "rerun note (central, 2026-12-26): copy the sweep's page (su1-final/final.html) over index.html, confirm its sha256, read its diff against every bullet, change only what is wrong, run --accept once with --cdn-dir; the known minors listed in the bullet are left for Mobile 14."
  ],
  "declared_first_view_growth": {
   "bytes": 2048,
