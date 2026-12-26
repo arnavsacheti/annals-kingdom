@@ -512,7 +512,7 @@ Agents never run git.
   - Also S-U6 (debounced resize with the class pixel ratio; a capped graphs canvas), moved here from
     Mobile 13 by the lane plan under Mobile 11.
   - Prerequisites: Mobile 11. Before Street 1.
-- [ ] **Mobile 13 · Sim: resize, phone layout, ledger sheet, first touch, night ink (USER REQUEST)**
+- [x] **Mobile 13 · Sim: resize, phone layout, ledger sheet, first touch, night ink (USER REQUEST)**
   — debounced resize with the class pixel ratio, and a capped graphs canvas (S9, S14); speed
   controls in a bottom bar and a compact landscape HUD (S10); the ledger as a three-stop sheet
   (S12); a first-touch hint card (S7); Night ink for the HUD, ledger and sheets (S18).
@@ -524,6 +524,8 @@ Agents never run git.
     vocabulary (never menu, drawer, modal, dismiss, toggle, "Dark mode" or "Theme").
   - Prerequisites: Mobile 10 for S-U7, S-U8 and S-U9; S-U10 also waits for Mobile 12 (the lanes
     join first). S-U6 moved to Mobile 12 (lane plan under Mobile 11). Before Street 1.
+  - Done 2026-12-26: S-U7, S-U8, S-U9 and S-U10 passed (S-U10 on its second attempt, after the
+    lanes joined; its review-fix made the Chart/Annals toggle readable in Night ink).
 - [ ] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
   identity, phone parity, lifecycle, voice), each finding reproduced and refuted, then an opus/high
   judge; majors become fix items directly above this one.
@@ -552,6 +554,9 @@ Agents never run git.
     chronicle or the masthead (each keeps its close). Full evidence: the sweep's result
     (workflow wf_9e4ad735-168, `minors`).
   - Carried from Mobile 12's unit reviews (2026-12-26; minors and nits, none blocking): (S-U6) the trailing 150 ms resize debounce also applies on desktop, so the 3D canvas no longer follows a window drag live (parity: a phone need must not delay the desktop; debounce only coarse pointers or add a leading call); (S-U6) a resize while the court is hidden (H or watch mode) redraws the open Charts canvas at the hidden fallback size (300x472), leaving its buffer up to ~4x its CSS height until the next 15-day refresh, never while paused (redraw only when #chron is shown, and on leaving watch/H); (S-U6, nit) a class-ratio change makes two setSize calls (setPixelRatio calls setSize); (D10) after the first visit the sim worker has already warmed the page, so 'Keep the realm for the table — about 1.9 MB' fetches 0 B and shows no change unless persist() is granted (the atlas D9 row behaves the same); (D10, nit) 'Keep the chronicle lit' stays pressed when the system releases the wake lock while visible (the atlas row shares the code); (D10, nit) the keep and lit rows are coarse-pointer only, a deliberate reading of 'present iff supported and secure'; (D10, nit) on 761-800 px touch tablets the open ledger (z-index 21, per the 2026-12-26 ruling) covers Pause and the slow-pace buttons until folded.
+  - Carried from S-U10's review (2026-12-26; one minor, one nit): Day ink on touch falls below
+    4.5:1 on hovered (tapped) chronicle entries and house rows; Night ink cannot be chosen on a fine
+    pointer (only the automatic rule was meant to be limited to coarse pointers).
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night

@@ -2,13 +2,13 @@
   "version": 1,
   "item": "Mobile 13",
   "app_sha": {
-    "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
-    "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+    "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
+    "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
     "R1": "d72bab98bbefada659c2cf6707644e424c590afc44e650393c9ea87af1e6fac1",
-    "final": null
+    "final": "d3cb52b784e9129a43fe8499673e2b1fca740b83c10bf795d5d51027ebdae379"
   },
   "owner_answers": "docs/mobile/owner-answers.json",
   "units": {
@@ -222,19 +222,16 @@
       "ref_before": "after-S-U8"
     },
     "S-U10": {
-      "status": "skipped",
-      "attempts": 0,
-      "capture": null,
-      "files_sha": {},
-      "failing": [
-        {
-          "key": "skipped",
-          "op": "loop",
-          "expected": "a run",
-          "got": "dependency not satisfied: S-U6 is not run"
-        }
-      ],
-      "ref_before": null
+      "status": "passed",
+      "attempts": 2,
+      "capture": "docs/mobile/captures/S-U10.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U10.json": "fcf58e7c6c243a00922a2ab878da890028e27b40b4b02aa3856c027338e8774f",
+        "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
+        "offline-manifest.json": "1dfb214f28bc95e4c4ea04a82b7a3e2d88eb4e3a47b34abbec0aad153fb8ff60"
+      },
+      "failing": [],
+      "ref_before": "rebase-30"
     },
     "S-U3": {
       "status": "passed",
@@ -698,6 +695,33 @@
       },
       "reason": "unit passed",
       "ref": "after-S-U9"
+    },
+    {
+      "before_unit": "S-U10",
+      "app_sha_before": {
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "3b9623b79cf26772da12a5bcd02028f590fd790ea2dc92105d8e325547a15e2d",
+        "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
+      },
+      "reason": "app file(s) changed outside the loop: index.html, maps-site/index.html; pipeline scripts changed since the reference (UG11 compares against it): .claude/workflows/mobile-review.js",
+      "ref": "rebase-30"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U10",
+      "app_sha_before": {
+        "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
+        "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
+      },
+      "app_sha_after": {
+        "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
+        "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U10"
     }
   ],
   "notes": [
