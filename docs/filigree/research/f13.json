@@ -1,0 +1,130 @@
+{
+ "qid": "f13",
+ "claims": [
+  {
+   "id": "f13-c01",
+   "text": "A chart-pixel to atlas-pixel transform exists in maps-site code. cityBox(anchor,w,h) builds a footprint centred on the city anchor, with half-sides r*w/max(w,h) and r*h/max(w,h). worldPOICoord maps a POI to x = box.x0 + (p.x/pr.w)*box.fw, y = box.y0 + (p.y/pr.h)*box.fh. buildWorldPOIs applies the same formula to the on-map markers. px() is map.unproject at NZ=4, so these are atlas px.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "maps-site/index.html:2496 :: function cityBox(a,w,h) ; :2539 :: function worldPOICoord ; :2549 :: var ll=px(box.x0+(p.x/pr.w)*box.fw ; :1195 :: function px(x,y)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c02",
+   "text": "The inputs are the footprint radius FOOT_R by kind (capital 26, town 14 atlas px), overlay dims (Epēshu 2863x3072, Summarch 3072x2859) and poiRef = the detail-charts.json chart dims (Epēshu 3914x4200, Summarch 4245x3951). Neither detail-charts.json (kind/path/w/h/maxz/label) nor city-anchors.json (atlasX/atlasY/kind/harbor/sea) stores a footprint or bounds; the radius lives only in code.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "maps-site/index.html:1147 :: var FOOT_R={capital:26 ; :3705 :: registerCityOverlay('Epēshu' ; :3710 :: registerCityOverlay('Summarch' ; maps-site/data/detail-charts.json#Epēshu ; maps-site/data/city-anchors.json#Epēshu"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c03",
+   "text": "The gazetteer holds no footprint geometry: tools/build-gazetteer.js writes only name, kind, x, y (plus wiki/etym/lex), despite 'footprint' in its header comment. The other chart view, enterChart, is a modal view that unprojects chart px at the chart's own zoom and places nothing on the atlas.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "tools/build-gazetteer.js:36 :: function add(name, kind, x, y) ; maps-site/index.html:2380 :: function enterChart ; :2399 :: var cpx=function(x,y)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c04",
+   "text": "Epēshu footprint: atlas x 1211.87..1260.33, y 1389..1441 (80.77 chart px per atlas px). It is a display footprint sized by city kind around the anchor, not a surveyed georeference of the chart.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "cityBox with anchor 1236.1,1415, r=26, 2863x3072; python3"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c05",
+   "text": "Chart transform, #17 Mount Mastery (chart 246,121): atlas (1214.91,1390.50), hex cell 37,43 (bbox 1184,1376,1216,1408); 58.54 px from F10's highest cell, 32.39 px from the Epēshu anchor; outside F10.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "maps-site/data/chart-pois.json#Epēshu n=17 through worldPOICoord formula; python3"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c06",
+   "text": "Chart transform, #18 Bangeph Rock (chart 729,1082): atlas (1220.90,1402.40), hex cell 38,43 (bbox 1216,1376,1248,1408); 45.34 px from F10's highest cell, 19.75 px from the anchor; outside F10.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "maps-site/data/chart-pois.json#Epēshu n=18 through worldPOICoord formula; python3"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c07",
+   "text": "Chart transform, #19 The Fairy Arch (chart 2852,2627): atlas (1247.18,1421.52), hex cell 38,44 (= F10); 17.96 px from F10's highest cell, 12.86 px from the anchor; inside F10's half-open bbox [1216,1248)x[1408,1440). It is the only one of the four landform candidates inside F10.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "maps-site/data/chart-pois.json#Epēshu n=19 through worldPOICoord formula; python3"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c08",
+   "text": "F10's highest cell is (1246.98,1439.48) at h=98.5 m, 26.79 px from the Epēshu anchor.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node tools/filigree-dem.js --bbox 1216,1408,1248,1440 --min-prom 1"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c09",
+   "text": "The raw DEM does not agree with the chart placement as terrain: at the transformed points h = -40.12 m for Mount Mastery (canon 'tallest hill overlooking the harbor', yet in the sea), -12.97 m for Bangeph Rock (canon: in the bay) and 89.34 m for The Fairy Arch.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node tools/filigree-dem.js --at 1214.91,1390.50 | --at 1220.90,1402.40 | --at 1247.18,1421.52 ; maps-site/data/chart-pois.json#Epēshu"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c10",
+   "text": "A second, independent placement is in the sim: CUSTOM_MAP_DATA.extraLandmarks gives grid positions for Mount Mastery (169,150), Fairy Arch (205,185) and Bangeph Rock (163,154). This is a sim-grid position, not a chart-pixel transform, and it disagrees with the chart transform.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html:8146 :: extraLandmarks: ["
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c11",
+   "text": "Read as atlas = (1060 + gridX*800/768, 1240 + gridZ*800/768), a reading that reproduces the Epēshu anchor (grid 169,168 -> 1236.04,1415.0), the sim places: Mount Mastery (1236.04,1396.25), cell 38,43, 44.59 px from the highest cell, 18.75 from the anchor, h=-6.97; Bangeph Rock (1229.79,1400.42), cell 38,43, 42.68 / 15.89, h=-5.78; Fairy Arch (1273.54,1432.71), cell 39,44, 27.41 / 41.42, h=83.72. None of the three is inside F10.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "index.html:8147-8150 and 8155 grid values; window 1060..1860 over N=768 (tools/filigree-dem.js header); python3; node tools/filigree-dem.js --at"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f13-c12",
+   "text": "Summarch #3 Daemar's Arch (chart 1861,2266) maps to atlas (521.28,59.92), hex cell 16,1 (bbox 512,32,544,64); 1558.8 px from F10's highest cell, 1532.07 px from the Epēshu anchor; outside F10 and outside the DEM window, so no DEM height.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "maps-site/data/chart-pois.json#Summarch n=3; cityBox with anchor 523,58, r=14, 3072x2859; node tools/filigree-dem.js --at 521.28,59.92 -> h null"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f13-c13",
+   "text": "The Summarch anchor is not in city-anchors.json; maps-site code sets it to atlas (523,58), kind town. It lies in hex cell 16,1, which is wholly outside the DEM window [1060,1240]..[1860,2040]. The gazetteer/marker point (542,52) falls in the same hex.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "maps-site/index.html:3698 :: CITY_ANCHORS['Summarch']={atlasX:523,atlasY:58 ; maps-site/data/gazetteer.json#Summarch ; maps-site/data/maps_markers.json#Summarch"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "No repo data or comment states that the footprint transform is geographically accurate: FOOT_R is a per-kind display radius, so the chart-derived POI hexes are where the site draws the pins, not established canon positions.",
+  "Which placement should govern landform names (chart footprint, sim extraLandmarks grid, or count at the city anchor as density-bible.md B-05 currently says for chart POIs) is a ruling; nothing in the repo reconciles them.",
+  "Positions were computed from the code formulas, not read back from a running browser.",
+  "Whether overlay-Epeshu.jpg (which sizes the box) is exactly the same crop as the z3 chart tiles (which chart-pois.json pixels refer to) was not re-checked here; research/q08.json reports it unsettled."
+ ],
+ "summary": "A transform does exist (maps-site/index.html cityBox/worldPOICoord): under it only The Fairy Arch (1247.18,1421.52, hex 38,44) falls in F10, Mount Mastery is in 37,43, Bangeph Rock in 38,43, and Daemar's Arch in 16,1. It is a per-kind display footprint, not a georeference (Mount Mastery lands in DEM sea), and the sim's separate grid positions put none of the three Epēshu landforms in F10. The Summarch anchor (523,58) is in hex 16,1, outside the DEM window.",
+ "date": "2026-12-26"
+}

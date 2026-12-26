@@ -839,6 +839,12 @@ Agents never run git.
     and the fog seed has no snapshot day when no tidings layer is on); two legend lines in a modern voice
     ("forest reserve", "shaded relief", G2.10); and G2.11 counted a drafter's read of the harness's saved
     overflow of its own allowed read of sheet-spec.json. The outputs are committed as the resume cache.
+  - Bible amended 2026-12-26 (central, Filigree 1 amendment run): the 14 bible-side contradictions of run 1
+    (italic floor 12 px, FM4 exact 44 px pads, B-06 highest summit per canon range, class ranks, B-27 rank 8,
+    B-46 region entry = Z_TIER_C 4.2, B-28 settled zoom, B-57 city tone pane, fog default day, B-32 slices B-D,
+    one slice lettering, B-47 Elder Chart exemption, no hover-only halos, the Elder Chart label) applied to the
+    committed bible; the blank-hex gate passed again (61 rules, 12/12 hexes >= 5/6, 100% instances,
+    checklist 27/27). Job 2 re-runs from fresh probes and a fresh spec.
   - Blocked by: Filigree 1 (preflight refuses by throwing an Error naming the gate, which the run
     treats as blocked; needs `gates/1-research.json` passed and the bible unchanged since).
   - Prerequisites: owner glance at rulings R1, R5, R6, R7, R9, R18 (defaults apply otherwise; R7 and

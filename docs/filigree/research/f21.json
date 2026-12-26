@@ -1,0 +1,111 @@
+{
+ "qid": "f21",
+ "claims": [
+  {
+   "id": "f21-c01",
+   "text": "At generation (ANNALS.ready, clock.day about 74.65, W.dayTicked 74, so no tickDay had run) seed epeshu has 19 roads over 19 settlements, 6 major and 13 minor. In array order (from -> to): Sokundo -> Epēshu [major]; Tamaron -> Sokundo [major]; Sardil -> Sokundo [major]; Drāmūz -> Sardil [major]; Kardunash -> Sardil [major]; Kanae -> Sokundo [minor]; Mago -> Tamaron [minor]; Aldorūs -> Kanae [minor]; Rēketis -> Epēshu [minor]; Āglaz -> Rēketis [minor]; Mīth Mirdānak -> Āglaz [minor]; Pharzeban -> Rēketis [minor]; Perōna -> Mago [minor]; Tarap -> Pharzeban [minor]; Thalbaen -> Tarap [minor]; Medem -> Drāmūz [minor]; Shengo -> Medem [minor]; Rhup -> Kanae [minor]; Sokundo -> Tamaron [major]. Two fresh loads gave identical from/to/major/pts and no console errors.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node server.js; headless Chromium (Playwright 1.63, SwiftShader) on http://localhost:8544/?v=<random>#s=epeshu, wait window.ANNALS.ready, set ANNALS.world.clock.speed=0, dump ANNALS.world.roads (two fresh loads)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c02",
+   "text": "pts are world coordinates in metres, objects {x,z} (no other keys), not sim grid cells; road keys are pts, from, to, major, where from and to are settlement objects.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node server.js; headless Chromium (Playwright 1.63, SwiftShader) on http://localhost:8544/?v=<random>#s=epeshu, wait window.ANNALS.ready, set ANNALS.world.clock.speed=0, dump ANNALS.world.roads (two fresh loads)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c03",
+   "text": "Conversion to grid cell g: g = clamp((x/W_SIZE + 0.5)*(N-1), 0, N-1) with W_SIZE = 9000 and N = 768 (same for z); B-50 then gives atlas = (1060,1240) + (g + 0.5)*800/768.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html:1154 :: function worldToGrid(x){ return clamp((x/W_SIZE + 0.5) * (N-1), 0, N-1); } ; index.html:778-779 :: const W_SIZE = 9000; const N = 768 ; docs/filigree/density-bible.md :: | B-50 | sim to atlas transform"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c04",
+   "text": "major is set at generation as s.kind!=='village' for the connecting roads and true for the one loop road.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html:1684 :: W.roads.push({ pts: path, from:s, to:best, major: s.kind!=='village' }); index.html:1692 :: major:true"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c05",
+   "text": "F05 (cell 42,45): the question quotes bbox [1344,1440)x[1440,1472) as x-range then y-range; hexes.json gives x [1344,1376), y [1440,1472) (one 32 px hex). Under either box, (a) no road vertex lies inside and (b) no road segment intersects it. Against the hexes.json bbox the nearest road is Sokundo -> Epēshu (major), 49.04 atlas px away. Against the wider box as quoted, the nearest is the same road at 20.54 px.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node analysis of that dump: g = clamp((x/9000+0.5)*767,0,767) per axis; atlas = (1060,1240)+(g+0.5)*800/768; vertex test half-open; segment test = parametric clip of each pts[j]..pts[j+1] against the half-open docs/filigree/gates/hexes.json bbox; F05; the wider quoted box checked by dense sampling of every segment"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c06",
+   "text": "Fixtures crossed by a sim road, each with both a vertex inside and a segment intersecting: F01 (Tamaron -> Sokundo, major, 5 vertices, 11.8 px of road inside; Perōna -> Mago, minor, 14 vertices, 30.14 px; Sokundo -> Tamaron, major, 5 vertices, 11.81 px); F04 (Drāmūz -> Sardil, major, 19 vertices, 40.73 px); F09 (Sardil -> Sokundo, major, 15 vertices, 32 px; Aldorūs -> Kanae, minor, 13 vertices, 26.29 px); F10 (Sokundo -> Epēshu, major, 8 vertices, 14.41 px; Rēketis -> Epēshu, minor, 8 vertices, 14.41 px).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node analysis of that dump: g = clamp((x/9000+0.5)*767,0,767) per axis; atlas = (1060,1240)+(g+0.5)*800/768; vertex test half-open; segment test = parametric clip of each pts[j]..pts[j+1] against the half-open docs/filigree/gates/hexes.json bbox; F01, F04, F09, F10"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c07",
+   "text": "Fixtures with neither a vertex inside nor a segment intersecting: F02 (nearest 23.51 px, Drāmūz -> Sardil), F03 (1.52 px, Sokundo -> Epēshu), F05 (49.04 px, Sokundo -> Epēshu), F06 (2.58 px, Rhup -> Kanae), F07 (34.42 px, Sokundo -> Epēshu), F08 (109.28 px, Rhup -> Kanae), F11 (63.74 px, Mīth Mirdānak -> Āglaz), F12 (1659.24 px, Sokundo -> Tamaron). F03 and F06 are near misses.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node analysis of that dump: g = clamp((x/9000+0.5)*767,0,767) per axis; atlas = (1060,1240)+(g+0.5)*800/768; vertex test half-open; segment test = parametric clip of each pts[j]..pts[j+1] against the half-open docs/filigree/gates/hexes.json bbox; nearest polyline-to-bbox distance"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c08",
+   "text": "The verdicts do not hinge on the half-cell convention: atlas = (1060,1240) + (x/9000+0.5)*800 differs from B-50 by at most 0.385 px per axis and gives the same crossing-road count on all twelve fixtures (F01 3, F04 1, F09 2, F10 2, others 0).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "same node analysis, alternative mapping"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c09",
+   "text": "The loop road Sokundo -> Tamaron (major) retraces the connecting road Tamaron -> Sokundo (both 158 vertices; Hausdorff distance under 0.89 m), so F01 has two distinct road alignments although three W.roads entries cross it. The code comment says the loop joins towns not already directly linked, but the code does not check that.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html:1687-1693 :: // one loop road between the two closest towns not already directly linked (Hausdorff computed on the dumped pts)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c10",
+   "text": "After ANNALS.simDays(400) (day 74.65 -> 474.65, 'advanced 400 days to day 475') W.roads is unchanged: still 19 roads with identical from/to/major/pts, 19 settlements, no new road, and the same per-fixture results, on both loads.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node server.js; headless Chromium (Playwright 1.63, SwiftShader) on http://localhost:8544/?v=<random>#s=epeshu, wait window.ANNALS.ready, set ANNALS.world.clock.speed=0, dump ANNALS.world.roads (two fresh loads), then ANNALS.simDays(400) and dump again"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f21-c11",
+   "text": "W.roads can grow later in play: village founding pushes a new minor road onto it (none did within the 400 days tested).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html:4189 :: W.roads.push(rd);"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "Sim days beyond 400 and runs with player actions (crown charters, fate calls) were not tested; a village founded then would add a road.",
+  "Not assessed: whether the sim road alignments match the print's dotted roads (only the B-50 transform of W.roads was asked).",
+  "Measured in headless SwiftShader Chromium only; no other browser engine was run."
+ ],
+ "summary": "Seed epeshu has 19 sim roads (6 major) with pts in world metres; after B-50 they cross F01, F04, F09 and F10 (vertex and segment tests agree) and miss the other eight, including F05, where the nearest road is 49 px away. simDays(400) leaves W.roads unchanged.",
+ "date": "2026-12-26"
+}

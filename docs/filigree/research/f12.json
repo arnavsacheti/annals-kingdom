@@ -1,0 +1,148 @@
+{
+ "qid": "f12",
+ "date": "2026-12-26",
+ "claims": [
+  {
+   "id": "f12-c01",
+   "text": "maps-site/data/chart-pois.json holds 28 entries, Epēshu n1-19 and Summarch n1-9, each with name, chart-px x,y and a d text; none carries a kind or type field, so landform status has to be read from name and d.",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/chart-pois.json"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c02",
+   "text": "Landform: Epēshu n17 Mount Mastery, d \"The tallest hill overlooking the harbor, planted with rows of trophies from the city's past victories.\" A natural hill (the trophies are planted on it, not built into it). The wiki Epēshu page lists it under \"Beyond the City\" as \"The tallest hill overlooking the harbor\". No gazetteer entry and no ETYM entry (an English name).",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/chart-pois.json#Epēshu[n=17] Mount Mastery"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c03",
+   "text": "Landform: Epēshu n18 Bangeph Rock, d \"A tall, smooth tine of stone jutting from the center of the bay. Vultures circle it.\" A natural sea stack/rock. Etymology: lexicon id 1490 con \"Bangeph\" = 'Vulture, Condor' (the name matches the vultures in d). No gazetteer entry and no ETYM entry in tools/build-gazetteer.js.",
+   "evidence": {
+    "kind": "data",
+    "ref": "lexicon/patrinaic.json#words[id=1490] Bangeph; maps-site/data/chart-pois.json#Epēshu[n=18] Bangeph Rock"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c04",
+   "text": "The other 26 entries are not landforms. Epēshu: n1 Necropolis of the Founders (tomb city, d \"refitted as a tomb city\"), n2 Wood Quay (port district), n3 Whitestreet (port), n4 Marble Quarter (workshops, markets), n5 Temple of Thobrauk Tegendes (temple), n6 Temple of the Ēkromatkar (temple), n7 Epēshīn Forum (civic heart), n8 The Māmban (garden and granaries), n9 The Relkhonak (villa), n10 Thūkīn Amphitheatre (amphitheatre), n11 Outwall (slum), n12 Eelwynd (neighbourhood), n13 Kohabron (absorbed town; lexicon id 1579 Kohabrīn 'colonial'), n14 Black Barghest Inn (inn), n15 Road That Walks with the Sun (highway), n16 Old Quarry Lot (district), n19 The Fairy Arch (built arch). Summarch: n1 First Temple of the Flower (shrine), n2 Regimens Magor (monument), n3 Daemar's Arch (gate-arch), n4 Winehall (drinking-hall), n5 The Seat (walled hall), n6 Chet East, n7 Cabbage End, n8 Glass Corner, n9 Chet West (quarters).",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/chart-pois.json"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c05",
+   "text": "None of the 28 chart POI names appears in maps-site/data/gazetteer.json (176 entries; its 3 'Mountains and Hills' entries are Far Mountains, Fell Mountains and Mountain Wall). Gazetteer etymologies exist for 5 entries (Aldorūs 'the height', Mīth Mirdānak, Pharzeban, Sokundo, Tamaron), none of them a chart POI.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "python3: scan of maps-site/data/gazetteer.json for every chart-pois.json name; Counter of kind"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c06",
+   "text": "Borderline, Old Quarry Lot (Epēshu n16): not a natural landform. d \"Stripped bare of marble long ago; few trees or plants grow. The site of the mysterious disappearances.\" It is a worked-out quarry, a man-made excavation, and canon files it as a district: the wiki Epēshu page lists it under \"Outer City ... notable districts\" with Outwall, Eelwynd and Kohabron, and the Black Barghest Inn d places the inn \"in Old Quarry Lot's north\". Class: district (quarry lot), not landform.",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/wiki-places.json#Epēshu (content, 'Outer City'); maps-site/data/chart-pois.json#Epēshu[n=16]"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c07",
+   "text": "Borderline, The Fairy Arch (Epēshu n19): a built work, not a natural arch. d \"Two perpendicular arches intersecting at their peaks, deep in the woods. None know who built it, or why.\"; the wiki page says \"None know who built it or what its purpose is.\" Both texts say it was built, by an unknown hand.",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/chart-pois.json#Epēshu[n=19]; maps-site/data/wiki-places.json#Epēshu ('Beyond the City')"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c08",
+   "text": "Borderline, Daemar's Arch (Summarch n3): a built work. d \"an old gate-arch of the inner town\". The wiki Summarch page's matching arch, Daemar's Triumph, is \"a grand archway made entirely of bloodsteel\" that \"functions as the wall's southern gate\" and \"was built some years later\". That the chart's Daemar's Arch is the wiki's Daemar's Triumph is an inference from the name (see gaps).",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/chart-pois.json#Summarch[n=3]; maps-site/data/wiki-places.json#Summarch (content)"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f12-c09",
+   "text": "Borderline, Road That Walks with the Sun (Epēshu n15): a built work (a way), not a landform. d \"The great imperial highway. It passes through the Forum before turning east to Tamaron.\" The density bible already uses it as the city sheet's arterial (data:chart-pois.json#Road That Walks with the Sun) and as the road_rust great way, never as a landform.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/filigree/density-bible.md :: `arterial` (in no six"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c10",
+   "text": "Borderline, The Seat (Summarch n5): a building, not a landform. d \"the walled hall of the Allhammers\". The wiki says it stands on the peak of High Hill, but High Hill is not itself a chart POI, so no Summarch POI is a landform.",
+   "evidence": {
+    "kind": "data",
+    "ref": "maps-site/data/chart-pois.json#Summarch[n=5]; maps-site/data/wiki-places.json#The Seat (content)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c11",
+   "text": "Result: exactly 2 of the 28 chart POIs are landform POIs, Mount Mastery and Bangeph Rock, both on the Epēshu chart. Summarch has none.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "python3 -I t.py maps-site/data/chart-pois.json (name-head test, output: LANDFORM only for Epēshu n17, n18)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c12",
+   "text": "Proposed mechanical test (name-head): a chart POI is a landform POI if and only if one whitespace/apostrophe-split token of its name, lowercased, is in TERRAIN_HEADS = {mount, hill, rock, height, heights, peak, crag, tor, knoll, ridge, cliff, bluff}. 'arch' is not in the list, because both canon arches are built. Run over the file, it flags exactly Epēshu n17 Mount Mastery (token 'mount') and n18 Bangeph Rock (token 'rock') and none of the other 26. This matches the judged classification with no exceptions.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "python3 -I t.py maps-site/data/chart-pois.json (tokens = re.findall(r\"[a-zāēīōū']+\", name.lower()); LANDFORM iff tokens ∩ TERRAIN_HEADS)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c13",
+   "text": "Cross-check: the sim's buildEpeshuMapData extraLandmarks carries Mount Mastery and Fairy Arch as kind 'label' and Bangeph Rock as kind 'spike' (with the Thūkīn Amphitheater as 'label' too). The sim's kind does not separate landforms from built works, so it cannot be the deciding test.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: {name:'Mount Mastery', gridX:169, gridZ:150, kind:'label'}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c14",
+   "text": "The bible's B-10 text gives \"(a hill, a rock, an arch)\" as examples of landform chart POIs and states that landform POIs become landform labels on the city sheet. The canon d texts make both arches built works, so this classification (and the proposed test) keeps them out. Any landform-label rendering keyed to B-10's literal example list would wrongly take in The Fairy Arch and Daemar's Arch.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/filigree/density-bible.json#rules[B-10]; docs/filigree/density-bible.md :: landform POIs become landform labels (B-10)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c15",
+   "text": "B-09 counts a chart landform POI at its city's anchor. Epēshu's anchor (city-anchors.json atlasX 1236.1, atlasY 1415) falls in z7 cell 38,44 (floor(x/32), floor(y/32)), which is fixture hex F10 (bbox 1216,1408,1248,1440). So Mount Mastery and Bangeph Rock are the canon landform-name candidates for F10 under that rule.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "python3: floor(1236.1/32)=38, floor(1415/32)=44 vs F10 cell 38,44; maps-site/data/city-anchors.json#Epēshu"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "The identity of the chart's Daemar's Arch (Summarch n3) with the wiki's Daemar's Triumph is inferred from the name only. No file links the two, and chart-pois.json has no wikiSlug for n3. The built-work verdict holds either way, because the d text itself says 'gate-arch of the inner town'.",
+  "B-10's example list '(a hill, a rock, an arch)' conflicts with the canon texts that make both chart arches built works. Whether B-10 meant to make The Fairy Arch a landform label needs a Job 2 / owner ruling; this answer cannot settle it.",
+  "The name-head test is English-only. A future chart POI named with a Patrinaic terrain head (e.g. aldor 'height', as in Aldorūs) would not be caught unless its gloss or lex root is added to TERRAIN_HEADS. The current 28 entries need no such extension.",
+  "Summarch has no entry in maps-site/data/city-anchors.json, so the anchor hex where a Summarch landform POI would be counted cannot be computed. That is moot today, because Summarch has no landform POI."
+ ],
+ "summary": "Of the 28 chart POIs, only Epēshu n17 Mount Mastery (a hill) and n18 Bangeph Rock (a sea rock; Bangeph = 'vulture') are landform POIs. Old Quarry Lot is a district, The Fairy Arch and Daemar's Arch are built arches, and the Road That Walks with the Sun is a built way. A name-head test (a name token in {mount, hill, rock, height(s), peak, crag, tor, knoll, ridge, cliff, bluff}, arch excluded) reproduces this exactly."
+}
