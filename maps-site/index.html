@@ -1174,7 +1174,7 @@ function swOn(){
   // and the page bg matches, so blank/upscaled tiles beyond the ghost never read as void.
   var map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:Z_STREET,
     zoomControl:true,attributionControl:true,maxBoundsViscosity:1.0,
-    zoomSnap:0,zoomDelta:.25,wheelPxPerZoomLevel:80,wheelDebounceTime:20,
+    zoomSnap:0,zoomDelta:window.matchMedia&&matchMedia('(pointer:coarse)').matches?.5:.25,wheelPxPerZoomLevel:80,wheelDebounceTime:20,
     fadeAnimation:true});
   tdAdd(map.zoomControl.getContainer(),tbar,tdHandle);
   // the vendored sheet's :hover rules go under (hover:hover) too, or a tap leaves them stuck
@@ -1238,10 +1238,13 @@ function swOn(){
   // one below the deepest on-disk zoom on retina to avoid 404 tiles at max zoom.
   var ATTR='Agrakh Nīmilkad Utheg · the Tale of the Allhammers';
   function makeBase(path,deepZoom){
-    return L.tileLayer(path+'{z}/{x}/{y}.jpg?t='+TILES_V,{
+    var o={
       minNativeZoom:0,maxNativeZoom:RETINA?deepZoom-1:deepZoom,maxZoom:Z_STREET,
       tileSize:256,noWrap:true,bounds:tileBounds,detectRetina:true,keepBuffer:4,
-      attribution:ATTR});
+      attribution:ATTR};
+    // set only when asked: an undefined key would override Leaflet's own mobile default
+    if(navigator.connection&&navigator.connection.saveData)o.updateWhenIdle=true;
+    return L.tileLayer(path+'{z}/{x}/{y}.jpg?t='+TILES_V,o);
   }
   var BASES={
     modern:makeBase('tiles/',5),

@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "item": "Mobile 7",
+  "item": "Mobile 8",
   "app_sha": {
     "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-    "maps-site/index.html": "4e6fb18ba0cf02fbbe078e2cc8b74618642972bbcaafc443de249ee8c3d6eb30"
+    "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -211,6 +211,171 @@
       },
       "failing": [],
       "ref_before": "after-D7"
+    },
+    "A-U9": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/A-U9.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U9.json": "5a9ec729a2f04b835845bd00170c6f593d34cedcc056976adb728e42547fef51",
+        "maps-site/index.html": "bcb61738d794b110f62eb2ef197b1b7e3d899937aa365b502adc473839bc6cf8"
+      },
+      "failing": [],
+      "ref_before": "rebase-27"
+    },
+    "A-U5": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/A-U5.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U5.json": "18715a03bcec8a0feb05c3bed1da228acb3707943f50d7a29224e92d5f69d2be",
+        "maps-site/index.html": "8091404946d7f3ba4669dbb8df59ead67d739e38419698a1490fe6a5db24f2a3"
+      },
+      "failing": [],
+      "ref_before": "after-A-U9"
+    },
+    "A-U6": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/A-U6.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U6.json": "73178370f9bae23c4c838c639c3b12b0dab896b9d5f9b7d012d6832b9b4640ba",
+        "maps-site/index.html": "be3cabd68917f9bf950fe5079385854974e693976f7a66b2ea0c2ca0b5a7a3fc"
+      },
+      "failing": [],
+      "ref_before": "after-A-U5"
+    },
+    "A-U7": {
+      "status": "passed",
+      "attempts": 2,
+      "capture": "docs/mobile/captures/A-U7.json",
+      "files_sha": {
+        "docs/mobile/accept/A-U7.json": "819ca80a33a467c1ddeb5f369d796d1c00ce937853870c311ae5ce2eccc3ba27",
+        "maps-site/data/offline-manifest.json": "8ac7c4fbd635df8a6c42a9860373985f50f6d0cca79e666acabd3a8ed0dd655b",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "failing": [],
+      "ref_before": "after-A-U6"
+    },
+    "A-U12": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/A-U12.json",
+      "files_sha": {
+        "POLISH.md": "77233b536000c5593eddda7be272161c2fc722fd6366e3aafe91307ad54144df",
+        "docs/mobile/captures/A-U12.json": null
+      },
+      "failing": [
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.iphone13.epeshu.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.iphone13.tamar1374.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.pixel7.epeshu.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.pixel7.tamar1374.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.landscape.epeshu.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.landscape.tamar1374.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.desktop.epeshu.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.desktop.tamar1374.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.desktop2x.epeshu.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "present in B0",
+          "got": "B0 has none",
+          "key": "UG3.sim.desktop2x.tamar1374.fingerprint",
+          "op": "gate"
+        },
+        {
+          "expected": "B0 has desktop",
+          "got": "missing",
+          "key": "UG8.sim.desktop.metrics",
+          "op": "gate"
+        },
+        {
+          "expected": "B0 has desktop2x",
+          "got": "missing",
+          "key": "UG8.sim.desktop2x.metrics",
+          "op": "gate"
+        },
+        {
+          "expected": "captured on iphone13 and in B0",
+          "got": "B0 missing",
+          "key": "UG10.sim.iphone13.first_load",
+          "op": "gate"
+        },
+        {
+          "expected": "after-A-U7 has the profile",
+          "got": "missing",
+          "key": "sim.iphone13",
+          "op": "unchanged"
+        },
+        {
+          "expected": "after-A-U7 has the profile",
+          "got": "missing",
+          "key": "sim.pixel7",
+          "op": "unchanged"
+        },
+        {
+          "expected": "after-A-U7 has the profile",
+          "got": "missing",
+          "key": "sim.landscape",
+          "op": "unchanged"
+        },
+        {
+          "expected": "after-A-U7 has the profile",
+          "got": "missing",
+          "key": "sim.desktop",
+          "op": "unchanged"
+        },
+        {
+          "expected": "after-A-U7 has the profile",
+          "got": "missing",
+          "key": "sim.desktop2x",
+          "op": "unchanged"
+        }
+      ],
+      "ref_before": "after-A-U7"
     }
   },
   "rebase": [
@@ -565,6 +730,75 @@
       },
       "reason": "unit passed",
       "ref": "after-D9"
+    },
+    {
+      "before_unit": "A-U9",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "4e6fb18ba0cf02fbbe078e2cc8b74618642972bbcaafc443de249ee8c3d6eb30"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "app file(s) changed outside the loop: maps-site/index.html",
+      "ref": "rebase-27"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U9",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "bcb61738d794b110f62eb2ef197b1b7e3d899937aa365b502adc473839bc6cf8"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "bcb61738d794b110f62eb2ef197b1b7e3d899937aa365b502adc473839bc6cf8"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U9"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U5",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "8091404946d7f3ba4669dbb8df59ead67d739e38419698a1490fe6a5db24f2a3"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "8091404946d7f3ba4669dbb8df59ead67d739e38419698a1490fe6a5db24f2a3"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U5"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U6",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "be3cabd68917f9bf950fe5079385854974e693976f7a66b2ea0c2ca0b5a7a3fc"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "be3cabd68917f9bf950fe5079385854974e693976f7a66b2ea0c2ca0b5a7a3fc"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U6"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "A-U7",
+      "app_sha_before": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "app_sha_after": {
+        "index.html": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+        "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      },
+      "reason": "unit passed",
+      "ref": "after-A-U7"
     }
   ]
 }
