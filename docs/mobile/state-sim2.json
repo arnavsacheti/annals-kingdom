@@ -2,7 +2,7 @@
   "version": 1,
   "item": "Mobile 11",
   "app_sha": {
-    "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
+    "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f",
     "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
   },
   "baselines": {
@@ -206,253 +206,75 @@
       "ref_before": null
     },
     "S-U3": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/S-U3.json",
       "files_sha": {
-        "docs/mobile/accept/S-U3.json": "df8c02266bbd098ec7b8e08dba3e73a56560eb5ad13729351c589155951095b3",
-        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321"
+        "docs/mobile/accept/S-U3.json": "26ed1065b5e1ae2d7701425a6f696b45ffaf0274990ab6b95a7978e17277ff20",
+        "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f"
+      },
+      "failing": [],
+      "ref_before": "rebase-25"
+    },
+    "S-U4": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/S-U4.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U4.json": "ee9bda0efbe06491e5db5f76bd19c2c7be584f55efa4129936393845607a11fe",
+        "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f"
       },
       "failing": [
         {
-          "expected": "0.005",
-          "got": "1",
-          "key": "sim.desktop.shot_diff.1-default",
-          "op": "<="
-        },
-        {
-          "expected": "0.005",
-          "got": "1",
-          "key": "sim.desktop.shot_diff.2-ledger",
-          "op": "<="
-        },
-        {
-          "expected": "equal to after-D4 except declared",
-          "got": "targets_under_44.count: 20 vs 0; targets_under_44.total: 20 vs 0; targets_under_44.ratio: 1 vs null",
-          "key": "sim.desktop.metrics",
-          "op": "deep-equals"
-        },
-        {
-          "expected": "0.005",
-          "got": "1",
-          "key": "sim.desktop2x.shot_diff.1-default",
-          "op": "<="
-        },
-        {
-          "expected": "0.005",
-          "got": "1",
-          "key": "sim.desktop2x.shot_diff.2-ledger",
-          "op": "<="
-        },
-        {
-          "expected": "equal to B0 except declared",
-          "got": "targets_under_44.count 20 vs 0; targets_under_44.total 20 vs 0; targets_under_44.ratio 1 vs null",
-          "key": "UG8.sim.desktop.metrics",
+          "expected": "B0 has desktop",
+          "got": "missing",
+          "key": "UG8.atlas.desktop.metrics",
           "op": "gate"
         },
         {
-          "expected": "<= 0.005",
-          "got": "1 {\"1-default\":\"reference shot changed since capture (or no recorded sha): recapture\",\"2-ledger\":\"reference shot changed since capture (or no recorded sha): recapture\"}",
-          "key": "UG8.sim.desktop.shot_diff",
+          "expected": "B0 has desktop2x",
+          "got": "missing",
+          "key": "UG8.atlas.desktop2x.metrics",
           "op": "gate"
         },
         {
-          "expected": "<= 0.005",
-          "got": "1 {\"1-default\":\"reference shot changed since capture (or no recorded sha): recapture\",\"2-ledger\":\"reference shot changed since capture (or no recorded sha): recapture\"}",
-          "key": "UG8.sim.desktop2x.shot_diff",
+          "expected": "captured on iphone13 and in B0",
+          "got": "B0 missing",
+          "key": "UG10.atlas.iphone13.first_load",
           "op": "gate"
         },
         {
-          "expected": "[]",
-          "got": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":57.9,\"h\":23,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":56.5,\"h\":23,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":23.5,\"h\":31,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Watch...",
-          "key": "sim.iphone13.controls",
+          "expected": "after-S-U3 has the profile",
+          "got": "missing",
+          "key": "atlas.iphone13",
           "op": "unchanged"
         },
         {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.link:Open the atlas of the Wi",
+          "expected": "after-S-U3 has the profile",
+          "got": "missing",
+          "key": "atlas.pixel7",
           "op": "unchanged"
         },
         {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.link:The campaign wiki",
+          "expected": "after-S-U3 has the profile",
+          "got": "missing",
+          "key": "atlas.landscape",
           "op": "unchanged"
         },
         {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:Pause (Space)",
+          "expected": "after-S-U3 has the profile",
+          "got": "missing",
+          "key": "atlas.desktop",
           "op": "unchanged"
         },
         {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:Watching pace — a day in",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:1 day/sec",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:5 days/sec",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:30 days/sec — a year in ",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:120 days/sec — a reign i",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:Open the ledger",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:Export the annals as tex",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.iphone13.reach.button:Fold the chronicle",
-          "op": "unchanged"
-        },
-        {
-          "expected": "equal to after-D4",
-          "got": "53 more keys differ",
-          "key": "sim.iphone13",
-          "op": "unchanged"
-        },
-        {
-          "expected": "[]",
-          "got": "[{\"id\":\"link:Open the atlas of the Wi\",\"w\":57.9,\"h\":23,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"link:The campaign wiki\",\"w\":56.5,\"h\":23,\"primary\":false,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Pause (Space)\",\"w\":23.5,\"h\":31,\"primary\":true,\"reach\":0,\"bottom25\":false},{\"id\":\"button:Watch...",
-          "key": "sim.pixel7.controls",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.link:Open the atlas of the Wi",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.link:The campaign wiki",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:Pause (Space)",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:Watching pace — a day in",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:1 day/sec",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:5 days/sec",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:30 days/sec — a year in ",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:120 days/sec — a reign i",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:Open the ledger",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:Export the annals as tex",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "0",
-          "key": "sim.pixel7.reach.button:Fold the chronicle",
-          "op": "unchanged"
-        },
-        {
-          "expected": "equal to after-D4",
-          "got": "56 more keys differ",
-          "key": "sim.pixel7",
-          "op": "unchanged"
-        },
-        {
-          "expected": "0",
-          "got": "20",
-          "key": "sim.desktop.targets_under_44.count",
-          "op": "unchanged"
-        },
-        {
-          "expected": "0",
-          "got": "20",
-          "key": "sim.desktop.targets_under_44.total",
-          "op": "unchanged"
-        },
-        {
-          "expected": "null",
-          "got": "1",
-          "key": "sim.desktop.targets_under_44.ratio",
+          "expected": "after-S-U3 has the profile",
+          "got": "missing",
+          "key": "atlas.desktop2x",
           "op": "unchanged"
         }
       ],
-      "ref_before": "after-D4"
-    },
-    "S-U4": {
-      "status": "skipped",
-      "attempts": 0,
-      "capture": null,
-      "files_sha": {},
-      "failing": [
-        {
-          "key": "skipped",
-          "op": "loop",
-          "expected": "a run",
-          "got": "dependency not satisfied: S-U3 is failed"
-        }
-      ],
-      "ref_before": null
+      "ref_before": "after-S-U3"
     },
     "S-U5": {
       "status": "skipped",
@@ -464,7 +286,7 @@
           "key": "skipped",
           "op": "loop",
           "expected": "a run",
-          "got": "dependency not satisfied: S-U4 is skipped"
+          "got": "dependency not satisfied: S-U4 is failed"
         }
       ],
       "ref_before": null
@@ -792,7 +614,33 @@
       },
       "reason": "the last passed unit's capture was not taken as the reference",
       "ref": "rebase-24"
+    },
+    {
+      "before_unit": "S-U3",
+      "app_sha_before": {
+        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "c056e2855715aebf620eea97c6376da6708f18dc2dd38fd4ed07c0dde2177321",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "reason": "the last passed unit's capture was not taken as the reference",
+      "ref": "rebase-25"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U3",
+      "app_sha_before": {
+        "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U3"
     }
-  ],
-  "ref_stale": true
+  ]
 }

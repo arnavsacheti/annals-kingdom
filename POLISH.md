@@ -430,6 +430,12 @@ Agents never run git.
     rebase-24; a usage limit then stopped the run before it could restore. The tool now waits for
     the veil (two captures of the same page agree on every field), the page was restored by hand,
     and the loop re-captures the reference before S-U3, starting from the second run's page.
+  - Third run (2026-12-26): S-U3 passed (rebase-25 re-captured with the veil fix: 53/56/25/63/66
+    controls, every profile's small-target count real). S-U4 failed only on the tool: its repo
+    checks made --accept capture the atlas, which the sim-only reference after-S-U3 does not hold,
+    so 8 atlas keys read "missing" with maps-site/index.html unchanged. The tool now leaves out a
+    surface the reference lacks while that surface's file is the reference's; S-U4's final page
+    (with the first fixer's 30 fps cap pacing fix) was rebuilt byte-for-byte and starts the rerun.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
