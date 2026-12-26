@@ -294,7 +294,7 @@ Agents never run git.
     fetched); a central fix quotes two significant figures ("about 9.5 MB", always within 5%) and
     regenerates the offline manifest. iPhone first load 763,333 B / 50 requests (+2,736 B over
     Mobile 6), repeat visit 4,843 B with every request from cache; desktop draws nothing new.
-- [ ] **Mobile 8 · Atlas: card sheet, touch parity, search, zoom steps, night measured (USER
+- [x] **Mobile 8 · Atlas: card sheet, touch parity, search, zoom steps, night measured (USER
   REQUEST)** — the place card as a peek/half/full sheet (A13); :hover gated, halo ring, realm tap,
   long-press name peek, census pads (A15, A12 part a); search at 16 px with 44 px rows (A17);
   half-step zoom buttons, Save-Data idle tiles, keepBuffer kept at 4 (A18); a night-pinch capture
@@ -311,6 +311,12 @@ Agents never run git.
     keyboard; zoom buttons step 0.5 on touch; Save-Data loads tiles when idle. A-U12 (measurement
     only) failed on the capture tool's surface choice, as S-U4 did in lane B; the tool fix is in,
     and A-U12 re-runs.
+  - A22 verdict (2026-12-26, third A-U12 run, after the tool counted only frames after the pinch
+    began): keep filter:invert. Pinch at --cpu 4 (SwiftShader, advisory): iPhone 13 day 0 / night 0
+    slow frames; Pixel 7 day 1 (51.4 ms) / night 0; rAF p95 16.8 ms in every case; the night tile
+    filter confirmed live (invert(1) brightness(0.92) saturate(0.6)). Night is not slower than
+    day, so "Mobile later · night tiles" is not inserted; Mobile 15 still pinches night on a real
+    phone.
 - [ ] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
   diff and its captures (delay-not-drop, desktop identity, tap correctness, bytes, voice). Each
   finding is reproduced and refuted; an opus/high judge rules. Surviving majors become fix items
