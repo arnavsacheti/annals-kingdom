@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "item": "Mobile 11",
+  "item": "Mobile 12",
   "app_sha": {
-    "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
-    "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+    "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+    "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
   },
   "baselines": {
     "B0": "7dbac85b923ea59d8c93248a4f57fa9e6ba1a40977125f8dedde2ff43453cfd3",
@@ -237,6 +237,53 @@
       },
       "failing": [],
       "ref_before": "after-S-U4"
+    },
+    "D8": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/D8.json",
+      "files_sha": {
+        "docs/mobile/accept/D8.json": "12cf031cb1237e488d1e76cea7cab7928a412c94ae77f93c03df2ae1c663c78d",
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "offline-manifest.json": "e2ea2685e6a6a3d0696424a2f9c170e608f3fb6a1a1d0ee24e9039a82ba24fde",
+        "sw-kill.js": "ffb4fd9eb529183225701cdb560d78e839ca3935e485ae57c5dba6183681906b",
+        "sw.js": "92f2d248a3beacaca42e26e70ac2c3bb26049d32f81e517807b90b8b1ba94f88"
+      },
+      "failing": [],
+      "ref_before": "rebase-29"
+    },
+    "D10": {
+      "status": "failed",
+      "attempts": 5,
+      "capture": "docs/mobile/captures/D10.json",
+      "files_sha": {
+        "docs/mobile/accept/D10.json": "62fb0940d9f6969e840d4400821047a3634208571159e988bd63e54c8d5b8d0b",
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b"
+      },
+      "failing": [
+        {
+          "key": "review.acceptance.major",
+          "op": "loop",
+          "expected": "no surviving blocker or major",
+          "got": "Both new rows are off-screen and cannot be scrolled to on landscape phones :: I served the tree on a free port with ?sw=1, a touch context at 844x390, ledger then World tab. #btnKeep sits at top 686 to bottom 730 and #btnLit at 736 to 780, with viewport height 390. #drawer spans 66 to 801, overflow-"
+        }
+      ],
+      "ref_before": "after-D8"
+    },
+    "S-U6": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: D10 is failed"
+        }
+      ],
+      "ref_before": null
     }
   },
   "rebase": [
@@ -616,6 +663,33 @@
       },
       "reason": "unit passed",
       "ref": "after-S-U5"
+    },
+    {
+      "before_unit": "D8",
+      "app_sha_before": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "app file(s) changed outside the loop: maps-site/index.html",
+      "ref": "rebase-29"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D8",
+      "app_sha_before": {
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-D8"
     }
   ]
 }
