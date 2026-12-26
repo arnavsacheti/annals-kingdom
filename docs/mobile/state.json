@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "item": "Mobile 9 (fix 1)",
+  "item": "Mobile 9 (fix 2)",
   "app_sha": {
-    "index.html": "4e6ee2083d58a5a429563071833e7cd8defea49c0672643c1fd5079663060a2c",
+    "index.html": "c7c1427914d6357fb11137ce34c06542cd9a161d2ef9d913d89277534b7d512d",
     "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
   },
   "baselines": {
@@ -281,6 +281,24 @@
       },
       "failing": [],
       "ref_before": "rebase-35"
+    },
+    "M9-F2": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/M9-F2.json",
+      "files_sha": {
+        "docs/mobile/accept/M9-F2.json": "35379457f3e36c67cbbca3c23d60d50c135e8e76b6b30bc5b7fa08bd6ac0238c",
+        "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+      },
+      "failing": [
+        {
+          "key": "review.desktop.major",
+          "op": "loop",
+          "expected": "no surviving blocker or major",
+          "got": "Atlas offline manifest left stale: `build-offline-manifest.js --atlas --check` now fails :: This is outside the desktop lens proper, but the unit's diff causes it. The diff adds 40 bytes to maps-site/index.html (272154 -> 272194). maps-site/data/offline-manifest.json still records {\"bytes\": 272154, "
+        }
+      ],
+      "ref_before": "rebase-37"
     }
   },
   "rebase": [
@@ -771,6 +789,19 @@
       },
       "reason": "unit passed",
       "ref": "after-M9-F1"
+    },
+    {
+      "before_unit": "M9-F2",
+      "app_sha_before": {
+        "index.html": "4e6ee2083d58a5a429563071833e7cd8defea49c0672643c1fd5079663060a2c",
+        "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+      },
+      "app_sha_after": {
+        "index.html": "c7c1427914d6357fb11137ce34c06542cd9a161d2ef9d913d89277534b7d512d",
+        "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
+      },
+      "reason": "app file(s) changed outside the loop: index.html",
+      "ref": "rebase-37"
     }
   ]
 }
