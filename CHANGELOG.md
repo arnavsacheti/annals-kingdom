@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.2] — 2026-12-26
+- The sim within reach on a phone (Mobile 10): every control is at least 44 px with 13 px
+  HUD text, and the page may be zoomed again; "Hide the court" leaves a "Return the court"
+  tab that brings it back in one touch, and the full chart has its own close button in the
+  window's corner, clear of the painted names. Desktop screenshots unchanged.
+
 ## [0.12.0-alpha.1] — 2026-12-26
 - The chart comes to the table (the mobile track, first cut): the atlas and the sim are
   measured on two phones, a landscape phone and two desktops by `tools/mobile-capture.js`,
