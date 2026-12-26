@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.4] — 2026-12-26
+- The atlas lane passes its review (Mobile 9): no blocker or major across the whole lane
+  (`docs/mobile/reviews/mobile-9.json`); five minor findings are queued as follow-ups.
+- The generated city plans read their coastline mask from the same tiles as before the
+  tile versioning, so every plan matches its pre-mobile shape; "Keep this chart for the
+  table" now also keeps those mask tiles, and the atlas's offline worker finds them under
+  either address, so a kept city draws the same plan, sea included, with no network.
+- Save-Data's "load tiles when the pan ends" now applies to touch screens only; a desktop
+  with the browser's data saver on loads tiles while panning, as before.
+- `docs/mobile/final.json` holds the atlas's final reference (marker tiers B/C at zoom
+  3.40/4.20 on every profile; the phones' chrome covers 2.6-3.6% of the whole chart).
+
 ## [0.12.0-alpha.3] — 2026-12-26
 - The sim kept for the table (Mobile 12): the sim has its own offline worker, scoped to the
   sim page alone (network-first page, cache-first `vendor/` and fonts, a kill switch in
