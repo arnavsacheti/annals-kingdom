@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Builds a lane review's combined acceptance from its units' accept files (docs/mobile/README.md, "Lane reviews").
 // Each unit's checks were written against its own baseline, so on the lane's final tree:
-//  - a later unit's check on the same key, or a later declared change key covering it, replaces an earlier check;
-//  - a check whose reference was captured on another browser, or whose reference screenshots are gone, cannot be
-//    scored and is dropped (listed under combined.dropped with the reason, never silently);
+//  - a later unit's check on an overlapping key (the same key, or one under the other), or a later declared change key
+//    covering it, replaces an earlier check;
+//  - a check whose reference was captured on another browser is re-pointed at --baseline, --bridge or an --equiv
+//    reference when that holds the same app file (same sha) on the review's browser; otherwise, or when its screenshots are gone, it cannot be scored
+//    and is dropped (listed under combined.dropped with the reason, never silently);
 //  - a value pinned by a unit measured on another browser is kept only if it still holds on --bridge, the same tree
 //    recaptured on the review's browser (failing there is a measurement shift, not a lane change);
-//  - desktop identity is scored once for the whole lane: every desktop/desktop2x shot <= 0.005 against the lane's
-//    starting reference (--baseline), which must be a capture on the review capture's browser.
-// usage: node tools/mobile-combine-accept.js --unit review-<slug> --baseline <ref> [--bridge <ref>] --capture <capture.json> --out <file> <accept files in lane order>
+//  - desktop identity is scored once for the whole lane: every desktop/desktop2x shot <= 0.005 against --baseline, which
+//    must be a capture on the review capture's browser (a lane whose first unit changed the desktop on purpose starts
+//    its baseline after that unit).
+// usage: node tools/mobile-combine-accept.js --unit review-<slug> --baseline <ref> [--bridge <ref>] [--equiv <ref>]... --capture <capture.json> --out <file> <accept files in lane order>
 //        node tools/mobile-combine-accept.js --self-test
 'use strict'
 const fs = require('fs'), path = require('path'), os = require('os')
@@ -18,7 +21,8 @@ const globMatch = (pat, p) => { const a = pat.split('.'), b = p.split('.'); if (
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v)
 const readJSON = f => JSON.parse(fs.readFileSync(f, 'utf8'))
 
-function combine({root, unit, baseline, capture, files, bridge, staleEval}) {
+function combine({root, unit, baseline, capture, files, bridge, equiv, staleEval}) {
+  const overlap = (x, y) => x === y || x.startsWith(y + '.') || y.startsWith(x + '.')
   const refFile = r => r === 'B0' ? path.join(root, 'docs/mobile/baseline.json') : path.join(root, 'docs/mobile/captures', r + '.json')
   const refCache = {}
   const ref = r => { if (!(r in refCache)) { try { refCache[r] = readJSON(refFile(r)) } catch (e) { refCache[r] = null } } return refCache[r] }
@@ -50,17 +54,21 @@ function combine({root, unit, baseline, capture, files, bridge, staleEval}) {
   }
   accs.forEach(({f, a}, i) => {
     for (const c of a.checks || []) {
-      const later = accs.slice(i + 1).find(({a: b}) => (b.checks || []).some(d => d.key === c.key) || (b.declared_change_keys || []).some(d => globMatch(d, c.key)))
+      const later = accs.slice(i + 1).find(({a: b}) => (b.checks || []).some(d => overlap(d.key, c.key)) || (b.declared_change_keys || []).some(d => globMatch(d, c.key)))
       if (later) { dropped.push({from: f, key: c.key, why: 'replaced by ' + later.f}); continue }
       const r = c.ref || (/\.(shot_diff|metrics)(\.|$)/.test(c.key) ? 'B0' : null)   // the capture tool's own default
+      let k = c
       if (r) {
         const R = ref(r)
         if (!R) { dropped.push({from: f, key: c.key, why: 'reference ' + r + ' missing'}); continue }
-        if ((R.meta || {}).browser !== browser) { dropped.push({from: f, key: c.key, why: 'reference ' + r + ' captured on ' + (R.meta || {}).browser + ', the review on ' + browser}); continue }
-        if (shotsGone(r, c.key)) { dropped.push({from: f, key: c.key, why: 'reference ' + r + ' screenshots missing'}); continue }
+        if ((R.meta || {}).browser !== browser) {
+          const sk = c.key.startsWith('sim.') ? 'index_sha' : 'atlas_sha', same = [baseline, bridge, ...(equiv || [])].filter(Boolean).find(n => { const C = ref(n); return C && (C.meta || {}).browser === browser && (C.meta || {})[sk] && (C.meta || {})[sk] === (R.meta || {})[sk] && !shotsGone(n, c.key) })
+          if (!same) { dropped.push({from: f, key: c.key, why: 'reference ' + r + ' captured on ' + (R.meta || {}).browser + ', the review on ' + browser + ', and no same-browser reference holds that tree'}); continue }
+          k = {...c, ref: same, note: 'reference ' + r + ' re-pointed at ' + same + ' (the same ' + (sk === 'atlas_sha' ? 'maps-site/index.html' : 'index.html') + ' on ' + browser + ')'}
+        } else if (shotsGone(r, c.key)) { dropped.push({from: f, key: c.key, why: 'reference ' + r + ' screenshots missing'}); continue }
       }
-      if (!r && unitBrowser(a) !== browser) stale.push({f, c})
-      out.checks.push(c)
+      if (!r && unitBrowser(a) !== browser) stale.push({f, c: k})
+      out.checks.push(k)
     }
   })
   if (stale.length) {
@@ -70,15 +78,16 @@ function combine({root, unit, baseline, capture, files, bridge, staleEval}) {
     for (const {f, c} of stale) if (bad.has(c.key)) { out.checks = out.checks.filter(x => x !== c); dropped.push({from: f, key: c.key, why: 'fails on ' + bridge + ', the same tree recaptured on ' + browser + ' (a measurement shift, not a lane change)'}) }
   }
   let inv = 0
+  const invRef = baseline
   for (const s of ['atlas', 'sim']) for (const p of DESK) {
     if (!out.profiles.includes(p) || !cap[s] || !cap[s][p]) continue
     for (const n of Object.keys(cap[s][p].shots || {})) {
       const key = s + '.' + p + '.shot_diff.' + n
-      out.checks = out.checks.filter(c => { if (c.key !== key) return true; dropped.push({from: '(kept check)', key, why: 'replaced by the lane invariant against ' + baseline}); return false })
-      out.checks.push({key, op: '<=', value: 0.005, ref: baseline, note: 'lane invariant: desktop identity since the lane start'}); inv++
+      out.checks = out.checks.filter(c => { if (c.key !== key || (c.ref || 'B0') !== invRef || !(c.value <= 0.005)) return true; dropped.push({from: '(kept check)', key, why: 'the same as the lane invariant against ' + invRef}); return false })
+      out.checks.push({key, op: '<=', value: 0.005, ref: invRef, note: 'lane invariant: desktop identity since ' + invRef}); inv++
     }
   }
-  out.combined = {from: files, browser, bridge: stale.length ? bridge : null, stale_checked: stale.length, dropped, invariants: inv}
+  out.combined = {from: files, browser, bridge: bridge || null, equiv: equiv || [], desktop_identity_since: invRef, stale_checked: stale.length, dropped, invariants: inv}
   return out
 }
 
@@ -87,24 +96,28 @@ function selfTest() {
   const shots = d => ({'1-contents': {path: 'docs/mobile/shots/' + d + '/a.png'}})
   w('docs/mobile/shots/S/a.png', 'x'); w('docs/mobile/shots/C/a.png', 'x')
   w('docs/mobile/baseline.json', {meta: {browser: 'old'}, atlas: {desktop: {shots: shots('gone')}}})
-  w('docs/mobile/captures/S.json', {meta: {browser: 'new'}, atlas: {desktop: {shots: shots('S')}}})
+  w('docs/mobile/captures/S.json', {meta: {browser: 'new', atlas_sha: 'start'}, atlas: {desktop: {shots: shots('S')}, iphone13: {shots: shots('S')}}})
+  w('docs/mobile/captures/OLD0.json', {meta: {browser: 'old', atlas_sha: 'start'}})
   w('docs/mobile/captures/OLD.json', {meta: {browser: 'old'}, atlas: {desktop: {shots: shots('gone')}}})
   w('docs/mobile/captures/U1.json', {meta: {browser: 'old'}}); w('docs/mobile/captures/U2.json', {meta: {browser: 'new'}}); w('docs/mobile/captures/BR.json', {meta: {browser: 'new'}})
   w('docs/mobile/captures/C.json', {meta: {browser: 'new'}, atlas: {desktop: {shots: shots('C')}, iphone13: {shots: {}}}})
   w('u1.json', {unit: 'U1', profiles: ['iphone13', 'desktop'], gates: ['UG1', 'UG3'], waive: {UG2: 'not this unit at all'}, declared_first_view_growth: {bytes: 100, requests: 1},
     checks: [{key: 'atlas.iphone13.header_h', op: '==', value: 116}, {key: 'atlas.iphone13.hover', op: '==', value: 32}, {key: 'atlas.desktop.shot_diff.1-contents', op: '<=', value: 0.005, ref: 'OLD'},
-      {key: 'atlas.iphone13.x', op: '==', ref: 'OLD'}, {key: 'atlas.iphone13.keep', op: '>=', value: 3}, {key: 'atlas.iphone13.hold', op: '==', value: 1}]})
+      {key: 'atlas.iphone13.x', op: '==', ref: 'OLD'}, {key: 'atlas.iphone13.z', op: '==', ref: 'OLD0'}, {key: 'atlas.iphone13.shot_diff.2-view', op: '<=', value: 0.2}, {key: 'atlas.iphone13.keep', op: '>=', value: 3}, {key: 'atlas.iphone13.hold', op: '==', value: 1}]})
   w('u2.json', {unit: 'U2', profiles: ['iphone13', 'pixel7'], gates: ['UG2', 'UG3'], declared_change_keys: ['atlas.*.hover'], declared_first_view_growth: {bytes: 50},
-    checks: [{key: 'atlas.iphone13.header_h', op: '==', value: 50}, {key: 'atlas.iphone13.y', op: '==', ref: 'S'}]})
+    checks: [{key: 'atlas.iphone13.header_h', op: '==', value: 50}, {key: 'atlas.iphone13.y', op: '==', ref: 'S'}, {key: 'atlas.iphone13.shot_diff', op: '<=', value: 0.005, ref: 'S'}]})
   const ev = (cs, b) => b === 'BR' && cs.length === 2 ? new Set(['atlas.iphone13.keep']) : new Set(cs.map(c => c.key))
   const o = combine({root: t, unit: 'review-x', baseline: 'S', bridge: 'BR', staleEval: ev, capture: 'docs/mobile/captures/C.json', files: ['u1.json', 'u2.json']})
-  const keys = o.checks.map(c => c.key + '=' + (c.value === undefined ? c.ref : c.value)), want = ['atlas.iphone13.hold=1', 'atlas.iphone13.header_h=50', 'atlas.iphone13.y=S', 'atlas.desktop.shot_diff.1-contents=0.005']
+  const keys = o.checks.map(c => c.key + '=' + (c.value === undefined ? c.ref : c.value)), want = ['atlas.iphone13.z=S', 'atlas.iphone13.hold=1', 'atlas.iphone13.header_h=50', 'atlas.iphone13.y=S', 'atlas.iphone13.shot_diff=0.005', 'atlas.desktop.shot_diff.1-contents=0.005']
   const ok = [
     ['checks', JSON.stringify(keys) === JSON.stringify(want)],
     ['profiles', JSON.stringify(o.profiles) === '["iphone13","desktop","pixel7"]'],
     ['gates', JSON.stringify(o.gates) === '["UG1","UG2","UG3"]'], ['waive', Object.keys(o.waive).length === 0],
     ['growth', o.declared_first_view_growth.bytes === 150 && o.declared_first_view_growth.requests === 1],
-    ['dropped', o.combined.dropped.length === 5 && o.combined.dropped.some(d => d.key === 'atlas.iphone13.keep' && /measurement shift/.test(d.why)) && o.combined.dropped.some(d => /captured on old/.test(d.why)) && o.combined.dropped.some(d => /replaced by u2/.test(d.why))],
+    ['dropped', o.combined.dropped.length === 6 && o.combined.dropped.some(d => d.key === 'atlas.iphone13.keep' && /measurement shift/.test(d.why)) && o.combined.dropped.some(d => /captured on old/.test(d.why)) && o.combined.dropped.some(d => /replaced by u2/.test(d.why))],
+    ['re-pointed', o.checks[0].ref === 'S' && /re-pointed at S/.test(o.checks[0].note)],
+    ['identity since baseline', o.checks[o.checks.length - 1].ref === 'S' && o.combined.desktop_identity_since === 'S'],
+    ['overlap', !o.checks.some(c => c.key === 'atlas.iphone13.shot_diff.2-view') && o.checks.some(c => c.key === 'atlas.iphone13.shot_diff')],
     ['bridge required', (() => { try { combine({root: t, unit: 'r', baseline: 'S', staleEval: ev, capture: 'docs/mobile/captures/C.json', files: ['u1.json']}); return false } catch (e) { return /--bridge/.test(e.message) } })()],
     ['stale base refused', (() => { try { combine({root: t, unit: 'r', baseline: 'OLD', capture: 'docs/mobile/captures/C.json', files: ['u1.json']}); return false } catch (e) { return /captured on old/.test(e.message) } })()]]
   fs.rmSync(t, {recursive: true, force: true})
@@ -117,7 +130,7 @@ if (require.main === module) {
   const argv = process.argv.slice(2)
   if (argv.includes('--self-test')) selfTest()
   const o = {files: []}
-  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (['--unit', '--baseline', '--bridge', '--capture', '--out', '--root'].includes(a)) o[a.slice(2)] = argv[++i]; else o.files.push(a) }
+  for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (a === '--equiv') (o.equiv = o.equiv || []).push(argv[++i]); else if (['--unit', '--baseline', '--bridge', '--capture', '--out', '--root'].includes(a)) o[a.slice(2)] = argv[++i]; else o.files.push(a) }
   if (!o.unit || !o.baseline || !o.capture || !o.out || !o.files.length) { console.error('usage: --unit U --baseline REF --capture CAP --out FILE <accept files in lane order>'); process.exit(2) }
   const root = path.resolve(o.root || process.cwd())
   const staleEval = (checks, bridge) => {   // score the pins on the bridge capture with the capture tool itself
@@ -130,7 +143,7 @@ if (require.main === module) {
     return new Set((j.failing || []).map(x => x.key))
   }
   let r
-  try { r = combine({root, unit: o.unit, baseline: o.baseline, capture: o.capture, files: o.files, bridge: o.bridge, staleEval}) } catch (e) { console.error(e.message); process.exit(2) }
+  try { r = combine({root, unit: o.unit, baseline: o.baseline, capture: o.capture, files: o.files, bridge: o.bridge, equiv: o.equiv, staleEval}) } catch (e) { console.error(e.message); process.exit(2) }
   fs.writeFileSync(path.isAbsolute(o.out) ? o.out : path.join(root, o.out), JSON.stringify(r, null, 2) + '\n')
   console.log(JSON.stringify({out: o.out, checks: r.checks.length, dropped: r.combined.dropped.length, invariants: r.combined.invariants, gates: r.gates.length, declared: r.declared_change_keys.length}))
 }
