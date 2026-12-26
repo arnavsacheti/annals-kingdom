@@ -952,16 +952,26 @@ async function extraLoaf(env, key, o, url, sink = {}) {   // A-U12: LoAF during 
   for (const theme of ['day', 'night']) {
     const P = await openPage(env, key, 'atlas', o), prof = o.profile
     try {
-      await P.page.addInitScript(() => { window.__loaf = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__loaf.push(e.duration) }).observe({type: 'long-animation-frame', buffered: true}) } catch (e) { /* not supported */ } })
+      await P.page.addInitScript(() => { window.__loaf = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__loaf.push([e.startTime, e.duration]) }).observe({type: 'long-animation-frame', buffered: true}) } catch (e) { /* not supported */ } })
       await P.page.goto(url, {waitUntil: 'load'}); await P.page.waitForFunction(() => window.ATLAS && window.ATLAS.ready); await settle(P, 400, 60000, true)
       await P.page.locator('.tcard[data-theme=whole]').tap(); await sleep(600)
       await P.page.evaluate(t => document.body.setAttribute('data-theme', t), theme)
+      await sleep(400)
       const cx = prof.w / 2, cy = prof.h / 2
+      // only frames that end after the pinch starts count; load and theme-switch frames are reported apart
+      const pre = await P.page.evaluate(() => { window.__pinchT0 = performance.now(); window.__raf = []; let last = performance.now()
+        const tick = t => { window.__raf.push(t - last); last = t; if (!window.__rafStop) requestAnimationFrame(tick) }; requestAnimationFrame(tick)
+        const m = document.getElementById('map'), tp = document.querySelector('#map .leaflet-tile-pane')
+        return {chart_mode: !!(m && m.classList.contains('chart-mode')), tile_filter: tp ? getComputedStyle(tp).filter : null, zoom: window.ATLAS && ATLAS.map ? ATLAS.map.getZoom() : null} })
       await P.cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x: cx - 30, y: cy, id: 1}, {x: cx + 30, y: cy, id: 2}]})
       for (let i = 1; i <= 20; i++) { await P.cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: cx - 30 - i * 4, y: cy, id: 1}, {x: cx + 30 + i * 4, y: cy, id: 2}]}); await sleep(30) }
       await P.cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await sleep(800)
-      const l = (await P.page.evaluate(() => window.__loaf || [])).sort((a, b) => a - b)
-      out[theme] = {frames: l.length, p95: l.length ? rnd(l[Math.min(l.length - 1, Math.floor(l.length * 0.95))], 1) : 0, over50: l.filter(v => v > 50).length}
+      const g = await P.page.evaluate(() => { window.__rafStop = true; const t0 = window.__pinchT0, all = window.__loaf || []
+        return {pinch: all.filter(e => e[0] + e[1] >= t0).map(e => e[1]), before: all.filter(e => e[0] + e[1] < t0).length, raf: (window.__raf || []).slice(1), zoom: window.ATLAS && ATLAS.map ? ATLAS.map.getZoom() : null} })
+      const pq = (a, q) => { a = a.slice().sort((x, y) => x - y); return a.length ? rnd(a[Math.min(a.length - 1, Math.floor(a.length * q))], 1) : 0 }
+      out[theme] = {frames: g.pinch.length, p95: pq(g.pinch, 0.95), over50: g.pinch.filter(v => v > 50).length, load_frames: g.before,
+        raf_n: g.raf.length, raf_p95_ms: pq(g.raf, 0.95), raf_max_ms: g.raf.length ? rnd(Math.max(...g.raf), 1) : 0,
+        zoom_before: pre.zoom, zoom_after: g.zoom, chart_mode: pre.chart_mode, tile_filter: pre.tile_filter}
     } finally { sink['night_loaf.' + theme] = errorsOf(P); await P.close() }
   }
   return out
