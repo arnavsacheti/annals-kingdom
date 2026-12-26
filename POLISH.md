@@ -359,7 +359,7 @@ Agents never run git.
   - Carry (tool, D9's run): the desktop2x repeat visit sometimes fetches eb-garamond latin-ext 400
     italic (165 requests instead of 164) with no file changed. Make the repeat-visit step wait for
     the fonts to settle, so a lane review never fails on it.
-- [ ] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
+- [x] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).
   - Done when: 0 foreign origins; 0 of 13 controls under 44 px (was 11); one tap restores the court
@@ -406,6 +406,13 @@ Agents never run git.
     review left no blocker or major, and the page passed S-U1's accept file with desktop shots
     identical. It was 3-way merged onto lane B's S-U3-S-U5 page (no conflicts; desktop and touch
     smoke clean) and starts the fourth run. Its eight minors are carried to Mobile 14.
+  - Landed (2026-12-26, fourth run): S-U1 passed first time on the sweep's page; S-U2 took five
+    attempts. Its two review rounds moved the "Return the court" tab clear of the inspector and the
+    herald's card on phones, and the chart's close button off the chart (fixed to the viewport
+    corner, the panel capped to leave a band), so no painted name sits under it. Carried to Mobile
+    14: the desktop full chart is up to ~20% smaller in windows 760-820 px wide (minor); the two new
+    buttons show no hover tint on fine pointers, and the shortened Hide-the-court title is not in
+    README section 3 (nits).
 - [x] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
