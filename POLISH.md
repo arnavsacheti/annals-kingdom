@@ -501,7 +501,7 @@ Agents never run git.
     tab advances 0 sim days and draws nothing on every profile; a lost WebGL context parks the loop
     and resumes without regenerating. Reviews: no blocker or major; one minor and two nits carried
     to Mobile 14.
-- [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
+- [x] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
   - Done when: offline reload reaches ANNALS.ready with 0 failed requests and the same fingerprint;
@@ -548,6 +548,7 @@ Agents never run git.
     score; the turned phone's minimap shrinks 178 -> ~122 px; popovers cover more of an open
     chronicle or the masthead (each keeps its close). Full evidence: the sweep's result
     (workflow wf_9e4ad735-168, `minors`).
+  - Carried from Mobile 12's unit reviews (2026-12-26; minors and nits, none blocking): (S-U6) the trailing 150 ms resize debounce also applies on desktop, so the 3D canvas no longer follows a window drag live (parity: a phone need must not delay the desktop; debounce only coarse pointers or add a leading call); (S-U6) a resize while the court is hidden (H or watch mode) redraws the open Charts canvas at the hidden fallback size (300x472), leaving its buffer up to ~4x its CSS height until the next 15-day refresh, never while paused (redraw only when #chron is shown, and on leaving watch/H); (S-U6, nit) a class-ratio change makes two setSize calls (setPixelRatio calls setSize); (D10) after the first visit the sim worker has already warmed the page, so 'Keep the realm for the table — about 1.9 MB' fetches 0 B and shows no change unless persist() is granted (the atlas D9 row behaves the same); (D10, nit) 'Keep the chronicle lit' stays pressed when the system releases the wake lock while visible (the atlas row shares the code); (D10, nit) the keep and lit rows are coarse-pointer only, a deliberate reading of 'present iff supported and secure'; (D10, nit) on 761-800 px touch tablets the open ledger (z-index 21, per the 2026-12-26 ruling) covers Pause and the slow-pace buttons until folded.
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night
