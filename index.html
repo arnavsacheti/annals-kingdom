@@ -186,6 +186,20 @@ body.aiming #app canvas{cursor:crosshair}
   font-variant:small-caps;font-size:14px;user-select:none}
 #drawerHandle:hover{background:#e2d4ae}
 .flash{color:#7a5d10;font-size:12px;font-style:italic;margin-left:4px;opacity:0;transition:opacity .4s}
+.ubtn.keeprow{background:linear-gradient(#8a6f2a,#8a6f2a) 0 100%/var(--kept,0%) 3px no-repeat}
+.ubtn.keeprow[aria-pressed=true]{background:#7a5d10;color:#f4ecd8}
+.keeprow[hidden]{display:none}
+/* wide touch screens: the open ledger lies over the court and scrolls; taller than 600px it stops above the minimap */
+@media (min-width:761px) and (pointer:coarse){
+  #drawer{z-index:21;max-height:calc(100dvh - 78px);overflow-y:auto}
+  /* a scrolling box clips sideways: the tabs and rows must fit its width */
+  #drawerTabs{gap:2px;padding-left:4px;padding-right:4px}
+  #drawer .drow{flex-wrap:wrap;row-gap:6px}
+  .ubtn.keeprow{min-height:44px}
+}
+@media (min-width:761px) and (min-height:601px) and (pointer:coarse){
+  #drawer{max-height:calc(100dvh - 276px)}
+}
 
 /* ---------- inspector ---------- */
 #inspector{position:fixed;left:12px;bottom:12px;z-index:21;width:264px;padding:10px 14px;user-select:none;display:none}
@@ -2367,11 +2381,20 @@ function initRenderer(){
   renderer.shadowMap.type = DEVICE.phone ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   document.getElementById('app').appendChild(renderer.domElement);
   camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 2, CAM_FAR);
-  window.addEventListener('resize', ()=>{
-    renderer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-  });
+  // re-size once the window settles: an iOS turn can report the old size at first
+  let sizeT = 0;
+  const resized = ()=>{
+    clearTimeout(sizeT);
+    sizeT = setTimeout(()=>{
+      ladderApply();   // the pixel ratio for this class, width and rung
+      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      if(!document.getElementById('graphsBox').classList.contains('hidden')) drawGraphs();
+    }, 150);
+  };
+  window.addEventListener('resize', resized);
+  window.addEventListener('orientationchange', resized);
   MAT.world = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true}));
   MAT.road  = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide,
                 polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
@@ -6952,11 +6975,14 @@ function setCharts(on){
 function drawGraphs(){
   const cv = document.getElementById('graphsCv');
   if(!cv || !W || !W.series) return;
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = cv.clientWidth || 300, h = 472;
-  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  // the buffer follows the shown height, which a small screen's CSS shortens; drawing stays in h units
+  const bw = Math.round(w*dpr), bh = Math.round((cv.clientHeight || h)*dpr);
+  if(cv.width !== bw) cv.width = bw;
+  if(cv.height !== bh) cv.height = bh;
   const g = cv.getContext('2d');
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.setTransform(bw/w, 0, 0, bh/h, 0, 0);
   g.clearRect(0, 0, w, h);
   const S2 = W.series;
   W._graphDay = W.dayTicked;
@@ -7986,6 +8012,86 @@ function swOn(){
   window.addEventListener('load',function(){
     if(sw.controller)sw.controller.postMessage({ask:1});
     sw.register('sw.js',{scope:'./'}).catch(function(){});
+  });
+})();
+// ---- kept for the table (D10): two rows at the foot of the ledger's World tab on touch screens (a fine
+// pointer keeps the desktop ledger as it was), made when the tab is first drawn.
+// The pack is the page and vendor/ as offline-manifest.json sizes them, held under sw.js's cache names
+// and keys; only the manifest is fetched before the press.
+(function(){
+  var made=false, keep=null, busy=false, manifest=null, miss=[], size=0, whole=0;
+  function row(id,text){
+    var b=document.createElement('button');b.id=id;b.type='button';b.className='ubtn act keeprow';b.textContent=text;
+    document.getElementById('tab-world').appendChild(b);return b;
+  }
+  function fill(part){keep.style.setProperty('--kept',Math.round(part*100)+'%');}
+  function sum(a){return a.reduce(function(t,x){return t+x.n;},0);}
+  function refresh(){
+    if(!keep||busy)return;
+    if(!manifest)manifest=fetch('offline-manifest.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    var s=navigator.storage;
+    Promise.all([manifest,
+      Promise.all(['sim-shell','sim-vendor-1'].map(function(n){
+        return caches.open(n).then(function(c){return c.keys();});})),
+      s&&s.persisted?s.persisted().catch(function(){return false;}):false
+    ]).then(function(r){
+      if(!r[0]||!r[0].files){manifest=null;return;}
+      if(busy)return;
+      var have=new Set(), pack=r[0].files.filter(function(f){
+        return f.path==='index.html'||/^vendor\/(?!.*LICENSE)/.test(f.path);
+      }).map(function(f){
+        var page=f.path==='index.html';
+        return {n:f.bytes, c:page?'sim-shell':'sim-vendor-1', u:new URL(page?'./':f.path,location.href).href};
+      });
+      r[1].forEach(function(keys){keys.forEach(function(q){have.add(q.url);});});
+      miss=pack.filter(function(x){return !have.has(x.u);});
+      size=sum(miss);
+      var all=sum(pack);
+      // what still has to travel, to two figures; once the same pack is all here the offer stands as made
+      if(size||all!==whole)keep.textContent='Keep the realm for the table — about '+
+        Number(((size||all)/1e6).toPrecision(2))+' MB';
+      whole=all;
+      fill(miss.length?0:1);
+      keep.hidden=!miss.length&&r[2];
+    }).catch(function(){});
+  }
+  function press(){
+    if(busy)return;
+    busy=true;keep.setAttribute('aria-busy','true');
+    var s=navigator.storage, done=0;
+    Promise.all([s&&s.persist?s.persist().catch(function(){}):null].concat(miss.map(function(x){
+      return fetch(x.u).then(function(r){
+        if(r.status!==200||r.type!=='basic'||r.redirected)throw r.status;
+        return caches.open(x.c).then(function(c){return c.put(x.u,r);});
+      }).then(function(){done+=x.n;fill(done/size);},function(){});
+    }))).then(function(){busy=false;keep.removeAttribute('aria-busy');refresh();});
+  }
+  // the screen stays awake while the row is pressed; the lock is let go when hidden and taken again after
+  function lit(){
+    if(!('wakeLock' in navigator&&window.isSecureContext))return;
+    var b=row('btnLit','Keep the chronicle lit'), want=false, lock=null;
+    function paint(){b.setAttribute('aria-pressed',want?'true':'false');}
+    function quit(l){l.release().catch(function(){});}
+    function take(){
+      if(!want||lock||document.visibilityState!=='visible')return;
+      navigator.wakeLock.request('screen').then(function(l){
+        if(!want||lock||document.visibilityState!=='visible'){quit(l);return;}
+        lock=l;l.addEventListener('release',function(){if(lock===l)lock=null;});
+      },function(){want=false;paint();});
+    }
+    function drop(){if(lock){var l=lock;lock=null;quit(l);}}
+    b.onclick=function(){want=!want;paint();if(want)take();else drop();};
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible')take();else drop();});
+    paint();
+  }
+  document.querySelector('#drawerTabs button[data-t="world"]').addEventListener('click',function(){
+    if(!made&&matchMedia('(pointer:coarse)').matches){
+      made=true;
+      if(window.caches&&swOn()){keep=row('btnKeep','');keep.hidden=true;keep.onclick=press;}
+      lit();
+    }
+    refresh();
   });
 })();
 </script>
