@@ -526,6 +526,29 @@ Agents never run git.
     join first). S-U6 moved to Mobile 12 (lane plan under Mobile 11). Before Street 1.
   - Done 2026-12-26: S-U7, S-U8, S-U9 and S-U10 passed (S-U10 on its second attempt, after the
     lanes joined; its review-fix made the Chart/Annals toggle readable in Night ink).
+- [x] **Mobile 14 fix 0 · UG3 on the live loop (central tool change)** — review mobile-14 L1.r0.1 (major):
+  no capture checked determinism while frames run. tools/mobile-capture.js now records
+  `sim.<profile>.seeds.<seed>.live` (as loaded, `?dc=phone`, every ladder rung, a hidden/resume) and UG3 scores
+  each segment against a simDays chain stopped on the same days (docs/mobile/metrics.md section 4).
+  - Done 2026-12-26: self-test 176 checks; a desktop + iphone13 capture of the lane's tree is equal on every
+    segment for both seeds (the world and the gen/hist cursors match simDays day for day; 0 days pass while
+    hidden); the combined acceptance of the lane passes with the record added and fails only
+    `UG3.sim.desktop.epeshu.live.ladder` when that segment is broken.
+- [ ] **Mobile 14 fix 1 · Desktop resizes and the full chart as before; the core-count hint only sets the
+  ladder's starting rung (USER REQUEST)** — review mobile-14 L2.r0.1, L5.r0.1, L5.r0.3 (majors), one unit
+  `M14-F1` (docs/mobile/units.json): the 150 ms resize debounce for phones and coarse pointers only; DEVICE.rung
+  seeds the ladder instead of flooring the pixel ratio for the session (iPhones report 4 cores or fewer); the
+  close-button band in #mapPanel under (pointer:coarse) only, #mapClose clear of the chart on fine pointers.
+  - Done when: M14-F1 passes its unit loop (mobile-build item "Mobile 14 (fix 1)"), then a re-run of the
+    Mobile 14 review (extra unit M14-F1) leaves no blocker or major.
+  - Prerequisites: Mobile 14 fix 0.
+- [ ] **Mobile 14 follow-ups · seven minor sim findings (not blocking)** — from review mobile-14 run 1
+  (docs/mobile/reviews/mobile-14.json): the full chart opens only with the M key, so no phone can open it
+  (L3.r0.1, L5.r1.1); after Hide the court, a watch-mode round trip brings the court back without the minimap
+  and the Return-the-court tab (L3.r0.2); key and mouse hints stay on touch screens ("click to travel · Esc to
+  close", "✦ M") (L3.r0.3); the phone ladder's rung 4 (20 fps) sits on the 0.05 s dt clamp, so a slow phone
+  loses up to 37.5% of sim time (L1.r1.1); a 2x desktop window narrowed to 760 px or less now gets the phone's
+  1.6 ratio (L2.r1.1); "Hide the court" is no longer within two taps on iphone13 or pixel7 (L3.r1.1).
 - [ ] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
   identity, phone parity, lifecycle, voice), each finding reproduced and refuted, then an opus/high
   judge; majors become fix items directly above this one.
@@ -533,6 +556,9 @@ Agents never run git.
     "sim_after_mobile_pass" features grep-confirmed in index.html (else the street block's sentence
     is edited).
   - Prerequisites: Mobile 10-13. Must pass before Street 1.
+  - Run 1 (2026-12-26, start reference rebase-1401 = the pre-lane tree recaptured with the fixed tool): the
+    mechanical gates passed (combined acceptance 0 failing over 13 units, UG2 0, drift 0, manifest ok, the
+    feature grep complete); four majors survived (fix 0 and fix 1 above) and seven minors (follow-ups above).
   - Carry (D4 review, one minor and two nits): opened from disk (file://), index.html logs two
     console errors (the crossorigin script refused, then the fallback) before three.js loads; the
     load-failure message still says three.js "failed to load from CDN"; README still says three.js
