@@ -2,7 +2,7 @@
   "version": 1,
   "item": "Mobile 12",
   "app_sha": {
-    "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+    "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd",
     "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
   },
   "baselines": {
@@ -253,37 +253,26 @@
       "ref_before": "rebase-29"
     },
     "D10": {
-      "status": "failed",
-      "attempts": 5,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/D10.json",
       "files_sha": {
-        "docs/mobile/accept/D10.json": "62fb0940d9f6969e840d4400821047a3634208571159e988bd63e54c8d5b8d0b",
-        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b"
+        "docs/mobile/accept/D10.json": "3b6e33d7723e51c83fd98907d3605e9831bb82ca7317fc407c07a19a7f3744c1",
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac"
       },
-      "failing": [
-        {
-          "key": "review.acceptance.major",
-          "op": "loop",
-          "expected": "no surviving blocker or major",
-          "got": "Both new rows are off-screen and cannot be scrolled to on landscape phones :: I served the tree on a free port with ?sw=1, a touch context at 844x390, ledger then World tab. #btnKeep sits at top 686 to bottom 730 and #btnLit at 736 to 780, with viewport height 390. #drawer spans 66 to 801, overflow-"
-        }
-      ],
+      "failing": [],
       "ref_before": "after-D8"
     },
     "S-U6": {
-      "status": "skipped",
-      "attempts": 0,
-      "capture": null,
-      "files_sha": {},
-      "failing": [
-        {
-          "key": "skipped",
-          "op": "loop",
-          "expected": "a run",
-          "got": "dependency not satisfied: D10 is failed"
-        }
-      ],
-      "ref_before": null
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U6.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U6.json": "ce754c00ec5f025dbccaddae9a8b816504563ce83a19b42ed77f9746f6c1dd69",
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd"
+      },
+      "failing": [],
+      "ref_before": "after-D10"
     }
   },
   "rebase": [
@@ -690,6 +679,34 @@
       },
       "reason": "unit passed",
       "ref": "after-D8"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "D10",
+      "app_sha_before": {
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-D10"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U6",
+      "app_sha_before": {
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U6"
     }
   ]
 }
