@@ -1,0 +1,1844 @@
+{
+  "version": 1,
+  "placement_rule": {
+    "state": "docs/anchor/state.json anchor4_window (AN31; plan §2.2, §3 Anchor 4o)",
+    "A": "epeshu_scale_pick is recorded in docs/anchor/owner-answers.json before \"Mobile · Filigree 3 phone slice pass\" reaches the head of POLISH: Anchor 4 runs in Window A, before the slice pass",
+    "B": "the pick is recorded after the slice pass reaches the head but before Anchor 6 does: Anchor 4 moves directly above Anchor 6, Anchor 4f is raised directly below it, and Anchor 6's 4f edge applies",
+    "C": "Anchor 4o is still open when Anchor 6 reaches the head: Anchor 4 and 4f park directly above Anchor 8; Anchor 6, the Mobile rebase line, 7t, 7a, 7d, 7 and Living 1 proceed; the Living re-freeze line follows Anchor 4 only if Living 1 froze first",
+    "recorded_by": "the central 4o commit records A or B; the central session records C when Anchor 6 reaches the head with 4o open",
+    "until_recorded": "the mode:'plan' preview (node tools/anchor-drift.js --plan-preview) evaluates all three placements",
+    "edges": "depends_on applies in every placement; depends_on_window_a only in A; depends_on_by_window[P] only in placement P; external entries are POLISH titles matched by substring",
+    "chain_ok": "false if any placement has a cycle, or if with 4o unanswered any item other than Anchors 4, 4f, 4r, 8, 9 and 9r shows Anchor 4o in its transitive blocked_by (Living 1 never); conditional items are raised centrally only when their condition holds"
+  },
+  "hold_rule": {
+    "see": "docs/anchor/plan/plan.md §2.5 \"The hold (computed in code)\"",
+    "computed_by": "node tools/anchor-drift.js --hold (one JSON line); both workflows return held and take the next item while it is not clear"
+  },
+  "probe_registry": {
+    "rule": "Every --probe id and flag of tools/anchor-measure.js that an acceptance bullet, anchor-build or anchor-review uses, with the measuring unit that adds it (R5). Later units never edit tools/anchor-measure.js: a probe exists before the accept file that cites it is made red. A unit listed here adds the probe with every key its citing units score; A7a-U2 also adds the drawn keys (drawn opacity, LOD vs bands.json, cityRecord.hasDrawn) to the bands probe of A1a-U2.",
+    "probes": {
+      "G0-3": "A1b-U2",
+      "P1": "A1a-U2",
+      "P10": "A1b-U3",
+      "P11": "A1b-U3",
+      "P12": "A1a-U2",
+      "P13": "A1b-U1",
+      "P14": "A1b-U1",
+      "P15": "A1b-U1",
+      "P16": "A1b-U1",
+      "P17": "A1b-U3",
+      "P18": "A1b-U1",
+      "P19": "A1b-U1",
+      "P2": "A1a-U2",
+      "P4": "A1b-U1",
+      "P5": "A1a-U2",
+      "P6": "A1a-U2",
+      "P7": "A1a-U2",
+      "P8": "A1a-U2",
+      "P9": "A1a-U2",
+      "R1": "A1b-U1",
+      "R2": "A1b-U1",
+      "S13": "A1b-U3",
+      "S22": "A1b-U3",
+      "band-entry": "A7a-U2",
+      "bands": "A1a-U2",
+      "budget": "A7a-U2",
+      "capAt": "A1a-U2",
+      "catchment": "A1a-U2",
+      "chunks": "A7a-U2",
+      "consumers": "A1a-U1",
+      "crop": "A1b-U1",
+      "deeplinks": "A1a-U2",
+      "dm-budget": "A7a-U2",
+      "drawn-offset": "A7a-U2",
+      "drawn-sweep": "A7a-U2",
+      "epeshu-fit": "A1b-U3",
+      "errors": "A1a-U1",
+      "firstview": "A7a-U2",
+      "flies": "A1a-U2",
+      "footprint-shots": "A1a-U1",
+      "geom": "A7a-U1",
+      "geom-live": "A7a-U1",
+      "geom-pair": "A7a-U1",
+      "ground": "A7a-U2",
+      "identity": "A1a-U1",
+      "pinch-gen": "A1a-U2",
+      "pins": "A1a-U1",
+      "plan-shas": "A1a-U3",
+      "recorder-parity": "A7a-U1",
+      "rest": "A7a-U1",
+      "rings": "A1b-U2",
+      "roads": "A1b-U1",
+      "sim-fingerprint": "A1a-U1",
+      "strokes": "A7a-U2",
+      "stub-miss": "A1b-U1",
+      "summarch-coast": "A1b-U1",
+      "sweep": "A1a-U2",
+      "taps": "A7a-U1",
+      "taps-all": "A7a-U1",
+      "view-hash": "A1a-U2"
+    },
+    "flags": {
+      "--capture": "A1a-U1",
+      "--ref": "A1a-U1",
+      "--only": "A1a-U1",
+      "--compare": "A1a-U1",
+      "--declare": "A1a-U1",
+      "--before": "A1a-U1",
+      "--after": "A1a-U1",
+      "--accept": "A1a-U1",
+      "--compare-city-canvas": "A1a-U1",
+      "--root": "A1a-U1",
+      "--jobs": "A1a-U1",
+      "--self-test": "A1a-U1",
+      "--probe": "A1a-U1",
+      "--s": "A1a-U1",
+      "--check": "A1a-U1",
+      "--out": "A1a-U1",
+      "--help": "A1a-U1",
+      "--cdn-dir": "A1a-U1",
+      "--shots-dir": "A1a-U1",
+      "--unit": "A1a-U1",
+      "--write": "A1a-U1",
+      "--census-set": "A1a-U3",
+      "--freeze-samples": "A1a-U3",
+      "--path": "A1a-U3",
+      "--only-added": "A1a-U3",
+      "--lint-sheet": "A1b-U3",
+      "--coords": "A1b-U2",
+      "--out-dir": "A1b-U2",
+      "--merge-bands": "A7a-U2"
+    }
+  },
+  "items": [
+    {
+      "item": "Anchor 0r",
+      "polish_title": "Anchor 0r · Stage the track and the Filigree 2 reuse rows (docs-only, central, now)",
+      "kind": "central",
+      "runner": "central",
+      "depends_on": [],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN14",
+        "AN23",
+        "AN30",
+        "AN31",
+        "AN32"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A0r-U1",
+          "title": "Stage anchor-build, anchor-review, anchor-drift and DELIVERED.json under docs/anchor/design/; README, rulings, units, .gitignore; the four Filigree README §7 rows; the Anchor block in POLISH.md",
+          "files": [
+            "docs/anchor/design/workflows/anchor-build.js",
+            "docs/anchor/design/workflows/anchor-review.js",
+            "docs/anchor/design/tools/anchor-drift.js",
+            "docs/anchor/design/DELIVERED.json",
+            "docs/anchor/README.md",
+            "docs/anchor/rulings.json",
+            "docs/anchor/units.json",
+            "docs/anchor/.gitignore",
+            "docs/filigree/README.md",
+            "POLISH.md"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "commit_paths_outside_docs_and_POLISH = 0 (count); measured by git diff --name-only (central)",
+            "reuse_row_patterns_unresolved = 0 (patterns in the four section-7 rows that grep -nF cannot find at HEAD); measured by grep -nF per pattern (central)",
+            "density_bible_sha_changed = 0 (count); measured by sha256sum docs/filigree/density-bible.{md,json}",
+            "root_gitignore_changed = 0 (count); measured by sha256sum .gitignore vs DELIVERED",
+            "street_drift_exit = 0 (exit code); measured by node tools/street-drift.js",
+            "living_drift_staged_result_changed = 0 (count); measured by node tools/living-drift.js --staged (before vs after)",
+            "delivered_hash_mismatches = 0 (count); measured by node docs/anchor/design/tools/anchor-drift.js --staged",
+            "unchecked_filigree_data_titles = 0 (count); measured by grep '^- \\[ \\] \\*\\*Filigree data —' POLISH.md",
+            "gate: docs-only (docs/ and POLISH.md)",
+            "gate: no DELIVERED-listed file of another track edited (root .gitignore untouched)",
+            "gate: each staged .js passes node --check",
+            "gate: run between mobile runs, never during mobile-build/mobile-review"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 0",
+      "polish_title": "Anchor 0 · Install the anchor workflows (central)",
+      "kind": "central",
+      "runner": "central",
+      "depends_on": [
+        "Anchor 0r",
+        "Mobile 9 · Atlas lane review (USER REQUEST)",
+        "Mobile 14 · Sim lane review (USER REQUEST)"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN31"
+      ],
+      "model": "opus",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "A0-U1",
+          "title": "Install the two staged workflows to .claude/workflows/ and anchor-drift.js to tools/, byte for byte, in an open install window; remove the staged copies",
+          "files": [
+            ".claude/workflows/anchor-build.js",
+            ".claude/workflows/anchor-review.js",
+            "tools/anchor-drift.js",
+            "docs/anchor/design/"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "installed_sha_vs_delivered_mismatch = 0 (count); measured by sha256sum vs docs/anchor/design/DELIVERED.json",
+            "other_track_workflow_sha_changed = 0 (count); measured by sha256sum of every .claude/workflows/*.js except anchor-*.js (filigree-*, street-*, mobile-*, and living-* when present)",
+            "anchor_install_window_open = true (bool, before the copy); measured by node docs/anchor/design/tools/anchor-drift.js --install-window (its \"open\")",
+            "living_install_edit_ok = true (bool, before the copy); measured by node tools/living-drift.js --install-window (its \"edit_ok\", never its \"open\", which stays false once Living 0 has installed)",
+            "anchor_drift_self_test_exit = 0 (exit code (OPS literal equals mobile-capture's; --lint-accept/--score agree with lintAccept/acceptScore on mobile fixtures)); measured by node tools/anchor-drift.js --self-test",
+            "plan_preview_chain_ok = true (bool, in each Anchor 4 placement A, B and C (AN31), no cycle); measured by Workflow anchor-build mode:'plan'",
+            "plan_preview_4o_blocked_outside_allowed = 0 (items other than Anchor 4, 4f, 4r, 8, 9, 9r showing 'Anchor 4o' in transitive blocked_by with 4o unanswered, in each placement; Living 1 never); measured by Workflow anchor-build mode:'plan' / node tools/anchor-drift.js --plan-preview",
+            "plan_preview_window_c_unblocked = 0 (items among Anchor 6, 'Mobile rebase · trio cityCanvasSha re-cut (central)', 7t, 7a, 7d, 7 and Living 1 blocked in the placement-C preview (4o still open when Anchor 6 reaches the head)); measured by node tools/anchor-drift.js --plan-preview --placement C",
+            "gate: central session only",
+            "gate: no Mobile 9/14 (fix K) open",
+            "gate: node tools/street-drift.js exits 0",
+            "gate: never in the same commit as Living 0"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 1a",
+      "polish_title": "Anchor 1a · The harness, the camera baseline and the plan hashes (tool)",
+      "kind": "tool",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 0"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN2",
+        "AN3",
+        "AN8",
+        "AN29",
+        "AN33"
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A1a-U1",
+          "title": "Harness: bootstrap on window.ATLAS.ready and the HEAD hooks; --capture, --ref, --only, --compare, --declare, --compare-city-canvas, --census-set, --root, --jobs, --self-test on synthetic pages",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/probes.json"
+          ],
+          "accept": "docs/anchor/accept/A1a-U1.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A1a-U1.json",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code (includes: five-profile gates ran Object.keys(PROFILES); every remeasure unit has a floor)); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "contract: adds the anchor-measure probes --probe consumers, --probe errors, --probe footprint-shots, --probe identity, --probe pins, --probe sim-fingerprint (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "contract: --probe <id> [--s <num>] [--ref FILE] [--out FILE] runs one probe_registry probe and prints one JSON object (also written to FILE with --out); exit 0 when it ran, 2 on any error; an unknown id exits 2",
+            "contract: --check FILE (with --probe) compares the probe result with the record in FILE: exit 0 equal, exit 1 differs (stale) and nothing else, exit 2 on any error; a top-level handler maps every exception and crash to exit 2, never 1",
+            "contract: --capture FILE [--ref FILE] [--only plan-shas,footprint-shots] [--jobs N] [--shots-dir DIR] exits 0 when written, 2 on a setup or infrastructure error, and writes FILE and the shots under DIR and nothing else (no probe that writes docs/anchor/measure/**, such as P10, S13 or S22, runs inside a capture: anchor-build checks a unit's final bytes against the bytes its last measurement scored, and anchor-review captures read-only); the capture carries meta.index_sha and meta.atlas_sha (sha256 hex of index.html and maps-site/index.html of the served root, as tools/mobile-capture.js acceptScore computes them) and meta.unit, and no top-level \"atlas\" or \"sim\" key; with --ref it records the ref path as meta.ref and the sorted dotted paths of every key whose value is derived from --ref as meta.ref_keys (those keys stay at their own dotted paths, where accept files score them); without --ref, meta.ref_keys is []",
+            "contract: --shots-dir DIR (default docs/anchor/shots/<unit>, <unit> = --unit else the capture basename before its first \".\"): every shot, footprint shots included, lands under DIR; a DIR outside docs/anchor/shots/ (or the --root tree) exits 2",
+            "contract: --probe errors prints {count, ...} with count = page plus console errors over the five PROFILES",
+            "contract: --probe pins prints opacity_fn_source_sha_changed = the number of the functions worldOpacityUpdate and overlayOpacity whose source sha differs from the unit's before state, by the same comparison it makes for static.atlas_fn_sha_changed (Anchors 7 and 8 score it)",
+            "contract: --compare A B prints {n, keys, ...} with n = the number of differing deterministic keys (timing, shots, meta and every key in the union of A's and B's meta.ref_keys excluded, so two captures of one tree taken against different --ref compare equal)",
+            "contract: --declare <unit id> --before FILE --after FILE --accept FILE prints one JSON object {keys, surplus_keys}, writes nothing, exits 0 when it ran and 2 on any error: keys = the sorted concrete atlas.<profile>.<metric> leaves that differ between the two mobile captures after dropping what acceptScore drops (timing, shots, meta, reach_vs_controls, extra_errors); surplus_keys = the count of those not in allowed_declared of the --accept file (README §7 step 4; authoring only)",
+            "contract: --self-test works in mktemp -d directories only, writes nothing in the repo, and exits 0 iff every self-check passes, non-zero otherwise; anchor-build records only the exit code, as anchor-measure.self_test_exit in docs/anchor/captures/<unit id>.tools.json (stdout is not read)",
+            "contract: --write <unit id> [--root DIR] [--cdn-dir D] regenerates exactly that unit's output files (the repo-relative paths its expected_output names under \"outputs\", every one inside the unit's files) under DIR (default: the tree the tool is run from) and writes nothing else; --cdn-dir D is required when the unit's outputs need a page; exit 0 or 2 (anchor-build runs the unit's write_cmd \"node tools/anchor-measure.js --write <unit id>\" with --cdn-dir D appended inside a fresh copy whose outputs are reset to the snapshot, and scores each output path's sha256 against the expected record's \"outputs\" (T1))",
+            "contract: --help prints the usage with every flag of probe_registry.flags it supports (--out and --cdn-dir always among them) and exits 0",
+            "contract: --cdn-dir D (tools/mobile-capture.js resolveCdn/cdnRoute semantics: D holds the npm pack tarballs of three@0.128.0 and the @fontsource packages, plus leaflet@1.9.4 for pages that boot maps-site/index.html, and every CDN request is answered from D) is accepted on every browser command (--capture, --probe, --declare, --compare-city-canvas, --write) and required by any probe that boots the sim (sim-fingerprint), which exits 2 without it; anchor-build and anchor-review always pass it",
+            "gate: rehearsed against a centrally written synthetic capture, scored by anchor-drift --score (T1)"
+          ]
+        },
+        {
+          "id": "A1a-U2",
+          "title": "Camera probes (P1, P2, P5-P9, 12-pan sweep, bisector oscillation, every fly entry, P12, pinch descent), two-run camera baseline, camera remeasure rows with the floors, known positives at HEAD",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/probes.json",
+            "docs/anchor/measure/baseline-camera.json",
+            "docs/anchor/measure/remeasure.json",
+            "docs/anchor/measure/deferred.json"
+          ],
+          "accept": "docs/anchor/accept/A1a-U2.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A1a-U2.json",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code (includes: five-profile gates ran Object.keys(PROFILES); every remeasure unit has a floor)); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "camera_baseline_runs_differing_keys = 0 (count (outside timing/shots)); measured by node tools/anchor-measure.js --compare",
+            "gate: camera_probes_without_value_or_deferral = 0 (count); checked by docs/anchor/measure/probes.json vs baseline-camera.json/deferred.json (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "cam.ease_down.dz_max_at_head >= 1.0 (zoom levels, known positive (P1 after panBy([1800,0]) at Kanae; shift:maxzoom-ease-down [S])); measured by node tools/anchor-measure.js --probe P1",
+            "base.tiles_visible_at_z10_5_dpr_gt1 = 0 (tiles, known positive at HEAD (iphone13, pixel7, desktop2x)); measured by node tools/anchor-measure.js --probe P12",
+            "p5.maeges_selects_hordon_plan_at_head = true (bool, known positive); measured by node tools/anchor-measure.js --probe P5",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "contract: docs/anchor/measure/deferred.json is {\"rows\": [{probe, reason, verdict, tripped, trips_when, action, title, above, class, to}]}: probe = a probe_registry id, or \"R3\" (the one plan §2.6 row no anchor-measure probe runs); reason, trips_when and action strings; verdict a string (\"pending\", \"clear\", \"tripped\" or \"handed_off\"); tripped a bool (true iff verdict is \"tripped\"); when tripped, title = \"Anchor later · <what>\", above = the POLISH item it is inserted above and class = \"registration\" or \"drawn\" (plan §2.6); when handed_off (P10, P15, S13, S22, R3: reports, never POLISH entries), tripped false, no title, above or class, and to = the destination string; one row per probe, rows only added or updated, never dropped (the README §9 schema, read by anchor-review)",
+            "contract: adds the anchor-measure probes --probe P1, --probe P2, --probe P5, --probe P6, --probe P7, --probe P8, --probe P9, --probe P12, --probe bands, --probe capAt, --probe catchment, --probe deeplinks, --probe flies, --probe pinch-gen, --probe sweep, --probe view-hash (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "contract: --probe bands prints overlay_wash_opacity_vs_overlayOpacity over the drawn generated towns' catchments and, separately, dm.overlay_wash_opacity_vs_overlayOpacity over the Epēshu and Summarch catchments (3·footR·s around the registered centre): the swept zooms where CITYVIEW.overlay/wash opacity != overlayOpacity(z) (Anchors 7 and 8 score them)",
+            "gate: rehearsed against a centrally written synthetic capture, scored by anchor-drift --score (T1)",
+            "gate: remeasure verdict confirmed iff |delta| <= max(10 % of |dossier value|, floor[unit]); floors: atlas_px 0.5, atlas_px2 1, screen_px 1, zoom 0.05, deg 1, deltaE 1, ms 50, count 0, bool/categorical exact",
+            "contract: docs/anchor/measure/remeasure.json holds \"floors\" and \"rows\": [{finding, dossier_value, measured, unit, probe, delta, verdict, keys}], one row per disputed [D] id: verdict \"confirmed\" or \"revised\" by the floor rule; keys = the accept keys (as units.json remeasure_first lists them) whose targets are authored from this row; rows only added or updated, never dropped; a remeasure_first key is cited in an accept file only when a row with verdict \"confirmed\" names it in keys (AN2) (A1a-U2 writes the floors and the camera rows)",
+            "gate: every mobile-capture call passes --shots-dir under docs/anchor/shots/",
+            "gate: lock held during browser work; port != 8544"
+          ]
+        },
+        {
+          "id": "A1a-U3",
+          "title": "Town set (town-set@1a.json, static vs live) and plan hashes by name per DPR class; 5-town calibration and wall-time estimate (run-time.json)",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/town-set@1a.json",
+            "docs/anchor/measure/plan-shas.json",
+            "docs/anchor/measure/run-time.json"
+          ],
+          "accept": "docs/anchor/accept/A1a-U3.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A1a-U3.json",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code (includes: five-profile gates ran Object.keys(PROFILES); every remeasure unit has a floor)); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "town_set.static_vs_live_mismatch = 0 (names differing between the static derivation (city-anchors.json + literals - canon) and the live set (ATLAS.cityAnchors keys whose cityReg entry is absent or prov invented)); measured by node tools/anchor-measure.js --census-set",
+            "plan_shas_rows = N(town-set@1a) (136 at HEAD) (towns (N derived, never typed; AN33)); measured by node tools/anchor-measure.js --probe plan-shas",
+            "plan_shas.ungenerated = 0 (towns); measured by node tools/anchor-measure.js --probe plan-shas",
+            "plan_shas.twin_duplicate = 0 (pairs with the same sha and the same anchor); measured by node tools/anchor-measure.js --probe plan-shas",
+            "plan_shas_unequal_within_dpr_class = 0 (count (all N on desktop and iphone13; a provisional 12-town sample on pixel7, landscape, desktop2x, derived from town-set@1a and re-frozen at Anchor 3c; both runs)); measured by node tools/anchor-measure.js --probe plan-shas",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "contract: adds the anchor-measure probes --probe plan-shas (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "gate: rehearsed against a centrally written synthetic capture, scored by anchor-drift --score (T1)",
+            "gate: every mobile-capture call passes --shots-dir under docs/anchor/shots/",
+            "gate: lock held during browser work; port != 8544",
+            "gate: per-town probes run as a background job with --jobs and resume by town; wall-time estimate recorded"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 2",
+      "polish_title": "Anchor 2 · The camera stays where the reader leaves it",
+      "kind": "app",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 1a"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN8",
+        "AN10",
+        "AN12",
+        "AN29",
+        "AN32"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A2-U1",
+          "title": "Camera lifecycle: cap ratchets with the reader (capAt), catchment hysteresis, per-descent arrival token, exitChart restore, #view cap and zoom-scaled precision, fly clamp, overlay continuity, base tile cap; pass-through placedAnchor",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/A2-U1.json",
+          "mobile_accept": "docs/anchor/accept/A2-U1-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "cam.ease_down.dz_max <= 0.001 (zoom levels (3 s, no input; dossier ~2.3 Kanae / 1.885 Epēshu)); measured by node tools/anchor-measure.js --probe P1",
+            "cam.cap_below_zoom = 0 (events); measured by node tools/anchor-measure.js --probe sweep",
+            "cam.unrequested_zoom_changes = 0 (count (12-pan sweep)); measured by node tools/anchor-measure.js --probe sweep",
+            "cam.jump_after_input = 0 (view changes after a drag at t=300 ms (dossier ~4.7 levels)); measured by node tools/anchor-measure.js --probe P8",
+            "cam.exitchart.centre_err <= 1.0 (atlas px (dossier ~1113)); measured by node tools/anchor-measure.js --probe P6",
+            "cam.exitchart.zoom_err <= 0.01 (zoom levels); measured by node tools/anchor-measure.js --probe P6",
+            "cam.view_boot.zoom_err <= 0.01 (zoom levels vs min(request, capAt)); measured by node tools/anchor-measure.js --probe P9",
+            "cam.view_boot.centre_err <= 0.1 (atlas px); measured by node tools/anchor-measure.js --probe P9",
+            "view_hash.roundtrip_screen_err <= 0.5 (screen px between a view and the view parsed back from the hash its moveend wrote, at z 6.15, 9.5, 10.5 and 11.5 (integer px today loses up to 0.5 atlas px = 90 screen px at z11.5)); measured by node tools/anchor-measure.js --probe P9",
+            "view_hash.reference_strings_changed = 0 ('#view=' strings in the mobile reference capture (atlas.<p>.tap_epeshu.opened_hash and tap_fixture rows; one at rebase-13, landscape z3.30) whose re-captured value differs; a reference string at z > 4 found at authoring is declared as a concrete leaf and scored here by parse-equality instead); measured by node tools/anchor-measure.js --probe view-hash --ref docs/anchor/captures/A2-U1-before.json",
+            "cam.midfly_no_overlay_frames = 0 (rAF frames with z >= 6.8); measured by node tools/anchor-measure.js --probe P7",
+            "cam.poi_dest_drift <= 1 (atlas px); measured by node tools/anchor-measure.js --probe P2",
+            "cam.catchment_swaps_10_oscillations <= 1 (overlay swaps); measured by node tools/anchor-measure.js --probe catchment",
+            "cam.fly_overshoot = 0 (count over every fly entry); measured by node tools/anchor-measure.js --probe flies",
+            "gen.setview_probe_complete = N(town-set@1a) minus listed twins (Maeges at HEAD) (towns whose setView-path plan sha equals Anchor 2-before); measured by node tools/anchor-measure.js --probe plan-shas --path setView --ref docs/anchor/captures/A2-U1-before.anchor.json",
+            "gen.pinch_descent_registered = 1 (per kind: an ungenerated village, a ruin and a town after a scripted pinch/wheel past z6.5, no fly); measured by node tools/anchor-measure.js --probe pinch-gen",
+            "cam.melded_swap_pending_after_settle = 0 (count); measured by node tools/anchor-measure.js --probe P7",
+            "base.tiles_visible_z10_5_11_11_5 > 0 (tiles per view (iphone13, pixel7, desktop2x, desktop; three eras)); measured by node tools/anchor-measure.js --probe P12",
+            "placedAnchor_vs_CITY_ANCHORS_mismatch = 0 (keys (deep-equal)); measured by node tools/anchor-measure.js --probe consumers",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code unit: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes, each between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A2-U1 --before docs/anchor/captures/A2-U1-before.json --after <copy>/A2-U1-rehearsal.json --accept docs/anchor/accept/A2-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: when maps-site/data/offline-manifest.json exists it is regenerated with node tools/build-offline-manifest.js --atlas and --atlas --check exits 0",
+            "gate: atlas_fn_sha, clock tokens 1/2, panes, ATLAS.tiers() unchanged",
+            "gate: city_canvas key set and values unchanged",
+            "gate: other tracks' flag-1 literals read live (filigree-1, street-1, living-1 ANCHORS) still resolve; 'function handleHash' declaration byte-identical",
+            "gate: allowed_declared = the AN32 code-unit byte leaves on all five profiles (concrete atlas.<p>.… keys) and nothing else; opened_hash is not declared because the writer keeps z <= 4 strings byte-identical; declared_first_view_growth {bytes: the bound, requests: 0}",
+            "gate: syntax one-liner",
+            "gate: street-drift exits 0"
+          ],
+          "remeasure_first": [
+            "cam.ease_down.dz_max",
+            "cam.jump_after_input",
+            "cam.exitchart.centre_err",
+            "cam.exitchart.zoom_err",
+            "cam.view_boot.zoom_err",
+            "cam.view_boot.centre_err",
+            "cam.midfly_no_overlay_frames",
+            "cam.poi_dest_drift",
+            "cam.catchment_swaps_10_oscillations",
+            "cam.fly_overshoot"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 1b",
+      "polish_title": "Anchor 1b · The registration instrument and the Epēshu sheet (tool)",
+      "kind": "tool",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 1a"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN2",
+        "AN3",
+        "AN4",
+        "AN9",
+        "AN11",
+        "AN13",
+        "AN22",
+        "AN23"
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A1b-U1",
+          "title": "Print and art models (overlay bounds, z5 print model: rings, glyph class, water mask, road dots, river pixels; art model) and registration probes (P4, roads and the Sun Road offset, P13, P14/P16 seam rendering on mktemp copies, P15 report, P18, P19, R1, R2, stub-miss)",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/print-model.json",
+            "docs/anchor/measure/roads.json"
+          ],
+          "accept": "docs/anchor/accept/A1b-U1.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A1b-U1.json",
+          "write_cmd": "node tools/anchor-measure.js --write A1b-U1",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "roads.missing_measures = 0 (count over {sun_road.offset_px with its remeasure row, chamfer rms/p95 art->print and print->art per footprint window, network-wide road-dot coverage, named-ways.json sha}); measured by node tools/anchor-measure.js --probe roads",
+            "G0-12_reproduction_rel_delta <= 10 (% (vs 91.9 / 74.4 px2 at 0.6x+3E)); measured by node tools/anchor-measure.js --probe P13",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "anchor-measure.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A1b-U1.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-measure.js --write A1b-U1, run by anchor-build inside the copy with --cdn-dir",
+            "contract: adds the anchor-measure probes --probe P4, --probe P13, --probe P14, --probe P16, --probe P19, --probe R1, --probe crop, --probe roads, --probe P15, --probe P18, --probe R2, --probe stub-miss, --probe summarch-coast (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "contract: --probe summarch-coast prints {summarch.coast_rms_art_to_print, summarch.coast_rms_print_to_art} (atlas px: the P4 coast chamfer of the overlay-Summarch.jpg art model at the current Summarch anchor); exit 0 when it ran, 2 on any error (Anchor 3 re-evaluates the summarch-coast deferred.json row with exactly this)",
+            "gate: rehearsed against a central expected output (T1)",
+            "gate: lock held; port != 8544"
+          ]
+        },
+        {
+          "id": "A1b-U2",
+          "title": "The anchor-to-ring table with the per-glyph convention block (138 anchors), the moved rows (anchor-3-rows.json, the plan's expected/anchor-3.json), and the G0-3 convention-sensitivity report",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/anchor-rings-table.json",
+            "docs/anchor/measure/g0-3.json",
+            "docs/anchor/measure/anchor-3-rows.json"
+          ],
+          "accept": "docs/anchor/accept/A1b-U2.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A1b-U2.json",
+          "write_cmd": "node tools/anchor-measure.js --write A1b-U2",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "rings.within3px_of_98 = 88 (anchors, known positive (anchors-off-print.json summary)); measured by node tools/anchor-measure.js --probe rings",
+            "rings.over3px_set_mismatch = 0 (names vs anchors-off-print.json summary.over_3px (10)); measured by node tools/anchor-measure.js --probe rings",
+            "rings.gt5px_count = 39 within the remeasure tolerance (anchors, known positive (shift:anchor-on-label [S])); measured by node tools/anchor-measure.js --probe rings",
+            "penthelon.literal_to_ring = 112.8 ± 0.5 (atlas px, known positive); measured by node tools/anchor-measure.js --probe rings",
+            "summarch.literal_to_ring = findings value ± 0.5 (atlas px, known positive (shift:summarch-anchor-literal [S], read at authoring)); measured by node tools/anchor-measure.js --probe rings",
+            "rings.convention_blocks = 2 (glyph classes (○, ◉) each with candidate counts and residuals); measured by node tools/anchor-measure.js --probe rings",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "anchor-measure.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A1b-U2.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-measure.js --write A1b-U2, run by anchor-build inside the copy with --cdn-dir",
+            "contract: adds the anchor-measure probes --probe G0-3, --probe rings (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "contract: --probe G0-3 --coords FILE [--out-dir DIR] reads FILE's \"city_anchors\" object (the JSON node tools/anchor-rings.js --plan --include trio prints) and serves it verbatim as the body of the page's data/city-anchors.json request (maps-site/data/city-anchors.json, through page.route) before boot in fresh pages, exiting 2 when that key is missing or is not an object; and prints one JSON object; with --out-dir DIR it writes DIR/g0-3.json and DIR/plan-shas.json and nothing else; exit 0 when it ran, 2 on any error (the central Anchor 6m prediction runs exactly this) (--out keeps the A1a-U1 FILE meaning)",
+            "contract: docs/anchor/measure/anchor-3-rows.json (the plan's expected/anchor-3.json: the verdict-\"move\" rows of anchor-rings-table.json under its convention block) is {\"convention\": {\"○\": [dx, dy], \"◉\": [dx, dy]}, \"rows\": [{name, glyph, ring, from, to, group}]}: convention = the table's chosen point per glyph as an offset from the ring centre (atlas px); one row per moved anchor (the Summarch literal included), name its maps-site/data/city-anchors.json key (or \"Summarch\" for the literal), glyph \"○\" or \"◉\", ring, from and to [atlasX, atlasY] numbers with to = ring + convention[glyph], group null, \"census\" or \"trio\" (the held groups); rows sorted by name; never an expected output itself: the central session derives docs/anchor/measure/expected/A3-U1.json ({\"outputs\": {path: sha256}}) from it before Anchor 3's red record",
+            "gate: rehearsed against a central expected output (T1)",
+            "gate: g0-3.json labelled report-only: never a gate reference for any later item",
+            "gate: lock held; port != 8544"
+          ]
+        },
+        {
+          "id": "A1b-U3",
+          "title": "Two-run baseline M0, the remaining remeasure rows, deferred.json (with the S13/S22 reports and the P10/P11/P17 timing probes), and the Epēshu scale sheet (nine columns 0.60-1.00, adaptive centre grid, composite JPEG)",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/baseline.json",
+            "docs/anchor/measure/remeasure.json",
+            "docs/anchor/measure/deferred.json",
+            "docs/anchor/measure/epeshu-scale-options.json",
+            "docs/anchor/measure/epeshu-scale-options.md",
+            "docs/anchor/evidence/epeshu-scale-options.jpg"
+          ],
+          "accept": "docs/anchor/accept/A1b-U3.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A1b-U3.json",
+          "write_cmd": "node tools/anchor-measure.js --write A1b-U3",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "baseline_runs_differing_keys = 0 (count (outside timing/shots)); measured by node tools/anchor-measure.js --compare",
+            "gate: probes_without_value_or_deferral = 0 (count); checked by docs/anchor/measure/probes.json vs baseline.json/deferred.json (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: remeasure_rows_missing_for_cited_D_ids = 0 (count); checked by docs/anchor/measure/remeasure.json (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "contract: docs/anchor/measure/remeasure.json holds \"floors\" and \"rows\": [{finding, dossier_value, measured, unit, probe, delta, verdict, keys}], one row per disputed [D] id: verdict \"confirmed\" or \"revised\" by the floor rule; keys = the accept keys (as units.json remeasure_first lists them) whose targets are authored from this row; rows only added or updated, never dropped; a remeasure_first key is cited in an accept file only when a row with verdict \"confirmed\" names it in keys (AN2) (A1b-U3 adds the remaining rows)",
+            "tc4_reproduction_abs_delta <= 0.25 (atlas px rms (vs 3.58 at 0.60x +3E)); measured by node tools/anchor-measure.js --probe epeshu-fit",
+            "scale_sheet.columns = 9 (columns (0.60..1.00 by 0.05)); measured by node tools/anchor-measure.js --probe epeshu-fit",
+            "scale_sheet.missing_measures = 0 (count over the per-column measure set); measured by node tools/anchor-measure.js --probe epeshu-fit",
+            "scale_sheet.highlighted = 2 (columns (coast fit, sim fit)); measured by node tools/anchor-measure.js --probe epeshu-fit",
+            "scale_sheet.edge_hit_columns = 0 (columns whose best centre lies on the final grid boundary); measured by node tools/anchor-measure.js --probe epeshu-fit",
+            "scale_sheet.preference_words = 0 (count (tool lint of the .md)); measured by node tools/anchor-measure.js --lint-sheet",
+            "gate: scale_sheet.jpg_kb <= 300 (KB (3 placements x 2 views)); checked by stat docs/anchor/evidence/epeshu-scale-options.jpg (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "anchor-measure.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A1b-U3.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-measure.js --write A1b-U3, run by anchor-build inside the copy with --cdn-dir",
+            "contract: docs/anchor/measure/deferred.json is {\"rows\": [{probe, reason, verdict, tripped, trips_when, action, title, above, class, to}]}: probe = a probe_registry id, or \"R3\" (the one plan §2.6 row no anchor-measure probe runs); reason, trips_when and action strings; verdict a string (\"pending\", \"clear\", \"tripped\" or \"handed_off\"); tripped a bool (true iff verdict is \"tripped\"); when tripped, title = \"Anchor later · <what>\", above = the POLISH item it is inserted above and class = \"registration\" or \"drawn\" (plan §2.6); when handed_off (P10, P15, S13, S22, R3: reports, never POLISH entries), tripped false, no title, above or class, and to = the destination string; one row per probe, rows only added or updated, never dropped (the README §9 schema, read by anchor-review)",
+            "contract: deferred.json holds the row {\"probe\": \"summarch-coast\", \"verdict\": \"pending\", \"tripped\": false, \"trips_when\": \"rms > 5 atlas px after the Anchor 3 translation\", \"reason\": \"Summarch is translated in Anchor 3\", \"action\": \"Summarch scale: a uniform-scale term in its registration record\", \"title\": \"Anchor later · Summarch scale\", \"above\": \"Anchor 5\", \"class\": \"registration\"} (plan §2.6); Anchor 3 updates it",
+            "contract: deferred.json holds the row {\"probe\": \"R3\", \"verdict\": \"handed_off\", \"tripped\": false, \"trips_when\": \"never (handed off)\", \"reason\": \"needs street=1 (Street 3/4)\", \"action\": \"the H2z camera mapping as a defined probe\", \"to\": \"Living 3z\"} (plan §2.6)",
+            "contract: the A1b-U3 write_cmd (node tools/anchor-measure.js --write A1b-U3) runs the P15 measure and writes (adds or updates) the deferred.json row {\"probe\": \"P15\", \"verdict\": \"handed_off\", \"tripped\": false, \"trips_when\": \"never (handed off)\", \"reason\": \"printed river hidden in N of 18 river towns (gap-G0:G0-7, G0-9)\", \"action\": \"plan rivers in genCityCanvas\", \"to\": \"Filigree 3 slice C via docs/filigree/README.md §7 row 4, or Living later · trace the rivers\"} whatever N is, so docs/anchor/measure/expected/A1b-U3.json is authored with that row present; --probe P15 (A1b-U1) itself only prints; never tripped, never an Anchor POLISH item (C2, OWN-6)",
+            "contract: adds the anchor-measure probes --probe epeshu-fit, --probe P10, --probe P11, --probe P17, --probe S13, --probe S22 (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error; P10, P11 and P17 print timing keys only (advisory, AN25: never accept keys, outside --compare and outside every expected-output sha, like timing); P10 also writes its handed_off deferred.json row (below); S13 (sim fingerprint under a +20 m cityLabels move, on a mktemp -d copy of index.html) and S22 (atlas gate bearings against sim s.entries) are reports: each writes a handed_off deferred.json row (to \"Sim ↔ atlas continuity; Street 1 q11\") whatever it measures, never a tripped row",
+            "contract: --probe P10 writes (adds or updates) the deferred.json row {\"probe\": \"P10\", \"verdict\": \"handed_off\", \"tripped\": false, \"trips_when\": \"never (advisory, AN25)\", \"reason\": \"generation long tasks are advisory only\", \"action\": \"read with the per-frame counts\", \"to\": \"Anchor 9 per-frame lens (L3 frame)\"} whatever it measures: never tripped, never a POLISH entry (plan §2.6: recorded, handed to Anchor 9's per-frame lens)",
+            "contract: --probe epeshu-fit --s <s> --check docs/anchor/measure/epeshu-fit-at-pick.json compares s, centre, rms and edge_hit of the re-fit at s with the file (sheet_sha is provenance only and never compared): exits 0 when they are equal, 1 only when one differs (stale), 2 on any error (anchor-build's Anchor 4 preflight reads exactly this)",
+            "contract: --probe epeshu-fit --s <s> prints one JSON object {s, centre: [dx, dy], rms, sheet_sha, edge_hit} (the adaptive-window best coast fit at s: centre the best offset in atlas px, rms in atlas px, sheet_sha = sha256 of docs/anchor/measure/epeshu-scale-options.json, edge_hit = the best centre lies on the final grid boundary), written as-is to FILE with --out FILE (the central Anchor 4o step writes docs/anchor/measure/epeshu-fit-at-pick.json this way); without --s it prints the sheet keys its citing bullets score (tc4_reproduction_abs_delta, scale_sheet.*)",
+            "gate: rehearsed against a central expected output (T1)",
+            "gate: a tc-4 or edge_hit failure fails the item with the cause written down; Anchors 2 and 7t are not blocked by it",
+            "gate: S13/S22 only ever write handed_off rows (to \"Sim ↔ atlas continuity; Street 1 q11\"); they never trip and never fail the unit",
+            "gate: lock held; port != 8544"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 4o",
+      "polish_title": "Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)",
+      "kind": "owner",
+      "runner": "owner",
+      "depends_on": [
+        "Anchor 1b"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": {
+        "file": "docs/anchor/owner-answers.json",
+        "key": "epeshu_scale_pick",
+        "range": [
+          0.6,
+          1
+        ]
+      },
+      "rulings": [
+        "AN9",
+        "AN31"
+      ],
+      "model": "sonnet",
+      "effort": "low",
+      "units": [
+        {
+          "id": "A4o-U1",
+          "title": "Owner picks Epēshu's scale s in [0.60, 1.00] from the measured sheet; central commit records the pick, freezes the sheet shown, writes epeshu-fit-at-pick.json and anchor4_window",
+          "files": [
+            "docs/anchor/owner-answers.json",
+            "docs/anchor/evidence/",
+            "docs/anchor/measure/epeshu-fit-at-pick.json",
+            "docs/anchor/measure/bands.json",
+            "docs/anchor/measure/deferred.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "scope: docs/anchor/measure/epeshu-fit-at-pick.json (central step)",
+            "scope: docs/anchor/state.json (anchor4_window; the central state step, README \"state.json\"; not a writable file of this unit)",
+            "scope: docs/anchor/measure/bands.json, docs/anchor/measure/deferred.json (central dm-budget --s <pick> --merge-bands step, when Anchor 7a ran first)",
+            "epeshu_scale_pick.present_and_parses = true (bool); measured by Anchor 4 preflight parse of docs/anchor/owner-answers.json",
+            "epeshu_scale_pick.s between 0.60 1.00 (scale factor); measured by Anchor 4 preflight parse of docs/anchor/owner-answers.json",
+            "sheet_gates_green_before_shown = true (bool); measured by Anchor 1b sheet targets",
+            "epeshu_fit_at_pick.present_before_anchor4_accept = true (bool: the file exists in the A1b-U3 --probe epeshu-fit --s shape, its s equals the pick and its edge_hit is false, committed before docs/anchor/accept/A4-U1.json is authored); measured by node tools/anchor-measure.js --probe epeshu-fit --s <pick> --check docs/anchor/measure/epeshu-fit-at-pick.json",
+            "anchor4_window_recorded = true (bool: docs/anchor/state.json anchor4_window in {A, B, C}); measured by node tools/anchor-drift.js --plan-preview",
+            "gate: missing or out-of-range pick: Anchor 4 returns 'blocked: epeshu_scale_pick missing or out of range'",
+            "gate: `from` is provenance only, never a validity test",
+            "gate: blocks Anchor 4 (and through it 4f, 4r, 8, 9, 9r) only; never Anchor 6, 7a, 7t, 7, the Mobile rebase line or Living 1 (AN31)"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 3",
+      "polish_title": "Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)",
+      "kind": "data",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 1b"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN4",
+        "AN5",
+        "AN6",
+        "AN7",
+        "AN14",
+        "AN21",
+        "AN23",
+        "AN32",
+        "AN33"
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "A3-U1",
+          "title": "tools/anchor-rings.js writes the verdict-\"move\" rows to their glyph convention points, the Summarch literal and its twins, Drāmūz and Paga markers, exceptions; gazetteer and offline manifest regenerated",
+          "files": [
+            "tools/anchor-rings.js",
+            "maps-site/data/city-anchors.json",
+            "maps-site/index.html",
+            "maps-site/data/factions.json",
+            "maps-site/data/party.json",
+            "maps-site/data/party-route.json",
+            "maps-site/data/maps_markers.json",
+            "maps-site/data/gazetteer.json",
+            "maps-site/data/offline-manifest.json",
+            "docs/anchor/data/aliases.json",
+            "docs/anchor/data/exceptions.json",
+            "docs/anchor/measure/deferred.json"
+          ],
+          "accept": "docs/anchor/accept/A3-U1.json",
+          "mobile_accept": "docs/anchor/accept/A3-U1-mobile.json",
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A3-U1.json",
+          "write_cmd": "node tools/anchor-rings.js --write",
+          "byte_leaves": "data-summarch",
+          "acceptance": [
+            "anchor.moved_ring_dist_max <= 0.5 (atlas px from the glyph's measured convention point); measured by node tools/anchor-measure.js --probe rings",
+            "anchor.unmoved_changed = 0 (rows (every row the tool does not move, incl. the 87 unmoved on-ring anchors of OQ1; Paril is a move, in 3c)); measured by node tools/anchor-rings.js --check",
+            "anchor.offring_unlisted = 0 (rows > 3 px not in held/keeps/deferred); measured by node tools/anchor-rings.js --check",
+            "anchor.exception_without_reason = 0 (rows); measured by node tools/anchor-rings.js --check",
+            "anchor.shared_ring = 0 (rings claimed twice); measured by node tools/anchor-rings.js --check",
+            "summarch.twin_offset_max <= 0.25 (atlas px from the Summarch convention point (ring centre ~(542.0,50.0))); measured by node tools/anchor-measure.js --probe rings",
+            "summarch.old_literal_pair_count = 0 (occurrences of 523/58 in maps-site/index.html and data/{factions,party,party-route}.json); measured by node tools/anchor-rings.js --check (a count over those files, printed among its keys)",
+            "alias.unresolved = 0 (old-coordinate copies neither moved nor listed); measured by node tools/anchor-rings.js --check",
+            "hordon.maeges.max_unrequested_dz <= 0.15 (zoom levels (dossier 2.33)); measured by node tools/anchor-measure.js --probe P5",
+            "summarch.ringdot_to_plan_centre <= 1 (atlas px at z7.3); measured by node tools/anchor-measure.js --probe P4",
+            "anchor-rings.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A3-U1.json, {\"outputs\": {path: sha256}} (maps-site/data/city-anchors.json, maps-site/data/gazetteer.json, maps-site/data/offline-manifest.json and every other unit file the write_cmd regenerates), authored centrally from docs/anchor/measure/anchor-3-rows.json before the red record, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-rings.js --write, run by anchor-build inside the copy",
+            "anchor-rings.self_test_exit = 0 (exit code); measured by node tools/anchor-rings.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "anchor-rings.check_exit = 0 (exit code: 0 iff every key --check prints holds, two runs are byte-identical and every moved row sits at its convention point); measured by node tools/anchor-rings.js --check (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "contract: node tools/anchor-rings.js --plan, --plan --include census and --plan --include trio each exit 0, write nothing, and print JSON whose repo-relative written paths sit under keys named file, path or files (anchor-build's alias resolution reads only those keys); that JSON also holds, under the key \"city_anchors\", the complete maps-site/data/city-anchors.json object the matching --write would produce (keyed by town name in the file's existing row shape: the moved rows, their deferred twins and every unmoved row), with no file, path or files key inside it (anchor-measure --probe G0-3 --coords serves it whole)",
+            "contract: --write --include <group> and --check --include <group> honour the same groups (census, trio); the default set holds both groups back; --check writes nothing in the repo (any second run for the byte-identity check goes to a mktemp -d directory) and prints one JSON object holding every key the bullets citing it score (anchor.*, alias.*, summarch.old_literal_pair_count), dotted or nested by \".\", and exits 0 iff they hold, two runs are byte-identical and every moved row sits at its convention point, non-zero otherwise; --self-test works in mktemp -d directories only, writes nothing in the repo, and exits 0 iff it passes (anchor-build records the exit codes as anchor-rings.check_exit and anchor-rings.self_test_exit in docs/anchor/captures/<unit id>.tools.json; anchor-review runs both live)",
+            "contract: --check in any set (bare, --include census, --include trio) takes as its baseline, for every row, the value it held before Anchor 3 (the tool's own frozen pre-move copy, derived from docs/anchor/measure/anchor-rings-table.json; a row absent before Anchor 3 has baseline absent); a row of a held group (census or trio, including census rows the census pass added or moved that are absent from anchor-3-rows.json) counts as unmoved only while it still holds its baseline value; once it sits at its glyph's convention point it counts as moved and is scored as moved, never in anchor.unmoved_changed or anchor.offring_unlisted; so the bare --check stays exit 0 after Anchors 3c and 6, --include census stays exit 0 after Anchor 6, and --include trio stays exit 0 after Anchor 3c",
+            "contract: --self-test covers a tree with census applied and trio held, and a tree with both applied, under the bare set and each --include, and asserts --check exits 0 on each",
+            "plan_shas.trio_changed = 0 (entries vs Anchor 3-before); measured by node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3-U1-before.anchor.json",
+            "plan_shas.unexpected_changed = 0 (entries outside moved anchors and twins vs Anchor 3-before); measured by node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3-U1-before.anchor.json",
+            "cityCanvasSha_changed_profiles = 0 (profiles (five)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (data unit with one maps-site/index.html literal: first_load.{bytes, by_cat.data.bytes, by_cat.html_other.bytes, max_asset.bytes} and repeat_visit.bytes, each <= ref + max(256 B, 1.10 x rehearsal delta) (a coordinate rewrite may shrink gzip); every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A3-U1 --before docs/anchor/captures/A3-U1-before.json --after <copy>/A3-U1-rehearsal.json --accept docs/anchor/accept/A3-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "report: summarch.coast_rms_after_translation (atlas px, the max of the two directions; measured by node tools/anchor-measure.js --probe summarch-coast); never an accept key: the unit updates the summarch-coast row of docs/anchor/measure/deferred.json in the A1b-U3 contract schema, tripped when > 5 (title \"Anchor later · Summarch scale\", above \"Anchor 5\", class \"registration\"), and a trip does not fail the unit",
+            "gate: --check two runs byte-identical; --check fails any moved row not at its glyph's convention point",
+            "gate: build-gazetteer and offline manifest regenerate byte-identically; manifest --check exits 0",
+            "gate: identity outside tool-derived regions; allowed_declared = the gazetteer/search-row keys plus the AN32 byte leaves (data class, and html_other/max_asset for the Summarch literal) on all five profiles",
+            "gate: writable set = files ∪ anchor-rings --plan alias resolution, whose additions beyond files are refused outside maps-site/data/, maps-site/index.html, docs/anchor/data/",
+            "gate: reports: P15 (its deferred.json row, if updated, stays handed_off), stub-miss, F01-F12 hex class sets, living sea-mask pass count"
+          ],
+          "remeasure_first": [
+            "summarch.twin_offset_max",
+            "hordon.maeges.max_unrequested_dz",
+            "summarch.ringdot_to_plan_centre"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 4",
+      "polish_title": "Anchor 4 · The two DM charts registered: one record, every reader",
+      "kind": "app",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 4o",
+        "Anchor 2",
+        "Anchor 3"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [
+          "Filigree 4 · Review → punch list (USER REQUEST)"
+        ],
+        "C": [
+          "Filigree 4 · Review → punch list (USER REQUEST)",
+          "Anchor 6",
+          "Anchor 7"
+        ]
+      },
+      "conditional": false,
+      "owner_input": {
+        "file": "docs/anchor/owner-answers.json",
+        "key": "epeshu_scale_pick",
+        "range": [
+          0.6,
+          1
+        ]
+      },
+      "rulings": [
+        "AN3",
+        "AN9",
+        "AN10",
+        "AN11",
+        "AN12",
+        "AN15",
+        "AN24",
+        "AN31",
+        "AN32"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A4-U1",
+          "title": "tools/anchor-register.js writes city-registration.json (Epēshu at the pick, Summarch residual); fetched at boot, applied through placedAnchor to every placement consumer; percent clip-path seam clip and pCityWash sea fill; ATLAS.cityRecord",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/city-registration.json",
+            "tools/anchor-register.js",
+            "maps-site/data/offline-manifest.json",
+            "docs/anchor/handoff/living-refreeze.json"
+          ],
+          "conditional_files": {
+            "docs/anchor/handoff/living-refreeze.json": "window_c_living_frozen"
+          },
+          "accept": "docs/anchor/accept/A4-U1.json",
+          "mobile_accept": "docs/anchor/accept/A4-U1-mobile.json",
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A4-U1.json",
+          "write_cmd": "node tools/anchor-register.js --write",
+          "byte_leaves": "code+fetch",
+          "acceptance": [
+            "scope: docs/anchor/handoff/living-refreeze.json (Window C only, if Living 1 froze first)",
+            "contract: docs/anchor/handoff/living-refreeze.json, written iff conditional_files window_c_living_frozen holds, is {\"views\": [LV ids whose frame in docs/living/gates/views.json meets the Epēshu or Summarch wash extent (registered footprint x 1.7) at z >= 6.8], \"reg_sha\": sha256 of maps-site/data/city-registration.json, \"stills\": {\"before\": path, \"after\": path}} (README §7 Conditional files; read by the central Living re-freeze line, LRF-U1)",
+            "epeshu_fit_at_pick.stale = 0 (bool as 0/1: a preflight re-fit at the recorded s differs from docs/anchor/measure/epeshu-fit-at-pick.json (then held; central re-fit and re-authoring)); measured by node tools/anchor-measure.js --probe epeshu-fit --s <pick> --check docs/anchor/measure/epeshu-fit-at-pick.json",
+            "reg.epeshu.art_to_print_rms <= [sweep rms at s] + 0.10 (atlas px (dossier 3.58 at 0.6x+3E; 5.88-7.21 at 1.0x); replaces dossier P4's <=2 screen px); measured by node tools/anchor-measure.js --probe P4",
+            "reg.epeshu.print_to_art_rms <= [sweep at s] + 0.10 (atlas px); measured by node tools/anchor-measure.js --probe P4",
+            "reg.consumer_spread = 0 (atlas px across overlay, wash, 19+9 POI halos, worldPOICoord, cityMaxZ, capAt, fly dest); measured by node tools/anchor-measure.js --probe consumers",
+            "reg.halo_to_badge <= 0.5 (screen px at z9); measured by node tools/anchor-measure.js --probe consumers",
+            "seam.band1_visible <= [sheet after-clip band 1 at s and chosen DP] * 1.10 + 0.5 (atlas px2 (today 666.5 at the box)); measured by node tools/anchor-measure.js --probe P13",
+            "seam.band2_visible <= [sheet after-clip band 2 at s and chosen DP] * 1.10 + 0.5 (atlas px2); measured by node tools/anchor-measure.js --probe P13",
+            "clip.polygon_vs_record_screen <= 1 (screen px at rest and every rAF of flyTo, pinch, descend('Epēshu')); measured by node tools/anchor-measure.js --probe P14",
+            "clip.polygon_vs_img_transform_during_zoomanim <= 0.5 (screen px during a button/wheel zoom transition); measured by node tools/anchor-measure.js --probe P14",
+            "clip.ring_hausdorff_to_print_land <= DP + 0.5 (atlas px (static)); measured by node tools/anchor-measure.js --probe P14",
+            "clip.chart_colour_in_seam_band_z7_3 <= 1 (% of seam-band screen pixels at z7.3); measured by node tools/anchor-measure.js --probe P14",
+            "fill.deltaE76 <= 5 (vs print sea [159,152,117] (wash today 14.1)); measured by node tools/anchor-measure.js --probe P16",
+            "R1.img_vs_box <= 1 (screen px at rest and per frame); measured by node tools/anchor-measure.js --probe R1",
+            "P19.era_move = 0 (px across modern/war/imperial); measured by node tools/anchor-measure.js --probe P19",
+            "cityMaxZ.epeshu_err <= 0.001 (zoom vs 4+log2(3072/(52*s))); measured by node tools/anchor-measure.js --probe bands",
+            "deeplink.poi_err <= 0.5 (atlas px for #chart=Epēshu&poi=n); measured by node tools/anchor-measure.js --probe deeplinks",
+            "identity_outside_footprints_failing = 0 (keys/pixels on five profiles vs Anchor 4-before); measured by node tools/anchor-measure.js --probe identity --ref docs/anchor/captures/A4-U1-before.anchor.json",
+            "anchor-register.check_exit = 0 (exit code of --check, recorded by anchor-build's helper into docs/anchor/captures/A4-U1.tools.json with the keys --check prints); measured by node tools/anchor-register.js --check",
+            "anchor-register.self_test_exit = 0 (exit code); measured by node tools/anchor-register.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "anchor-register.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A4-U1.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-register.js --write, run by anchor-build inside the copy",
+            "contract: node tools/anchor-register.js --write regenerates the unit output files in place (the write_cmd); --check writes nothing in the repo (any second run for the byte-identity check goes to a mktemp -d directory) and prints one JSON object holding every key the bullets citing it score, dotted or nested by \".\", and exits 0 iff they hold, two runs are byte-identical and maps-site/data/city-registration.json is current, non-zero otherwise; --self-test works in mktemp -d directories only, writes nothing in the repo, and exits 0 iff it passes (anchor-build records the exit codes as anchor-register.check_exit and anchor-register.self_test_exit in docs/anchor/captures/A4-U1.tools.json; anchor-review runs both live)",
+            "first_view.added_requests = 1 (requests on every profile (data/city-registration.json); declared_first_view_growth {bytes: the bound, requests: 1}); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code + one fetched data file: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes, by_cat.data.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; first_load.requests, by_cat.data.requests, repeat_visit.requests and repeat_visit.cache_hits == ref + 1; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A4-U1 --before docs/anchor/captures/A4-U1-before.json --after <copy>/A4-U1-rehearsal.json --accept docs/anchor/accept/A4-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "record_ready_before_first_worldCityUpdate = true (bool: placedAnchor returns the record on the first worldCityUpdate and the first handleHash (#chart=Epēshu and #view deep links at boot)); measured by node tools/anchor-measure.js --probe P9",
+            "regression: Window C only (docs/anchor/state.json anchor4_window = \"C\"; AN31): the central author copies into this unit's accept file every check that has no ref of docs/anchor/accept/A7-U1.json, A7-U2.json and A7-U3.json (key, op, value and unit unchanged, finding \"Anchor 7 re-score (AN31)\"; a key this file already checks is not copied), so Anchor 7's accept files stay green on docs/anchor/captures/A4-U1.anchor.json and the cityRecord fields Anchor 7 added (hasDrawn, top, catchment) are kept; green at the red record (never in red.targets), scored by anchor-build's own anchor-drift --score of this accept file; an A4-U1 accept file authored before C was recorded is re-authored with a new red record",
+            "gate: atlas_fn_sha, TILES_V, panes, clock tokens unchanged",
+            "gate: cityCanvasSha unchanged",
+            "gate: A-U11 preview->full swap keeps bounds, clip, fill",
+            "gate: CITY_ANCHORS never written (F10 anchor stays 1236.1,1415)",
+            "gate: allowed_declared = the AN32 leaves of a code unit that adds one boot fetch (bytes and request counts, concrete keys, five profiles) and nothing else",
+            "gate: preflight compares a re-fit at the recorded s with epeshu-fit-at-pick.json; a difference returns held (central re-fit, accept file re-authored); never re-asks"
+          ],
+          "remeasure_first": [
+            "reg.epeshu.art_to_print_rms",
+            "reg.epeshu.print_to_art_rms",
+            "seam.band1_visible",
+            "seam.band2_visible",
+            "clip.polygon_vs_record_screen",
+            "clip.polygon_vs_img_transform_during_zoomanim",
+            "clip.ring_hausdorff_to_print_land",
+            "clip.chart_colour_in_seam_band_z7_3",
+            "fill.deltaE76"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 4f",
+      "polish_title": "Anchor 4f · Filigree slice C Epēshu gate re-shoot (central, filigree tools; raised only in Window B or C)",
+      "kind": "central",
+      "runner": "central",
+      "depends_on": [
+        "Anchor 4"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": true,
+      "owner_input": null,
+      "rulings": [
+        "AN14",
+        "AN31"
+      ],
+      "model": "opus",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "A4f-U1",
+          "title": "Central: re-shoot Filigree slice C's Epēshu gate pictures with Filigree's own tools against the registered record, or let stand the supersession Anchor 4's record step wrote to docs/anchor/state.json (filigree_slice_c_epeshu_views_superseded; README \"state.json\": anchor-build writes that key, the central session never does)",
+          "files": [
+            "docs/filigree/gates/"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "scope: docs/filigree/gates/ (slice C Epēshu views only)",
+            "frozen_filigree_files_changed = 0 (files); measured by sha256 of gates/hexes.json, gates/hex/*.jpg, gates/3-handtest-questions.json",
+            "superseded_key_recorded = true (bool); measured by docs/anchor/state.json filigree_slice_c_epeshu_views_superseded",
+            "gate: title avoids 'Filigree data —', 'Filigree 3 stuck unit', 'Filigree 4 punch c'",
+            "gate: done before Anchor 6 (Window B) or before Anchor 8 (Window C)"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 4r",
+      "polish_title": "Anchor 4r · Registration on real phones (OWNER-RUN, optional)",
+      "kind": "owner-run",
+      "runner": "owner",
+      "depends_on": [
+        "Anchor 4"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [],
+      "model": "sonnet",
+      "effort": "low",
+      "units": [
+        {
+          "id": "A4r-U1",
+          "title": "Owner on an iPhone and an Android phone: Epēshu and Summarch at z7.3 and the cap, clip edge in a pinch, fill tone, no ease-out after a pan, print under z11.5; notes in docs/anchor/devices.json",
+          "files": [
+            "docs/anchor/devices.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "gate: gates nothing; a polish run leaves it unchecked and takes the next item"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 3c",
+      "polish_title": "Anchor 3c · The census rows (anchor data)",
+      "kind": "data",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Census second pass — orphan ○ dots & unmarkered towns",
+        "Anchor 3"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN4",
+        "AN5",
+        "AN7",
+        "AN21",
+        "AN32",
+        "AN33"
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "A3c-U1",
+          "title": "tools/anchor-rings.js --include census: the census rows (Shengo, the six trace records including Paril, Pish) and their twins; town-set@3c, plan-shas@3c, samples.json frozen once",
+          "files": [
+            "maps-site/data/city-anchors.json",
+            "maps-site/data/maps_markers.json",
+            "maps-site/data/factions.json",
+            "maps-site/data/party.json",
+            "maps-site/data/party-route.json",
+            "maps-site/index.html",
+            "maps-site/data/gazetteer.json",
+            "maps-site/data/offline-manifest.json",
+            "docs/anchor/data/aliases.json",
+            "docs/anchor/data/exceptions.json",
+            "docs/anchor/measure/town-set@3c.json",
+            "docs/anchor/measure/plan-shas@3c.json",
+            "docs/anchor/measure/samples.json"
+          ],
+          "accept": "docs/anchor/accept/A3c-U1.json",
+          "mobile_accept": "docs/anchor/accept/A3c-U1-mobile.json",
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A3c-U1.json",
+          "write_cmd": "node tools/anchor-rings.js --write --include census",
+          "rings_include": "census",
+          "byte_leaves": "data",
+          "acceptance": [
+            "scope: maps-site/index.html (literal twins only)",
+            "anchor.moved_ring_dist_max <= 0.5 (atlas px from the glyph's convention point); measured by node tools/anchor-measure.js --probe rings",
+            "anchor.unmoved_changed = 0 (rows); measured by node tools/anchor-rings.js --check",
+            "plan_shas.trio_changed = 0 (entries vs Anchor 3c-before); measured by node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+            "cityCanvasSha_changed_profiles = 0 (profiles (five)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "samples_frozen = 2 (samples (profiles, taps) in samples.json with the town-set@3c sha; taps sample 5 towns, 4 villages, all ruins, the tool failing if a kind is short); measured by node tools/anchor-measure.js --freeze-samples",
+            "plan_shas_at_3c_rows = N(town-set@3c) (towns per DPR class (all N on desktop and iphone13)); measured by node tools/anchor-measure.js --probe plan-shas",
+            "town_set.added_without_plan_sha = 0 (names in town-set@3c.json not in town-set@1a.json without a plan-shas@3c.json row per DPR class); measured by node tools/anchor-measure.js --census-set --probe plan-shas --only-added",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (data unit: first_load.{bytes, by_cat.data.bytes} and repeat_visit.bytes <= ref + max(256 B, 1.10 x rehearsal delta), plus html_other/max_asset only if a literal twin in maps-site/index.html is written; request counts unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A3c-U1 --before docs/anchor/captures/A3c-U1-before.json --after <copy>/A3c-U1-rehearsal.json --accept docs/anchor/accept/A3c-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "anchor-rings.write_vs_expected_bytes_differ = 0 (bytes (--write on a fresh copy vs docs/anchor/measure/expected/A3c-U1.json)); measured by node tools/anchor-rings.js --write --include census (mktemp copy) + cmp",
+            "anchor-rings.check_exit = 0 (exit code: 0 iff every key --check --include census prints holds, two runs are byte-identical and every moved row sits at its convention point); measured by node tools/anchor-rings.js --check --include census (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "gate: as Anchor 3 for these rows; allowed_declared = the gazetteer/search-row keys plus the AN32 data-unit byte leaves on all five profiles",
+            "gate: writable set = files ∪ anchor-rings --plan alias resolution",
+            "gate: F01-F12 hex report",
+            "gate: central mobile ref_stale step recorded in docs/anchor/state.json"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 5",
+      "polish_title": "Anchor 5 · Registration review",
+      "kind": "review",
+      "runner": "anchor-review",
+      "depends_on": [
+        "Anchor 2",
+        "Anchor 3",
+        "Anchor 3c"
+      ],
+      "depends_on_window_a": [
+        "Anchor 4"
+      ],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN13",
+        "AN30",
+        "AN31"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A5-U1",
+          "title": "anchor-review lane registration over Anchors 2, 3, 3c (and Anchor 4 in Window A): mechanical gates in code, five blind lenses, judge; final-registration.json",
+          "files": [
+            "docs/anchor/measure/final-registration.json",
+            "docs/anchor/review/registration.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "lane_accept_files_red = 0 (count on a fresh capture (baseline M1)); measured by node tools/anchor-drift.js --score (each)",
+            "compare_drift = 0 (deterministic keys); measured by node tools/anchor-measure.js --compare",
+            "page_errors = 0 (count on five profiles); measured by node tools/anchor-measure.js --probe errors",
+            "data_tool_check_exit = 0 (exit code); measured by node tools/anchor-rings.js --check && (Window A) node tools/anchor-register.js --check",
+            "surviving_blocker_or_major = 0 (count); measured by anchor-review judge",
+            "gate: 'Anchor later' entries from deferred.json inserted above before it runs",
+            "gate: surviving majors become 'Anchor 5 (fix K)'",
+            "gate: depends_on_window_a: Anchor 4 is required only if epeshu_scale_pick was recorded before 'Mobile · Filigree 3 phone slice pass' reached the head"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 6",
+      "polish_title": "Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)",
+      "kind": "data",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Filigree 4 · Review → punch list (USER REQUEST)",
+        "Traced road network (USER FLAG)",
+        "Anchor 5"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [
+          "Anchor 4f"
+        ],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN4",
+        "AN5",
+        "AN6",
+        "AN7",
+        "AN20",
+        "AN21",
+        "AN23",
+        "AN31",
+        "AN32"
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "A6-U1",
+          "title": "tools/anchor-rings.js --include trio: Tamaron, Sokundo, Kanae onto their rings with deferred twins; the one cityCanvasSha re-cut recorded in docs/anchor/handoff/cityCanvasSha.json; sea-mask hand-off",
+          "files": [
+            "maps-site/data/city-anchors.json",
+            "maps-site/data/maps_markers.json",
+            "maps-site/data/factions.json",
+            "maps-site/data/party.json",
+            "maps-site/data/party-route.json",
+            "maps-site/index.html",
+            "maps-site/data/gazetteer.json",
+            "maps-site/data/offline-manifest.json",
+            "docs/anchor/data/aliases.json",
+            "docs/anchor/data/exceptions.json",
+            "docs/anchor/handoff/sea-mask.json",
+            "docs/anchor/handoff/cityCanvasSha.json"
+          ],
+          "accept": "docs/anchor/accept/A6-U1.json",
+          "mobile_accept": "docs/anchor/accept/A6-U1-mobile.json",
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A6-U1.json",
+          "write_cmd": "node tools/anchor-rings.js --write --include trio",
+          "rings_include": "trio",
+          "byte_leaves": "data",
+          "acceptance": [
+            "scope: maps-site/index.html (literal twins only)",
+            "trio.ring_dist_max <= 0.5 (atlas px from the glyph's convention point); measured by node tools/anchor-measure.js --probe rings",
+            "trio.crop_fit_residual <= 0.5 (px (Sokundo, Kanae)); measured by node tools/anchor-measure.js --probe crop",
+            "city_canvas.differing = 3 (exactly the trio); measured by node tools/anchor-measure.js --compare-city-canvas docs/anchor/captures/A6-U1-before.json <after> <after2>",
+            "city_canvas.keyset_changed = 0 (keys); measured by node tools/anchor-measure.js --compare-city-canvas",
+            "city_canvas.dpr_gt1_classes = 1 (classes (1x desktop scored as its own class)); measured by node tools/anchor-measure.js --compare-city-canvas",
+            "city_canvas.unstable = 0 (count across two captures); measured by node tools/anchor-measure.js --compare-city-canvas",
+            "trio_hash_vs_prediction_mismatch = 0 (count per DPR class vs docs/anchor/measure/pre-anchor6/g0-3.json (locked by the pre_anchor6 field of docs/anchor/accept/A6-U1.red.json)); measured by node tools/anchor-measure.js --probe G0-3 --ref docs/anchor/measure/pre-anchor6/g0-3.json",
+            "gate: docs/anchor/measure/pre-anchor6/ (g0-3.json, plan-shas.json) is central (Anchor 6m) and read-only for this unit; its shas are locked in the pre_anchor6 field {g0_3_sha256, plan_shas_sha256} of docs/anchor/accept/A6-U1.red.json (README §7 step 4), which anchor-build compares with the files on disk before the unit runs",
+            "prediction_stale = 0 (live atlas_fn_sha or road-data sha differs from the prediction file (stale => re-author, never accept)); measured by node tools/anchor-measure.js --probe pins",
+            "plan_shas.unexpected_changed = 0 (entries outside trio and deferred twins vs Anchor 6-before); measured by node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A6-U1-before.anchor.json",
+            "static.atlas_fn_sha_changed = 0 (entries); measured by node tools/anchor-measure.js --probe pins",
+            "static.clock_tokens_multiset_changed = 0 (count); measured by node tools/anchor-measure.js --probe pins",
+            "static.sim_fingerprint_changed = 0 (profiles x seeds (epeshu, tamar1374; fingerprint, rng_next)); measured by node tools/anchor-measure.js --probe sim-fingerprint",
+            "mobile_other_keys_changed = 0 (keys outside allowed_declared and tool-derived regions); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: handoff_after_vs_accepted_capture_mismatch = 0 (values); checked by docs/anchor/handoff/cityCanvasSha.json vs docs/anchor/captures/A6-U1.json (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: the \"Mobile rebase · trio cityCanvasSha re-cut (central)\" line sits directly below Anchor 6 in POLISH.md before Anchor 6 is checked (a central polish_insert, checked by the central session at Record; never an accept key)",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (data unit: <= ref + max(256 B, 1.10 x rehearsal delta); request counts unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys outside the concrete trio leaves and the AN32 byte leaves); measured by node tools/anchor-measure.js --declare A6-U1 --before docs/anchor/captures/A6-U1-before.json --after <copy>/A6-U1-rehearsal.json --accept docs/anchor/accept/A6-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "anchor-rings.write_vs_expected_bytes_differ = 0 (bytes (--write on a fresh copy vs docs/anchor/measure/expected/A6-U1.json)); measured by node tools/anchor-rings.js --write --include trio (mktemp copy) + cmp",
+            "anchor-rings.check_exit = 0 (exit code: 0 iff every key --check --include trio prints holds, two runs are byte-identical and every moved row sits at its convention point); measured by node tools/anchor-rings.js --check --include trio (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "gate: mobile accept waives UG3 with the written reason; never declares atlas.*.cityCanvasSha",
+            "gate: Anchor 1b's g0-3.json is never the reference",
+            "gate: no Street 3/4, Living 3 or sea-mask run live",
+            "gate: docs/anchor/state.json is workflow-owned (anchor-build's state helper and the central steps); this unit never writes it, and the mobile ref_stale step is recorded by the central Mobile rebase line",
+            "gate: reports: trio filigree fixtures re-scored read-only; sea-mask pass set; P15 at the trio"
+          ],
+          "remeasure_first": [
+            "trio.ring_dist_max",
+            "trio.crop_fit_residual",
+            "trio_hash_vs_prediction_mismatch",
+            "plan_shas.unexpected_changed"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Mobile rebase · trio cityCanvasSha re-cut (central)",
+      "polish_title": "Mobile rebase · trio cityCanvasSha re-cut (central)",
+      "kind": "central",
+      "runner": "central",
+      "depends_on": [
+        "Anchor 6"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN6",
+        "AN20"
+      ],
+      "model": "opus",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "MRB-U1",
+          "title": "Central, under the mobile track's rules: re-take the mobile reference, compare it with docs/anchor/captures/A6-U1-before.json, check that the only changes are the declared trio leaves and Anchor 6's declared AN32 byte leaves, and record it in docs/mobile/state.json and final.json",
+          "files": [
+            "docs/mobile/state.json",
+            "docs/mobile/final.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "changed_atlas_keys_outside_allowed = 0 (keys: every atlas.* key of compareCaptures(docs/anchor/captures/A6-U1-before.json, <re-taken capture>) is a trio city_canvas/cityCanvasSha leaf listed in docs/anchor/handoff/cityCanvasSha.json or an AN32 byte leaf declared in docs/anchor/accept/A6-U1-mobile.json inside its bound; the sim key, sim.* and every other key outside atlas.* are outside this gate); measured by node -e over require(\"./tools/mobile-capture.js\").compareCaptures on the full key list, never --compare (which lists only the first 40 keys) (central)",
+            "handoff_after_mismatch = 0 (leaves: every leaf listed in docs/anchor/handoff/cityCanvasSha.json appears in that list and its after value equals the re-taken capture's); measured by the same node -e over compareCaptures (central)",
+            "gate: differences between docs/mobile/final.json (or the last docs/mobile/state.json rebase) and A6-U1-before.json are an ordinary mobile rebase under the mobile rules (a rebase[] entry or ref_stale:true), not part of this gate",
+            "gate: must be checked before any later Mobile item runs",
+            "gate: owner answer 5: the one re-cut, recorded once"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 7t",
+      "polish_title": "Anchor 7t · The chart tracer (tool, offline data)",
+      "kind": "tool",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 1a"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN19",
+        "AN28"
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A7t-U1",
+          "title": "tools/anchor-trace.js: decode both DM charts, class to the budget palette, apply the reviewed badge/legend mask, marching squares + DP at three LODs, CHUNK_PX 512 chunks, POI footprints; docs/anchor/trace and geom/dm.json",
+          "files": [
+            "tools/anchor-trace.js",
+            "docs/anchor/trace/epeshu/",
+            "docs/anchor/trace/summarch/",
+            "docs/anchor/geom/dm.json"
+          ],
+          "accept": "docs/anchor/accept/A7t-U1.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A7t-U1.json",
+          "write_cmd": "node tools/anchor-trace.js --write",
+          "byte_leaves": null,
+          "acceptance": [
+            "trace_check_two_runs_differ = 0 (bytes); measured by node tools/anchor-trace.js --check",
+            "decode.mosaic_sha_mismatch = 0 (cities vs inputs.<city>.mosaicPixelSha256 (or a centrally recorded per-decoder value with the PIL delta reported)); measured by node tools/anchor-trace.js --check",
+            "decode.building_count_rel_delta <= 2 (% vs buildingCount.<city>.conn4['6'] (Epēshu 25,371; Summarch 3,772)); measured by node tools/anchor-trace.js --check",
+            "decode.class_fraction_delta <= 1 (pt vs semanticClasses.<city>.pixelFractionPct); measured by node tools/anchor-trace.js --check",
+            "epeshu.building_iouVsTracedMask_dp0_5 >= 0.95 (IoU (budget 0.966)); measured by node tools/anchor-trace.js --check",
+            "epeshu.building_iouVsTracedMask_dp1 >= 0.88 (IoU (budget 0.883)); measured by node tools/anchor-trace.js --check",
+            "summarch.building_iouVsTracedMask_dp1 >= 0.95 (IoU (budget 0.959)); measured by node tools/anchor-trace.js --check",
+            "water_coast_iouVsTracedMask >= 0.98 (IoU both cities); measured by node tools/anchor-trace.js --check",
+            "summarch.wall_iouVsTracedMask >= 0.96 (IoU (budget 0.967)); measured by node tools/anchor-trace.js --check",
+            "epeshu.building_iouVsRawClassMask_dp0_5 >= 0.95 (IoU floor); measured by node tools/anchor-trace.js --check",
+            "epeshu.water_iouVsRawClassMask >= 0.90 (IoU floor); measured by node tools/anchor-trace.js --check",
+            "zero_area_polygons = 0 (count); measured by node tools/anchor-trace.js --check",
+            "building_px_in_badge_discs = 0 (px); measured by node tools/anchor-trace.js --check",
+            "pois_with_footprint = 28 (of 28); measured by node tools/anchor-trace.js --check",
+            "chunk_px = 512 (chart px (recorded in dm.json and the manifest)); measured by node tools/anchor-trace.js --check (it prints chunk_px as recorded in docs/anchor/geom/dm.json)",
+            "anchor-trace.write_vs_expected_bytes_differ = 0 (bytes (--write on a fresh copy vs docs/anchor/measure/expected/A7t-U1.json)); measured by node tools/anchor-trace.js --write (mktemp copy) + cmp",
+            "anchor-trace.self_test_exit = 0 (exit code); measured by node tools/anchor-trace.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "anchor-trace.check_exit = 0 (exit code: 0 iff every key --check prints holds and two runs are byte-identical); measured by node tools/anchor-trace.js --check (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "contract: node tools/anchor-trace.js --write regenerates docs/anchor/trace/** and docs/anchor/geom/dm.json; --check writes nothing in the repo (any second run for the byte-identity check goes to a mktemp -d directory) and prints one JSON object holding every key the bullets citing it score (trace_check_two_runs_differ, decode.*, the IoU keys, zero_area_polygons, building_px_in_badge_discs, pois_with_footprint, chunk_px), dotted or nested by \".\", and exits 0 iff they hold and two runs are byte-identical, non-zero otherwise; --self-test works in mktemp -d directories only, writes nothing in the repo, and exits 0 iff it passes (anchor-build records the exit codes as anchor-trace.check_exit and anchor-trace.self_test_exit in docs/anchor/captures/A7t-U1.tools.json; anchor-review runs both live)",
+            "gate: docs/anchor/data/trace-masks.json (the 28 badge discs and the legend box, chart px per city) is authored and hand-reviewed by the central session before this unit's expected output and red record; its sha256 is recorded as inputs[\"docs/anchor/data/trace-masks.json\"] in docs/anchor/measure/expected/A7t-U1.json; the tool reads it and never writes it; a mask change re-opens the review and re-authors the expected output and red record",
+            "gate: rehearsed against a central expected output (T1)",
+            "gate: per-chunk vertices and gzip bytes per LOD recorded",
+            "gate: writes no app file",
+            "gate: runs only when anchor-drift --hold is clear"
+          ],
+          "remeasure_first": [
+            "decode.building_count_rel_delta",
+            "decode.class_fraction_delta",
+            "epeshu.building_iouVsTracedMask_dp0_5",
+            "epeshu.building_iouVsTracedMask_dp1",
+            "summarch.building_iouVsTracedMask_dp1",
+            "water_coast_iouVsTracedMask",
+            "summarch.wall_iouVsTracedMask",
+            "epeshu.building_iouVsRawClassMask_dp0_5",
+            "epeshu.water_iouVsRawClassMask"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 7a",
+      "polish_title": "Anchor 7a · Measure the drawn band on the final generator (tool)",
+      "kind": "tool",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 6",
+        "Anchor 7t",
+        "Filigree 4 · Review → punch list (USER REQUEST)"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN15",
+        "AN17",
+        "AN18",
+        "AN19",
+        "AN20",
+        "AN25",
+        "AN26",
+        "AN27",
+        "AN33"
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A7a-U1",
+          "title": "Canonical geometry (geom-canon.json with the three golden vectors), recorder parity from outside, the per-town per-LOD geometry census with POI footprints, plan-shas@7a and town-set@7a",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/geom-canon.json",
+            "docs/anchor/measure/geom-shas.json",
+            "docs/anchor/measure/plan-shas@7a.json",
+            "docs/anchor/measure/town-set@7a.json",
+            "docs/anchor/measure/deferred.json"
+          ],
+          "accept": "docs/anchor/accept/A7a-U1.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A7a-U1.json",
+          "write_cmd": "node tools/anchor-measure.js --write A7a-U1",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "golden_vectors_mismatch = 0 (of 3 (Kanae, Tamaron, one ruin)); measured by node tools/anchor-measure.js --probe geom",
+            "report: recorder_parity.plan_shas_diff (towns per DPR class whose with/without-proxy plan-shas differ (all N on desktop and iphone13; the samples.json 12-town sample on the other three); measured by node tools/anchor-measure.js --probe recorder-parity); never an accept key: the unit writes its docs/anchor/measure/deferred.json row (probe \"recorder-parity\") in the A1a-U2 contract schema, tripped when the count is > 0 (title \"Anchor later · geometry sibling fork\", above \"Anchor 7\", class \"drawn\"; raised for review, never a silent fork (AN18)), rows only added or updated, and a trip does not fail the unit (Anchor 7's geom_parity.mismatched stays the binding gate)",
+            "geom_shas_rows = N x 3 (rows (N from town-set@7a.json; 408 if N = 136)); measured by node tools/anchor-measure.js --probe geom",
+            "geom_shas_unequal_per_dpr_class_or_runs = 0 (towns); measured by node tools/anchor-measure.js --probe geom",
+            "geom.lod_levels_per_town >= 2 (levels for N/N towns); measured by node tools/anchor-measure.js --probe geom",
+            "pois_without_footprint = 0 (POIs over all N towns); measured by node tools/anchor-measure.js --probe geom",
+            "footprints_with_two_pois = 0 (footprints); measured by node tools/anchor-measure.js --probe geom",
+            "plan_shas_at_7a_rows = N (towns per DPR class); measured by node tools/anchor-measure.js --probe plan-shas",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "anchor-measure.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A7a-U1.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-measure.js --write A7a-U1, run by anchor-build inside the copy with --cdn-dir",
+            "contract: adds the anchor-measure probes --probe geom, --probe geom-live, --probe geom-pair, --probe recorder-parity, --probe rest, --probe taps, --probe taps-all (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "contract: --probe geom-live prints one JSON object holding geom_reproduction_mismatch (the count of towns x LODs and DM chunks whose live geometry sha differs from docs/anchor/measure/geom-shas.json and docs/anchor/geom/dm.json), geom_parity.mismatched and golden_vectors_live_mismatch; exit 0 when it ran, 2 on any error (anchor-review reads geom_reproduction_mismatch)",
+            "contract: --probe taps also prints taps.dm_chooser_own_poi over the 28 canon DM POIs (19 Epēshu + 9 Summarch) at z_native + 0.5 on iphone13 and pixel7, a key separate from taps.chooser_own_poi (the generated towns', Anchor 7) (Anchor 8 scores it)",
+            "gate: rehearsed against central golden vectors (T1)",
+            "gate: two runs equal on deterministic keys",
+            "gate: background job with --jobs; wall-time estimate recorded"
+          ]
+        },
+        {
+          "id": "A7a-U2",
+          "title": "Budget (independent ceilings fixed in the accept file, regression constants, per-town rows), the DM rows from the 7t trace, draft bands.json and drawn-band.json",
+          "files": [
+            "tools/anchor-measure.js",
+            "docs/anchor/measure/budget.json",
+            "docs/anchor/measure/bands.json",
+            "docs/anchor/measure/drawn-band.json",
+            "docs/anchor/measure/deferred.json"
+          ],
+          "accept": "docs/anchor/accept/A7a-U2.json",
+          "mobile_accept": null,
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/A7a-U2.json",
+          "write_cmd": "node tools/anchor-measure.js --write A7a-U2",
+          "byte_leaves": null,
+          "acceptance": [
+            "anchor-measure.self_test_exit = 0 (exit code); measured by node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+            "budget.town_rows = N (rows (two runs equal)); measured by node tools/anchor-measure.js --probe budget",
+            "budget_constants_present = 4 (V_ceiling_phone, V_ceiling_desktop (fixed before the census, with source) and V_max_phone, V_max_desktop (min of census x 1.25 and the ceiling)); measured by node tools/anchor-measure.js --probe budget",
+            "report: budget.towns_over_vceiling_phone_at_coarsest (towns whose coarsest-LOD worst view exceeds the independent V_ceiling_phone; measured by node tools/anchor-measure.js --probe budget); never an accept key: the unit writes its docs/anchor/measure/deferred.json row in the A1a-U2 contract schema, tripped when the count is > 0 (title \"Anchor later · generated-town budget\", above \"Anchor 7\", class \"drawn\"), and a trip does not fail the unit",
+            "dm_rows.missing = 0 (cells missing in the DM block (2 cities x s columns x 3 LODs x {zoom range, CSS-px tolerance, worst-view vertices on iphone13 and desktop2x})); measured by node tools/anchor-measure.js --probe dm-budget",
+            "report: dm_rows.over_vceiling_phone_at_pick (LOD steps of a DM city whose worst view exceeds V_ceiling_phone at the recorded s, at every column while 4o is open; measured by node tools/anchor-measure.js --probe dm-budget); never an accept key: the unit writes its docs/anchor/measure/deferred.json row in the A1a-U2 contract schema, tripped when the count is > 0 (title \"Anchor later · DM chart budget\", above \"Anchor 8\", class \"drawn\"), and a trip does not fail the unit; the central --merge-bands step below re-evaluates the row at the recorded s",
+            "report: ground.over_budget (towns, generated and DM, whose opaque drawn ground and water (AN28) cannot cover the drawn footprint within the vertex budget: the worst view with the ground polygons exceeds V_max_phone or V_max_desktop; measured by node tools/anchor-measure.js --probe ground); never an accept key: the unit writes its docs/anchor/measure/deferred.json row (probe \"ground\") in the A1a-U2 contract schema, tripped when the count is > 0 (title \"Anchor later · overlay ceiling hook\", above \"Anchor 7\" (above \"Anchor 8\" when only DM cities trip), class \"drawn\", action \"an overlayCeil(key,z) factor at the single overlay/wash call site in worldOpacityUpdate, agreed with Filigree through a docs/filigree/README.md §7 row (AN28)\"), and a trip does not fail the unit",
+            "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "anchor-measure.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A7a-U2.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-measure.js --write A7a-U2, run by anchor-build inside the copy with --cdn-dir",
+            "contract: adds the anchor-measure probes --probe band-entry, --probe budget, --probe chunks, --probe dm-budget, --probe drawn-offset, --probe drawn-sweep, --probe firstview, --probe ground, --probe strokes (probe_registry), each printing one JSON object with the keys its citing bullets score, exit 0 when it ran and 2 on any error",
+            "contract: docs/anchor/measure/bands.json carries top-level \"h2z_source\": \"cityDraw\", \"h2z_min_z\": <number> (= Z_STREET - 0.25 = 11.25, AN26), \"frozen\": false, and a top-level \"dm\" object keyed \"<city>|<s>\" (e.g. \"Epēshu|0.75\") whose every value is {city, s, ladder} with s a number and ladder the plan §3 Anchor 7a DM rows (LOD, zoom range, DP, worst-view vertices), for both DM cities at every s column (the entry at the recorded s, when it is off the 0.05 grid or recorded after this unit ran, is written by the central --merge-bands step below); per-city rows elsewhere never replace these top-level keys (anchor-review scores exactly them)",
+            "contract: node tools/anchor-measure.js --probe dm-budget --s <s> --merge-bands measures both DM cities at s, adds or replaces exactly the two \"<city>|<s>\" entries of bands.json's top-level \"dm\" (every other key kept byte for byte) and sets the probe \"dm-budget\" deferred.json row to its verdict at that s (\"tripped\" or \"clear\", same title, above and class, never dropped); it writes nothing else, exits 0 when it ran and 2 on any error (the central Anchor 4o commit runs it at the pick when Anchor 7a ran first, and again if the pick is revised, before docs/anchor/accept/A8-U1.json is authored)",
+            "gate: two runs equal on deterministic keys",
+            "gate: P11 and all timing keys advisory (AN25); V_ceiling is fixed in the accept file before the census and is never derived from it",
+            "gate: background job with --jobs; wall-time estimate recorded"
+          ],
+          "remeasure_first": [
+            "budget_constants_present"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 7d",
+      "polish_title": "Anchor 7d · Drawn-city frame feel on real phones (OWNER-RUN, optional)",
+      "kind": "owner-run",
+      "runner": "owner",
+      "depends_on": [
+        "Anchor 7a"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN25"
+      ],
+      "model": "sonnet",
+      "effort": "low",
+      "units": [
+        {
+          "id": "A7d-U1",
+          "title": "Owner on an iPhone and an Android phone: frame feel on a throwaway drawn Kanae, Tamaron and Epēshu trace at the provisional V_max_phone; notes in devices.json, constants confirmed or lowered in budget.json",
+          "files": [
+            "docs/anchor/devices.json",
+            "docs/anchor/measure/budget.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "gate: gates nothing; a polish run leaves it unchecked and takes the next item",
+            "gate: notes confirm or lower V_max_phone in budget.json; if declined or not run when Anchor 7 queues, the central session records the AN25 risk acceptance under rulings.json accepted_risks (README §8) and Anchor 9r becomes the confirmation"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 7",
+      "polish_title": "Anchor 7 · Detail past the plan: the drawn-city layer and every generated town",
+      "kind": "app",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 7a",
+        "Anchor 6",
+        "Anchor 5",
+        "Mobile rebase · trio cityCanvasSha re-cut (central)"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN15",
+        "AN16",
+        "AN17",
+        "AN18",
+        "AN20",
+        "AN25",
+        "AN27",
+        "AN28",
+        "AN32",
+        "AN33"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A7-U1",
+          "title": "genCityGeom: the geom-canon recorder around the one existing genCityCanvas call, CITYVEC keyed with its raster, per-town LODs G0/G1/G2, POI footprints, cull grid; hooks ATLAS.cityGeomSha and the cityRecord fields",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/A7-U1.json",
+          "mobile_accept": "docs/anchor/accept/A7-U1-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "geom_parity.mismatched = 0 (of N towns x 3 LODs (N from town-set@7a; live vs geom-shas.json, per DPR class, two runs)); measured by node tools/anchor-measure.js --probe geom-live",
+            "golden_vectors_live_mismatch = 0 (of 3); measured by node tools/anchor-measure.js --probe geom-live",
+            "drawn.geom_raster_pair_mismatch = 0 (towns (CITYVEC raster key vs live CITYREG url hash) after settle on descend, setView and deep-link paths; synthetic pair before the mask lands); measured by node tools/anchor-measure.js --probe geom-pair",
+            "plan_shas_vs_before = 0 (differing towns vs Anchor 7-before (= plan-shas@7a.json)); measured by node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A7-U1-before.anchor.json",
+            "cityCanvasSha_changed_profiles = 0 (profiles); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code unit: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A7-U1 --before docs/anchor/captures/A7-U1-before.json --after <copy>/A7-U1-rehearsal.json --accept docs/anchor/accept/A7-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: when maps-site/data/offline-manifest.json exists it is regenerated with node tools/build-offline-manifest.js --atlas and --atlas --check exits 0",
+            "gate: atlas_fn_sha, clock tokens 1/2, panes unchanged",
+            "gate: allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+            "gate: zero console errors",
+            "gate: 7a re-run first if genCityCanvas changed since 7a"
+          ]
+        },
+        {
+          "id": "A7-U2",
+          "title": "The cityDraw layer in pCity and the band: own opaque ground above the unchanged plan, fade [z_native, z_native + 0.25], LOD by zoom, capAt 11.5 inside a drawn town, frame rule per AN16; ATLAS.drawnStats",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/A7-U2.json",
+          "mobile_accept": "docs/anchor/accept/A7-U2-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "drawn.vertices_per_view_phone <= V_max_phone (post-cull vertices at the active LOD (V_max_phone = min(census x 1.25, V_ceiling_phone), budget.json)); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.vertices_per_view_desktop <= V_max_desktop (post-cull vertices at the active LOD); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "budget.towns_over_vceiling_phone_at_coarsest = 0 (towns (against the independent V_ceiling_phone)); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.lod_vs_budget_mismatch = 0 (views where drawnStats().lod differs from budget.json); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.merged_paths <= 30 (paths per frame); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.unlisted_raster_op_classes = 0 (count); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.geometry_bytes_fetched = 0 (bytes); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.opacity_below_z_native = 0 (opacity); measured by node tools/anchor-measure.js --probe bands",
+            "drawn.opacity_at_z_native_plus_0_25 = 1 (opacity); measured by node tools/anchor-measure.js --probe bands",
+            "capAt.town_catchment = 11.5 (zoom inside each drawn generated town's 3·footR once cityRecord.hasDrawn, and Z_OPEN_MAX outside it; the DM cities are Anchor 8's; plan §3 Anchor 7 Band gate, which plan/items.json Anchor 7 targets omit); measured by node tools/anchor-measure.js --probe capAt",
+            "overlay_wash_opacity_vs_overlayOpacity = 0 (swept zooms where CITYVIEW.overlay/wash opacity != overlayOpacity(z)); measured by node tools/anchor-measure.js --probe bands",
+            "opacity_fn_source_sha_changed = 0 (functions (worldOpacityUpdate, overlayOpacity)); measured by node tools/anchor-measure.js --probe pins",
+            "plan_px_through_drawn_footprint_at_z_native_plus_0_25 = 0 (px); measured by node tools/anchor-measure.js --probe ground",
+            "drawn.vs_raster_offset = 0 (atlas px at rest and every rAF of flyTo and pinch); measured by node tools/anchor-measure.js --probe drawn-offset",
+            "drawn.vs_overlay_offset_during_zoomanim <= 0.5 (screen px during a discrete-zoom transition); measured by node tools/anchor-measure.js --probe drawn-offset",
+            "drawn.stroke_width_spread <= 0.25 (CSS px at rest across the band); measured by node tools/anchor-measure.js --probe strokes",
+            "first_view.added_requests = 0 (requests on iphone13); measured by node tools/anchor-measure.js --probe firstview",
+            "first_view.byte_growth_iphone13 <= [set centrally from the rehearsal reference patch's first-view delta + 10 %] (B on iphone13, the same bound as the declared atlas.iphone13.first_load.bytes leaf (AN32), so the target and the declaration agree); measured by node tools/anchor-measure.js --probe firstview",
+            "cityCanvasSha_changed_profiles = 0 (profiles); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code unit: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A7-U2 --before docs/anchor/captures/A7-U2-before.json --after <copy>/A7-U2-rehearsal.json --accept docs/anchor/accept/A7-U2-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "regression: Anchor 2 re-score: the central author copies into this unit's accept file every check of docs/anchor/accept/A2-U1.json that has no ref (Anchor 2's camera targets; key, op, value and unit unchanged, finding \"Anchor 2 re-score\"; a key this file already checks is not copied). They are green at the red record (never in red.targets; a red one means an earlier unit broke Anchor 2: stop and escalate centrally) and stay green on docs/anchor/captures/A7-U2.anchor.json: measured by node tools/anchor-measure.js --capture (camera probes of A1a-U2), scored by anchor-build's own anchor-drift --score of this accept file (no separate re-score key)",
+            "gate: when maps-site/data/offline-manifest.json exists it is regenerated with node tools/build-offline-manifest.js --atlas and --atlas --check exits 0",
+            "gate: atlas_fn_sha, clock tokens 1/2, panes unchanged",
+            "gate: a plan_px_through_drawn_footprint_at_z_native_plus_0_25 failure that survives the fix rounds is never relaxed: the item fails and the central session escalates it as \"Anchor later · overlay ceiling hook\" above \"Anchor 7\" (AN28, plan §2.6; an overlayCeil(key,z) factor agreed with Filigree through a docs/filigree/README.md §7 row), never by fading the plan or the wash",
+            "gate: allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+            "gate: zero console errors",
+            "gate: timings recorded, advisory"
+          ],
+          "remeasure_first": [
+            "drawn.vertices_per_view_phone",
+            "drawn.vertices_per_view_desktop",
+            "first_view.byte_growth_iphone13"
+          ]
+        },
+        {
+          "id": "A7-U3",
+          "title": "Clickable: drawn footprints through the single A-U3 resolver, candidates collapsed per POI identity, plain buildings take no tap, desktop hover halo, nothing at rest",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/A7-U3.json",
+          "mobile_accept": "docs/anchor/accept/A7-U3-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "taps.pois_tested >= 36 (POIs (samples.json taps sample frozen at Anchor 3c: 5 towns, 4 villages, all 3 ruins; iphone13 + pixel7)); measured by node tools/anchor-measure.js --probe taps",
+            "taps.poi_open_rate = 100 (% at footprint centroid, z_native + 0.5 (frozen 12-town sample)); measured by node tools/anchor-measure.js --probe taps",
+            "taps.wrong_card = 0 (count (frozen 12-town sample: 5 towns, 4 villages, all 3 ruins)); measured by node tools/anchor-measure.js --probe taps",
+            "taps.chooser_own_poi = 0 (choosers raised by a footprint and its own badge); measured by node tools/anchor-measure.js --probe taps",
+            "taps.plain_building_cards = 0 (cards opened); measured by node tools/anchor-measure.js --probe taps",
+            "taps.all_towns = 100 (% of gen.pois footprints over N/N towns resolving to their own card (0 wrong, 0 misses; one plain-building centroid per town opens none)); measured by node tools/anchor-measure.js --probe taps-all",
+            "rest.halo_px_and_text_nodes = 0 (count); measured by node tools/anchor-measure.js --probe rest",
+            "cityCanvasSha_changed_profiles = 0 (profiles); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code unit: first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A7-U3 --before docs/anchor/captures/A7-U3-before.json --after <copy>/A7-U3-rehearsal.json --accept docs/anchor/accept/A7-U3-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: when maps-site/data/offline-manifest.json exists it is regenerated with node tools/build-offline-manifest.js --atlas and --atlas --check exits 0",
+            "gate: atlas_fn_sha, clock tokens 1/2, panes unchanged",
+            "gate: allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+            "gate: zero console errors",
+            "gate: tap sample read from docs/anchor/measure/samples.json (frozen at Anchor 3c, xmur3('anchor|taps') over sorted names per kind); N and the kind split read from town-set@7a.json; the tool fails if a kind has fewer members than asked"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Living re-freeze · LV5/LV6 after Anchor 4",
+      "polish_title": "Living re-freeze · LV5/LV6 after Anchor 4 (central, living-owned; Window C only)",
+      "kind": "central",
+      "runner": "central",
+      "depends_on": [
+        "Anchor 4",
+        "Living 1 · Research → living bible (USER REQUEST)"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": true,
+      "owner_input": null,
+      "rulings": [
+        "AN31"
+      ],
+      "model": "opus",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "LRF-U1",
+          "title": "Central, under the living track's rules: re-freeze exactly the LV views named in docs/anchor/handoff/living-refreeze.json",
+          "files": [
+            "docs/living/gates/",
+            "docs/anchor/handoff/living-refreeze.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "scope: docs/living/gates/ (living-owned)",
+            "refrozen_views_outside_handoff = 0 (LV views re-frozen that the hand-off does not name); measured by diff docs/living/gates/views.json against the hand-off list",
+            "handoff_reg_sha_mismatch = 0 (the city-registration.json sha in the hand-off vs the live file); measured by sha256",
+            "gate: never written by an anchor agent",
+            "gate: before Living 2 resumes any frozen probe that reads LV5/LV6"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 8",
+      "polish_title": "Anchor 8 · Detail past the chart: Epēshu and Summarch drawn from the DM charts",
+      "kind": "app",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 7t",
+        "Anchor 7",
+        "Anchor 4"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": [
+          "Anchor 4f"
+        ]
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN10",
+        "AN15",
+        "AN16",
+        "AN17",
+        "AN19",
+        "AN25",
+        "AN26",
+        "AN28",
+        "AN32"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A8-U1",
+          "title": "The band made reachable (capAt and cityRecord for the two DM cities), the 7t trace installed as maps-site/drawn chunks with ?t=VEC_V, chunk loading with LRU, the DM ladder at the recorded s, ground and clip through placedAnchor; derived chunk caps in bands.json; offline manifest",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/drawn/epeshu/",
+            "maps-site/drawn/summarch/",
+            "maps-site/data/offline-manifest.json",
+            "docs/anchor/measure/bands.json"
+          ],
+          "accept": "docs/anchor/accept/A8-U1.json",
+          "mobile_accept": "docs/anchor/accept/A8-U1-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "capAt.dm_catchment = 11.5 (zoom inside each DM catchment (3·footR·s around the registered centre, Epēshu and Summarch), and Z_OPEN_MAX outside it); measured by node tools/anchor-measure.js --probe capAt",
+            "cityRecord.dm_hasDrawn_top = true (bool: cityRecord('Epēshu') and cityRecord('Summarch') report hasDrawn true and top 11.5); measured by node tools/anchor-measure.js --probe bands",
+            "fly.dm_landing_zoom_err <= 0.01 (zoom vs z_native - 0.5 for flyIntoCity Epēshu and Summarch (the fly still lands on the painted chart)); measured by node tools/anchor-measure.js --probe P9",
+            "pinch.dm_drawn_opacity_at_z_native_plus_0_25 = 1 (opacity after a scripted pinch from z_native - 0.5 to z_native + 0.25 with no fly, both DM cities); measured by node tools/anchor-measure.js --probe band-entry",
+            "regression: Anchor 2 re-score: the central author copies into this unit's accept file every check of docs/anchor/accept/A2-U1.json that has no ref (Anchor 2's camera targets; key, op, value and unit unchanged, finding \"Anchor 2 re-score\"; a key this file already checks is not copied). They are green at the red record (never in red.targets; a red one means an earlier unit broke Anchor 2: stop and escalate centrally) and stay green on docs/anchor/captures/A8-U1.anchor.json: measured by node tools/anchor-measure.js --capture (camera probes of A1a-U2), scored by anchor-build's own anchor-drift --score of this accept file (no separate re-score key)",
+            "drawn.lod_vs_bands_mismatch = 0 (swept views where drawnStats().lod differs from the bands.json DM ladder at the recorded s); measured by node tools/anchor-measure.js --probe bands",
+            "drawn.water_edge_vs_overlay <= DP of the LOD bands.json serves at z_native for the recorded s (DP 2 chart px, converted to atlas px) + 0.10 (atlas px); measured by node tools/anchor-measure.js --probe drawn-offset",
+            "drawn.coast_vs_print_rms <= [Anchor 4 accepted P4] + 0.10 (atlas px); measured by node tools/anchor-measure.js --probe P4",
+            "drawn.seam_bands_visible <= [Anchor 4 accepted P13 at that LOD] (atlas px2); measured by node tools/anchor-measure.js --probe P13",
+            "drawn.vertices_per_view_phone <= V_max_phone (vertices per swept view (V_max_phone; the bands.json DM row at the recorded s gives the expected worst view per LOD)); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "drawn.vertices_per_view_desktop <= V_max_desktop (vertices); measured by node tools/anchor-measure.js --probe drawn-sweep",
+            "chunks.requests_per_band_entry <= [derived: (ceil(vw/CHUNK_PX)+1) x (ceil(vh/CHUNK_PX)+1) + prefetch ring, per profile at z_native - 0.25] (requests); measured by node tools/anchor-measure.js --probe chunks",
+            "chunks.in_flight_max <= 4 (requests (design constant: per-origin concurrency, chosen 4)); measured by node tools/anchor-measure.js --probe chunks",
+            "chunks.bytes_first_band_entry <= [set centrally from 7t sizes] (KB gzip); measured by node tools/anchor-measure.js --probe chunks",
+            "plan_px_through_drawn_footprint_at_z_native_plus_0_25 = 0 (px); measured by node tools/anchor-measure.js --probe ground",
+            "dm.overlay_wash_opacity_vs_overlayOpacity = 0 (swept zooms inside the Epēshu and Summarch catchments where the DM chart's CITYVIEW.overlay/wash opacity != overlayOpacity(z) (AN28)); measured by node tools/anchor-measure.js --probe bands",
+            "opacity_fn_source_sha_changed = 0 (functions (worldOpacityUpdate, overlayOpacity) vs this unit's before state); measured by node tools/anchor-measure.js --probe pins",
+            "gate: installed_vs_trace_sha_mismatch = 0 (files); checked by sha256 vs docs/anchor/geom/dm.json (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "requests_without_VEC_V = 0 (count); measured by node tools/anchor-measure.js --probe chunks",
+            "drawn.vs_overlay_offset_during_zoomanim <= 0.5 (screen px); measured by node tools/anchor-measure.js --probe drawn-offset",
+            "bytes_below_z_native_minus_0_25 = 0 (bytes); measured by node tools/anchor-measure.js --probe chunks",
+            "overlay_below_z_native_diff = 0 (px inside the footprint at z7.3 vs Anchor 8-before); measured by node tools/anchor-measure.js --probe footprint-shots --ref docs/anchor/captures/A8-U1-before.anchor.json",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code unit (drawn chunks are lazy and never in the first view): first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A8-U1 --before docs/anchor/captures/A8-U1-before.json --after <copy>/A8-U1-rehearsal.json --accept docs/anchor/accept/A8-U1-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "contract: keeps bands.json's top-level h2z_source, h2z_min_z, frozen:false and \"dm\" entries as A7a-U2 and the central dm-budget --s <pick> --merge-bands step wrote them, adding the derived chunk caps only; \"dm\" holds an entry for both DM cities whose s equals the recorded pick",
+            "gate: bands.json \"dm\" holds both DM cities at the recorded s before docs/anchor/accept/A8-U1.json is authored (else the central node tools/anchor-measure.js --probe dm-budget --s <pick> --merge-bands step runs first)",
+            "gate: manifest --check exits 0",
+            "gate: cityCanvasSha, pins, panes, clock tokens unchanged",
+            "gate: a plan_px_through_drawn_footprint_at_z_native_plus_0_25 failure that survives the fix rounds is never relaxed: the item fails and the central session escalates it as \"Anchor later · overlay ceiling hook\" above \"Anchor 8\" (AN28, plan §2.6; an overlayCeil(key,z) factor agreed with Filigree through a docs/filigree/README.md §7 row), never by fading the plan or the wash",
+            "gate: allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+            "gate: first view +0 requests",
+            "gate: M1 never used as a reference"
+          ],
+          "remeasure_first": [
+            "drawn.coast_vs_print_rms",
+            "drawn.seam_bands_visible",
+            "drawn.vertices_per_view_phone",
+            "drawn.vertices_per_view_desktop",
+            "chunks.requests_per_band_entry",
+            "chunks.in_flight_max",
+            "chunks.bytes_first_band_entry"
+          ]
+        },
+        {
+          "id": "A8-U2",
+          "title": "DM POI footprints from trace-masks.json mapped to the 28 canon POIs, opening openWorldPOI through the resolver, collapsed per POI identity; plain buildings as in Anchor 7",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/A8-U2.json",
+          "mobile_accept": "docs/anchor/accept/A8-U2-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "drawn.vs_overlay_offset = 0 (atlas px (19 + 9 badges)); measured by node tools/anchor-measure.js --probe drawn-offset",
+            "taps.poi_open = 28 (of 28 at z_native + 0.5 (iphone13, pixel7)); measured by node tools/anchor-measure.js --probe taps",
+            "taps.wrong_card = 0 (count); measured by node tools/anchor-measure.js --probe taps",
+            "taps.dm_chooser_own_poi = 0 (choosers raised by a DM footprint and its own badge, over the 28 canon POIs at z_native + 0.5, iphone13 and pixel7 (R7: a chooser iff >= 2 different POI centres within 22 CSS px)); measured by node tools/anchor-measure.js --probe taps",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte/request leaves outside their bound on all five profiles (code unit (drawn chunks are lazy and never in the first view): first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes} and repeat_visit.bytes between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; every request count unchanged; AN32; expected deltas stated in the accept file before the red record)); measured by anchor-drift --byte-leaves <unit> lists the leaves from the reference capture; each scored by node tools/mobile-capture.js --accept docs/anchor/accept/<unit>-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare A8-U2 --before docs/anchor/captures/A8-U2-before.json --after <copy>/A8-U2-rehearsal.json --accept docs/anchor/accept/A8-U2-mobile.json (README §7 step 4; scored at red-record time)",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json)); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: when maps-site/data/offline-manifest.json exists it is regenerated with node tools/build-offline-manifest.js --atlas and --atlas --check exits 0",
+            "gate: cityCanvasSha, pins, panes, clock tokens unchanged",
+            "gate: allowed_declared = the AN32 code-unit byte leaves on all five profiles and nothing else; declared_first_view_growth {bytes: the bound, requests: 0}",
+            "gate: nothing at rest; no labels (R4, R7)",
+            "gate: M1 never used as a reference"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 9",
+      "polish_title": "Anchor 9 · Drawn-city review",
+      "kind": "review",
+      "runner": "anchor-review",
+      "depends_on": [
+        "Anchor 8"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN25",
+        "AN26",
+        "AN30",
+        "AN31"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A9-U1",
+          "title": "anchor-review lane drawn over Anchors 6, 7a, 7t, 7, 8 (and Anchor 4 in Window B or C): mechanical gates in code on M2, lenses, judge; final.json; bands.json frozen with the h2z fields",
+          "files": [
+            "docs/anchor/final.json",
+            "docs/anchor/measure/bands.json",
+            "docs/anchor/review/drawn.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "geom_reproduction_mismatch = 0 (towns x LODs + chunks (geom-shas.json, geom/dm.json vs live)); measured by node tools/anchor-measure.js --probe geom-live",
+            "budget_sweeps_red = 0 (count); measured by node tools/anchor-drift.js --score (each)",
+            "cityCanvasSha_changes_besides_anchor6 = 0 (count); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/<unit>-mobile.json --shots-dir docs/anchor/shots/<unit>",
+            "mobile_rebase_line_checked = true (bool); measured by grep POLISH.md",
+            "anchor4_targets_red_M2 = 0 (count on M2, a fresh capture Anchor 9 takes); measured by node tools/anchor-drift.js --score docs/anchor/accept/A4-U1.json",
+            "bands_json_has_h2z_fields = true (bool: top-level h2z_source \"cityDraw\" and h2z_min_z >= 11.25, the A7a-U2 contract); measured by docs/anchor/measure/bands.json",
+            "page_errors = 0 (count on five profiles); measured by node tools/anchor-measure.js --probe errors",
+            "surviving_blocker_or_major = 0 (count); measured by anchor-review judge",
+            "dm_capAt_and_band_green = true (bool: Anchor 8 capAt, landing and pinch-entry targets green on M2); measured by node tools/anchor-drift.js --score docs/anchor/accept/A8-U1.json --capture <M2>",
+            "gate: 'Anchor later' entries inserted above first",
+            "gate: surviving majors become 'Anchor 9 (fix K)'"
+          ]
+        }
+      ]
+    },
+    {
+      "item": "Anchor 9r",
+      "polish_title": "Anchor 9r · Drawn cities on real phones (OWNER-RUN, optional)",
+      "kind": "owner-run",
+      "runner": "owner",
+      "depends_on": [
+        "Anchor 9"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN25"
+      ],
+      "model": "sonnet",
+      "effort": "low",
+      "units": [
+        {
+          "id": "A9r-U1",
+          "title": "Owner on an iPhone and an Android phone: pinch past the hand-offs, fly in and leave, pan to sea at z9, clip edge, taps, frame feel; notes in devices.json",
+          "files": [
+            "docs/anchor/devices.json"
+          ],
+          "accept": null,
+          "mobile_accept": null,
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": null,
+          "acceptance": [
+            "gate: gates nothing; a polish run leaves it unchecked and takes the next item",
+            "gate: if Anchor 7d did not run, this is the AN25 confirmation; frames over budget on a real phone are raised centrally as \"Anchor later · lower V_max_phone\" directly above Anchor 9 (plan §2.6 phone frame check), never as a deferred.json row"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+ "unit": "S-U1",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "clock": "virtual",
+ "files_touched": [
+  "index.html",
+  "docs/mobile/accept/S-U1.json"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "after-D4",
+ "declared_change_keys": [
+  "sim.iphone13.env.viewport_meta",
+  "sim.iphone13.first_load.bytes",
+  "sim.iphone13.first_load.max_asset.bytes",
+  "sim.iphone13.first_load.by_cat.html_other.bytes",
+  "sim.iphone13.net_total.bytes",
+  "sim.iphone13.net_total.max_asset.bytes",
+  "sim.iphone13.net_total.by_cat.html_other.bytes",
+  "sim.iphone13.ledger",
+  "sim.iphone13.min_font_px",
+  "sim.iphone13.top_occupancy",
+  "sim.pixel7.env.viewport_meta",
+  "sim.pixel7.first_load.bytes",
+  "sim.pixel7.first_load.max_asset.bytes",
+  "sim.pixel7.first_load.by_cat.html_other.bytes",
+  "sim.pixel7.net_total.bytes",
+  "sim.pixel7.net_total.max_asset.bytes",
+  "sim.pixel7.net_total.by_cat.html_other.bytes",
+  "sim.pixel7.ledger",
+  "sim.pixel7.min_font_px",
+  "sim.pixel7.top_occupancy",
+  "sim.landscape.env.viewport_meta",
+  "sim.landscape.first_load.bytes",
+  "sim.landscape.first_load.max_asset.bytes",
+  "sim.landscape.first_load.by_cat.html_other.bytes",
+  "sim.landscape.net_total.bytes",
+  "sim.landscape.net_total.max_asset.bytes",
+  "sim.landscape.net_total.by_cat.html_other.bytes",
+  "sim.landscape.ledger",
+  "sim.landscape.top_occupancy",
+  "sim.landscape.controls",
+  "sim.landscape.primary",
+  "sim.desktop.env.viewport_meta",
+  "sim.desktop.first_load.bytes",
+  "sim.desktop.first_load.max_asset.bytes",
+  "sim.desktop.first_load.by_cat.html_other.bytes",
+  "sim.desktop.net_total.bytes",
+  "sim.desktop.net_total.max_asset.bytes",
+  "sim.desktop.net_total.by_cat.html_other.bytes",
+  "sim.desktop2x.env.viewport_meta",
+  "sim.desktop2x.first_load.bytes",
+  "sim.desktop2x.first_load.max_asset.bytes",
+  "sim.desktop2x.first_load.by_cat.html_other.bytes",
+  "sim.desktop2x.net_total.bytes",
+  "sim.desktop2x.net_total.max_asset.bytes",
+  "sim.desktop2x.net_total.by_cat.html_other.bytes",
+  "sim.landscape.min_font_px",
+  "sim.landscape.reach",
+  "sim.landscape.targets_under_44",
+  "sim.landscape.seeds.epeshu.views.close"
+ ],
+ "mask": [],
+ "strings": [],
+ "checks": [
+  {
+   "key": "sim.iphone13.ledger.under44",
+   "op": "==",
+   "value": 0,
+   "was": 11
+  },
+  {
+   "key": "sim.iphone13.ledger.controls",
+   "op": ">=",
+   "value": 5,
+   "was": 11
+  },
+  {
+   "key": "sim.iphone13.targets_under_44.count",
+   "op": "==",
+   "value": 0,
+   "was": 0
+  },
+  {
+   "key": "sim.iphone13.min_font_px.px",
+   "op": ">=",
+   "value": 13,
+   "was": 11.5
+  },
+  {
+   "key": "sim.pixel7.ledger.under44",
+   "op": "==",
+   "value": 0,
+   "was": 13
+  },
+  {
+   "key": "sim.pixel7.ledger.controls",
+   "op": ">=",
+   "value": 5,
+   "was": 13
+  },
+  {
+   "key": "sim.pixel7.targets_under_44.count",
+   "op": "==",
+   "value": 0,
+   "was": 0
+  },
+  {
+   "key": "sim.pixel7.min_font_px.px",
+   "op": ">=",
+   "value": 13,
+   "was": 11.5
+  },
+  {
+   "key": "sim.iphone13.env.viewport_meta",
+   "op": "==",
+   "value": "width=device-width, initial-scale=1, viewport-fit=cover",
+   "was": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  },
+  {
+   "key": "sim.pixel7.env.viewport_meta",
+   "op": "==",
+   "value": "width=device-width, initial-scale=1, viewport-fit=cover",
+   "was": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  },
+  {
+   "key": "sim.landscape.env.viewport_meta",
+   "op": "==",
+   "value": "width=device-width, initial-scale=1, viewport-fit=cover",
+   "was": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  },
+  {
+   "key": "sim.desktop.env.viewport_meta",
+   "op": "==",
+   "value": "width=device-width, initial-scale=1, viewport-fit=cover",
+   "was": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  },
+  {
+   "key": "sim.desktop2x.env.viewport_meta",
+   "op": "==",
+   "value": "width=device-width, initial-scale=1, viewport-fit=cover",
+   "was": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+  },
+  {
+   "key": "sim.desktop.shot_diff.1-default",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-D4"
+  },
+  {
+   "key": "sim.desktop.shot_diff.2-ledger",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-D4"
+  },
+  {
+   "key": "sim.desktop.metrics",
+   "op": "deep-equals",
+   "ref": "after-D4",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "sim.desktop2x.shot_diff.1-default",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-D4"
+  },
+  {
+   "key": "sim.desktop2x.shot_diff.2-ledger",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-D4"
+  },
+  {
+   "key": "sim.desktop2x.metrics",
+   "op": "deep-equals",
+   "ref": "after-D4",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "sim.landscape.min_font_px.px",
+   "op": ">=",
+   "value": 13,
+   "was": 10.5
+  },
+  {
+   "key": "sim.landscape.reach_max",
+   "op": "<=",
+   "value": 2,
+   "was": 2
+  },
+  {
+   "key": "sim.landscape.targets_under_44.count",
+   "op": "==",
+   "value": 0,
+   "was": 0
+  }
+ ],
+ "unscored": [
+  "UG1-UG11 (docs/mobile/gates.md, copied from plan section 4.2) pass on iphone13, pixel7, desktop and desktop2x, scored in code by `node tools/mobile-capture.js --accept docs/mobile/accept/S-U1.json` (the accept file is authored before the implementer runs and handed over read-only; schema and worked example in docs/mobile/metrics.md section 8)",
+  "iphone13 and pixel7: visible HUD and ledger controls under 44 px = 0 of 13 (was 11): the HUD part is not measured by the tool (the after-D4 phone start inventory is empty, targets_under_44 0 of 0, so that check is vacuous); the lens must measure every visible HUD control",
+  "slider thumbs >= 28 px in >= 44 px rows; ledger tabs and fold >= 44 (the tool scores only the ledger controls' border boxes, not the thumb size)",
+  "a scripted double-tap on a speed button leaves visualViewport.scale = 1; a canvas pinch moves the camera (CAM changes), not the page",
+  "HUD text >= 13 px on coarse (the tool scores the smallest visible chrome text on iphone13 and pixel7 with the ledger closed; landscape and ledger text are not scored); desktop computed-style snapshot identical",
+  "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+  "central ruling (2026-12-25, after S-U1’s second run): first-view growth is declared at 2,048 B and 0 requests for the coarse-pointer CSS and the masthead script (measured +1,166 B on iphone13); a turned phone is a coarse pointer, so landscape min_font_px and reach are declared like the portrait phones’; landscape targets_under_44 is declared because its start inventory varies with timing (count stays 0, checked); landscape views.close is declared because the reach probe walks more ledger states on the virtual clock before the views are sampled (canvas 1688x680 unchanged; the portrait phones’ views did not move)."
+ ],
+ "declared_first_view_growth": {
+  "bytes": 2048,
+  "requests": 0
+ }
+}

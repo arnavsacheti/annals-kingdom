@@ -1,0 +1,296 @@
+{
+  "job": "filigree-1-research",
+  "date": "2026-10-05",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 0,
+  "criteria": [
+    {
+      "id": "G1.1",
+      "desc": "bible files exist + validator ok",
+      "measured": "ok",
+      "threshold": "ok && failures=[] && validator sha256 = integrator sha256 (64-hex) for both bible files",
+      "pass": true
+    },
+    {
+      "id": "G1.2",
+      "desc": "brief + v2 checklist covered (validator read of density-bible.json)",
+      "measured": "27/27",
+      "threshold": "27/27 keys -> existing rule ids",
+      "pass": true
+    },
+    {
+      "id": "G1.3",
+      "desc": "both appliers valid on every hex; same ground class",
+      "measured": "12/12",
+      "threshold": "12/12",
+      "pass": true
+    },
+    {
+      "id": "G1.4",
+      "desc": "class agreement",
+      "measured": "12/12 hexes >=5/6; min 6/6",
+      "threshold": ">=5/6 on >=10/12 AND >=4/6 on all 12",
+      "pass": true
+    },
+    {
+      "id": "G1.5",
+      "desc": "instance resolution",
+      "measured": "overall 100%",
+      "threshold": "each applier >=5/6 on every non-exempt hex (only F08, F12 may be exempt); overall >=90%",
+      "pass": true
+    },
+    {
+      "id": "G1.6",
+      "desc": "bible silence",
+      "measured": 0,
+      "threshold": 0,
+      "pass": true
+    },
+    {
+      "id": "G1.7",
+      "desc": "vocabulary",
+      "measured": 0,
+      "threshold": 0,
+      "pass": true
+    },
+    {
+      "id": "G1.8",
+      "desc": "struck claims (validator read of rules[].cites)",
+      "measured": 0,
+      "threshold": "none cited",
+      "pass": true
+    },
+    {
+      "id": "G1.9",
+      "desc": "blind compliance (allowlist check on self-reported files_read; not a guarantee)",
+      "measured": 0,
+      "threshold": "zero reads outside APPLIER_ALLOWED",
+      "pass": true
+    },
+    {
+      "id": "G1.10",
+      "desc": "coverage",
+      "measured": "research+verify 18/18; verify lenses 0/0; blank-hex rows 12/12; appliers 24/24; resolvers 12/12; crops 12/12",
+      "threshold": "every fan-out >=75% kept",
+      "pass": true
+    },
+    {
+      "id": "G1.11",
+      "desc": "DEM probe",
+      "measured": "summit 328.19, Aldorūs 139.31, F08 hmax -43.19, F01 252.72..328.19, same sha",
+      "threshold": "--at 1649,1604 -> h 328.19 ±0.1; --at 1449,1528 -> h 139.31 ±0.5; --bbox 1600,1376,1632,1408 (F08) -> hmax < 0; --bbox 1632,1600,1664,1632 (F01) -> hmin 252.72 ±1, hmax 328.19 ±1; two runs same sha",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/density-bible.md",
+      "sha256": "434ae30659f20a4538a986ca289ecba2563787cf138fe66e0a986f9e9c150a85"
+    },
+    {
+      "path": "docs/filigree/density-bible.json",
+      "sha256": "44aba6b7714ff6b9577d1362c0768a08b2d185abc2265d9283c6cf18f6fb06ba"
+    },
+    {
+      "path": "docs/filigree/gates/hexes.json",
+      "sha256": "a660bee11965e10b1fb0be3d89f3850ab467711fa749417da05c21733f652fbd"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [],
+  "hex_notes": [
+    {
+      "id": "F01",
+      "cell": [
+        51,
+        50
+      ],
+      "bbox": [
+        1632,
+        1600,
+        1664,
+        1632
+      ],
+      "note": "summit cell: window maximum 328.19 in DEM cell 565,349 (centre 1649.06,1604.06), edge of AURA-HŌTH lettering"
+    },
+    {
+      "id": "F02",
+      "cell": [
+        43,
+        49
+      ],
+      "bbox": [
+        1376,
+        1568,
+        1408,
+        1600
+      ],
+      "note": "open plateau, blank on the print"
+    },
+    {
+      "id": "F03",
+      "cell": [
+        41,
+        47
+      ],
+      "bbox": [
+        1312,
+        1504,
+        1344,
+        1536
+      ],
+      "note": "open, inside printed PĒSHUNOR lettering (collision test)"
+    },
+    {
+      "id": "F04",
+      "cell": [
+        43,
+        51
+      ],
+      "bbox": [
+        1376,
+        1632,
+        1408,
+        1664
+      ],
+      "note": "open, DRANIMOS lettering, solid river at the edge"
+    },
+    {
+      "id": "F05",
+      "cell": [
+        42,
+        45
+      ],
+      "bbox": [
+        1344,
+        1440,
+        1376,
+        1472
+      ],
+      "note": "inland strip under the north-coast dotted road (steep)"
+    },
+    {
+      "id": "F06",
+      "cell": [
+        48,
+        47
+      ],
+      "bbox": [
+        1536,
+        1504,
+        1568,
+        1536
+      ],
+      "note": "coast + dotted road between Kanae and Rhup"
+    },
+    {
+      "id": "F07",
+      "cell": [
+        40,
+        43
+      ],
+      "bbox": [
+        1280,
+        1376,
+        1312,
+        1408
+      ],
+      "note": "Paerāndas islets"
+    },
+    {
+      "id": "F08",
+      "cell": [
+        50,
+        43
+      ],
+      "bbox": [
+        1600,
+        1376,
+        1632,
+        1408
+      ],
+      "note": "open sea (control)"
+    },
+    {
+      "id": "F09",
+      "cell": [
+        45,
+        47
+      ],
+      "bbox": [
+        1440,
+        1504,
+        1472,
+        1536
+      ],
+      "note": "Aldorūs (1448.6,1527.5) + solid river: river-town control"
+    },
+    {
+      "id": "F10",
+      "cell": [
+        38,
+        44
+      ],
+      "bbox": [
+        1216,
+        1408,
+        1248,
+        1440
+      ],
+      "note": "Epēshu ◉ (1236.1,1415): painted-city control"
+    },
+    {
+      "id": "F11",
+      "cell": [
+        35,
+        44
+      ],
+      "bbox": [
+        1120,
+        1408,
+        1152,
+        1440
+      ],
+      "note": "Lepon the Old ruin coast (1146.5,1420.2): old-survey control"
+    },
+    {
+      "id": "F12",
+      "cell": [
+        83,
+        6
+      ],
+      "bbox": [
+        2656,
+        192,
+        2688,
+        224
+      ],
+      "note": "open ground by the \"Mountain Wall\" marker (2676,206): no-DEM control"
+    }
+  ],
+  "pass": true
+}

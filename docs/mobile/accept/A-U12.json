@@ -1,0 +1,52 @@
+{
+ "unit": "A-U12",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "clock": "virtual",
+ "files_touched": [
+  "docs/mobile/captures/A-U12.json",
+  "POLISH.md"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "after-A-U7",
+ "declared_change_keys": [],
+ "mask": [],
+ "strings": [],
+ "checks": [
+  {
+   "key": "meta.atlas_sha",
+   "op": "==",
+   "value": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0",
+   "was": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+  },
+  {
+   "key": "meta.index_sha",
+   "op": "==",
+   "value": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
+   "was": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433"
+  }
+ ],
+ "unscored": [
+  "bullet 1: night-pinch and day-pinch captures on iphone13 and pixel7 with --cpu 4: LoAF p95 and long-frame counts recorded",
+  "bullet 2: verdict recorded by sonnet/medium: keep filter:invert if night LoAF p95 <= 1.25 x day and <= 50 ms; else insert POLISH \"Mobile later · night tiles\" below Filigree 4 (the only edit, to POLISH.md, made by the central session). The numbers are ADVISORY in the sandbox: SwiftShader tile compositing says nothing about a phone GPU, so a fail only queues the item for Mobile 15 confirmation",
+  "bullet 3: maps-site/index.html sha unchanged by this unit; no file other than captures/A-U12.json and (conditionally) POLISH.md changes",
+  "bullet 4: sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port."
+ ]
+}

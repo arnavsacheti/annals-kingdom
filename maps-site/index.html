@@ -2,13 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Agrakh Nīmilkad Utheg — the Wide World</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <style>
+  @font-face{font-family:'EB Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/eb-garamond-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'EB Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/eb-garamond-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'EB Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(vendor/fonts/eb-garamond-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'EB Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(vendor/fonts/eb-garamond-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'EB Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/eb-garamond-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'EB Garamond';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/eb-garamond-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/lora-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/lora-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(vendor/fonts/lora-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(vendor/fonts/lora-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'Lora';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/lora-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'Lora';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/lora-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  /* The map is sized once from the startup layout, so fallback text must take the web faces'
+     boxes (metric-matched, latin + latin-ext only); WebKit ignores the *-override descriptors,
+     hence the pinned header and footer line-heights. */
+  @font-face{font-family:'EB Garamond fb';src:local('Times New Roman'),local('Liberation Serif'),local('Tinos');
+    size-adjust:92.89%;ascent-override:108.4078%;descent-override:32.081%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'EB Garamond fb';font-weight:600;src:local('Times New Roman Bold'),local('Liberation Serif Bold'),local('Tinos Bold');
+    size-adjust:94.02%;ascent-override:107.1049%;descent-override:31.6954%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'EB Garamond fb';font-style:italic;src:local('Times New Roman Italic'),local('Liberation Serif Italic'),local('Tinos Italic');
+    size-adjust:91.2%;ascent-override:110.4167%;descent-override:32.6754%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'Lora fb';src:local('Times New Roman'),local('Liberation Serif'),local('Tinos');
+    size-adjust:112.84%;ascent-override:89.1528%;descent-override:24.2822%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'Lora fb';font-weight:600;src:local('Times New Roman Bold'),local('Liberation Serif Bold'),local('Tinos Bold');
+    size-adjust:108.87%;ascent-override:92.4038%;descent-override:25.1676%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'Lora fb';font-style:italic;src:local('Times New Roman Italic'),local('Liberation Serif Italic'),local('Tinos Italic');
+    size-adjust:111.55%;ascent-override:90.1838%;descent-override:24.563%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'IBM Plex Mono fb';src:local('Courier New'),local('Liberation Mono'),local('Cousine');
+    size-adjust:99.98%;ascent-override:102.5205%;descent-override:27.5055%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
+  @font-face{font-family:'IBM Plex Mono fb';font-weight:600;src:local('Courier New Bold'),local('Liberation Mono Bold'),local('Cousine Bold');
+    size-adjust:99.98%;ascent-override:102.5205%;descent-override:27.5055%;line-gap-override:0%;
+    unicode-range:U+0000-036F,U+1D00-1EFF,U+2000-20CF,U+2100-2122;}
   :root{
     --parch:#e9dcc0; --parch2:#efe6cf; --panel:#f3ecd7; --panel2:#e7dabb;
     --ink:#2c2418; --ink2:#4a3f2c; --muted:#6e5f43;
@@ -60,7 +100,7 @@
   body[data-theme="night"] .scalebar{background:rgba(20,25,34,.9);}
   body[data-theme="night"] .uncharted-mark{background:rgba(20,25,34,.9);color:#d9b98a;}
   body[data-theme="night"] .rate-chip{color:#e0c98a;background:#2a3140;border-color:#4a5464;}
-  body[data-theme="night"] .co-beat[data-beat]:hover{background:#232b36;}
+  @media (hover:hover){body[data-theme="night"] .co-beat[data-beat]:hover{background:#232b36;}}
   body[data-theme="night"] .prov-banner{color:#d9b98a;}
   body[data-theme="night"] .prov-banner.annals{color:#e0a884;}
   body[data-theme="night"] .prov-banner.trace{color:#8fc0d4;}
@@ -69,21 +109,21 @@
   .theme-toggle{font-size:16px;line-height:1;min-width:34px;text-align:center;}
   *{box-sizing:border-box;}
   html,body{margin:0;height:100%;background:var(--parch);color:var(--ink);
-    font-family:'Lora',Georgia,serif;}
-  #app{display:flex;flex-direction:column;height:100%;}
+    font-family:'Lora','Lora fb',Georgia,serif;}
+  #app{display:flex;flex-direction:column;height:100%;height:100dvh;}
 
   header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
     padding:8px 16px;background:linear-gradient(180deg,var(--panel),var(--panel2));
     border-bottom:2px solid var(--line2);box-shadow:0 2px 8px rgba(44,36,24,.25);
     z-index:1000;position:relative;}
-  header h1{font-family:'EB Garamond',serif;font-weight:600;font-size:22px;
-    margin:0;letter-spacing:.3px;color:var(--ink);white-space:nowrap;
+  header h1{font-family:'EB Garamond','EB Garamond fb',serif;font-weight:600;font-size:22px;
+    margin:0;line-height:29px;letter-spacing:.3px;color:var(--ink);white-space:nowrap;
     text-shadow:0 1px 0 rgba(255,255,255,.4);}
   header h1 .em{color:var(--rust);}
   .search-wrap{position:relative;flex:1 1 220px;max-width:360px;min-width:150px;}
   #search{width:100%;padding:7px 10px;border:1px solid var(--line2);
     background:var(--parch2);color:var(--ink);border-radius:4px;
-    font-family:'Lora',serif;font-size:14px;outline:none;}
+    font-family:'Lora','Lora fb',serif;font-size:14px;line-height:18px;outline:none;}
   #search:focus{border-color:var(--bronze);box-shadow:0 0 0 2px rgba(138,98,36,.2);}
   #suggest{position:absolute;top:100%;left:0;right:0;margin-top:2px;
     background:var(--panel);border:1px solid var(--line2);border-radius:4px;
@@ -92,47 +132,53 @@
   #suggest.on{display:block;}
   .sug{padding:7px 10px;cursor:pointer;font-size:14px;border-bottom:1px solid rgba(199,181,140,.5);}
   .sug:last-child{border-bottom:none;}
-  .sug:hover,.sug.active{background:var(--panel2);}
-  .sug .st{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;
+  .sug.active{background:var(--panel2);}
+  @media (hover:hover){.sug:hover{background:var(--panel2);}}
+  .sug .st{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;
     text-transform:uppercase;letter-spacing:.5px;}
   .links{display:flex;gap:10px;margin-left:auto;}
-  .links a,.links button{font-family:'EB Garamond',serif;font-size:15px;color:var(--ink);
+  .links a,.links button{font-family:'EB Garamond','EB Garamond fb',serif;font-size:15px;color:var(--ink);
     text-decoration:none;padding:5px 11px;border:1px solid var(--line2);
     border-radius:4px;background:var(--parch2);white-space:nowrap;transition:.15s;
-    cursor:pointer;line-height:normal;}
-  .links a:hover,.links button:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}
+    cursor:pointer;line-height:19px;}
+  @media (hover:hover){.links a:hover,.links button:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}}
   .links button:focus-visible{outline:2px solid var(--rust);outline-offset:2px;}
 
   /* ---- Contents landing overlay (spec D): a thematic start page over the chart ---- */
-  #contents{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;
+  #contents{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;align-items:safe center;
     justify-content:center;padding:32px 20px;overflow:auto;
     background:radial-gradient(130% 120% at 50% -10%,var(--parch2),var(--parch) 58%,var(--panel2));}
   #contents[hidden]{display:none;}
+  /* the worker's word that a newer chart waits on the server (D7); drawn only when it says so */
+  #newer{position:fixed;left:0;right:0;top:64px;margin:0 auto;z-index:1600;
+    width:max-content;max-width:calc(100% - 24px);min-height:44px;padding:8px 16px;font:16px 'EB Garamond','EB Garamond fb',serif;
+    color:var(--ink);background:var(--panel);border:1.5px solid var(--line2);border-radius:6px;
+    box-shadow:0 2px 8px rgba(44,36,24,.3);cursor:pointer;}
   .contents-inner{width:100%;max-width:940px;text-align:center;}
   .contents-head{margin-bottom:26px;}
-  .contents-kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;
+  .contents-kicker{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;text-transform:uppercase;
     letter-spacing:2.4px;color:var(--muted);}
-  .contents-title{font-family:'EB Garamond',serif;font-weight:600;font-size:46px;
+  .contents-title{font-family:'EB Garamond','EB Garamond fb',serif;font-weight:600;font-size:46px;
     margin:5px 0 6px;color:var(--ink);letter-spacing:.5px;text-shadow:0 1px 0 rgba(255,255,255,.45);}
-  .contents-sub{font-family:'Lora',serif;font-style:italic;font-size:16px;color:var(--ink2);margin:0;}
+  .contents-sub{font-family:'Lora','Lora fb',serif;font-style:italic;font-size:16px;color:var(--ink2);margin:0;}
   .contents-grid{display:grid;gap:14px;text-align:left;
     grid-template-columns:repeat(auto-fit,minmax(250px,1fr));}
   .tcard{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;
     padding:16px 18px;cursor:pointer;text-decoration:none;color:var(--ink);
-    font-family:'Lora',serif;background:linear-gradient(180deg,var(--panel),var(--panel2));
+    font-family:'Lora','Lora fb',serif;background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:8px;box-shadow:0 3px 12px rgba(44,36,24,.18);
     transition:transform .15s,box-shadow .15s,border-color .15s;}
-  .tcard:hover{border-color:var(--bronze);box-shadow:0 6px 18px rgba(44,36,24,.3);
-    transform:translateY(-2px);}
+  @media (hover:hover){.tcard:hover{border-color:var(--bronze);box-shadow:0 6px 18px rgba(44,36,24,.3);
+    transform:translateY(-2px);}}
   .tcard:focus-visible{outline:2px solid var(--rust);outline-offset:2px;}
   .tcard .tg{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;
     align-items:center;justify-content:center;font-size:22px;line-height:1;
     background:var(--parch2);border:1.5px solid var(--line2);color:var(--bronze);}
   .tcard .tt{min-width:0;display:block;}
-  .tcard .th{display:block;font-family:'EB Garamond',serif;font-size:19px;font-weight:600;
+  .tcard .th{display:block;font-family:'EB Garamond','EB Garamond fb',serif;font-size:19px;font-weight:600;
     line-height:1.12;margin-bottom:3px;}
   .tcard .td{display:block;font-size:13.5px;line-height:1.5;color:var(--ink2);}
-  .contents-foot{margin-top:24px;font-family:'EB Garamond',serif;font-style:italic;
+  .contents-foot{margin-top:24px;font-family:'EB Garamond','EB Garamond fb',serif;font-style:italic;
     font-size:13px;color:var(--muted);letter-spacing:.3px;}
   @media (max-width:640px){
     .contents-title{font-size:34px;}
@@ -141,9 +187,15 @@
 
   #stage{flex:1 1 auto;position:relative;display:flex;min-height:0;}
   #map{flex:1 1 auto;height:100%;background:#d9cba7;}
+  /* an upright touch screen letterboxes the Whole Chart: the ground around it takes the colour
+     of the tiles' own margin (as inverted by night), or a band shows under the chart */
+  @media (pointer:coarse) and (orientation:portrait){
+    #map:not(.chart-mode){background:#d8cdaf;}
+    body[data-theme="night"] #map:not(.chart-mode){background:#282e3e;}
+  }
 
   footer{padding:5px 16px;background:var(--panel2);border-top:1px solid var(--line2);
-    font-family:'EB Garamond',serif;font-size:13px;color:var(--muted);
+    font-family:'EB Garamond','EB Garamond fb',serif;font-size:13px;line-height:17px;color:var(--muted);
     text-align:center;font-style:italic;letter-spacing:.2px;}
 
   /* ---- markers ---- */
@@ -153,8 +205,8 @@
     border:1.5px solid rgba(44,36,24,.55);background:var(--parch2);
     box-shadow:0 1px 3px rgba(0,0,0,.35);color:var(--ink);flex:0 0 auto;cursor:pointer;
     transition:transform .15s ease;}
-  .mk .glyph:hover{transform:scale(1.18);}
-  .mk .lbl{pointer-events:none;margin-left:5px;font-family:'EB Garamond',serif;
+  @media (hover:hover){.mk .glyph:hover{transform:scale(1.18);}}
+  .mk .lbl{pointer-events:none;margin-left:5px;font-family:'EB Garamond','EB Garamond fb',serif;
     font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;
     text-shadow:0 0 3px var(--parch),0 0 3px var(--parch),0 0 3px var(--parch);
     display:none;}
@@ -171,8 +223,8 @@
     transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;}
   .mk.t-lesser.mag .glyph{width:20px;height:20px;
     background:radial-gradient(circle,#2c2418 0 3.5px,#e3d3ac 4.6px 100%);border-width:2px;}
-  .mk.t-lesser .glyph:hover{border-color:#c9a227;
-    box-shadow:0 0 0 2px rgba(201,162,39,.30),0 1px 4px rgba(0,0,0,.3);}
+  @media (hover:hover){.mk.t-lesser .glyph:hover{border-color:#c9a227;
+    box-shadow:0 0 0 2px rgba(201,162,39,.30),0 1px 4px rgba(0,0,0,.3);}}
   .atlas-labels .mk.t-lesser .lbl{display:none;}
   .mk.t-water .glyph{background:#d8e4e6;color:var(--water);border-color:var(--water);}
   .mk.t-mtn .glyph{background:#e6ddc9;color:#6a4a24;border-color:#6a4a24;}
@@ -180,22 +232,25 @@
   .mk.t-water .lbl{color:#2e5060;font-style:italic;}
   /* glyphs step up one notch at the closest tier */
   .map-tier-c .mk .glyph{transform:scale(1.14);}
-  .map-tier-c .mk .glyph:hover{transform:scale(1.3);}
+  @media (hover:hover){.map-tier-c .mk .glyph:hover{transform:scale(1.3);}}
 
   /* hover name tooltip (only when atlas labels are off) */
-  .mk-tip{font-family:'EB Garamond',serif;font-size:13px;font-weight:600;
+  .mk-tip{font-family:'EB Garamond','EB Garamond fb',serif;font-size:13px;font-weight:600;
     background:var(--panel);border:1px solid var(--line2);color:var(--ink);
     padding:1px 8px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.25);}
   .mk-tip:before{display:none;}
   .atlas-labels .mk-tip{display:none;}
+  .atlas-labels .mk-tip.peek{display:block;}
+  .mk-tip.peek~.mk-tip{display:none;}   /* the lifting finger wakes the mark's own tip: one name is enough */
+  @media (pointer:coarse){.leaflet-marker-icon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}}
 
   /* route waypoints */
   .wp{display:flex;align-items:center;justify-content:center;
     width:20px;height:20px;border-radius:50%;background:var(--rust);color:#f5ecd6;
-    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+    font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;font-weight:600;
     border:1.5px solid #f5ecd6;box-shadow:0 1px 4px rgba(0,0,0,.45);cursor:pointer;
     transition:transform .15s ease;}
-  .wp:hover{transform:scale(1.18);}
+  @media (hover:hover){.wp:hover{transform:scale(1.18);}}
   .route-line{stroke-dasharray:10 14;}
   .route-line.playing{animation:dashmove 2.6s linear infinite;}
   @keyframes dashmove{to{stroke-dashoffset:-240;}}
@@ -216,7 +271,7 @@
     display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;
     line-height:1;color:#f5ecd6;background:var(--rust);border:1px solid #f5ecd6;
     border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.4);pointer-events:none;z-index:2;}
-  .edge-note{font-family:'Lora',serif;font-style:italic;font-size:13px;
+  .edge-note{font-family:'Lora','Lora fb',serif;font-style:italic;font-size:13px;
     color:var(--muted);margin:2px 0 10px;}
 
   /* ---- tier panes (fade reveal) ---- */
@@ -247,40 +302,40 @@
   #panel.open{transform:translateX(0);}
   .panel-close{position:absolute;top:9px;right:11px;z-index:3;border:1px solid var(--line2);
     background:var(--parch2);color:var(--ink);width:30px;height:30px;border-radius:50%;
-    font-size:19px;line-height:1;cursor:pointer;font-family:'EB Garamond',serif;}
-  .panel-close:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}
+    font-size:19px;line-height:1;cursor:pointer;font-family:'EB Garamond','EB Garamond fb',serif;}
+  @media (hover:hover){.panel-close:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}}
   .panel-body{overflow-y:auto;padding:18px 20px 44px;flex:1 1 auto;}
   .panel-open .leaflet-top.leaflet-left{margin-left:346px;transition:margin .28s;}
   .panel-open .leaflet-bottom.leaflet-left{margin-left:346px;transition:margin .28s;}
 
-  .card-type{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+  .card-type{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;text-transform:uppercase;
     letter-spacing:1.2px;color:#f5ecd6;background:var(--bronze);display:inline-block;
     padding:3px 9px;border-radius:3px;margin-bottom:9px;}
-  .card-name{font-family:'EB Garamond',serif;font-size:30px;font-weight:600;
+  .card-name{font-family:'EB Garamond','EB Garamond fb',serif;font-size:30px;font-weight:600;
     margin:2px 40px 12px 0;line-height:1.06;color:var(--ink);}
-  .card-sess{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+  .card-sess{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;color:var(--muted);
     text-transform:uppercase;letter-spacing:.6px;margin:-4px 0 12px;}
-  .card-etym{font-family:'EB Garamond',serif;font-style:italic;font-size:14px;
+  .card-etym{font-family:'EB Garamond','EB Garamond fb',serif;font-style:italic;font-size:14px;
     color:var(--ink2);margin:-8px 0 12px;}
   .card-etym a{color:var(--rust);text-decoration:none;font-style:normal;font-size:12px;}
-  .card-etym a:hover{text-decoration:underline;}
-  .card-lore{font-family:'Lora',serif;font-size:14.5px;line-height:1.62;color:var(--ink2);}
+  @media (hover:hover){.card-etym a:hover{text-decoration:underline;}}
+  .card-lore{font-family:'Lora','Lora fb',serif;font-size:14.5px;line-height:1.62;color:var(--ink2);}
   .card-lore p{margin:0 0 11px;}
-  .card-lore h4{font-family:'EB Garamond',serif;font-size:16.5px;color:var(--ink);
+  .card-lore h4{font-family:'EB Garamond','EB Garamond fb',serif;font-size:16.5px;color:var(--ink);
     margin:16px 0 5px;letter-spacing:.2px;font-weight:600;}
-  .card-wiki{display:inline-block;margin:8px 0 2px;font-family:'EB Garamond',serif;
+  .card-wiki{display:inline-block;margin:8px 0 2px;font-family:'EB Garamond','EB Garamond fb',serif;
     font-size:15px;color:var(--rust);font-weight:600;text-decoration:none;}
-  .card-wiki:hover{text-decoration:underline;}
+  @media (hover:hover){.card-wiki:hover{text-decoration:underline;}}
   .jrow{display:flex;gap:8px;margin-top:18px;}
-  .jbtn{flex:1 1 auto;font-family:'EB Garamond',serif;font-size:14px;padding:8px 10px;
+  .jbtn{flex:1 1 auto;font-family:'EB Garamond','EB Garamond fb',serif;font-size:14px;padding:8px 10px;
     cursor:pointer;background:var(--parch2);border:1px solid var(--line2);border-radius:5px;
     color:var(--ink);}
-  .jbtn:hover:not(:disabled){background:var(--rust);color:#f5ecd6;border-color:var(--rust);}
+  @media (hover:hover){.jbtn:hover:not(:disabled){background:var(--rust);color:#f5ecd6;border-color:var(--rust);}}
   .jbtn:disabled{opacity:.4;cursor:default;}
   .jbtn.stop{flex:0 0 auto;}
 
   /* ---- reviews ---- */
-  .rev-h{font-family:'EB Garamond',serif;font-size:15px;margin:18px 0 6px;
+  .rev-h{font-family:'EB Garamond','EB Garamond fb',serif;font-size:15px;margin:18px 0 6px;
     padding-top:10px;border-top:1px solid var(--line);color:var(--muted);
     text-transform:uppercase;letter-spacing:1px;}
   .rev{margin:8px 0;padding:7px 9px;background:var(--parch2);border-radius:5px;
@@ -289,20 +344,20 @@
   .rev .who{font-weight:600;font-size:13px;}
   .rev .stars{font-size:13px;letter-spacing:1px;color:var(--bronze);white-space:nowrap;}
   .rev .stars .off{color:#c3b088;}
-  .rev .when{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);}
+  .rev .when{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;color:var(--muted);}
   .rev .txt{font-size:12.5px;color:var(--ink2);margin-top:3px;font-style:italic;}
 
   /* ---- era switcher control ---- */
   .era-ctrl{background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:6px;padding:8px 11px;
-    box-shadow:0 4px 14px rgba(44,36,24,.3);font-family:'EB Garamond',serif;
+    box-shadow:0 4px 14px rgba(44,36,24,.3);font-family:'EB Garamond','EB Garamond fb',serif;
     color:var(--ink);max-width:236px;}
   .era-title{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;
     color:var(--muted);margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:5px;}
   .era-ctrl label{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 3px;
     cursor:pointer;border-radius:3px;}
-  .era-ctrl label:hover{background:var(--panel2);}
-  .rate-chip{float:right;font-family:'IBM Plex Mono',monospace;font-size:13px;
+  @media (hover:hover){.era-ctrl label:hover{background:var(--panel2);}}
+  .rate-chip{float:right;font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:13px;
     color:#7a5b17;background:#f4e9c9;border:1px solid #cdb37a;border-radius:4px;
     padding:2px 8px;margin-left:8px;}
   .era-ctrl .era-title{cursor:pointer;user-select:none;white-space:nowrap;}
@@ -314,10 +369,10 @@
   /* ---- journey control ---- */
   .jrn-ctrl{background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:6px;box-shadow:0 4px 14px rgba(44,36,24,.3);}
-  .jrn-ctrl button{font-family:'EB Garamond',serif;font-size:14px;color:var(--ink);
+  .jrn-ctrl button{font-family:'EB Garamond','EB Garamond fb',serif;font-size:14px;color:var(--ink);
     background:none;border:none;padding:8px 12px;cursor:pointer;white-space:nowrap;
     border-radius:6px;}
-  .jrn-ctrl button:hover{background:var(--panel2);}
+  @media (hover:hover){.jrn-ctrl button:hover{background:var(--panel2);}}
   .jrn-ctrl button.on{background:var(--rust);color:#f5ecd6;}
 
   /* ---- journey transport bar (spec L); token-driven so night reskins for free ---- */
@@ -326,7 +381,7 @@
     background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:10px;
     box-shadow:0 6px 22px rgba(44,36,24,.4);padding:9px 14px 11px;
-    font-family:'EB Garamond',serif;color:var(--ink);
+    font-family:'EB Garamond','EB Garamond fb',serif;color:var(--ink);
     display:flex;flex-direction:column;gap:7px;}
   #jbar[hidden]{display:none;}
   .panel-open #jbar{left:calc(50% + 170px);transition:left .28s;}   /* clear the left drawer */
@@ -335,21 +390,21 @@
   #jbar-narr:empty::before{content:"Press play to follow the Company's march.";color:var(--muted);}
   #jbar-scrubrow{display:flex;align-items:center;gap:10px;}
   #jbar-scrub{flex:1;height:18px;cursor:pointer;accent-color:var(--rust);}
-  #jbar-tstamp{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+  #jbar-tstamp{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;color:var(--muted);
     min-width:104px;text-align:right;font-variant-numeric:tabular-nums;}
   #jbar-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-  #jbar button{font-family:'EB Garamond',serif;font-size:13px;color:var(--ink);
+  #jbar button{font-family:'EB Garamond','EB Garamond fb',serif;font-size:13px;color:var(--ink);
     background:var(--parch2);border:1px solid var(--line2);border-radius:6px;
     padding:6px 10px;cursor:pointer;line-height:1;display:inline-flex;align-items:center;gap:5px;}
-  #jbar button:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}
+  @media (hover:hover){#jbar button:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}}
   #jbar button:active{transform:translateY(1px);}
   #jbar-play{min-width:92px;justify-content:center;font-weight:600;
     background:var(--rust);color:#f5ecd6;border-color:var(--rust);}
-  #jbar-play:hover{filter:brightness(1.08);}
+  @media (hover:hover){#jbar-play:hover{filter:brightness(1.08);}}
   #jbar .sp{flex:1;}
   #jbar label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;
     color:var(--ink2);white-space:nowrap;cursor:pointer;}
-  #jbar select{font-family:'EB Garamond',serif;font-size:13px;color:var(--ink);
+  #jbar select{font-family:'EB Garamond','EB Garamond fb',serif;font-size:13px;color:var(--ink);
     background:var(--parch2);border:1px solid var(--line2);border-radius:6px;
     padding:5px 6px;cursor:pointer;}
   #jbar input[type=checkbox]{width:15px;height:15px;accent-color:var(--rust);cursor:pointer;}
@@ -358,11 +413,11 @@
   #jbar-scrub:focus-visible{outline:3px solid var(--bronze);outline-offset:2px;}
   @media (max-width:720px){
     #jbar{left:12px;right:12px;transform:none;width:auto;}
-    .panel-open #jbar{left:12px;bottom:calc(64% + 10px);}   /* ride above the bottom sheet */
+    .panel-open #jbar{left:12px;bottom:calc(var(--card-half,64%) + 10px);}   /* ride above the bottom sheet */
   }
 
   /* ---- scale bar ---- */
-  .scalebar{font-family:'IBM Plex Mono',monospace;color:var(--ink);
+  .scalebar{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;color:var(--ink);
     background:rgba(243,236,215,.9);border:1px solid var(--line2);border-radius:4px;
     padding:4px 8px 3px;box-shadow:0 2px 8px rgba(44,36,24,.25);}
   .sb-track{display:flex;height:7px;border:1px solid var(--ink2);}
@@ -375,7 +430,7 @@
   .leaflet-bar a,.leaflet-control-layers{background:var(--panel);color:var(--ink);
     border-color:var(--line2)!important;}
   .leaflet-bar a{color:var(--ink);}
-  .leaflet-bar a:hover{background:var(--panel2);}
+  @media (hover:hover){.leaflet-bar a:hover{background:var(--panel2);}}
   /* a11y: visible focus + 44px touch targets on coarse pointers (WCAG target-size audit) */
   .leaflet-marker-icon:focus-visible,.leaflet-bar a:focus-visible,
   .leaflet-control-layers:focus-within{outline:2px solid var(--bronze);outline-offset:2px;}
@@ -383,13 +438,13 @@
     .leaflet-control-zoom a{width:44px !important;height:44px !important;
       line-height:44px !important;font-size:22px !important;}
   }
-  .leaflet-control-layers{font-family:'EB Garamond',serif;font-size:14px;
+  .leaflet-control-layers{font-family:'EB Garamond','EB Garamond fb',serif;font-size:14px;
     box-shadow:0 4px 14px rgba(44,36,24,.3);border-radius:5px;padding:2px;}
   .leaflet-control-layers-toggle{background-color:var(--panel);}
   .leaflet-control-layers label{margin:2px 0;}
   .leaflet-control-attribution{background:rgba(243,236,215,.85)!important;
-    font-family:'IBM Plex Mono',monospace;font-size:10px;}
-  .realm-tip{font-family:'EB Garamond',serif;font-size:15px;font-weight:600;letter-spacing:.4px;
+    font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;}
+  .realm-tip{font-family:'EB Garamond','EB Garamond fb',serif;font-size:15px;font-weight:600;letter-spacing:.4px;
     background:var(--panel);border:1px solid var(--line2);color:var(--ink);
     padding:3px 11px;border-radius:4px;box-shadow:0 3px 10px rgba(44,36,24,.3);}
   .realm-tip:before{display:none;}
@@ -409,22 +464,22 @@
     font-size:18px;line-height:1;cursor:pointer;pointer-events:auto;
     text-shadow:0 0 3px var(--parch),0 0 3px var(--parch),0 1px 2px rgba(0,0,0,.4);
     transition:transform .15s ease;}
-  .fac-badge:hover{transform:scale(1.22);}
+  @media (hover:hover){.fac-badge:hover{transform:scale(1.22);}}
   .trail-line{stroke-dasharray:2 7;}
   .trail-line.emph{stroke-width:2.6px;stroke-dasharray:5 5;}
 
   /* ---- Company card + Faction card (side panel) ---- */
   .co-head{display:flex;align-items:center;gap:12px;margin:2px 34px 6px 0;}
   .co-mono{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:flex;
-    align-items:center;justify-content:center;font-family:'EB Garamond',serif;
+    align-items:center;justify-content:center;font-family:'EB Garamond','EB Garamond fb',serif;
     font-size:19px;font-weight:600;color:#f5ecd6;border:2px solid rgba(44,36,24,.3);
     box-shadow:0 1px 4px rgba(0,0,0,.35);letter-spacing:.5px;}
   .co-h-txt{min-width:0;}
-  .co-name{font-family:'EB Garamond',serif;font-size:24px;font-weight:600;
+  .co-name{font-family:'EB Garamond','EB Garamond fb',serif;font-size:24px;font-weight:600;
     line-height:1.06;color:var(--ink);}
-  .co-epi{font-family:'Lora',serif;font-style:italic;font-size:13.5px;color:var(--muted);
+  .co-epi{font-family:'Lora','Lora fb',serif;font-style:italic;font-size:13.5px;color:var(--muted);
     margin-top:2px;}
-  .chip{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;
+  .chip{display:inline-block;font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;
     text-transform:uppercase;letter-spacing:.8px;padding:2px 8px;border-radius:3px;
     color:#f5ecd6;margin:2px 6px 8px 0;}
   .chip.active,.chip.ally{background:var(--moss);}
@@ -433,44 +488,44 @@
   .chip.foe{background:var(--rust);}
   .chip.neutral{background:#7a6a53;}
   .chip.kind{background:var(--water);}
-  .co-line{font-family:'Lora',serif;font-size:13.5px;color:var(--ink2);margin:10px 0 2px;
+  .co-line{font-family:'Lora','Lora fb',serif;font-size:13.5px;color:var(--ink2);margin:10px 0 2px;
     line-height:1.5;}
   .co-link{color:var(--rust);cursor:pointer;font-weight:600;text-decoration:none;}
-  .co-link:hover{text-decoration:underline;}
+  @media (hover:hover){.co-link:hover{text-decoration:underline;}}
   .co-beat{margin:7px 0;padding:7px 10px 8px;background:var(--parch2);border-radius:5px;
     border-left:3px solid var(--line2);cursor:default;}
   .co-beat[data-beat]{cursor:pointer;}
-  .co-beat[data-beat]:hover{border-left-color:var(--rust);background:#efe3c6;}
-  .co-beat .bs{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
+  @media (hover:hover){.co-beat[data-beat]:hover{border-left-color:var(--rust);background:#efe3c6;}}
+  .co-beat .bs{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;color:var(--muted);
     text-transform:uppercase;letter-spacing:.5px;}
-  .co-beat .bl{font-family:'EB Garamond',serif;font-weight:600;font-size:14.5px;color:var(--ink);
+  .co-beat .bl{font-family:'EB Garamond','EB Garamond fb',serif;font-weight:600;font-size:14.5px;color:var(--ink);
     margin-top:1px;}
   .co-beat .bn{font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5;}
   .co-gear,.co-disp{margin:5px 0;}
   .co-gear a,.co-disp a{color:var(--rust);text-decoration:none;font-weight:600;
     font-size:14px;cursor:pointer;}
-  .co-gear a:hover,.co-disp a:hover{text-decoration:underline;}
+  @media (hover:hover){.co-gear a:hover,.co-disp a:hover{text-decoration:underline;}}
   .fac-mem{margin:6px 0;font-size:13.5px;line-height:1.5;}
   .fac-mem .fn{font-weight:600;}
   .fac-mem .fr{color:var(--ink2);}
-  .fac-grp{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+  .fac-grp{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10.5px;text-transform:uppercase;
     letter-spacing:1px;color:var(--muted);margin:15px 0 3px;
     border-bottom:1px solid var(--line);padding-bottom:3px;}
   .fac-row{display:flex;align-items:center;gap:9px;padding:7px 8px;margin:2px 0;cursor:pointer;
     border-radius:5px;border:1px solid transparent;}
-  .fac-row:hover{background:var(--parch2);border-color:var(--line);}
+  @media (hover:hover){.fac-row:hover{background:var(--parch2);border-color:var(--line);}}
   .fac-row .sh{font-size:16px;flex:0 0 auto;line-height:1;}
-  .fac-row .fnm{font-family:'EB Garamond',serif;font-weight:600;font-size:15.5px;}
+  .fac-row .fnm{font-family:'EB Garamond','EB Garamond fb',serif;font-weight:600;font-size:15.5px;}
   .fac-row .fk{font-size:11px;color:var(--muted);margin-left:auto;font-style:italic;
     text-align:right;}
 
   /* ---- bottom-left dock: Groups button + Company strip ---- */
   .dock{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin-bottom:4px;}
-  .grp-btn{font-family:'EB Garamond',serif;font-size:14px;color:var(--ink);
+  .grp-btn{font-family:'EB Garamond','EB Garamond fb',serif;font-size:14px;color:var(--ink);
     background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line2);
     border-radius:6px;padding:6px 11px;cursor:pointer;box-shadow:0 3px 12px rgba(44,36,24,.28);
     white-space:nowrap;}
-  .grp-btn:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}
+  @media (hover:hover){.grp-btn:hover{background:var(--rust);color:#f5ecd6;border-color:var(--rust);}}
   .strip{display:flex;align-items:center;gap:5px;flex-wrap:wrap;
     background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:22px;padding:5px 8px;
@@ -478,15 +533,15 @@
   .strip.collapsed .co-chip,.strip.collapsed .strip-lbl{display:none;}
   .strip-toggle{flex:0 0 auto;width:24px;height:24px;border-radius:50%;
     border:1px solid var(--line2);background:var(--parch2);color:var(--ink);cursor:pointer;
-    font-size:12px;line-height:1;font-family:'EB Garamond',serif;}
-  .strip-toggle:hover{background:var(--rust);color:#f5ecd6;}
-  .strip-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;
+    font-size:12px;line-height:1;font-family:'EB Garamond','EB Garamond fb',serif;}
+  @media (hover:hover){.strip-toggle:hover{background:var(--rust);color:#f5ecd6;}}
+  .strip-lbl{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;text-transform:uppercase;
     letter-spacing:.8px;color:var(--muted);margin:0 3px 0 1px;}
   .co-chip{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;font-family:'EB Garamond',serif;font-size:12.5px;font-weight:600;
+    justify-content:center;font-family:'EB Garamond','EB Garamond fb',serif;font-size:12.5px;font-weight:600;
     color:#f5ecd6;cursor:pointer;border:1.5px solid rgba(245,236,214,.55);
     box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .12s ease;letter-spacing:.3px;}
-  .co-chip:hover{transform:scale(1.16);}
+  @media (hover:hover){.co-chip:hover{transform:scale(1.16);}}
   .co-chip.dead{opacity:.5;}
 
   /* ---- card art header (a plate in the book) ---- */
@@ -499,36 +554,37 @@
 
   /* ---- "View the chart" call-to-action ---- */
   .chart-btn{display:block;width:100%;margin:2px 0 4px;padding:10px 12px;
-    font-family:'EB Garamond',serif;font-size:15.5px;font-weight:600;cursor:pointer;
+    font-family:'EB Garamond','EB Garamond fb',serif;font-size:15.5px;font-weight:600;cursor:pointer;
     background:var(--rust);color:#f5ecd6;border:1px solid var(--rust);border-radius:6px;
     text-align:center;letter-spacing:.3px;box-shadow:0 2px 8px rgba(138,60,40,.3);}
-  .chart-btn:hover{background:#a04a32;}
+  @media (hover:hover){.chart-btn:hover{background:#a04a32;}}
 
   /* ---- chart POI markers: the chart's PRINTED badges carry the numbers (coords sit
      exactly on them now) — the live marker is only an interactive halo over the print ---- */
   .poi-mk{display:flex;align-items:center;justify-content:center;width:26px;height:26px;
     border-radius:50%;background:transparent;color:transparent;
-    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+    font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;font-weight:600;
     border:2px solid rgba(239,230,207,.0);box-shadow:none;cursor:pointer;
     transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;}
-  .poi-mk:hover{transform:scale(1.15);border-color:rgba(239,230,207,.9);
-    box-shadow:0 0 0 3px rgba(44,36,24,.35), 0 1px 5px rgba(0,0,0,.4);}
+  @media (hover:hover){.poi-mk:hover{transform:scale(1.15);border-color:rgba(239,230,207,.9);
+    box-shadow:0 0 0 3px rgba(44,36,24,.35), 0 1px 5px rgba(0,0,0,.4);}}
+  @media (hover:none){.poi-mk{border-color:rgba(239,230,207,.75);box-shadow:0 0 0 1px rgba(44,36,24,.4);}}
 
   /* ---- chart-mode cartouche + back control (parchment idiom) ---- */
   .chart-title{background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:6px;padding:6px 15px 7px;
     box-shadow:0 4px 14px rgba(44,36,24,.3);color:var(--ink);text-align:center;
     max-width:min(62vw,420px);}
-  .chart-title .ct-name{font-family:'EB Garamond',serif;font-size:18px;font-weight:600;
+  .chart-title .ct-name{font-family:'EB Garamond','EB Garamond fb',serif;font-size:18px;font-weight:600;
     letter-spacing:.3px;line-height:1.1;}
-  .chart-title .ct-sub{font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+  .chart-title .ct-sub{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:9.5px;
     text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);margin-top:1px;}
   .chart-back{background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line2);border-radius:6px;box-shadow:0 4px 14px rgba(44,36,24,.3);}
-  .chart-back button{font-family:'EB Garamond',serif;font-size:14px;color:var(--ink);
+  .chart-back button{font-family:'EB Garamond','EB Garamond fb',serif;font-size:14px;color:var(--ink);
     background:none;border:none;padding:8px 12px;cursor:pointer;white-space:nowrap;
     border-radius:6px;}
-  .chart-back button:hover{background:var(--rust);color:#f5ecd6;}
+  @media (hover:hover){.chart-back button:hover{background:var(--rust);color:#f5ecd6;}}
 
   /* ---- chart mode: hide every world overlay pane + world-only control ---- */
   .chart-mode .leaflet-pRealm-pane,.chart-mode .leaflet-pTrail-pane,
@@ -552,6 +608,38 @@
   .map-tier-d .leaflet-pLane-pane,.map-tier-d .leaflet-pWay-pane,
   .map-tier-d .leaflet-pDistrict-pane,
   .map-tier-d .leaflet-pRouteWp-pane{opacity:0!important;pointer-events:none;}
+  /* a faded pane's marker icons re-enable pointer-events: once the fade has run, hide them
+     so a faded glyph never takes a click, a tap or a Tab stop (lines and fills: coarse only) */
+  .map-tier-a :is(.leaflet-pSettle-pane,.leaflet-pMtn-pane,.leaflet-pRealm-pane,.leaflet-pMinor-pane,.leaflet-pLesser-pane,
+    .leaflet-pRouteLine-pane,.leaflet-pRouteWp-pane,.leaflet-pLane-pane,.leaflet-pWay-pane,.leaflet-pDistrict-pane,
+    .leaflet-pOrigin-pane,.leaflet-pTrail-pane,.leaflet-pFaction-pane) .leaflet-marker-icon,
+  .map-tier-b :is(.leaflet-pMinor-pane,.leaflet-pLesser-pane,.leaflet-pRouteWp-pane,.leaflet-pDistrict-pane,
+    .leaflet-pTrail-pane,.leaflet-pFaction-pane) .leaflet-marker-icon,
+  .map-tier-d :is(.leaflet-pRealm-pane,.leaflet-pTrail-pane,.leaflet-pRouteLine-pane,.leaflet-pWater-pane,
+    .leaflet-pMajor-pane,.leaflet-pMtn-pane,.leaflet-pSettle-pane,.leaflet-pMinor-pane,.leaflet-pLesser-pane,
+    .leaflet-pOrigin-pane,.leaflet-pFaction-pane,.leaflet-pLane-pane,.leaflet-pWay-pane,.leaflet-pDistrict-pane,
+    .leaflet-pRouteWp-pane) .leaflet-marker-icon{visibility:hidden;transition:visibility 0s .2s;}
+  @media (pointer:coarse){
+    .map-tier-a :is(.leaflet-pRealm-pane,.leaflet-pRouteLine-pane,.leaflet-pLane-pane,.leaflet-pWay-pane,
+      .leaflet-pDistrict-pane,.leaflet-pTrail-pane) > svg,
+    .map-tier-b :is(.leaflet-pDistrict-pane,.leaflet-pTrail-pane) > svg,
+    .map-tier-d :is(.leaflet-pRealm-pane,.leaflet-pTrail-pane,.leaflet-pRouteLine-pane,.leaflet-pLane-pane,
+      .leaflet-pWay-pane,.leaflet-pDistrict-pane) > svg{visibility:hidden;transition:visibility 0s .2s;}
+    /* the "which mark?" chooser (the tap resolver raises it on coarse pointers only) */
+    .chooser{position:fixed;left:0;right:0;bottom:0;z-index:1300;max-height:62%;overflow-y:auto;
+      background:linear-gradient(180deg,var(--panel),var(--panel2));border-top:2px solid var(--line2);
+      border-radius:16px 16px 0 0;box-shadow:0 -6px 22px rgba(44,36,24,.4);
+      padding:6px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));}
+    .chooser-head{display:flex;align-items:center;justify-content:space-between;
+      font-family:'Lora','Lora fb',serif;font-style:italic;font-size:15px;color:var(--muted);}
+    .chooser button{min-height:44px;color:var(--ink);cursor:pointer;}
+    .chooser-x{width:44px;border:1px solid var(--line2);border-radius:50%;background:var(--parch2);font-size:22px;line-height:1;}
+    .chooser-list button{display:block;width:100%;text-align:left;background:none;border:0;
+      border-top:1px solid var(--line);padding:8px 4px;font-family:'EB Garamond','EB Garamond fb',serif;
+      font-size:18px;font-weight:600;}
+    .chooser-list i{font-family:'Lora','Lora fb',serif;font-size:14px;font-weight:400;color:var(--muted);}
+    #panel.veiled{visibility:hidden;}   /* the chooser never sits over a card */
+  }
 
   /* ---- uncharted treatment: parchment grain + corner watermark ---- */
   .uncharted-grain{position:absolute;inset:0;pointer-events:none;z-index:350;opacity:0;
@@ -560,7 +648,7 @@
     background-size:6px 6px;}
   .show-uncharted .uncharted-grain{opacity:.6;}
   .uncharted-mark{position:absolute;right:14px;bottom:74px;pointer-events:none;z-index:655;
-    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.4px;
+    font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;letter-spacing:.4px;
     color:#6a4326;background:rgba(243,236,215,.84);border:1px solid var(--line2);
     border-radius:4px;padding:4px 9px;box-shadow:0 2px 8px rgba(44,36,24,.25);
     opacity:0;transition:opacity .5s ease;}
@@ -570,18 +658,18 @@
   /* ---- provenance (spec MW §C): ✶ conjecture vs canon archives line ---- */
   .prov-star{color:var(--rust);font-size:.68em;font-weight:700;margin-left:1px;
     vertical-align:super;line-height:0;}
-  .prov-banner{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.45;
+  .prov-banner{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;line-height:1.45;
     color:#6a4326;background:rgba(138,98,36,.13);border:1px solid rgba(138,98,36,.4);
     border-left:3px solid var(--bronze);border-radius:4px;padding:6px 10px;margin:4px 0 12px;}
   .prov-banner.annals{color:#5a3210;border-left-color:var(--rust);
     background:rgba(138,60,40,.11);}
-  .prov-arch{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+  .prov-arch{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:11px;color:var(--muted);
     letter-spacing:.3px;margin:4px 0 12px;font-style:italic;}
   .city-traits{margin:4px 0 6px;}
-  .city-traits .ct-row{font-family:'Lora',serif;font-size:13.5px;color:var(--ink2);
+  .city-traits .ct-row{font-family:'Lora','Lora fb',serif;font-size:13.5px;color:var(--ink2);
     margin:4px 0;line-height:1.5;}
   .city-traits .ct-k{font-weight:600;color:var(--ink);}
-  .prov-legend{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);
+  .prov-legend{font-family:'IBM Plex Mono','IBM Plex Mono fb',monospace;font-size:10px;color:var(--muted);
     padding:6px 8px 3px;border-top:1px solid var(--line);margin-top:2px;line-height:1.4;
     letter-spacing:.2px;}
   /* 'trace' — a third provenance variant (spec WW §4): traced from the atlas, approximate */
@@ -595,9 +683,9 @@
     font-size:13px;line-height:1;color:#2e5060;pointer-events:auto;cursor:pointer;
     text-shadow:0 0 3px var(--parch),0 0 3px var(--parch),0 1px 2px rgba(0,0,0,.35);
     transition:transform .15s ease;}
-  .lane-cog:hover{transform:scale(1.22);}
+  @media (hover:hover){.lane-cog:hover{transform:scale(1.22);}}
   /* named ways — warm ink-brown highway with a pale casing; a mid-line label chip at tier C */
-  .way-label{display:none;font-family:'EB Garamond',serif;font-size:12.5px;font-weight:600;
+  .way-label{display:none;font-family:'EB Garamond','EB Garamond fb',serif;font-size:12.5px;font-weight:600;
     color:#5a3210;background:rgba(243,236,215,.9);border:1px solid var(--line2);
     border-radius:3px;padding:1px 7px;white-space:nowrap;pointer-events:auto;cursor:pointer;
     box-shadow:0 1px 4px rgba(44,36,24,.3);transform:translate(-50%,-50%);}
@@ -605,15 +693,17 @@
 
   @media (max-width:640px){
     header{padding:6px 10px;gap:8px;}
-    header h1{font-size:16px;white-space:normal;flex:1 1 100%;text-align:center;}
+    header h1{font-size:16px;line-height:21px;white-space:normal;flex:1 1 100%;text-align:center;}
     .search-wrap{max-width:none;order:2;flex:1 1 60%;}
     .links{order:3;margin-left:0;}
-    .links a{font-size:13px;padding:4px 8px;}
-    footer{font-size:11px;}
-    #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:64%;
-      transform:translateY(104%);border-right:none;border-top:2px solid var(--line2);
+    .links a{font-size:13px;line-height:17px;padding:4px 8px;}
+    footer{font-size:11px;line-height:14px;}
+    #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:var(--card-half);
+      transform:translateY(calc(100% + 120px));border-right:none;border-top:2px solid var(--line2);
       border-radius:16px 16px 0 0;box-shadow:0 -6px 22px rgba(44,36,24,.4);}
     #panel.open{transform:translateY(0);}
+    #stage{overflow:hidden;--card-half:50%;}   /* the card's half stop, shared with the journey bar */
+    #panel:not(.open){visibility:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1),visibility 0s .28s;}
     .panel-open .leaflet-top.leaflet-left{margin-left:0;}
     .panel-open .leaflet-bottom.leaflet-left{margin-left:0;visibility:hidden;}  /* bottom sheet covers it anyway */
     .era-ctrl{max-width:200px;padding:6px 8px;}
@@ -627,6 +717,245 @@
     .chart-title{max-width:44vw;padding:4px 9px;}
     .chart-title .ct-name{font-size:14px;}
     .chart-title .ct-sub{font-size:8.5px;letter-spacing:1px;}
+  }
+  /* ---- safe areas: the notch and home bar never sit under a control ---- */
+  header{padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));}
+  footer{padding:5px max(16px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+  #contents{padding:calc(32px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));}
+  #panel{padding-left:env(safe-area-inset-left);}
+  #jbar{bottom:calc(16px + env(safe-area-inset-bottom));}
+  #stage{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);}
+  .panel-open .leaflet-top.leaflet-left,.panel-open .leaflet-bottom.leaflet-left{margin-left:calc(346px - env(safe-area-inset-left));}
+  .uncharted-mark{right:calc(14px + env(safe-area-inset-right));}
+  @media (max-width:720px){
+    #jbar{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));}
+    .panel-open #jbar{left:max(12px,env(safe-area-inset-left));}
+  }
+  @media (min-width:721px) and (pointer:coarse) and (hover:none){
+    .panel-open #jbar{left:calc(358px + env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));transform:none;width:auto;max-width:680px;}
+  }
+  @media (max-width:640px){
+    header{padding:calc(6px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left));}
+    #panel{padding-right:env(safe-area-inset-right);}
+    .panel-open .leaflet-top.leaflet-left{margin-left:0;}
+    .panel-open .leaflet-bottom.leaflet-left{margin-left:0;}
+  }
+  /* ---- coarse pointers: 44 px targets; marker pads are invisible and the tap resolver still decides ---- */
+  @media (pointer:coarse){
+    /* the header links grow inside their old 31 px row */
+    .links a,.links button{display:inline-flex;align-items:center;justify-content:center;
+      min-width:44px;min-height:44px;margin:-6.5px 0;}
+    .jrn-ctrl button,.chart-back button,.grp-btn,.chart-btn,.jbtn,.fac-row,.era-ctrl label,
+    #jbar button,#jbar select,#jbar label,.leaflet-control-layers label{min-height:44px;}
+    .card-wiki,.co-link,.card-etym a,.co-gear a,.co-disp a{display:inline-block;min-width:44px;min-height:44px;line-height:44px;}
+    .panel-close{width:44px;height:44px;}
+    .co-head{margin-right:36px;}
+    .card-type:first-child+.rate-chip{margin-right:40px;}
+    .era-ctrl .era-title{line-height:44px;margin:0;padding:0;}
+    .era-ctrl.era-collapsed{padding:0 10px;}
+    .era-collapsed .era-title{border:0;}
+    .leaflet-control-layers label{display:flex;align-items:center;margin:0;}
+    .leaflet-top.leaflet-right:has(.leaflet-control-layers-expanded,.era-ctrl:not(.era-collapsed)){z-index:1101;}   /* an open list clears the dock and card */
+    .leaflet-top .leaflet-control{margin-top:6px;}
+    .leaflet-left .leaflet-control-zoom{margin-left:16px;}
+    .leaflet-control-attribution{font-family:'EB Garamond fb',serif;line-height:13px;   /* one line, local face */
+      display:flex;justify-content:flex-end;align-items:flex-end;gap:4px;}
+    .leaflet-control-attribution span{order:1;}
+    /* the Leaflet link ends the line: a 44 px tab in the corner, seen where it takes a touch */
+    .leaflet-control-attribution a{order:2;margin-top:-31px;padding-top:31px;background:var(--panel);}
+    #jbar{gap:4px;padding:2px 8px;}
+    #jbar-btns{gap:4px;}
+    #jbar button{min-width:44px;padding:6px 4px;}
+    #jbar-scrub{height:44px;}
+    .leaflet-bottom .dock{gap:1px;margin-bottom:3px;pointer-events:none;}
+    .dock>*{pointer-events:auto;}
+    .sb-ticks{min-width:max-content;gap:6px;}
+    /* company chips: the 26 px disc in a square 44 px hit box; boxes a hair apart, so a fingertip never snaps across */
+    .strip-lbl{letter-spacing:0;margin:0;}
+    .strip{gap:3px 2px;padding:0 4px;max-width:calc(100vw - 24px);}
+    .panel-open .strip{max-width:calc(100vw - 370px);}
+    .co-chip,.strip-toggle{width:44px;height:44px;flex:0 0 auto;position:relative;border:9px solid transparent;
+      background-clip:padding-box!important;}
+    .co-chip{box-shadow:inset 0 0 0 1.5px rgba(245,236,214,.55);}
+    .strip-toggle{box-shadow:inset 0 0 0 1px var(--line2);}
+    .co-chip{transform:none!important;}   /* no hover swell into the neighbour's box */
+    .co-chip::before,.strip-toggle::before{content:"";position:absolute;inset:-9px;}
+    .leaflet-marker-icon .pad{position:absolute;z-index:-1;left:50%;top:50%;width:44px;height:44px;
+      margin:-22px 0 0 -22px;border-radius:50%;pointer-events:auto;}
+    #map.padless .pad{pointer-events:none;}
+    .offview .pad{display:none;}
+    .sb-ticks,.strip-lbl,.prov-legend,.uncharted-mark,.contents-kicker,.chart-title .ct-sub,.card-type,
+    .card-sess,.rev .when,.chip,.co-beat .bs,.fac-grp,.fac-row .fk,.prov-banner,.prov-arch,#jbar-tstamp,.sug .st,
+    .leaflet-container .leaflet-control-attribution{font-size:12px;}
+    .prov-star{font-size:max(.68em,12px);}
+  }
+  @media (pointer:coarse) and (max-height:500px){
+    /* short screens: the zoom pair lies flat, so the dock never rises over it */
+    .leaflet-left .leaflet-control-zoom{display:flex;}
+    .leaflet-left .leaflet-control-zoom a:first-child{border-radius:2px 0 0 2px;border-bottom:0;border-right:1px solid var(--line2);}
+    .leaflet-left .leaflet-control-zoom a:last-child{border-radius:0 2px 2px 0;}
+  }
+  @media (pointer:coarse) and (max-width:720px) and (max-height:500px) and (orientation:landscape){
+    /* narrow short screens: the groups button stands beside the Company, which ends short of the right-hand controls */
+    .strip{flex-wrap:nowrap;overflow-x:auto;border-radius:8px;}   /* one row, drawn sideways */
+    .strip-lbl{flex:0 0 auto;width:min-content;line-height:14px;}
+    #stage:not(.panel-open) .dock{flex-direction:row;align-items:flex-end;}
+    #stage:not(.panel-open) .grp-btn{white-space:normal;width:84px;}
+    #stage:not(.panel-open) .strip{max-width:calc(100vw - 256px);}
+  }
+  @media (pointer:coarse) and (min-width:560px) and (max-width:720px) and (min-height:340px) and (max-height:500px){
+    #stage:not(.panel-open) .strip{flex-wrap:wrap;}   /* room for two rows: all of the Company in view */
+  }
+  @media (pointer:coarse) and (min-width:641px){
+    .panel-open .prov-legend{width:0;min-width:100%;box-sizing:border-box;}   /* wraps: the layer names set the list's width */
+  }
+  @media (pointer:coarse) and (min-width:721px) and (max-height:500px){
+    /* beside an open card on a short screen: one chip row, the name riding its rim */
+    .panel-open .strip-lbl{position:absolute;left:44px;top:-8px;line-height:14px;padding:0 4px;background:var(--parch);pointer-events:none;}
+    .panel-open .strip{position:relative;}
+    .panel-open .leaflet-right .jrn-ctrl{clear:none;}   /* beside the layers button, clear of the row */
+  }
+  @media (pointer:coarse) and (max-width:640px){
+    .leaflet-bottom .leaflet-control-attribution{width:100vw;text-align:right;}   /* full width, as before */
+    footer{font-size:12px;padding-left:6px;padding-right:6px;letter-spacing:0;}   /* portrait has no side inset */
+    #jbar .sp{display:none;}
+    /* a short journey bar: close beside the scrubber, one row of controls below */
+    #jbar-scrubrow{padding-right:48px;}
+    #jbar-scrub{margin-top:0;margin-bottom:0;}
+    #jbar-close{position:absolute;right:8px;top:24px;}
+    #jbar-btns{gap:2px;}
+    #jbar label{gap:3px;}
+    #jbar select{padding:5px 2px;}
+    #jbar label:has(#jbar-reduce){white-space:normal;width:min-content;line-height:14px;}
+    .panel-open:has(#jbar:not([hidden])) .leaflet-control-zoom{display:flex;}   /* flat, above the bar */
+  }
+  @media (pointer:coarse) and (max-width:374px){
+    #jbar{padding-left:4px;padding-right:4px;}
+    #jbar button{padding-left:2px;padding-right:2px;}
+  }
+  /* ---- the table drawer (A4, A6, A16, A21): on a phone the header keeps one row, the thumb bar
+     holds search, zoom, the layers mark and the handle, and the era, layers list, journey, groups,
+     Company, links and colophon share one standard sheet (no scrim). The script moves the nodes in
+     under the same query and back out of it, so nothing here can reach a desktop. ---- */
+  #tbar,.sheet-handle{display:none;}
+  .sheet-handle{position:relative;padding:0;color:var(--ink2);cursor:grab;touch-action:none;}
+  .sheet-handle::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:12px;margin:-6px 0 0 -13px;
+    background:linear-gradient(currentColor,currentColor) 0 0/100% 2px no-repeat,
+      linear-gradient(currentColor,currentColor) 0 5px/100% 2px no-repeat,
+      linear-gradient(currentColor,currentColor) 0 10px/100% 2px no-repeat;}
+  #panel .sheet-handle::before{width:40px;height:5px;margin:-2.5px 0 0 -20px;border-radius:3px;background:var(--line2);}
+  @media (max-width:640px), (pointer:coarse) and (max-height:500px){
+    header{flex-wrap:nowrap;gap:8px;height:calc(50px + env(safe-area-inset-top));overflow:hidden;
+      padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));}
+    header h1{flex:1 1 auto;min-width:0;font-size:16px;line-height:21px;white-space:nowrap;overflow:hidden;
+      text-overflow:ellipsis;text-align:left;}
+    header .links{flex:0 0 auto;order:0;gap:6px;}
+    header .links a,header .links button{margin:0;}
+    #app>footer{display:none;}
+    #tbar{display:flex;align-items:center;gap:6px;position:relative;z-index:1050;flex:0 0 auto;
+      background:linear-gradient(180deg,var(--panel),var(--panel2));}
+    #tbar .search-wrap{flex:1 1 auto;min-width:0;max-width:none;order:0;}
+    #tbar #search{height:44px;}
+    #tbar #suggest{top:auto;bottom:100%;margin:0 0 4px;max-height:min(280px,50vh);}
+    #tbar .leaflet-control{float:none;clear:none;margin:0;flex:0 0 auto;}
+    #tbar .leaflet-control-zoom{display:flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden;}
+    #tbar .leaflet-control-zoom a{border:0;border-radius:0;}
+    #tbar .leaflet-control-zoom a+a{border-left:1px solid var(--line2);}
+    #tbar .leaflet-control-layers-toggle{display:block;flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line2);
+      border-radius:6px;background:var(--panel) url(vendor/leaflet@1.9.4/dist/images/layers-2x.png) no-repeat 50% 50%/26px 26px;}
+    .sheet-handle{display:block;flex:0 0 auto;}
+    #tbar>.sheet-handle{width:48px;height:48px;border:1px solid var(--line2);border-radius:8px;background:var(--parch2);}
+    #tdrawer{display:none;overflow:hidden auto;overscroll-behavior:contain;
+      padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
+      background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:0 -6px 22px rgba(44,36,24,.35);}
+    #tdrawer:is([data-sheet-stop=half],[data-sheet-stop=full]){display:block;}
+    .td-in{display:flex;flex-direction:column;gap:8px;padding:8px 0 12px;}
+    .td-tools{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;}
+    #tdrawer .leaflet-control{float:none;clear:none;margin:0;}
+    #tdrawer .dock{display:contents;}
+    #tdrawer .era-ctrl{max-width:none;box-shadow:none;}
+    #tdrawer .jrn-ctrl,#tdrawer .grp-btn{box-shadow:none;}
+    #tdrawer .jrn-ctrl button{padding:8px 10px;}
+    #tdrawer .grp-btn{padding:6px 10px;}
+    #tdrawer .strip{flex:1 1 100%;flex-wrap:wrap;overflow:visible;max-width:none;box-shadow:none;border-radius:8px;}
+    #tbar .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px;}
+    #tdrawer .links{margin:0;flex-wrap:wrap;gap:6px;}
+    #tdrawer .links a{margin:0;}
+    #tdrawer .leaflet-control-layers{display:block;box-shadow:none;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;}
+    #tdrawer .leaflet-control-layers-list{display:block;height:auto!important;overflow:visible!important;padding:0;}
+    #tdrawer .leaflet-control-layers-overlays{column-count:2;column-gap:10px;}
+    #tdrawer .leaflet-control-layers label{break-inside:avoid;min-height:44px;display:flex;align-items:center;margin:0;}
+    #tdrawer .prov-legend{width:auto;min-width:0;}
+    #tdrawer footer{display:block;padding:0;background:none;border:0;}
+    #tdrawer .td-row{flex:1 0 auto;min-height:44px;margin:0;padding:8px 10px;cursor:pointer;color:var(--ink);
+      font:16px 'EB Garamond','EB Garamond fb',serif;border:1px solid var(--line2);border-radius:6px;
+      background:linear-gradient(var(--bronze),var(--bronze)) 0 100%/var(--kept,0%) 4px no-repeat var(--parch2);}
+    #tdrawer #tdKeep{flex-basis:100%;}
+    #tdrawer .td-row[hidden]{display:none;}
+    #tdrawer .td-row[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#f5ecd6;}
+    #app:has(#map.chart-mode) :is(#tdrawer .era-ctrl,#tdrawer .jrn-ctrl,#tdrawer .leaflet-control-layers,#tdrawer .dock,
+      #tbar .leaflet-control-layers-toggle){display:none!important;}
+    /* the card is the sheet while it is open: peek shows its kind, name and first action in the thumb's reach */
+    #panel{position:fixed;z-index:1100;max-width:none;}
+    #panel>.sheet-handle{align-self:center;width:96px;height:48px;border:0;background:none;}
+    #panel .sheet-handle::before{top:12px;}
+    .panel-close{top:2px;}
+    .panel-body{padding-top:4px;}
+    .card-plate{margin-top:-4px;}
+    #panel[data-sheet-stop=peek]{min-height:calc(100px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek]>.sheet-handle{margin-bottom:-28px;}
+    #panel[data-sheet-stop=peek] .panel-body{overflow:hidden;padding-top:0;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek] .panel-body>:not(.card-type,.rate-chip,.card-name,.co-head,.peek-act){display:none;}
+    #panel[data-sheet-stop=peek] .card-type{margin-bottom:0;}
+    #panel[data-sheet-stop=peek] .rate-chip{margin-right:40px;}   /* clear of the close control */
+    #panel[data-sheet-stop=peek] :is(.card-name,.co-name,.co-epi){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #panel[data-sheet-stop=peek] .card-name{font-size:22px;line-height:24px;margin:1px 40px -3px 0;padding-bottom:3px;}   /* room for descenders */
+    #panel[data-sheet-stop=peek] .co-head{margin:1px 36px 0 0;gap:8px;}
+    #panel[data-sheet-stop=peek] .co-mono{width:36px;height:36px;font-size:15px;}
+    #panel[data-sheet-stop=peek] .co-name{font-size:20px;margin-bottom:-2px;padding-bottom:2px;}
+    #panel[data-sheet-stop=peek] .co-epi{margin:0;font-size:12.5px;}
+    #panel[data-sheet-stop=peek] .peek-act{margin:4px 0 0;}
+    #panel[data-sheet-stop=peek] .co-line.peek-act{font-size:0;}   /* the links alone */
+    #panel[data-sheet-stop=peek] .co-line.peek-act .co-link{font-size:15px;margin-right:24px;}
+    .panel-open .leaflet-top.leaflet-left,.panel-open .leaflet-bottom.leaflet-left{margin-left:0;}
+  }
+  @media (max-width:640px){
+    #tbar{height:calc(60px + env(safe-area-inset-bottom));border-top:2px solid var(--line2);box-shadow:0 -2px 8px rgba(44,36,24,.2);
+      padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));}
+    #tdrawer{position:absolute;left:0;right:0;bottom:100%;border-top:2px solid var(--line2);border-radius:14px 14px 0 0;}
+    #tdrawer[data-sheet-stop=half]{height:min(46vh,100vh - 110px);height:min(46dvh,100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+    #tdrawer[data-sheet-stop=full]{height:calc(100vh - 110px);height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek]{height:auto;max-height:calc(140px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=full]{height:calc(100% - 50px - env(safe-area-inset-top));}
+    #stage.panel-open #jbar{bottom:calc(var(--card-rise,0px) + 10px);}
+    #stage.panel-open:has(#jbar:not([hidden])) #panel:not([data-sheet-stop=peek]){max-height:calc(100% - 172px - env(safe-area-inset-top));}
+  }
+  @media (min-width:641px) and (pointer:coarse) and (max-height:500px){
+    /* a turned phone: the header and the thumb bar share one row; the sheets stand at the right, half the width at most */
+    #app{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);}
+    header{grid-column:1;grid-row:1;height:calc(50px + env(safe-area-inset-top));}
+    #tbar{grid-column:2;grid-row:1;z-index:1150;height:calc(50px + env(safe-area-inset-top));
+      padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 2px;
+      border-bottom:2px solid var(--line2);box-shadow:0 2px 8px rgba(44,36,24,.25);}
+    #tbar .search-wrap{flex:0 1 189px;}   /* the bar sizes to this: the 16px input would widen it */
+    #tbar #suggest{top:100%;bottom:auto;margin:2px 0 0;}
+    #stage{grid-column:1/-1;grid-row:2;padding-bottom:env(safe-area-inset-bottom);}
+    #tdrawer{position:fixed;top:calc(50px + env(safe-area-inset-top));bottom:0;right:0;width:min(50vw,400px);
+      padding-bottom:env(safe-area-inset-bottom);border-left:2px solid var(--line2);border-radius:12px 0 0 0;}
+    #panel{left:auto;right:0;top:auto;bottom:0;width:min(50vw,400px);height:calc(100% - 50px - env(safe-area-inset-top));
+      transform:translateX(104%);border-right:0;border-left:2px solid var(--line2);border-radius:12px 0 0 0;
+      box-shadow:-6px 0 22px rgba(44,36,24,.35);padding-left:0;padding-right:env(safe-area-inset-right);}
+    #panel:not(.open){visibility:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1),visibility 0s .28s;}
+    .panel-close{right:calc(11px + env(safe-area-inset-right));}
+    #panel[data-sheet-stop=peek]{height:auto;max-height:min(140px + env(safe-area-inset-bottom),100% - 50px - env(safe-area-inset-top));}
+    .panel-open #jbar{left:max(12px,env(safe-area-inset-left));right:calc(min(50vw,400px) + 12px);transform:none;width:auto;
+      bottom:calc(16px + env(safe-area-inset-bottom));}
+  }
+  /* ---- search under a finger (A17): under 16 px iOS zooms the page on focus ---- */
+  @media (pointer:coarse){
+    #search{font-size:16px;}
+    .sug{box-sizing:border-box;min-height:44px;padding-top:12px;padding-bottom:12px;}
+    #suggest,#tbar #suggest{max-height:min(280px,var(--sug-room,50vh));}
   }
 </style>
 </head>
@@ -650,6 +979,8 @@
   <div id="stage">
     <div id="map"></div>
     <aside id="panel" aria-hidden="true" role="dialog" aria-label="Place details">
+      <button id="panelHandle" type="button" class="sheet-handle" data-sheet-handle aria-expanded="false"
+        aria-label="Draw the sheet up or down" title="Draw the sheet up or down"></button>
       <button id="panelClose" class="panel-close" aria-label="Close panel" title="Close">×</button>
       <div id="panelBody" class="panel-body"></div>
     </aside>
@@ -676,7 +1007,22 @@
       </div>
     </div>
   </div>
+  <div id="tbar">
+    <button id="tdHandle" type="button" class="sheet-handle" data-sheet-handle aria-controls="tdrawer" aria-expanded="false"
+      aria-label="Draw the sheet up or down" title="Draw the sheet up or down"></button>
+    <div id="tdrawer" data-sheet data-sheet-stop="peek">
+      <div id="tdIn" class="td-in">
+        <div id="tdTools" class="td-tools"></div>
+        <div id="tdLinks" class="links"></div>
+        <div id="tdLayers"></div>
+      </div>
+    </div>
+  </div>
   <footer>Atlas by the campaign's cartographer · interactive chart for the Tale of the Allhammers</footer>
+  <div id="chooser" class="chooser" role="dialog" aria-label="Which mark is meant?" hidden>
+    <div class="chooser-head">Which mark is meant?<button type="button" class="chooser-x" aria-label="Close the card" title="Close the card">×</button></div>
+    <div class="chooser-list"></div>
+  </div>
   <div id="contents" class="contents" role="dialog" aria-modal="true"
        aria-label="Contents — choose where the chart opens" hidden>
     <div class="contents-inner">
@@ -717,9 +1063,38 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="vendor/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 "use strict";
+var TILES_V=1;function tv(u){return u+(u.indexOf('?')<0?'?t=':'&t=')+TILES_V;}
+// ---- atlas worker (D7): a real host on its own, or ?sw=1 for the tests; never under automation or on localhost
+function swShouldRegister(o){
+  if(!o.hasSW)return false;
+  if(/[?&]sw=1(&|$)/.test(o.search||''))return true;
+  return !!o.isSecureContext&&!o.webdriver&&!/^(localhost|127\.0\.0\.1)$/.test(o.hostname||'');
+}
+function swOn(){
+  return swShouldRegister({hostname:location.hostname,isSecureContext:window.isSecureContext,
+    webdriver:navigator.webdriver,search:location.search,hasSW:!!navigator.serviceWorker});
+}
+(function(){
+  var sw=navigator.serviceWorker;
+  if(!swOn())return;
+  sw.onmessage=function(e){
+    if(!e.data||!e.data.newer||document.getElementById('newer'))return;
+    var b=document.createElement('button');b.id='newer';b.type='button';
+    b.textContent='A newer chart has been drawn — unroll it';
+    var h=document.querySelector('header');if(h)b.style.top=Math.round(h.getBoundingClientRect().bottom+12)+'px';   // below the header and its safe-area pad
+    b.onclick=function(){location.reload();};document.body.appendChild(b);
+  };
+  // first visit: hand the worker what was fetched before it took the page, so those marks are kept
+  sw.addEventListener('controllerchange',function(){var c=sw.controller;if(c)c.postMessage({seen:[location.href]
+    .concat(performance.getEntriesByType('resource').map(function(r){return r.name;}))});});
+  window.addEventListener('load',function(){
+    if(sw.controller)sw.controller.postMessage({ask:1});
+    sw.register('sw.js?tiles='+TILES_V).catch(function(){});
+  });
+})();
 (function(){
   var NZ=4, IMG_W=4390, IMG_H=2188, TILE_W=4608, TILE_H=2304;
   var WIKI_BASE='https://princexizor.ddns.net/';
@@ -765,20 +1140,72 @@
   // city's own cityMaxZ near its footprint, up to Z_STREET. TIER_CEIL keeps the A/B/C
   // reveal tiers pinned to the OLD fixed ceiling so dynamic maxZoom can't jitter them.
   var Z_STREET=11.5, Z_OPEN_MAX=8.0, Z_TIER_D=7.5;
+  // A19: absolute B/C reveal bands, the same zoom on every device (owner q1 a: the
+  // earlier of the two measured desktops, 1366x768@1 and 1440x900@2).
+  var Z_TIER_B=3.4, Z_TIER_C=4.2;
   var TIER_CEIL=RETINA?5:6;
   var FOOT_R={capital:26,town:14,village:9,ruin:8};   // footprint radius, world px, by kind
+
+  // ---- the table drawer (A4, A6, A16, A21): a phone (narrow, or short under a coarse pointer)
+  // keeps a one-row header; the thumb bar holds search, zoom, the layers mark and the handle, and
+  // the era, layers list, journey, groups, Company, links and colophon move into the sheet above
+  // it. Each node remembers its home and goes back when the query stops matching. The bar is
+  // laid out before the map is made, so the fit zoom reads the chart's own height.
+  var PHONE=window.matchMedia?matchMedia('(max-width:640px), (pointer:coarse) and (max-height:500px)'):{matches:false},
+      SIDE=window.matchMedia?matchMedia('(min-width:641px) and (pointer:coarse) and (max-height:500px)'):{matches:false};
+  var tbar=document.getElementById('tbar'), tdrawer=document.getElementById('tdrawer'),
+      tdHandle=document.getElementById('tdHandle'), TDMOVE=[];
+  function tdPlace(x){
+    var on=PHONE.matches, n=x.node;
+    if(on&&n.parentNode!==x.to){x.home=n.parentNode;x.next=n.nextSibling;x.first=!n.previousSibling;
+      x.to.insertBefore(n,x.before||null);}
+    else if(!on&&x.home&&n.parentNode===x.to)
+      x.home.insertBefore(n,x.next&&x.next.parentNode===x.home?x.next:x.first?x.home.firstChild:null);
+    if(x.cb&&x.was!==on){x.was=on;x.cb(on);}
+  }
+  function tdAdd(node,to,before,cb){if(!node)return;var x={node:node,to:to,before:before,cb:cb};TDMOVE.push(x);tdPlace(x);}
+  tdAdd(document.querySelector('header .search-wrap'),tbar,tdHandle);
+  Array.prototype.forEach.call(document.querySelectorAll('header .links a'),function(a){
+    tdAdd(a,document.getElementById('tdLinks'));});
+  tdAdd(document.querySelector('#app>footer'),document.getElementById('tdIn'));
 
   // Map maxZoom starts at Z_STREET (soft ceiling); worldCityUpdate narrows it live.
   // Base tiles upscale past maxNativeZoom into a faint parchment ghost (opacity ~0.12)
   // and the page bg matches, so blank/upscaled tiles beyond the ghost never read as void.
   var map=L.map('map',{crs:L.CRS.Simple,minZoom:0,maxZoom:Z_STREET,
     zoomControl:true,attributionControl:true,maxBoundsViscosity:1.0,
-    zoomSnap:0,zoomDelta:.25,wheelPxPerZoomLevel:80,wheelDebounceTime:20,
+    zoomSnap:0,zoomDelta:window.matchMedia&&matchMedia('(pointer:coarse)').matches?.5:.25,wheelPxPerZoomLevel:80,wheelDebounceTime:20,
     fadeAnimation:true});
+  tdAdd(map.zoomControl.getContainer(),tbar,tdHandle);
+  // the vendored sheet's :hover rules go under (hover:hover) too, or a tap leaves them stuck
+  [].forEach.call(document.styleSheets,function(sh){
+    if(!/leaflet\.css$/.test(sh.href||''))return;
+    try{for(var i=sh.cssRules.length-1;i>=0;i--){
+      var r=sh.cssRules[i], all=(r.selectorText||'').split(','),
+        hov=all.filter(function(x){return /:hover/.test(x);}), rest=all.filter(function(x){return !/:hover/.test(x);});
+      if(!hov.length)continue;
+      sh.insertRule('@media (hover:hover){'+hov.join(',')+'{'+r.style.cssText+'}}',i+1);
+      if(rest.length)r.selectorText=rest.join(','); else sh.deleteRule(i);
+    }}catch(e){}   // an unreadable sheet keeps its own rules
+  });
+  var NOHOVER=!!(window.matchMedia&&matchMedia('(hover:none)').matches);
   // the focusable map div ships with no accessible name/role (Leaflet #9119)
   map.getContainer().setAttribute('role','region');
   map.getContainer().setAttribute('aria-label','Map of the Wide World — arrow keys pan, plus and minus zoom');
   function px(x,y){return map.unproject([x,y],NZ);}
+  // coarse pointers: an invisible 44 px pad on each interactive marker, set once per icon;
+  // it is off while its own mark is out of view
+  if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){
+    var seen=new IntersectionObserver(function(es){es.forEach(function(x){
+      var ic=x.target.closest('.leaflet-marker-icon'); if(ic)ic.classList.toggle('offview',!x.isIntersecting);});});
+    map.on('layeradd',function(e){
+      var ic=e.layer._icon;
+      if(!ic||!ic.classList.contains('leaflet-interactive')||ic.querySelector('.pad'))return;
+      var w=ic.querySelector('.way-label'), a=e.layer.options.icon.options.iconAnchor, p=L.DomUtil.create('i','pad',w||ic);
+      if(!w){p.style.left=a[0]+'px';p.style.top=a[1]+'px';}
+      seen.observe(ic.querySelector('.glyph,.way-label')||ic);
+    });
+  }
   var contentBounds=L.latLngBounds(px(0,0),px(IMG_W,IMG_H));
   var tileBounds=L.latLngBounds(px(0,0),px(TILE_W,TILE_H));
 
@@ -811,10 +1238,13 @@
   // one below the deepest on-disk zoom on retina to avoid 404 tiles at max zoom.
   var ATTR='Agrakh Nīmilkad Utheg · the Tale of the Allhammers';
   function makeBase(path,deepZoom){
-    return L.tileLayer(path+'{z}/{x}/{y}.jpg',{
+    var o={
       minNativeZoom:0,maxNativeZoom:RETINA?deepZoom-1:deepZoom,maxZoom:Z_STREET,
       tileSize:256,noWrap:true,bounds:tileBounds,detectRetina:true,keepBuffer:4,
-      attribution:ATTR});
+      attribution:ATTR};
+    // set only when asked: an undefined key would override Leaflet's own mobile default
+    if(navigator.connection&&navigator.connection.saveData)o.updateWhenIdle=true;
+    return L.tileLayer(path+'{z}/{x}/{y}.jpg?t='+TILES_V,o);
   }
   var BASES={
     modern:makeBase('tiles/',5),
@@ -833,36 +1263,48 @@
   // ---- initial view: vertical-lock so the atlas ALWAYS fills the height ----
   // minZoom is the smallest z with (IMG_H·2^(z−NZ)) ≥ viewport height, snapped up
   // to zoomSnap; below it parchment void would show above/below. Horizontal panning
-  // stays free inside maxBounds (Google-Maps side-scroll feel). fitZoom feeds the
-  // tier system (tierZoom/tierFor/revealZoom), so the reveal tiers ride on it.
+  // stays free inside maxBounds (Google-Maps side-scroll feel). The chart opens at that
+  // fill zoom and fly targets ride on it (relZoom). fitZoom is the floor (minZoom, tier A):
+  // the same, except on an upright touch screen, which may zoom out until the chart's width
+  // fits, letterboxed on parchment.
   function fillZoom(){
     var vh=map.getSize().y||map.getContainer().clientHeight||IMG_H;
     var z=NZ+Math.log(vh/IMG_H)/Math.LN2;   // IMG_H·2^(z−NZ) = vh
     var snap=0.05;                          // fine quantum: near-exact fill, zoom itself is continuous
     return Math.ceil(z/snap)*snap;
   }
+  var UPRIGHT=window.matchMedia?matchMedia('(pointer:coarse) and (orientation:portrait)'):{matches:false};
+  function floorZoom(fill){
+    if(!UPRIGHT.matches)return fill;
+    var vw=map.getSize().x||map.getContainer().clientWidth||IMG_W;
+    return Math.min(fill,NZ+Math.log(vw/IMG_W)/Math.LN2);
+  }
   var EPESHU=[1222,1404];                   // Leponnia/Epēshu — initial centre
-  var fitZoom=fillZoom();
+  var openZoom=fillZoom(), fitZoom=floorZoom(openZoom);
   map.setMinZoom(fitZoom);
   map.setMaxBounds(contentBounds);          // exact atlas rectangle, viscosity 1.0
-  map.setView(px(EPESHU[0],EPESHU[1]),fitZoom,{animate:false});
+  map.setView(px(EPESHU[0],EPESHU[1]),openZoom,{animate:false});
   map.panInsideBounds(contentBounds,{animate:false});  // close the 1px clamp seam
   // keep it filled across viewport resizes (never leave void at min zoom)
   var _rzT;
-  window.addEventListener('resize',function(){
-    clearTimeout(_rzT);
-    _rzT=setTimeout(function(){
-      map.invalidateSize({animate:false});
-      if(CHART.on){                       // keep the chart height-filled; leave the world alone
-        var cz=fillZoomAt(CHART.def.h,CHART.atZoom); if(cz>map.getMaxZoom())cz=map.getMaxZoom();
-        map.setMinZoom(cz);
-        if(map.getZoom()<cz)map.setView(CHART.cb.getCenter(),cz,{animate:false});
-        return;
-      }
-      fitZoom=fillZoom(); map.setMinZoom(fitZoom);
-      if(map.getZoom()<fitZoom)map.setView(px(EPESHU[0],EPESHU[1]),fitZoom,{animate:false});
-      updScale(); updTier();
-    },180);
+  function refit(){
+    map.invalidateSize({animate:false});
+    if(CHART.on){                         // keep the chart height-filled; leave the world alone
+      var cz=fillZoomAt(CHART.def.h,CHART.atZoom); if(cz>map.getMaxZoom())cz=map.getMaxZoom();
+      map.setMinZoom(cz);
+      if(map.getZoom()<cz)map.setView(CHART.cb.getCenter(),cz,{animate:false});
+      return;
+    }
+    openZoom=fillZoom(); fitZoom=floorZoom(openZoom); map.setMinZoom(fitZoom);
+    if(map.getZoom()<fitZoom)map.setView(px(EPESHU[0],EPESHU[1]),fitZoom,{animate:false});
+    updScale(); updTier();
+  }
+  window.addEventListener('resize',function(){ clearTimeout(_rzT); _rzT=setTimeout(refit,180); });
+  // the metric-matched fallbacks keep the startup box at most widths; where a line still wraps
+  // differently once the web faces land, re-fit to the real box
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){
+    var c=map.getContainer(),s=map.getSize();
+    if(c.clientWidth!==s.x||c.clientHeight!==s.y)refit();
   });
 
   // ---- Mac trackpad gestures (spec WW): Google/Apple-Maps wheel convention ----
@@ -1012,7 +1454,7 @@
   var CHART={on:false,name:null,def:null,atZoom:0,layer:null,poiLayer:null,
     cb:null,pois:null,cpx:null,titleCtrl:null,backCtrl:null,save:null};
   function detailKey(name){return DETAIL[name]?name:(DETAILFOLD[fold(name)]||null);}
-  function artFor(name){return LOCART[name]||LOCARTFOLD[fold(name)]||null;}
+  function artFor(name){var a=LOCART[name]||LOCARTFOLD[fold(name)]||null;return a&&tv(a);}
 
   function pageFor(name){
     if(WIKI[name])return WIKI[name];
@@ -1027,15 +1469,205 @@
   var panel=document.getElementById('panel'),
       panelBody=document.getElementById('panelBody'),
       stage=document.getElementById('stage');
+  var chooser=document.getElementById('chooser'), chooserList=chooser.querySelector('.chooser-list');
+  function shutChooser(){
+    if(panel.classList.contains('veiled')){panel.classList.remove('veiled');
+      if(panel.classList.contains('open'))panel.setAttribute('aria-hidden','false');}
+    if(!chooser.hidden){chooser.hidden=true;chooserList.textContent='';}}
   document.getElementById('panelClose').addEventListener('click',closePanel);
   function showPanel(html){
+    shutChooser(); lightRealm();
+    var was=panel.classList.contains('open');
     panelBody.innerHTML=html; panelBody.scrollTop=0;
+    var act=panelBody.querySelector(':scope>.chart-btn,:scope>.jrow,:scope>.co-line>.co-link,:scope>.card-wiki,:scope>.co-link,:scope>.fac-row');
+    if(act)(act.parentNode===panelBody?act:act.parentNode).classList.add('peek-act');   // what a phone's peek keeps
     panel.classList.add('open'); stage.classList.add('panel-open');
     panel.setAttribute('aria-hidden','false');
+    if(PHONE.matches){if(!was)cardStop('peek');drawerStop('peek');}   // a card opens at peek, the table sheet goes down
+    jbarRide();
   }
+  // ---- standard sheets (phones): peek, half, full; no scrim, so the chart pans at peek. The open
+  // card is the sheet; otherwise the table drawer is. A turned phone has no full: its sheets stand
+  // at the right edge, and half already reaches the header.
+  var STOPS=['peek','half','full'], lcOpen=false,
+      panelHandle=document.getElementById('panelHandle'), tdLayers=document.getElementById('tdLayers');
+  function drawerStop(k){
+    var was=tdrawer.getAttribute('data-sheet-stop');
+    if(k==='peek')tdrawer.scrollTop=0;   // before the sheet hides: a box that is not displayed keeps its offset
+    tdrawer.setAttribute('data-sheet-stop',k); tdHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
+    if(k!=='peek'&&(!was||was==='peek'))tdrawer.scrollTop=0;
+    if(k==='peek'&&lcOpen){lcOpen=false;if(layersCtrl)layersCtrl.collapse();}
+    if(k!=='peek'&&PHONE.matches)tdRows();
+  }
+  function cardStop(k){
+    panel.setAttribute('data-sheet-stop',k); panelHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
+    if(k!=='half')panelBody.scrollTop=0;
+    jbarRide();
+  }
+  function sheetNow(){return panel.classList.contains('open')?'card':'drawer';}
+  var SHEET={stop:function(k){
+    var card=sheetNow()==='card';
+    if(k==null)return (card?panel:tdrawer).getAttribute('data-sheet-stop');
+    if(STOPS.indexOf(k)<0)return null;
+    if(SIDE.matches&&k==='full')k='half';
+    if(card)cardStop(k);else drawerStop(k);
+    return k;}};
+  function sheetWire(h,el,set,shut){   // a press steps the sheet up (and from the top back down); a drag moves it by stops
+    var y0=null,dragged=false;
+    function step(d){var i=STOPS.indexOf(el.getAttribute('data-sheet-stop')),top=SIDE.matches?1:2;
+      i=d==null?(i>=top?0:i+1):Math.max(0,Math.min(top,i+d));set(STOPS[i]);}
+    h.addEventListener('pointerdown',function(e){y0=e.clientY;dragged=false;
+      try{h.setPointerCapture(e.pointerId);}catch(x){}});   // a mouse drag ends off the handle too
+    h.addEventListener('pointermove',function(e){if(y0!=null&&Math.abs(e.clientY-y0)>12)dragged=true;});
+    h.addEventListener('pointerup',function(e){if(y0==null)return;var dy=e.clientY-y0;y0=null;
+      if(!dragged)return;var n=Math.max(1,Math.round(Math.abs(dy)/120));
+      // drawn down past peek, the card closes
+      if(shut&&dy>=60&&n>STOPS.indexOf(el.getAttribute('data-sheet-stop')))shut();else step(dy<0?n:-n);});
+    h.addEventListener('pointercancel',function(){y0=null;});
+    h.addEventListener('click',function(){if(dragged){dragged=false;return;}step(null);});
+  }
+  sheetWire(tdHandle,tdrawer,drawerStop);
+  sheetWire(panelHandle,panel,cardStop,closePanel);
+  function tdMode(on){
+    var pc=document.getElementById('panelClose');
+    pc.setAttribute('aria-label',on?'Close the card':'Close panel'); pc.title=on?'Close the card':'Close';
+    if(on){panel.setAttribute('data-sheet','');if(!panel.hasAttribute('data-sheet-stop'))cardStop('peek');}
+    else{panel.removeAttribute('data-sheet');panel.removeAttribute('data-sheet-stop');drawerStop('peek');}
+  }
+  if(PHONE.matches)tdMode(true);
+  function tdAll(){   // back home in reverse, so nodes that left one parent together keep their order
+    var on=PHONE.matches;(on?TDMOVE:TDMOVE.slice().reverse()).forEach(tdPlace);tdMode(on);}
+  if(PHONE.addEventListener)PHONE.addEventListener('change',tdAll);else if(PHONE.addListener)PHONE.addListener(tdAll);
+  document.getElementById('search').addEventListener('focus',function(){if(PHONE.matches)drawerStop('peek');});
+  map.on('click',function(){if(PHONE.matches)drawerStop('peek');});
+  function tdControls(){   // after the era, layers, journey and Company controls exist
+    var tools=document.getElementById('tdTools');
+    tdAdd(document.querySelector('#map .era-ctrl'),tools);
+    tdAdd(document.querySelector('#map .jrn-ctrl'),tools);
+    tdAdd(document.querySelector('#map .dock'),tools);
+    var jc=document.querySelector('.jrn-ctrl');
+    if(jc)jc.addEventListener('click',function(){if(PHONE.matches)drawerStop('peek');});
+    if(!layersCtrl)return;
+    var lc=layersCtrl.getContainer(), lk=layersCtrl._layersLink,
+        hov={mouseenter:layersCtrl._expandSafely,mouseleave:layersCtrl.collapse};
+    tdAdd(lc,tdLayers,null,function(on){(on?L.DomEvent.off:L.DomEvent.on)(lc,hov,layersCtrl);});
+    tdAdd(lk,tbar,tdHandle,function(on){
+      lk.title=on?'Layers of the chart':'Layers';
+      if(on)lk.setAttribute('aria-label','Layers of the chart');else lk.removeAttribute('aria-label');});
+    // the layers mark opens the sheet on the list; folding the list lets the sheet down again
+    new MutationObserver(function(){
+      if(!PHONE.matches)return;
+      var open=lc.classList.contains('leaflet-control-layers-expanded');
+      if(open&&!lcOpen){lcOpen=true;
+        drawerStop(SIDE.matches?'half':'full');tdrawer.scrollTop=tdLayers.offsetTop-8;}
+      else if(!open&&lcOpen){lcOpen=false;drawerStop('peek');}
+    }).observe(lc,{attributes:true,attributeFilter:['class']});
+  }
+  // ---- kept for the table: two sheet rows, made when the sheet first opens. They stand after the
+  // links, so the layers list keeps the place the layers mark opens on. The pack is sized from
+  // the offline manifest and stored under sw.js's cache names; nothing moves before the press. It is
+  // the shell, this era's tiles for map zoom 0-4, the open (else the party's) city plate and any open chart.
+  var tdMade=false, keepBtn=null, keepBusy=false, keepManifest=null, keepMiss=[], keepSize=0, keepWhole=0;
+  function tdRow(id,text){
+    var b=L.DomUtil.create('button','td-row');b.id=id;b.type='button';b.textContent=text;
+    document.getElementById('tdLinks').appendChild(b);return b;
+  }
+  function tdRows(){
+    if(!tdMade){tdMade=true;litInit();keepInit();}
+    keepRefresh();
+  }
+  function keepInit(){
+    if(!window.caches||!swOn())return;
+    keepBtn=tdRow('tdKeep','');keepBtn.hidden=true;keepBtn.onclick=keepPress;
+    tdrawer.addEventListener('change',keepRefresh);   // another era is another chart
+  }
+  function keepPack(files){
+    var era=curBase===BASES.war?'-war':curBase===BASES.imperial?'-imperial':'',
+        tiles=new RegExp('^tiles'+era+'/['+(RETINA?'1-5':'0-4')+']/'), city={}, tree=null;
+    function add(u){if(u&&u.indexOf('art/')===0)city[u.split('?')[0]]=1;}
+    var last=ROUTE[ROUTE.length-1], reg=CITYREG[CITYVIEW.name||cityAnchorKey(last&&last.name)];
+    if(reg){add(reg.url);add(PREVIEW[reg.url]);}
+    if(CHART.on){if(CHART.def.kind==='tiles')tree=CHART.def.path+'/';else city[CHART.def.path]=1;}
+    return files.filter(function(f){var p=f.path;
+      return p==='index.html'||tiles.test(p)||city[p]||(tree&&p.indexOf(tree)===0)||
+        /^data\/(?!lexicon)|^vendor\/(?!.*(LICENSE|SHA256SUMS))/.test(p);
+    }).map(function(f){var p=f.path, page=p==='index.html', data=/^data\//.test(p);
+      return {n:f.bytes, c:page?'atlas-shell':data?'atlas-data':'atlas-raster-t'+TILES_V,
+        u:page?location.origin+location.pathname:new URL(data||/^vendor\//.test(p)?p:tv(p),location.href).href};
+    });
+  }
+  function keepFill(part){keepBtn.style.setProperty('--kept',Math.round(part*100)+'%');}
+  function keepRefresh(){
+    if(!keepBtn||keepBusy)return;
+    if(!keepManifest)keepManifest=getJSON('data/offline-manifest.json');
+    var s=navigator.storage;
+    Promise.all([keepManifest,
+      Promise.all(['atlas-shell','atlas-data','atlas-raster-t'+TILES_V].map(function(n){
+        return caches.open(n).then(function(c){return c.keys();});})),
+      s&&s.persisted?s.persisted().catch(function(){return false;}):false
+    ]).then(function(r){
+      if(!r[0]||!r[0].files){keepManifest=null;return;}
+      if(keepBusy)return;
+      var have=new Set(), pack=keepPack(r[0].files), sum=function(a){return a.reduce(function(t,x){return t+x.n;},0);};
+      r[1].forEach(function(keys){keys.forEach(function(q){have.add(q.url);});});
+      keepMiss=pack.filter(function(x){return !have.has(x.u);});
+      keepSize=sum(keepMiss);
+      // the size that still has to travel; once all of the same pack is here, the offer stands as made
+      var whole=sum(pack);
+      // two significant figures keep the quoted size within 5% of what the press fetches
+      if(keepSize||whole!==keepWhole)keepBtn.textContent='Keep this chart for the table — about '+
+        Number(((keepSize||whole)/1e6).toPrecision(2))+' MB';
+      keepWhole=whole;
+      keepFill(keepMiss.length?0:1);
+      keepBtn.hidden=!keepMiss.length&&r[2];
+    }).catch(function(){});
+  }
+  function keepPress(){
+    if(keepBusy)return;
+    keepBusy=true;keepBtn.setAttribute('aria-busy','true');
+    var s=navigator.storage, firm=s&&s.persist?s.persist().catch(function(){}):null,
+        list=keepMiss, i=0, done=0;
+    function next(){
+      var x=list[i++];if(!x)return null;
+      return fetch(x.u).then(function(r){
+        if(r.status!==200||r.type!=='basic')throw r.status;
+        return caches.open(x.c).then(function(c){return c.put(x.u,r);});
+      }).then(function(){done+=x.n;keepFill(done/keepSize);},function(){}).then(next);
+    }
+    Promise.all([firm,next(),next(),next(),next(),next(),next()]).then(function(){
+      keepBusy=false;keepBtn.removeAttribute('aria-busy');keepRefresh();});
+  }
+  // the screen stays awake while the row is pressed; the lock is let go when hidden and taken again after
+  function litInit(){
+    if(!('wakeLock' in navigator&&window.isSecureContext))return;
+    var b=tdRow('tdLit','Keep the chart lit'), want=false, lock=null;
+    function paint(){b.setAttribute('aria-pressed',want?'true':'false');}
+    function quit(l){l.release().catch(function(){});}
+    function take(){
+      if(!want||lock||document.visibilityState!=='visible')return;
+      navigator.wakeLock.request('screen').then(function(l){
+        if(!want||lock||document.visibilityState!=='visible'){quit(l);return;}
+        lock=l;l.addEventListener('release',function(){if(lock===l)lock=null;});
+      },function(){want=false;paint();});
+    }
+    function drop(){if(lock){var l=lock;lock=null;quit(l);}}
+    b.onclick=function(){want=!want;paint();if(want)take();else drop();};
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible')take();else drop();});
+    paint();
+  }
+  // the journey bar rides above an open card (the card sheet now stands on the viewport, over the thumb bar)
+  function jbarRide(){
+    if(!PHONE.matches&&!stage.style.getPropertyValue('--card-rise'))return;
+    var rise=PHONE.matches&&panel.classList.contains('open')?Math.max(0,stage.getBoundingClientRect().bottom-(innerHeight-panel.offsetHeight)):0;
+    stage.style.setProperty('--card-rise',rise+'px');
+  }
+  if(window.ResizeObserver)new ResizeObserver(jbarRide).observe(panel);
   function closePanel(){
+    lightRealm();
     panel.classList.remove('open'); stage.classList.remove('panel-open');
     panel.setAttribute('aria-hidden','true');
+    jbarRide();
     stopJourney();
     if(CHART.on)setHash('#chart='+encodeURIComponent(CHART.name));
     else history.replaceState(null,'',location.pathname+location.search);
@@ -1137,7 +1769,7 @@
     if(i<0||i>=ROUTE.length)return;
     if(jrn.on&&JSTOPS.length){jStopTo(i);return;}   // journey mode: walk the traveller to that stop
     var p=ROUTE[i],c=clampToFrame(p.x,p.y);
-    map.flyTo(px(c.x,c.y),Math.max(map.getZoom(),tierZoom('c')),{duration:1.2,easeLinearity:.25});
+    map.flyTo(px(c.x,c.y),Math.max(map.getZoom(),flyZoom('c')),{duration:1.2,easeLinearity:.25});
     openWaypoint(i);
   }
 
@@ -1155,7 +1787,8 @@
     '⚑ The Company',' ⚑ Origin homelands',' ⋯ Origin trails','⛊ Faction seats',
     '≈ Ways & Waters',' ⛵ Sea lanes',' ⌖ Named ways'];
   var THEMES={
-    whole:function(){DEFAULT_ON.forEach(layerOn);layerOff(' ◌ District borders');},
+    whole:function(){DEFAULT_ON.forEach(layerOn);layerOff(' ◌ District borders');
+      if(UPRIGHT.matches&&!CHART.on)map.fitBounds(contentBounds,{animate:false});},
     realms:function(){
       layerOn('⚑ Realm Boundaries');layerOn('✦ Major Regions');layerOn('◆ Minor Regions');
       CO_LABELS.forEach(layerOff);WW_LABELS.forEach(layerOff);},
@@ -1202,18 +1835,23 @@
   };
   var LAYERS={}, LESSER=L.layerGroup();   // LESSER: traced-census 'Lesser settlements' (tier C only)
 
-  // tier boundary zooms, relative to the (viewport-dependent) fit zoom so tiers
-  // A/B/C are all reachable within [minZoom,maxZoom]; the fit view sits in tier A
-  // and the range up to maxZoom is split into thirds.
+  // tier boundary zooms: A from the fit zoom, B/C absolute (never below the fit zoom)
   function tierZoom(t){
-    var range=TIER_CEIL-fitZoom;                 // pinned to the fixed atlas ceiling, not
-    if(range<=0)return fitZoom;                   // the live dynamic maxZoom (see constants)
-    return t==='c'?fitZoom+2*range/3:t==='b'?fitZoom+range/3:fitZoom;
+    return t==='c'?Math.max(Z_TIER_C,fitZoom):t==='b'?Math.max(Z_TIER_B,fitZoom):fitZoom;
   }
+  // the old relative bands: thirds of fill..TIER_CEIL (the fixed atlas ceiling, not
+  // the live dynamic maxZoom). Flies keep them so no fly target moves, and never
+  // land short of the revealed tier.
+  function relZoom(t){
+    var range=TIER_CEIL-openZoom;
+    if(range<=0)return openZoom;
+    return t==='c'?openZoom+2*range/3:t==='b'?openZoom+range/3:openZoom;
+  }
+  function flyZoom(t){return Math.max(relZoom(t),tierZoom(t));}
   function revealZoom(type){
     // broad features read at tier B; points reveal fully (labels + waypoints) at tier C
     var t=(type==='Major Regions'||type==='Bodies of Water')?'b':'c';
-    return Math.max(map.getZoom(),tierZoom(t));
+    return Math.max(map.getZoom(),flyZoom(t));
   }
   function flyToMarker(m){
     map.flyTo(m._mk.getLatLng(),revealZoom(m.type),{duration:.9,easeLinearity:.25});
@@ -1251,6 +1889,7 @@
   // lesser pins swell as the cursor nears — a proximity 'lens' over the printed ○/◉,
   // rAF-throttled so the mousemove flood collapses to one paint per frame (LESSER only)
   (function(){
+    if(NOHOVER)return;
     var mc=map.getContainer(),pend=null,raf=0;
     function apply(){
       raf=0; if(!pend)return; var p=pend; pend=null;
@@ -1322,6 +1961,13 @@
     return g;
   }
 
+  var litRealm=[];
+  function realmLook(poly,on){poly.setStyle({fillOpacity:on?.42:.22,weight:on?2.4:1.5});}
+  function lightRealm(polys){
+    litRealm.forEach(function(p){realmLook(p,false);});
+    litRealm=polys||[];
+    litRealm.forEach(function(p){realmLook(p,true);});
+  }
   function buildRealms(gj){
     if(!gj||!gj.features||!gj.features.length)return null;
     var g=L.layerGroup();
@@ -1331,6 +1977,7 @@
       var geom=f.geometry;if(!geom)return;
       var polys=geom.type==='MultiPolygon'?geom.coordinates:
                 geom.type==='Polygon'?[geom.coordinates]:[];
+      var parts=[];
       polys.forEach(function(rings){
         var latlngs=rings.map(function(ring){
           return ring.map(function(c){return px(c[0],c[1]);});
@@ -1338,9 +1985,12 @@
         var poly=L.polygon(latlngs,{color:col,weight:1.5,opacity:.7,
           fillColor:col,fillOpacity:.22,pane:'pRealm'});
         if(name)poly.bindTooltip(esc(name),{sticky:true,className:'realm-tip',direction:'top'});
-        poly.on('mouseover',function(){poly.setStyle({fillOpacity:.42,weight:2.4});});
-        poly.on('mouseout',function(){poly.setStyle({fillOpacity:.22,weight:1.5});});
-        poly.on('click',function(){openRealm(name);});
+        if(!NOHOVER){
+          poly.on('mouseover',function(){realmLook(poly,true);});
+          poly.on('mouseout',function(){realmLook(poly,false);});
+        }
+        poly.on('click',function(){openRealm(name); if(NOHOVER)lightRealm(parts);});
+        parts.push(poly);
         g.addLayer(poly);
       });
     });
@@ -1478,7 +2128,7 @@
     return ((w[0]?w[0][0]:'?')+(w[1]?w[1][0]:'')).toUpperCase();}
   function slugUrl(s){return WIKI_BASE+String(s).split('/').map(encodeURIComponent).join('/');}
   function flyTo(x,y,t){var c=clampToFrame(x,y);
-    map.flyTo(px(c.x,c.y),Math.max(map.getZoom(),tierZoom(t||'c')),
+    map.flyTo(px(c.x,c.y),Math.max(map.getZoom(),flyZoom(t||'c')),
     {duration:.9,easeLinearity:.25});}
   function alignColor(a){return a==='ally'?'#5a6b34':a==='foe'?'#8a3c28':
     a==='tension'?'#8a6224':'#7a6a53';}
@@ -1730,11 +2380,11 @@
     var cpx=function(x,y){return map.unproject([x,y],atZoom);}; CHART.cpx=cpx;
     var cb=L.latLngBounds(cpx(0,0),cpx(def.w,def.h)); CHART.cb=cb;
     if(def.kind==='tiles'){
-      CHART.layer=L.tileLayer(def.path+'/{z}/{x}/{y}.jpg',{
+      CHART.layer=L.tileLayer(def.path+'/{z}/{x}/{y}.jpg?t='+TILES_V,{
         minNativeZoom:0,maxNativeZoom:RETINA?def.maxz-1:def.maxz,maxZoom:def.maxz+1,
         tileSize:256,noWrap:true,bounds:cb,detectRetina:true,keepBuffer:4,attribution:ATTR});
     }else{
-      CHART.layer=L.imageOverlay(def.path,cb,{attribution:ATTR});
+      CHART.layer=L.imageOverlay(tv(def.path),cb,{attribution:ATTR});
     }
     CHART.layer.addTo(map);
     var minZ=fillZoomAt(def.h,atZoom);
@@ -1788,6 +2438,8 @@
     map.setView(s.center,s.zoom,{animate:false});
     map.options.zoomSnap=sn;
     map.setMaxBounds(s.maxBounds);
+    // a touch screen may have turned while the chart was open: the saved floor is then stale
+    if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)refit();
     updTier(); updScale(); worldOpacityUpdate(); worldCityUpdate();  // re-establish meshed world
     if(!(s.hash&&/(?:place|company|faction)=/.test(s.hash)&&restorePanel(s.hash)))
       closePanel();
@@ -1949,6 +2601,26 @@
     return g;
   }
 
+  // ---- 720 px previews of the canon plates: a touch screen unrolls the small sheet first,
+  // then the same full file replaces it. A fine pointer asks for the full plate at once. ----
+  var PREVIEW={};
+  PREVIEW[tv('art/overlay-Epeshu.jpg')]=tv('art/overlay-Epeshu-720.jpg');
+  PREVIEW[tv('art/overlay-Summarch.jpg')]=tv('art/overlay-Summarch-720.jpg');
+  function cityPlate(url,cb,o){
+    var small=window.matchMedia&&matchMedia('(pointer:coarse)').matches&&PREVIEW[url];
+    var ov=L.imageOverlay(small||url,cb,o);
+    if(small){
+      var full=function(){
+        ov.off('load error',full);             // before setUrl, which fires load again
+        var im=new Image();
+        im.onload=im.onerror=function(){ov.setUrl(url);};
+        im.src=url;
+      };
+      ov.on('load error',full);
+    }
+    return ov;
+  }
+
   // ---- instantiate / GC the single active city overlay + its POIs ----
   function ensureCityOverlay(name){
     var key=name?cityAnchorKey(name):null;
@@ -1966,7 +2638,7 @@
     if(!ov){
       var box=cityBox(a,reg.w,reg.h);
       var cb=L.latLngBounds(px(box.x0,box.y0),px(box.x1,box.y1));
-      ov=L.imageOverlay(reg.url,cb,{pane:'pCity',opacity:0,interactive:false,attribution:ATTR});
+      ov=cityPlate(reg.url,cb,{pane:'pCity',opacity:0,interactive:false,attribution:ATTR});
       lruPut(key,ov);
     }
     ov.setOpacity(overlayOpacity(map.getZoom()));
@@ -2068,7 +2740,7 @@
   function registerCityOverlay(name,img,opts){
     opts=opts||{};
     var url,w=opts.w,h=opts.h;
-    if(typeof img==='string')url=img;
+    if(typeof img==='string')url=/^art\//.test(img)?tv(img):img;
     else if(img&&img.toDataURL){url=img.toDataURL('image/webp',0.85);
       // Safari can't encode webp; png also keeps the vignette's alpha
       if(url.indexOf('data:image/webp')!==0)url=img.toDataURL('image/png');
@@ -2958,7 +3630,7 @@
       var im=new Image();
       im.onload=function(){c.drawImage(im,tx*256-ox,ty*256-oy);one();};
       im.onerror=one;
-      im.src='tiles/5/'+tx+'/'+ty+'.jpg';
+      im.src=tv('tiles/5/'+tx+'/'+ty+'.jpg');
     })(tx,ty);
   }
 
@@ -3413,6 +4085,7 @@
         '<span class="st">'+esc(sub)+'</span></div>';
     }).join('');
     sugEl.className='on';
+    sugFit();
     Array.prototype.forEach.call(sugEl.children,function(el){
       el.addEventListener('mousedown',function(e){e.preventDefault();
         pick(sugItems[+el.getAttribute('data-i')]);});
@@ -3451,6 +4124,15 @@
     hits.sort(function(a,b){return fold(a.name).indexOf(q)-fold(b.name).indexOf(q);});
     renderSug(hits.slice(0,10));
   }
+  // the iOS keyboard shrinks and scrolls only the visual viewport, so CSS units never see it: the
+  // list takes the room on the roomier side of the input, whichever way it opens
+  var VV=window.matchMedia&&matchMedia('(pointer:coarse)').matches&&window.visualViewport;
+  function sugFit(){
+    if(!VV)return;
+    var r=searchEl.getBoundingClientRect(), top=r.top-VV.offsetTop;
+    sugEl.style.setProperty('--sug-room',Math.max(44,top-8,VV.height-top-r.height-8)+'px');
+  }
+  if(VV){VV.addEventListener('resize',sugFit);VV.addEventListener('scroll',sugFit);}
   searchEl.addEventListener('input',function(){doSearch(this.value);});
   searchEl.addEventListener('keydown',function(e){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
@@ -3492,6 +4174,106 @@
   // nearest-city / instantiate / GC / setMaxZoom only on zoomend+moveend (never mid-fly).
   map.on('zoom zoomend moveend',worldOpacityUpdate);
   map.on('zoomend moveend',worldCityUpdate);
+
+  // ---- coarse-pointer tap resolver (R7): glyph centres within 22 px decide. One opens its
+  // own card, two or more raise the chooser (nearest first); none opens no mark, though a
+  // printed name still opens its own and a visible line or fill keeps its own click.
+  (function(){
+    var CQ=window.matchMedia&&matchMedia('(pointer:coarse)'),
+      KIND={pSettle:'settlement',pLesser:'lesser settlement',pMajor:'region',pMinor:'region',
+        pWater:'water',pMtn:'mountains',pOrigin:'company',pFaction:'faction',pRouteWp:'waypoint',
+        pLane:'sea lane',pWay:'road'};
+    function nameOf(ic){return (ic.getAttribute('aria-label')||ic.getAttribute('title')||ic.textContent).replace(/ — .*$/,'').trim();}
+    // a pad never decides: read what lies under the finger without pads
+    function under(t,x,y){
+      if(t.className!=='pad')return t;
+      var mc=map.getContainer(); mc.classList.add('padless'); var u=document.elementFromPoint(x,y)||t; mc.classList.remove('padless');
+      return u;
+    }
+    function inR(el,x,y){var r=el&&el.offsetWidth&&el.getBoundingClientRect();
+      return !!r&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;}
+    function near(x,y,mi){
+      var out=[];
+      map.eachLayer(function(l){
+        var ic=l._icon; if(!ic||!ic.classList.contains('leaflet-interactive'))return;
+        var g=ic.querySelector('.glyph')||ic, r=g.getBoundingClientRect();
+        if(!r.width||getComputedStyle(g).visibility!=='visible')return;
+        var d=Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y),
+          w=ic.querySelector('.way-label'), q=w&&w.getBoundingClientRect();
+        if(q&&q.width)d=Math.min(d,Math.hypot(q.left+q.width/2-x,q.top+q.height/2-y));
+        var c=d<=22,
+          lb=ic===mi&&inR(ic.querySelector('.lbl'),x,y);   // the printed name under the finger
+        if(lb||inR(ic.querySelector('.way-label'),x,y))d=0;   // a road's name chip is its own glyph
+        if(d<=22)out.push({l:l,d:d,ic:ic,c:c,lb:lb});
+      });
+      return out.sort(function(a,b){return a.d-b.d;});
+    }
+    // a fired click opens the layer's tooltip; only a finger on that icon ever leaves it
+    function go(l,e,on){shutChooser();l.fire('click',{originalEvent:e,latlng:l.getLatLng()});
+      if(!on&&l.closeTooltip)l.closeTooltip();}
+    // a finger held on a mark names it and opens nothing; the name stays till the next touch or move
+    var holdT=0, holdAt=null, peekTip=null, held=false;
+    function holdOff(){clearTimeout(holdT); holdT=0;}
+    function unpeek(){if(peekTip){map.removeLayer(peekTip); peekTip=null;}}
+    function peek(t){
+      var x=holdAt.x, y=holdAt.y, h=near(x,y,under(t,x,y).closest('.leaflet-marker-icon'))[0];
+      holdT=0; if(!h)return;
+      var own=h.l.getTooltip&&h.l.getTooltip(); if(own)h.l.closeTooltip();
+      held=true;
+      peekTip=L.tooltip({direction:'top',offset:[0,-12],className:'mk-tip peek',opacity:1})
+        .setLatLng(h.l.getLatLng()).setContent(own?own.getContent():esc(nameOf(h.ic))).addTo(map);
+    }
+    document.addEventListener('pointerdown',function(e){
+      holdOff(); unpeek(); held=false;
+      var t=e.target;
+      if(!CQ||!CQ.matches||!e.isPrimary||e.pointerType==='mouse'||!map.getContainer().contains(t)||!t.closest('.leaflet-map-pane'))return;
+      holdAt={x:e.clientX,y:e.clientY};
+      holdT=setTimeout(function(){peek(t);},500);
+    },true);
+    document.addEventListener('pointermove',function(e){
+      if(holdT&&e.isPrimary&&Math.hypot(e.clientX-holdAt.x,e.clientY-holdAt.y)>10)holdOff();},true);
+    document.addEventListener('pointerup',holdOff,true);
+    document.addEventListener('pointercancel',holdOff,true);
+    map.on('movestart zoomstart',function(){holdOff(); unpeek();});
+    map.getContainer().addEventListener('contextmenu',function(e){if(holdT||held)e.preventDefault();});
+    map.getContainer().addEventListener('click',function(e){
+      if(held){held=false; e.preventDefault(); e.stopPropagation(); return;}   // the click that ends a long press
+      if(!CQ||!CQ.matches||(map.dragging&&map.dragging.moved()))return;
+      var t=e.target; if(!t.closest||!t.closest('.leaflet-map-pane'))return;
+      var u=under(t,e.clientX,e.clientY);
+      var mi=u.closest('.leaflet-marker-icon'), hits=near(e.clientX,e.clientY,mi);
+      if(!hits.length){
+        if(u!==t){e.stopPropagation(); u.dispatchEvent(new MouseEvent('click',e)); return;}   // hand it to what lies under
+        if(mi&&!inR(mi.querySelector('.lbl'),e.clientX,e.clientY)&&!inR(mi.querySelector('.way-label'),e.clientX,e.clientY))
+          e.stopPropagation();
+        return;
+      }
+      e.preventDefault(); e.stopPropagation();
+      // a printed name opens its own place unless two glyph centres crowd the finger
+      var own=hits.filter(function(h){return h.lb;})[0];
+      if(own&&hits.filter(function(h){return h.c;}).length<2){go(own.l,e,true);return;}
+      if(hits.length===1){go(hits[0].l,e,hits[0].ic.contains(t));return;}
+      // an open card (and a running journey) stays put, veiled under the chooser until it shuts
+      shutChooser();
+      hits.forEach(function(h){
+        var ic=h.ic, b=document.createElement('button'),
+          k=(ic.parentNode.className.match(/leaflet-(p\w+)-pane/)||[])[1];
+        b.type='button';
+        b.innerHTML=esc(nameOf(ic))+
+          ' <i>— '+(KIND[k]||'place')+'</i>';
+        b.addEventListener('click',function(){go(h.l,e);});
+        chooserList.appendChild(b);
+      });
+      if(panel.classList.contains('open')){panel.classList.add('veiled');panel.setAttribute('aria-hidden','true');}
+      chooser.hidden=false; chooserList.firstChild.focus({preventScroll:true});
+    },true);
+    chooser.querySelector('.chooser-x').addEventListener('click',shutChooser);
+    map.on('movestart zoomstart',shutChooser);
+    document.addEventListener('click',function(e){
+      if(!chooser.hidden&&!chooser.contains(e.target))shutChooser();},true);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!chooser.hidden){shutChooser();e.stopPropagation();}},true);
+  })();
 
   // ---- deep link (#place=Name) ----
   function hashVal(re){var m=String(location.hash||'').match(re);if(!m)return null;
@@ -3622,6 +4404,7 @@
     addJourneyControl();
     addScaleControl();
     addCompanyDock();                     // after scale → strip sits above the scale bar
+    tdControls();
 
     // master toggle drives the sub-layers + strip. Coordination is DEFERRED to a
     // timeout so it runs AFTER Control.Layers' _onInputClick finishes its own add/
@@ -3698,6 +4481,8 @@
       // meshed world (spec MW): descend into a city + the generator's overlay hook
       descend:function(n,poi){return flyIntoCity(n,poi||0);},
       registerCityOverlay:registerCityOverlay,
+      tiers:function(){return {a:tierZoom('a'),b:tierZoom('b'),c:tierZoom('c'),d:Z_TIER_D};},
+      get sheet(){return PHONE.matches?SHEET:undefined;},   // the standard sheets live on phones only
       cityAnchors:CITY_ANCHORS, cityReg:CITYREG, cityTraits:CITY_TRAITS};
   });
 })();

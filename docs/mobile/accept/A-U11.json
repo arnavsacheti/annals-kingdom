@@ -1,0 +1,93 @@
+{
+ "unit": "A-U11",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "clock": "virtual",
+ "files_touched": [
+  "maps-site/index.html",
+  "tools/art-previews.js",
+  "maps-site/art/overlay-Epeshu-720.jpg",
+  "maps-site/art/overlay-Summarch-720.jpg",
+  "docs/mobile/accept/A-U11.json"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "after-A-U10",
+ "declared_change_keys": [
+  "atlas.iphone13.first_load.bytes",
+  "atlas.iphone13.first_load.max_asset.bytes",
+  "atlas.iphone13.first_load.by_cat.html_other.bytes",
+  "atlas.pixel7.first_load.bytes",
+  "atlas.pixel7.first_load.max_asset.bytes",
+  "atlas.pixel7.first_load.by_cat.html_other.bytes",
+  "atlas.landscape.first_load.bytes",
+  "atlas.landscape.first_load.max_asset.bytes",
+  "atlas.landscape.first_load.by_cat.html_other.bytes",
+  "atlas.desktop.first_load.bytes",
+  "atlas.desktop.first_load.max_asset.bytes",
+  "atlas.desktop.first_load.by_cat.html_other.bytes",
+  "atlas.desktop2x.first_load.bytes",
+  "atlas.desktop2x.first_load.max_asset.bytes",
+  "atlas.desktop2x.first_load.by_cat.html_other.bytes"
+ ],
+ "declared_first_view_growth": {
+  "bytes": 1024,
+  "requests": 0
+ },
+ "mask": [],
+ "strings": [],
+ "checks": [
+  {
+   "key": "atlas.desktop.metrics",
+   "op": "deep-equals",
+   "ref": "after-A-U10",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "atlas.desktop.shot_diff",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-A-U10"
+  },
+  {
+   "key": "atlas.desktop2x.metrics",
+   "op": "deep-equals",
+   "ref": "after-A-U10",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "atlas.desktop2x.shot_diff",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-A-U10"
+  }
+ ],
+ "unscored": [
+  "bullet 2: tools/art-previews.js (ImageMagick convert, 720 px long side, fixed quality) is byte-identical on rerun; each preview <= 180 KB",
+  "bullet 3: #chart=Epēshu: bytes before the full image starts <= 250 KB; no asset > 500 KB has a requestWillBeSent timestamp (CDP) earlier than its preview's (was 2,171,881 B first)",
+  "bullet 4: after load the full image is the same file and the final shot equals R1 at max zoom; registerCityOverlay literal kept (R1 is replaced by the baseline after-A-U10, bullet 6)",
+  "bullet 5: sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+  "bullet 6: central note (2026-12-25): R1’s shot files (docs/mobile/shots/R1/, git-ignored) were lost with the container reset. Wherever this unit’s bullets say R1 for desktop shots or metrics, score against the accept file’s baseline (the loop’s reference) instead; never write a check with ref \"R1\" or \"B0\" for shots",
+  "bullet 7: central ruling (2026-12-25, after the first run): the preview switch (cityPlate) adds about 268 B to the served maps-site/index.html (iphone13 first load 760,329 to 760,597 B; requests unchanged), so declared_first_view_growth is 1,024 B and 0 requests. The previews themselves load only when a city plate is asked for, never in the first view. Never trim, reword or move code to land a byte count."
+ ]
+}
