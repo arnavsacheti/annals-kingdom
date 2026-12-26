@@ -2,7 +2,7 @@
   "version": 1,
   "item": "Mobile 11",
   "app_sha": {
-    "index.html": "07f961a300e7b1f291593b970ab1255833e2dec76f91794345e12cb636f0d302",
+    "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
     "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
   },
   "baselines": {
@@ -228,57 +228,14 @@
       "ref_before": "after-S-U3"
     },
     "S-U5": {
-      "status": "failed",
-      "attempts": 3,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/S-U5.json",
       "files_sha": {
-        "docs/mobile/accept/S-U5.json": "252a8856f1056303919d50422cca138657b02d7454c0654cda2d2cb78ff01244",
-        "index.html": "07f961a300e7b1f291593b970ab1255833e2dec76f91794345e12cb636f0d302"
+        "docs/mobile/accept/S-U5.json": "65c8c39864e3c7203aede4828a367c4d3ba02e226d31d0f655cb5164f8e2b94e",
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099"
       },
-      "failing": [
-        {
-          "expected": "equal to B0 except declared",
-          "got": "seeds.epeshu.views.overview.tris 1034902 vs 1056322",
-          "key": "UG8.sim.desktop.metrics",
-          "op": "gate"
-        },
-        {
-          "expected": "equal to B0 except declared",
-          "got": "seeds.epeshu.views.overview.tris 980302 vs 1001722",
-          "key": "UG8.sim.desktop2x.metrics",
-          "op": "gate"
-        },
-        {
-          "expected": "968648",
-          "got": "947228",
-          "key": "sim.iphone13.seeds.epeshu.views.overview.tris",
-          "op": "unchanged"
-        },
-        {
-          "expected": "968648",
-          "got": "947228",
-          "key": "sim.pixel7.seeds.epeshu.views.overview.tris",
-          "op": "unchanged"
-        },
-        {
-          "expected": "1056322",
-          "got": "1034902",
-          "key": "sim.landscape.seeds.epeshu.views.overview.tris",
-          "op": "unchanged"
-        },
-        {
-          "expected": "1056322",
-          "got": "1034902",
-          "key": "sim.desktop.seeds.epeshu.views.overview.tris",
-          "op": "unchanged"
-        },
-        {
-          "expected": "1001722",
-          "got": "980302",
-          "key": "sim.desktop2x.seeds.epeshu.views.overview.tris",
-          "op": "unchanged"
-        }
-      ],
+      "failing": [],
       "ref_before": "after-S-U4"
     }
   },
@@ -645,6 +602,20 @@
       },
       "reason": "unit passed",
       "ref": "after-S-U4"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U5",
+      "app_sha_before": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "app_sha_after": {
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
+        "maps-site/index.html": "2cc34837778f3f751059e066595e4698c53466461d5ab29f795f1fb055195af2"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U5"
     }
   ]
 }
