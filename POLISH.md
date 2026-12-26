@@ -831,6 +831,14 @@ Agents never run git.
     check with an id, cmd and expect); no homestead class in `/sheet_one/layers` or the region
     `must`; the gate views are the V1–V7 seeds at each band's midpoint. At most 2 fix rounds.
   - Run: `Workflow({name:'filigree-2-plan', args:{date:'YYYY-MM-DD'}})`.
+  - Run 1 (2026-12-26): gate fail on G2.7,G2.9,G2.10,G2.11 (docs/filigree/gates/2-plan.json). Sheet spec: 204
+    rules, 33 units (A 9 · B 8 · C 7 · D 9); the cold drafters answered 100%/100% of the probes with 0 blocking
+    divergences in round 2 (G2.8 pass). Left: 9 gap guesses the spec does not answer (G2.7: river caps, lining
+    figures, letter-spacing units, layer order, relief cells); 22 red-team contradictions, most of them bible
+    amendments with the fix stated (G2.9; two are spec bugs: the atlas and sim share one localStorage keep key,
+    and the fog seed has no snapshot day when no tidings layer is on); two legend lines in a modern voice
+    ("forest reserve", "shaded relief", G2.10); and G2.11 counted a drafter's read of the harness's saved
+    overflow of its own allowed read of sheet-spec.json. The outputs are committed as the resume cache.
   - Blocked by: Filigree 1 (preflight refuses by throwing an Error naming the gate, which the run
     treats as blocked; needs `gates/1-research.json` passed and the bible unchanged since).
   - Prerequisites: owner glance at rulings R1, R5, R6, R7, R9, R18 (defaults apply otherwise; R7 and
@@ -1010,6 +1018,14 @@ Agents never run git.
     `mode:'plan'` preview passes; an adversarial review leaves no blocker or major (≤2 cycles).
   - Blocked by: Filigree 2. Must be checked before the first Filigree 3 run.
 
+- [ ] **Filigree data — Aldorūs sea note** — the city trait says Aldorūs stands "out of sight of the sea",
+  but its anchor record puts the sea 77 atlas px to the north-east. Settle which is right (trait or anchor) in
+  the data files; no filigree unit edits city-traits.json, city-anchors.json or maps_markers.json, and none
+  prints the note on a sheet (sheet spec S-s10-09, S-s10-10). Blocks Filigree 3 slice B.
+- [ ] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
+  anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
+- [ ] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
+  not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then
