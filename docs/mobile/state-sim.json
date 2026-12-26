@@ -235,6 +235,75 @@
         }
       ],
       "ref_before": null
+    },
+    "S-U3": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U3.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U3.json": "26ed1065b5e1ae2d7701425a6f696b45ffaf0274990ab6b95a7978e17277ff20",
+        "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f"
+      },
+      "failing": [],
+      "ref_before": "rebase-25"
+    },
+    "S-U4": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U4.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U4.json": "ee9bda0efbe06491e5db5f76bd19c2c7be584f55efa4129936393845607a11fe",
+        "index.html": "07f961a300e7b1f291593b970ab1255833e2dec76f91794345e12cb636f0d302"
+      },
+      "failing": [],
+      "ref_before": "after-S-U3"
+    },
+    "S-U5": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U5.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U5.json": "65c8c39864e3c7203aede4828a367c4d3ba02e226d31d0f655cb5164f8e2b94e",
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099"
+      },
+      "failing": [],
+      "ref_before": "after-S-U4"
+    },
+    "D8": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/D8.json",
+      "files_sha": {
+        "docs/mobile/accept/D8.json": "12cf031cb1237e488d1e76cea7cab7928a412c94ae77f93c03df2ae1c663c78d",
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "offline-manifest.json": "e2ea2685e6a6a3d0696424a2f9c170e608f3fb6a1a1d0ee24e9039a82ba24fde",
+        "sw-kill.js": "ffb4fd9eb529183225701cdb560d78e839ca3935e485ae57c5dba6183681906b",
+        "sw.js": "92f2d248a3beacaca42e26e70ac2c3bb26049d32f81e517807b90b8b1ba94f88"
+      },
+      "failing": [],
+      "ref_before": "rebase-29"
+    },
+    "D10": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/D10.json",
+      "files_sha": {
+        "docs/mobile/accept/D10.json": "3b6e33d7723e51c83fd98907d3605e9831bb82ca7317fc407c07a19a7f3744c1",
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac"
+      },
+      "failing": [],
+      "ref_before": "after-D8"
+    },
+    "S-U6": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U6.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U6.json": "ce754c00ec5f025dbccaddae9a8b816504563ce83a19b42ed77f9746f6c1dd69",
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd"
+      },
+      "failing": [],
+      "ref_before": "after-D10"
     }
   },
   "rebase": [
@@ -630,5 +699,8 @@
       "reason": "unit passed",
       "ref": "after-S-U9"
     }
+  ],
+  "notes": [
+    "2026-12-26 join: lane B's passed records for S-U3, S-U4, S-U5, D8, D10 and S-U6 copied verbatim from docs/mobile/state-sim2.json after the branch (Mobile 12, v0.12.0-alpha.3) merged into lane A with no conflicts; the next run rebase-captures because index.html changed outside the loop."
   ]
 }

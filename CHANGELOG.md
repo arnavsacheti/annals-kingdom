@@ -4,6 +4,67 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.4] — 2026-12-26
+- The atlas lane passes its review (Mobile 9): no blocker or major across the whole lane
+  (`docs/mobile/reviews/mobile-9.json`); five minor findings are queued as follow-ups.
+- The generated city plans read their coastline mask from the same tiles as before the
+  tile versioning, so every plan matches its pre-mobile shape; "Keep this chart for the
+  table" now also keeps those mask tiles, and the atlas's offline worker finds them under
+  either address, so a kept city draws the same plan, sea included, with no network.
+- Save-Data's "load tiles when the pan ends" now applies to touch screens only; a desktop
+  with the browser's data saver on loads tiles while panning, as before.
+- `docs/mobile/final.json` holds the atlas's final reference (marker tiers B/C at zoom
+  3.40/4.20 on every profile; the phones' chrome covers 2.6-3.6% of the whole chart).
+
+## [0.12.0-alpha.3] — 2026-12-26
+- The sim kept for the table (Mobile 12): the sim has its own offline worker, scoped to the
+  sim page alone (network-first page, cache-first `vendor/` and fonts, a kill switch in
+  `sw-kill.js`, registered only where it is safe); on a touch screen the ledger's World tab
+  offers "Keep the realm for the table" with its size and "Keep the chronicle lit" (holds
+  the screen awake while the page is shown). On a turned phone the open ledger stacks above
+  the HUD and scrolls, so the new rows stay in reach.
+- Rotating or resizing a phone re-sizes the 3D view once, at the device class's pixel
+  ratio, after the resize settles; the Charts canvas is capped at twice its size on screen.
+- Lane reviews score one combined acceptance built in code (`tools/mobile-combine-accept.js`).
+
+## [0.12.0-alpha.2] — 2026-12-26
+- The sim within reach on a phone (Mobile 10): every control is at least 44 px with 13 px
+  HUD text, and the page may be zoomed again; "Hide the court" leaves a "Return the court"
+  tab that brings it back in one touch, and the full chart has its own close button in the
+  window's corner, clear of the painted names. Desktop screenshots unchanged.
+
+## [0.12.0-alpha.1] — 2026-12-26
+- The chart comes to the table (the mobile track, first cut): the atlas and the sim are
+  measured on two phones, a landscape phone and two desktops by `tools/mobile-capture.js`,
+  and every change below landed through the per-unit build loop with the desktop
+  screenshots held byte-identical unless a change was declared
+- Delivery: `server.js` gzips, answers ETag/304 and HEAD, and sends per-class
+  Cache-Control; DEPLOY.md gives the nginx/Caddy blocks (the sim root as an allowlist,
+  the worker kill switch, the TILES_V rule); `tools/build-offline-manifest.js`; Pages
+  stages `vendor/` and the workers
+- The atlas on a phone: Leaflet 1.9.4 and the OFL fonts served from `vendor/`; rasters
+  versioned by `?t=TILES_V` so caches keep them; the frame honours notches and dynamic
+  viewport height; reveal tiers B/C at zoom 3.40/4.20 on every device; one tap resolver
+  with a "which mark?" chooser where marks overlap; 44 px controls and invisible marker
+  pads; a one-row header, era/layers/Groups/the Company/journeys gathered into one bottom
+  sheet (a side sheet in landscape); The Whole Chart letterboxed to the phone's width;
+  720 px plate previews before the full overlays; place cards open as a short peek that
+  expands to half or full; long-press names a mark without opening it; search at 16 px
+  with 44 px result rows above the keyboard; half-step zoom on touch; Save-Data loads
+  tiles only when the map rests
+- The atlas kept for the table: an offline worker scoped to the atlas alone (network-first
+  pages, cache-first versioned rasters, a "newer chart" prompt, a kill switch), "Keep this
+  chart for the table" with its size, and "Keep the chart lit"
+- The sim on a phone: three.js r128 and IM Fell English served from `vendor/`; a device
+  class chosen once at load (phones draw at 1.6× pixel ratio without antialiasing, capped
+  at 30 fps); the quality ladder runs on real frame time and recovers upward;
+  `ANNALS.device()`/`ANNALS.deviceReport()`; the sim pauses while its tab is hidden and
+  survives a lost WebGL context without regenerating the world
+- Queued in POLISH.md with their saved workflows and guides: the table map ("Filigree for
+  the Table", density bible done), the street view, the living chart, and the anchoring
+  track (why the atlas shifts on zoom, registration of the drawn cities, a drawn vector
+  city past the chart's zoom)
+
 ## [0.11.0-alpha.1] — 2026-07-18
 - The atlas learns night, the road, and the index: a ☾/☀ toggle applies the tuned
   filter-night (straight invert — the hue-rotate recipe turns parchment khaki) with

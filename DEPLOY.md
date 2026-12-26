@@ -209,6 +209,10 @@ kill worker unregisters itself and deletes every cache it can see. Then fix the 
 `offline-manifest.json` only when they exist. Pages sets its own headers (about ten
 minutes of caching, no immutable); the TILES_V rule still applies.
 
+It deploys on every push to `master`. By the owner's ruling of 2026-12-26 each landed
+feature is merged into `master` as it is built (a squash-merged pull request per cut,
+`vX.Y.Z-alpha.N`), so the live site follows the work.
+
 ## DNS
 
 Point both subdomains at the same host as the wiki (A/AAAA or CNAME), then reload

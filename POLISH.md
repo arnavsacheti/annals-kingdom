@@ -294,7 +294,7 @@ Agents never run git.
     fetched); a central fix quotes two significant figures ("about 9.5 MB", always within 5%) and
     regenerates the offline manifest. iPhone first load 763,333 B / 50 requests (+2,736 B over
     Mobile 6), repeat visit 4,843 B with every request from cache; desktop draws nothing new.
-- [ ] **Mobile 8 · Atlas: card sheet, touch parity, search, zoom steps, night measured (USER
+- [x] **Mobile 8 · Atlas: card sheet, touch parity, search, zoom steps, night measured (USER
   REQUEST)** — the place card as a peek/half/full sheet (A13); :hover gated, halo ring, realm tap,
   long-press name peek, census pads (A15, A12 part a); search at 16 px with 44 px rows (A17);
   half-step zoom buttons, Save-Data idle tiles, keepBuffer kept at 4 (A18); a night-pinch capture
@@ -305,7 +305,41 @@ Agents never run git.
     advisory in the sandbox). Same table-vocabulary rule for every new aria-label and title (the
     card handle, close and sheet controls).
   - Prerequisites: Mobile 7.
-- [ ] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
+  - First run (2026-12-26): A-U9, A-U5, A-U6, A-U7 passed (desktop shots identical in each). Card
+    peek 121-138 px (was 178), half 50% (was 64%); 0 ungated :hover (was 32 with Leaflet's 3); a
+    500 ms long press names a mark without opening it; search is 16 px with 44 px rows above the
+    keyboard; zoom buttons step 0.5 on touch; Save-Data loads tiles when idle. A-U12 (measurement
+    only) failed on the capture tool's surface choice, as S-U4 did in lane B; the tool fix is in,
+    and A-U12 re-runs.
+  - A22 verdict (2026-12-26, third A-U12 run, after the tool counted only frames after the pinch
+    began): keep filter:invert. Pinch at --cpu 4 (SwiftShader, advisory): iPhone 13 day 0 / night 0
+    slow frames; Pixel 7 day 1 (51.4 ms) / night 0; rAF p95 16.8 ms in every case; the night tile
+    filter confirmed live (invert(1) brightness(0.92) saturate(0.6)). Night is not slower than
+    day, so "Mobile later · night tiles" is not inserted; Mobile 15 still pinches night on a real
+    phone.
+- [x] **Mobile 9 fix 1 · The city-mask tiles read as before D5, and the kept chart holds them offline (USER REQUEST)** —
+  Mobile 9's first review (2026-12-26, docs/mobile/reviews/mobile-9.json) kept four majors. Two are
+  real and share one cause, the mask tile's URL: D5 made sampleCityMask read `tv('tiles/5/...')`,
+  breaking UG3's "the diff touches none of sampleCityMask" (every city plan still came out
+  identical), and "Keep this chart" keeps tiles/5 only on a retina screen in the base era, so
+  offline an invented town's plan could change (L1.r0.1, L1.r0.2). Unit M9-F1 restores the line,
+  lets the atlas worker hold the unversioned mask reads, and always keeps them in the pack.
+  - Done when: M9-F1 passes (docs/mobile/units.json), then a re-run of Mobile 9 leaves no blocker
+    or major.
+  - The other two majors (C1, C4; with C2, C3, C5, one per profile) are faults in the review's
+    combined acceptance, not in the atlas: its start reference rebase-9 was captured on Chromium
+    141 and its screenshots were lost in the container reset (every city canvas hash matches
+    across all units on one browser and differs only between 141 and 159), and it strings all
+    17 units' checks together, so early pins (header 116 px, hover 32) fail after later units
+    changed them on purpose. Fixed centrally before the re-run: a Chromium 159 capture of the
+    lane's starting tree, and later units' pins replace earlier ones for the same key.
+  - Carry (Mobile 9 review, four minors and a nit, for the re-run and Mobile 15): the worker can
+    raise "A newer chart has been drawn" on a page already served the new page (L3.r0.1); a card at
+    peek covers the thumb bar (L3.r0.3); the one-row phone header cuts the atlas title and nothing
+    shows it whole (L5.r0.1); on touch screens a failed full-plate fetch blanks a loaded preview
+    (L5.r0.2); the coarse-pointer pad observer never unobserves removed icons (L5.r0.3).
+- [x] **Mobile 9 fix 2 · Save-Data's idle-only tile loading applies to touch screens only (USER REQUEST)** — the 2026-12-26 re-review of the atlas lane (docs/mobile/reviews/mobile-9.json, run on rebase-901 with bridge rebase-20 and M9-F1 included) left one real major, L2.r0.1: A-U7's `updateWhenIdle` under Save-Data is not gated on a coarse pointer, so a desktop with Save-Data on loads base tiles only when a pan ends. Unit M9-F2 adds `matchMedia('(pointer:coarse)').matches` to that one condition (mobile-build item "Mobile 9 (fix 2)"). Its other two majors, code.C1 and code.C2, were the combined acceptance pinning meta.atlas_sha and meta.index_sha to A-U12's own tree; tools/mobile-combine-accept.js now drops such per-unit tree pins (the review checks the tree against state.json app_sha), and with that the re-review's capture scores 0 failing keys. Minors carried to the next atlas pass, none blocking: L5.r0.1 the phone header cuts the title to 'Agrakh Nīmilkad Utheg — the …' on every phone profile, and the phone has no other place that shows it; L2.r1.1 (nit) vendoring Lora (D3) dropped its math subset, so the ≈ on the Contents 'Ways & Waters' card falls back to Georgia; L4.r0.1 (nit) the three UG9 jargon lists disagree (README bans 'save', the rubric and scorer ban click/app/settings); L4.r0.2 the UG9 scorer reads only VOCAB, not VOCAB_ST, although gates.md asks for both; from M9-F1's own review (nit) Keep fetches the unversioned mask tiles with the default HTTP cache mode, so an uncontrolled page could store a month-old tile after a TILES_V bump.
+- [x] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
   diff and its captures (delay-not-drop, desktop identity, tap correctness, bytes, voice). Each
   finding is reproduced and refuted; an opus/high judge rules. Surviving majors become fix items
   directly above this one.
@@ -314,6 +348,14 @@ Agents never run git.
   - Prerequisites: Mobile 4-8. Must pass before Filigree 2.
   - Carry (A-U1 review, minor): `safe center` on older WebKit; the transport bar's side insets on
     721-774 px landscape phones. Rule on both with the lane diff.
+  - Carry (Mobile 8 reviews, three minors and seven nits): on 320-360 px phones the card's peek cuts
+    the chart-point card's primary action (A-U9); after a long press with no trailing click, the next
+    keyboard activation of a control inside the map is swallowed, and a long press on two coincident
+    marks names the one underneath, not the one under the finger (A-U5). Nits: the sea-lane peek
+    shows bare port names and drops an uncharted end; the journey bar never reads --card-half; a
+    long name is cut with an ellipsis at peek; 12 px row padding shows fewer search hits; coarse
+    zoomDelta also doubles the double-tap and +/- key steps; the Save-Data branch is not scoped to
+    touch.
   - Carry (A-U4 review, minor; Mobile 6 rebuilds most of this chrome, so rule on what survives it):
     the attribution link's 44 px tab paints a blank parchment square above "Leaflet" in every coarse
     view, and at 568x320 it overlaps Follow the journey (that corner's tap leaves for leafletjs.com);
@@ -359,6 +401,8 @@ Agents never run git.
   - Carry (tool, D9's run): the desktop2x repeat visit sometimes fetches eb-garamond latin-ext 400
     italic (165 requests instead of 164) with no file changed. Make the repeat-visit step wait for
     the fonts to settle, so a lane review never fails on it.
+  - Done 2026-12-26 (third run, on rebase-901 with bridge rebase-20, M9-F1 and M9-F2 included): no surviving blocker or major, 5 minor/nit (docs/mobile/reviews/mobile-9.json). Staged Pages replay clean; docs/mobile/final.json holds the atlas reference (tiers B/C 3.40/4.20 on every profile; whole-chart chrome cover 2.6-3.6% on the phones).
+- [ ] **Mobile 9 follow-ups · five minor atlas findings (not blocking; Filigree 2 does not wait on it)** — from the passing atlas lane review (docs/mobile/reviews/mobile-9.json): (1) minor: the phone header ellipsizes the title, so '— the Wide World' is shown nowhere on any phone profile (maps-site/index.html A-U8 phone header block); (2) minor: a failed full-plate download drops the 720 px city preview a phone already shows, leaving no plate (cityPlate's im.onerror); (3) nit: 'Keep this chart for the table' can read 'about 0.0021 MB' when little of the pack is missing (round to a sensible floor); (4) nit: vendored Lora keeps only latin and latin-ext, so the Contents ≈ falls back to the system serif; (5) nit: the UG9 scorer reads only VOCAB, not VOCAB_ST, and the three jargon lists (README, rubric, scorer) disagree on 'save'. Also open from M9-F1's review (nit): Keep fetches the unversioned mask tiles in the default HTTP cache mode. Run as one small atlas unit after Mobile 14, or fold into Anchor work on the same lines.
 - [x] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).
@@ -460,7 +504,7 @@ Agents never run git.
     tab advances 0 sim days and draws nothing on every profile; a lost WebGL context parks the loop
     and resumes without regenerating. Reviews: no blocker or major; one minor and two nits carried
     to Mobile 14.
-- [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
+- [x] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
   - Done when: offline reload reaches ANNALS.ready with 0 failed requests and the same fingerprint;
@@ -507,6 +551,7 @@ Agents never run git.
     score; the turned phone's minimap shrinks 178 -> ~122 px; popovers cover more of an open
     chronicle or the masthead (each keeps its close). Full evidence: the sweep's result
     (workflow wf_9e4ad735-168, `minors`).
+  - Carried from Mobile 12's unit reviews (2026-12-26; minors and nits, none blocking): (S-U6) the trailing 150 ms resize debounce also applies on desktop, so the 3D canvas no longer follows a window drag live (parity: a phone need must not delay the desktop; debounce only coarse pointers or add a leading call); (S-U6) a resize while the court is hidden (H or watch mode) redraws the open Charts canvas at the hidden fallback size (300x472), leaving its buffer up to ~4x its CSS height until the next 15-day refresh, never while paused (redraw only when #chron is shown, and on leaving watch/H); (S-U6, nit) a class-ratio change makes two setSize calls (setPixelRatio calls setSize); (D10) after the first visit the sim worker has already warmed the page, so 'Keep the realm for the table — about 1.9 MB' fetches 0 B and shows no change unless persist() is granted (the atlas D9 row behaves the same); (D10, nit) 'Keep the chronicle lit' stays pressed when the system releases the wake lock while visible (the atlas row shares the code); (D10, nit) the keep and lit rows are coarse-pointer only, a deliberate reading of 'present iff supported and secure'; (D10, nit) on 761-800 px touch tablets the open ledger (z-index 21, per the 2026-12-26 ruling) covers Pause and the slow-pace buttons until folded.
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night

@@ -1,0 +1,212 @@
+{
+ "unit": "A-U7",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "clock": "virtual",
+ "files_touched": [
+  "maps-site/index.html",
+  "docs/mobile/accept/A-U7.json",
+  "maps-site/data/offline-manifest.json"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "after-A-U6",
+ "declared_change_keys": [
+  "atlas.iphone13.first_load.bytes",
+  "atlas.iphone13.first_load.max_asset.bytes",
+  "atlas.iphone13.first_load.by_cat.html_other.bytes",
+  "atlas.pixel7.first_load.bytes",
+  "atlas.pixel7.first_load.max_asset.bytes",
+  "atlas.pixel7.first_load.by_cat.html_other.bytes",
+  "atlas.landscape.first_load.bytes",
+  "atlas.landscape.first_load.max_asset.bytes",
+  "atlas.landscape.first_load.by_cat.html_other.bytes",
+  "atlas.desktop.first_load.bytes",
+  "atlas.desktop.first_load.max_asset.bytes",
+  "atlas.desktop.first_load.by_cat.html_other.bytes",
+  "atlas.desktop2x.first_load.bytes",
+  "atlas.desktop2x.first_load.max_asset.bytes",
+  "atlas.desktop2x.first_load.by_cat.html_other.bytes"
+ ],
+ "declared_first_view_growth": {
+  "bytes": 1024,
+  "requests": 0
+ },
+ "strings": [],
+ "checks": [
+  {
+   "key": "atlas.iphone13.first_load.bytes",
+   "op": "<=",
+   "value": 766268,
+   "was": 765244
+  },
+  {
+   "key": "atlas.iphone13.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 83563,
+   "was": 82539
+  },
+  {
+   "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 406320,
+   "was": 405296
+  },
+  {
+   "key": "atlas.iphone13.first_load.requests",
+   "op": "==",
+   "value": 50,
+   "was": 50
+  },
+  {
+   "key": "atlas.pixel7.first_load.bytes",
+   "op": "<=",
+   "value": 697363,
+   "was": 696339
+  },
+  {
+   "key": "atlas.pixel7.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 83563,
+   "was": 82539
+  },
+  {
+   "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 406320,
+   "was": 405296
+  },
+  {
+   "key": "atlas.pixel7.first_load.requests",
+   "op": "==",
+   "value": 45,
+   "was": 45
+  },
+  {
+   "key": "atlas.landscape.first_load.bytes",
+   "op": "<=",
+   "value": 633269,
+   "was": 632245
+  },
+  {
+   "key": "atlas.landscape.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 83563,
+   "was": 82539
+  },
+  {
+   "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 406320,
+   "was": 405296
+  },
+  {
+   "key": "atlas.landscape.first_load.requests",
+   "op": "==",
+   "value": 45,
+   "was": 45
+  },
+  {
+   "key": "atlas.desktop.first_load.bytes",
+   "op": "<=",
+   "value": 586959,
+   "was": 585935
+  },
+  {
+   "key": "atlas.desktop.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 83563,
+   "was": 82539
+  },
+  {
+   "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 360010,
+   "was": 358986
+  },
+  {
+   "key": "atlas.desktop.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "was": 44
+  },
+  {
+   "key": "atlas.desktop2x.first_load.bytes",
+   "op": "<=",
+   "value": 1913036,
+   "was": 1912012
+  },
+  {
+   "key": "atlas.desktop2x.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 83563,
+   "was": 82539
+  },
+  {
+   "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 360574,
+   "was": 359550
+  },
+  {
+   "key": "atlas.desktop2x.first_load.requests",
+   "op": "==",
+   "value": 164,
+   "was": 164
+  },
+  {
+   "key": "atlas.desktop.metrics",
+   "op": "deep-equals",
+   "ref": "after-A-U6",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "atlas.desktop.shot_diff",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-A-U6"
+  },
+  {
+   "key": "atlas.desktop2x.metrics",
+   "op": "deep-equals",
+   "ref": "after-A-U6",
+   "except": [
+    "declared_change_keys"
+   ]
+  },
+  {
+   "key": "atlas.desktop2x.shot_diff",
+   "op": "<=",
+   "value": 0.005,
+   "ref": "after-A-U6"
+  }
+ ],
+ "unscored": [
+  "bullet 2: on a coarse pointer one zoom-button press changes zoom by 0.5; fine pointers keep today's step (the tool never presses a zoom button or reads the step)",
+  "bullet 3: with navigator.connection.saveData emulated true (init script + Save-Data: on header, metrics.md section 3) the base layer has updateWhenIdle true; absent API = unchanged (the tool reads no layer options)",
+  "bullet 3: deterministic proxy: under a scripted pan (5 steps, 400 ms apart on the virtual clock, then idle 3 s) the count of tile requests during the pan with saveData true is <= with saveData false; the real-network benefit is unmeasured until Mobile 15",
+  "bullet 4: keepBuffer stays 4 and detectRetina stays on (no blank tiles on pan-back); desktop identity beyond the metrics and shots compared (including the fine-pointer zoom step) is for the review",
+  "bullet 5: last atlas app-file edit: regenerate `node tools/build-offline-manifest.js --atlas` and `--check` passes (the file set changed since D7); the manifest is part of this unit's output",
+  "bullet 6: sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
+  "bullet 7: central ruling (2026-12-25): spend only what the unit needs of the 1,024 B; never trim, reword or move code to land a byte count.",
+  "bullet 8: measurement note (central, 2026-12-25): the capture tool's last desktop2x reach step (a tap on Epēshu after the reach walk) once found The Orondēs and Pebros's Army instead of Epēshu's marker and card with no file changed, failing atlas.desktop2x metrics, controls, reach and primary. If those are the only failing keys and no file changed since a passing measurement, it is that flake of the tool: change nothing, say so, and let the loop measure again."
+ ]
+}

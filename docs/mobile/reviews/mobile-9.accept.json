@@ -1,0 +1,5866 @@
+{
+  "unit": "review-mobile-9",
+  "baseline": "rebase-901",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [
+    "UG1",
+    "UG2",
+    "UG3",
+    "UG4",
+    "UG5",
+    "UG6",
+    "UG7",
+    "UG8",
+    "UG9",
+    "UG10",
+    "UG11"
+  ],
+  "declared_change_keys": [
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.requests",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.iphone13.first_load.by_cat.html_other.bytes",
+    "atlas.iphone13.first_load.by_cat.tiles.requests",
+    "atlas.iphone13.first_load.by_cat.tiles.bytes",
+    "atlas.iphone13.repeat_visit.requests",
+    "atlas.iphone13.repeat_visit.cache_hits",
+    "atlas.iphone13.share_visible",
+    "atlas.iphone13.targets_under_44.count",
+    "atlas.iphone13.targets_under_44.total",
+    "atlas.iphone13.targets_under_44.ratio",
+    "atlas.iphone13.targets_under_44.markers",
+    "atlas.iphone13.targets_under_44.markers_under44",
+    "atlas.iphone13.tiers_derived.fit",
+    "atlas.iphone13.tiers_derived.B",
+    "atlas.iphone13.tiers_derived.C",
+    "atlas.iphone13.zoom.current",
+    "atlas.iphone13.zoom.min",
+    "atlas.iphone13.chrome_cover.whole",
+    "atlas.iphone13.chrome_cover.layers",
+    "atlas.iphone13.layers.rect",
+    "atlas.iphone13.tap_epeshu.zoom",
+    "atlas.iphone13.tap_epeshu.glyph_center",
+    "atlas.iphone13.tap_fixture.n",
+    "atlas.iphone13.tap_fixture.wrong_card",
+    "atlas.iphone13.tap_fixture.wrong_taps",
+    "atlas.iphone13.tap_fixture.views.whole.zoom",
+    "atlas.iphone13.tap_fixture.views.whole.untappable",
+    "atlas.iphone13.tap_fixture.views.whole.tapped",
+    "atlas.iphone13.tap_fixture.views.whole.wrong_card",
+    "atlas.iphone13.tap_fixture.taps",
+    "atlas.iphone13.controls",
+    "atlas.iphone13.reach.button:The South Lane",
+    "atlas.iphone13.reach.button:Leponnia — major regions",
+    "atlas.iphone13.reach.button:Pandikaba — lesser settl",
+    "atlas.iphone13.reach.button:Nagash — lesser settleme",
+    "atlas.iphone13.reach.button:Great Chasmous Sea — bod",
+    "atlas.iphone13.reach.button:Haedi — lesser settlemen",
+    "atlas.iphone13.reach.button:Urip — lesser settlement",
+    "atlas.iphone13.reach.button:Far North",
+    "atlas.iphone13.reach.button:Paerāndas",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes",
+    "atlas.pixel7.first_load.by_cat.html_other.bytes",
+    "atlas.pixel7.share_visible",
+    "atlas.pixel7.targets_under_44.count",
+    "atlas.pixel7.targets_under_44.total",
+    "atlas.pixel7.targets_under_44.ratio",
+    "atlas.pixel7.targets_under_44.markers",
+    "atlas.pixel7.targets_under_44.markers_under44",
+    "atlas.pixel7.tiers_derived.fit",
+    "atlas.pixel7.tiers_derived.B",
+    "atlas.pixel7.tiers_derived.C",
+    "atlas.pixel7.zoom.current",
+    "atlas.pixel7.zoom.min",
+    "atlas.pixel7.chrome_cover.whole",
+    "atlas.pixel7.chrome_cover.layers",
+    "atlas.pixel7.tap_epeshu.zoom",
+    "atlas.pixel7.tap_epeshu.glyph_center",
+    "atlas.pixel7.tap_fixture.n",
+    "atlas.pixel7.tap_fixture.wrong_card",
+    "atlas.pixel7.tap_fixture.wrong_taps",
+    "atlas.pixel7.tap_fixture.views.whole.zoom",
+    "atlas.pixel7.tap_fixture.views.whole.untappable",
+    "atlas.pixel7.tap_fixture.views.whole.tapped",
+    "atlas.pixel7.tap_fixture.views.whole.wrong_card",
+    "atlas.pixel7.tap_fixture.views.leponnia_z3.5.untappable",
+    "atlas.pixel7.tap_fixture.views.leponnia_z3.5.tapped",
+    "atlas.pixel7.tap_fixture.taps",
+    "atlas.pixel7.controls",
+    "atlas.pixel7.reach.button:The North Coast Packet",
+    "atlas.pixel7.reach.button:Palagnon — lesser settle",
+    "atlas.pixel7.reach.button:Gehon Or — lesser settle",
+    "atlas.pixel7.reach.button:Malau — lesser settlemen",
+    "atlas.pixel7.reach.button:Thārban — lesser settlem",
+    "atlas.pixel7.reach.button:Sūl — lesser settlement",
+    "atlas.pixel7.reach.button:Hoarland — minor regions",
+    "atlas.pixel7.reach.button:Hometown of Frösted Flæk",
+    "atlas.pixel7.reach.button:Far North",
+    "atlas.pixel7.reach.button:Mountain Wall — mountain",
+    "atlas.pixel7.reach.button:Heron's House — lesser s",
+    "atlas.pixel7.reach.button:Nhin — lesser settlement",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.landscape.first_load.by_cat.html_other.bytes",
+    "atlas.landscape.share_visible",
+    "atlas.landscape.targets_under_44.count",
+    "atlas.landscape.targets_under_44.total",
+    "atlas.landscape.targets_under_44.ratio",
+    "atlas.landscape.targets_under_44.markers",
+    "atlas.landscape.targets_under_44.markers_under44",
+    "atlas.landscape.chrome_cover.layers",
+    "atlas.landscape.layers.rect",
+    "atlas.landscape.tap_epeshu.glyph_center",
+    "atlas.landscape.tap_fixture.n",
+    "atlas.landscape.tap_fixture.wrong_card",
+    "atlas.landscape.tap_fixture.wrong_taps",
+    "atlas.landscape.tap_fixture.views.whole.untappable",
+    "atlas.landscape.tap_fixture.views.whole.tapped",
+    "atlas.landscape.tap_fixture.views.whole.wrong_card",
+    "atlas.landscape.tap_fixture.taps",
+    "atlas.landscape.controls",
+    "atlas.landscape.reach.button:Hometown of Frösted Flæk",
+    "atlas.landscape.reach.button:Watchwater",
+    "atlas.landscape.reach.button:Empheros — major regions",
+    "atlas.landscape.reach.button:Pomos — lesser settlemen",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop.first_load.by_cat.html_other.bytes",
+    "atlas.desktop.share_visible",
+    "atlas.desktop.tap_epeshu.glyph_center",
+    "atlas.desktop.tap_fixture.n",
+    "atlas.desktop.tap_fixture.views.whole.untappable",
+    "atlas.desktop.tap_fixture.views.whole.tapped",
+    "atlas.desktop.controls",
+    "atlas.desktop.reach.button:Far North",
+    "atlas.desktop.reach.button:Fell Mountains",
+    "atlas.desktop.reach.button:Tungril — bodies of wate",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+    "atlas.desktop2x.share_visible",
+    "atlas.desktop2x.targets_under_44.count",
+    "atlas.desktop2x.targets_under_44.total",
+    "atlas.desktop2x.targets_under_44.markers",
+    "atlas.desktop2x.targets_under_44.markers_under44",
+    "atlas.desktop2x.tap_epeshu.glyph_center",
+    "atlas.desktop2x.tap_fixture.n",
+    "atlas.desktop2x.tap_fixture.views.whole.untappable",
+    "atlas.desktop2x.tap_fixture.views.whole.tapped",
+    "atlas.desktop2x.controls",
+    "atlas.desktop2x.reach.button:Far North",
+    "atlas.desktop2x.reach.button:Fell Mountains",
+    "atlas.desktop2x.reach.button:Far Mountains — mountain",
+    "atlas.iphone13.first_load.foreign_origins",
+    "atlas.iphone13.first_load.routed",
+    "atlas.iphone13.first_load.aborted",
+    "atlas.iphone13.first_load.max_asset.path",
+    "atlas.iphone13.first_load.by_cat.html_other.requests",
+    "atlas.iphone13.repeat_visit.bytes",
+    "atlas.iphone13.hover_ungated",
+    "atlas.pixel7.first_load.requests",
+    "atlas.pixel7.first_load.foreign_origins",
+    "atlas.pixel7.first_load.routed",
+    "atlas.pixel7.first_load.aborted",
+    "atlas.pixel7.first_load.max_asset.path",
+    "atlas.pixel7.first_load.by_cat.html_other.requests",
+    "atlas.pixel7.repeat_visit.bytes",
+    "atlas.pixel7.repeat_visit.requests",
+    "atlas.pixel7.repeat_visit.cache_hits",
+    "atlas.pixel7.hover_ungated",
+    "atlas.landscape.first_load.requests",
+    "atlas.landscape.first_load.foreign_origins",
+    "atlas.landscape.first_load.routed",
+    "atlas.landscape.first_load.aborted",
+    "atlas.landscape.first_load.max_asset.path",
+    "atlas.landscape.first_load.by_cat.html_other.requests",
+    "atlas.landscape.repeat_visit.bytes",
+    "atlas.landscape.repeat_visit.requests",
+    "atlas.landscape.repeat_visit.cache_hits",
+    "atlas.landscape.hover_ungated",
+    "atlas.desktop.first_load.requests",
+    "atlas.desktop.first_load.foreign_origins",
+    "atlas.desktop.first_load.routed",
+    "atlas.desktop.first_load.aborted",
+    "atlas.desktop.first_load.max_asset.path",
+    "atlas.desktop.first_load.by_cat.html_other.requests",
+    "atlas.desktop.repeat_visit.bytes",
+    "atlas.desktop.repeat_visit.requests",
+    "atlas.desktop.repeat_visit.cache_hits",
+    "atlas.desktop.hover_ungated",
+    "atlas.desktop2x.first_load.requests",
+    "atlas.desktop2x.first_load.foreign_origins",
+    "atlas.desktop2x.first_load.routed",
+    "atlas.desktop2x.first_load.aborted",
+    "atlas.desktop2x.first_load.max_asset.path",
+    "atlas.desktop2x.first_load.by_cat.html_other.requests",
+    "atlas.desktop2x.repeat_visit.bytes",
+    "atlas.desktop2x.repeat_visit.requests",
+    "atlas.desktop2x.repeat_visit.cache_hits",
+    "atlas.desktop2x.hover_ungated",
+    "atlas.pixel7.first_load.by_cat.tiles.bytes",
+    "atlas.landscape.first_load.by_cat.tiles.bytes",
+    "atlas.desktop.first_load.by_cat.tiles.bytes",
+    "atlas.desktop2x.first_load.by_cat.tiles.bytes",
+    "atlas.iphone13.doc_scroll",
+    "atlas.iphone13.panel_closed.visibility",
+    "atlas.iphone13.panel_closed.top",
+    "atlas.iphone13.panel_closed.leak_px",
+    "atlas.pixel7.doc_scroll",
+    "atlas.pixel7.panel_closed.visibility",
+    "atlas.pixel7.panel_closed.top",
+    "atlas.pixel7.panel_closed.leak_px",
+    "atlas.iphone13.contents.kickerTop",
+    "atlas.iphone13.contents.titleTop",
+    "atlas.iphone13.contents.footBottom",
+    "atlas.iphone13.contents.cardTops",
+    "atlas.landscape.contents.kickerTop",
+    "atlas.landscape.contents.titleTop",
+    "atlas.landscape.contents.footBottom",
+    "atlas.landscape.contents.cardTops",
+    "atlas.iphone13.reach.button:Close panel",
+    "atlas.iphone13.primary.button:Close panel.reach",
+    "atlas.iphone13.primary.button:Close panel.bottom25",
+    "atlas.iphone13.extras.safe_area.viewport_fit_cover",
+    "atlas.iphone13.extras.safe_area.env_rules",
+    "atlas.iphone13.extras.safe_area.intersecting",
+    "atlas.iphone13.extras.safe_area.intersecting_n",
+    "atlas.pixel7.extras.safe_area.viewport_fit_cover",
+    "atlas.pixel7.extras.safe_area.env_rules",
+    "atlas.pixel7.extras.safe_area.intersecting",
+    "atlas.pixel7.extras.safe_area.intersecting_n",
+    "atlas.landscape.extras.safe_area.viewport_fit_cover",
+    "atlas.landscape.extras.safe_area.env_rules",
+    "atlas.landscape.extras.safe_area.intersecting",
+    "atlas.landscape.extras.safe_area.intersecting_n",
+    "atlas.iphone13.env.viewport_meta",
+    "atlas.pixel7.env.viewport_meta",
+    "atlas.landscape.env.viewport_meta",
+    "atlas.desktop.env.viewport_meta",
+    "atlas.desktop2x.env.viewport_meta",
+    "atlas.iphone13.tiers",
+    "atlas.pixel7.tiers",
+    "atlas.landscape.tiers",
+    "atlas.desktop.tiers",
+    "atlas.desktop2x.tiers",
+    "atlas.desktop.tap_fixture.views.epeshu_z4.55.glyphs",
+    "atlas.desktop.tap_fixture.views.epeshu_z4.55.untappable",
+    "atlas.desktop.tap_fixture.views.epeshu_z4.55.tapped",
+    "atlas.iphone13.targets_under_44",
+    "atlas.iphone13.reach",
+    "atlas.iphone13.primary",
+    "atlas.iphone13.tap_fixture",
+    "atlas.iphone13.tap_epeshu",
+    "atlas.iphone13.card",
+    "atlas.iphone13.chrome_cover.card",
+    "atlas.pixel7.targets_under_44",
+    "atlas.pixel7.reach",
+    "atlas.pixel7.primary",
+    "atlas.pixel7.tap_fixture",
+    "atlas.pixel7.tap_epeshu",
+    "atlas.pixel7.card",
+    "atlas.pixel7.chrome_cover.card",
+    "atlas.landscape.targets_under_44",
+    "atlas.landscape.reach",
+    "atlas.landscape.primary",
+    "atlas.landscape.tap_fixture",
+    "atlas.landscape.tap_epeshu",
+    "atlas.landscape.card",
+    "atlas.landscape.chrome_cover.card",
+    "atlas.desktop.targets_under_44",
+    "atlas.desktop.reach",
+    "atlas.desktop.primary",
+    "atlas.desktop.tap_fixture",
+    "atlas.desktop2x.targets_under_44",
+    "atlas.desktop2x.reach",
+    "atlas.desktop2x.primary",
+    "atlas.desktop2x.tap_fixture",
+    "atlas.iphone13.min_font_px",
+    "atlas.iphone13.contents",
+    "atlas.iphone13.layers",
+    "atlas.pixel7.min_font_px",
+    "atlas.pixel7.contents",
+    "atlas.pixel7.layers",
+    "atlas.landscape.min_font_px",
+    "atlas.landscape.contents",
+    "atlas.landscape.layers",
+    "atlas.landscape.chrome_cover.whole",
+    "atlas.iphone13.chrome_cover.peek",
+    "atlas.iphone13.chrome_cover.half",
+    "atlas.iphone13.header_h",
+    "atlas.iphone13.reach_max",
+    "atlas.iphone13.min_font_px.who",
+    "atlas.iphone13.panel_closed",
+    "atlas.iphone13.extras.keyboard.search_rect",
+    "atlas.iphone13.tiers.a",
+    "atlas.pixel7.chrome_cover.peek",
+    "atlas.pixel7.chrome_cover.half",
+    "atlas.pixel7.header_h",
+    "atlas.pixel7.reach_max",
+    "atlas.pixel7.min_font_px.who",
+    "atlas.pixel7.panel_closed",
+    "atlas.pixel7.extras.keyboard.search_rect",
+    "atlas.pixel7.tiers.a",
+    "atlas.pixel7.first_load.by_cat.tiles.requests",
+    "atlas.landscape.chrome_cover.peek",
+    "atlas.landscape.chrome_cover.half",
+    "atlas.landscape.header_h",
+    "atlas.landscape.reach_max",
+    "atlas.landscape.min_font_px.who",
+    "atlas.landscape.panel_closed",
+    "atlas.landscape.zoom.current",
+    "atlas.landscape.zoom.min",
+    "atlas.landscape.extras.keyboard.search_rect",
+    "atlas.landscape.tiers.a",
+    "atlas.landscape.tiers_derived.fit",
+    "atlas.landscape.tiers_derived.B",
+    "atlas.landscape.tiers_derived.C",
+    "atlas.landscape.first_load.by_cat.tiles.requests",
+    "atlas.iphone13.card.rect",
+    "atlas.iphone13.card.covers",
+    "atlas.iphone13.card.body_scroll_h",
+    "atlas.iphone13.card.body_client_h",
+    "atlas.pixel7.card.rect",
+    "atlas.pixel7.card.covers",
+    "atlas.pixel7.card.body_scroll_h",
+    "atlas.pixel7.card.body_client_h",
+    "atlas.landscape.card.rect",
+    "atlas.landscape.card.covers",
+    "atlas.landscape.card.body_scroll_h",
+    "atlas.landscape.card.body_client_h",
+    "atlas.landscape.panel_closed.top",
+    "atlas.landscape.panel_closed.leak_px",
+    "atlas.iphone13.long_press.name_visible",
+    "atlas.pixel7.long_press.name_visible",
+    "atlas.landscape.long_press.name_visible",
+    "atlas.iphone13.extras.keyboard.font_px",
+    "atlas.pixel7.extras.keyboard.font_px",
+    "atlas.landscape.extras.keyboard.font_px"
+  ],
+  "declared_first_view_growth": {
+    "bytes": 528372,
+    "requests": 19
+  },
+  "declared_clock_lines": [],
+  "mask": [
+    {
+      "profile": "desktop",
+      "view": "2-whole-chart",
+      "rect": [
+        0,
+        262,
+        1366,
+        268
+      ],
+      "why": "the map raster re-centres on its true box (declared change); band across the map centre, at most 35% of the viewport"
+    },
+    {
+      "profile": "desktop",
+      "view": "3-layers",
+      "rect": [
+        0,
+        262,
+        1366,
+        268
+      ],
+      "why": "the map raster re-centres on its true box (declared change); band across the map centre, at most 35% of the viewport"
+    },
+    {
+      "profile": "desktop",
+      "view": "4-place-card",
+      "rect": [
+        0,
+        262,
+        1366,
+        268
+      ],
+      "why": "the map raster re-centres on its true box (declared change); band across the map centre, at most 35% of the viewport"
+    },
+    {
+      "profile": "desktop2x",
+      "view": "2-whole-chart",
+      "rect": [
+        0,
+        305,
+        1440,
+        314
+      ],
+      "why": "the map raster re-centres on its true box (declared change); band across the map centre, at most 35% of the viewport"
+    },
+    {
+      "profile": "desktop2x",
+      "view": "3-layers",
+      "rect": [
+        0,
+        305,
+        1440,
+        314
+      ],
+      "why": "the map raster re-centres on its true box (declared change); band across the map centre, at most 35% of the viewport"
+    },
+    {
+      "profile": "desktop2x",
+      "view": "4-place-card",
+      "rect": [
+        0,
+        305,
+        1440,
+        314
+      ],
+      "why": "the map raster re-centres on its true box (declared change); band across the map centre, at most 35% of the viewport"
+    }
+  ],
+  "strings": [
+    "Which mark is meant?",
+    "Close the card",
+    "settlement",
+    "lesser settlement",
+    "region",
+    "water",
+    "mountains",
+    "company",
+    "faction",
+    "waypoint",
+    "sea lane",
+    "road",
+    "place",
+    "Draw the sheet up or down",
+    "Layers of the chart",
+    "Close the card",
+    "A newer chart has been drawn — unroll it",
+    "Keep this chart for the table — about <n> MB",
+    "Keep the chart lit",
+    "Draw the sheet up or down",
+    "Close the card"
+  ],
+  "files_touched": [
+    "maps-site/index.html",
+    "docs/mobile/accept/A-U0.json",
+    "maps-site/vendor/",
+    "docs/mobile/accept/D3.json",
+    "maps-site/vendor/fonts/",
+    "docs/mobile/accept/D5.json",
+    "docs/mobile/accept/A-U1.json",
+    "docs/mobile/accept/A-U2.json",
+    "docs/mobile/owner-answers.json",
+    "docs/mobile/accept/A-U3.json",
+    "docs/mobile/accept/A-U4.json",
+    "docs/mobile/accept/A-U8.json",
+    "docs/mobile/accept/A-U10.json",
+    "tools/art-previews.js",
+    "maps-site/art/overlay-Epeshu-720.jpg",
+    "maps-site/art/overlay-Summarch-720.jpg",
+    "docs/mobile/accept/A-U11.json",
+    "maps-site/sw.js",
+    "maps-site/sw-kill.js",
+    "maps-site/data/offline-manifest.json",
+    "docs/mobile/accept/D7.json",
+    "docs/mobile/accept/D9.json",
+    "docs/mobile/accept/A-U9.json",
+    "docs/mobile/accept/A-U5.json",
+    "docs/mobile/accept/A-U6.json",
+    "docs/mobile/accept/A-U7.json",
+    "docs/mobile/captures/A-U12.json",
+    "docs/mobile/captures/A-U12-pinch.json",
+    "POLISH.md",
+    "docs/mobile/accept/M9-F1.json",
+    "docs/mobile/accept/M9-F2.json"
+  ],
+  "checks": [
+    {
+      "key": "atlas.desktop.header_h",
+      "op": "==",
+      "value": 52,
+      "was": 52
+    },
+    {
+      "key": "atlas.desktop2x.header_h",
+      "op": "==",
+      "value": 52,
+      "was": 52
+    },
+    {
+      "key": "atlas.iphone13.first_load.foreign_origins",
+      "op": "deep-equals",
+      "value": [],
+      "was": []
+    },
+    {
+      "key": "atlas.pixel7.first_load.foreign_origins",
+      "op": "deep-equals",
+      "value": [],
+      "was": []
+    },
+    {
+      "key": "atlas.landscape.first_load.foreign_origins",
+      "op": "deep-equals",
+      "value": [],
+      "was": []
+    },
+    {
+      "key": "atlas.desktop.repeat_visit.bytes",
+      "op": "between",
+      "value": [
+        4843,
+        5867
+      ],
+      "was": 4843
+    },
+    {
+      "key": "atlas.desktop.first_load.foreign_origins",
+      "op": "deep-equals",
+      "value": [],
+      "was": []
+    },
+    {
+      "key": "atlas.desktop2x.repeat_visit.bytes",
+      "op": "between",
+      "value": [
+        4843,
+        7403
+      ],
+      "was": 4843
+    },
+    {
+      "key": "atlas.desktop2x.first_load.foreign_origins",
+      "op": "deep-equals",
+      "value": [],
+      "was": []
+    },
+    {
+      "key": "atlas.iphone13.extras.safe_area.viewport_fit_cover",
+      "op": "==",
+      "value": true,
+      "was": false
+    },
+    {
+      "key": "atlas.pixel7.extras.safe_area.viewport_fit_cover",
+      "op": "==",
+      "value": true,
+      "was": false
+    },
+    {
+      "key": "atlas.landscape.extras.safe_area.viewport_fit_cover",
+      "op": "==",
+      "value": true,
+      "was": false
+    },
+    {
+      "key": "atlas.iphone13.env.viewport_meta",
+      "op": "!=",
+      "value": "width=device-width, initial-scale=1.0",
+      "was": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "atlas.pixel7.env.viewport_meta",
+      "op": "!=",
+      "value": "width=device-width, initial-scale=1.0",
+      "was": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "atlas.landscape.env.viewport_meta",
+      "op": "!=",
+      "value": "width=device-width, initial-scale=1.0",
+      "was": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "atlas.desktop.env.viewport_meta",
+      "op": "!=",
+      "value": "width=device-width, initial-scale=1.0",
+      "was": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "atlas.desktop2x.env.viewport_meta",
+      "op": "!=",
+      "value": "width=device-width, initial-scale=1.0",
+      "was": "width=device-width, initial-scale=1.0"
+    },
+    {
+      "key": "atlas.desktop.targets_under_44.markers",
+      "op": "<=",
+      "value": 160,
+      "was": 160
+    },
+    {
+      "key": "atlas.desktop.targets_under_44.markers_under44",
+      "op": "<=",
+      "value": 160,
+      "was": 160
+    },
+    {
+      "key": "atlas.desktop.controls.length",
+      "op": "<=",
+      "value": 196,
+      "was": 196
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.n",
+      "op": "<=",
+      "value": 270,
+      "was": 270
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.wrong_card",
+      "op": "<",
+      "value": 23,
+      "was": 23
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.wrong_taps",
+      "op": "<",
+      "value": 23,
+      "was": 23
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.no_open",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.chooser_without_glyph",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.chooser",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.whole.glyphs",
+      "op": "<=",
+      "value": 187,
+      "was": 187
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.whole.untappable",
+      "op": "<=",
+      "value": 9,
+      "was": 9
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.whole.tapped",
+      "op": "<=",
+      "value": 178,
+      "was": 178
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.whole.wrong_card",
+      "op": "<=",
+      "value": 13,
+      "was": 13
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.leponnia_z3_5.glyphs",
+      "op": "<=",
+      "value": 187,
+      "was": 187
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.leponnia_z3_5.untappable",
+      "op": "<=",
+      "value": 140,
+      "was": 140
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.leponnia_z3_5.tapped",
+      "op": "<=",
+      "value": 47,
+      "was": 47
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.leponnia_z3_5.wrong_card",
+      "op": "<=",
+      "value": 6,
+      "was": 6
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_55.glyphs",
+      "op": "<=",
+      "value": 189,
+      "was": 189
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_55.untappable",
+      "op": "<=",
+      "value": 166,
+      "was": 166
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_55.tapped",
+      "op": "<=",
+      "value": 23,
+      "was": 23
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_55.wrong_card",
+      "op": "<=",
+      "value": 2,
+      "was": 2
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_95.glyphs",
+      "op": "<=",
+      "value": 189,
+      "was": 189
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_95.untappable",
+      "op": "<=",
+      "value": 176,
+      "was": 176
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_95.tapped",
+      "op": "<=",
+      "value": 13,
+      "was": 13
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.epeshu_z4_95.wrong_card",
+      "op": "<=",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.city_z6_15.glyphs",
+      "op": "<=",
+      "value": 189,
+      "was": 189
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.city_z6_15.untappable",
+      "op": "<=",
+      "value": 180,
+      "was": 180
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.city_z6_15.tapped",
+      "op": "<=",
+      "value": 9,
+      "was": 9
+    },
+    {
+      "key": "atlas.desktop.tap_fixture.views.city_z6_15.wrong_card",
+      "op": "<=",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.desktop.tap_epeshu.via_chooser",
+      "op": "absent",
+      "was": null
+    },
+    {
+      "key": "atlas.desktop2x.targets_under_44.count",
+      "op": "<=",
+      "value": 173,
+      "was": 173
+    },
+    {
+      "key": "atlas.desktop2x.targets_under_44.total",
+      "op": "<=",
+      "value": 175,
+      "was": 175
+    },
+    {
+      "key": "atlas.desktop2x.targets_under_44.markers",
+      "op": "<=",
+      "value": 160,
+      "was": 160
+    },
+    {
+      "key": "atlas.desktop2x.targets_under_44.markers_under44",
+      "op": "<=",
+      "value": 160,
+      "was": 160
+    },
+    {
+      "key": "atlas.desktop2x.controls.length",
+      "op": "<=",
+      "value": 199,
+      "was": 199
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.n",
+      "op": "<=",
+      "value": 292,
+      "was": 292
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.wrong_card",
+      "op": "<",
+      "value": 20,
+      "was": 20
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.wrong_taps",
+      "op": "<",
+      "value": 20,
+      "was": 20
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.no_open",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.chooser_without_glyph",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.chooser",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.whole.glyphs",
+      "op": "<=",
+      "value": 187,
+      "was": 187
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.whole.untappable",
+      "op": "<=",
+      "value": 7,
+      "was": 7
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.whole.tapped",
+      "op": "<=",
+      "value": 180,
+      "was": 180
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.whole.wrong_card",
+      "op": "<=",
+      "value": 10,
+      "was": 10
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.leponnia_z3_5.glyphs",
+      "op": "<=",
+      "value": 187,
+      "was": 187
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.leponnia_z3_5.untappable",
+      "op": "<=",
+      "value": 128,
+      "was": 128
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.leponnia_z3_5.tapped",
+      "op": "<=",
+      "value": 59,
+      "was": 59
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.leponnia_z3_5.wrong_card",
+      "op": "<=",
+      "value": 6,
+      "was": 6
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_55.glyphs",
+      "op": "<=",
+      "value": 189,
+      "was": 189
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_55.untappable",
+      "op": "<=",
+      "value": 164,
+      "was": 164
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_55.tapped",
+      "op": "<=",
+      "value": 25,
+      "was": 25
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_55.wrong_card",
+      "op": "<=",
+      "value": 2,
+      "was": 2
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_95.glyphs",
+      "op": "<=",
+      "value": 189,
+      "was": 189
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_95.untappable",
+      "op": "<=",
+      "value": 172,
+      "was": 172
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_95.tapped",
+      "op": "<=",
+      "value": 17,
+      "was": 17
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.epeshu_z4_95.wrong_card",
+      "op": "<=",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.city_z6_15.glyphs",
+      "op": "<=",
+      "value": 189,
+      "was": 189
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.city_z6_15.untappable",
+      "op": "<=",
+      "value": 178,
+      "was": 178
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.city_z6_15.tapped",
+      "op": "<=",
+      "value": 11,
+      "was": 11
+    },
+    {
+      "key": "atlas.desktop2x.tap_fixture.views.city_z6_15.wrong_card",
+      "op": "<=",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.desktop2x.tap_epeshu.via_chooser",
+      "op": "absent",
+      "was": null
+    },
+    {
+      "key": "atlas.iphone13.min_font_px.px",
+      "op": ">=",
+      "value": 12,
+      "was": 9.5
+    },
+    {
+      "key": "atlas.pixel7.min_font_px.px",
+      "op": ">=",
+      "value": 12,
+      "was": 9.5
+    },
+    {
+      "key": "atlas.landscape.min_font_px.px",
+      "op": ">=",
+      "value": 12,
+      "was": 9.5
+    },
+    {
+      "key": "atlas.desktop.repeat_visit.cache_hits",
+      "op": "==",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.desktop.first_load.by_cat.html_other.requests",
+      "op": "==",
+      "value": 13,
+      "was": 13
+    },
+    {
+      "key": "atlas.desktop.first_load.by_cat.data.requests",
+      "op": "==",
+      "value": 16,
+      "was": 16
+    },
+    {
+      "key": "atlas.desktop2x.first_load.by_cat.html_other.requests",
+      "op": "==",
+      "value": 13,
+      "was": 13
+    },
+    {
+      "key": "atlas.desktop2x.first_load.by_cat.data.requests",
+      "op": "==",
+      "value": 16,
+      "was": 16
+    },
+    {
+      "key": "atlas.landscape.chrome_cover.whole",
+      "op": "<=",
+      "value": 0.12,
+      "was": 0.1976
+    },
+    {
+      "key": "atlas.iphone13.reach_vs_controls.over2",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.layers.rows",
+      "op": "==",
+      "value": 16,
+      "was": 16
+    },
+    {
+      "key": "atlas.iphone13.layers.row_h",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.landscape.doc_scroll_w",
+      "op": "<=",
+      "value": 844,
+      "was": 844
+    },
+    {
+      "key": "atlas.iphone13.first_load.by_cat.html_other.requests",
+      "op": "between",
+      "value": [
+        13,
+        14
+      ],
+      "was": 13
+    },
+    {
+      "key": "atlas.iphone13.first_load.by_cat.data.requests",
+      "op": "==",
+      "value": 16,
+      "was": 16
+    },
+    {
+      "key": "atlas.pixel7.first_load.by_cat.html_other.requests",
+      "op": "between",
+      "value": [
+        13,
+        14
+      ],
+      "was": 13
+    },
+    {
+      "key": "atlas.pixel7.first_load.by_cat.data.requests",
+      "op": "==",
+      "value": 16,
+      "was": 16
+    },
+    {
+      "key": "atlas.landscape.tiers.a",
+      "op": ">",
+      "value": 0.7000000000000001,
+      "was": 0.7000000000000001
+    },
+    {
+      "key": "atlas.landscape.first_load.by_cat.html_other.requests",
+      "op": "between",
+      "value": [
+        13,
+        14
+      ],
+      "was": 13
+    },
+    {
+      "key": "atlas.landscape.first_load.by_cat.data.requests",
+      "op": "==",
+      "value": 16,
+      "was": 16
+    },
+    {
+      "key": "atlas.iphone13.share_visible",
+      "op": ">=",
+      "value": 0.95,
+      "was": 0.3358
+    },
+    {
+      "key": "atlas.iphone13.zoom.min",
+      "op": "<",
+      "value": 2.05,
+      "was": 2.05
+    },
+    {
+      "key": "atlas.iphone13.tiers.a",
+      "op": "<",
+      "value": 2.0500000000000003,
+      "was": 2.0500000000000003
+    },
+    {
+      "key": "atlas.pixel7.share_visible",
+      "op": ">=",
+      "value": 0.95,
+      "was": 0.2678
+    },
+    {
+      "key": "atlas.pixel7.zoom.min",
+      "op": "<",
+      "value": 2.45,
+      "was": 2.45
+    },
+    {
+      "key": "atlas.pixel7.tiers.a",
+      "op": "<",
+      "value": 2.45,
+      "was": 2.45
+    },
+    {
+      "key": "atlas.iphone13.tiers.b",
+      "op": "==",
+      "value": 3.4,
+      "was": 3.4
+    },
+    {
+      "key": "atlas.iphone13.tiers.c",
+      "op": "==",
+      "value": 4.2,
+      "was": 4.2
+    },
+    {
+      "key": "atlas.iphone13.tiers.d",
+      "op": "==",
+      "value": 7.5,
+      "was": 7.5
+    },
+    {
+      "key": "atlas.pixel7.tiers.b",
+      "op": "==",
+      "value": 3.4,
+      "was": 3.4
+    },
+    {
+      "key": "atlas.pixel7.tiers.c",
+      "op": "==",
+      "value": 4.2,
+      "was": 4.2
+    },
+    {
+      "key": "atlas.pixel7.tiers.d",
+      "op": "==",
+      "value": 7.5,
+      "was": 7.5
+    },
+    {
+      "key": "atlas.landscape.tiers.b",
+      "op": "==",
+      "value": 3.4,
+      "was": 3.4
+    },
+    {
+      "key": "atlas.landscape.tiers.c",
+      "op": "==",
+      "value": 4.2,
+      "was": 4.2
+    },
+    {
+      "key": "atlas.landscape.tiers.d",
+      "op": "==",
+      "value": 7.5,
+      "was": 7.5
+    },
+    {
+      "key": "atlas.desktop.tiers.b",
+      "op": "==",
+      "value": 3.4,
+      "was": 3.4
+    },
+    {
+      "key": "atlas.desktop.tiers.c",
+      "op": "==",
+      "value": 4.2,
+      "was": 4.2
+    },
+    {
+      "key": "atlas.desktop.tiers.d",
+      "op": "==",
+      "value": 7.5,
+      "was": 7.5
+    },
+    {
+      "key": "atlas.desktop2x.tiers.b",
+      "op": "==",
+      "value": 3.4,
+      "was": 3.4
+    },
+    {
+      "key": "atlas.desktop2x.tiers.c",
+      "op": "==",
+      "value": 4.2,
+      "was": 4.2
+    },
+    {
+      "key": "atlas.desktop2x.tiers.d",
+      "op": "==",
+      "value": 7.5,
+      "was": 7.5
+    },
+    {
+      "key": "atlas.landscape.zoom.min",
+      "op": "==",
+      "value": 1.1,
+      "was": 1.1
+    },
+    {
+      "key": "atlas.desktop.zoom.min",
+      "op": "==",
+      "value": 2.35,
+      "was": 2.35
+    },
+    {
+      "key": "atlas.desktop2x.zoom.min",
+      "op": "==",
+      "value": 2.6,
+      "was": 2.6
+    },
+    {
+      "key": "atlas.desktop.zoom.current",
+      "op": "==",
+      "value": 2.35,
+      "was": 2.35
+    },
+    {
+      "key": "atlas.desktop.tiers.a",
+      "op": "==",
+      "value": 2.35,
+      "was": 2.35
+    },
+    {
+      "key": "atlas.desktop2x.zoom.current",
+      "op": "==",
+      "value": 2.6,
+      "was": 2.6
+    },
+    {
+      "key": "atlas.desktop2x.tiers.a",
+      "op": "==",
+      "value": 2.6,
+      "was": 2.6
+    },
+    {
+      "key": "atlas.iphone13.sw_registrations",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.sw_registrations",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.sw_registrations",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.sw_registrations",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.sw_registrations",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.errors.unexplained",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.errors.unexplained",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.errors.unexplained",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.errors.unexplained",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.card.rect.3",
+      "op": "between",
+      "value": [
+        100,
+        140
+      ],
+      "was": 178
+    },
+    {
+      "key": "atlas.iphone13.chrome_cover.peek",
+      "op": "between",
+      "value": [
+        0.1506,
+        0.2463
+      ],
+      "was": 0.2685
+    },
+    {
+      "key": "atlas.iphone13.chrome_cover.half",
+      "op": "between",
+      "value": [
+        0.48,
+        0.5455
+      ],
+      "was": 0.64
+    },
+    {
+      "key": "atlas.iphone13.doc_scroll",
+      "op": "==",
+      "value": 664,
+      "was": 664
+    },
+    {
+      "key": "atlas.iphone13.panel_closed.visibility",
+      "op": "==",
+      "value": "hidden",
+      "was": "hidden"
+    },
+    {
+      "key": "atlas.iphone13.panel_closed.top",
+      "op": ">=",
+      "value": 664,
+      "was": 784
+    },
+    {
+      "key": "atlas.iphone13.panel_closed.leak_px",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.chrome_cover.whole",
+      "op": "<=",
+      "value": 0.0355,
+      "was": 0.0355
+    },
+    {
+      "key": "atlas.iphone13.chrome_cover.layers",
+      "op": "<=",
+      "value": 0.8343,
+      "was": 0.8343
+    },
+    {
+      "key": "atlas.pixel7.card.rect.3",
+      "op": "between",
+      "value": [
+        100,
+        140
+      ],
+      "was": 178
+    },
+    {
+      "key": "atlas.pixel7.chrome_cover.peek",
+      "op": "between",
+      "value": [
+        0.1192,
+        0.1924
+      ],
+      "was": 0.2125
+    },
+    {
+      "key": "atlas.pixel7.chrome_cover.half",
+      "op": "between",
+      "value": [
+        0.48,
+        0.5355
+      ],
+      "was": 0.64
+    },
+    {
+      "key": "atlas.pixel7.doc_scroll",
+      "op": "==",
+      "value": 839,
+      "was": 839
+    },
+    {
+      "key": "atlas.pixel7.panel_closed.visibility",
+      "op": "==",
+      "value": "hidden",
+      "was": "hidden"
+    },
+    {
+      "key": "atlas.pixel7.panel_closed.top",
+      "op": ">=",
+      "value": 839,
+      "was": 959
+    },
+    {
+      "key": "atlas.pixel7.panel_closed.leak_px",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.chrome_cover.whole",
+      "op": "<=",
+      "value": 0.0255,
+      "was": 0.0255
+    },
+    {
+      "key": "atlas.pixel7.chrome_cover.layers",
+      "op": "<=",
+      "value": 0.8689,
+      "was": 0.8689
+    },
+    {
+      "key": "atlas.landscape.panel_closed.visibility",
+      "op": "==",
+      "value": "hidden",
+      "was": "hidden"
+    },
+    {
+      "key": "atlas.iphone13.primary.button:Draw the sheet up or dow.h",
+      "op": ">=",
+      "value": 48,
+      "was": 48
+    },
+    {
+      "key": "atlas.iphone13.primary.button:Draw the sheet up or dow.w",
+      "op": ">=",
+      "value": 48,
+      "was": 48
+    },
+    {
+      "key": "atlas.iphone13.card.close_btn.0",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.iphone13.card.close_btn.1",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.iphone13.primary.button:⚘ Descend into Epēshu.h",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.iphone13.targets_under_44.count",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.extras.safe_area.env_rules",
+      "op": ">=",
+      "value": 1,
+      "was": 31
+    },
+    {
+      "key": "atlas.iphone13.extras.safe_area.intersecting_n",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.primary.button:Draw the sheet up or dow.h",
+      "op": ">=",
+      "value": 48,
+      "was": 48
+    },
+    {
+      "key": "atlas.pixel7.primary.button:Draw the sheet up or dow.w",
+      "op": ">=",
+      "value": 48,
+      "was": 48
+    },
+    {
+      "key": "atlas.pixel7.card.close_btn.0",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.pixel7.card.close_btn.1",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.pixel7.primary.button:⚘ Descend into Epēshu.h",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.pixel7.targets_under_44.count",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.extras.safe_area.env_rules",
+      "op": ">=",
+      "value": 1,
+      "was": 31
+    },
+    {
+      "key": "atlas.pixel7.extras.safe_area.intersecting_n",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.primary.button:Draw the sheet up or dow#2.h",
+      "op": ">=",
+      "value": 48,
+      "was": 48
+    },
+    {
+      "key": "atlas.landscape.primary.button:Draw the sheet up or dow#2.w",
+      "op": ">=",
+      "value": 48,
+      "was": 48
+    },
+    {
+      "key": "atlas.landscape.card.close_btn.0",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.landscape.card.close_btn.1",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.landscape.primary.button:⚘ Descend into Epēshu.h",
+      "op": ">=",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.landscape.targets_under_44.count",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.extras.safe_area.env_rules",
+      "op": ">=",
+      "value": 1,
+      "was": 31
+    },
+    {
+      "key": "atlas.landscape.extras.safe_area.intersecting_n",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.hover_ungated",
+      "op": "==",
+      "value": 0,
+      "was": 32
+    },
+    {
+      "key": "atlas.pixel7.hover_ungated",
+      "op": "==",
+      "value": 0,
+      "was": 32
+    },
+    {
+      "key": "atlas.landscape.hover_ungated",
+      "op": "==",
+      "value": 0,
+      "was": 32
+    },
+    {
+      "key": "atlas.desktop.hover_ungated",
+      "op": "==",
+      "value": 0,
+      "was": 32
+    },
+    {
+      "key": "atlas.desktop2x.hover_ungated",
+      "op": "==",
+      "value": 0,
+      "was": 32
+    },
+    {
+      "key": "atlas.iphone13.long_press.name_visible",
+      "op": "==",
+      "value": true,
+      "was": false
+    },
+    {
+      "key": "atlas.iphone13.tap_fixture.wrong_card",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.long_press.name_visible",
+      "op": "==",
+      "value": true,
+      "was": false
+    },
+    {
+      "key": "atlas.pixel7.tap_fixture.wrong_card",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.long_press.name_visible",
+      "op": "==",
+      "value": true,
+      "was": false
+    },
+    {
+      "key": "atlas.landscape.tap_fixture.wrong_card",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.extras.keyboard.font_px",
+      "op": ">=",
+      "value": 16,
+      "was": 14
+    },
+    {
+      "key": "atlas.iphone13.env.vv_scale",
+      "op": "==",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.pixel7.extras.keyboard.font_px",
+      "op": ">=",
+      "value": 16,
+      "was": 14
+    },
+    {
+      "key": "atlas.pixel7.env.vv_scale",
+      "op": "==",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.landscape.extras.keyboard.font_px",
+      "op": ">=",
+      "value": 16,
+      "was": 14
+    },
+    {
+      "key": "atlas.landscape.env.vv_scale",
+      "op": "==",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "atlas.desktop.metrics",
+      "op": "deep-equals",
+      "ref": "after-A-U6",
+      "except": [
+        "declared_change_keys"
+      ]
+    },
+    {
+      "key": "atlas.desktop2x.metrics",
+      "op": "deep-equals",
+      "ref": "after-A-U6",
+      "except": [
+        "declared_change_keys"
+      ]
+    },
+    {
+      "key": "atlas.desktop2x.repeat_visit.cache_hits",
+      "op": "between",
+      "value": [
+        164,
+        165
+      ],
+      "was": 165
+    },
+    {
+      "key": "repo.atlas_fn_sha.xmur3",
+      "op": "==",
+      "value": "aa5dba1f3bc99cb962693dc3a9aebbd6adfa0ccaa254a7f189744953964d9a25",
+      "was": "aa5dba1f3bc99cb962693dc3a9aebbd6adfa0ccaa254a7f189744953964d9a25"
+    },
+    {
+      "key": "repo.atlas_fn_sha.mulberry32",
+      "op": "==",
+      "value": "5c6206458f3930b36d23c1049a42114353dad286be69be8b54ae43ababd028b1",
+      "was": "5c6206458f3930b36d23c1049a42114353dad286be69be8b54ae43ababd028b1"
+    },
+    {
+      "key": "repo.atlas_fn_sha.genCityCanvas",
+      "op": "==",
+      "value": "e02f117c31ef6dd03d6a7d927c345115176a48123824bfaac0ad33479bc56366",
+      "was": "e02f117c31ef6dd03d6a7d927c345115176a48123824bfaac0ad33479bc56366"
+    },
+    {
+      "key": "repo.atlas_fn_sha.washMake",
+      "op": "==",
+      "value": "2decf2772e17a94f5a5ccaec08130135815766bc2786a2cb46abcc40cb5a2e0e",
+      "was": "2decf2772e17a94f5a5ccaec08130135815766bc2786a2cb46abcc40cb5a2e0e"
+    },
+    {
+      "key": "repo.atlas_fn_sha.sampleCityMask",
+      "op": "==",
+      "value": "e60b02d95f37dcbe1b014362e34e9434a20d82697daf406cd152299685c99dce",
+      "was": "e60b02d95f37dcbe1b014362e34e9434a20d82697daf406cd152299685c99dce"
+    },
+    {
+      "key": "atlas.iphone13.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.iphone13.first_load.requests",
+      "op": "==",
+      "value": 50,
+      "was": 50
+    },
+    {
+      "key": "atlas.iphone13.repeat_visit.requests",
+      "op": "==",
+      "value": 50,
+      "was": 50
+    },
+    {
+      "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 20,
+      "was": 20
+    },
+    {
+      "key": "atlas.iphone13.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 291521,
+      "was": 291521,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.iphone13.first_load.bytes",
+      "op": "<=",
+      "value": 765787,
+      "was": 765723
+    },
+    {
+      "key": "atlas.iphone13.first_load.max_asset.bytes",
+      "op": "<",
+      "value": 83058,
+      "was": 83018
+    },
+    {
+      "key": "atlas.iphone13.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.iphone13.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.pixel7.first_load.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.pixel7.repeat_visit.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.pixel7.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 15,
+      "was": 15
+    },
+    {
+      "key": "atlas.pixel7.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 222616,
+      "was": 222616,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.pixel7.first_load.bytes",
+      "op": "<=",
+      "value": 696882,
+      "was": 696818
+    },
+    {
+      "key": "atlas.pixel7.first_load.max_asset.bytes",
+      "op": "<",
+      "value": 83058,
+      "was": 83018
+    },
+    {
+      "key": "atlas.pixel7.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.pixel7.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.landscape.first_load.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.landscape.repeat_visit.requests",
+      "op": "==",
+      "value": 45,
+      "was": 45
+    },
+    {
+      "key": "atlas.landscape.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 15,
+      "was": 15
+    },
+    {
+      "key": "atlas.landscape.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 158522,
+      "was": 158522,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.landscape.first_load.bytes",
+      "op": "<=",
+      "value": 632788,
+      "was": 632724
+    },
+    {
+      "key": "atlas.landscape.first_load.max_asset.bytes",
+      "op": "<",
+      "value": 83058,
+      "was": 83018
+    },
+    {
+      "key": "atlas.landscape.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.landscape.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.desktop.first_load.requests",
+      "op": "==",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.desktop.repeat_visit.requests",
+      "op": "==",
+      "value": 44,
+      "was": 44
+    },
+    {
+      "key": "atlas.desktop.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 15,
+      "was": 15
+    },
+    {
+      "key": "atlas.desktop.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 158522,
+      "was": 158522,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.desktop.first_load.bytes",
+      "op": "<=",
+      "value": 586478,
+      "was": 586414
+    },
+    {
+      "key": "atlas.desktop.first_load.max_asset.bytes",
+      "op": "<",
+      "value": 83058,
+      "was": 83018
+    },
+    {
+      "key": "atlas.desktop.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.cityCanvasSha",
+      "op": "==",
+      "value": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6",
+      "was": "8c76763763cd9b52a67b8bd7a53fc4d4721950c20964739df6ce4b5ab6188cd6"
+    },
+    {
+      "key": "atlas.desktop2x.first_load.requests",
+      "op": "==",
+      "value": 164,
+      "was": 164
+    },
+    {
+      "key": "atlas.desktop2x.repeat_visit.requests",
+      "op": "==",
+      "value": 164,
+      "was": 164
+    },
+    {
+      "key": "atlas.desktop2x.first_load.by_cat.tiles.requests",
+      "op": "==",
+      "value": 135,
+      "was": 135
+    },
+    {
+      "key": "atlas.desktop2x.first_load.by_cat.tiles.bytes",
+      "op": "within",
+      "value": 1484035,
+      "was": 1484035,
+      "tol": 0.005
+    },
+    {
+      "key": "atlas.desktop2x.first_load.bytes",
+      "op": "<=",
+      "value": 1912555,
+      "was": 1912491
+    },
+    {
+      "key": "atlas.desktop2x.first_load.max_asset.bytes",
+      "op": "<",
+      "value": 83058,
+      "was": 83018
+    },
+    {
+      "key": "atlas.desktop2x.errors.page",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop2x.errors.console",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "atlas.desktop.shot_diff.1-contents",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.2-whole-chart",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.3-layers",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.4-place-card",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.1-contents",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.3-layers",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.4-place-card",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-37"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.1-contents",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.2-whole-chart",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.3-layers",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop.shot_diff.4-place-card",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.1-contents",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.3-layers",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    },
+    {
+      "key": "atlas.desktop2x.shot_diff.4-place-card",
+      "op": "<=",
+      "value": 0.005,
+      "ref": "rebase-901",
+      "note": "lane invariant: desktop identity since rebase-901"
+    }
+  ],
+  "waive": {},
+  "clock": "virtual",
+  "combined": {
+    "from": [
+      "docs/mobile/accept/A-U0.json",
+      "docs/mobile/accept/D3.json",
+      "docs/mobile/accept/D5.json",
+      "docs/mobile/accept/A-U1.json",
+      "docs/mobile/accept/A-U2.json",
+      "docs/mobile/accept/A-U3.json",
+      "docs/mobile/accept/A-U4.json",
+      "docs/mobile/accept/A-U8.json",
+      "docs/mobile/accept/A-U10.json",
+      "docs/mobile/accept/A-U11.json",
+      "docs/mobile/accept/D7.json",
+      "docs/mobile/accept/D9.json",
+      "docs/mobile/accept/A-U9.json",
+      "docs/mobile/accept/A-U5.json",
+      "docs/mobile/accept/A-U6.json",
+      "docs/mobile/accept/A-U7.json",
+      "docs/mobile/accept/A-U12.json",
+      "docs/mobile/accept/M9-F1.json",
+      "docs/mobile/accept/M9-F2.json"
+    ],
+    "browser": "159.0.8154.112",
+    "bridge": "rebase-20",
+    "equiv": [],
+    "desktop_identity_since": "rebase-901",
+    "stale_checked": 81,
+    "dropped": [
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.header_h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.header_h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.header_h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.shot_diff.1-contents",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.shot_diff.2-whole-chart",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.shot_diff.3-layers",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.iphone13.shot_diff.4-place-card",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.shot_diff.1-contents",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.shot_diff.2-whole-chart",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.shot_diff.3-layers",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.pixel7.shot_diff.4-place-card",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.shot_diff.1-contents",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.shot_diff.2-whole-chart",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.shot_diff.3-layers",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.landscape.shot_diff.4-place-card",
+        "why": "reference rebase-9 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop2x.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop2x.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U0.json",
+        "key": "atlas.desktop2x.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/D3.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.first_load.foreign_origins",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.hover_ungated",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.iphone13.metrics",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.first_load.foreign_origins",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.hover_ungated",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.pixel7.metrics",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.first_load.foreign_origins",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.hover_ungated",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.landscape.metrics",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.first_load.foreign_origins",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.hover_ungated",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.first_load.foreign_origins",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.hover_ungated",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D3.json",
+        "key": "atlas.desktop2x.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/D5.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.repeat_visit.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.errors.page",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.errors.console",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.repeat_visit.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.errors.page",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.errors.console",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.repeat_visit.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.errors.page",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.errors.console",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.errors.page",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.errors.console",
+        "why": "replaced by docs/mobile/accept/D7.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/A-U1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.iphone13.metrics",
+        "why": "reference after-D3 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.pixel7.metrics",
+        "why": "reference after-D3 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.landscape.metrics",
+        "why": "reference after-D3 captured on 141.0.7390.37, the review on 159.0.8154.112, and no same-browser reference holds that tree"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/D5.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.doc_scroll",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.panel_closed.visibility",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.panel_closed.top",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.panel_closed.leak_px",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.chrome_cover.whole",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.chrome_cover.layers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.doc_scroll",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.panel_closed.visibility",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.panel_closed.top",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.panel_closed.leak_px",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.chrome_cover.whole",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.chrome_cover.layers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.contents.kickerTop",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.contents.titleTop",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.contents.kickerTop",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.contents.titleTop",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.targets_under_44.count",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.targets_under_44.total",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.targets_under_44.ratio",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.reach.button:Close panel",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.primary.button:Close panel.reach",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.primary.button:Close panel.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.extras.safe_area.env_rules",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.extras.safe_area.intersecting_n",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.extras.safe_area.env_rules",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.extras.safe_area.intersecting_n",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.extras.safe_area.env_rules",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.extras.safe_area.intersecting_n",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U1.json",
+        "key": "atlas.desktop2x.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.tap_fixture.n",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.tap_fixture",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U2.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.targets_under_44.count",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.targets_under_44.total",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.targets_under_44.markers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.controls.length",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.n",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.wrong_taps",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.no_open",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.chooser_without_glyph",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.chooser",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.whole.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.whole.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.whole.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.whole.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.leponnia_z3_5.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.leponnia_z3_5.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.leponnia_z3_5.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.leponnia_z3_5.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_55.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_55.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_55.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_55.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_95.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_95.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_95.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.epeshu_z4_95.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.city_z6_15.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.city_z6_15.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.city_z6_15.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_fixture.views.city_z6_15.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_epeshu.opened_hash",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_epeshu.panel_title",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_epeshu.panel_open",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.tap_epeshu.via_chooser",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.extras.safe_area.env_rules",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.iphone13.extras.safe_area.intersecting_n",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.targets_under_44.count",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.targets_under_44.total",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.targets_under_44.markers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.controls.length",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.n",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.wrong_taps",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.no_open",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.chooser_without_glyph",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.chooser",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.whole.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.whole.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.whole.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.whole.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.leponnia_z3_5.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.leponnia_z3_5.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.leponnia_z3_5.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.leponnia_z3_5.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_55.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_55.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_55.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_55.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_95.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_95.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_95.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.epeshu_z4_95.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.city_z6_15.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.city_z6_15.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.city_z6_15.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_fixture.views.city_z6_15.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_epeshu.opened_hash",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_epeshu.panel_title",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_epeshu.panel_open",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.tap_epeshu.via_chooser",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.extras.safe_area.env_rules",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.pixel7.extras.safe_area.intersecting_n",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.targets_under_44.count",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.targets_under_44.total",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.targets_under_44.markers",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.controls.length",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.n",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.wrong_taps",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.no_open",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.chooser_without_glyph",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.chooser",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.whole.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.whole.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.whole.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.whole.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.leponnia_z3_5.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.leponnia_z3_5.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.leponnia_z3_5.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.leponnia_z3_5.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_55.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_55.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_55.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_55.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_95.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_95.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_95.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.epeshu_z4_95.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.city_z6_15.glyphs",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.city_z6_15.untappable",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.city_z6_15.tapped",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_fixture.views.city_z6_15.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_epeshu.opened_hash",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_epeshu.panel_title",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_epeshu.panel_open",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.tap_epeshu.via_chooser",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.extras.safe_area.env_rules",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.landscape.extras.safe_area.intersecting_n",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U4.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.targets_under_44.ratio",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.targets_under_44.markers",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.card.close_btn.0",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.card.close_btn.1",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.layers.row_h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.primary.button:Zoom in.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.primary.button:Zoom in.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.primary.button:Zoom out.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.primary.button:Zoom out.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.primary.button:Layers.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.primary.button:Layers.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.tap_fixture.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.tap_fixture.wrong_taps",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.tap_fixture.no_open",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.tap_fixture.chooser_without_glyph",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.targets_under_44.ratio",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.targets_under_44.markers",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.card.close_btn.0",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.card.close_btn.1",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.layers.row_h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.primary.button:Zoom in.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.primary.button:Zoom in.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.primary.button:Zoom out.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.primary.button:Zoom out.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.primary.button:Layers.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.primary.button:Layers.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.tap_fixture.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.tap_fixture.wrong_taps",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.tap_fixture.no_open",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.tap_fixture.chooser_without_glyph",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.targets_under_44.ratio",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.targets_under_44.markers",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.card.close_btn.0",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.card.close_btn.1",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.layers.row_h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.primary.button:Zoom in.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.primary.button:Zoom in.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.primary.button:Zoom out.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.primary.button:Zoom out.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.primary.button:Layers.w",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.primary.button:Layers.h",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.tap_fixture.wrong_card",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.tap_fixture.wrong_taps",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.tap_fixture.no_open",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.tap_fixture.chooser_without_glyph",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.pixel7.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.by_cat.data.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.landscape.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.repeat_visit.cache_hits",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U4.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U8.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.chrome_cover.whole",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.chrome_cover.peek",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.chrome_cover.whole",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.chrome_cover.peek",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.chrome_cover.peek",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.reach_max",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.targets_under_44.count",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.targets_under_44.markers_under44",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.textbox:Search places….reach",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.textbox:Search places….w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.textbox:Search places….h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom in.reach",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom in.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom in.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom out.reach",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom out.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom out.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Layers of the chart.reach",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Layers of the chart.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Layers of the chart.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Close the card.reach",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Close the card.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Close the card.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:⚘ Descend into Epēshu.reach",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:⚘ Descend into Epēshu.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:⚘ Descend into Epēshu.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Draw the sheet up or dow.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Draw the sheet up or dow.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.textbox:Search places….bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom in.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Zoom out.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Draw the sheet up or dow.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Layers of the chart.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:Close the card.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.primary.button:⚘ Descend into Epēshu.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Draw the sheet up or dow.h",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Draw the sheet up or dow.w",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.textbox:Search places….bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Zoom in.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Zoom out.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Draw the sheet up or dow.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Layers of the chart.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:Close the card.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.primary.button:⚘ Descend into Epēshu.bottom25",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.card.rect.2",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.card.rect.0",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.tiers.d",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.tiers.d",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.tiers.d",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop.tiers.d",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop2x.tiers.b",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop2x.tiers.c",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop2x.tiers.d",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.tiers.a",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.pixel7.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.landscape.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U8.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U10.json",
+        "key": "atlas.iphone13.chrome_cover.whole",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U10.json",
+        "key": "atlas.pixel7.chrome_cover.whole",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U10.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U11.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U10.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U11.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U10.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U11.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U10.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U11.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U11.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U11.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U11.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U11.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.errors.unexplained",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.errors.page",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.errors.console",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.pixel7.errors.unexplained",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.pixel7.errors.page",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.pixel7.errors.console",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.desktop.errors.unexplained",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.desktop.errors.page",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.desktop.errors.console",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.desktop2x.errors.unexplained",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.desktop2x.errors.page",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.desktop2x.errors.console",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D7.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/D9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U9.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.iphone13.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.iphone13.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.pixel7.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.pixel7.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop2x.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/D9.json",
+        "key": "atlas.desktop2x.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U9.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U5.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U5.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U6.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U6.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/A-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U7.json",
+        "key": "atlas.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/M9-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U12.json",
+        "key": "meta.atlas_sha",
+        "why": "a pin of that unit's own tree (the review checks the tree against state.json app_sha instead)"
+      },
+      {
+        "from": "docs/mobile/accept/A-U12.json",
+        "key": "meta.index_sha",
+        "why": "a pin of that unit's own tree (the review checks the tree against state.json app_sha instead)"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "repo.atlas_fn_sha.sampleCityMask",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "repo.atlas_fn_sha.xmur3",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "repo.atlas_fn_sha.mulberry32",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "repo.atlas_fn_sha.genCityCanvas",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "repo.atlas_fn_sha.washMake",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.cityCanvasSha",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.cityCanvasSha",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.cityCanvasSha",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.cityCanvasSha",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.cityCanvasSha",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.repeat_visit.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.first_load.by_cat.tiles.requests",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.first_load.by_cat.tiles.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.errors.page",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.errors.console",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.shot_diff.1-contents",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.shot_diff.2-whole-chart",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.shot_diff.3-layers",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.shot_diff.4-place-card",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/M9-F1.json",
+        "key": "atlas.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M9-F2.json"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop.targets_under_44.count",
+        "why": "fails on rebase-20, the same tree recaptured on 159.0.8154.112 (a measurement shift, not a lane change)"
+      },
+      {
+        "from": "docs/mobile/accept/A-U3.json",
+        "key": "atlas.desktop.targets_under_44.total",
+        "why": "fails on rebase-20, the same tree recaptured on 159.0.8154.112 (a measurement shift, not a lane change)"
+      }
+    ],
+    "invariants": 8
+  }
+}
