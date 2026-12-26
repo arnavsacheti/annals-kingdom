@@ -22,16 +22,17 @@
     "A-U5",
     "A-U6",
     "A-U7",
-    "A-U12"
+    "A-U12",
+    "M9-F1"
   ],
   "deferred_units": [],
   "pass": false,
-  "reason": "4 surviving blocker/major finding(s); the combined acceptance failing list is not intact (failing_n 279, listed 44); scored in code, not by votes",
+  "reason": "2 surviving blocker/major finding(s); the combined acceptance fails (2 failing key(s)); scored in code, not by votes",
   "inputs": {
     "diff": {
-      "path": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff",
-      "sha256": "da3a12d3f2dbbc7aa51b2f07148b370a5fbbbf85ca762e842729a5fe47a9471f",
-      "bytes": 699519,
+      "path": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9b.diff",
+      "sha256": "c1cfa0b6f343c86b6654308575faa912b988d9af4028d5e63302b666a2766d52",
+      "bytes": 750488,
       "files": [
         "docs/mobile/README.md",
         "docs/mobile/accept/A-U0.json",
@@ -48,14 +49,18 @@
         "docs/mobile/accept/A-U8.json",
         "docs/mobile/accept/A-U9.json",
         "docs/mobile/accept/D1.json",
+        "docs/mobile/accept/D10.json",
         "docs/mobile/accept/D2.json",
         "docs/mobile/accept/D3.json",
         "docs/mobile/accept/D4.json",
         "docs/mobile/accept/D5.json",
         "docs/mobile/accept/D6.json",
         "docs/mobile/accept/D7.json",
+        "docs/mobile/accept/D8.json",
         "docs/mobile/accept/D9.json",
+        "docs/mobile/accept/M9-F1.json",
         "docs/mobile/accept/S-U1.json",
+        "docs/mobile/accept/S-U2.json",
         "docs/mobile/accept/S-U3.json",
         "docs/mobile/accept/S-U4.json",
         "docs/mobile/accept/S-U5.json",
@@ -77,7 +82,7 @@
     },
     "capture": {
       "path": "docs/mobile/captures/review-mobile-9.json",
-      "sha256": "75d590851ee5921272e654c77472eadd71913667806d31d52545ad54aa727541",
+      "sha256": "87b745861b240eed946a13caf37c863378b63dd055a91bf8748a2837be9c5394",
       "profiles": {
         "atlas": "iphone13,pixel7,landscape,desktop,desktop2x"
       },
@@ -85,12 +90,12 @@
     },
     "evidence": {
       "path": "docs/mobile/reviews/mobile-9.evidence.json",
-      "sha256": "bcb5281228a9b219e0a441a7dc74467c7850b2ff39d146c307140d9f09ba9007"
+      "sha256": "c010e401e73d1a9a0e52321a9b4fc5a8f1ebcee5c9697ab04be0734cdb7cf9f6"
     },
     "combined_accept": "docs/mobile/reviews/mobile-9.accept.json",
     "app_sha": {
-      "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099",
-      "maps-site/index.html": "3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0"
+      "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316",
+      "maps-site/index.html": "ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1"
     },
     "references": {
       "B0": "docs/mobile/baseline.json",
@@ -104,16 +109,16 @@
   "scoring": {
     "compare_b0": {
       "exit": 1,
-      "n": 1057
+      "n": 1056
     },
     "compare_r1_exit": 1,
     "accept": {
       "none": false,
       "lint_ok": true,
       "pass": false,
-      "failing": 44,
-      "failing_n": 279,
-      "baseline": "rebase-9"
+      "failing": 2,
+      "failing_n": 2,
+      "baseline": "rebase-901"
     },
     "drift": [
       0,
@@ -130,12 +135,12 @@
       "lens": "determinism",
       "model": "opus",
       "effort": "high",
-      "found": 3,
+      "found": 0,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
-      "survived": 2,
-      "refuted": 1,
+      "survived": 0,
+      "refuted": 0,
       "not_real": 0,
       "unverified": 0,
       "died": 0
@@ -144,11 +149,11 @@
       "lens": "desktop",
       "model": "opus",
       "effort": "high",
-      "found": 1,
+      "found": 3,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
-      "survived": 0,
+      "survived": 2,
       "refuted": 1,
       "not_real": 0,
       "unverified": 0,
@@ -158,20 +163,6 @@
       "lens": "parity",
       "model": "opus",
       "effort": "high",
-      "found": 4,
-      "capped": 0,
-      "no_evidence": 0,
-      "dupe": 0,
-      "survived": 2,
-      "refuted": 2,
-      "not_real": 0,
-      "unverified": 0,
-      "died": 0
-    },
-    "L4": {
-      "lens": "voice",
-      "model": "opus",
-      "effort": "high",
       "found": 1,
       "capped": 0,
       "no_evidence": 0,
@@ -182,22 +173,36 @@
       "unverified": 0,
       "died": 0
     },
+    "L4": {
+      "lens": "voice",
+      "model": "opus",
+      "effort": "high",
+      "found": 2,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 2,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
     "L5": {
       "lens": "quality",
       "model": "opus",
       "effort": "high",
-      "found": 3,
+      "found": 2,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
-      "survived": 3,
-      "refuted": 0,
+      "survived": 1,
+      "refuted": 1,
       "not_real": 0,
       "unverified": 0,
       "died": 0
     }
   },
-  "code_candidates": 5,
+  "code_candidates": 2,
   "verify": {
     "reproduce": {
       "model": "sonnet",
@@ -218,63 +223,43 @@
     "effort": "high"
   },
   "rounds": 1,
-  "agents": 49,
+  "agents": 37,
   "blockers_majors": [
     {
       "uid": "code.C1",
       "severity": "major",
       "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.iphone13: 13 key(s)",
-      "where": "atlas.iphone13",
-      "fix": "Re-score the combined accept so a later unit's declared value replaces an earlier unit's pin for the same key. Recapture the rebase-9 reference and its shots on browser 159.0.8154.112. Then fix in code whatever iphone13 key still fails, for example tiers.a, targets_under_44 and the primary.button:Layers keys, or declare it in the owning unit's accept file.",
-      "done_when": "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture <fresh review capture>` lists 0 failing keys that start with atlas.iphone13. or UG10.atlas.iphone13.",
+      "title": "Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s)",
+      "where": "meta.atlas_sha",
+      "fix": "Centrally, make the combiner take each meta.*_sha pin from the last unit or rebase capture that changed that file (atlas: after-M9-F1, ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1), regenerate docs/mobile/reviews/mobile-9.accept.json, and change no app code.",
+      "done_when": "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1.",
       "unit_hint": "new"
     },
     {
-      "uid": "code.C4",
+      "uid": "L2.r0.1",
       "severity": "major",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.desktop: 8 key(s)",
-      "where": "atlas.desktop",
-      "fix": "Recapture the desktop reference and its shots on browser 159.0.8154.112. Re-score with later units' declared keys taking precedence. Then fix or explicitly declare each remaining desktop delta, in particular tap_fixture.n and the 1 px layers.rect shift.",
-      "done_when": "The same --accept run lists 0 failing keys that start with atlas.desktop. or UG8.atlas.desktop., and shot_diff is <= 0.005 for all four desktop shots.",
-      "unit_hint": "new"
-    },
-    {
-      "uid": "L1.r0.1",
-      "severity": "major",
-      "lens": "L1",
-      "title": "Offline, the kept pack makes the seeded city plan depend on DPR and on the era: sampleCityMask always reads tiles/5, but the pack keeps tiles/5 only on a retina screen in the base era",
-      "where": "maps-site/index.html:1586 (keepPack tile regex) vs maps-site/index.html:3633 (sampleCityMask im.src=tv('tiles/5/...'))",
-      "fix": "In keepPack (maps-site/index.html:1586), always add the base-era tiles/5 tiles that lie under every invented city's footprint, whatever RETINA and the era.",
-      "done_when": "For RETINA in {0,1} and era in {base,-war,-imperial}, the keepPack list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae. An offline ?sw=1 descent gives a cityCanvasSha equal to the online one.",
-      "unit_hint": "D9"
-    },
-    {
-      "uid": "L1.r0.2",
-      "severity": "major",
-      "lens": "L1",
-      "title": "D5 edits sampleCityMask, which UG3 says no diff may touch, and no accept file declares it; the scored UG3 gate fails on it",
-      "where": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff:16178-16179 (maps-site/index.html sampleCityMask: im.src='tiles/5/...' -> im.src=tv('tiles/5/...'))",
-      "fix": "Restore sampleCityMask's line to im.src='tiles/5/'+tx+'/'+ty+'.jpg' and let sw.js cache the unversioned mask URL. Alternatively, get a central ruling recorded in D5's accept file that re-pins atlas_fn_sha.sampleCityMask.",
-      "done_when": "repo.atlas_fn_sha.sampleCityMask in a fresh capture starts with e60b02d9 (or equals the value re-pinned in D5's accept file), and the --accept run no longer lists UG3.atlas_fn_sha.sampleCityMask.",
-      "unit_hint": "D5"
+      "lens": "L2",
+      "title": "Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends",
+      "where": "maps-site/index.html:1246",
+      "fix": "In maps-site/index.html makeBase, change the condition to `navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches` so fine-pointer desktops keep Leaflet's own updateWhenIdle default.",
+      "done_when": "`grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false.",
+      "unit_hint": "A-U7"
     }
   ],
   "survivors": [
     {
       "uid": "code.C1",
       "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.iphone13: 13 key(s)",
-      "where": "atlas.iphone13",
+      "title": "Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s)",
+      "where": "meta.atlas_sha",
       "severity_guess": "major",
       "votes": null,
       "evidence": {
         "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"atlas.iphone13.header_h\",\"op\":\"==\",\"expected\":\"116\",\"got\":\"50\"},{\"key\":\"atlas.iphone13.first_load.requests\",\"op\":\"==\",\"expected\":\"42\",\"got\":\"50\"},{\"key\":\"atlas.iphone13.first_load.bytes\",\"op\":\"<=\",\"expected\":\"490000\",\"got\":\"765336\"},{\"key\":\"atlas.iphone13.first_load.by_cat.tiles.requests\",\"op\":\"==\",\"expected\":\"25\",\"got\":\"20\"},{\"key\":\"atlas.iphone13.shot_diff.1-contents\",\"op\":\"<=\",\"expected\":\"0.005\",\"got\":\"1\"},{\"key\":\"atlas.iphone13.shot_diff.2-whole-chart\",\"op\":\"<=\",\"expected\":\"0.24625\",\"got\":\"1\"}]"
+        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"meta.atlas_sha\",\"op\":\"==\",\"expected\":\"3522b8f12f78c9126679968004b75d2bfb72aac3ad93352681885ab9412cbff0\",\"got\":\"ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1\"}]"
       },
       "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "Re-score the combined accept so a later unit's declared value replaces an earlier unit's pin for the same key. Recapture the rebase-9 reference and its shots on browser 159.0.8154.112. Then fix in code whatever iphone13 key still fails, for example tiers.a, targets_under_44 and the primary.button:Layers keys, or declare it in the owning unit's accept file.",
+      "fix": "Centrally, make the combiner take each meta.*_sha pin from the last unit or rebase capture that changed that file (atlas: after-M9-F1, ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1), regenerate docs/mobile/reviews/mobile-9.accept.json, and change no app code.",
       "unit_hint": "new",
       "severity": "major",
       "severity_source": "code",
@@ -284,24 +269,24 @@
       "final": "major",
       "judge": {
         "severity": "major",
-        "why": "The combined acceptance fails in code at iphone13 (34 unique keys), so this stays major. Most of the failures are stacked stale pins rather than code faults. A-U0 pins header_h 116 while A-U8 declares 50. The first_load ranges are pinned unit by unit. Every shot_diff reads 1 with the note 'reference"
+        "why": "The combined accept file still pins meta.atlas_sha to A-U12's page (3522b8f1...), but M9-F1, the lane's last atlas unit, legitimately produced ec5845ad..., so this is a combine-tool fault (an early unit's pin not superseded, the same class the M9-F1 central note names) and not an app defect; a code-"
       },
-      "done_when": "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture <fresh review capture>` lists 0 failing keys that start with atlas.iphone13. or UG10.atlas.iphone13.",
+      "done_when": "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1.",
       "same_as": ""
     },
     {
       "uid": "code.C2",
       "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.pixel7: 8 key(s)",
-      "where": "atlas.pixel7",
+      "title": "Combined acceptance of Mobile 9 fails at meta.index_sha: 1 key(s)",
+      "where": "meta.index_sha",
       "severity_guess": "major",
       "votes": null,
       "evidence": {
         "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"atlas.pixel7.header_h\",\"op\":\"==\",\"expected\":\"116\",\"got\":\"50\"},{\"key\":\"atlas.pixel7.first_load.bytes\",\"op\":\"==\",\"expected\":\"359173\",\"got\":\"696431\"},{\"key\":\"atlas.pixel7.first_load.requests\",\"op\":\"==\",\"expected\":\"32\",\"got\":\"45\"},{\"key\":\"atlas.pixel7.shot_diff.1-contents\",\"op\":\"<=\",\"expected\":\"0.005\",\"got\":\"1\"},{\"key\":\"atlas.pixel7.shot_diff.2-whole-chart\",\"op\":\"<=\",\"expected\":\"0.30875\",\"got\":\"1\"},{\"key\":\"atlas.pixel7.shot_diff.3-layers\",\"op\":\"<=\",\"expected\":\"0.0825\",\"got\":\"1\"}]"
+        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"meta.index_sha\",\"op\":\"==\",\"expected\":\"b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099\",\"got\":\"2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316\"}]"
       },
       "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "Apply the C1 re-score and same-browser recapture, then fix in code or declare whatever pixel7 key still fails.",
+      "fix": "In the same central re-combine, take meta.index_sha from the rebase reference capture (2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316), not from A-U12's accept file, and change no app file.",
       "unit_hint": "new",
       "severity": "major",
       "severity_source": "code",
@@ -311,159 +296,16 @@
       "final": "major",
       "judge": {
         "severity": "major",
-        "why": "pixel7 fails the same stacked-pin set as C1: header_h 116 vs 50, first_load bytes and requests, shot_diff=1 'recapture', and cityCanvasSha drifting with the browser. It also has its own tiers.a, chrome_cover.layers and Layers-button keys, and the code-scored gate fails."
+        "why": "Same combine fault for index.html: meta.index_sha is pinned to A-U12's pre-rebase b424f235..., while the review tree's index.html (2be30bd3...) equals the run's rebase reference (rebase-34/rebase-901), and the tool itself reports 'index.html equals the baseline', so no lane edit is involved."
       },
-      "done_when": "The same --accept run lists 0 failing keys that start with atlas.pixel7.",
+      "done_when": "The same --accept command exits 0 with result.failing_n 0, and the accept file's meta.index_sha value is 2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316.",
       "same_as": "code.C1"
     },
     {
-      "uid": "code.C3",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.landscape: 8 key(s)",
-      "where": "atlas.landscape",
-      "severity_guess": "major",
-      "votes": null,
-      "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"atlas.landscape.header_h\",\"op\":\"==\",\"expected\":\"97\",\"got\":\"50\"},{\"key\":\"atlas.landscape.first_load.bytes\",\"op\":\"==\",\"expected\":\"295079\",\"got\":\"632337\"},{\"key\":\"atlas.landscape.first_load.requests\",\"op\":\"==\",\"expected\":\"32\",\"got\":\"45\"},{\"key\":\"atlas.landscape.shot_diff.1-contents\",\"op\":\"<=\",\"expected\":\"0.005\",\"got\":\"1\"},{\"key\":\"atlas.landscape.shot_diff.2-whole-chart\",\"op\":\"<=\",\"expected\":\"0.13125\",\"got\":\"1\"},{\"key\":\"atlas.landscape.shot_diff.3-layers\",\"op\":\"<=\",\"expected\":\"0.0975\",\"got\":\"1\"}]"
-      },
-      "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "Apply the C1 re-score and same-browser recapture. Then check in code why extras.safe_area.env_top_px reads 0 and why the tap fixture taps more markers, and fix or declare each key that still fails.",
-      "unit_hint": "new",
-      "severity": "major",
-      "severity_source": "code",
-      "reproduce_out": "",
-      "refute_why": "",
-      "severity_why": "",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "landscape fails the same stacked-pin set as C1: header_h 97 vs 50, first_load, shot_diff=1 'recapture', and cityCanvasSha. It also has its own tap_fixture.tapped, tiers.a and safe_area.env_top_px (47->0) keys, and the code-scored gate fails."
-      },
-      "done_when": "The same --accept run lists 0 failing keys that start with atlas.landscape.",
-      "same_as": "code.C1"
-    },
-    {
-      "uid": "code.C4",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.desktop: 8 key(s)",
-      "where": "atlas.desktop",
-      "severity_guess": "major",
-      "votes": null,
-      "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"atlas.desktop.first_load.bytes\",\"op\":\"==\",\"expected\":\"295079\",\"got\":\"586027\"},{\"key\":\"atlas.desktop.first_load.requests\",\"op\":\"==\",\"expected\":\"32\",\"got\":\"44\"},{\"key\":\"atlas.desktop.shot_diff.1-contents\",\"op\":\"<=\",\"expected\":\"0.005\",\"got\":\"1\"},{\"key\":\"atlas.desktop.shot_diff.2-whole-chart\",\"op\":\"<=\",\"expected\":\"0.1825\",\"got\":\"1\"},{\"key\":\"atlas.desktop.shot_diff.3-layers\",\"op\":\"<=\",\"expected\":\"0.14625\",\"got\":\"1\"},{\"key\":\"atlas.desktop.shot_diff.4-place-card\",\"op\":\"<=\",\"expected\":\"0.1175\",\"got\":\"1\"}]"
-      },
-      "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "Recapture the desktop reference and its shots on browser 159.0.8154.112. Re-score with later units' declared keys taking precedence. Then fix or explicitly declare each remaining desktop delta, in particular tap_fixture.n and the 1 px layers.rect shift.",
-      "unit_hint": "new",
-      "severity": "major",
-      "severity_source": "code",
-      "reproduce_out": "",
-      "refute_why": "",
-      "severity_why": "",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "The 1366x768 desktop fails UG8 desktop identity in code. It shows 1 px layers.rect and chrome_cover drift, first_load +12 requests, tap_fixture.n 269->73, hover_ungated 32->0 and shot_diff=1 'recapture'. Any metric that really differs on a desktop is a major under the rubric, even though part of thi"
-      },
-      "done_when": "The same --accept run lists 0 failing keys that start with atlas.desktop. or UG8.atlas.desktop., and shot_diff is <= 0.005 for all four desktop shots.",
-      "same_as": ""
-    },
-    {
-      "uid": "code.C5",
-      "lens": "code",
-      "title": "Combined acceptance of Mobile 9 fails at atlas.desktop2x: 7 key(s)",
-      "where": "atlas.desktop2x",
-      "severity_guess": "major",
-      "votes": null,
-      "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing: [{\"key\":\"atlas.desktop2x.first_load.bytes\",\"op\":\"==\",\"expected\":\"1619152\",\"got\":\"1912104\"},{\"key\":\"atlas.desktop2x.first_load.requests\",\"op\":\"==\",\"expected\":\"152\",\"got\":\"164\"},{\"key\":\"atlas.desktop2x.shot_diff.1-contents\",\"op\":\"<=\",\"expected\":\"0.005\",\"got\":\"1\"},{\"key\":\"atlas.desktop2x.shot_diff.2-whole-chart\",\"op\":\"<=\",\"expected\":\"0.195\",\"got\":\"1\"},{\"key\":\"atlas.desktop2x.shot_diff.3-layers\",\"op\":\"<=\",\"expected\":\"0.165\",\"got\":\"1\"},{\"key\":\"atlas.desktop2x.shot_diff.4-place-card\",\"op\":\"<=\",\"expected\":\"0.11875\",\"got\":\"1\"}]"
-      },
-      "repro_cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json",
-      "fix": "Apply the C4 recapture and re-score, then fix or declare whatever desktop2x key still fails.",
-      "unit_hint": "new",
-      "severity": "major",
-      "severity_source": "code",
-      "reproduce_out": "",
-      "refute_why": "",
-      "severity_why": "",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "desktop2x (1440x900@2) fails UG8 in code on the same deltas as C4. It shows the layers.rect and chrome_cover 1 px drift, first_load +12 requests, the tap_fixture deep-equal (292->82), hover_ungated, and shot_diff=1 'recapture'."
-      },
-      "done_when": "The same --accept run lists 0 failing keys that start with atlas.desktop2x. or UG8.atlas.desktop2x.",
-      "same_as": "code.C4"
-    },
-    {
-      "uid": "L1.r0.1",
-      "lens": "L1",
-      "title": "Offline, the kept pack makes the seeded city plan depend on DPR and on the era: sampleCityMask always reads tiles/5, but the pack keeps tiles/5 only on a retina screen in the base era",
-      "where": "maps-site/index.html:1586 (keepPack tile regex) vs maps-site/index.html:3633 (sampleCityMask im.src=tv('tiles/5/...'))",
-      "severity_guess": "major",
-      "votes": {
-        "reproduce": true,
-        "refute": true,
-        "severity": true
-      },
-      "evidence": {
-        "kind": "cmd",
-        "ref": "node one-liner (repro_cmd) prints: im.src=tv('tiles/5/'+tx+'/'+ty+'.jpg'); RETINA=0 era=base pack keeps mask tile tiles/5/x/y: false; RETINA=1 era=base: true; RETINA=1 era=-war: false; RETINA=1 era=-imperial: false"
-      },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9 && node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");console.log(s.match(/im\\.src=tv\\(.tiles\\/5\\/[^;]*/)[0]);for(const [r,e] of [[0,\"\"],[1,\"\"],[1,\"-war\"],[1,\"-imperial\"]])console.log(\"RETINA=\"+r,\"era=\"+(e||\"base\"),\"pack keeps mask tile tiles/5/x/y:\",new RegExp(\"^tiles\"+e+\"/[\"+(r?\"1-5\":\"0-4\")+\"]/\").test(\"tiles/5/10/7.jpg\"))'",
-      "fix": "In keepPack (maps-site/index.html:1586), always add the base-era tiles/5 tiles that lie under every invented city's footprint, whatever RETINA and the era.",
-      "unit_hint": "D9",
-      "severity": "major",
-      "severity_source": "vote",
-      "reproduce_out": "Ran the repro and read the code; no browser capture. sampleCityMask always loads base tiles/5 (index.html:3633), with a failed tile left as land. keepPack (1586) keeps tiles5 only if RETINA and base era: RETINA=0 base false; 1/base true; 1/-war and 1/-imperial false. The manifest has 630 tiles/5 files. sw.js raster is cache-first with no fallback. So offline, uncached mask tiles make the city mask",
-      "refute_why": "The finding holds. keepPack and the worker are both new in this diff. With NZ=4, a 1x screen never displays tiles/5; only sampleCityMask fetches it, and the diff routed that fetch through tv() so the worker caches it. The pack keeps tiles/0-4 on 1x and only the era's own tiles in war/imperial, so of",
-      "severity_why": "keepPack omits the base tiles/5 that sampleCityMask always reads (on non-retina screens and in the war or imperial eras), so offline an invented city never cached before is planned with its missing mask read as land, differing from the online plan; I rate it major rather than blocker because it appe",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "sampleCityMask always reads base-era tiles/5. The D9 offline pack keeps those tiles only on a retina screen in the base era, and a mask tile that fails to load is read as land. So offline, the seeded city plan depends on DPR and on the era, which UG3 says must not leak into the city canvas."
-      },
-      "done_when": "For RETINA in {0,1} and era in {base,-war,-imperial}, the keepPack list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae. An offline ?sw=1 descent gives a cityCanvasSha equal to the online one.",
-      "same_as": ""
-    },
-    {
-      "uid": "L1.r0.2",
-      "lens": "L1",
-      "title": "D5 edits sampleCityMask, which UG3 says no diff may touch, and no accept file declares it; the scored UG3 gate fails on it",
-      "where": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff:16178-16179 (maps-site/index.html sampleCityMask: im.src='tiles/5/...' -> im.src=tv('tiles/5/...'))",
-      "severity_guess": "major",
-      "votes": {
-        "reproduce": true,
-        "refute": true,
-        "severity": true
-      },
-      "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/reviews/mobile-9.evidence.json accept.failing.failing[key=UG3.atlas_fn_sha.sampleCityMask] = {expected: unchanged, got: changed}; docs/mobile/captures/review-mobile-9.json repo.atlas_fn_sha.sampleCityMask = 3eafcaf9... vs docs/mobile/baseline.json and docs/mobile/captures/rebase-9.json e60b02d9...; docs/mobile/accept/D5.json declares no fn_sha or sampleCityMask key"
-      },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9 && python3 -c \"import json;f=lambda p:json.load(open(p))['repo']['atlas_fn_sha']['sampleCityMask'][:8];print('B0',f('docs/mobile/baseline.json'),'rebase-9',f('docs/mobile/captures/rebase-9.json'),'fresh',f('docs/mobile/captures/review-mobile-9.json'))\" && grep -n \"tiles/5/'+tx\" /tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff",
-      "fix": "Restore sampleCityMask's line to im.src='tiles/5/'+tx+'/'+ty+'.jpg' and let sw.js cache the unversioned mask URL. Alternatively, get a central ruling recorded in D5's accept file that re-pins atlas_fn_sha.sampleCityMask.",
-      "unit_hint": "D5",
-      "severity": "major",
-      "severity_source": "vote",
-      "reproduce_out": "Read-only check of stored JSON, diff and tree (no new capture). sampleCityMask sha: B0 e60b02d9, rebase-9 e60b02d9, fresh 3eafcaf9. Diff 16178-16179 and maps-site/index.html:3633 change im.src to tv(...) inside sampleCityMask. gates.md UG3 says the atlas diff touches none of ... sampleCityMask. mobile-9.evidence.json accept failing: UG3.atlas_fn_sha.sampleCityMask expected unchanged, got changed. ",
-      "refute_why": "The finding stands. The lane diff changes sampleCityMask (lines 16178-16179 wrap the tiles/5 URL in tv()). UG3 in gates.md says no diff may touch that function, and no accept file names it. The code-scored check (mobile-capture.js line 1433) fails: review capture 3eafcaf9 vs B0 e60b02d9. Only the bl",
-      "severity_why": "The diff does edit sampleCityMask's body (tile URL wrapped in tv()), which UG3 forbids and D5's accept file does not declare, so the scored UG3.atlas_fn_sha gate fails; the edit is only a cache-busting query and does not by itself show a determinism break (the separately failing cityCanvasSha is not",
-      "final": "major",
-      "judge": {
-        "severity": "major",
-        "why": "UG3 says the atlas diff may not touch sampleCityMask, and the scored check fails: the function sha is 3eafcaf9 vs B0 e60b02d9. This stays major, not blocker, because only the URL went through tv() and cityCanvasSha did not move across D5."
-      },
-      "done_when": "repo.atlas_fn_sha.sampleCityMask in a fresh capture starts with e60b02d9 (or equals the value re-pinned in D5's accept file), and the --accept run no longer lists UG3.atlas_fn_sha.sampleCityMask.",
-      "same_as": ""
-    },
-    {
-      "uid": "L3.r0.1",
-      "lens": "L3",
-      "title": "The worker raises 'A newer chart has been drawn — unroll it' on a page that was already served the new index.html",
-      "where": "maps-site/sw.js:50 (html strategy) with sw.js:27-31 and sw.js:102; page side maps-site/index.html:1084-1094",
+      "uid": "L2.r0.1",
+      "lens": "L2",
+      "title": "Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends",
+      "where": "maps-site/index.html:1246",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -472,60 +314,91 @@
       },
       "evidence": {
         "kind": "diff",
-        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff hunk for maps-site/sw.js (+ lines 45-55, the html strategy): on a network win, changed(r2, was) compares the fresh body with the old cached one and sets newer=true. The page's load handler then posts {ask:1} (index.html:1094), and the worker answers {newer:1} once `settle` is done (sw.js:102). So on the first visit after any deploy, a returning player gets the banner on a page that is already showing the new chart. Pressing it reloads an identical page. The flag is right only when the cached copy won the 3 s race or the network failed."
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9b.diff:17152 (+ if(navigator.connection&&navigator.connection.saveData)o.updateWhenIdle=true;) inside makeBase(), which every profile runs"
       },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9 && sed -n '27,32p;45,55p;100,103p' maps-site/sw.js && sed -n '1083,1096p' maps-site/index.html",
-      "fix": "In sw.js's html strategy, note whether the race resolved with `old`. Call changed() and set newer only in that case (timeout or offline), and only store r2 when the network copy won. Record the D7 notice bullet as applying to the stale-served case.",
-      "unit_hint": "D7",
-      "severity": "minor",
+      "repro_cmd": "grep -n 'saveData' /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b/maps-site/index.html",
+      "fix": "In maps-site/index.html makeBase, change the condition to `navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches` so fine-pointer desktops keep Leaflet's own updateWhenIdle default.",
+      "unit_hint": "A-U7",
+      "severity": "major",
       "severity_source": "vote",
-      "reproduce_out": "Read sw.js and index.html:1084-1094; ran maps-site/sw.js in a node vm with mocked cache/fetch (not a browser run). Deploy, network wins (cache OLD, net NEW): page served NEW, {ask:1} answered {newer:1}. No change: no reply. Net 3.5 s: served OLD, {newer:1} (correct case). The page shows the 'A newer chart has been drawn' button on any {newer:1}, so a freshly served page gets the banner.",
-      "refute_why": "D7's accept file (docs/mobile/accept/D7.json, unscored, also units.json:582-583) requires both \"HTML network-first (3 s)\" and that \"a changed index.html on the server shows the notice within one reload\". On any working network the network copy wins that reload, so flagging on a network win (sw.js:50",
-      "severity_why": "When the network wins the 3 s race, the html strategy serves the fresh page but still sets newer=true, which the page's load-time {ask:1} picks up after settle, so a returning visitor gets a false \"newer chart\" banner; it is a visible but harmless defect that breaks no gate or D7 acceptance (and is ",
-      "final": "minor",
+      "reproduce_out": "Static check, no browser run. maps-site/index.html:1246 sets updateWhenIdle=true on saveData alone, inside makeBase (all 3 eras), no pointer test. Vendored Leaflet 1.9.4 defaults it to L.Browser.mobile and binds 'moveend' not 'move' when true, so desktop Save-Data loads base tiles at pan end. Caveat: inputs.json:179 scopes the fix to \"Coarse pointer\", but A-U7's saveData acceptance bullet in units",
+      "refute_why": "A-U7 bullet 3 in units.json and the accept file sets the rule as \"saveData true => base updateWhenIdle true; absent API = unchanged\". It has no coarse-pointer condition, and the code does exactly that. The vendored Leaflet 1.9.4 already defaults updateWhenIdle to b.mobile, so phones behave this way ",
+      "severity_why": "A18's fix in docs/mobile/inputs.json puts the Save-Data idle tiles under \"Coarse pointer:\", but maps-site/index.html:1246 applies them to every profile, so a fine-pointer desktop reporting saveData gets base tiles only when a pan ends (later, which the rubric classes as major), although exposure is ",
+      "final": "major",
       "judge": {
-        "severity": "minor",
-        "why": "The html strategy compares the network copy with the cached copy and sets newer even when the network won the race. A returning player is therefore told 'A newer chart has been drawn — unroll it' on a page that already shows the new chart."
+        "severity": "major",
+        "why": "makeBase sets updateWhenIdle=true on saveData alone, so a fine-pointer desktop with Save-Data on gets its base tiles only when a pan ends, later than Leaflet's desktop default; the planning input A18 scoped this fix to coarse pointers, and making a desktop later is major even though A-U7's bullet le"
       },
-      "done_when": "In a node vm harness of maps-site/sw.js with cache OLD and network NEW answering in under 3 s, {ask:1} gets no {newer:1}. With the network answering after 3.5 s, {ask:1} gets {newer:1}.",
+      "done_when": "`grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false.",
       "same_as": ""
     },
     {
-      "uid": "L3.r0.3",
-      "lens": "L3",
-      "title": "An open place card at peek covers the whole thumb bar (search, zoom +/-, layers mark, sheet handle)",
-      "where": "maps-site/index.html:899 (#panel fixed, z-index 1100, over #tbar z-index 1050) and :928; metric atlas.iphone13.card / chrome_cover.card",
-      "severity_guess": "minor",
+      "uid": "L4.r0.1",
+      "lens": "L4",
+      "title": "The three jargon lists for UG9 disagree, and the scored one leaves out \"save\"",
+      "where": "docs/mobile/voice-rubric.md:10, docs/mobile/README.md:38, tools/mobile-capture.js:1483",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && sed -n 10p docs/mobile/voice-rubric.md && sed -n 38p docs/mobile/README.md && sed -n 1483p tools/mobile-capture.js — README section 3 bans \"save\" but leaves out click, app and settings. voice-rubric rule 2 and the scorer's jargon regex list click, app and settings but leave out \"save\". The rubric's own footer still says the visible rows never use \"Save\". All of the change's atlas strings currently pass either list. They were checked with the VOCAB and VOCAB_ST regexes read from the workflow files plus the union of the jargon words, and none matched."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && grep -nE 'Avoid these words|Interface jargon' docs/mobile/README.md docs/mobile/voice-rubric.md && sed -n 1483p tools/mobile-capture.js",
+      "fix": "Write one union list (tap, click, swipe, pinch, drawer, modal, menu, toggle, dismiss, app, download, install, offline mode, dark mode, theme, settings, save) into docs/mobile/README.md section 3, docs/mobile/voice-rubric.md rule 2, docs/mobile/metrics.md and the gates.md UG9 note, and have the central session add 'save' to the jargon regex at tools/mobile-capture.js:1483.",
+      "unit_hint": "new",
+      "severity": "nit",
+      "severity_source": "vote",
+      "reproduce_out": "grep/sed: README.md:38 bans \"save\" but omits click, app, settings. voice-rubric.md:10 (and metrics.md:92) list click, app, settings but omit \"save\". tools/mobile-capture.js:1483 jargon regex matches the rubric list; running it in node: \"Save the chart\" -> false; click/app/settings -> true. voice-rubric.md:31 and README.md:68 say visible rows never use \"Save\". So the lists disagree and the scored o",
+      "refute_why": "The finding stands. The diff adds both docs/mobile/README.md and voice-rubric.md as new files. README:38 bans \"save\" but leaves out click, app and settings. voice-rubric rule 2, metrics.md:92 and the scorer regex at mobile-capture.js:1483 leave out \"save\", although the rubric's footer says the visib",
+      "severity_why": "The mismatch is real (README line 38 bans \"save\" but omits click, app and settings, while voice-rubric rule 2 and the UG9 regex at tools/mobile-capture.js:1483 do the reverse on those words), but it is only docs/tooling inconsistency: no current atlas string violates either list, so no gate result o",
+      "final": "nit",
+      "judge": {
+        "severity": "nit",
+        "why": "The UG9 jargon list differs between README section 3, voice-rubric rule 2 / metrics.md and the scorer regex (only the README bans 'save'; only the others ban click, app and settings), but every current atlas string passes the union list, so nothing visible to the player is wrong."
+      },
+      "done_when": "Each of the four docs lists all 17 words, and the scorer's jargon regex run in node returns true for 'Save the chart' and still false for every string in docs/mobile/README.md's Player-visible strings list.",
+      "same_as": ""
+    },
+    {
+      "uid": "L4.r0.2",
+      "lens": "L4",
+      "title": "The UG9 scorer checks only VOCAB, but gates.md requires 0 hits for VOCAB and VOCAB_ST",
+      "where": "tools/mobile-capture.js:1208 and :1482-1487 vs docs/mobile/gates.md:13",
+      "severity_guess": "nit",
       "votes": {
         "reproduce": true,
         "refute": false,
         "severity": true
       },
       "evidence": {
-        "kind": "metric",
-        "ref": "docs/mobile/captures/review-mobile-9.json atlas.iphone13.card.rect = [0,539,390,125] (y 539-664). The 60 px thumb bar holding the primary controls (all bottom25 true) occupies y 604-664. chrome_cover.card = 0.1883, which is exactly the card's own area (390*125/(390*664)): the bar adds no visible area, so it is fully under the card (pixel7 0.149 = 412*125/(412*839)). A-U9's card sheet hides A-U8's thumb-zone cluster, which is the drawer's peek, whenever a card is open. Desktop keeps zoom and search beside its side panel."
+        "kind": "cmd",
+        "ref": "grep -c VOCAB_ST /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b/tools/mobile-capture.js prints 0. The tool reads only the `const VOCAB =` line (R.vocab). So mobile-9.accept.json's UG9 result never covers the street extension (signals?, police, cars? and the rest). The atlas strings in this change were checked by hand against VOCAB_ST, built as tools/street-drift.js builds it, and are clean, so nothing visible to the player goes wrong today."
       },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9 && python3 -c \"import json;a=json.load(open('docs/mobile/captures/review-mobile-9.json'))['atlas']['iphone13'];r=a['card']['rect'];print(r,a['inner_height'],a['chrome_cover']['card'],round(r[2]*r[3]/(390*a['inner_height']),4),{k:v['bottom25'] for k,v in a['primary'].items()})\"",
-      "fix": "When the card is at peek, set #panel's bottom to the thumb-bar height plus the safe-area inset (as jbarRide does for the journey bar), so the bar stays visible beneath it. Leave the half state within A-U9's cap.",
-      "unit_hint": "A-U9",
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && grep -c VOCAB_ST tools/mobile-capture.js; grep -n 'VOCAB_ST' docs/mobile/gates.md",
+      "fix": "Centrally, have tools/mobile-capture.js build VOCAB_ST the way tools/street-drift.js does (the VOCAB line plus the street-config VOCAB_ST line, through new Function) and fail UG9 on any accept.strings entry that matches either regex.",
+      "unit_hint": "new",
       "severity": "minor",
       "severity_source": "vote",
-      "reproduce_out": "Fresh iphone13 atlas capture (exit 0): card rect [0,539,390,125] in 664 px; chrome_cover card=peek=0.1883=125/664. Screenshot: Epēshu peek card sits at the bottom; search, zoom, layers and thumb-bar handle are all invisible, fully covered. CSS: #panel fixed z-index 1100 (:899) over #tbar 1050 (:855), bar height 60 px. The comment at :898 (\"the card is the sheet while it is open\") suggests this is ",
-      "refute_why": "The card covering the thumb bar is the planned sheet design, not a slip. A-U9's accept file, written before the build, declares chrome_cover.card and card.rect and caps chrome_cover.half at 0.5455. A card at half height above a visible 60 px bar would read 0.5+60/664=0.59, so only a card over the ba",
-      "severity_why": "On a portrait phone the fixed card (z-index 1100) fully covers the thumb bar (z-index 1050), so search, zoom, layers and the sheet handle are unusable until the card is closed, a visible defect, but the card-as-sheet design is deliberate, the controls return with one press of the 44 px close button ",
+      "reproduce_out": "grep -c VOCAB_ST tools/mobile-capture.js = 0. Line 1208 reads only `const VOCAB =`; the UG9 block (1481-1491) tests only that regex. gates.md:13 requires 0 hits for VOCAB and VOCAB_ST (metrics.md:92 too). Node check with both regexes read from the workflow files: \"signal\", \"signals\", \"police\", \"car\", \"cars\" give VOCAB false, VOCAB_ST true, so the tool's UG9 would pass them. I did not re-check the ",
+      "refute_why": "tools/mobile-capture.js is not in mobile-9b.diff, so the scorer gap predates this change and the change cannot affect it. The README in the diff states that the tool scores VOCAB, jargon and the listing and leaves the rest to a model step. Gates.md sets a rule for the strings, not for the tool. I re",
+      "severity_why": "gates.md UG9 requires 0 hits for both VOCAB and VOCAB_ST but the scorer in tools/mobile-capture.js (lines 1208, 1482-1487) tests only VOCAB, a real enforcement gap, though no current string violates it and nothing a player sees is affected.",
       "final": "minor",
       "judge": {
         "severity": "minor",
-        "why": "At peek, the open place card (#panel, z-index 1100) sits over the whole 60 px thumb bar (z-index 1050). Search, zoom and layers are unreachable while a card is open: chrome_cover.card equals exactly the card's own area."
+        "why": "gates.md UG9 requires 0 hits for VOCAB and VOCAB_ST, but tools/mobile-capture.js reads only the VOCAB line, so the scored UG9 would pass street-only words (signal, police, cars); this is a scorer gap that predates the lane, and the current atlas strings are clean against VOCAB_ST when checked by han"
       },
-      "done_when": "On an iphone13 capture with the card at peek, card.rect is [0,479,390,125]. Search, zoom +/- and the layers mark hit-test as themselves at their centres, and chrome_cover.half stays <= 0.5455.",
+      "done_when": "`grep -c VOCAB_ST tools/mobile-capture.js` prints at least 1; an accept file whose strings include 'police' gets UG9 in result.failing; and the mobile-9 combined accept still scores UG9 as passing.",
       "same_as": ""
     },
     {
       "uid": "L5.r0.1",
       "lens": "L5",
-      "title": "The one-row phone header cuts the atlas title to 'Agrakh Nīmilkad Utheg — the …' on every phone profile, and nothing else on the page shows the full name",
-      "where": "maps-site/index.html:850 (header h1 nowrap/ellipsis inside the A-U8 phone query)",
+      "title": "The phone header cuts the chart's title to fit: '— the Wide World' is lost behind an ellipsis on every phone profile, and the phone has no other way to show it",
+      "where": "maps-site/index.html:850-851 (A-U8 one-row header: header h1{...white-space:nowrap;overflow:hidden;text-overflow:ellipsis})",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -534,94 +407,63 @@
       },
       "evidence": {
         "kind": "shot",
-        "ref": "docs/mobile/shots/review-mobile-9/atlas-iphone13-2-whole-chart.png ('— the …'), atlas-pixel7-3-layers.png ('— the Wid…'), atlas-landscape-4-place-card.png ('— the Wide W…'); rebase-9 header_h 116 wrapped the full title, the fresh capture's header_h is 50"
+        "ref": "docs/mobile/shots/review-mobile-9/atlas-iphone13-2-whole-chart.png and atlas-pixel7-2-whole-chart.png (header reads 'Agrakh Nīmilkad Utheg — the …' / '— the Wid…'), atlas-landscape-3-layers.png ('— the Wide W…'); desktop shot atlas-desktop-4-place-card.png shows the full 'Agrakh Nīmilkad Utheg — the Wide World'. Diff hunk: /tmp/claude-0/s/848456082722/scratchpad/mobile-9b.diff line 16882"
       },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9 && sed -n 850,851p maps-site/index.html && grep -n 'Wide World' maps-site/index.html",
-      "fix": "Keep A-U8's one-row header and show the full title 'Agrakh Nīmilkad Utheg — the Wide World' uncut in the table sheet (for example a colophon row), listed under Player-visible strings in docs/mobile/README.md.",
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9b && sed -n 848,852p maps-site/index.html && grep -n 'the Wide World</span></h1>' maps-site/index.html && grep -c 'title=\"Agrakh' maps-site/index.html",
+      "fix": "In the A-U8 phone header CSS (maps-site/index.html:850-851), stop clipping the h1: step its font size down (not below 12 px) or let the '— the Wide World' span wrap or move into the table sheet, keeping header_h within A-U8's declared value and leaving desktop unchanged.",
       "unit_hint": "A-U8",
       "severity": "minor",
       "severity_source": "vote",
-      "reproduce_out": "Own iphone13 capture (header_h 50): header reads 'Agrakh Nīmilkad Utheg — the …'. Review shot of landscape reads '— the Wide W…'; iphone13 layers sheet also cut. CSS l.850-851: h1 nowrap+ellipsis in the phone query. grep: full name only in <title> (l.6) and that h1 (l.965, no title attr). Contents screen and layers sheet don't show it; attribution and map cartouche give only 'Agrakh Nīmilkad Utheg",
-      "refute_why": "The plan asks for a one-row phone header: defect A4's fix in inputs.json and A-U8's title. A-U8.json declares header_h on all three phones, and no gate rule forbids an ellipsis. The shots show the whole proper name 'Agrakh Nīmilkad Utheg' on every phone profile; only the gloss '— the Wide World' is ",
-      "severity_why": "The phone query's nowrap/ellipsis on `header h1` (maps-site/index.html:850) visibly cuts the atlas title, though A-U8 intends a one-row header and the full name remains in the DOM and tab title, so it is a visible phone defect within the rules rather than a dropped name or control.",
+      "reproduce_out": "Own capture (spawn server, temp shots): header reads \"Agrakh Nīmilkad Utheg — the …\" (iphone13), \"— the Wid…\" (pixel7), \"— the Wide W…\" (landscape). CSS at maps-site/index.html:850-851 is nowrap + ellipsis. The h1 (line 965) has no title attr (grep count 0). The Contents screen shows \"The Annals of Nīmlad / Contents\", not the chart title; the phone attribution omits \"the Wide World\". The full stri",
+      "refute_why": "The ellipsis follows directly from A-U8's required one-row phone header (inputs.json A4 fix \"header to one row\"; units.json A-U8), and accept/A-U8.json declares header_h for iphone13 and pixel7. No UG gate or rule covers truncated title text. The chart's name stays visible (\"Agrakh Nīmilkad Utheg\", ",
+      "severity_why": "The phone rule at maps-site/index.html:850-851 (nowrap with ellipsis) visibly cuts the title's \"— the Wide World\" gloss with no on-screen way to read it, but the full text stays in the DOM and the page title and the gloss is not a chart class, map name or control, so it is a visible phone defect rat",
       "final": "minor",
       "judge": {
         "severity": "minor",
-        "why": "On every phone profile the one-row phone header cuts the atlas title to 'Agrakh Nīmilkad Utheg — the …', and no other on-screen element shows the full title with its gloss."
+        "why": "A-U8's required one-row phone header clips the chart title with an ellipsis ('— the …' on iphone13, '— the Wid…' on pixel7) and nothing else on the phone shows the full title; the chart's own name stays visible, so this is a visible phone defect inside the rules, not a dropped name."
       },
-      "done_when": "On iphone13 with the table sheet opened, some element's visible text equals 'Agrakh Nīmilkad Utheg — the Wide World' with scrollWidth <= clientWidth, and atlas.iphone13.header_h stays 50.",
+      "done_when": "On iphone13, pixel7 and landscape, a page probe of `header h1` gives scrollWidth <= clientWidth and textContent containing 'the Wide World'; A-U8's header_h keys still pass; and the desktop and desktop2x shot diffs stay 0.",
       "same_as": ""
     },
     {
-      "uid": "L5.r0.2",
-      "lens": "L5",
-      "title": "On touch screens, a failed full-plate fetch replaces the preview that already loaded with the broken full URL, so the city plate goes blank",
-      "where": "maps-site/index.html:2616 (cityPlate: im.onload=im.onerror=function(){ov.setUrl(url);})",
-      "severity_guess": "minor",
+      "uid": "L2.r1.1",
+      "lens": "L2",
+      "title": "Vendoring the fonts (D3) dropped Lora's math subset, so the ≈ on the Contents 'Ways & Waters' card falls back from Lora to Georgia/system serif on desktop; the capture can't see this because its Google Fonts stand-in serves only latin + latin-ext",
+      "where": "maps-site/index.html:1046 (<span class=\"tg\">≈</span> inside .tcard, which is set in Lora) and the Lora @font-face block at maps-site/index.html:24-29 (diff hunk @@ -2,13 +2,53 @@, lines 24-29: latin and latin-ext unicode-ranges only, neither covers U+2248)",
+      "severity_guess": "nit",
       "votes": {
         "reproduce": true,
-        "refute": false,
-        "severity": true
-      },
-      "evidence": {
-        "kind": "diff",
-        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff, maps-site/index.html hunk @@ -1949,6 +2601,26 @@ (cityPlate): onerror runs the same swap as onload"
-      },
-      "repro_cmd": "grep -n 'im.onload=im.onerror' /tmp/claude-0/s/848456082722/scratchpad/wt-rev9/maps-site/index.html",
-      "fix": "At maps-site/index.html:2616, call ov.setUrl(url) only from im.onload, and leave the preview in place when im.onerror fires.",
-      "unit_hint": "A-U11",
-      "severity": "minor",
-      "severity_source": "vote",
-      "reproduce_out": "grep: maps-site/index.html:2616 im.onload=im.onerror=function(){ov.setUrl(url);}. Node harness running the extracted PREVIEW/cityPlate with stubbed L/Image, coarse pointer: init Epeshu-720.jpg, preview load, full onerror -> setUrl(Epeshu.jpg); final src is the failed full URL. Leaflet setUrl sets _image.src, so the loaded preview is replaced; listener already off, no retry. Not run in a browser, s",
-      "refute_why": "Not a regression. In B0 every device built L.imageOverlay(reg.url) (diff line 16160), so a failed full-plate fetch already left the plate blank. With A-U11 a failure still ends blank on touch screens. The only change is that the 720 px preview shows while the full plate loads. Leaving it blank is a ",
-      "severity_why": "At maps-site/index.html:2616, onerror calls ov.setUrl(url) just like onload, so a failed full fetch replaces a good preview with a URL that just failed, on an overlay kept in overlayCache; it needs a network or asset failure (where the pre-change code would also have shown no plate), so it is a phon",
-      "final": "minor",
-      "judge": {
-        "severity": "minor",
-        "why": "On coarse pointers, cityPlate's im.onerror runs the same swap as onload. A failed full-plate fetch therefore replaces the 720 px preview that already loaded with the broken URL, and the plate goes blank."
-      },
-      "done_when": "`grep -n 'im.onload=im.onerror' maps-site/index.html` prints nothing. In a harness where the full plate errors, the overlay's final src ends in -720.jpg.",
-      "same_as": ""
-    },
-    {
-      "uid": "L5.r0.3",
-      "lens": "L5",
-      "title": "The coarse-pointer pad IntersectionObserver observes every new marker icon and never unobserves, so detached icons pile up",
-      "where": "maps-site/index.html:1199-1206 (map.on('layeradd') ... seen.observe(...)); icons are recreated by setCityPOIVisible at 2652/2690, chart POI layers and layer toggles",
-      "severity_guess": "minor",
-      "votes": {
-        "reproduce": true,
-        "refute": false,
+        "refute": true,
         "severity": true
       },
       "evidence": {
         "kind": "cmd",
-        "ref": "grep -n 'seen.observe\\|unobserve\\|disconnect' maps-site/index.html prints only line 1206 (observe). There is no unobserve and no layerremove handler. Leaflet makes a new _icon on each re-add, so each zoom across z8 in a city, each chart opened and each layer toggled adds observations of detached nodes. The observer keeps those nodes alive and keeps working on them on touch for the whole session."
+        "ref": "python3 -I /tmp/claude-0/s/848456082722/scratchpad/tmp.lhgYTrf3w2/py/cmap.py on the @fontsource/lora@5.3.0 files prints 'lora-math-400-normal.woff ≈≥' and nothing for lora-latin-400-normal.woff or lora-latin-ext-400-normal.woff. The vendored maps-site/vendor/fonts/lora-latin{,-ext}-400-normal.woff2 are byte-identical to those fontsource files (same sha256). The removed Google css2 link (family=Lora:ital,wght@0,400;...) also returned Lora's math subset (unicode.json math range U+2216-22FF), so before D3 production drew this glyph in Lora. tools/mobile-capture.js:419 sets FONT_SUBSETS=['latin-ext','latin'], so rebase-901 and R1 were drawn without the math face as well. That is why the 1-contents shot diff of 0 cannot show the change."
       },
-      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev9 && grep -n 'seen.observe\\|unobserve\\|layerremove\\|function setCityPOIVisible' maps-site/index.html",
-      "fix": "Store the observed icon on the layer and call seen.unobserve(icon) in a map 'layerremove' handler.",
-      "unit_hint": "A-U4",
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad && grep -n '<span class=\"tg\">≈' wt-rev9b/maps-site/index.html && grep -o '\"math\": \"[^\"]*U+2216-22FF' cdn-atlas/_x/@fontsource/lora/unicode.json && python3 -I tmp.lhgYTrf3w2/py/cmap.py cdn-atlas/_x/@fontsource/lora/files/lora-math-400-normal.woff,cdn-atlas/_x/@fontsource/lora/files/lora-latin-400-normal.woff,cdn-atlas/_x/@fontsource/lora/files/lora-latin-ext-400-normal.woff '≈'",
+      "fix": "Vendor @fontsource/lora's lora-math-400-normal.woff2 (OFL) into maps-site/vendor/fonts/, declare it as a Lora 400 @font-face with unicode-range U+2248, add U+2248 to the 'Lora fb' range, and declare any first-view byte growth in the unit's accept file.",
+      "unit_hint": "D3",
       "severity": "nit",
       "severity_source": "vote",
-      "reproduce_out": "Grep + source read: maps-site/index.html:1199-1206 observes each new interactive icon on layeradd; no unobserve, disconnect or layerremove anywhere. Vendored Leaflet 1.9.4 _removeIcon sets _icon=null, so a re-add (e.g. setCityPOIVisible 2652-2655) makes a new icon without .pad, which is observed again; old targets are never released by code. Static only: I did not measure in a browser whether Chro",
-      "refute_why": "The claim that detached icons stay alive is wrong. Blink holds an observer's observations as weak references (intersection_observer.h:259, HeapLinkedHashSet<WeakMember<IntersectionObservation>>). WebKit holds its targets in a WeakListHashSet (IntersectionObserver.h:183). Leaflet 1.9.4's _removeIcon ",
-      "severity_why": "The missing unobserve is real (maps-site/index.html:1199-1206 only observes, and re-added Leaflet markers get new icons), but no gate, measurement or visible behaviour is shown to fail, and the claimed cost is overstated as far as I know (not measured here): browser engines generally hold observatio",
+      "reproduce_out": "grep/cmap: index.html:1046 ≈ in .tcard (font 'Lora','Lora fb',serif; .tg sets no family). Vendored Lora faces are latin/latin-ext only; their unicode-ranges and 'Lora fb' exclude U+2248. Only lora-math has ≈ (latin, latin-ext print none); vendored woff2 sha256 = fontsource's. unicode.json math covers U+2216-22FF; diff removed the Google Lora link; capture FONT_SUBSETS=['latin-ext','latin']. So ≈ f",
+      "refute_why": "The finding is accurate. The ≈ badge (maps-site/index.html:1046) was there before this change, and .tcard sets it in 'Lora','Lora fb',serif. The vendored Lora faces are byte-identical to fontsource latin/latin-ext and have no ≈. Lora's math subset (U+2216-22FF) has it, and the removed Google css2 li",
+      "severity_why": "The vendored Lora faces (and the 'Lora fb' range) exclude U+2248, which fontsource ships only in Lora's math subset, so the Contents card's ≈ now falls back to Georgia/serif, but it is one decorative 22px glyph that still renders at the same size in a fixed 44px disc, far inside UG8's 0.5% tolerance",
       "final": "nit",
       "judge": {
         "severity": "nit",
-        "why": "The coarse-pointer pad IntersectionObserver never calls unobserve. Blink and WebKit hold their targets weakly, so this is untidy bookkeeping rather than a proven leak."
+        "why": "Vendoring the Lora fonts (D3) kept only the latin and latin-ext subsets, so the ≈ badge on the Contents 'Ways & Waters' card is now drawn in the fallback serif instead of Lora; it is one glyph, it still renders, it stays inside UG8 tolerance, and the capture's latin-only Google Fonts stand-in cannot"
       },
-      "done_when": "`grep -n 'unobserve' maps-site/index.html` prints a line inside a layerremove (or marker remove) handler.",
+      "done_when": "`grep -c 'U+2248' maps-site/index.html` prints at least 2, maps-site/vendor/fonts/lora-math-400-normal.woff2 exists, and on the desktop Contents view `document.fonts.check('16px Lora','≈')` is true with that face's status 'loaded'.",
       "same_as": ""
     }
   ],
   "unverified": [],
   "dropped": [
     {
-      "uid": "L2.r0.1",
+      "uid": "L2.r0.2",
       "lens": "L2",
-      "title": "The phone class (table drawer and peek card) switches on for fine-pointer desktop windows 640 CSS px wide or narrower",
-      "where": "maps-site/index.html:1154 (var PHONE=matchMedia('(max-width:640px), (pointer:coarse) and (max-height:500px)')), CSS twin at maps-site/index.html:847, used at :1486 and :1223-1226",
+      "title": "The phone class (PHONE query) turns on for a fine pointer whenever a desktop window is 640 px wide or less",
+      "where": "maps-site/index.html:1154",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -629,13 +471,13 @@
         "severity": false
       },
       "why": "refuted",
-      "refute_why": "The scope is what A-U8 asked for: bullet 2 names \"(max-width:640px), (max-height:500px) and (pointer:coarse)\", and the accept file lists it as the new layout's scope. The old CSS already used a pointe"
+      "refute_why": "Width-only scoping is what the spec asks for. A-U8 (units.json:475, accept/A-U8.json:663) scopes the new layout to \"(max-width:640px), (max-height:500px) and (pointer:coarse)\". B0 already did the same"
     },
     {
-      "uid": "L3.r0.2",
+      "uid": "L3.r0.1",
       "lens": "L3",
-      "title": "Turned phone: the last four layers rows sit below the side sheet's bottom edge and are not reachable by taps",
-      "where": "atlas.landscape.layers / atlas.landscape.reach (docs/mobile/captures/review-mobile-9.json); CSS maps-site/index.html:886 (two columns) and :943 (side sheet top 50 px to bottom 0)",
+      "title": "On a portrait phone the 'Layers of the chart' button opens the table sheet at full, so the open list hides the whole chart and undoes A-U1's layers-cover bound",
+      "where": "maps-site/index.html:1562 (drawerStop(SIDE.matches?'half':'full')); metric atlas.iphone13.chrome_cover.layers / atlas.pixel7.chrome_cover.layers",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -643,27 +485,13 @@
         "severity": false
       },
       "why": "refuted",
-      "refute_why": "The rows are in a scrolling sheet, not cut off. #tdrawer is overflow:hidden auto (maps-site/index.html:868), fixed top 50 / bottom 0 (:943), and nothing blocks touch scroll (touch-action:none is set o"
+      "refute_why": "The growth is a declared change. A-U8, the unit that moved the layers list inside the sheet, lists chrome_cover.layers for iphone13, pixel7 and landscape in its declared_change_keys. A-U9 then set a n"
     },
     {
-      "uid": "L4.r0.1",
-      "lens": "L4",
-      "title": "Tap chooser names the eleven ◉ Māgosh-class cities (Tamaron, Kurūgnon, Sepos, Cyrikon, ...) a 'lesser settlement'",
-      "where": "maps-site/index.html:4183 (KIND map of the A-U3 tap resolver; row built at :4263)",
-      "severity_guess": "nit",
-      "votes": {
-        "reproduce": true,
-        "refute": false,
-        "severity": false
-      },
-      "why": "refuted",
-      "refute_why": "The diff does not change how minor markers are classed. Even before the mobile work, the code at maps-site/index.html:1877 set every m.minor marker's aria-label to \"<name> — lesser settlement\", includ"
-    },
-    {
-      "uid": "L1.r1.1",
-      "lens": "L1",
-      "title": "The D7 worker fetches the page network-first but serves data JSON from its cache first, then refreshes it in the background. On a return visit after a cut, the new code builds each invented city's seeded plan from the previous cut's city-anchors.json and city-traits.json, so one city name gives different plans depending on what the browser has cached",
-      "where": "maps-site/sw.js:22 and maps-site/sw.js:58-66 (data strategy: if (old) return old); maps-site/index.html:4331-4332 then 3651/3667 (genCityCanvas(key,t,a,m))",
+      "uid": "L5.r1.1",
+      "lens": "L5",
+      "title": "On the landscape phone profile, 4 of the 16 layer toggles stay out of reach after the layers mark opens the side sheet",
+      "where": "maps-site/index.html:886 (#tdrawer .leaflet-control-layers-overlays{column-count:2}) with the SIDE sheet at :943; metric atlas.landscape.layers / atlas.landscape.reach in docs/mobile/captures/review-mobile-9.json",
       "severity_guess": "minor",
       "votes": {
         "reproduce": true,
@@ -671,29 +499,15 @@
         "severity": false
       },
       "why": "refuted",
-      "refute_why": "The unit spec requires this behaviour: units.json:582 for D7 says \"data JSON stale-while-revalidate\", with HTML network-first. The remedy it names is the \"A newer chart has been drawn\" banner (sw.js c"
-    },
-    {
-      "uid": "L3.r1.1",
-      "lens": "L3",
-      "title": "Turning the phone from the letterboxed Whole Chart (or any portrait zoom below 1.1) snaps the map to Epēshu and drops the reader's view",
-      "where": "maps-site/index.html:1299 (refit); diff /tmp/claude-0/s/848456082722/scratchpad/mobile-9.diff:15773-15774 (A-U10 hunk)",
-      "severity_guess": "minor",
-      "votes": {
-        "reproduce": false,
-        "refute": false,
-        "severity": false
-      },
-      "why": "refuted",
-      "refute_why": "refit() calls map.setMinZoom(1.1) first. In the vendored Leaflet 1.9.4 that calls setZoom(1.1) on the current centre, which queues an animated zoom for the next frame (a 0.6 step, under the threshold "
+      "refute_why": "Rows 13-16 are in a sheet that scrolls, so they are reachable with one swipe. #tdrawer is overflow:hidden auto (index.html:868), fixed from top 50 to bottom 0 (:943), and touch-action:none is set only"
     }
   ],
-  "gaps": [],
+  "gaps": [
+    "find loop stopped at its cap with survivors from L2"
+  ],
   "polish_inserts": [
-    "- [ ] **Mobile 9 fix 1 · Combined acceptance of Mobile 9 fails at atlas.iphone13: 13 key(s) (USER REQUEST)** — Re-score the combined accept so a later unit's declared value replaces an earlier unit's pin for the same key. Recapture the rebase-9 reference and its shots on browser 159.0.8154.112. Then fix in code whatever iphone13 key still fails, for example tiers.a, targets_under_44 and the primary.button:Layers keys, or declare it in the owning unit's accept file. (major; review mobile-9 code.C1; unit hint new; lane atlas).\n  - Done when: `node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture <fresh review capture>` lists 0 failing keys that start with atlas.iphone13. or UG10.atlas.iphone13.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F1, run \"Mobile 9 (fix 1)\" (mobile-build item \"Mobile 9 (fix 1)\").",
-    "- [ ] **Mobile 9 fix 2 · Combined acceptance of Mobile 9 fails at atlas.desktop: 8 key(s) (USER REQUEST)** — Recapture the desktop reference and its shots on browser 159.0.8154.112. Re-score with later units' declared keys taking precedence. Then fix or explicitly declare each remaining desktop delta, in particular tap_fixture.n and the 1 px layers.rect shift. (major; review mobile-9 code.C4; unit hint new; lane atlas).\n  - Done when: The same --accept run lists 0 failing keys that start with atlas.desktop. or UG8.atlas.desktop., and shot_diff is <= 0.005 for all four desktop shots.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F2, run \"Mobile 9 (fix 2)\" (mobile-build item \"Mobile 9 (fix 2)\").",
-    "- [ ] **Mobile 9 fix 3 · Offline, the kept pack makes the seeded city plan depend on DPR and on the era: sampleCityMask always reads tiles/5, but the pack keeps tiles/5 only on a retina screen in the base era (USER REQUEST)** — In keepPack (maps-site/index.html:1586), always add the base-era tiles/5 tiles that lie under every invented city's footprint, whatever RETINA and the era. (major; review mobile-9 L1.r0.1; unit hint D9; lane atlas).\n  - Done when: For RETINA in {0,1} and era in {base,-war,-imperial}, the keepPack list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae. An offline ?sw=1 descent gives a cityCanvasSha equal to the online one.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F3, run \"Mobile 9 (fix 3)\" (mobile-build item \"Mobile 9 (fix 3)\").",
-    "- [ ] **Mobile 9 fix 4 · D5 edits sampleCityMask, which UG3 says no diff may touch, and no accept file declares it; the scored UG3 gate fails on it (USER REQUEST)** — Restore sampleCityMask's line to im.src='tiles/5/'+tx+'/'+ty+'.jpg' and let sw.js cache the unversioned mask URL. Alternatively, get a central ruling recorded in D5's accept file that re-pins atlas_fn_sha.sampleCityMask. (major; review mobile-9 L1.r0.2; unit hint D5; lane atlas).\n  - Done when: repo.atlas_fn_sha.sampleCityMask in a fresh capture starts with e60b02d9 (or equals the value re-pinned in D5's accept file), and the --accept run no longer lists UG3.atlas_fn_sha.sampleCityMask.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F4, run \"Mobile 9 (fix 4)\" (mobile-build item \"Mobile 9 (fix 4)\")."
+    "- [ ] **Mobile 9 fix 1 · Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s) (USER REQUEST)** — Centrally, make the combiner take each meta.*_sha pin from the last unit or rebase capture that changed that file (atlas: after-M9-F1, ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1), regenerate docs/mobile/reviews/mobile-9.accept.json, and change no app code. (major; review mobile-9 code.C1; unit hint new; lane atlas).\n  - Done when: `node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F1, run \"Mobile 9 (fix 1)\" (mobile-build item \"Mobile 9 (fix 1)\").",
+    "- [ ] **Mobile 9 fix 2 · Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends (USER REQUEST)** — In maps-site/index.html makeBase, change the condition to `navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches` so fine-pointer desktops keep Leaflet's own updateWhenIdle default. (major; review mobile-9 L2.r0.1; unit hint A-U7; lane atlas).\n  - Done when: `grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false.; the universal gates pass; a re-run of Mobile 9's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 9; fix unit mobile-9-F2, run \"Mobile 9 (fix 2)\" (mobile-build item \"Mobile 9 (fix 2)\")."
   ],
   "fix_units": [
     {
@@ -709,10 +523,10 @@
       "effort": "high",
       "defects": [],
       "depends_on": [],
-      "title": "Combined acceptance of Mobile 9 fails at atlas.iphone13: 13 key(s)",
+      "title": "Combined acceptance of Mobile 9 fails at meta.atlas_sha: 1 key(s)",
       "acceptance": [
         "UG1-UG11 as every unit",
-        "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture <fresh review capture>` lists 0 failing keys that start with atlas.iphone13. or UG10.atlas.iphone13."
+        "`node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-9.accept.json --capture docs/mobile/captures/review-mobile-9.json` exits 0 with no meta.atlas_sha entry in result.failing, and the accept file's meta.atlas_sha value is ec5845adec40c04a431e8cf05cf023df1d3cc764508968f1da1bbab5e60ad8b1."
       ],
       "from_review": "docs/mobile/reviews/mobile-9.json#code.C1"
     },
@@ -729,52 +543,12 @@
       "effort": "high",
       "defects": [],
       "depends_on": [],
-      "title": "Combined acceptance of Mobile 9 fails at atlas.desktop: 8 key(s)",
+      "title": "Save-Data idle tiles are not gated on a coarse pointer: a desktop with Save-Data on loads base tiles only when a pan ends",
       "acceptance": [
         "UG1-UG11 as every unit",
-        "The same --accept run lists 0 failing keys that start with atlas.desktop. or UG8.atlas.desktop., and shot_diff is <= 0.005 for all four desktop shots."
+        "`grep -n 'saveData' maps-site/index.html` prints one line that also contains `(pointer:coarse)`, and A-U7's saveData pan proxy on iphone13 still counts tile requests during the pan with saveData true <= with saveData false."
       ],
-      "from_review": "docs/mobile/reviews/mobile-9.json#code.C4"
-    },
-    {
-      "id": "mobile-9-F3",
-      "run": "Mobile 9 (fix 3)",
-      "lane": "atlas",
-      "kind": "logic",
-      "files": [
-        "maps-site/index.html",
-        "docs/mobile/accept/mobile-9-F3.json"
-      ],
-      "model": "sonnet",
-      "effort": "high",
-      "defects": [],
-      "depends_on": [],
-      "title": "Offline, the kept pack makes the seeded city plan depend on DPR and on the era: sampleCityMask always reads tiles/5, but the pack keeps tiles/5 only on a retina screen in the base era",
-      "acceptance": [
-        "UG1-UG11 as every unit",
-        "For RETINA in {0,1} and era in {base,-war,-imperial}, the keepPack list contains every tiles/5/x/y.jpg that sampleCityMask requests for Tamaron, Sokundo and Kanae. An offline ?sw=1 descent gives a cityCanvasSha equal to the online one."
-      ],
-      "from_review": "docs/mobile/reviews/mobile-9.json#L1.r0.1"
-    },
-    {
-      "id": "mobile-9-F4",
-      "run": "Mobile 9 (fix 4)",
-      "lane": "atlas",
-      "kind": "logic",
-      "files": [
-        "maps-site/index.html",
-        "docs/mobile/accept/mobile-9-F4.json"
-      ],
-      "model": "sonnet",
-      "effort": "high",
-      "defects": [],
-      "depends_on": [],
-      "title": "D5 edits sampleCityMask, which UG3 says no diff may touch, and no accept file declares it; the scored UG3 gate fails on it",
-      "acceptance": [
-        "UG1-UG11 as every unit",
-        "repo.atlas_fn_sha.sampleCityMask in a fresh capture starts with e60b02d9 (or equals the value re-pinned in D5's accept file), and the --accept run no longer lists UG3.atlas_fn_sha.sampleCityMask."
-      ],
-      "from_review": "docs/mobile/reviews/mobile-9.json#L1.r0.2"
+      "from_review": "docs/mobile/reviews/mobile-9.json#L2.r0.1"
     }
   ],
   "filigree2_ready": false,
