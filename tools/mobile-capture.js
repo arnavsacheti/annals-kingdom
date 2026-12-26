@@ -398,6 +398,8 @@ class Net {   // metrics.md section 1: only responses of the app's own origin co
 }
 
 const SIM_RENDERER_HOOK = '\n;(function(){try{var T=THREE,O=T.WebGLRenderer;function R(a){var r=new O(a);window.__mcR=r;var rr=r.render;r.render=function(s,c){window.__mcS=s;window.__mcC=c;return rr.apply(this,arguments)};return r}R.prototype=O.prototype;T.WebGLRenderer=R}catch(e){}})();\n'
+// a same-origin three.min.js (vendored by D4) is never routed, so the hook runs from that script element's load event, which fires right after the script executes, where the routed copy runs its appended hook; a foreign three.min.js keeps the appended copy
+const SIM_LOCAL_HOOK = "document.addEventListener('load',function(e){var s=e.target;if(!s||s.tagName!=='SCRIPT'||!/three\\.js\\/r128\\/three\\.min\\.js/.test(s.src||''))return;try{if(new URL(s.src,location.href).origin!==location.origin)return}catch(x){return}" + SIM_RENDERER_HOOK + "},true);"
 const CDP_FETCH_PATTERNS = [{urlPattern: 'https://*', requestStage: 'Request'}]   // the app is served from http://localhost, so only foreign https pauses
 const fetchPaused = url => CDP_FETCH_PATTERNS.some(p => new RegExp('^' + p.urlPattern.replace(/[.+^${}()|[\]\\/]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$').test(url))   // CDP urlPattern: * any run, ? one character
 function cdnRoute(cdn, kind, url) {   // the one decision for a foreign request, under page.route or CDP Fetch: {body, contentType} fulfils from --cdn-dir, null aborts
@@ -503,6 +505,7 @@ async function openPage(env, key, kind, opts) {   // a fresh context + page with
     return r ? route.fulfill(r) : route.abort()
   })
   await page.addInitScript(`(${pinInstall.toString()})(${JSON.stringify({hw: opts.hw, mem: opts.mem, saveData: !!opts.saveData})})`)
+  if (kind === 'sim') await page.addInitScript(SIM_LOCAL_HOOK)
   await page.addInitScript(`(${pageLib.toString()})()`)
   if (opts.vclock) await page.addInitScript(`(${vclockInstall.toString()})(${JSON.stringify({auto: opts.vclock === 'auto'})})`)
   return {ctx, page, cdp, net, rec, routed, aborted, close: () => ctx.close()}
@@ -1348,6 +1351,13 @@ function evalCheck(c, cap, refOf, accept, notes) {
   return {ok, got, expected: c.op === 'absent' ? 'absent' : want}
 }
 const baseNameOf = accept => accept.baseline || (ex('docs/mobile/captures/R1.json') ? 'R1' : 'B0')
+// a reference holding no capture of a surface cannot score it: while that surface's file is still the reference's, leave it out
+// and let the gate's skip rule cover it; the last surface is never dropped
+function refSkips(o, B, cur) {
+  const out = {atlas: !!o.atlas, sim: !!o.sim}
+  for (const [s, t] of [['atlas', 'sim'], ['sim', 'atlas']]) if (out[s] && out[t] && B && B.meta && !B[s] && B.meta[s === 'atlas' ? 'atlas_sha' : 'index_sha'] === cur[s]) out[s] = false
+  return out
+}
 function gateResults(accept, cap, refOf, notes) {
   const fails = [], B = refOf(baseNameOf(accept)), declared = accept.declared_change_keys || []
   const add = (key, expected, got) => fails.push({key, op: 'gate', expected, got})
@@ -1744,6 +1754,15 @@ async function selfTest() {
     const names = [shotsDirName({out: 'docs/mobile/baseline.json'}, m1), shotsDirName({out: 'docs/mobile/captures/R1.json'}, m1), shotsDirName({}, m1), shotsDirName({}, m2), shotsDirName({out: 'docs/mobile/baseline.json'}, m2)]
     ok('shots dir: baseline, R1 and ad hoc runs on any tree never share a dir, and none is the bare adhoc', new Set(names).size === names.length && !names.includes('adhoc') && /^baseline-/.test(names[0]) && shotsDirName({unit: 'M3.1'}, m1) === 'M3.1', JSON.stringify(names))
   }
+  // a reference without a surface: that surface is left out only while its file is the reference's, and never both
+  {
+    const B = {meta: {index_sha: 'i0', atlas_sha: 'a0'}, sim: {}}, j = x => JSON.stringify(x)
+    ok('refSkips: an atlas the reference lacks, its file unchanged, is left out', j(refSkips({atlas: true, sim: true}, B, {atlas: 'a0', sim: 'i1'})) === j({atlas: false, sim: true}))
+    ok('refSkips: a changed atlas file is still captured', refSkips({atlas: true, sim: true}, B, {atlas: 'a1', sim: 'i1'}).atlas === true)
+    ok('refSkips: a surface the reference holds is kept', refSkips({atlas: true, sim: true}, {...B, atlas: {}}, {atlas: 'a0', sim: 'i1'}).atlas === true)
+    ok('refSkips: the last captured surface is never dropped', j(refSkips({atlas: true, sim: false}, B, {atlas: 'a0', sim: 'i0'})) === j({atlas: true, sim: false}))
+    ok('refSkips: no reference changes nothing', j(refSkips({atlas: true, sim: true}, null, {atlas: 'a0', sim: 'i0'})) === j({atlas: true, sim: true}))
+  }
   // UG3: a declared line is an exact line and cannot hide extra occurrences; UG2/UG3 need their profiles
   {
     const cl = t => ({P: clockTokens(t).P, W: clockTokens(t).W}), mkRepo = t => ({clock_tokens: {index: cl(t), atlas: cl('x\n')}, atlas_fn_sha: {}})
@@ -1879,6 +1898,11 @@ async function selfTest() {
     ok('cdn route: the leaflet glob fulfils from disk with its type', lj && String(lj.body) === 'L=1' && lj.contentType === 'text/javascript' && lc && lc.contentType === 'text/css' && lp && lp.contentType === 'image/png' && lp.body.equals(Buffer.from([137, 80])), JSON.stringify([lj, lc, lp].map(x => x && x.contentType)))
     const ta = cdnRoute(cdn, 'atlas', T3), ts = cdnRoute(cdn, 'sim', T3)
     ok('cdn route: the three glob fulfils, with the renderer hook only for sim', ta && ta.body === 'var THREE={}' && ta.contentType === 'text/javascript' && ts && ts.body === 'var THREE={}' + SIM_RENDERER_HOOK)
+    const local = src => { let h = null; const win = {}, O = function () { this.render = () => 0 }, T = {WebGLRenderer: O}
+      new Function('document', 'location', 'window', 'THREE', 'URL', SIM_LOCAL_HOOK)({addEventListener: (t, f, c) => { if (t === 'load' && c === true) h = f }}, {href: 'http://127.0.0.1:9/', origin: 'http://127.0.0.1:9'}, win, T, URL)
+      if (h) h({target: {tagName: 'SCRIPT', src}}); if (T.WebGLRenderer === O) return false
+      const r = new T.WebGLRenderer({}); return win.__mcR === r && r instanceof O }
+    ok('sim hook: a same-origin three.min.js load hooks the renderer; a foreign three.min.js (its routed copy carries the hook) or another script does not', local('http://127.0.0.1:9/vendor/three.js/r128/three.min.js') && !local(T3) && !local('http://127.0.0.1:9/app.js'))
     ok('cdn route: a font host, a missing leaflet file and a CDN without --cdn-dir abort', cdnRoute(cdn, 'atlas', 'https://fonts.googleapis.com/css2?family=EB+Garamond') === null && cdnRoute(cdn, 'atlas', U + 'nope.js') === null && cdnRoute(null, 'atlas', U + 'leaflet.js') === null && cdnRoute(null, 'sim', T3) === null)
     ok('cdp fetch: https://* pauses foreign https, never the http app origin', fetchPaused(U + 'leaflet.js') && fetchPaused('https://fonts.googleapis.com/css2?family=X') && !fetchPaused('http://localhost:8544/maps-site/?v=mc') && !fetchPaused('http://127.0.0.1:20001/'))
     const hc = fulfilHeaders(lj, {url: U + 'leaflet.js', headers: {Origin: 'http://localhost:1'}}), hn = fulfilHeaders(lj, {url: U + 'leaflet.js', headers: {}}), hv = (h, n) => (h.find(x => x.name === n) || {}).value
@@ -2034,6 +2058,7 @@ async function main() {
       o.atlas = acc.checks.some(c => /^atlas\./.test(c.key)) || acc.gates.some(g => ['UG3', 'UG7', 'UG8', 'UG10'].includes(g)) && !acc.checks.every(c => /^sim\./.test(c.key))
       o.sim = acc.checks.some(c => /^sim\./.test(c.key)) || acc.gates.some(g => ['UG3', 'UG5', 'UG8', 'UG10'].includes(g)) && !acc.checks.every(c => /^atlas\./.test(c.key))
       if (!o.atlas && !o.sim) o.atlas = o.sim = true
+      Object.assign(o, refSkips(o, refOf(baseNameOf(acc)), {atlas: sha(rd('maps-site/index.html')), sim: sha(rd('index.html'))}))
       await withLock()
       cap = await runCapture(o); fs.mkdirSync(path.join(REPO, 'docs/mobile/captures'), {recursive: true}); fs.writeFileSync(path.join(REPO, 'docs/mobile/captures', acc.unit + '.json'), JSON.stringify(cap, null, 1) + '\n')
     }

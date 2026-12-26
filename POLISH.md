@@ -305,6 +305,12 @@ Agents never run git.
     advisory in the sandbox). Same table-vocabulary rule for every new aria-label and title (the
     card handle, close and sheet controls).
   - Prerequisites: Mobile 7.
+  - First run (2026-12-26): A-U9, A-U5, A-U6, A-U7 passed (desktop shots identical in each). Card
+    peek 121-138 px (was 178), half 50% (was 64%); 0 ungated :hover (was 32 with Leaflet's 3); a
+    500 ms long press names a mark without opening it; search is 16 px with 44 px rows above the
+    keyboard; zoom buttons step 0.5 on touch; Save-Data loads tiles when idle. A-U12 (measurement
+    only) failed on the capture tool's surface choice, as S-U4 did in lane B; the tool fix is in,
+    and A-U12 re-runs.
 - [ ] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
   diff and its captures (delay-not-drop, desktop identity, tap correctness, bytes, voice). Each
   finding is reproduced and refuted; an opus/high judge rules. Surviving majors become fix items
@@ -314,6 +320,14 @@ Agents never run git.
   - Prerequisites: Mobile 4-8. Must pass before Filigree 2.
   - Carry (A-U1 review, minor): `safe center` on older WebKit; the transport bar's side insets on
     721-774 px landscape phones. Rule on both with the lane diff.
+  - Carry (Mobile 8 reviews, three minors and seven nits): on 320-360 px phones the card's peek cuts
+    the chart-point card's primary action (A-U9); after a long press with no trailing click, the next
+    keyboard activation of a control inside the map is swallowed, and a long press on two coincident
+    marks names the one underneath, not the one under the finger (A-U5). Nits: the sea-lane peek
+    shows bare port names and drops an uncharted end; the journey bar never reads --card-half; a
+    long name is cut with an ellipsis at peek; 12 px row padding shows fewer search hits; coarse
+    zoomDelta also doubles the double-tap and +/- key steps; the Save-Data branch is not scoped to
+    touch.
   - Carry (A-U4 review, minor; Mobile 6 rebuilds most of this chrome, so rule on what survives it):
     the attribution link's 44 px tab paints a blank parchment square above "Leaflet" in every coarse
     view, and at 568x320 it overlaps Follow the journey (that corner's tap leaves for leafletjs.com);
