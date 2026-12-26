@@ -409,7 +409,7 @@
   #jbar-scrub:focus-visible{outline:3px solid var(--bronze);outline-offset:2px;}
   @media (max-width:720px){
     #jbar{left:12px;right:12px;transform:none;width:auto;}
-    .panel-open #jbar{left:12px;bottom:calc(64% + 10px);}   /* ride above the bottom sheet */
+    .panel-open #jbar{left:12px;bottom:calc(var(--card-half,64%) + 10px);}   /* ride above the bottom sheet */
   }
 
   /* ---- scale bar ---- */
@@ -693,11 +693,11 @@
     .links{order:3;margin-left:0;}
     .links a{font-size:13px;line-height:17px;padding:4px 8px;}
     footer{font-size:11px;line-height:14px;}
-    #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:64%;
+    #panel{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;height:var(--card-half);
       transform:translateY(calc(100% + 120px));border-right:none;border-top:2px solid var(--line2);
       border-radius:16px 16px 0 0;box-shadow:0 -6px 22px rgba(44,36,24,.4);}
     #panel.open{transform:translateY(0);}
-    #stage{overflow:hidden;}
+    #stage{overflow:hidden;--card-half:50%;}   /* the card's half stop, shared with the journey bar */
     #panel:not(.open){visibility:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1),visibility 0s .28s;}
     .panel-open .leaflet-top.leaflet-left{margin-left:0;}
     .panel-open .leaflet-bottom.leaflet-left{margin-left:0;visibility:hidden;}  /* bottom sheet covers it anyway */
@@ -742,7 +742,7 @@
       min-width:44px;min-height:44px;margin:-6.5px 0;}
     .jrn-ctrl button,.chart-back button,.grp-btn,.chart-btn,.jbtn,.fac-row,.era-ctrl label,
     #jbar button,#jbar select,#jbar label,.leaflet-control-layers label{min-height:44px;}
-    .card-wiki,.co-link,.card-etym a,.co-gear a,.co-disp a{display:inline-block;min-height:44px;line-height:44px;}
+    .card-wiki,.co-link,.card-etym a,.co-gear a,.co-disp a{display:inline-block;min-width:44px;min-height:44px;line-height:44px;}
     .panel-close{width:44px;height:44px;}
     .co-head{margin-right:36px;}
     .card-type:first-child+.rate-chip{margin-right:40px;}
@@ -823,13 +823,9 @@
     #jbar select{padding:5px 2px;}
     #jbar label:has(#jbar-reduce){white-space:normal;width:min-content;line-height:14px;}
     .panel-open:has(#jbar:not([hidden])) .leaflet-control-zoom{display:flex;}   /* flat, above the bar */
-    .panel-open #jbar{bottom:min(64% + 10px,100% - 120px);}   /* whole on a short screen: the sheet gives way */
-    .panel-open:has(#jbar:not([hidden])) #panel{max-height:calc(100% - 122px);}
   }
   @media (pointer:coarse) and (max-width:374px){
     #jbar{padding-left:4px;padding-right:4px;}
-    .panel-open #jbar{bottom:min(64% + 10px,100% - 166px);}   /* two rows of controls */
-    .panel-open:has(#jbar:not([hidden])) #panel{max-height:calc(100% - 168px);}
     #jbar button{padding-left:2px;padding-right:2px;}
   }
   /* ---- the table drawer (A4, A6, A16, A21): on a phone the header keeps one row, the thumb bar
@@ -894,15 +890,28 @@
     #tdrawer .td-row[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#f5ecd6;}
     #app:has(#map.chart-mode) :is(#tdrawer .era-ctrl,#tdrawer .jrn-ctrl,#tdrawer .leaflet-control-layers,#tdrawer .dock,
       #tbar .leaflet-control-layers-toggle){display:none!important;}
-    /* the card is the sheet while it is open: peek shows its name and first action in the thumb's reach */
+    /* the card is the sheet while it is open: peek shows its kind, name and first action in the thumb's reach */
     #panel{position:fixed;z-index:1100;max-width:none;}
     #panel>.sheet-handle{align-self:center;width:96px;height:48px;border:0;background:none;}
+    #panel .sheet-handle::before{top:12px;}
     .panel-close{top:2px;}
     .panel-body{padding-top:4px;}
     .card-plate{margin-top:-4px;}
-    #panel[data-sheet-stop=peek] .panel-body{overflow:hidden;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
-    #panel[data-sheet-stop=peek] :is(.card-plate,.card-etym,.edge-note),
-    #panel[data-sheet-stop=peek] .chart-btn~*{display:none;}
+    #panel[data-sheet-stop=peek]{min-height:calc(100px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek]>.sheet-handle{margin-bottom:-28px;}
+    #panel[data-sheet-stop=peek] .panel-body{overflow:hidden;padding-top:0;padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek] .panel-body>:not(.card-type,.rate-chip,.card-name,.co-head,.peek-act){display:none;}
+    #panel[data-sheet-stop=peek] .card-type{margin-bottom:0;}
+    #panel[data-sheet-stop=peek] .rate-chip{margin-right:40px;}   /* clear of the close control */
+    #panel[data-sheet-stop=peek] :is(.card-name,.co-name,.co-epi){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #panel[data-sheet-stop=peek] .card-name{font-size:22px;line-height:24px;margin:1px 40px -3px 0;padding-bottom:3px;}   /* room for descenders */
+    #panel[data-sheet-stop=peek] .co-head{margin:1px 36px 0 0;gap:8px;}
+    #panel[data-sheet-stop=peek] .co-mono{width:36px;height:36px;font-size:15px;}
+    #panel[data-sheet-stop=peek] .co-name{font-size:20px;margin-bottom:-2px;padding-bottom:2px;}
+    #panel[data-sheet-stop=peek] .co-epi{margin:0;font-size:12.5px;}
+    #panel[data-sheet-stop=peek] .peek-act{margin:4px 0 0;}
+    #panel[data-sheet-stop=peek] .co-line.peek-act{font-size:0;}   /* the links alone */
+    #panel[data-sheet-stop=peek] .co-line.peek-act .co-link{font-size:15px;margin-right:24px;}
     .panel-open .leaflet-top.leaflet-left,.panel-open .leaflet-bottom.leaflet-left{margin-left:0;}
   }
   @media (max-width:640px){
@@ -911,11 +920,10 @@
     #tdrawer{position:absolute;left:0;right:0;bottom:100%;border-top:2px solid var(--line2);border-radius:14px 14px 0 0;}
     #tdrawer[data-sheet-stop=half]{height:min(46vh,100vh - 110px);height:min(46dvh,100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
     #tdrawer[data-sheet-stop=full]{height:calc(100vh - 110px);height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
-    #panel{height:64%;}
-    #panel[data-sheet-stop=peek]{height:auto;max-height:calc(25% + 20px + env(safe-area-inset-bottom));}
+    #panel[data-sheet-stop=peek]{height:auto;max-height:calc(140px + env(safe-area-inset-bottom));}
     #panel[data-sheet-stop=full]{height:calc(100% - 50px - env(safe-area-inset-top));}
     #stage.panel-open #jbar{bottom:calc(var(--card-rise,0px) + 10px);}
-    #stage.panel-open:has(#jbar:not([hidden])) #panel{max-height:calc(100% - 172px - env(safe-area-inset-top));}
+    #stage.panel-open:has(#jbar:not([hidden])) #panel:not([data-sheet-stop=peek]){max-height:calc(100% - 172px - env(safe-area-inset-top));}
   }
   @media (min-width:641px) and (pointer:coarse) and (max-height:500px){
     /* a turned phone: the header and the thumb bar share one row; the sheets stand at the right, half the width at most */
@@ -934,8 +942,9 @@
       box-shadow:-6px 0 22px rgba(44,36,24,.35);padding-left:0;padding-right:env(safe-area-inset-right);}
     #panel:not(.open){visibility:hidden;transition:transform .28s cubic-bezier(.4,0,.2,1),visibility 0s .28s;}
     .panel-close{right:calc(11px + env(safe-area-inset-right));}
-    #panel[data-sheet-stop=peek]{height:auto;max-height:min(200px,100% - 50px - env(safe-area-inset-top));}
-    .panel-open #jbar{left:max(12px,env(safe-area-inset-left));right:calc(min(50vw,400px) + 12px);transform:none;width:auto;}
+    #panel[data-sheet-stop=peek]{height:auto;max-height:min(140px + env(safe-area-inset-bottom),100% - 50px - env(safe-area-inset-top));}
+    .panel-open #jbar{left:max(12px,env(safe-area-inset-left));right:calc(min(50vw,400px) + 12px);transform:none;width:auto;
+      bottom:calc(16px + env(safe-area-inset-bottom));}
   }
 </style>
 </head>
@@ -1444,6 +1453,8 @@ function swOn(){
     shutChooser();
     var was=panel.classList.contains('open');
     panelBody.innerHTML=html; panelBody.scrollTop=0;
+    var act=panelBody.querySelector(':scope>.chart-btn,:scope>.jrow,:scope>.co-line>.co-link,:scope>.card-wiki,:scope>.co-link,:scope>.fac-row');
+    if(act)(act.parentNode===panelBody?act:act.parentNode).classList.add('peek-act');   // what a phone's peek keeps
     panel.classList.add('open'); stage.classList.add('panel-open');
     panel.setAttribute('aria-hidden','false');
     if(PHONE.matches){if(!was)cardStop('peek');drawerStop('peek');}   // a card opens at peek, the table sheet goes down
@@ -1475,19 +1486,22 @@ function swOn(){
     if(SIDE.matches&&k==='full')k='half';
     if(card)cardStop(k);else drawerStop(k);
     return k;}};
-  function sheetWire(h,el,set){   // a press steps the sheet up (and from the top back down); a drag moves it by stops
+  function sheetWire(h,el,set,shut){   // a press steps the sheet up (and from the top back down); a drag moves it by stops
     var y0=null,dragged=false;
     function step(d){var i=STOPS.indexOf(el.getAttribute('data-sheet-stop')),top=SIDE.matches?1:2;
       i=d==null?(i>=top?0:i+1):Math.max(0,Math.min(top,i+d));set(STOPS[i]);}
-    h.addEventListener('pointerdown',function(e){y0=e.clientY;dragged=false;});
+    h.addEventListener('pointerdown',function(e){y0=e.clientY;dragged=false;
+      try{h.setPointerCapture(e.pointerId);}catch(x){}});   // a mouse drag ends off the handle too
     h.addEventListener('pointermove',function(e){if(y0!=null&&Math.abs(e.clientY-y0)>12)dragged=true;});
     h.addEventListener('pointerup',function(e){if(y0==null)return;var dy=e.clientY-y0;y0=null;
-      if(dragged)step((dy<0?1:-1)*Math.max(1,Math.round(Math.abs(dy)/120)));});
+      if(!dragged)return;var n=Math.max(1,Math.round(Math.abs(dy)/120));
+      // drawn down past peek, the card closes
+      if(shut&&dy>=60&&n>STOPS.indexOf(el.getAttribute('data-sheet-stop')))shut();else step(dy<0?n:-n);});
     h.addEventListener('pointercancel',function(){y0=null;});
     h.addEventListener('click',function(){if(dragged){dragged=false;return;}step(null);});
   }
   sheetWire(tdHandle,tdrawer,drawerStop);
-  sheetWire(panelHandle,panel,cardStop);
+  sheetWire(panelHandle,panel,cardStop,closePanel);
   function tdMode(on){
     var pc=document.getElementById('panelClose');
     pc.setAttribute('aria-label',on?'Close the card':'Close panel'); pc.title=on?'Close the card':'Close';
