@@ -50,8 +50,8 @@ Avoid these words in visible text (internal names may keep them): menu, drawer, 
 | S-U2 | full-chart close button, coarse pointers | Close the chart |
 | S-U2 | full-chart close button, fine pointers only | Close the chart (Esc) |
 | S-U4 | ladder notice in the sim | The court dims its lamps to keep pace. |
-| S-U9 | first-touch hint card, coarse pointers, shown once | One finger turns the sky · two fingers walk the land · draw two fingers together to come near · touch to look · touch twice to journey |
-| S-U9 | per-pointer hint text | the fine-pointer wording is chosen by the unit and added to this table before it lands; it differs from the coarse text |
+| S-U9 | first-touch hint card, coarse pointers, shown once | One finger turns the sky · two fingers walk the land · spread two fingers to come near · touch to look · touch twice to journey |
+| S-U9 | hint panel, fine pointers (unchanged) | drag to orbit · wheel to zoom · right-drag to pan · double-click to travel · click to inspect |
 | S-U10 | Night ink control, on | Night ink: lit by Tamar's dark hour |
 | S-U10 | Night ink control, off | Day ink |
 | D7 | atlas freshness notice | A newer chart has been drawn — unroll it |
