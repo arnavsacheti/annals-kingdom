@@ -937,7 +937,7 @@
     #tbar{grid-column:2;grid-row:1;z-index:1150;height:calc(50px + env(safe-area-inset-top));
       padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 2px;
       border-bottom:2px solid var(--line2);box-shadow:0 2px 8px rgba(44,36,24,.25);}
-    #tbar .search-wrap{flex:0 1 220px;}
+    #tbar .search-wrap{flex:0 1 189px;}   /* the bar sizes to this: the 16px input would widen it */
     #tbar #suggest{top:100%;bottom:auto;margin:2px 0 0;}
     #stage{grid-column:1/-1;grid-row:2;padding-bottom:env(safe-area-inset-bottom);}
     #tdrawer{position:fixed;top:calc(50px + env(safe-area-inset-top));bottom:0;right:0;width:min(50vw,400px);
@@ -950,6 +950,12 @@
     #panel[data-sheet-stop=peek]{height:auto;max-height:min(140px + env(safe-area-inset-bottom),100% - 50px - env(safe-area-inset-top));}
     .panel-open #jbar{left:max(12px,env(safe-area-inset-left));right:calc(min(50vw,400px) + 12px);transform:none;width:auto;
       bottom:calc(16px + env(safe-area-inset-bottom));}
+  }
+  /* ---- search under a finger (A17): under 16 px iOS zooms the page on focus ---- */
+  @media (pointer:coarse){
+    #search{font-size:16px;}
+    .sug{box-sizing:border-box;min-height:44px;padding-top:12px;padding-bottom:12px;}
+    #suggest,#tbar #suggest{max-height:min(280px,var(--sug-room,50vh));}
   }
 </style>
 </head>
@@ -4076,6 +4082,7 @@ function swOn(){
         '<span class="st">'+esc(sub)+'</span></div>';
     }).join('');
     sugEl.className='on';
+    sugFit();
     Array.prototype.forEach.call(sugEl.children,function(el){
       el.addEventListener('mousedown',function(e){e.preventDefault();
         pick(sugItems[+el.getAttribute('data-i')]);});
@@ -4114,6 +4121,15 @@ function swOn(){
     hits.sort(function(a,b){return fold(a.name).indexOf(q)-fold(b.name).indexOf(q);});
     renderSug(hits.slice(0,10));
   }
+  // the iOS keyboard shrinks and scrolls only the visual viewport, so CSS units never see it: the
+  // list takes the room on the roomier side of the input, whichever way it opens
+  var VV=window.matchMedia&&matchMedia('(pointer:coarse)').matches&&window.visualViewport;
+  function sugFit(){
+    if(!VV)return;
+    var r=searchEl.getBoundingClientRect(), top=r.top-VV.offsetTop;
+    sugEl.style.setProperty('--sug-room',Math.max(44,top-8,VV.height-top-r.height-8)+'px');
+  }
+  if(VV){VV.addEventListener('resize',sugFit);VV.addEventListener('scroll',sugFit);}
   searchEl.addEventListener('input',function(){doSearch(this.value);});
   searchEl.addEventListener('keydown',function(e){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
