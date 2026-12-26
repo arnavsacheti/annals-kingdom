@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "item": "Mobile 13",
+  "item": "Mobile 14 (fix 1)",
   "app_sha": {
     "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
     "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
@@ -301,6 +301,25 @@
       },
       "failing": [],
       "ref_before": "after-D10"
+    },
+    "M14-F1": {
+      "status": "failed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/M14-F1.json",
+      "files_sha": {
+        "docs/mobile/accept/M14-F1.json": "9c6bfd44bbbfed877c242a21c34abf2a5691ebe18664564cfdbf04e56ac3e730",
+        "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
+        "offline-manifest.json": "1dfb214f28bc95e4c4ea04a82b7a3e2d88eb4e3a47b34abbec0aad153fb8ff60"
+      },
+      "failing": [
+        {
+          "expected": "<= 1027303",
+          "got": "1027743",
+          "key": "UG10.sim.iphone13.bytes",
+          "op": "gate"
+        }
+      ],
+      "ref_before": "after-S-U10"
     }
   },
   "rebase": [
