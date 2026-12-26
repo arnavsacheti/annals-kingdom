@@ -2222,13 +2222,18 @@ function chooseDevice(){
   const rung = !forced && cls === 'phone' && (mem > 0 && mem <= 2 || cores > 0 && cores <= 4) ? 1 : 0;
   return {cls, phone: cls === 'phone', rung};
 }
+// The one source of the pixel ratio (pure): min(class ratio, step ratio); any step >= 1 gives 1.
+function pixelRatioFor(cls, dpr, step, w){
+  return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);
+}
+// the host-hint rung only lowers the start, as a floor under the ladder's own step
+function ratioNow(){ return pixelRatioFor(DEVICE.cls, window.devicePixelRatio, Math.max(degradeStep, DEVICE.rung), innerWidth); }
 
 function initRenderer(){
   if(!DEVICE) DEVICE = chooseDevice();
   renderer = DEVICE.phone ? new THREE.WebGLRenderer({antialias:false, powerPreference:'default'})
                           : new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
-  renderer.setPixelRatio(DEVICE.phone ? Math.min(window.devicePixelRatio||1, DEVICE.rung ? 1 : 1.6)
-                                      : Math.min(window.devicePixelRatio||1, innerWidth <= 760 ? 1.6 : 2));
+  renderer.setPixelRatio(ratioNow());
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = DEVICE.phone ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
@@ -7290,6 +7295,40 @@ function updateLOD(){
   }
 }
 let prevMs = performance.now(), frameN = 0;
+// The frame ladder: a pure function of the unclamped rAF intervals (ms) it is fed, presentation only.
+// Median of the last 4 s, armed 4 s after the scene is ready: below the class floor it steps down one
+// rung per full window; above 50 fps for 30 s it returns to 0 (a relapse within 8 s doubles that wait).
+// The phone's extra rung 4 lowers its frame cap to 20 fps; degradeStep mirrors rungs 1-3.
+const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};
+function ladderNew(step, h){ return {t: 0, q: [], s: 0, g: 0, u: -1e9, step: step || 0, h: h || LADDER.hold}; }
+function ladderNext(L, ms, cls){
+  if(!(ms > 0)) return L;
+  if(ms > 1000){ L.q = []; L.s = L.t; L.g = 0; return L; }   // a stall (hidden tab, forge) is no evidence
+  L.t += ms; L.q.push([L.t, ms]);
+  while(L.q[0][0] <= L.t - LADDER.win) L.q.shift();
+  if(L.t < LADDER.arm || L.t - L.s < LADDER.win) return L;
+  const v = L.q.map(e => e[1]).sort((a, b) => a - b), fps = 1000 / v[v.length >> 1];
+  if(fps < (LADDER.floor[cls] || 42) && L.step < (LADDER.top[cls] || 3)){
+    if(L.t - L.u < 2*LADDER.win) L.h = Math.min(L.h*2, 8*LADDER.hold);
+    L.step++; L.s = L.t; L.g = 0;
+  } else if(fps > LADDER.up && L.step){
+    L.g += ms;
+    if(L.g >= L.h){ L.step = 0; L.s = L.u = L.t; L.g = 0; }
+  } else L.g = 0;
+  return L;
+}
+const frameCapFor = (cls, step) => cls === 'phone' ? (step > 3 ? 20 : 30) : 0;
+let rafMs = 0, LAD = ladderNew(0);
+const DEV = {seen: 0, sec: -1, n: 0, log: [], drawn: -1e9};   // per-second rendered-frame counts, from rAF time only
+function ladderApply(){
+  const pr = ratioNow();
+  if(renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
+  if(W && W.terrainMesh) W.terrainMesh.castShadow = degradeStep < 2;
+}
+function ladderForce(n){
+  LAD.step = DEV.seen = clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3); LAD.s = LAD.t; LAD.g = 0;
+  degradeStep = Math.min(LAD.step, 3); ladderApply();
+}
 function tick(dt, nowMs){
   const sp = SPEEDS[W.clock.speed];
   simAdvance(sp*dt);
@@ -7341,21 +7380,42 @@ function tick(dt, nowMs){
 }
 function frame(nowMs){
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (nowMs-prevMs)/1000);
+  const raw = rafMs ? nowMs - rafMs : 0;
+  rafMs = nowMs;
+  const ready = W && W.sceneReady && scene;
+  if(ready){
+    if(!LAD.t) ladderApply();   // a fresh forge builds a fresh terrain mesh
+    // every rAF callback is a sample, so the cap below never pins the ladder under its recovery bar
+    ladderNext(LAD, raw, DEVICE.cls);
+    if(LAD.step !== DEV.seen){
+      const down = LAD.step > DEV.seen;
+      DEV.seen = LAD.step;
+      if(!down){ degradeStep = 0; console.log('[ANNALS] degrade: restored'); }
+      else if(degradeStep === 0){ degradeStep = 1; console.log('[ANNALS] degrade: pixelRatio → 1'); }
+      else if(degradeStep === 1){ degradeStep = 2; console.log('[ANNALS] degrade: terrain shadows off'); }
+      else if(degradeStep === 2){ degradeStep = 3; console.log('[ANNALS] degrade: shadows off'); }
+      ladderApply();
+      if(down) flash('The court dims its lamps to keep pace.');
+    }
+    const sec = Math.floor(nowMs/1000);
+    if(sec !== DEV.sec){
+      if(DEV.sec >= 0) DEV.log.push({t: DEV.sec, fps: DEV.n, degrade_step: degradeStep});
+      if(DEV.log.length > 600) DEV.log.shift();
+      DEV.sec = sec; DEV.n = 0;
+    }
+    // the phone's frame cap is presentation only: at 30 fps dt stays under the 0.05 clamp; it paces
+    // against the last drawn frame, so the first frame of a ready scene is never held back
+    const cap = frameCapFor(DEVICE.cls, LAD.step);
+    if(cap && nowMs - DEV.drawn < 1000/cap - 4) return;
+    DEV.drawn = nowMs; DEV.n++;
+  } else { DEV.drawn = -1e9; if(LAD.t) LAD = ladderNew(LAD.step, LAD.h); }   // re-armed after every forge
+  const ms = nowMs - prevMs, dt = Math.min(0.05, ms/1000);
   prevMs = nowMs;
-  if(!W || !W.sceneReady || !scene) return;
+  if(!ready) return;
   frameN++;
   tick(dt, nowMs);
   if(frameN % 30 === 0) renderHousesPanel();
-  // fps + graceful degradation
-  fpsAvg = lerp(fpsAvg, 1/Math.max(dt,1e-4), 0.04);
-  degradeTimer += dt;
-  if(degradeTimer > 5 && frameN > 300){
-    degradeTimer = 0;
-    if(fpsAvg < 42 && degradeStep === 0){ degradeStep = 1; renderer.setPixelRatio(1); console.log('[ANNALS] degrade: pixelRatio → 1'); }
-    else if(fpsAvg < 42 && degradeStep === 1){ degradeStep = 2; W.terrainMesh.castShadow = false; console.log('[ANNALS] degrade: terrain shadows off'); }
-    else if(fpsAvg < 42 && degradeStep === 2){ degradeStep = 3; console.log('[ANNALS] degrade: shadows off'); }
-  }
+  if(ms < 1000) fpsAvg = lerp(fpsAvg, 1000/Math.max(ms, 0.1), 0.04);   // unclamped: the honest rate of drawn frames
   if(statsOn && frameN % 20 === 0){
     document.getElementById('stats').textContent =
       (fpsAvg|0)+' fps · '+renderer.info.render.calls+' calls · '+
@@ -7541,6 +7601,24 @@ window.ANNALS = {
     buildings: countBuildings(), trees: W.flora ? W.flora.dec.length+W.flora.pine.length : 0, seed: W.seed, realm: W.realmName,
     treasury: Math.round(W.treasury||0), pop: Math.round(W.realmPop||0),
     agents: W.agents ? W.agents.length : 0, chron: W.chron ? W.chron.length : 0 }; },
+  device(){
+    const v = DEV.log.slice(-10).map(e => e.fps).sort((a, b) => a - b);
+    return { cls: DEVICE.cls, rung: DEVICE.rung, frame_cap: frameCapFor(DEVICE.cls, LAD.step), degrade_step: degradeStep,
+      ladder_step: LAD.step, armed: LAD.t >= LADDER.arm, floor_fps: LADDER.floor[DEVICE.cls] || 42, hold_ms: LAD.h,
+      pixel_ratio: renderer.getPixelRatio(), antialias: (renderer.getContext().getContextAttributes() || {}).antialias,
+      fps_median: v.length ? v[v.length >> 1] : null }; },
+  // the last n whole seconds of drawn frames; the date is the caller's, never read from the device clock
+  async deviceReport(o){
+    o = o || {};
+    let index_sha = null;
+    try {
+      const b = await (await fetch(location.pathname, {cache: 'force-cache'})).arrayBuffer();
+      index_sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), x => x.toString(16).padStart(2, '0')).join('');
+    } catch(e){}
+    return { date: o.date || null, index_sha, cls: DEVICE.cls, frame_cap: frameCapFor(DEVICE.cls, LAD.step),
+      seconds: DEV.log.slice(-(o.seconds || 10)) };
+  },
+  ladder(n){ ladderForce(n); return this.device(); },   // force a rung (testing)
   simDays(n){
     if(!W || !W.sceneReady) return 'not ready';
     simAdvance(n);
