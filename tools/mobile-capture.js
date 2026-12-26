@@ -1351,6 +1351,13 @@ function evalCheck(c, cap, refOf, accept, notes) {
   return {ok, got, expected: c.op === 'absent' ? 'absent' : want}
 }
 const baseNameOf = accept => accept.baseline || (ex('docs/mobile/captures/R1.json') ? 'R1' : 'B0')
+// a reference holding no capture of a surface cannot score it: while that surface's file is still the reference's, leave it out
+// and let the gate's skip rule cover it; the last surface is never dropped
+function refSkips(o, B, cur) {
+  const out = {atlas: !!o.atlas, sim: !!o.sim}
+  for (const [s, t] of [['atlas', 'sim'], ['sim', 'atlas']]) if (out[s] && out[t] && B && B.meta && !B[s] && B.meta[s === 'atlas' ? 'atlas_sha' : 'index_sha'] === cur[s]) out[s] = false
+  return out
+}
 function gateResults(accept, cap, refOf, notes) {
   const fails = [], B = refOf(baseNameOf(accept)), declared = accept.declared_change_keys || []
   const add = (key, expected, got) => fails.push({key, op: 'gate', expected, got})
@@ -1747,6 +1754,15 @@ async function selfTest() {
     const names = [shotsDirName({out: 'docs/mobile/baseline.json'}, m1), shotsDirName({out: 'docs/mobile/captures/R1.json'}, m1), shotsDirName({}, m1), shotsDirName({}, m2), shotsDirName({out: 'docs/mobile/baseline.json'}, m2)]
     ok('shots dir: baseline, R1 and ad hoc runs on any tree never share a dir, and none is the bare adhoc', new Set(names).size === names.length && !names.includes('adhoc') && /^baseline-/.test(names[0]) && shotsDirName({unit: 'M3.1'}, m1) === 'M3.1', JSON.stringify(names))
   }
+  // a reference without a surface: that surface is left out only while its file is the reference's, and never both
+  {
+    const B = {meta: {index_sha: 'i0', atlas_sha: 'a0'}, sim: {}}, j = x => JSON.stringify(x)
+    ok('refSkips: an atlas the reference lacks, its file unchanged, is left out', j(refSkips({atlas: true, sim: true}, B, {atlas: 'a0', sim: 'i1'})) === j({atlas: false, sim: true}))
+    ok('refSkips: a changed atlas file is still captured', refSkips({atlas: true, sim: true}, B, {atlas: 'a1', sim: 'i1'}).atlas === true)
+    ok('refSkips: a surface the reference holds is kept', refSkips({atlas: true, sim: true}, {...B, atlas: {}}, {atlas: 'a0', sim: 'i1'}).atlas === true)
+    ok('refSkips: the last captured surface is never dropped', j(refSkips({atlas: true, sim: false}, B, {atlas: 'a0', sim: 'i0'})) === j({atlas: true, sim: false}))
+    ok('refSkips: no reference changes nothing', j(refSkips({atlas: true, sim: true}, null, {atlas: 'a0', sim: 'i0'})) === j({atlas: true, sim: true}))
+  }
   // UG3: a declared line is an exact line and cannot hide extra occurrences; UG2/UG3 need their profiles
   {
     const cl = t => ({P: clockTokens(t).P, W: clockTokens(t).W}), mkRepo = t => ({clock_tokens: {index: cl(t), atlas: cl('x\n')}, atlas_fn_sha: {}})
@@ -2042,6 +2058,7 @@ async function main() {
       o.atlas = acc.checks.some(c => /^atlas\./.test(c.key)) || acc.gates.some(g => ['UG3', 'UG7', 'UG8', 'UG10'].includes(g)) && !acc.checks.every(c => /^sim\./.test(c.key))
       o.sim = acc.checks.some(c => /^sim\./.test(c.key)) || acc.gates.some(g => ['UG3', 'UG5', 'UG8', 'UG10'].includes(g)) && !acc.checks.every(c => /^atlas\./.test(c.key))
       if (!o.atlas && !o.sim) o.atlas = o.sim = true
+      Object.assign(o, refSkips(o, refOf(baseNameOf(acc)), {atlas: sha(rd('maps-site/index.html')), sim: sha(rd('index.html'))}))
       await withLock()
       cap = await runCapture(o); fs.mkdirSync(path.join(REPO, 'docs/mobile/captures'), {recursive: true}); fs.writeFileSync(path.join(REPO, 'docs/mobile/captures', acc.unit + '.json'), JSON.stringify(cap, null, 1) + '\n')
     }
