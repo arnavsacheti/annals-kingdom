@@ -1,0 +1,641 @@
+{
+ "unit": "S-U3",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "clock": "virtual",
+ "files_touched": [
+  "index.html",
+  "docs/mobile/accept/S-U3.json"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "rebase-25",
+ "declared_change_keys": [
+  "sim.iphone13.renderer.antialias",
+  "sim.iphone13.renderer.powerPreference",
+  "sim.iphone13.renderer.shadowMap.type",
+  "sim.iphone13.renderer.lights.1.map",
+  "sim.pixel7.renderer.antialias",
+  "sim.pixel7.renderer.powerPreference",
+  "sim.pixel7.renderer.shadowMap.type",
+  "sim.pixel7.renderer.lights.1.map",
+  "sim.landscape.renderer.antialias",
+  "sim.landscape.renderer.powerPreference",
+  "sim.landscape.renderer.shadowMap.type",
+  "sim.landscape.renderer.lights.1.map",
+  "sim.landscape.renderer.pixelRatio",
+  "sim.landscape.env.canvas",
+  "sim.iphone13.first_load.bytes",
+  "sim.iphone13.first_load.max_asset.bytes",
+  "sim.iphone13.first_load.by_cat.html_other.bytes",
+  "sim.iphone13.net_total.bytes",
+  "sim.iphone13.net_total.max_asset.bytes",
+  "sim.iphone13.net_total.by_cat.html_other.bytes",
+  "sim.pixel7.first_load.bytes",
+  "sim.pixel7.first_load.max_asset.bytes",
+  "sim.pixel7.first_load.by_cat.html_other.bytes",
+  "sim.pixel7.net_total.bytes",
+  "sim.pixel7.net_total.max_asset.bytes",
+  "sim.pixel7.net_total.by_cat.html_other.bytes",
+  "sim.landscape.first_load.bytes",
+  "sim.landscape.first_load.max_asset.bytes",
+  "sim.landscape.first_load.by_cat.html_other.bytes",
+  "sim.landscape.net_total.bytes",
+  "sim.landscape.net_total.max_asset.bytes",
+  "sim.landscape.net_total.by_cat.html_other.bytes",
+  "sim.desktop.first_load.bytes",
+  "sim.desktop.first_load.max_asset.bytes",
+  "sim.desktop.first_load.by_cat.html_other.bytes",
+  "sim.desktop.net_total.bytes",
+  "sim.desktop.net_total.max_asset.bytes",
+  "sim.desktop.net_total.by_cat.html_other.bytes",
+  "sim.desktop2x.first_load.bytes",
+  "sim.desktop2x.first_load.max_asset.bytes",
+  "sim.desktop2x.first_load.by_cat.html_other.bytes",
+  "sim.desktop2x.net_total.bytes",
+  "sim.desktop2x.net_total.max_asset.bytes",
+  "sim.desktop2x.net_total.by_cat.html_other.bytes"
+ ],
+ "declared_first_view_growth": {
+  "bytes": 2048,
+  "requests": 0
+ },
+ "strings": [],
+ "checks": [
+  {
+   "key": "sim.iphone13.renderer.antialias",
+   "op": "==",
+   "value": false,
+   "was": true
+  },
+  {
+   "key": "sim.iphone13.renderer.powerPreference",
+   "op": "==",
+   "value": "default",
+   "was": "high-performance"
+  },
+  {
+   "key": "sim.iphone13.renderer.shadowMap.type",
+   "op": "==",
+   "value": 1,
+   "was": 2
+  },
+  {
+   "key": "sim.iphone13.renderer.lights.1.map",
+   "op": "deep-equals",
+   "value": [
+    1024,
+    1024
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "key": "sim.iphone13.renderer.pixelRatio",
+   "op": "==",
+   "value": 1.6,
+   "was": 1.6
+  },
+  {
+   "key": "sim.pixel7.renderer.antialias",
+   "op": "==",
+   "value": false,
+   "was": true
+  },
+  {
+   "key": "sim.pixel7.renderer.powerPreference",
+   "op": "==",
+   "value": "default",
+   "was": "high-performance"
+  },
+  {
+   "key": "sim.pixel7.renderer.shadowMap.type",
+   "op": "==",
+   "value": 1,
+   "was": 2
+  },
+  {
+   "key": "sim.pixel7.renderer.lights.1.map",
+   "op": "deep-equals",
+   "value": [
+    1024,
+    1024
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "key": "sim.pixel7.renderer.pixelRatio",
+   "op": "==",
+   "value": 1.6,
+   "was": 1.6
+  },
+  {
+   "key": "sim.landscape.renderer.antialias",
+   "op": "==",
+   "value": false,
+   "was": true
+  },
+  {
+   "key": "sim.landscape.renderer.powerPreference",
+   "op": "==",
+   "value": "default",
+   "was": "high-performance"
+  },
+  {
+   "key": "sim.landscape.renderer.shadowMap.type",
+   "op": "==",
+   "value": 1,
+   "was": 2
+  },
+  {
+   "key": "sim.landscape.renderer.lights.1.map",
+   "op": "deep-equals",
+   "value": [
+    1024,
+    1024
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "key": "sim.landscape.renderer.pixelRatio",
+   "op": "==",
+   "value": 1.6,
+   "was": 2
+  },
+  {
+   "key": "sim.landscape.env.canvas",
+   "op": "deep-equals",
+   "value": [
+    1350,
+    544
+   ],
+   "was": [
+    1688,
+    680
+   ]
+  },
+  {
+   "key": "sim.desktop.renderer.antialias",
+   "op": "==",
+   "value": true,
+   "was": true
+  },
+  {
+   "key": "sim.desktop.renderer.powerPreference",
+   "op": "==",
+   "value": "high-performance",
+   "was": "high-performance"
+  },
+  {
+   "key": "sim.desktop.renderer.shadowMap.type",
+   "op": "==",
+   "value": 2,
+   "was": 2
+  },
+  {
+   "key": "sim.desktop.renderer.lights.1.map",
+   "op": "deep-equals",
+   "value": [
+    2048,
+    2048
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "key": "sim.desktop.renderer.pixelRatio",
+   "op": "==",
+   "value": 1,
+   "was": 1
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.overview.calls",
+   "op": "==",
+   "value": 28,
+   "was": 28
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.overview.tris",
+   "op": "==",
+   "value": 1056322,
+   "was": 1056322
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.mid.calls",
+   "op": "==",
+   "value": 29,
+   "was": 29
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.mid.tris",
+   "op": "==",
+   "value": 1196999,
+   "was": 1196999
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.close.calls",
+   "op": "==",
+   "value": 28,
+   "was": 28
+  },
+  {
+   "key": "sim.desktop.seeds.epeshu.views.close.tris",
+   "op": "==",
+   "value": 1184240,
+   "was": 1184240
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.overview.calls",
+   "op": "==",
+   "value": 37,
+   "was": 37
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.overview.tris",
+   "op": "==",
+   "value": 1596206,
+   "was": 1596206
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.mid.calls",
+   "op": "==",
+   "value": 20,
+   "was": 20
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.mid.tris",
+   "op": "==",
+   "value": 717433,
+   "was": 717433
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.close.calls",
+   "op": "==",
+   "value": 30,
+   "was": 30
+  },
+  {
+   "key": "sim.desktop.seeds.tamar1374.views.close.tris",
+   "op": "==",
+   "value": 1481559,
+   "was": 1481559
+  },
+  {
+   "key": "sim.desktop2x.renderer.antialias",
+   "op": "==",
+   "value": true,
+   "was": true
+  },
+  {
+   "key": "sim.desktop2x.renderer.powerPreference",
+   "op": "==",
+   "value": "high-performance",
+   "was": "high-performance"
+  },
+  {
+   "key": "sim.desktop2x.renderer.shadowMap.type",
+   "op": "==",
+   "value": 2,
+   "was": 2
+  },
+  {
+   "key": "sim.desktop2x.renderer.lights.1.map",
+   "op": "deep-equals",
+   "value": [
+    2048,
+    2048
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "key": "sim.desktop2x.renderer.pixelRatio",
+   "op": "==",
+   "value": 2,
+   "was": 2
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.overview.calls",
+   "op": "==",
+   "value": 27,
+   "was": 27
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.overview.tris",
+   "op": "==",
+   "value": 1001722,
+   "was": 1001722
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.mid.calls",
+   "op": "==",
+   "value": 29,
+   "was": 29
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.mid.tris",
+   "op": "==",
+   "value": 1196999,
+   "was": 1196999
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.close.calls",
+   "op": "==",
+   "value": 27,
+   "was": 27
+  },
+  {
+   "key": "sim.desktop2x.seeds.epeshu.views.close.tris",
+   "op": "==",
+   "value": 1106968,
+   "was": 1106968
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.overview.calls",
+   "op": "==",
+   "value": 36,
+   "was": 36
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.overview.tris",
+   "op": "==",
+   "value": 1557466,
+   "was": 1557466
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.mid.calls",
+   "op": "==",
+   "value": 20,
+   "was": 20
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.mid.tris",
+   "op": "==",
+   "value": 717433,
+   "was": 717433
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.close.calls",
+   "op": "==",
+   "value": 30,
+   "was": 30
+  },
+  {
+   "key": "sim.desktop2x.seeds.tamar1374.views.close.tris",
+   "op": "==",
+   "value": 1481559,
+   "was": 1481559
+  },
+  {
+   "key": "sim.iphone13.first_load.bytes",
+   "op": "<=",
+   "value": 1016609,
+   "was": 1014561
+  },
+  {
+   "key": "sim.iphone13.first_load.requests",
+   "op": "==",
+   "value": 4,
+   "was": 4
+  },
+  {
+   "key": "sim.iphone13.stats_keys",
+   "op": "deep-equals",
+   "value": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ],
+   "was": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ]
+  },
+  {
+   "key": "sim.pixel7.first_load.bytes",
+   "op": "<=",
+   "value": 1016609,
+   "was": 1014561
+  },
+  {
+   "key": "sim.pixel7.first_load.requests",
+   "op": "==",
+   "value": 4,
+   "was": 4
+  },
+  {
+   "key": "sim.pixel7.stats_keys",
+   "op": "deep-equals",
+   "value": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ],
+   "was": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ]
+  },
+  {
+   "key": "sim.landscape.first_load.bytes",
+   "op": "<=",
+   "value": 1016609,
+   "was": 1014561
+  },
+  {
+   "key": "sim.landscape.first_load.requests",
+   "op": "==",
+   "value": 4,
+   "was": 4
+  },
+  {
+   "key": "sim.landscape.stats_keys",
+   "op": "deep-equals",
+   "value": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ],
+   "was": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ]
+  },
+  {
+   "key": "sim.desktop.first_load.bytes",
+   "op": "<=",
+   "value": 1016609,
+   "was": 1014561
+  },
+  {
+   "key": "sim.desktop.first_load.requests",
+   "op": "==",
+   "value": 4,
+   "was": 4
+  },
+  {
+   "key": "sim.desktop.stats_keys",
+   "op": "deep-equals",
+   "value": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ],
+   "was": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ]
+  },
+  {
+   "key": "sim.desktop2x.first_load.bytes",
+   "op": "<=",
+   "value": 1016609,
+   "was": 1014561
+  },
+  {
+   "key": "sim.desktop2x.first_load.requests",
+   "op": "==",
+   "value": 4,
+   "was": 4
+  },
+  {
+   "key": "sim.desktop2x.stats_keys",
+   "op": "deep-equals",
+   "value": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ],
+   "was": [
+    "fps",
+    "calls",
+    "tris",
+    "buildings",
+    "trees",
+    "seed",
+    "realm",
+    "treasury",
+    "pop",
+    "agents",
+    "chron"
+   ]
+  }
+ ],
+ "unscored": [
+  "DEVICE is chosen once in initRenderer: ?dc=desktop|tablet|phone wins; otherwise 'phone' only when matchMedia('(pointer:coarse)') matches AND min(innerWidth, innerHeight) <= 600 CSS px; every other case is 'desktop' (tablet = desktop settings). A fine pointer never auto-selects phone.",
+  "navigator.deviceMemory and hardwareConcurrency (absent values ignored) may only tighten the choice inside the phone gate: deviceMemory <= 2 or hardwareConcurrency <= 4 picks a lower starting rung of the phone class and never changes the class. Never W.rng or the seed.",
+  "Desktop class under the host-property matrix: on 1366x768@1 and 1440x900@2 with hardwareConcurrency x deviceMemory pinned to every pair of {2,4,8} x {1,2,4,8} (--hw-cores / --device-memory), the class is 'desktop' and getContextAttributes, shadow type, mapSize and renderer.getPixelRatio() equal B0 in all 12 combinations; on iphone13 and pixel7 the class is 'phone' in all 12.",
+  "Phone class also under ?dc=phone: antialias false, powerPreference default, PCFShadowMap, mapSize 1024, pixel ratio 1.6.",
+  "Fingerprints (epeshu and tamar1374) equal B0 on all five profiles under ?dc=desktop, under ?dc=phone and under the host-property matrix (the auto-detected class is scored by UG3).",
+  "W.rng.gen/hist/amb cursors are equal before and after any class choice.",
+  "Every InstancedMesh count is equal across classes (no instance trimming: W.treeIndex addresses instances by index).",
+  "Benefit is unmeasured until Mobile 15 and the ST8 phone run; deterministic proxies recorded for the class change on iphone13 vs desktop: shadow-map texels x shadow casters (mapSize^2 x count of castShadow meshes), renderer.info.memory.{geometries,textures}, and drawing-buffer pixels (innerWidth x innerHeight x ratio^2); the phone class must be strictly lower on each.",
+  "Sandbox note: never start server.js for a throwaway server (PORT=0 binds 8544); measure through node tools/mobile-capture.js or an own static server on an explicit free port.",
+  "Spend only the bytes the unit needs; never trim, reword or move code to land a byte count.",
+  "Rerun note: copy the saved run-2 page over index.html if its sha matches (else implement from the bullets), read its diff against every bullet, change only what is wrong, and run --accept once, always with --cdn-dir."
+ ]
+}

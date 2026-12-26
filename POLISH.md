@@ -379,7 +379,48 @@ Agents never run git.
   - Done when: 0 foreign origins; 0 of 13 controls under 44 px (was 11); one tap restores the court
     and one closes the chart; the keydown handler unchanged; the desktop reference re-taken once.
   - Prerequisites: Mobile 3. Before Street 1.
-- [ ] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
+  - Parallel lane (central, 2026-12-25, the owner asked for speed): the sim lane (Mobile 10-14) runs
+    beside the atlas lane (Mobile 6-9) from a second checkout of this branch with its own loop
+    state, mobile-build args {repo: <that checkout>, state: "docs/mobile/state-sim.json"} (forked
+    from state.json after Mobile 5). The lanes touch disjoint files; their captures take turns on
+    the capture tool's machine-wide lock. The central session merges each lane onto the branch
+    through a third checkout, never into a checkout whose loop is running, so neither lane re-bases
+    on the other's work. state-sim.json folds into the sim checkout's state.json before Mobile 14
+    (the review reads state.json), and into the branch's when the lanes are joined.
+  - First run (2026-12-25): D4 failed on the measuring setup, not the change (its own before/after
+    capture diffed 0 px; three r128 and both IM Fell faces loaded; 0 foreign origins). The
+    reference after-A-U4 carried the atlas only, R1's shot files were lost with the container
+    reset, and the capture tool hooked the renderer only on the CDN route. Central fix: the tool
+    hooks a same-origin three.min.js from its load event (SIM_LOCAL_HOOK, self-tested and checked
+    in a browser), the sim lane re-takes a both-surface reference before D4 (ref_stale), and D4's
+    acceptance scores desktop identity against that reference instead of R1.
+  - Second run (2026-12-25): D4 passed (three r128 and IM Fell English served from vendor/, no
+    foreign origins). S-U1 met its own bullets and failed only on keys its accept file never
+    declared: a turned phone is a coarse pointer too, so landscape text rose to 13 px (was 10.5) and
+    18 controls that could not be reached on a turned phone became reachable in ≤ 2 taps; the
+    coarse-pointer CSS and the masthead script add 1,166 B to the first view; and the landscape
+    close view drew 28 calls instead of 29 because the reach probe walks more ledger states on the
+    virtual clock before the views are taken (canvas size unchanged, portrait views unchanged).
+    Central ruling: those keys are declared, first-view growth ≤ 2,048 B and 0 requests, and the
+    run's final page (rebuilt byte-for-byte from its edit log) passes every check against the
+    ruled file, so the rerun starts from it. S-U2 was skipped behind it.
+  - Third run (2026-12-25): S-U1 started from the rebuilt page and passed every measured check in
+    all three of its measurements, but each review round found real small-screen layout defects
+    from the taller 44 px rows. Fixed in the run: the open ledger covered the person card; Charts
+    crushed the chronicle filter strip on a turned phone; the realm charts could not be scrolled by
+    touch; the bottom of the Prosperity chart was cut off in portrait; the Overlays list ran off the
+    top above an unfolded chronicle. Still standing after the second fix round: on a turned phone
+    (844×340) the chronicle body shrinks from 193 px to 86 px (38 px during a war), and on a short
+    coarse screen (667×375) the taller person card runs off the top, so its close cannot be reached.
+    Central plan: sweep every small coarse layout against the pre-unit page at once, fix what it
+    finds in one design, verify with the capture tool, and start the rerun from that page. S-U2 was
+    skipped behind it.
+  - Sweep (2026-12-26): three find rounds logged 46 defects (13 from the run, 28 new, 5 merged);
+    three independent fix plans were judged and the best grafted; two fix rounds and an adversarial
+    review left no blocker or major, and the page passed S-U1's accept file with desktop shots
+    identical. It was 3-way merged onto lane B's S-U3-S-U5 page (no conflicts; desktop and touch
+    smoke clean) and starts the fourth run. Its eight minors are carried to Mobile 14.
+- [x] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
   plus ANNALS.device() and ANNALS.deviceReport() (S1, S16); WebGL context loss survived without
@@ -387,12 +428,52 @@ Agents never run git.
   - Done when: the ladder's node unit test passes; the ladder fires within 10 s on a throttled phone
     profile and never at a virtual 60 fps; desktop calls and tris identical; fingerprints identical
     under both classes; a context loss restores the same world; ANNALS.stats() keys unchanged.
-  - Prerequisites: Mobile 10. Before Street 1.
+  - Prerequisites: Mobile 3 (D4). Runs in the second sim lane beside Mobile 10. Before Street 1.
+  - Lane plan (2026-12-25, to land sooner): the sim lane splits in two. The second sim lane
+    (worktree wt-sim2, branch mobile-sim2-lane, state docs/mobile/state-sim2.json) runs Mobile 11,
+    then Mobile 12, which also takes S-U6 (resize and graphs canvas: it needs S-U4's pixelRatioFor,
+    not the layout units). The first sim lane runs Mobile 10, then Mobile 13's S-U7, S-U8 and S-U9
+    (S-U3 now depends on D4 and S-U7 on S-U2: neither used the unit before it). The lanes join when
+    both are done: the second lane's commits merge into the first, its unit records fold into
+    state-sim.json, and the next run re-captures the joined page. S-U10 (Night ink, and the last
+    manifest regeneration) depends on S-U6 as well as S-U9, so it runs after the join; then Mobile 14.
+  - First run (2026-12-25, second sim lane): S-U3 failed on its reference, not its code. after-D4
+    (and rebase-22, taken the same way) recorded no sim controls on iphone13 and pixel7 and desktop
+    targets_under_44 0/0, where B0 and every later capture of the same page record 53/56 controls
+    and 20/20; the new worktree also lacked after-D4's shot files. Both fixers proved it and changed
+    nothing. The lane's state now marks the reference stale (the loop re-captures it before S-U3),
+    the shot files are copied in, and S-U3's page, rebuilt byte-for-byte, starts the rerun.
+  - Second run (2026-12-25): S-U3 failed again on the tool, not its code: the capture tool took
+    control inventories while the sim's loading veil still covered the page (a real 1300 ms timer the
+    virtual clock does not drive), which also explains the empty phone lists in after-D4 and
+    rebase-24; a usage limit then stopped the run before it could restore. The tool now waits for
+    the veil (two captures of the same page agree on every field), the page was restored by hand,
+    and the loop re-captures the reference before S-U3, starting from the second run's page.
+  - Third run (2026-12-26): S-U3 passed (rebase-25 re-captured with the veil fix: 53/56/25/63/66
+    controls, every profile's small-target count real). S-U4 failed only on the tool: its repo
+    checks made --accept capture the atlas, which the sim-only reference after-S-U3 does not hold,
+    so 8 atlas keys read "missing" with maps-site/index.html unchanged. The tool now leaves out a
+    surface the reference lacks while that surface's file is the reference's; S-U4's final page
+    (with the first fixer's 30 fps cap pacing fix) was rebuilt byte-for-byte and starts the rerun.
+  - Fourth run (2026-12-26): S-U4 passed. S-U5's code met every check but the epeshu overview
+    triangle count (21,420 lower everywhere): the capture's hidden-tab probe used to tick the opening
+    camera flight inside Epēshu's LOD switch before the views; with the required pause it no longer
+    does. Those five keys are now declared in S-U5's accept file, and S-U5's page, rebuilt
+    byte-for-byte, starts the rerun.
+  - Landed (2026-12-26, fifth run): S-U3, S-U4, S-U5 all passed. Phones (iPhone, Pixel, landscape)
+    choose the phone class once at load (pixel ratio 1.6, no antialias, a 30 fps cap, floor 28 fps);
+    desktops keep the desktop class (their own pixel ratio, antialias, no cap, floor 42 fps). The
+    ladder reads real frame time and recovers; ANNALS.device() / deviceReport() report it. A hidden
+    tab advances 0 sim days and draws nothing on every profile; a lost WebGL context parks the loop
+    and resumes without regenerating. Reviews: no blocker or major; one minor and two nits carried
+    to Mobile 14.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
   - Done when: offline reload reaches ANNALS.ready with 0 failed requests and the same fingerprint;
     the sim worker never answers a maps-site/ request; the size is within 5%; no clock token added.
+  - Also S-U6 (debounced resize with the class pixel ratio; a capped graphs canvas), moved here from
+    Mobile 13 by the lane plan under Mobile 11.
   - Prerequisites: Mobile 11. Before Street 1.
 - [ ] **Mobile 13 · Sim: resize, phone layout, ledger sheet, first touch, night ink (USER REQUEST)**
   — debounced resize with the class pixel ratio, and a capped graphs canvas (S9, S14); speed
@@ -404,7 +485,8 @@ Agents never run git.
     land · draw two fingers together to come near · touch to look · touch twice to journey"; Night
     ink reads "Night ink: lit by Tamar's dark hour" / "Day ink"; new aria-labels use table
     vocabulary (never menu, drawer, modal, dismiss, toggle, "Dark mode" or "Theme").
-  - Prerequisites: Mobile 12. Before Street 1.
+  - Prerequisites: Mobile 10 for S-U7, S-U8 and S-U9; S-U10 also waits for Mobile 12 (the lanes
+    join first). S-U6 moved to Mobile 12 (lane plan under Mobile 11). Before Street 1.
 - [ ] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
   identity, phone parity, lifecycle, voice), each finding reproduced and refuted, then an opus/high
   judge; majors become fix items directly above this one.
@@ -412,6 +494,26 @@ Agents never run git.
     "sim_after_mobile_pass" features grep-confirmed in index.html (else the street block's sentence
     is edited).
   - Prerequisites: Mobile 10-13. Must pass before Street 1.
+  - Carry (D4 review, one minor and two nits): opened from disk (file://), index.html logs two
+    console errors (the crossorigin script refused, then the fallback) before three.js loads; the
+    load-failure message still says three.js "failed to load from CDN"; README still says three.js
+    r128 comes from a CDN.
+  - Carry (S-U5 review, one minor and two nits): the first frame after a hidden tab or a context
+    restore sets rafMs = 0, so ladderNext returns early and skips its documented stall path (clear
+    the sample window, restart the 4 s grace, zero the recovery accumulator); pre-hide samples and
+    L.g carry over the hide, so desktop degrade timing after a tab switch differs (index.html
+    ~7305/7403). The same resume frame sets prevMs = nowMs - 1000/60, feeding fpsAvg a made-up
+    60 fps sample on every wake, against the comment that the stall reaches neither the ladder nor
+    fpsAvg (~7381, ~7439).
+  - Carry (S-U1 sweep review, eight minors, all coarse layouts only): on landscape during a war with
+    two or more rebel houses the 61 px war strip covers the top 15 px of the chronicle chips and its
+    title (a tap there flies to the battle); lineage rows are 44 px apart, so a phone shows 3-4
+    generations where it showed 8-11; the person card shows 2-3 rows between its sticky header and
+    Lineage bar on landscape; the portrait masthead grows 103 -> 163 px and the landscape chronicle
+    covers most of the map; at 320x568 with the chronicle open the quick-icons row hides the war
+    score; the turned phone's minimap shrinks 178 -> ~122 px; popovers cover more of an open
+    chronicle or the masthead (each keeps its close). Full evidence: the sweep's result
+    (workflow wf_9e4ad735-168, `minors`).
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night
