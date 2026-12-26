@@ -209,6 +209,11 @@ kill worker unregisters itself and deletes every cache it can see. Then fix the 
 `offline-manifest.json` only when they exist. Pages sets its own headers (about ten
 minutes of caching, no immutable); the TILES_V rule still applies.
 
+It deploys on every push to `master` and, by the owner's ruling of 2026-12-26, to the
+working branch `claude/dnd-map-todo-ljsc72`, so each tested integration goes live; the
+`github-pages` environment must list that branch under Settings → Environments →
+Deployment branches. `master` stays the record of release cuts.
+
 ## DNS
 
 Point both subdomains at the same host as the wiki (A/AAAA or CNAME), then reload

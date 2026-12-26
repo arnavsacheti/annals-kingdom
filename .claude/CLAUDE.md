@@ -56,6 +56,10 @@ three.js r128 via CDN, no build step). Themed to the owner's D&D campaign
   release commit titled `vX.Y.Z-alpha.N: <summary>`, update `VERSION` + `CHANGELOG.md`
   in that commit, tag it `vX.Y.Z-alpha.N`, then **push** to `origin master`
   (`git push --follow-tags`). Only push at version cuts.
+- **Live site**: GitHub Pages (`.github/workflows/pages.yml`) deploys from `master` AND from
+  the working branch `claude/dnd-map-todo-ljsc72` (owner ruling 2026-12-26: shipped features
+  go live without waiting for a cut). Push the branch after each landed feature once it has
+  passed the integration checks and a smoke of the Pages staging under `/annals-kingdom/`.
 - History: one commit per release on master (plus the base commits). `origin` is the
   owner's fork; `upstream` (emollick) is never pushed.
 - **Hotfix exception**: if urgent commits were pushed mid-cycle (user-facing data
