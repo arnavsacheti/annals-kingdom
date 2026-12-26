@@ -1031,6 +1031,55 @@ async function simViews(P) {
   }
   return out
 }
+// UG3 on the live loop (review mobile-14 L1.r0.1): frames at speed > 0 under each pacing (as loaded, a forced
+// phone class, every ladder rung, a hidden/resume) must reach the world simDays reaches, day for day. Each chain
+// stops exactly on a target day (the last days at speed 3, under one day a frame), reads the gen and hist cursors
+// there (both chains draw them at the same days, so they stay in step), and is compared with one simDays chain.
+const LIVE_SEG = 6
+async function liveRecord(env, key, base, seed, o) {
+  const fpNow = pg => pg.evaluate(() => { const f = window.__mc.fingerprint(); delete f.clock; const g = window.ANNALS.world.rng, n = {}; for (const k of ['gen', 'hist']) if (g && typeof g[k] === 'function') n[k] = g[k](); return {fp: f, rng: n} })
+  const runTo = (pg, target) => pg.evaluate(([t, maxF]) => { const A = window.ANNALS, W = A.world; let f = 0
+    while (W.dayTicked < t && f < maxF) { A.speed(W.dayTicked < t - 2 ? 4 : 3); window.__vc.pump(1); f++ }
+    A.speed(0); return {day: W.dayTicked, frames: f} }, [target, 6000])
+  const pages = []
+  const open = async q => { const P = await openPage(env, key, 'sim', {...o, query: q, vclock: 'manual'}); P.vc = false; pages.push(P); await simStart(P, base, seed, {...o, query: q}); return P }
+  try {
+    const out = {seg_days: LIVE_SEG, segments: {}}
+    const L = await open(o.query || '')
+    const d0 = await L.page.evaluate(() => window.ANNALS.world.dayTicked), cls = await L.page.evaluate(() => window.ANNALS.device().cls)
+    const T = [d0 + LIVE_SEG, d0 + 2 * LIVE_SEG, d0 + 3 * LIVE_SEG]
+    const seg = {}
+    let r = await runTo(L.page, T[0]); seg.default = {...r, ...await fpNow(L.page)}
+    const top = cls === 'phone' ? 4 : 3, rungs = []
+    for (let k = 1; k <= top; k++) { await L.page.evaluate(n => window.ANNALS.ladder(n), k); rungs.push(await L.page.evaluate(() => window.ANNALS.device().ladder_step)); r = await runTo(L.page, T[1] - (top - k + 1)) }
+    await L.page.evaluate(() => window.ANNALS.ladder(0)); r = await runTo(L.page, T[1]); seg.ladder = {...r, rungs, ...await fpNow(L.page)}
+    const hid = await L.page.evaluate(() => { const A = window.ANNALS, d = A.world.clock.day; A.speed(4)
+      Object.defineProperty(document, 'visibilityState', {get: () => 'hidden', configurable: true}); Object.defineProperty(document, 'hidden', {get: () => true, configurable: true})
+      document.dispatchEvent(new Event('visibilitychange')); window.__vc.pump(30); const adv = A.world.clock.day - d
+      Object.defineProperty(document, 'visibilityState', {get: () => 'visible', configurable: true}); Object.defineProperty(document, 'hidden', {get: () => false, configurable: true})
+      document.dispatchEvent(new Event('visibilitychange')); A.speed(0); return +adv.toFixed(6) })
+    r = await runTo(L.page, T[2]); seg.hidden = {...r, advanced_while_hidden: hid, ...await fpNow(L.page)}
+    if (cls === 'phone') seg.phone_cap = {same_as: 'default', ...seg.default}
+    else {
+      const PC = await open([o.query || '', 'dc=phone'].filter(Boolean).join('&'))
+      const c = await PC.page.evaluate(() => { const d = window.ANNALS.device(); return {cls: d.cls, frame_cap: d.frame_cap} })
+      r = await runTo(PC.page, T[0]); seg.phone_cap = {...r, ...c, ...await fpNow(PC.page)}
+    }
+    const J = await open(o.query || ''), jump = []
+    for (const t of T) { await J.page.evaluate(n => window.ANNALS.simDays(n), t - await J.page.evaluate(() => window.ANNALS.world.dayTicked)); jump.push(await fpNow(J.page)) }
+    const ref = {default: 0, phone_cap: 0, ladder: 1, hidden: 2}
+    for (const [k, v] of Object.entries(seg)) {
+      const j = jump[ref[k]], fp = sha(JSON.stringify(v.fp)), jfp = sha(JSON.stringify(j.fp))
+      out.segments[k] = {day: v.day, target: T[ref[k]], frames: v.frames, fingerprint: fp, jump_fingerprint: jfp, rng: v.rng, jump_rng: j.rng,
+        equal: v.day === T[ref[k]] && fp === jfp && deepEq(v.rng, j.rng), ...(v.rungs ? {rungs: v.rungs} : {}), ...(v.advanced_while_hidden != null ? {advanced_while_hidden: v.advanced_while_hidden} : {}),
+        ...(v.cls ? {cls: v.cls, frame_cap: v.frame_cap} : {}), ...(v.same_as ? {same_as: v.same_as} : {})}
+    }
+    out.ok = Object.values(out.segments).every(x => x.equal)
+    out.errors = pages.map(errorsOf).reduce(mergeErrors)
+    return out
+  } catch (e) { return {error: String(e && e.message || e).slice(0, 200)} }
+  finally { for (const P of pages) await P.close().catch(() => {}) }
+}
 async function captureSim(env, key, o) {
   const prof = o.profile = o.profiles[key], base = env.server.origin
   const R = {shots: {}, seeds: {}}
@@ -1049,6 +1098,7 @@ async function captureSim(env, key, o) {
       S.rng_next = await P.page.evaluate(() => window.__mc.rngNext())
       const fpErrors = errorsOf(P)
       await P.close(); P = null
+      S.live = await liveRecord(env, key, base, seed, o)
       P = await openPage(env, key, 'sim', {...o, vclock: 'manual'})
       P.vc = false
       const page = P.page, m0 = P.net.mark()
@@ -1218,6 +1268,7 @@ function repoChecks() {
 // ---------------------------------------------------------------- the accept file (metrics.md section 8)
 const OPS = ['==', '!=', '<', '<=', '>', '>=', 'between', 'within', 'deep-equals', 'absent']
 const GATE_PROFILES = {UG2: ['iphone13', 'pixel7', 'desktop', 'desktop2x'], UG3: ['iphone13', 'pixel7', 'landscape', 'desktop', 'desktop2x']}   // README/plan: UG3 on all five profiles; UG2 on the four gated ones
+const LIVE_SEGS = ['default', 'phone_cap', 'ladder', 'hidden']
 const REQUIRED_SEEDS = ['epeshu', 'tamar1374']   // UG3 fingerprints both canon seeds on every profile; no declaration or --seeds override removes one
 const ALL_GATES = ['UG1', 'UG2', 'UG3', 'UG4', 'UG5', 'UG6', 'UG7', 'UG8', 'UG9', 'UG10', 'UG11']
 const NAME_CUT = 24, ROLE_ID = /^(link|button|combobox|textbox|checkbox|radio|slider|generic):(.*?)(#\d+)?$/   // pageLib.nameOf keeps a control's first 24 characters, so a longer role:name segment never occurs in a capture
@@ -1285,6 +1336,7 @@ function strip(v, declared, pre) {   // drop timing, shots, meta and the declare
   for (const k of Object.keys(v)) {
     const p = pre ? pre + '.' + k : k
     if (k === 'timing' || k === 'shots' || k === 'meta' || k === 'reach_vs_controls' || k === 'extra_errors') continue
+    if (k === 'live' && /(^|\.)seeds\.[^.]+$/.test(pre)) continue   // the live-loop record is scored by UG3 alone (equal to simDays), never against a reference
     if (declared.some(d => globMatch(d, p))) continue
     o[k] = strip(v[k], declared, p)
   }
@@ -1399,6 +1451,11 @@ function gateResults(accept, cap, refOf, notes) {
           if (!b) { add('UG3.sim.' + p + '.' + seed + '.fingerprint', 'present in B0', 'B0 has none'); continue }
           if (a.fingerprint !== b.fingerprint) add('UG3.sim.' + p + '.' + seed + '.fingerprint', b.fingerprint, a.fingerprint)
           if (!deepEq(a.rng_next, b.rng_next)) add('UG3.sim.' + p + '.' + seed + '.rng_next', b.rng_next, a.rng_next)
+          if (a.live) {   // the live loop under each pacing equals simDays day for day (absent only in captures older than the record)
+            if (a.live.error || !isObj(a.live.segments)) add('UG3.sim.' + p + '.' + seed + '.live', 'recorded', a.live.error ? 'error ' + String(a.live.error).slice(0, 60) : 'no segments')
+            else for (const k of LIVE_SEGS) { const v = a.live.segments[k]; if (!isObj(v) || v.equal !== true) add('UG3.sim.' + p + '.' + seed + '.live.' + k, 'equal to simDays at day ' + (v ? v.target : '?'), v ? 'day ' + v.day + ' ' + v.fingerprint + ' vs ' + v.jump_fingerprint + ' rng ' + JSON.stringify(v.rng) + ' vs ' + JSON.stringify(v.jump_rng) : 'missing') }
+            if (a.live.errors && a.live.errors.unexplained) add('UG3.sim.' + p + '.' + seed + '.live.errors', 0, a.live.errors.unexplained + ' ' + JSON.stringify(a.live.errors.messages).slice(0, 100))
+          }
         }
         const R0 = B.repo || {}
         const lineKey = x => x.tsha || (x.line.length < 160 ? sha(x.line).slice(0, 12) : null)   // sha of the whole trimmed line; a cut line without tsha matches nothing
@@ -1832,6 +1889,19 @@ async function selfTest() {
       ok('UG3 seeds: a baseline without tamar1374 does not excuse the capture lacking it', gateResults({gates: ['UG3'], profiles: P5}, onlyE, () => B1, {}).some(x => x.key === 'UG3.sim.desktop.tamar1374'))
       const errd = {repo: mkRepo(b0t), sim: Object.fromEntries(P5.map(p => [p, {seeds: {}, error: 'boom'}]))}
       ok('UG3 seeds: errored sim profiles with no seeds fail in gateResults alone', seedFails(errd).some(x => x.key === 'UG3.sim.desktop.epeshu'))
+      {   // the live loop (review mobile-14 L1.r0.1): every pacing must equal simDays; a broken or missing segment fails UG3
+        const seg = eq => Object.fromEntries(LIVE_SEGS.map(k => [k, {day: 80, target: 80, fingerprint: 'a', jump_fingerprint: eq ? 'a' : 'b', rng: {gen: 0.1}, jump_rng: {gen: 0.1}, equal: eq}]))
+        const withLive = lv => ({repo: mkRepo(b0t), sim: Object.fromEntries(P5.map(p => [p, {seeds: Object.fromEntries(REQUIRED_SEEDS.map(sd => [sd, {...fpOf(p, sd), live: lv}]))}]))})
+        ok('UG3 live: every segment equal passes', seedFails(withLive({segments: seg(true), ok: true, errors: {unexplained: 0, messages: []}})).length === 0)
+        const bad = seg(true); bad.ladder = {...bad.ladder, equal: false, jump_fingerprint: 'b'}
+        ok('UG3 live: one unequal segment fails under its own key', seedFails(withLive({segments: bad, errors: {unexplained: 0, messages: []}})).some(x => x.key === 'UG3.sim.desktop.epeshu.live.ladder'))
+        const gone = seg(true); delete gone.hidden
+        ok('UG3 live: a missing segment fails', seedFails(withLive({segments: gone, errors: {unexplained: 0, messages: []}})).some(x => x.key === 'UG3.sim.iphone13.tamar1374.live.hidden'))
+        ok('UG3 live: a live run that errored fails', seedFails(withLive({error: 'boom'})).some(x => x.key === 'UG3.sim.pixel7.epeshu.live'))
+        { const c1 = withLive({segments: seg(true), errors: {unexplained: 0, messages: []}}), b1 = withLive(undefined)
+          ok('UG3 live: the record is not a metric (no reference diff, UG8 or unchanged rule sees it)', flatDiff(strip(c1.sim.desktop, [], 'sim.desktop'), strip(b1.sim.desktop, [], 'sim.desktop'), 'sim.desktop', []).length === 0) }
+        ok('UG3 live: page errors on the live pages fail', seedFails(withLive({segments: seg(true), errors: {unexplained: 2, messages: ['x']}})).some(x => x.key === 'UG3.sim.desktop2x.tamar1374.live.errors'))
+      }
       const cliS = cp.spawnSync(process.execPath, [__filename, '--accept', f, '--seeds', 'epeshu'], {encoding: 'utf8'})
       ok('UG3 seeds: --accept refuses a --seeds override without both canon seeds', cliS.status === 1 && /capture\.seeds/.test(cliS.stdout), 'status ' + cliS.status + ' ' + cliS.stdout.slice(0, 160))
     }

@@ -1,0 +1,725 @@
+{
+  "job": "mobile-review",
+  "date": "2026-12-26",
+  "item": "Mobile 14",
+  "slug": "mobile-14",
+  "lane": "sim",
+  "lane_review": true,
+  "units": [
+    "D4",
+    "S-U1",
+    "S-U2",
+    "S-U3",
+    "S-U4",
+    "S-U5",
+    "D8",
+    "D10",
+    "S-U6",
+    "S-U7",
+    "S-U8",
+    "S-U9",
+    "S-U10"
+  ],
+  "deferred_units": [],
+  "pass": false,
+  "reason": "4 surviving blocker/major finding(s)",
+  "inputs": {
+    "diff": {
+      "path": "/tmp/claude-0/s/848456082722/scratchpad/mobile-14.diff",
+      "sha256": "6e0d7c651b883f3d6989eeeb46f1483765bef8b81742aa0a02dfa290ba649410",
+      "bytes": 971335,
+      "files": [
+        "docs/mobile/README.md",
+        "docs/mobile/accept/D10.json",
+        "docs/mobile/accept/D4.json",
+        "docs/mobile/accept/D8.json",
+        "docs/mobile/accept/S-U1.json",
+        "docs/mobile/accept/S-U10.json",
+        "docs/mobile/accept/S-U2.json",
+        "docs/mobile/accept/S-U3.json",
+        "docs/mobile/accept/S-U4.json",
+        "docs/mobile/accept/S-U5.json",
+        "docs/mobile/accept/S-U6.json",
+        "docs/mobile/accept/S-U7.json",
+        "docs/mobile/accept/S-U8.json",
+        "docs/mobile/accept/S-U9.json",
+        "docs/mobile/final.json",
+        "docs/mobile/metrics.md",
+        "docs/mobile/state-sim.json",
+        "docs/mobile/state-sim2.json",
+        "docs/mobile/units.json",
+        "index.html",
+        "offline-manifest.json",
+        "sw-kill.js",
+        "sw.js",
+        "vendor/fonts/im-fell-english-LICENSE.txt",
+        "vendor/three.js/r128/three.min.js"
+      ]
+    },
+    "capture": {
+      "path": "docs/mobile/captures/review-mobile-14.json",
+      "sha256": "52369ff735fe7832c1354686a2cc5b3855ba329967d9a67e67b92a70a6303d5b",
+      "profiles": {
+        "sim": "iphone13,pixel7,landscape,desktop,desktop2x"
+      },
+      "errors": 0
+    },
+    "evidence": {
+      "path": "docs/mobile/reviews/mobile-14.evidence.json",
+      "sha256": "b32692d3a74d86a92fe7f8d86ae492b40dceb2e07dc92c2c98fa7d34b70368a4"
+    },
+    "combined_accept": "docs/mobile/reviews/mobile-14.accept.json",
+    "app_sha": {
+      "index.html": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71",
+      "maps-site/index.html": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9"
+    },
+    "references": {
+      "B0": "docs/mobile/baseline.json",
+      "R1": "docs/mobile/captures/R1.json"
+    },
+    "owner": {
+      "q1": "a",
+      "q2": "a"
+    }
+  },
+  "scoring": {
+    "compare_b0": {
+      "exit": 1,
+      "n": 340
+    },
+    "compare_r1_exit": 1,
+    "accept": {
+      "none": false,
+      "lint_ok": true,
+      "pass": true,
+      "failing": 0,
+      "failing_n": 0,
+      "baseline": "rebase-1401"
+    },
+    "drift": [
+      0,
+      0
+    ],
+    "manifest": {
+      "atlas": null,
+      "sim": 0
+    },
+    "out_of_lane": []
+  },
+  "lenses": {
+    "L1": {
+      "lens": "determinism",
+      "model": "opus",
+      "effort": "high",
+      "found": 2,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 2,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L2": {
+      "lens": "desktop",
+      "model": "opus",
+      "effort": "high",
+      "found": 3,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 2,
+      "refuted": 1,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L3": {
+      "lens": "parity",
+      "model": "opus",
+      "effort": "high",
+      "found": 4,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 4,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L4": {
+      "lens": "voice",
+      "model": "opus",
+      "effort": "high",
+      "found": 2,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 1,
+      "survived": 0,
+      "refuted": 1,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L5": {
+      "lens": "quality",
+      "model": "opus",
+      "effort": "high",
+      "found": 4,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 1,
+      "survived": 3,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    }
+  },
+  "code_candidates": 0,
+  "verify": {
+    "reproduce": {
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    "refute": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "severity": {
+      "model": "sonnet",
+      "effort": "low"
+    },
+    "rule": "survive on >= 2 of 3 votes"
+  },
+  "judge": {
+    "model": "opus",
+    "effort": "high"
+  },
+  "rounds": 1,
+  "agents": 53,
+  "blockers_majors": [
+    {
+      "uid": "L1.r0.1",
+      "severity": "major",
+      "lens": "L1",
+      "title": "No capture measures UG3 on the live loop: the only fingerprint is taken before any frame runs, so the 30 fps phone cap, ladder steps and hidden/resume are never checked",
+      "where": "tools/mobile-capture.js:1046 (only fingerprint site); docs/mobile/accept/S-U4.json unscored[4]; docs/mobile/captures/review-mobile-14.json sim.<profile>.seeds.<seed>",
+      "fix": "Add a live-loop record to tools/mobile-capture.js: on the virtual clock at speed > 0, pump frames for (a) default, (b) ?dc=phone, (c) ANNALS.ladder step 1..3 then 0, and (d) a hidden/resume cycle; stop each at the same W.dayTicked; store sha256 fingerprints and the W.rng.gen/hist/amb cursors under sim.<profile>.seeds.<seed>.live; score them against the speed-0 fingerprint in --accept.",
+      "done_when": "A fresh review capture holds sim.<profile>.seeds.<seed>.live.{default,phone_cap,ladder,hidden}.fingerprint for epeshu and tamar1374 on all five profiles, each equal to that seed's fingerprint at the same dayTicked, with identical rng cursors, and --accept docs/mobile/accept/S-U4.json scores bullet 5 in code with exit 0.",
+      "unit_hint": "S-U4"
+    },
+    {
+      "uid": "L2.r0.1",
+      "severity": "major",
+      "lens": "L2",
+      "title": "The resize debounce, added for phone rotation, is not gated, so desktop window resizes now lag 150 ms and a continuous drag-resize never refits the canvas until the drag stops",
+      "where": "index.html:2523-2537 (initRenderer resize handler)",
+      "fix": "In initRenderer's resize handler, apply setSize, camera.aspect and ladderApply at once on every resize when !DEVICE.phone and (pointer:coarse) does not match; keep the clearTimeout+setTimeout(150) trailing debounce only for the phone class or coarse pointers (a trailing re-apply on every class may stay).",
+      "done_when": "A node fake-timer run of the extracted handler with DEVICE.phone=false and a fine pointer, 1366 px window, a resize every 16 ms for 2 s, makes at least one setSize call per resize event with none deferred. The same run with DEVICE.phone=true and 10 resizes within 100 ms makes exactly 1 setSize, 150 ms after the last event.",
+      "unit_hint": "S-U6"
+    },
+    {
+      "uid": "L5.r0.1",
+      "severity": "major",
+      "lens": "L5",
+      "title": "The host-hint rung permanently pins phones at pixel ratio 1 (iPhones included), and the ladder can never lift it",
+      "where": "index.html:2511 (ratioNow: Math.max(degradeStep, DEVICE.rung)), index.html:2503 (rung), index.html:7725 (recovery sets L.step = 0 only)",
+      "fix": "Seed the ladder with the hint (LAD = ladderNew(DEVICE.rung), with degradeStep mirroring that start), drop DEVICE.rung from ratioNow so the ratio is pixelRatioFor(cls, dpr, current step), and have device()/deviceReport() report the step actually drawn.",
+      "done_when": "A capture with --profiles iphone13 --hw-cores 4 shows sim.iphone13.device.ladder_step == 1 and pixel_ratio == 1 at start, and after 30+ virtual seconds at 60 fps shows ladder_step 0 and renderer.pixelRatio == 1.6. With the default hw 8, iphone13 renderer.pixelRatio stays 1.6 and the simDays(400) fingerprints equal B0.",
+      "unit_hint": "S-U4"
+    },
+    {
+      "uid": "L5.r0.3",
+      "severity": "major",
+      "lens": "L5",
+      "title": "The close-button band shrinks the full chart on small, near-square desktop windows",
+      "where": "index.html:289 (#mapPanel in @media (max-width:760px)) and the #mapPanel base rule (min(88vh,88vw,max(100vh - 82px,100vw - 294px)))",
+      "fix": "Put the band term under @media (pointer:coarse) and, on fine pointers, keep #mapPanel at its old size (min(88vh,88vw), and 94vw under max-width 760px) and place #mapClose where it cannot cover the chart, such as the panel's top corner or its frame margin.",
+      "done_when": "Computed #mapPanel width on a fine-pointer desktop window is 658 px at 700x700 and 528 px at 800x600 (old values), 1366x768 and 1440x900 stay equal to the reference, and #mapClose's rect does not intersect the chart canvas's rect at 700x700, 800x600, 1366x768 or on iphone13.",
+      "unit_hint": "S-U2"
+    }
+  ],
+  "survivors": [
+    {
+      "uid": "L1.r0.1",
+      "lens": "L1",
+      "title": "No capture measures UG3 on the live loop: the only fingerprint is taken before any frame runs, so the 30 fps phone cap, ladder steps and hidden/resume are never checked",
+      "where": "tools/mobile-capture.js:1046 (only fingerprint site); docs/mobile/accept/S-U4.json unscored[4]; docs/mobile/captures/review-mobile-14.json sim.<profile>.seeds.<seed>",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n '__mc.fingerprint()' tools/mobile-capture.js prints one line (1046). That line runs right after ANNALS.simDays(400) on a page with the manual virtual clock and no pumped frames. S-U4 acceptance bullet 5 (live loop at 60 fps, the ?dc=phone 30 fps cap, a forced ladder step down and up, and a hidden/resume cycle all stopping at the same W.dayTicked with the same sha) is listed under 'unscored'. The seed records in review-mobile-14.json hold only [ctxloss, dayTicked, errors, fingerprint, rng_next, stats_after, views]: there is no live-loop fingerprint key on any profile. I re-ran ?dc=phone (desktop, desktop2x), ?dc=desktop (iphone13, landscape) and hw 2 x mem 1 (iphone13, desktop), which matched B0 on fingerprint, rng_next and dayTicked 474. Those runs cover the class, rung and pixel-ratio paths but not the frame paths in frame()."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && grep -n '__mc.fingerprint()' tools/mobile-capture.js | cut -c1-120; python3 -c \"import json;a=json.load(open('docs/mobile/accept/S-U4.json'));print([u[:60] for u in a['unscored'] if u.startswith('5.')]);c=json.load(open('docs/mobile/captures/review-mobile-14.json'));print(sorted(c['sim']['iphone13']['seeds']['epeshu']))\"",
+      "fix": "Add a live-loop record to tools/mobile-capture.js: on the virtual clock at speed > 0, pump frames for (a) default, (b) ?dc=phone, (c) ANNALS.ladder step 1..3 then 0, and (d) a hidden/resume cycle; stop each at the same W.dayTicked; store sha256 fingerprints and the W.rng.gen/hist/amb cursors under sim.<profile>.seeds.<seed>.live; score them against the speed-0 fingerprint in --accept.",
+      "unit_hint": "S-U4",
+      "severity": "major",
+      "severity_source": "vote",
+      "reproduce_out": "grep: one call site, tools/mobile-capture.js:1046, after simDays(400) with vclock manual, no pump. S-U4.json lists live-loop bullet 5 under unscored. All 10 sim seed records in review-mobile-14.json have no live-loop fingerprint key. The hidden probe (l.1091-1100) records days advanced only, no sha. gates.md:7 UG3 requires the live-loop check after S-U4; grep of attempts, state, reviews, S-U4 capt",
+      "refute_why": "The finding holds. gates.md and README define UG3 so that after S-U4 it includes a live-loop fingerprint check: 60 fps, the 30 fps phone cap, a ladder step down and up, and a hidden/resume cycle. The only fingerprint (mobile-capture.js:1046) is taken at speed 0. The hidden probe (1091-1099) records ",
+      "severity_why": "gates.md UG3 and S-U4 bullet 5 require a live-loop fingerprint check (60 fps, 30 fps cap, ladder down and up, hidden/resume), yet it is listed as unscored and the only fingerprint site runs after simDays on a page with no pumped frames, so a required universal gate is unproven (a verification gap, n",
+      "final": "major",
+      "judge": {
+        "severity": "major",
+        "why": "UG3 requires a live-loop check after S-U4 (60 fps, the 30 fps phone cap, a ladder step down and up, a hidden/resume cycle), but the only fingerprint is taken at speed 0 before any frame runs, so this part of the gate is unmeasured for the lane. No break is shown, but the lane cannot claim UG3."
+      },
+      "done_when": "A fresh review capture holds sim.<profile>.seeds.<seed>.live.{default,phone_cap,ladder,hidden}.fingerprint for epeshu and tamar1374 on all five profiles, each equal to that seed's fingerprint at the same dayTicked, with identical rng cursors, and --accept docs/mobile/accept/S-U4.json scores bullet 5 in code with exit 0.",
+      "same_as": ""
+    },
+    {
+      "uid": "L2.r0.1",
+      "lens": "L2",
+      "title": "The resize debounce, added for phone rotation, is not gated, so desktop window resizes now lag 150 ms and a continuous drag-resize never refits the canvas until the drag stops",
+      "where": "index.html:2523-2537 (initRenderer resize handler)",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "diff",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-14.diff hunk @@ -2204,19 +2491,49 @@ (index.html): the old immediate resize listener (renderer.setSize plus camera.aspect on every resize event) is replaced by `resized` = clearTimeout + setTimeout(...,150) for every class. Its comment says the reason is 'an iOS turn can report the old size at first'. No DEVICE.phone or (pointer:coarse) check gates it, so on 1366x768@1 and 1440x900@2 (fine pointer) each resize event pushes setSize/aspect back another 150 ms."
+      },
+      "repro_cmd": "sed -n 2519,2537p /tmp/claude-0/s/848456082722/scratchpad/wt-rev14/index.html",
+      "fix": "In initRenderer's resize handler, apply setSize, camera.aspect and ladderApply at once on every resize when !DEVICE.phone and (pointer:coarse) does not match; keep the clearTimeout+setTimeout(150) trailing debounce only for the phone class or coarse pointers (a trailing re-apply on every class may stay).",
+      "unit_hint": "S-U6",
+      "severity": "major",
+      "severity_source": "vote",
+      "reproduce_out": "index.html:2524-2536: resize/orientationchange both go to clearTimeout+setTimeout(150), no DEVICE/pointer gate; diff shows the old immediate setSize listener removed. Node run of the extracted handler with fake timers, 1366px window, resize every 16 ms for 2 s: 0 setSize calls during the drag, 1 at 150 ms after the last event. Not a browser capture. Note: the S-U6 accept bullet \"10 resizes within ",
+      "refute_why": "The ungated debounce is what the plan asked for. Planned defect S9 (docs/mobile/inputs.json) treats the missing debounce as the bug: \"Resize does not re-apply DPR and is not debounced\", fix \"Debounce 150 ms\". S-U6's acceptance in units.json says \"10 resizes within 100 ms -> 1 setSize\", and S-U6.json",
+      "severity_why": "The ungated trailing 150 ms debounce (index.html resize handler) makes every desktop canvas refit later and stops it following a live window drag, which the rubric's \"makes anything on a desktop later\" clause classes as major, although the fix is small and POLISH.md already carried it as a non-block",
+      "final": "major",
+      "judge": {
+        "severity": "major",
+        "why": "The 150 ms trailing debounce has no gate, so every desktop (fine-pointer) resize now refits 150 ms late, and a continuous drag never refits until it stops. The rubric counts anything made later on a desktop as major. The plan's 10-resizes-to-1 rule was written for phone rotation."
+      },
+      "done_when": "A node fake-timer run of the extracted handler with DEVICE.phone=false and a fine pointer, 1366 px window, a resize every 16 ms for 2 s, makes at least one setSize call per resize event with none deferred. The same run with DEVICE.phone=true and 10 resizes within 100 ms makes exactly 1 setSize, 150 ms after the last event.",
+      "same_as": ""
+    },
+    {
+      "uid": "L3.r0.1",
+      "lens": "L3",
+      "title": "The full chart can only be opened with the M key, so the new touch \"Close the chart\" button can never be reached on a phone",
+      "where": "index.html:6431 (the only openMap/toggleMap caller); index.html:8010 (the minimap click only flies the camera)",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n \"toggleMap()\\|openMap()\" index.html prints only 6431 (keydown 'm'), 7975 (definition) and 7993 (definition). No touch control opens #mapOverlay. The minimap's click handler calls flyTo only, and the minimap is display:none on portrait phones."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && grep -n \"toggleMap()\\|openMap()\\|mm.addEventListener\" index.html",
+      "fix": "Add a 44 px touch opener that calls openMap(), as a chart icon in #quickIcons (shown also on portrait phones, where #minimap is hidden), with a table-vocabulary label listed in README's player-visible strings, and add a tappable chart mark on the minimap where it is shown. Leave the keydown handler untouched.",
+      "unit_hint": "S-U2",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Static grep/sed of index.html: toggleMap's only caller is the 'm' keydown (6431); openMap is only called by toggleMap (7993). No button, listener or synthetic KeyboardEvent opens #mapOverlay. Minimap click (8010) only calls flyTo, and #minimap is display:none at max-width 760px (line 288). Touch code (6782) only relabels #mapClose to \"Close the chart\". So a touch-only phone cannot open the chart o",
+      "refute_why": "Opening the chart only with the M key is an older gap. The diff adds no opener and removes none: keydown 'm' at 6431 and the minimap's flyTo at 8010 are untouched, so B0 behaves the same and nothing got worse. S-U2's scope (S11 'closes with Esc only') was only the 44 px close button. That button wor",
+      "severity_why": "Confirmed that openMap is reachable only through the M key (index.html:6431), so a touch-only phone can never open the chart or use S-U2's new close button; it is a pre-existing reach gap that drops and delays nothing and breaks no gate, hence minor rather than major.",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "The full chart opens only from the M key, so on a touch-only phone the new 'Close the chart' button and the chart's art can never be reached. The gap predates the change and nothing was dropped, but it is a visible phone defect."
+      },
+      "done_when": "grep -n 'openMap()' index.html shows a caller outside toggleMap and the keydown handler, and a capture lists a chart-opening control in sim.iphone13.reach and sim.pixel7.reach with reach <= 2; tapping it makes #mapOverlay visible, and 'Close the chart' then appears in reach.",
+      "same_as": ""
+    },
+    {
+      "uid": "L3.r0.2",
+      "lens": "L3",
+      "title": "After Hide the court, a watch-mode round trip brings the court back without the minimap and without the Return-the-court tab",
+      "where": "index.html:6611 (toggleUI hides 'minimap') vs index.html:7312-7313 (setWatch hides #courtTab; its restore list omits 'minimap')",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "diff",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-14.diff index.html hunk @@ -6875,6 +7309,7 @@ setWatch: the added courtTab.classList.add('hidden'), together with toggleUI's list ['hud','drawer','drawerHandle','chron','inspector','minimap'] against setWatch's ['hud',...,'stats','warStrip']. By touch: Hide the court, then the eye icon, then the eye icon again. The result is uiHidden=false, the tab hidden, and the minimap left at inline display:none on landscape phones and tablets."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && sed -n '6609,6614p;7309,7316p' index.html",
+      "fix": "In setWatch(false), restore every element toggleUI hid, adding 'minimap' to its restore list (or reuse toggleUI's list), so watch-off always returns the whole court with uiHidden=false and #courtTab hidden.",
+      "unit_hint": "S-U2",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Ran the real toggleUI and setWatch from index.html (6609, 7309) in Node on a stub DOM; no browser run. Hide, watch on, watch off gives uiHidden=false, courtTab hidden, hud/drawer/chron display \"\", minimap still \"none\". setWatch's restore list omits 'minimap'. CSS hides #minimap only in the max-width:760px block, so landscape phones and tablets lose it. #icoWatch sits in #quickIcons, which toggleUI",
+      "refute_why": "The minimap loss is old. B0 already had toggleUI hiding 'minimap', setWatch's list without it (the diff leaves that list unchanged), and the eye icon (icoWatch). So Hide, eye, eye left the minimap at display:none before this change. Hiding the tab is correct: setWatch(false) sets uiHidden=false and ",
+      "severity_why": "The code confirms that setWatch(false) never clears the minimap's inline display:none set by toggleUI, so landscape phones and tablets lose the minimap after this round trip, but the omission predates the diff (desktop H, C, C does the same), the hidden tab is consistent with the court being back, a",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "Hide the court followed by watch on and watch off leaves the court back with the minimap stuck at display:none on landscape phones and tablets. The minimap part predates the change, but it is a visible phone defect on the S-U2 recovery path."
+      },
+      "done_when": "Running toggleUI() then setWatch(true) then setWatch(false) from index.html (on landscape in the browser, or on a stub DOM) gives uiHidden=false, #courtTab hidden, and #minimap, #hud, #drawer and #chron all at style.display ''.",
+      "same_as": ""
+    },
+    {
+      "uid": "L3.r0.3",
+      "lens": "L3",
+      "title": "Key and mouse hints stay on touch screens: the chart footer reads \"click to travel · Esc to close\" next to \"Close the chart\", and the minimap shows \"✦ M\"",
+      "where": "index.html:717, 719, 725, 8018",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n \"M for the full chart\\|✦ M\\|click to travel · Esc to close\" index.html prints 717 (minimap title), 719 (mmHint '✦ M', visible on the turned phone in docs/mobile/shots/review-mobile-14/sim-landscape-1-default.full.png) and 725/8018 (#mapFooter). initUI's coarse branch swaps only the ledger dhint, the court tab title and the close label, so S-U9's 'hint text differs by pointer type' misses the chart and the minimap."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && grep -n \"M for the full chart\\|✦ M\\|click to travel · Esc to close\\|if(coarse.matches)\" index.html",
+      "fix": "In initUI's coarse-pointer branch, set #mapFooter, the minimap title and .mmHint to touch wording in table vocabulary (or hide the key glyph), list the new strings in README's player-visible strings, and keep the fine-pointer text unchanged.",
+      "unit_hint": "S-U9",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "grep + sed: index.html:717 title 'M for the full chart', 719 mmHint '✦ M', 725/8018 footer 'click to travel · Esc to close'. Coarse branches (6713-6716 ledger dhint, 6782 court tab title + close label) never touch these; CSS :357 only enlarges mmHint/mapFooter, never hides them for touch. Viewed shots/review-mobile-14/sim-landscape-1-default.full.png: '✦ M' visible on the turned phone minimap. Cha",
+      "refute_why": "Predates the track and is not made worse. The diff has no +/- line holding '✦ M', 'M for the full chart' or 'click to travel · Esc to close': #mapFooter is only a context line, so all of these are B0. S7 (brief.md:200, anchored at :395-398) scopes 'hint text per pointer type' to the hint panel. S11/",
+      "severity_why": "No coarse-pointer rule or script swaps or hides the minimap's \"✦ M\" or the chart footer's \"click to travel · Esc to close\", so phones see keyboard hints, but S-U9's acceptance and string table are met through the hint panel and first-touch card, leaving this a visible phone defect inside the rules.",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "On touch screens the chart footer still says 'click to travel · Esc to close' and the minimap still shows '✦ M' and 'M for the full chart'. These hints predate the change, but S-U9 swaps hints by pointer type, so this is a visible phone defect within the rules."
+      },
+      "done_when": "On iphone13 and landscape captures, #mapFooter, #minimap[title] and .mmHint contain no 'Esc', 'click' or ' M' key hint and pass the VOCAB/jargon check, while the desktop and desktop2x shots and text stay equal to the reference.",
+      "same_as": ""
+    },
+    {
+      "uid": "L5.r0.1",
+      "lens": "L5",
+      "title": "The host-hint rung permanently pins phones at pixel ratio 1 (iPhones included), and the ladder can never lift it",
+      "where": "index.html:2511 (ratioNow: Math.max(degradeStep, DEVICE.rung)), index.html:2503 (rung), index.html:7725 (recovery sets L.step = 0 only)",
+      "severity_guess": "major",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node tools/mobile-capture.js --sim --profiles iphone13 --hw-cores 4 --no-shots --server spawn --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn-sim --seeds epeshu --out /tmp/claude-0/s/848456082722/scratchpad/l5.Grq7/hw4.json gives sim.iphone13.device = {cls:'phone', rung:1, degrade_step:0, ladder_step:0, pixel_ratio:1} and renderer.pixelRatio 1 (the review capture pins hardwareConcurrency 8 and shows 1.6). ratioNow() takes max(degradeStep, DEVICE.rung), and ladderNext's recovery only resets L.step to 0, so the floor of 1 stays for the whole session. The spec (S-U3 accept line 630) asks for a lower *starting* rung. WebKit caps navigator.hardwareConcurrency at 4 or less on devices with fewer than 8 cores, so every current iPhone gets this rung: the main table device draws at 1x on a DPR-3 screen for good. The ladder's first real step-down then changes nothing visible, and device()/deviceReport() report degrade_step 0 while drawing at the step-1 ratio."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && grep -n 'Math.max(degradeStep, DEVICE.rung)\\|cores > 0 && cores <= 4\\|if(L.g >= L.h){ L.step = 0' index.html",
+      "fix": "Seed the ladder with the hint (LAD = ladderNew(DEVICE.rung), with degradeStep mirroring that start), drop DEVICE.rung from ratioNow so the ratio is pixelRatioFor(cls, dpr, current step), and have device()/deviceReport() report the step actually drawn.",
+      "unit_hint": "S-U4",
+      "severity": "major",
+      "severity_source": "vote",
+      "reproduce_out": "Capture (iphone13, --hw-cores 4, epeshu): device rung 1, degrade_step 0, ladder_step 0, pixel_ratio 1; renderer 1. Code: ratioNow (index.html:2511) uses max(degradeStep, DEVICE.rung); DEVICE.rung is set once in chooseDevice; recovery (7725, 7823) only zeroes L.step/degradeStep, so the ratio stays 1. The first step-down therefore leaves the ratio unchanged. units.json:947 asks for a lower \"starting",
+      "refute_why": "Stands. The diff adds DEVICE.rung, set once in chooseDevice and never reassigned. ratioNow uses max(degradeStep, rung), so rung 1 always yields ratio 1, and ladder recovery (L.step=0) cannot lift it. The ladder itself starts at ladderNew(0). The S-U3 accept line 630 asks only for a lower *starting* ",
+      "severity_why": "S-U3 asks for a lower starting rung, but ratioNow() applies Math.max(degradeStep, DEVICE.rung) for the whole session while recovery only resets the ladder step, so any phone reporting 4 or fewer cores (likely including current iPhones under WebKit's cap, which I could not verify here) stays at 1x wi",
+      "final": "major",
+      "judge": {
+        "severity": "major",
+        "why": "ratioNow takes max(degradeStep, DEVICE.rung), so the hardware-hint rung pins every iPhone (WebKit reports hardwareConcurrency <= 4) at pixel ratio 1 for the whole session, and ladder recovery can never lift it. S-U3 asks only for a lower starting rung, and S-U4 bullet 8 makes the ratio a function of"
+      },
+      "done_when": "A capture with --profiles iphone13 --hw-cores 4 shows sim.iphone13.device.ladder_step == 1 and pixel_ratio == 1 at start, and after 30+ virtual seconds at 60 fps shows ladder_step 0 and renderer.pixelRatio == 1.6. With the default hw 8, iphone13 renderer.pixelRatio stays 1.6 and the simDays(400) fingerprints equal B0.",
+      "same_as": ""
+    },
+    {
+      "uid": "L5.r0.3",
+      "lens": "L5",
+      "title": "The close-button band shrinks the full chart on small, near-square desktop windows",
+      "where": "index.html:289 (#mapPanel in @media (max-width:760px)) and the #mapPanel base rule (min(88vh,88vw,max(100vh - 82px,100vw - 294px)))",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "diff",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/mobile-14.diff, index.html hunks @@ -212,7 +234,9 @@ and @@ -256,7 +286,7 @@: the new max(100vh - 82px, 100vw - 294px) term also applies to fine pointers. A 700x700 desktop window drew the chart at 94vw = 658 px and now draws it at min(658, max(618, 406)) = 618 px. An 800x600 window goes from 528 to 518 px. The painted chart and its names get smaller on a desktop, and the 1366x768 and 1440x900 identity profiles cannot show it."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && grep -n 'max(100vh - 82px,100vw - 294px)' index.html",
+      "fix": "Put the band term under @media (pointer:coarse) and, on fine pointers, keep #mapPanel at its old size (min(88vh,88vw), and 94vw under max-width 760px) and place #mapClose where it cannot cover the chart, such as the panel's top corner or its frame margin.",
+      "unit_hint": "S-U2",
+      "severity": "major",
+      "severity_source": "vote",
+      "reproduce_out": "grep: index.html:238-239 and :289 carry max(100vh - 82px,100vw - 294px) with no pointer guard; diff shows old rules min(88vh,88vw) and 94vw. Node evaluation of the CSS (not a browser capture): #mapPanel 700x700 658->618 px, 800x600 528->518 px; 1366x768 (675.8) and 1440x900 (792) unchanged. #mapClose also shows on fine pointers, so the band looks deliberate (CSS comment at :236), but the shrink on",
+      "refute_why": "S-U2 declares #mapClose for fine pointers too (\"Close the chart (Esc)\", gates.md UG9), fixed at bottom-right, 44 px tall. At 700x700 the old 658 px panel had its canvas run to y=669, under the button (y 648-692). The new 618 px canvas ends at y~649, so the shrink is what keeps the chart clear of a d",
+      "severity_why": "The CSS at index.html:238 and :289 applies to fine pointers too, and by arithmetic shrinks the desktop chart (658 to 618 px at 700x700, 528 to 518 px at 800x600); no owner answer read accepts this, and the rubric classes anything made smaller on a desktop as major, even though the effect is confined",
+      "final": "major",
+      "judge": {
+        "severity": "major",
+        "why": "The new max(100vh - 82px, 100vw - 294px) band also applies to fine pointers, so the full chart is drawn smaller on small or near-square desktop windows (700x700: 658 to 618 px; 800x600: 528 to 518 px), and the rubric counts any desktop shrink as major even though the two identity profiles hide it."
+      },
+      "done_when": "Computed #mapPanel width on a fine-pointer desktop window is 658 px at 700x700 and 528 px at 800x600 (old values), 1366x768 and 1440x900 stay equal to the reference, and #mapClose's rect does not intersect the chart canvas's rect at 700x700, 800x600, 1366x768 or on iphone13.",
+      "same_as": ""
+    },
+    {
+      "uid": "L1.r1.1",
+      "lens": "L1",
+      "title": "The phone ladder's rung 4 (20 fps cap) sits on the 0.05 s dt clamp, so a ladder step slows the sim clock: on a slow phone up to 37.5% of sim time is lost",
+      "where": "index.html:7729 (frameCapFor step>3 -> 20) with index.html:7839 (cap gate) and index.html:7842 (dt = Math.min(0.05, ms/1000))",
+      "severity_guess": "major",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "The node script in repro_cmd takes the real frameCapFor line, cap gate and dt clamp from index.html and runs them on rAF interval streams. It prints: 60Hz -> step3 1.000, step4 1.000; 60Hz with 1 vsync in 4 missed -> step3 1.000, step4 0.900; 25 fps rAF -> step3 1.000, step4 0.625 (sim seconds per wall second). Without the cap (before this change), the same 25 fps phone got dt 0.04, under the clamp, so it lost nothing. Diff hunk: mobile-14.diff line 8198 (+const frameCapFor ...). The comment there says the cap is 'presentation only: at 30 fps dt stays under the 0.05 clamp', but 1000/20 ms = 0.05 s exactly, so every drawn interval over 50 ms is cut short."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && node -e 'const s=require(\"fs\").readFileSync(\"index.html\",\"utf8\");eval(s.match(/const frameCapFor = [^\\n]*/)[0].replace(\"const \",\"var \"));if(!/1000\\/cap - 4\\) return;/.test(s)||!/dt = Math\\.min\\(0\\.05, ms\\/1000\\)/.test(s))throw 0;function run(st,iv){let d=-1e9,p=0,t=0,sim=0;for(let i=0;i<6000;i++){t+=iv(i);const c=frameCapFor(\"phone\",st);if(c&&t-d<1000/c-4)continue;d=t;sim+=Math.min(0.05,(t-p)/1000);p=t}return(sim/(t/1000)).toFixed(3)}for(const[n,iv]of[[\"60Hz\",()=>1000/60],[\"60Hz 1-in-4 missed\",i=>i%4==3?2000/60:1000/60],[\"25fps rAF\",()=>40]])console.log(n,\"step3\",run(3,iv),\"step4\",run(4,iv))'",
+      "fix": "When a frame cap is on, clamp dt with Math.min(cap ? 1.5/cap : 0.05, ms/1000) (or raise rung 4's cap to 24 fps so 1000/cap stays under 50 ms), so no ladder step changes how many sim days pass per wall second.",
+      "unit_hint": "S-U4",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Ran the repro node script: 60Hz step3/4 = 1.000/1.000; 1-in-4 missed = 1.000/0.900; 25fps rAF = 1.000/0.625. index.html:7729 caps phone at 20 fps when step>3, 7839 skips frames, 7842 clamps dt to 0.05; tick() passes sp*dt to simAdvance, so sim days are lost. LADDER phone floor 28/top 4, so a ~25fps phone can reach rung 4. The diff shows the clamp predates the change (cap is new). By arithmetic, 45",
+      "refute_why": "The finding holds. frameCapFor (index.html:7729) is new in this diff and returns 20 at phone step>3. The gate skips frames under 46 ms and dt is clamped to 0.05, so any drawn interval over 50 ms loses sim time. Rerunning the repro: 25 fps rAF gives step4 0.625, and alternating 33/50 ms gives 0.600; ",
+      "severity_why": "The code confirms that at rung 4 any drawn interval over 50 ms is clamped (25 fps rAF draws every 80 ms, so sim time runs at 0.625), which contradicts the 'presentation only' intent, but it affects only slow phones' wall-clock sim pace and breaks no determinism, coexistence or universal gate in the ",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "The phone ladder's rung-4 cap of 20 fps puts drawn intervals at or above the 0.05 s dt clamp, so a slow phone at that rung loses up to 37.5% of sim time per wall second. Determinism at a fixed dayTicked is not broken, but the comment's claim that the cap is presentation only is false."
+      },
+      "done_when": "The repro node script from the finding, run on the fixed index.html, prints 1.000 for step3 and step4 on all three streams: 60Hz, 60Hz with 1-in-4 missed, and 25fps rAF.",
+      "same_as": ""
+    },
+    {
+      "uid": "L2.r1.1",
+      "lens": "L2",
+      "title": "A desktop window resized to 760 px or narrower now gets the phone's 1.6 pixel ratio. Before this change the ratio was fixed when the page loaded, so a 2x desktop that is narrowed (a snapped window, or DevTools docked to the side) now renders the realm at lower resolution.",
+      "where": "index.html:2507-2511 (pixelRatioFor/ratioNow), called from the resize path at index.html:2528",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "node -e evaluating index.html's own pixelRatioFor prints 'desktop dpr2 w=1440: 2 | desktop dpr2 after resize to w=740: 1.6'. The old resize handler (removed hunk at diff @@ -2204) only called renderer.setSize and updated the camera. The new one calls ladderApply() -> ratioNow() -> pixelRatioFor(DEVICE.cls, dpr, step, innerWidth), and that applies the `w <= 760 ? 1.6` term to the desktop class on every resize."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && node -e 'const s=require(\"fs\").readFileSync(\"index.html\",\"utf8\");const m=s.match(/function pixelRatioFor[\\s\\S]*?\\n}/)[0];const f=new Function(m+\";return pixelRatioFor\")();console.log(\"desktop dpr2 w=1440:\",f(\"desktop\",2,0,1440),\"| desktop dpr2 after resize to w=740:\",f(\"desktop\",2,0,740))'",
+      "fix": "In pixelRatioFor, apply the w <= 760 ? 1.6 term only to the phone class, or freeze the desktop class ratio once at load (DEVICE.ratio set in initRenderer) and have ratioNow use it, so a resize never changes a fine-pointer desktop's class ratio.",
+      "unit_hint": "S-U6",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Ran the repro: 'desktop dpr2 w=1440: 2 | after resize to w=740: 1.6'. index.html:2508 applies `cls==='phone' || w<=760 ? 1.6 : 2`; resize (2528) calls ladderApply -> ratioNow(innerWidth) -> setPixelRatio. Diff: old code set the ratio only in initRenderer (same 760 rule at load), and the old resize handler never changed it. So a desktop narrowed after load now drops 2 -> 1.6. Widening restores 2; a",
+      "refute_why": "The `w<=760 ? 1.6` cap was already the rule before this change (removed line: setPixelRatio(min(dpr, innerWidth<=760?1.6:2))), and S-U3 keeps \"today's pixel-ratio rule\" for the desktop class. S-U6 (\"debounced resize with the class pixel ratio\") requires the resize path to recompute the ratio through",
+      "severity_why": "The `w <= 760` term now re-applies on every resize, so a narrowed 2x desktop drops from 2 to 1.6 where it used to keep its load-time ratio, but this is only a slight softening, matches what the old code did for a desktop loaded at that width, and reverts on widening, so it falls short of the major d",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "Because resize now recomputes the ratio through pixelRatioFor, a 2x desktop narrowed to 760 px or less drops to 1.6. That matches what a fresh load at that width already gave, so it creates no desktop state that did not exist before, but the change is a visible resolution drop."
+      },
+      "done_when": "Evaluating index.html's pixelRatioFor/ratioNow for a desktop class with dpr 2 loaded at 1440 px returns 2 before and after a simulated resize to 740 px, the phone class at 390 px still returns 1.6, and desktop2x renderer.pixelRatio in a capture stays 2.",
+      "same_as": ""
+    },
+    {
+      "uid": "L3.r1.1",
+      "lens": "L3",
+      "title": "\"Hide the court\", a sim primary action, can no longer be reached in two taps on iphone13 or pixel7. The 44 px ledger rows and the half-stop sheet push the World tab's action row (Hide the court, Copy link, Watch, Labels, FPS) below the fold",
+      "where": "index.html:673 (#btnHideUI in the #tab-world action row) / sim.iphone13.primary, sim.iphone13.reach, sim.pixel7.reach",
+      "severity_guess": "major",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "metric",
+        "ref": "docs/mobile/captures/rebase-1401.json sim.iphone13.primary['button:Hide the court (H) — tap'].reach = 2 (same on pixel7). In docs/mobile/captures/review-mobile-14.json, sim.iphone13.primary = {} and sim.pixel7.primary = {}: no Hide-the-court entry, and the id is missing from sim.iphone13.reach and sim.pixel7.reach. sim.desktop.primary['button:Hide the court (H)'].reach = 2. iphone13 reach count fell from 53 to 40, and Copy link, Watch mode (C), Toggle place names (L) and Show frame statistics are also gone. The ledger now opens at the half stop, rect [8,302,374,305], where rebase-1401 had [8,108,374,398]. The id first drops out in the after-S-U1/after-S-U7 captures on iphone13 and on both phones from after-S-U8 on. metrics.md section 5 names Hide the court as a sim primary action, and README section 4 sets the tool's reading so that it has reach 2."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && python3 -c \"import json;[print(f,p,{k:v for k,v in json.load(open(f))['sim'][p].get('primary',{}).items() if 'court' in k}) for f in ['docs/mobile/captures/rebase-1401.json','docs/mobile/captures/review-mobile-14.json'] for p in ['iphone13','pixel7','desktop']]\"",
+      "fix": "On coarse pointers, move the #tab-world action row (Hide the court, Watch, Labels, Copy link) above the seed and custom-map fields, or give Hide the court a 44 px quick-icon, so it shows inside the half-stop sheet without a scroll.",
+      "unit_hint": "S-U8",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Ran the repro and my own sim capture (iphone13,pixel7, --server spawn, exit 0). rebase-1401: Hide the court reach 2 on both phones. review-mobile-14 and my run: absent from primary and reach on both (reach ids 40/50; my run shows only World, reach 1, and Watch, no Hide the court/Copy link/Labels/FPS). Desktop in review-mobile-14 keeps reach 2. Button is at index.html:673, low in #tab-world. Per th",
+      "refute_why": "S-U1 declares sim.iphone13/pixel7.primary and reach, and S-U8/S-U10/D10 declare reach, for required changes (44px rows; half stop ≤50%). The row still scrolls into view inside the sheet (.dtab overflow-y:auto, index.html:515). S-U8 accepts in-sheet scroll as reachable, and README §1 asks only that c",
+      "severity_why": "The captures show Hide the court, a named sim primary action, fell from reach 2 to unrecorded on both portrait phones, but it is not dropped (the #tab-world pane scrolls inside the sheet, index.html:515), and I found no universal gate or unit check requiring its sim reach, so it is a visible phone r",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "The 44 px rows and the half-stop sheet push the World tab's action row below the fold, so 'Hide the court' (a named sim primary action) drops from reach 2 to only by in-sheet scroll on iphone13 and pixel7. It is still reachable, so nothing is dropped, and S-U1 declared the phone reach keys, but it i"
+      },
+      "done_when": "A fresh capture has sim.iphone13.primary and sim.pixel7.primary entries for 'button:Hide the court' with reach <= 2, the id is present in both phones' reach lists, and sim.desktop.primary['button:Hide the court (H)'].reach stays 2.",
+      "same_as": ""
+    },
+    {
+      "uid": "L5.r1.1",
+      "lens": "L5",
+      "title": "The full chart (with Epēshu's painted Chart/Annals art) can only be opened with the M key, so no phone can open it. S-U2 gave it a touch close button but no touch opener.",
+      "where": "index.html:6431 (keydown 'm' is the only caller of toggleMap/openMap); index.html:717-719 (minimap tap only flies the camera, '✦ M' hint); index.html:288 (#minimap display:none on portrait phones)",
+      "severity_guess": "major",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n 'openMap\\b\\|toggleMap\\b' index.html prints only 6431 (else if(k==='m'){ ... toggleMap(); }), 7975 (function openMap) and 7993 (function toggleMap): nothing a finger can press opens #mapOverlay. In docs/mobile/captures/review-mobile-14.json, sim.<profile>.reach has no 'Close the chart' or 'Chart' id on any of the five profiles. POLISH.md has no home for opening the chart by touch (grep -n -i 'full chart' POLISH.md finds only the S-U2 close-button lines 408 and 457)."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-rev14 && grep -n 'openMap\\b\\|toggleMap\\b\\|minimapCv.*addEventListener\\|mm.addEventListener' index.html",
+      "fix": "Fixed by L3.r0.1's touch opener, which calls openMap() and is listed in README's player-visible strings.",
+      "unit_hint": "S-U2",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "grep: openMap is called only by toggleMap (7993), whose only caller is keydown 'm' (6431). Minimap click (8010) only calls flyTo; no synthetic key dispatch or other opener found. #minimap is display:none at max-width 760px (288), and its hint is '✦ M'. #mapOverlay has a close button (S-U2) but no opener. Capture review-mobile-14.json iphone13 reach lists no chart control, and no 'hart' key matched",
+      "refute_why": "This predates the mobile track and the change doesn't make it worse. The diff never touches the M key handler, openMap or toggleMap, the minimap's click-to-fly, or the portrait #minimap{display:none} (an unchanged context line). B0's sim reach has no chart control on any profile, same as the fresh c",
+      "severity_why": "Verified that the only caller of toggleMap/openMap is the 'm' keydown, so touch users cannot open the full chart, a visible phone gap with no POLISH home, but it predates this lane (nothing on a phone was dropped), and the minimap itself is hidden on portrait phones, so it breaks no gate or unit acc",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "This is the same defect as L3.r0.1: only the M key opens the full chart, so no phone can open it or reach its touch close button."
+      },
+      "done_when": "Same as L3.r0.1: a chart-opening control appears in sim.iphone13.reach and sim.pixel7.reach with reach <= 2, and tapping it shows #mapOverlay.",
+      "same_as": "L3.r0.1"
+    }
+  ],
+  "unverified": [],
+  "dropped": [
+    {
+      "uid": "L4.r0.1",
+      "lens": "L4",
+      "title": "On touch screens the full chart's footer still reads \"click to travel · Esc to close\", right beside S-U2's new key-free \"Close the chart\" button",
+      "why": "fuzzy dupe"
+    },
+    {
+      "uid": "L5.r0.2",
+      "lens": "L5",
+      "title": "Graphs canvas capped at 2x for every class, which lowers raster quality on desktops with dpr > 2",
+      "why": "fuzzy dupe"
+    },
+    {
+      "uid": "L2.r0.2",
+      "lens": "L2",
+      "title": "The graphs-canvas cap at 2x DPR is not gated, so desktops above 2x (a retina screen at 150% browser zoom, or Windows at 250-300% scaling) get a lower-resolution Charts panel",
+      "where": "index.html:7199 (drawGraphs)",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": false
+      },
+      "why": "refuted",
+      "refute_why": "The ungated cap is what the unit was told to build. Planned defect S14 (docs/mobile/inputs.json) names the uncapped DPR itself as the defect, and its fix is \"Cap at 2\". S-U6's acceptance in units.json"
+    },
+    {
+      "uid": "L4.r0.2",
+      "lens": "L4",
+      "title": "btnHideUI's title was changed to \"Hide the court (H)\" without a row in README section 3 or the accept strings, and it still shows the key on coarse pointers",
+      "where": "index.html (diff hunk @@ -388,9 +670,10 @@: btnHideUI title \"Hide the court (H) — tap the map edge to return\" -> \"Hide the court (H)\")",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": false
+      },
+      "why": "refuted",
+      "refute_why": "The edit only deletes \"— tap the map edge to return\" from btnHideUI's title, as S-U2 requires (\"the button title no longer promises 'tap the map edge'\"). README §3 notes the court-tab title replaces t"
+    }
+  ],
+  "gaps": [
+    "find loop stopped at its cap with survivors from L1, L2, L3, L5"
+  ],
+  "polish_inserts": [
+    "- [ ] **Mobile 14 fix 1 · No capture measures UG3 on the live loop: the only fingerprint is taken before any frame runs, so the 30 fps phone cap, ladder steps and hidden/resume are never checked (USER REQUEST)** — Add a live-loop record to tools/mobile-capture.js: on the virtual clock at speed > 0, pump frames for (a) default, (b) ?dc=phone, (c) ANNALS.ladder step 1..3 then 0, and (d) a hidden/resume cycle; stop each at the same W.dayTicked; store sha256 fingerprints and the W.rng.gen/hist/amb cursors under sim.<profile>.seeds.<seed>.live; score them against the speed-0 fingerprint in --accept. (major; review mobile-14 L1.r0.1; unit hint S-U4; lane sim).\n  - Done when: A fresh review capture holds sim.<profile>.seeds.<seed>.live.{default,phone_cap,ladder,hidden}.fingerprint for epeshu and tamar1374 on all five profiles, each equal to that seed's fingerprint at the same dayTicked, with identical rng cursors, and --accept docs/mobile/accept/S-U4.json scores bullet 5 in code with exit 0.; the universal gates pass; a re-run of Mobile 14's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 14; fix unit mobile-14-F1, run \"Mobile 14 (fix 1)\" (mobile-build item \"Mobile 14 (fix 1)\").",
+    "- [ ] **Mobile 14 fix 2 · The resize debounce, added for phone rotation, is not gated, so desktop window resizes now lag 150 ms and a continuous drag-resize never refits the canvas until the drag stops (USER REQUEST)** — In initRenderer's resize handler, apply setSize, camera.aspect and ladderApply at once on every resize when !DEVICE.phone and (pointer:coarse) does not match; keep the clearTimeout+setTimeout(150) trailing debounce only for the phone class or coarse pointers (a trailing re-apply on every class may stay). (major; review mobile-14 L2.r0.1; unit hint S-U6; lane sim).\n  - Done when: A node fake-timer run of the extracted handler with DEVICE.phone=false and a fine pointer, 1366 px window, a resize every 16 ms for 2 s, makes at least one setSize call per resize event with none deferred. The same run with DEVICE.phone=true and 10 resizes within 100 ms makes exactly 1 setSize, 150 ms after the last event.; the universal gates pass; a re-run of Mobile 14's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 14; fix unit mobile-14-F2, run \"Mobile 14 (fix 2)\" (mobile-build item \"Mobile 14 (fix 2)\").",
+    "- [ ] **Mobile 14 fix 3 · The host-hint rung permanently pins phones at pixel ratio 1 (iPhones included), and the ladder can never lift it (USER REQUEST)** — Seed the ladder with the hint (LAD = ladderNew(DEVICE.rung), with degradeStep mirroring that start), drop DEVICE.rung from ratioNow so the ratio is pixelRatioFor(cls, dpr, current step), and have device()/deviceReport() report the step actually drawn. (major; review mobile-14 L5.r0.1; unit hint S-U4; lane sim).\n  - Done when: A capture with --profiles iphone13 --hw-cores 4 shows sim.iphone13.device.ladder_step == 1 and pixel_ratio == 1 at start, and after 30+ virtual seconds at 60 fps shows ladder_step 0 and renderer.pixelRatio == 1.6. With the default hw 8, iphone13 renderer.pixelRatio stays 1.6 and the simDays(400) fingerprints equal B0.; the universal gates pass; a re-run of Mobile 14's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 14; fix unit mobile-14-F3, run \"Mobile 14 (fix 3)\" (mobile-build item \"Mobile 14 (fix 3)\").",
+    "- [ ] **Mobile 14 fix 4 · The close-button band shrinks the full chart on small, near-square desktop windows (USER REQUEST)** — Put the band term under @media (pointer:coarse) and, on fine pointers, keep #mapPanel at its old size (min(88vh,88vw), and 94vw under max-width 760px) and place #mapClose where it cannot cover the chart, such as the panel's top corner or its frame margin. (major; review mobile-14 L5.r0.3; unit hint S-U2; lane sim).\n  - Done when: Computed #mapPanel width on a fine-pointer desktop window is 658 px at 700x700 and 528 px at 800x600 (old values), 1366x768 and 1440x900 stay equal to the reference, and #mapClose's rect does not intersect the chart canvas's rect at 700x700, 800x600, 1366x768 or on iphone13.; the universal gates pass; a re-run of Mobile 14's review leaves no blocker or major.\n  - Prerequisites: none. Goes directly above Mobile 14; fix unit mobile-14-F4, run \"Mobile 14 (fix 4)\" (mobile-build item \"Mobile 14 (fix 4)\")."
+  ],
+  "fix_units": [
+    {
+      "id": "mobile-14-F1",
+      "run": "Mobile 14 (fix 1)",
+      "lane": "sim",
+      "kind": "logic",
+      "files": [
+        "index.html",
+        "docs/mobile/accept/mobile-14-F1.json"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "defects": [],
+      "depends_on": [],
+      "title": "No capture measures UG3 on the live loop: the only fingerprint is taken before any frame runs, so the 30 fps phone cap, ladder steps and hidden/resume are never checked",
+      "acceptance": [
+        "UG1-UG11 as every unit",
+        "A fresh review capture holds sim.<profile>.seeds.<seed>.live.{default,phone_cap,ladder,hidden}.fingerprint for epeshu and tamar1374 on all five profiles, each equal to that seed's fingerprint at the same dayTicked, with identical rng cursors, and --accept docs/mobile/accept/S-U4.json scores bullet 5 in code with exit 0."
+      ],
+      "from_review": "docs/mobile/reviews/mobile-14.json#L1.r0.1"
+    },
+    {
+      "id": "mobile-14-F2",
+      "run": "Mobile 14 (fix 2)",
+      "lane": "sim",
+      "kind": "logic",
+      "files": [
+        "index.html",
+        "docs/mobile/accept/mobile-14-F2.json"
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "defects": [],
+      "depends_on": [],
+      "title": "The resize debounce, added for phone rotation, is not gated, so desktop window resizes now lag 150 ms and a continuous drag-resize never refits the canvas until the drag stops",
+      "acceptance": [
+        "UG1-UG11 as every unit",
+        "A node fake-timer run of the extracted handler with DEVICE.phone=false and a fine pointer, 1366 px window, a resize every 16 ms for 2 s, makes at least one setSize call per resize event with none deferred. The same run with DEVICE.phone=true and 10 resizes within 100 ms makes exactly 1 setSize, 150 ms after the last event."
+      ],
+      "from_review": "docs/mobile/reviews/mobile-14.json#L2.r0.1"
+    },
+    {
+      "id": "mobile-14-F3",
+      "run": "Mobile 14 (fix 3)",
+      "lane": "sim",
+      "kind": "logic",
+      "files": [
+        "index.html",
+        "docs/mobile/accept/mobile-14-F3.json"
+      ],
+      "model": "opus",
+      "effort": "high",
+      "defects": [],
+      "depends_on": [],
+      "title": "The host-hint rung permanently pins phones at pixel ratio 1 (iPhones included), and the ladder can never lift it",
+      "acceptance": [
+        "UG1-UG11 as every unit",
+        "A capture with --profiles iphone13 --hw-cores 4 shows sim.iphone13.device.ladder_step == 1 and pixel_ratio == 1 at start, and after 30+ virtual seconds at 60 fps shows ladder_step 0 and renderer.pixelRatio == 1.6. With the default hw 8, iphone13 renderer.pixelRatio stays 1.6 and the simDays(400) fingerprints equal B0."
+      ],
+      "from_review": "docs/mobile/reviews/mobile-14.json#L5.r0.1"
+    },
+    {
+      "id": "mobile-14-F4",
+      "run": "Mobile 14 (fix 4)",
+      "lane": "sim",
+      "kind": "logic",
+      "files": [
+        "index.html",
+        "docs/mobile/accept/mobile-14-F4.json"
+      ],
+      "model": "sonnet",
+      "effort": "high",
+      "defects": [],
+      "depends_on": [],
+      "title": "The close-button band shrinks the full chart on small, near-square desktop windows",
+      "acceptance": [
+        "UG1-UG11 as every unit",
+        "Computed #mapPanel width on a fine-pointer desktop window is 658 px at 700x700 and 528 px at 800x600 (old values), 1366x768 and 1440x900 stay equal to the reference, and #mapClose's rect does not intersect the chart canvas's rect at 700x700, 800x600, 1366x768 or on iphone13."
+      ],
+      "from_review": "docs/mobile/reviews/mobile-14.json#L5.r0.3"
+    }
+  ],
+  "street1_ready": false,
+  "sim_after_mobile_pass_missing": [],
+  "note_g14": "G14: a missing sim_after_mobile_pass feature means the street block sentence is edited (central); docs/mobile/final.json is completed centrally"
+}
