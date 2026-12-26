@@ -401,7 +401,7 @@ Agents never run git.
     Central plan: sweep every small coarse layout against the pre-unit page at once, fix what it
     finds in one design, verify with the capture tool, and start the rerun from that page. S-U2 was
     skipped behind it.
-- [ ] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
+- [x] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
   plus ANNALS.device() and ANNALS.deviceReport() (S1, S16); WebGL context loss survived without
@@ -441,6 +441,13 @@ Agents never run git.
     camera flight inside Epēshu's LOD switch before the views; with the required pause it no longer
     does. Those five keys are now declared in S-U5's accept file, and S-U5's page, rebuilt
     byte-for-byte, starts the rerun.
+  - Landed (2026-12-26, fifth run): S-U3, S-U4, S-U5 all passed. Phones (iPhone, Pixel, landscape)
+    choose the phone class once at load (pixel ratio 1.6, no antialias, a 30 fps cap, floor 28 fps);
+    desktops keep the desktop class (their own pixel ratio, antialias, no cap, floor 42 fps). The
+    ladder reads real frame time and recovers; ANNALS.device() / deviceReport() report it. A hidden
+    tab advances 0 sim days and draws nothing on every profile; a lost WebGL context parks the loop
+    and resumes without regenerating. Reviews: no blocker or major; one minor and two nits carried
+    to Mobile 14.
 - [ ] **Mobile 12 · Sim: kept for the table and kept lit (USER REQUEST)** — the sim service worker
   (same guard; returns early for maps-site/ on Pages; kill switch); "Keep the realm for the table —
   <size>" and "Keep the chronicle lit" (S6, S17).
@@ -472,6 +479,13 @@ Agents never run git.
     console errors (the crossorigin script refused, then the fallback) before three.js loads; the
     load-failure message still says three.js "failed to load from CDN"; README still says three.js
     r128 comes from a CDN.
+  - Carry (S-U5 review, one minor and two nits): the first frame after a hidden tab or a context
+    restore sets rafMs = 0, so ladderNext returns early and skips its documented stall path (clear
+    the sample window, restart the 4 s grace, zero the recovery accumulator); pre-hide samples and
+    L.g carry over the hide, so desktop degrade timing after a tab switch differs (index.html
+    ~7305/7403). The same resume frame sets prevMs = nowMs - 1000/60, feeding fpsAvg a made-up
+    60 fps sample on every wake, against the comment that the stall reaches neither the ladder nor
+    fpsAvg (~7381, ~7439).
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night

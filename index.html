@@ -7378,8 +7378,29 @@ function tick(dt, nowMs){
   refreshGraphs();
   renderer.render(scene, camera);
 }
+// Hidden, or without a GL context, the loop parks: no frame is drawn and no sim day passes. It resumes
+// with a one-frame step, so the stall reaches neither the sim, the ladder nor fpsAvg. A restore rebuilds
+// from CPU-side state only (three re-uploads geometry and textures itself); the ladder state is re-applied.
+const GLX = {lost: false, parked: false, fresh: false};
+function glxIdle(){ return document.hidden || GLX.lost; }
+function glxWake(){
+  GLX.fresh = true;
+  if(GLX.parked && !glxIdle()){ GLX.parked = false; requestAnimationFrame(frame); }
+}
+function glxWatch(cv){
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); GLX.lost = true; }, false);
+  cv.addEventListener('webglcontextrestored', () => {
+    GLX.lost = false;
+    renderer.shadowMap.needsUpdate = true;
+    ladderApply();
+    glxWake();
+  }, false);
+  document.addEventListener('visibilitychange', glxWake);
+}
 function frame(nowMs){
+  if(glxIdle()){ GLX.parked = true; return; }
   requestAnimationFrame(frame);
+  if(GLX.fresh){ GLX.fresh = false; prevMs = nowMs - 1000/60; rafMs = 0; }
   const raw = rafMs ? nowMs - rafMs : 0;
   rafMs = nowMs;
   const ready = W && W.sceneReady && scene;
@@ -7757,6 +7778,7 @@ function buildEpeshuMapData(){
 
 // ---------- boot ----------
 initRenderer();
+glxWatch(renderer.domElement);
 initInput();
 initUI();
 initMap();
