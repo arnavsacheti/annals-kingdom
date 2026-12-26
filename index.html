@@ -64,6 +64,9 @@ canvas{display:block;touch-action:none}
   color:#f2e4d0;font-size:13.5px;letter-spacing:.05em;padding:4px 16px;white-space:nowrap;
   box-shadow:0 2px 10px rgba(0,0,0,.5);font-variant:small-caps}
 #warStrip:hover{background:linear-gradient(175deg,#8a3428,#6b241a)}
+/* the worker's word that a newer chronicle waits on the server (D8); drawn only when it says so */
+#newer{position:fixed;left:0;right:0;top:64px;margin:0 auto;z-index:18;width:max-content;max-width:calc(100% - 24px);
+  min-height:44px;padding:8px 16px;font:16px var(--serif);color:var(--ink);cursor:pointer}
 #speeds{display:flex;gap:4px}
 #speeds button{font-family:var(--serif);font-size:13px;line-height:1;color:var(--ink);
   background:transparent;border:1px solid transparent;border-radius:2px;padding:5px 7px;cursor:pointer;letter-spacing:-1px}
@@ -7793,6 +7796,42 @@ initMap();
   requestAnimationFrame(frame);
   decodeEpeshuHF(() => forgeWorld(seed));   // atlas heightfield decodes once, up front
 })();
+})();
+</script>
+<script>
+"use strict";
+// ---- sim worker (D8), the atlas worker's rule: a real host on its own, or ?sw=1 for the tests;
+// never under automation or on localhost. sw.js answers only the sim's own files (never maps-site/).
+function swShouldRegister(o){
+  if(!o.hasSW)return false;
+  if(/[?&]sw=1(&|$)/.test(o.search||''))return true;
+  return !!o.isSecureContext&&!o.webdriver&&!/^(localhost|127\.0\.0\.1)$/.test(o.hostname||'');
+}
+function swOn(){
+  return swShouldRegister({hostname:location.hostname,isSecureContext:window.isSecureContext,
+    webdriver:navigator.webdriver,search:location.search,hasSW:!!navigator.serviceWorker});
+}
+(function(){
+  var sw=navigator.serviceWorker;
+  if(!swOn())return;
+  sw.onmessage=function(e){
+    if(!e.data||!e.data.newer||!e.data.sim||document.getElementById('newer'))return;
+    var b=document.createElement('button');b.id='newer';b.type='button';b.className='parch';
+    b.textContent='A newer chronicle has been set down — unroll it';
+    b.onclick=function(){location.reload();};document.body.appendChild(b);
+    // below the court's bar, the war strip and the ledger's handle wherever they sit; under the open ledger
+    function place(){b.style.top='64px';['hud','warStrip','drawerHandle'].forEach(function(id){
+      var e=document.getElementById(id),r=e&&e.getBoundingClientRect(),q=b.getBoundingClientRect();
+      if(r&&r.height&&r.left<q.right&&q.left<r.right&&r.top<q.bottom&&q.top<r.bottom)b.style.top=Math.round(r.bottom+10)+'px';});}
+    place();addEventListener('resize',place);
+  };
+  // first visit: hand the worker what was fetched before it took the page, so three.js and the fonts are kept
+  sw.addEventListener('controllerchange',function(){var c=sw.controller;if(c)c.postMessage({seen:[location.href]
+    .concat(performance.getEntriesByType('resource').map(function(r){return r.name;}))});});
+  window.addEventListener('load',function(){
+    if(sw.controller)sw.controller.postMessage({ask:1});
+    sw.register('sw.js',{scope:'./'}).catch(function(){});
+  });
 })();
 </script>
 </body>
