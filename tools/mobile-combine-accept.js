@@ -54,6 +54,7 @@ function combine({root, unit, baseline, capture, files, bridge, equiv, staleEval
   }
   accs.forEach(({f, a}, i) => {
     for (const c of a.checks || []) {
+      if (/^meta\.[a-z_]+_sha$/.test(c.key)) { dropped.push({from: f, key: c.key, why: 'a pin of that unit\'s own tree (the review checks the tree against state.json app_sha instead)'}); continue }
       const later = accs.slice(i + 1).find(({a: b}) => (b.checks || []).some(d => overlap(d.key, c.key)) || (b.declared_change_keys || []).some(d => globMatch(d, c.key)))
       if (later) { dropped.push({from: f, key: c.key, why: 'replaced by ' + later.f}); continue }
       const r = c.ref || (/\.(shot_diff|metrics)(\.|$)/.test(c.key) ? 'B0' : null)   // the capture tool's own default
@@ -103,7 +104,7 @@ function selfTest() {
   w('docs/mobile/captures/C.json', {meta: {browser: 'new'}, atlas: {desktop: {shots: shots('C')}, iphone13: {shots: {}}}})
   w('u1.json', {unit: 'U1', profiles: ['iphone13', 'desktop'], gates: ['UG1', 'UG3'], waive: {UG2: 'not this unit at all'}, declared_first_view_growth: {bytes: 100, requests: 1},
     checks: [{key: 'atlas.iphone13.header_h', op: '==', value: 116}, {key: 'atlas.iphone13.hover', op: '==', value: 32}, {key: 'atlas.desktop.shot_diff.1-contents', op: '<=', value: 0.005, ref: 'OLD'},
-      {key: 'atlas.iphone13.x', op: '==', ref: 'OLD'}, {key: 'atlas.iphone13.z', op: '==', ref: 'OLD0'}, {key: 'atlas.iphone13.shot_diff.2-view', op: '<=', value: 0.2}, {key: 'atlas.iphone13.keep', op: '>=', value: 3}, {key: 'atlas.iphone13.hold', op: '==', value: 1}]})
+      {key: 'atlas.iphone13.x', op: '==', ref: 'OLD'}, {key: 'atlas.iphone13.z', op: '==', ref: 'OLD0'}, {key: 'atlas.iphone13.shot_diff.2-view', op: '<=', value: 0.2}, {key: 'atlas.iphone13.keep', op: '>=', value: 3}, {key: 'atlas.iphone13.hold', op: '==', value: 1}, {key: 'meta.atlas_sha', op: '==', value: 'u1tree'}]})
   w('u2.json', {unit: 'U2', profiles: ['iphone13', 'pixel7'], gates: ['UG2', 'UG3'], declared_change_keys: ['atlas.*.hover'], declared_first_view_growth: {bytes: 50},
     checks: [{key: 'atlas.iphone13.header_h', op: '==', value: 50}, {key: 'atlas.iphone13.y', op: '==', ref: 'S'}, {key: 'atlas.iphone13.shot_diff', op: '<=', value: 0.005, ref: 'S'}]})
   const ev = (cs, b) => b === 'BR' && cs.length === 2 ? new Set(['atlas.iphone13.keep']) : new Set(cs.map(c => c.key))
@@ -114,7 +115,7 @@ function selfTest() {
     ['profiles', JSON.stringify(o.profiles) === '["iphone13","desktop","pixel7"]'],
     ['gates', JSON.stringify(o.gates) === '["UG1","UG2","UG3"]'], ['waive', Object.keys(o.waive).length === 0],
     ['growth', o.declared_first_view_growth.bytes === 150 && o.declared_first_view_growth.requests === 1],
-    ['dropped', o.combined.dropped.length === 6 && o.combined.dropped.some(d => d.key === 'atlas.iphone13.keep' && /measurement shift/.test(d.why)) && o.combined.dropped.some(d => /captured on old/.test(d.why)) && o.combined.dropped.some(d => /replaced by u2/.test(d.why))],
+    ['dropped', o.combined.dropped.length === 7 && o.combined.dropped.some(d => d.key === 'meta.atlas_sha' && /own tree/.test(d.why)) && o.combined.dropped.some(d => d.key === 'atlas.iphone13.keep' && /measurement shift/.test(d.why)) && o.combined.dropped.some(d => /captured on old/.test(d.why)) && o.combined.dropped.some(d => /replaced by u2/.test(d.why))],
     ['re-pointed', o.checks[0].ref === 'S' && /re-pointed at S/.test(o.checks[0].note)],
     ['identity since baseline', o.checks[o.checks.length - 1].ref === 'S' && o.combined.desktop_identity_since === 'S'],
     ['overlap', !o.checks.some(c => c.key === 'atlas.iphone13.shot_diff.2-view') && o.checks.some(c => c.key === 'atlas.iphone13.shot_diff')],

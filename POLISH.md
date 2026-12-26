@@ -317,7 +317,7 @@ Agents never run git.
     filter confirmed live (invert(1) brightness(0.92) saturate(0.6)). Night is not slower than
     day, so "Mobile later · night tiles" is not inserted; Mobile 15 still pinches night on a real
     phone.
-- [ ] **Mobile 9 fix 1 · The city-mask tiles read as before D5, and the kept chart holds them offline (USER REQUEST)** —
+- [x] **Mobile 9 fix 1 · The city-mask tiles read as before D5, and the kept chart holds them offline (USER REQUEST)** —
   Mobile 9's first review (2026-12-26, docs/mobile/reviews/mobile-9.json) kept four majors. Two are
   real and share one cause, the mask tile's URL: D5 made sampleCityMask read `tv('tiles/5/...')`,
   breaking UG3's "the diff touches none of sampleCityMask" (every city plan still came out
@@ -338,7 +338,8 @@ Agents never run git.
     peek covers the thumb bar (L3.r0.3); the one-row phone header cuts the atlas title and nothing
     shows it whole (L5.r0.1); on touch screens a failed full-plate fetch blanks a loaded preview
     (L5.r0.2); the coarse-pointer pad observer never unobserves removed icons (L5.r0.3).
-- [ ] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
+- [x] **Mobile 9 fix 2 · Save-Data's idle-only tile loading applies to touch screens only (USER REQUEST)** — the 2026-12-26 re-review of the atlas lane (docs/mobile/reviews/mobile-9.json, run on rebase-901 with bridge rebase-20 and M9-F1 included) left one real major, L2.r0.1: A-U7's `updateWhenIdle` under Save-Data is not gated on a coarse pointer, so a desktop with Save-Data on loads base tiles only when a pan ends. Unit M9-F2 adds `matchMedia('(pointer:coarse)').matches` to that one condition (mobile-build item "Mobile 9 (fix 2)"). Its other two majors, code.C1 and code.C2, were the combined acceptance pinning meta.atlas_sha and meta.index_sha to A-U12's own tree; tools/mobile-combine-accept.js now drops such per-unit tree pins (the review checks the tree against state.json app_sha), and with that the re-review's capture scores 0 failing keys. Minors carried to the next atlas pass, none blocking: L5.r0.1 the phone header cuts the title to 'Agrakh Nīmilkad Utheg — the …' on every phone profile, and the phone has no other place that shows it; L2.r1.1 (nit) vendoring Lora (D3) dropped its math subset, so the ≈ on the Contents 'Ways & Waters' card falls back to Georgia; L4.r0.1 (nit) the three UG9 jargon lists disagree (README bans 'save', the rubric and scorer ban click/app/settings); L4.r0.2 the UG9 scorer reads only VOCAB, not VOCAB_ST, although gates.md asks for both; from M9-F1's own review (nit) Keep fetches the unversioned mask tiles with the default HTTP cache mode, so an uncontrolled page could store a month-old tile after a TILES_V bump.
+- [x] **Mobile 9 · Atlas lane review (USER REQUEST)** — five blind finder lenses on the lane's whole
   diff and its captures (delay-not-drop, desktop identity, tap correctness, bytes, voice). Each
   finding is reproduced and refuted; an opus/high judge rules. Surviving majors become fix items
   directly above this one.
@@ -400,6 +401,8 @@ Agents never run git.
   - Carry (tool, D9's run): the desktop2x repeat visit sometimes fetches eb-garamond latin-ext 400
     italic (165 requests instead of 164) with no file changed. Make the repeat-visit step wait for
     the fonts to settle, so a lane review never fails on it.
+  - Done 2026-12-26 (third run, on rebase-901 with bridge rebase-20, M9-F1 and M9-F2 included): no surviving blocker or major, 5 minor/nit (docs/mobile/reviews/mobile-9.json). Staged Pages replay clean; docs/mobile/final.json holds the atlas reference (tiers B/C 3.40/4.20 on every profile; whole-chart chrome cover 2.6-3.6% on the phones).
+- [ ] **Mobile 9 follow-ups · five minor atlas findings (not blocking; Filigree 2 does not wait on it)** — from the passing atlas lane review (docs/mobile/reviews/mobile-9.json): (1) minor: the phone header ellipsizes the title, so '— the Wide World' is shown nowhere on any phone profile (maps-site/index.html A-U8 phone header block); (2) minor: a failed full-plate download drops the 720 px city preview a phone already shows, leaving no plate (cityPlate's im.onerror); (3) nit: 'Keep this chart for the table' can read 'about 0.0021 MB' when little of the pack is missing (round to a sensible floor); (4) nit: vendored Lora keeps only latin and latin-ext, so the Contents ≈ falls back to the system serif; (5) nit: the UG9 scorer reads only VOCAB, not VOCAB_ST, and the three jargon lists (README, rubric, scorer) disagree on 'save'. Also open from M9-F1's review (nit): Keep fetches the unversioned mask tiles in the default HTTP cache mode. Run as one small atlas unit after Mobile 14, or fold into Anchor work on the same lines.
 - [x] **Mobile 10 · Sim: vendored, reach and escape (USER REQUEST)** — three r128 and IM Fell
   English vendored (S6); 44 px controls, 13 px HUD text, page zoom unlocked, manipulation on HUD
   buttons (S5, S13); a "Return the court" tab and a close button on the full chart (S4, S11).
