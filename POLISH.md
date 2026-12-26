@@ -401,6 +401,11 @@ Agents never run git.
     Central plan: sweep every small coarse layout against the pre-unit page at once, fix what it
     finds in one design, verify with the capture tool, and start the rerun from that page. S-U2 was
     skipped behind it.
+  - Sweep (2026-12-26): three find rounds logged 46 defects (13 from the run, 28 new, 5 merged);
+    three independent fix plans were judged and the best grafted; two fix rounds and an adversarial
+    review left no blocker or major, and the page passed S-U1's accept file with desktop shots
+    identical. It was 3-way merged onto lane B's S-U3-S-U5 page (no conflicts; desktop and touch
+    smoke clean) and starts the fourth run. Its eight minors are carried to Mobile 14.
 - [x] **Mobile 11 · Sim: device classes and honest frames (USER REQUEST)** — a device class chosen
   once at load (?dc=, pointer, short side, memory, cores), with creation-time levers only and no
   instance trimming (S2); the ladder on real frame time with upward recovery and a 30 fps phone cap,
@@ -486,6 +491,15 @@ Agents never run git.
     ~7305/7403). The same resume frame sets prevMs = nowMs - 1000/60, feeding fpsAvg a made-up
     60 fps sample on every wake, against the comment that the stall reaches neither the ladder nor
     fpsAvg (~7381, ~7439).
+  - Carry (S-U1 sweep review, eight minors, all coarse layouts only): on landscape during a war with
+    two or more rebel houses the 61 px war strip covers the top 15 px of the chronicle chips and its
+    title (a tap there flies to the battle); lineage rows are 44 px apart, so a phone shows 3-4
+    generations where it showed 8-11; the person card shows 2-3 rows between its sticky header and
+    Lineage bar on landscape; the portrait masthead grows 103 -> 163 px and the landscape chronicle
+    covers most of the map; at 320x568 with the chronicle open the quick-icons row hides the war
+    score; the turned phone's minimap shrinks 178 -> ~122 px; popovers cover more of an open
+    chronicle or the masthead (each keeps its close). Full evidence: the sweep's result
+    (workflow wf_9e4ad735-168, `minors`).
 - [ ] **Mobile 15 · Real-device pass (OWNER-RUN)** — on a real iPhone (Safari) and an Android phone
   (Chrome), at the table. Check: the five tap views; drawer and card gestures; whether the layers
   rows stay open; 100dvh and safe areas; Keep for the table and storage.persist(); wake lock; night
