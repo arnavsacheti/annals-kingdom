@@ -519,7 +519,7 @@ Agents never run git.
   - Done when: top chrome ≤ 10% of the height on iPhone (was 15-22%); ledger ≤ 35% at peek and ≤ 50%
     at half (was 60%); the hint shows once and never on desktop; HUD contrast ≥ 4.5:1 in both
     themes; the 3D scene untouched. The hint reads "One finger turns the sky · two fingers walk the
-    land · draw two fingers together to come near · touch to look · touch twice to journey"; Night
+    land · spread two fingers to come near · touch to look · touch twice to journey"; Night
     ink reads "Night ink: lit by Tamar's dark hour" / "Day ink"; new aria-labels use table
     vocabulary (never menu, drawer, modal, dismiss, toggle, "Dark mode" or "Theme").
   - Prerequisites: Mobile 10 for S-U7, S-U8 and S-U9; S-U10 also waits for Mobile 12 (the lanes

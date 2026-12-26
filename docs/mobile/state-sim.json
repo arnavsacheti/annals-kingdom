@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "item": "Mobile 10",
+  "item": "Mobile 13",
   "app_sha": {
-    "index.html": "2be30bd33ecfc60da5f6318abad5a87e55cecf4bb3fe47b9b4febcfd07377316",
+    "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
     "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
   },
   "baselines": {
@@ -187,6 +187,123 @@
       },
       "failing": [],
       "ref_before": "after-S-U1"
+    },
+    "S-U7": {
+      "status": "passed",
+      "attempts": 2,
+      "capture": "docs/mobile/captures/S-U7.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U7.json": "fde455cbac5aca8d87575238709af557db69c926ca68db2e97e8a7a04ab4e256",
+        "index.html": "eb4863f78a05078031530227977f50d7bde6f7796c535b881c2397bd113a11b1"
+      },
+      "failing": [],
+      "ref_before": "after-S-U2"
+    },
+    "S-U8": {
+      "status": "passed",
+      "attempts": 2,
+      "capture": "docs/mobile/captures/S-U8.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U8.json": "8f37c7c66e733a49407ab03ab1bdbfd7792e1dea9506d7316f89bf7988ed730b",
+        "index.html": "1b95d688ae4d1eb694082948e7c750baac1310d53e267c1e5a15e4c556ee888d"
+      },
+      "failing": [],
+      "ref_before": "after-S-U7"
+    },
+    "S-U9": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U9.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U9.json": "2fff5e9fee3be7e33032b996886871e17486b0ad76532451d48dcc5c3a0f1f22",
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24"
+      },
+      "failing": [],
+      "ref_before": "after-S-U8"
+    },
+    "S-U10": {
+      "status": "skipped",
+      "attempts": 0,
+      "capture": null,
+      "files_sha": {},
+      "failing": [
+        {
+          "key": "skipped",
+          "op": "loop",
+          "expected": "a run",
+          "got": "dependency not satisfied: S-U6 is not run"
+        }
+      ],
+      "ref_before": null
+    },
+    "S-U3": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U3.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U3.json": "26ed1065b5e1ae2d7701425a6f696b45ffaf0274990ab6b95a7978e17277ff20",
+        "index.html": "45ef11fd46124fb7e5a148f8412600f4f8af5ff29c7a2757552b324d3bcbd69f"
+      },
+      "failing": [],
+      "ref_before": "rebase-25"
+    },
+    "S-U4": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U4.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U4.json": "ee9bda0efbe06491e5db5f76bd19c2c7be584f55efa4129936393845607a11fe",
+        "index.html": "07f961a300e7b1f291593b970ab1255833e2dec76f91794345e12cb636f0d302"
+      },
+      "failing": [],
+      "ref_before": "after-S-U3"
+    },
+    "S-U5": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U5.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U5.json": "65c8c39864e3c7203aede4828a367c4d3ba02e226d31d0f655cb5164f8e2b94e",
+        "index.html": "b424f235caf059e5426f52efe8ee972358fae193d04f869c3d39e5d468987099"
+      },
+      "failing": [],
+      "ref_before": "after-S-U4"
+    },
+    "D8": {
+      "status": "passed",
+      "attempts": 3,
+      "capture": "docs/mobile/captures/D8.json",
+      "files_sha": {
+        "docs/mobile/accept/D8.json": "12cf031cb1237e488d1e76cea7cab7928a412c94ae77f93c03df2ae1c663c78d",
+        "index.html": "d7ae7849a422cab08fcab75ffed758d6b69987e887822aafde6dc972576ad21b",
+        "offline-manifest.json": "e2ea2685e6a6a3d0696424a2f9c170e608f3fb6a1a1d0ee24e9039a82ba24fde",
+        "sw-kill.js": "ffb4fd9eb529183225701cdb560d78e839ca3935e485ae57c5dba6183681906b",
+        "sw.js": "92f2d248a3beacaca42e26e70ac2c3bb26049d32f81e517807b90b8b1ba94f88"
+      },
+      "failing": [],
+      "ref_before": "rebase-29"
+    },
+    "D10": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/D10.json",
+      "files_sha": {
+        "docs/mobile/accept/D10.json": "3b6e33d7723e51c83fd98907d3605e9831bb82ca7317fc407c07a19a7f3744c1",
+        "index.html": "36aa8fb495c1aa3ff5dfc0c1a7d0d9e6e2a8ff065ffeaf7d07a86920438d05ac"
+      },
+      "failing": [],
+      "ref_before": "after-D8"
+    },
+    "S-U6": {
+      "status": "passed",
+      "attempts": 1,
+      "capture": "docs/mobile/captures/S-U6.json",
+      "files_sha": {
+        "docs/mobile/accept/S-U6.json": "ce754c00ec5f025dbccaddae9a8b816504563ce83a19b42ed77f9746f6c1dd69",
+        "index.html": "b3888b50776d1741e8c780069373f701917a8a771e43f6126cc3b49647e0d8fd"
+      },
+      "failing": [],
+      "ref_before": "after-D10"
     }
   },
   "rebase": [
@@ -539,6 +656,51 @@
       },
       "reason": "unit passed",
       "ref": "after-S-U2"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U7",
+      "app_sha_before": {
+        "index.html": "eb4863f78a05078031530227977f50d7bde6f7796c535b881c2397bd113a11b1",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "eb4863f78a05078031530227977f50d7bde6f7796c535b881c2397bd113a11b1",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U7"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U8",
+      "app_sha_before": {
+        "index.html": "1b95d688ae4d1eb694082948e7c750baac1310d53e267c1e5a15e4c556ee888d",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "1b95d688ae4d1eb694082948e7c750baac1310d53e267c1e5a15e4c556ee888d",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U8"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U9",
+      "app_sha_before": {
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U9"
     }
+  ],
+  "notes": [
+    "2026-12-26 join: lane B's passed records for S-U3, S-U4, S-U5, D8, D10 and S-U6 copied verbatim from docs/mobile/state-sim2.json after the branch (Mobile 12, v0.12.0-alpha.3) merged into lane A with no conflicts; the next run rebase-captures because index.html changed outside the loop."
   ]
 }

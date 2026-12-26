@@ -185,6 +185,7 @@ body.aiming #app canvas{cursor:crosshair}
 #drawerHandle{position:fixed;left:12px;top:66px;z-index:19;padding:6px 12px;cursor:pointer;
   font-variant:small-caps;font-size:14px;user-select:none}
 #drawerHandle:hover{background:#e2d4ae}
+.sheet-handle{display:none}
 .flash{color:#7a5d10;font-size:12px;font-style:italic;margin-left:4px;opacity:0;transition:opacity .4s}
 .ubtn.keeprow{background:linear-gradient(#8a6f2a,#8a6f2a) 0 100%/var(--kept,0%) 3px no-repeat}
 .ubtn.keeprow[aria-pressed=true]{background:#7a5d10;color:#f4ecd8}
@@ -435,11 +436,123 @@ body.aiming #app canvas{cursor:crosshair}
 @media (pointer:coarse) and (min-width: 960px) and (min-height: 501px){
   #drawer:not(.hidden)~#inspector{left:324px}
 }
+/* a phone held upright: a low masthead, the speeds in a bar under the thumb (--sat..--sal are set in initUI) */
+@media (pointer:coarse) and (max-width: 760px) and (orientation: portrait){
+  #hud{left:4px;right:4px;width:auto;top:calc(1px + var(--sat, 0px));padding:0 4px;column-gap:4px;row-gap:0}
+  #speeds{position:fixed;left:0;right:0;bottom:0;gap:4px;justify-content:space-evenly;background:var(--parch2);border-top:1px solid var(--rule);
+    padding:4px calc(6px + var(--sar, 0px)) calc(4px + var(--sab, 0px)) calc(6px + var(--sal, 0px))}
+  #hud #treasTxt,#hud #popTxt{order:2;width:min-content;white-space:normal;line-height:1.15;text-align:center}
+  #chron,#chron.folded{bottom:calc(57px + var(--sab, 0px))}
+  #warStrip{top:auto;bottom:calc(110px + var(--sab, 0px));left:8px;right:auto;margin:0;max-width:calc(100vw - 168px)}
+  #quickIcons,#ovMenu,#inspector{bottom:calc(110px + var(--sab, 0px))}
+  #drawerHandle{top:auto;left:auto;right:8px;bottom:calc(260px + var(--sab, 0px))}
+  #drawer{max-height:calc(min(60dvh + 42px, 100dvh - 67px - var(--sab, 0px)) - var(--hud-b, 64px))}
+  #inspector{max-height:max(200px, calc(100dvh - var(--top-b, 114px) - 116px - var(--sab, 0px)))}
+  #beatCard{bottom:calc(60px + var(--sab, 0px))}
+  #drawer:not(.hidden)~#chron.folded~#quickIcons{flex-direction:row}
+  #chron:not(.folded)~#quickIcons{bottom:calc(46dvh + 63px + var(--sab, 0px))}
+  #drawer:not(.hidden)~#chron:not(.folded)~#quickIcons,#chron:not(.folded)~#inspector{bottom:calc(57px + var(--sab, 0px))}
+  #drawerHandle:has(~#chron:not(.folded)){left:8px;right:auto;bottom:calc(46dvh + 63px + var(--sab, 0px))}
+  #warStrip:has(~#chron:not(.folded)){bottom:calc(46dvh + 113px + var(--sab, 0px))}
+  #chron:not(.folded)~#ovMenu,#chron:not(.folded)~#beatCard{bottom:calc(46dvh + 113px + var(--sab, 0px));
+    max-height:calc(54dvh - 121px - var(--sab, 0px))}
+  #courtTab:not(.hidden)~#quickIcons,#courtTab:not(.hidden)~#ovMenu{bottom:calc(60px + var(--sab, 0px))}
+}
+@media (pointer:coarse) and (max-width: 380px) and (orientation: portrait){
+  #chron:not(.folded)~#beatCard{bottom:calc(61px + var(--sab, 0px))}
+}
+/* a phone on its side: two lines of masthead */
+@media (pointer:coarse) and (max-height: 500px) and (orientation: landscape){
+  #hud{left:calc(8px + var(--sal, 0px));right:auto;top:calc(1px + var(--sat, 0px));margin:0;transform:none;
+    padding:0 4px;column-gap:4px;row-gap:0;max-width:calc(100vw - 172px - var(--sal, 0px) - var(--sar, 0px))}
+  #hud .title{font-size:15px}
+  #warStrip:has(~#courtTab:not(.hidden)){top:calc(8px + var(--sat, 0px));bottom:auto}
+}
+/* both ways up: the first line is words, the second what a finger touches */
+@media (pointer:coarse) and (max-width: 760px) and (orientation: portrait),
+  (pointer:coarse) and (max-height: 500px) and (orientation: landscape){
+  #hud::after{content:'';order:1;flex-basis:100%}
+  #hud .title,#hud .date,#hud .hudstat{line-height:16px}
+  #hud .title .orn{padding:0 1px}
+  #hud #monTxt{order:2;flex:1 1 0;min-width:72px;justify-content:flex-start;white-space:normal;line-height:1.1}
+  #hud .hudlinks{gap:4px}
+}
+/* a wide one: chronicle clear of the masthead, ledger tab on the minimap, war strip beside it */
+@media (pointer:coarse) and (min-width: 761px) and (max-height: 500px) and (orientation: landscape){
+  #quickIcons{right:calc(12px + var(--sar, 0px))}
+  #chron{top:var(--hud-b, 64px);right:calc(12px + var(--sar, 0px));bottom:calc(12px + var(--sab, 0px))}
+  #ovMenu{top:var(--hud-b, 64px);right:calc(12px + var(--sar, 0px));max-height:calc(100dvh - var(--hud-b, 64px) - 8px)}
+  #minimap,#inspector{left:calc(12px + var(--sal, 0px))}
+  #minimap{bottom:calc(12px + var(--sab, 0px))}
+  #minimapCv{width:clamp(96px, calc(100dvh - 190px - var(--sab, 0px)), 178px)}
+  #drawer{left:calc(12px + var(--sal, 0px));width:min(460px, calc(100vw - 384px - var(--sal, 0px) - var(--sar, 0px)))}
+  #drawerHandle{top:auto;left:calc(12px + var(--sal, 0px));
+    bottom:calc(clamp(96px, calc(100dvh - 190px - var(--sab, 0px)), 178px) + 30px + var(--sab, 0px))}
+  #warStrip,#beatCard{left:calc(clamp(96px, calc(100dvh - 190px - var(--sab, 0px)), 178px) + 32px + var(--sal, 0px));
+    right:calc(326px + var(--sar, 0px))}
+  #warStrip{top:auto;bottom:calc(12px + var(--sab, 0px))}
+  #beatCard{bottom:calc(64px + var(--sab, 0px))}
+}
+/* a narrow one: ledger tab and war strip go below, beside the chronicle */
+@media (pointer:coarse) and (max-width: 760px) and (max-height: 500px) and (orientation: landscape){
+  #hud{max-width:calc(100vw - 16px - var(--sal, 0px) - var(--sar, 0px))}
+  #drawerHandle{top:auto;left:calc(8px + var(--sal, 0px));bottom:calc(8px + var(--sab, 0px))}
+  #chron:not(.folded),#chron.folded{left:calc(109px + var(--sal, 0px));right:calc(60px + var(--sar, 0px))}
+  #warStrip{top:auto;bottom:calc(61px + var(--sab, 0px))}
+  #warStrip:has(~#chron:not(.folded)){left:calc(8px + var(--sal, 0px));right:auto;margin:0;max-width:93px;padding:4px 6px}
+}
+/* the ledger on a phone: a three-stop sheet, grip and tabs held at its top while the page under them scrolls */
+@media (pointer:coarse) and (max-width: 760px) and (orientation: portrait),
+  (pointer:coarse) and (max-height: 500px) and (orientation: landscape){
+  #drawer[data-sheet-stop]{top:auto;bottom:calc(var(--sheet-foot) + var(--sab, 0px));height:var(--sheet-h);
+    max-height:calc(100dvh - var(--hud-b, 64px) - 6px - var(--sheet-foot) - var(--sab, 0px));
+    display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  #drawer .sheet-handle{display:block;flex:none;align-self:center;position:relative;width:96px;height:48px;
+    border:0;background:none;cursor:grab;touch-action:none}
+  #drawer .sheet-handle::before{content:'';position:absolute;left:50%;top:50%;width:40px;height:5px;
+    margin:-3px 0 0 -20px;border-radius:3px;background:#8a7a54}
+  #drawerTabs{flex:none}
+  #drawer .dtab{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px}
+  /* a card opened over the ledger lies on the sheet's page, clear of grip, tabs, fold and the court buttons above */
+  #drawer:not(.hidden):not([style*="none"])~#chron~#inspector{bottom:calc(var(--sheet-foot) + var(--sab, 0px));
+    max-height:calc(min(var(--sheet-h), 100dvh - var(--hud-b, 64px) - 6px - var(--sheet-foot) - var(--sab, 0px)) - var(--sheet-head))}
+  /* so short a card cannot hold its buttons stuck too: they would lie over its close mark */
+  #drawer:not(.hidden):not([style*="none"])~#chron~#inspector .ibtns{position:static}
+}
+@media (pointer:coarse) and (max-width: 760px) and (orientation: portrait){
+  body{--sheet-foot:57px;--sheet-h:46dvh;--sheet-head:95px}
+  body:has(#drawer[data-sheet-stop=peek]){--sheet-h:32dvh}
+  body:has(#drawer[data-sheet-stop=full]){--sheet-h:100dvh}
+  body.aiming:has(#drawer){--sheet-h:30dvh}
+  #drawer:not(.hidden)~#chron:not(.folded){visibility:hidden}
+  /* court buttons, war strip and herald's card ride the sheet's top edge, and pass off the screen when it is full;
+     a hidden court or watch mode puts the ledger away by inline style, which must not lift them */
+  #drawer:not(.hidden):not([style*="none"])~#chron~#quickIcons{flex-direction:row;
+    bottom:calc(var(--sheet-foot) + var(--sheet-h) + 8px + var(--sab, 0px))}
+  #warStrip:has(~#drawer:not(.hidden):not([style*="none"])){bottom:calc(var(--sheet-foot) + var(--sheet-h) + 8px + var(--sab, 0px))}
+  #drawer:not(.hidden):not([style*="none"])~#chron~#beatCard{bottom:calc(var(--sheet-foot) + var(--sheet-h) + 60px + var(--sab, 0px))}
+}
+@media (pointer:coarse) and (max-height: 500px) and (orientation: landscape){
+  body{--sheet-foot:8px;--sheet-h:55dvh;--sheet-head:50px}
+  body:has(#drawer[data-sheet-stop=peek]){--sheet-h:35dvh}
+  body:has(#drawer[data-sheet-stop=full]){--sheet-h:100dvh}
+  body.aiming:has(#drawer){--sheet-h:30dvh}
+  /* too low a screen for a grip row of its own: it shares the tabs' row */
+  #drawer[data-sheet-stop]{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #drawer .sheet-handle{width:48px}
+  #drawer .dtab{grid-column:1/-1}
+}
 /* court hidden: the inspector and the herald's card end above the tab; last, to outrank the sheet rules */
 @media (pointer:coarse){
   #courtTab:not(.hidden)~#inspector{bottom:calc(60px + var(--sab, 0px));
     max-height:calc(100dvh - var(--hud-b, 106px) - 66px - var(--sab, 0px))}
   #courtTab:not(.hidden)~#beatCard{bottom:calc(60px + var(--sab, 0px))}
+  #firstTouch{position:fixed;left:50%;top:calc(30dvh + 2px);transform:translateX(-50%);z-index:30;box-sizing:border-box;
+    width:min(300px, calc(100vw - 32px));padding:10px 14px;text-align:center;font-size:15px;font-style:italic;
+    line-height:1.5;touch-action:none}
+}
+@media (pointer:coarse) and (min-width: 761px) and (max-height: 500px){
+  #firstTouch{left:calc(50% - 56px)}   /* between the minimap and the chronicle */
 }
 </style>
 </head>
@@ -463,7 +576,8 @@ body.aiming #app canvas{cursor:crosshair}
 </div>
 <div id="warStrip" class="hidden" title="Fly to the fighting"></div>
 
-<div id="drawer" class="parch hidden">
+<div id="drawer" class="parch hidden" data-sheet data-sheet-stop="half">
+  <button id="sheetHandle" class="sheet-handle" data-sheet-handle aria-label="Draw the sheet up or down" title="Draw the sheet up or down"></button>
   <div id="drawerTabs">
     <button data-t="rates" class="on">Rates</button><button data-t="acts">Acts</button><button data-t="houses">Houses</button><button data-t="world">World</button>
     <span class="sp"></span><button id="drawerFold" title="Fold the ledger away">⟨</button>
@@ -6494,6 +6608,39 @@ function flash(msg){
   f.textContent = msg; f.style.opacity = 1;
   setTimeout(()=>{ f.style.opacity = 0; }, 1600);
 }
+// on a phone the ledger is a sheet with three stops, styled under these same queries
+const PHONE_SHEET = matchMedia('(pointer:coarse) and (max-width: 760px) and (orientation: portrait), (pointer:coarse) and (max-height: 500px) and (orientation: landscape)');
+const SHEET_STOPS = ['peek','half','full'];
+function sheetStop(k){
+  const d = document.getElementById('drawer');
+  if(SHEET_STOPS.indexOf(k) >= 0) d.dataset.sheetStop = k;
+  return d.dataset.sheetStop;
+}
+const TOUCH_HINT = 'One finger turns the sky · two fingers walk the land · spread two fingers to come near · touch to look · touch twice to journey';
+let touchCardSeen = false;
+// shown once: marked as it appears; where storage is refused it returns on the next load
+function firstTouchCard(){
+  if(touchCardSeen || !matchMedia('(pointer:coarse)').matches) return;
+  touchCardSeen = true;
+  try{
+    if(localStorage.getItem('annals.firstTouch')) return;
+    localStorage.setItem('annals.firstTouch', '1');
+  }catch(_){}
+  const card = document.createElement('div');
+  card.id = 'firstTouch'; card.className = 'parch'; card.setAttribute('role', 'note');
+  card.textContent = TOUCH_HINT;
+  // a touch beside the card closes it and still reaches the map; one on the card goes no further
+  const close = e => {
+    if(e.type === 'pointerdown' && card.contains(e.target)) return;
+    if(e.type === 'touchend') e.preventDefault();   // no ghost click on whatever lay beneath
+    card.remove();
+    window.removeEventListener('pointerdown', close, true);
+  };
+  card.addEventListener('touchend', close);
+  card.addEventListener('click', close);
+  window.addEventListener('pointerdown', close, true);
+  document.body.appendChild(card);
+}
 function initUI(){
   document.querySelectorAll('#speeds button').forEach(b => {
     b.addEventListener('click', ()=> setSpeed(+b.dataset.s));
@@ -6506,11 +6653,18 @@ function initUI(){
       if(!hud.offsetHeight || !coarse.matches) return;   // court hidden: keep the last measure
       const foot = hud.offsetTop + hud.offsetHeight;
       root.setProperty('--hud-b', foot+'px');
-      // insets for the coarse rules, so the stylesheet keeps its own safe-area rules
-      root.setProperty('--sab', 'env(safe-area-inset-bottom)'); root.setProperty('--sar', 'env(safe-area-inset-right)');
-      root.setProperty('--top-b', Math.max(foot + 50, war.offsetHeight ? war.offsetTop + war.offsetHeight : 0)+'px');
+      // only a war strip hanging under the masthead is part of the top band
+      root.setProperty('--top-b', Math.max(foot + 50, war.offsetHeight && war.offsetTop <= foot + 8 ? war.offsetTop + war.offsetHeight : 0)+'px');
     });
+    // insets for the coarse rules, so the stylesheet keeps its own safe-area rules
+    // set before observing: they size #hud, and resizing it from inside the callback raises a loop error
+    if(coarse.matches) for(const [v, side] of [['t','top'], ['r','right'], ['b','bottom'], ['l','left']]) root.setProperty('--sa'+v, 'env(safe-area-inset-'+side+')');
     ro.observe(hud); ro.observe(war);
+  }
+  // the hint panel's two pointer lines give way to the touch words; the keys stay for a paired keyboard
+  if(coarse.matches){
+    const hint = document.querySelector('#tab-world .dhint:last-child');
+    hint.innerHTML = [TOUCH_HINT, ...hint.innerHTML.split('<br>').slice(2)].join('<br>');
   }
   // zoomed in from the chrome, the page must be able to zoom back out from the map
   if(window.visualViewport) visualViewport.addEventListener('resize', ()=> document.body.classList.toggle('zoomed', coarse.matches && visualViewport.scale > 1.01));
@@ -6587,7 +6741,24 @@ function initUI(){
   });
   // drawer
   const drawer = document.getElementById('drawer'), handle = document.getElementById('drawerHandle');
-  handle.addEventListener('click', ()=>{ drawer.classList.remove('hidden'); handle.classList.add('hidden'); });
+  handle.addEventListener('click', ()=>{ drawer.classList.remove('hidden'); handle.classList.add('hidden'); sheetStop('half'); });
+  // the grip: a press raises the sheet a stop (from the top, back to a peek); a finger drawn along it moves it that way
+  const grip = document.getElementById('sheetHandle');
+  let gripY = null, drawn = false;
+  grip.addEventListener('pointerdown', e => { gripY = e.clientY; drawn = false; });
+  grip.addEventListener('pointermove', e => { if(gripY !== null && Math.abs(e.clientY - gripY) > 12) drawn = true; });
+  grip.addEventListener('pointercancel', ()=>{ gripY = null; });
+  grip.addEventListener('pointerup', e => {
+    if(gripY !== null && drawn){
+      const dy = gripY - e.clientY, by = Math.sign(dy)*Math.max(1, Math.round(Math.abs(dy)/120));
+      sheetStop(SHEET_STOPS[clamp(SHEET_STOPS.indexOf(sheetStop()) + by, 0, 2)]);
+    }
+    gripY = null;
+  });
+  grip.addEventListener('click', ()=>{
+    if(!drawn) sheetStop(SHEET_STOPS[(SHEET_STOPS.indexOf(sheetStop()) + 1) % 3]);
+    drawn = false;
+  });
   document.getElementById('drawerFold').addEventListener('click', ()=>{ drawer.classList.add('hidden'); handle.classList.remove('hidden'); });
   document.querySelectorAll('#drawerTabs button[data-t]').forEach(b => {
     b.addEventListener('click', ()=>{
@@ -6709,6 +6880,8 @@ function showInspector(html){
   el.innerHTML = html;
   el.style.display = 'block';
   el.scrollTop = 0;
+  // a peek leaves the card too little room under the sheet's tabs
+  if(PHONE_SHEET.matches && sheetStop() === 'peek') sheetStop('half');
 }
 function inspRow(k, v){ return '<div class="irow"><span class="k">'+k+'</span><span>'+v+'</span></div>'; }
 function inspectSettlement(s){
@@ -7455,6 +7628,7 @@ async function forgeWorld(seed){
     lo.style.opacity = 0;
     setTimeout(()=> lo.classList.add('hidden'), 1300);
     window.__annalsReady = true; ANNALS.ready = true;
+    firstTouchCard();
     applyGotoFromHash();   // deep link: #s=…&goto=<place> flies the camera there once the world is ready
     console.log('[ANNALS] seed='+seed+' realm='+W.realmName+' settlements='+W.settlements.length+
       ' buildings='+countBuildings()+' trees='+(W.flora.dec.length+W.flora.pine.length)+
@@ -7824,6 +7998,8 @@ window.ANNALS = {
       seconds: DEV.log.slice(-(o.seconds || 10)) };
   },
   ladder(n){ ladderForce(n); return this.device(); },   // force a rung (testing)
+  // absent where the ledger is no sheet; stop() reads the stop, stop('peek'|'half'|'full') sets it
+  get sheet(){ return PHONE_SHEET.matches ? {stop: sheetStop} : undefined; },
   simDays(n){
     if(!W || !W.sceneReady) return 'not ready';
     simAdvance(n);

@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.5] — 2026-12-26
+- The sim laid out for a phone (Mobile 13, three of its four units): on a portrait phone
+  the speed controls sit in a bar along the bottom, within thumb reach, and the masthead
+  shrinks; a turned phone gets a compact two-line band. The ledger is a sheet with three
+  stops (peek, half, full) drawn up or down by its handle.
+- A first-touch card on touch screens, shown once: "One finger turns the sky · two fingers
+  walk the land · spread two fingers to come near · touch to look · touch twice to
+  journey". The World tab's hint gives the same touch words; the desktop hint is unchanged.
+- The two sim lanes are joined: "Keep the realm for the table" and "Keep the chronicle
+  lit" stay on screen and within reach in the new sheet, portrait and landscape.
+
 ## [0.12.0-alpha.4] — 2026-12-26
 - The atlas lane passes its review (Mobile 9): no blocker or major across the whole lane
   (`docs/mobile/reviews/mobile-9.json`); five minor findings are queued as follow-ups.
