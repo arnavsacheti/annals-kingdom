@@ -530,6 +530,12 @@ body.aiming #app canvas{cursor:crosshair}
   #courtTab:not(.hidden)~#inspector{bottom:calc(60px + var(--sab, 0px));
     max-height:calc(100dvh - var(--hud-b, 106px) - 66px - var(--sab, 0px))}
   #courtTab:not(.hidden)~#beatCard{bottom:calc(60px + var(--sab, 0px))}
+  #firstTouch{position:fixed;left:50%;top:calc(30dvh + 2px);transform:translateX(-50%);z-index:30;box-sizing:border-box;
+    width:min(300px, calc(100vw - 32px));padding:10px 14px;text-align:center;font-size:15px;font-style:italic;
+    line-height:1.5;touch-action:none}
+}
+@media (pointer:coarse) and (min-width: 761px) and (max-height: 500px){
+  #firstTouch{left:calc(50% - 56px)}   /* between the minimap and the chronicle */
 }
 </style>
 </head>
@@ -6584,6 +6590,31 @@ function sheetStop(k){
   if(SHEET_STOPS.indexOf(k) >= 0) d.dataset.sheetStop = k;
   return d.dataset.sheetStop;
 }
+const TOUCH_HINT = 'One finger turns the sky · two fingers walk the land · spread two fingers to come near · touch to look · touch twice to journey';
+let touchCardSeen = false;
+// shown once: marked as it appears; where storage is refused it returns on the next load
+function firstTouchCard(){
+  if(touchCardSeen || !matchMedia('(pointer:coarse)').matches) return;
+  touchCardSeen = true;
+  try{
+    if(localStorage.getItem('annals.firstTouch')) return;
+    localStorage.setItem('annals.firstTouch', '1');
+  }catch(_){}
+  const card = document.createElement('div');
+  card.id = 'firstTouch'; card.className = 'parch'; card.setAttribute('role', 'note');
+  card.textContent = TOUCH_HINT;
+  // a touch beside the card closes it and still reaches the map; one on the card goes no further
+  const close = e => {
+    if(e.type === 'pointerdown' && card.contains(e.target)) return;
+    if(e.type === 'touchend') e.preventDefault();   // no ghost click on whatever lay beneath
+    card.remove();
+    window.removeEventListener('pointerdown', close, true);
+  };
+  card.addEventListener('touchend', close);
+  card.addEventListener('click', close);
+  window.addEventListener('pointerdown', close, true);
+  document.body.appendChild(card);
+}
 function initUI(){
   document.querySelectorAll('#speeds button').forEach(b => {
     b.addEventListener('click', ()=> setSpeed(+b.dataset.s));
@@ -6603,6 +6634,11 @@ function initUI(){
     // set before observing: they size #hud, and resizing it from inside the callback raises a loop error
     if(coarse.matches) for(const [v, side] of [['t','top'], ['r','right'], ['b','bottom'], ['l','left']]) root.setProperty('--sa'+v, 'env(safe-area-inset-'+side+')');
     ro.observe(hud); ro.observe(war);
+  }
+  // the hint panel's two pointer lines give way to the touch words; the keys stay for a paired keyboard
+  if(coarse.matches){
+    const hint = document.querySelector('#tab-world .dhint:last-child');
+    hint.innerHTML = [TOUCH_HINT, ...hint.innerHTML.split('<br>').slice(2)].join('<br>');
   }
   // zoomed in from the chrome, the page must be able to zoom back out from the map
   if(window.visualViewport) visualViewport.addEventListener('resize', ()=> document.body.classList.toggle('zoomed', coarse.matches && visualViewport.scale > 1.01));
@@ -7563,6 +7599,7 @@ async function forgeWorld(seed){
     lo.style.opacity = 0;
     setTimeout(()=> lo.classList.add('hidden'), 1300);
     window.__annalsReady = true; ANNALS.ready = true;
+    firstTouchCard();
     applyGotoFromHash();   // deep link: #s=…&goto=<place> flies the camera there once the world is ready
     console.log('[ANNALS] seed='+seed+' realm='+W.realmName+' settlements='+W.settlements.length+
       ' buildings='+countBuildings()+' trees='+(W.flora.dec.length+W.flora.pine.length)+

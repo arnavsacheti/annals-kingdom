@@ -2,7 +2,7 @@
   "version": 1,
   "item": "Mobile 13",
   "app_sha": {
-    "index.html": "1b95d688ae4d1eb694082948e7c750baac1310d53e267c1e5a15e4c556ee888d",
+    "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
     "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
   },
   "baselines": {
@@ -211,57 +211,14 @@
       "ref_before": "after-S-U7"
     },
     "S-U9": {
-      "status": "failed",
-      "attempts": 2,
+      "status": "passed",
+      "attempts": 1,
       "capture": "docs/mobile/captures/S-U9.json",
       "files_sha": {
-        "docs/mobile/accept/S-U9.json": "c73e4e1bd6f63de5014afffaf0566286096ce8dae173918259500ed2a37d5857",
-        "index.html": "1b95d688ae4d1eb694082948e7c750baac1310d53e267c1e5a15e4c556ee888d"
+        "docs/mobile/accept/S-U9.json": "2fff5e9fee3be7e33032b996886871e17486b0ad76532451d48dcc5c3a0f1f22",
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24"
       },
-      "failing": [
-        {
-          "key": "scope.desk.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        },
-        {
-          "key": "scope.iphone.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        },
-        {
-          "key": "scope.landscape.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        },
-        {
-          "key": "scope.pinch_after.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        },
-        {
-          "key": "scope.pinch_before.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        },
-        {
-          "key": "scope.small.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        },
-        {
-          "key": "scope.tablet.png",
-          "op": "loop",
-          "expected": "a write inside the unit files",
-          "got": "written"
-        }
-      ],
+      "failing": [],
       "ref_before": "after-S-U8"
     },
     "S-U10": {
@@ -274,7 +231,7 @@
           "key": "skipped",
           "op": "loop",
           "expected": "a run",
-          "got": "dependency not satisfied: S-U9 is skipped; S-U6 is not run"
+          "got": "dependency not satisfied: S-U6 is not run"
         }
       ],
       "ref_before": null
@@ -658,6 +615,20 @@
       },
       "reason": "unit passed",
       "ref": "after-S-U8"
+    },
+    {
+      "before_unit": null,
+      "after_unit": "S-U9",
+      "app_sha_before": {
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "app_sha_after": {
+        "index.html": "b245ff38ae7679ddbf89eda59ddde0af3a01c88fa2c1e240e7b630758b6a8d24",
+        "maps-site/index.html": "8e95d9f9c951e9bb98a870fe4219aa107c07d4367d5f63f55fa3aa4bb41dc24c"
+      },
+      "reason": "unit passed",
+      "ref": "after-S-U9"
     }
   ]
 }
