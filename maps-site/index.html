@@ -1581,6 +1581,21 @@ function swOn(){
     keepBtn=tdRow('tdKeep','');keepBtn.hidden=true;keepBtn.onclick=keepPress;
     tdrawer.addEventListener('change',keepRefresh);   // another era is another chart
   }
+  // the tiles the city-land mask reads, asked of sampleCityMask itself so the two cannot drift: for
+  // the length of the call a stand-in Image notes each address and loads nothing, and MASKQ is put back
+  var maskSeen=null;
+  function maskReads(){
+    if(maskSeen)return maskSeen;
+    var seen={}, keys=Object.keys(CITY_ANCHORS), Real=window.Image;
+    window.Image=function(){return {set src(u){seen[u]=1;}};};
+    try{keys.forEach(function(key){
+      var held=MASKQ[key];delete MASKQ[key];
+      try{sampleCityMask(key,function(){});}
+      finally{if(held)MASKQ[key]=held;else delete MASKQ[key];}
+    });}finally{window.Image=Real;}
+    if(keys.length)maskSeen=seen;               // no anchors yet: ask again next time
+    return seen;
+  }
   function keepPack(files){
     var era=curBase===BASES.war?'-war':curBase===BASES.imperial?'-imperial':'',
         tiles=new RegExp('^tiles'+era+'/['+(RETINA?'1-5':'0-4')+']/'), city={}, tree=null;
@@ -1588,13 +1603,17 @@ function swOn(){
     var last=ROUTE[ROUTE.length-1], reg=CITYREG[CITYVIEW.name||cityAnchorKey(last&&last.name)];
     if(reg){add(reg.url);add(PREVIEW[reg.url]);}
     if(CHART.on){if(CHART.def.kind==='tiles')tree=CHART.def.path+'/';else city[CHART.def.path]=1;}
+    var mask=maskReads();
     return files.filter(function(f){var p=f.path;
       return p==='index.html'||tiles.test(p)||city[p]||(tree&&p.indexOf(tree)===0)||
         /^data\/(?!lexicon)|^vendor\/(?!.*(LICENSE|SHA256SUMS))/.test(p);
     }).map(function(f){var p=f.path, page=p==='index.html', data=/^data\//.test(p);
       return {n:f.bytes, c:page?'atlas-shell':data?'atlas-data':'atlas-raster-t'+TILES_V,
         u:page?location.origin+location.pathname:new URL(data||/^vendor\//.test(p)?p:tv(p),location.href).href};
-    });
+    }).concat(files.filter(function(f){return mask[f.path];}).map(function(f){
+      // under the mask's own unversioned address, whatever the screen and the era
+      return {n:f.bytes, c:'atlas-raster-t'+TILES_V, u:new URL(f.path,location.href).href};
+    }));
   }
   function keepFill(part){keepBtn.style.setProperty('--kept',Math.round(part*100)+'%');}
   function keepRefresh(){
@@ -3630,7 +3649,7 @@ function swOn(){
       var im=new Image();
       im.onload=function(){c.drawImage(im,tx*256-ox,ty*256-oy);one();};
       im.onerror=one;
-      im.src=tv('tiles/5/'+tx+'/'+ty+'.jpg');
+      im.src='tiles/5/'+tx+'/'+ty+'.jpg';
     })(tx,ty);
   }
 

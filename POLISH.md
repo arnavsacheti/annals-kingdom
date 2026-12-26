@@ -317,7 +317,7 @@ Agents never run git.
     filter confirmed live (invert(1) brightness(0.92) saturate(0.6)). Night is not slower than
     day, so "Mobile later · night tiles" is not inserted; Mobile 15 still pinches night on a real
     phone.
-- [ ] **Mobile 9 fix 1 · The city-mask tiles read as before D5, and the kept chart holds them offline (USER REQUEST)** —
+- [x] **Mobile 9 fix 1 · The city-mask tiles read as before D5, and the kept chart holds them offline (USER REQUEST)** —
   Mobile 9's first review (2026-12-26, docs/mobile/reviews/mobile-9.json) kept four majors. Two are
   real and share one cause, the mask tile's URL: D5 made sampleCityMask read `tv('tiles/5/...')`,
   breaking UG3's "the diff touches none of sampleCityMask" (every city plan still came out
