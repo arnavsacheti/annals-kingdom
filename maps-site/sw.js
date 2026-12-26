@@ -3,7 +3,8 @@
 // Roll back by copying sw-kill.js over this file on the server (DEPLOY.md, "Kill switch").
 // HTML: network-first (3 s), kept without its query. vendor/** and ?t= rasters: cache-first in
 // atlas-raster-t<TILES_V>. data JSON: stale-while-revalidate. Cross-origin: untouched.
-// The city-land mask's tiles/5/<x>/<y>.jpg reads carry no ?t= and are cache-first there too.
+// The city-land mask's tiles/5/<x>/<y>.jpg reads carry no ?t= and are cache-first there too,
+// answered from the layer's ?t=<TILES_V> copy of the same tile when only that one is kept.
 // Only 200 same-origin ("basic") responses are kept; opaque ones never are.
 'use strict';
 var TV = new URL(self.location.href).searchParams.get('tiles') || '0';
@@ -75,6 +76,8 @@ var STRATEGY = {
   raster: function (req, finish) {
     return caches.open(RASTER).then(function (c) {
       return c.match(req).then(function (hit) {
+        return hit || (MASK.test(req.url) ? c.match(req.url + '?t=' + TV) : null);   // the layer keeps the same tile under its ?t= address
+      }).then(function (hit) {
         if (hit) { finish(); return hit; }
         return fetch(req, MASK.test(req.url) ? {cache: 'no-cache'} : {}).then(function (r) { finish(ok(r) ? c.put(req, r.clone()) : null); return r; }, function (err) { finish(); throw err; });
       });
