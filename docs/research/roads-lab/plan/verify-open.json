@@ -1,0 +1,41 @@
+{
+ "verify_failing": [
+  {
+   "id": "10",
+   "holds": false,
+   "severity": "major",
+   "reason": "The path decision holds. traced-roads.json is not fetched in maps-site/index.html (it is only in offline-manifest.json, 3054 B), and POLISH.md:1775/1782 and living README:468 name the literal path. The size does not hold: digest_fmt.py measured a flat {chains:[{id,cls,prov,conf,pts}]} list of 7 chains, not the proposed graph. I approximated the proposed format (81 nodes, 75 edges split at via rings, DP 0.5 per edge, coast_road pts; no bridges, sun_road route or _meta) with scripts/verify_fmtsize.py and got 1164 edge vertices plus 85 route pts, 33,379 B and 8,736 B gzip. That is about 1.9 times the stated 17,621 B / 6,423 B."
+  },
+  {
+   "id": "11",
+   "holds": false,
+   "severity": "major",
+   "reason": "The conf range holds: fmt.json gives 0.758 for sp007 and 0.922 for sp006, and the ring-pair edge ids from via.json have 0 collisions. The coast_road rule 'sp001 clipped to x 1216-1760' is wrong as written. Clipping sp001 by x yields two pieces: indices 0-67 (Drāmūz (1343,1732) to Āglaz (1216,1530)) and 125-296 (Epēshu west edge (1219,1453) to (1757,1659)). §6.5 keeps only the second piece and says the south road and the Āglaz roads 'are left as printed: only the coast road is inked'. A literal clip, or a join of the two pieces, inks the forbidden western leg and adds a 76 px spurious chord. U09's probe check (L.length>=10 plus 4 probes) would still pass, so nothing catches the mistake. The rule should cut sp001 between the §6.5 endpoints (1216,1453.5) and (1760,1659), or at the Epēshu and Mago ring nodes."
+  },
+  {
+   "id": "12",
+   "holds": false,
+   "severity": "major",
+   "reason": "Two consumer statements conflict with committed plans. (a) Anchor 1b: docs/anchor/plan/items.json:508 and plan.md:739-741/1547 define the --probe roads chamfer metric against the shipped polylines of named-ways.json ('never the unloaded traced-roads.json fragments'), keyed to the named-ways.json sha. The digest says 1b reads edges[].pts and does not flag this as a change to the anchor plan. (b) Approach bearings: buildApprPolys runs once at boot, before any gen (maps-site/index.html:4371, from the Promise.all results). A file loaded only when the layer is toggled cannot feed it. Feeding edges therefore needs a boot or pre-gen fetch, which is the code+fetch byte-leaves class and capture_stale (AN32), and that contradicts the lazy-load rule. The digest defers the timing to owner question 1 but never states this consequence. The other reads check out: pWay at 2081-2108, buildApprPolys at 2816, the boot list at 4339-4356, and the manifest entry."
+  },
+  {
+   "id": "23",
+   "holds": false,
+   "severity": "major",
+   "reason": "The total checks out: scripts/verify23.py finds 46 unfound points (37 anchors, 9 markers), and 28 of the anchors carry the 'move' verdict. The split is wrong. The doc counts the Paga marker as one of 12 Anchor 3c census rows. But AN5 (rulings.json) and plan.md:865 assign 'Paga's anchor and marker re-snapped to the printed ○ near (2074,809)' to Anchor 3, and POLISH.md's Anchor 3 item lists 'Paga' among its own moves. Anchor 3c's census rows (POLISH.md:1058) are Shengo plus the six trace records. The Paga anchor is also no longer an open owner call. Correct split: 31 points are Anchor 3's (28 move anchors, the Paga anchor and marker, the Drāmūz marker), 11 are Anchor 3c's and 4 are Sjefenhold/Kolens. As written, the census item would also move the Paga marker, so two items would write it."
+  }
+ ],
+ "missing": [
+  "The proposed format's size needs re-measuring. digest_fmt.py measured a flat chain list. The graph format (nodes, edges split at rings, coast_road pts) comes to about 33.4 KB / 8.7 KB gzip by scripts/verify_fmtsize.py, before bridges, sun_road and _meta.",
+  "Name the coast_road extraction rule exactly: sp001 between the §6.5 endpoints (1216,1453.5) and (1760,1659), or between the Epēshu ring at the west edge and Mago. Clipping by x alone also takes in the Drāmūz-Thalbaen-Tarap-Āglaz leg (sp001 indices 0-67), which §6.5 says must not be inked.",
+  "There is no acceptance check for the plan.md:1547 hand-off. 'Traced road network' must re-score its trace with Anchor 1b's road chamfer metric (docs/anchor/measure/roads.json, named-ways sha), and the digest neither cites that metric nor reconciles it with its own claim that 1b reads edges[].pts.",
+  "Two rules for approach bearings are missing. If the owner answers 'feed now', the road file must load before buildApprPolys at boot (index.html:4371). That puts it in the code+fetch byte-leaves class and makes before-captures capture_stale (AN32), and the lazy-load rule then cannot hold.",
+  "The road layer's toggle is unspecified: its label, its place in WW_LABELS and DEFAULT_ON, and whether it is on by default. A default-on layer is turned on by THEMES.whole and loses the lazy load. The layers-list addition (not only the District-borders removal) must also be declared to mobile.",
+  "The District-borders removal anchors leave out THEMES.whole layerOff(' ◌ District borders') at index.html:1809 and buildDistricts/openDistrict. The digest also does not say whether minor-regions.geojson stays in the boot Promise.all (res[14]) once its only drawing layer is gone.",
+  "The commit list needs m-spacing/work/handdots.json (sp_detect.py:58 loads it unconditionally) or the removal of that diagnostic block. It also needs the census detector chain (census_detect.py, census_common.py, the calibration that produced the glyph templates), which acceptance 32's 'ring detector run twice' depends on.",
+  "The 'Named ways' criterion is circular. The tool writes named-ways.json pts from routes.sun_road, so 'the Sun Road lies median ≤2 px from routes.sun_road' is true by construction. It also depends on owner question 5 (one way or two). An independent check is needed, such as the §6.5-style vertex fit or Anchor 1b's chamfer metric against printed dot centroids.",
+  "No scriptable recall criterion exists for missed road runs. The 0-missed judgement is an unrecorded vision call. eval.json already computes 'unchained_runs_ge4' (0 today) and 'reversals_over_130deg' (0), and either could serve as a committed acceptance check.",
+  "The systematic data-to-print offset is not stated. Markers and anchors sit a median +0.98 px in x and about 0 px in y from ring centres (register.log). This bears on the open ring-centre convention ruling, and on moved or added markers that copy census ring x,y under the 3 px criteria.",
+  "The vision-judge outcomes (per method and crop: chains on river, text or hatching, missed runs, and the 18-run tally) are not written to any file. Claim 4 cannot be audited, and the crops were different boxes per method."
+ ]
+}
