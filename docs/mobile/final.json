@@ -1,119 +1,408 @@
 {
-  "version": 1,
-  "atlas": {
-    "date": "2026-12-26",
-    "item": "Mobile 9",
-    "review": "docs/mobile/reviews/mobile-9.json",
-    "capture": "docs/mobile/captures/review-mobile-9.json",
-    "atlas_sha": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9",
-    "note": "The atlas lane final reference (G9; FM8 reads chrome_cover.whole on the phones, target at or below 12%). tiers are ATLAS.tiers() per profile from the review capture, which passed the combined acceptance (desktop and desktop2x screenshots within the lane invariants). Staged Pages replay under /annals-kingdom/ on 2026-12-26: sim epeshu pop 10405 treasury 20431 and tamar1374 Githeros pop 9108 treasury 3176 after the smoke, atlas 226 marks on a phone and a desktop, no console errors.",
-    "profiles": {
-      "iphone13": {
-        "tiers": {
-          "a": 0.5073250893268897,
-          "b": 3.4,
-          "c": 4.2,
-          "d": 7.5
-        },
-        "tiers_derived": {
-          "fit": 0.5073,
-          "ceil": 5,
-          "B": 2.0049,
-          "C": 3.5024
-        },
-        "chrome_cover": {
-          "whole": 0.0355,
-          "layers": 0.8343,
-          "card": 0.1883,
-          "peek": 0.1883,
-          "half": 0.5
-        }
-      },
-      "pixel7": {
-        "tiers": {
-          "a": 0.5864953027604978,
-          "b": 3.4,
-          "c": 4.2,
-          "d": 7.5
-        },
-        "tiers_derived": {
-          "fit": 0.5865,
-          "ceil": 5,
-          "B": 2.0577,
-          "C": 3.5288
-        },
-        "chrome_cover": {
-          "whole": 0.0255,
-          "layers": 0.8689,
-          "card": 0.149,
-          "peek": 0.149,
-          "half": 0.5
-        }
-      },
-      "landscape": {
-        "tiers": {
-          "a": 1.1,
-          "b": 3.4,
-          "c": 4.2,
-          "d": 7.5
-        },
-        "tiers_derived": {
-          "fit": 1.1,
-          "ceil": 5,
-          "B": 2.4,
-          "C": 3.7
-        },
-        "chrome_cover": {
-          "whole": 0.027,
-          "layers": 0.4174,
-          "card": 0.183,
-          "peek": 0.183,
-          "half": 0.4158
-        }
-      },
-      "desktop": {
-        "tiers": {
-          "a": 2.35,
-          "b": 3.4,
-          "c": 4.2,
-          "d": 7.5
-        },
-        "tiers_derived": {
-          "fit": 2.35,
-          "ceil": 6,
-          "B": 3.5667,
-          "C": 4.7833
-        },
-        "chrome_cover": {
-          "whole": 0.0513,
-          "layers": 0.2439,
-          "card": 0.2731,
-          "peek": "no-sheet",
-          "half": "no-sheet"
-        }
-      },
-      "desktop2x": {
-        "tiers": {
-          "a": 2.6,
-          "b": 3.4,
-          "c": 4.2,
-          "d": 7.5
-        },
-        "tiers_derived": {
-          "fit": 2.6,
-          "ceil": 5,
-          "B": 3.4,
-          "C": 4.2
-        },
-        "chrome_cover": {
-          "whole": 0.0414,
-          "layers": 0.1973,
-          "card": 0.256,
-          "peek": "no-sheet",
-          "half": "no-sheet"
-        }
-      }
+ "version": 1,
+ "atlas": {
+  "date": "2026-12-26",
+  "item": "Mobile 9",
+  "review": "docs/mobile/reviews/mobile-9.json",
+  "capture": "docs/mobile/captures/review-mobile-9.json",
+  "atlas_sha": "5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9",
+  "note": "The atlas lane final reference (G9; FM8 reads chrome_cover.whole on the phones, target at or below 12%). tiers are ATLAS.tiers() per profile from the review capture, which passed the combined acceptance (desktop and desktop2x screenshots within the lane invariants). Staged Pages replay under /annals-kingdom/ on 2026-12-26: sim epeshu pop 10405 treasury 20431 and tamar1374 Githeros pop 9108 treasury 3176 after the smoke, atlas 226 marks on a phone and a desktop, no console errors.",
+  "profiles": {
+   "iphone13": {
+    "tiers": {
+     "a": 0.5073250893268897,
+     "b": 3.4,
+     "c": 4.2,
+     "d": 7.5
+    },
+    "tiers_derived": {
+     "fit": 0.5073,
+     "ceil": 5,
+     "B": 2.0049,
+     "C": 3.5024
+    },
+    "chrome_cover": {
+     "whole": 0.0355,
+     "layers": 0.8343,
+     "card": 0.1883,
+     "peek": 0.1883,
+     "half": 0.5
     }
-  },
-  "sim": null
+   },
+   "pixel7": {
+    "tiers": {
+     "a": 0.5864953027604978,
+     "b": 3.4,
+     "c": 4.2,
+     "d": 7.5
+    },
+    "tiers_derived": {
+     "fit": 0.5865,
+     "ceil": 5,
+     "B": 2.0577,
+     "C": 3.5288
+    },
+    "chrome_cover": {
+     "whole": 0.0255,
+     "layers": 0.8689,
+     "card": 0.149,
+     "peek": 0.149,
+     "half": 0.5
+    }
+   },
+   "landscape": {
+    "tiers": {
+     "a": 1.1,
+     "b": 3.4,
+     "c": 4.2,
+     "d": 7.5
+    },
+    "tiers_derived": {
+     "fit": 1.1,
+     "ceil": 5,
+     "B": 2.4,
+     "C": 3.7
+    },
+    "chrome_cover": {
+     "whole": 0.027,
+     "layers": 0.4174,
+     "card": 0.183,
+     "peek": 0.183,
+     "half": 0.4158
+    }
+   },
+   "desktop": {
+    "tiers": {
+     "a": 2.35,
+     "b": 3.4,
+     "c": 4.2,
+     "d": 7.5
+    },
+    "tiers_derived": {
+     "fit": 2.35,
+     "ceil": 6,
+     "B": 3.5667,
+     "C": 4.7833
+    },
+    "chrome_cover": {
+     "whole": 0.0513,
+     "layers": 0.2439,
+     "card": 0.2731,
+     "peek": "no-sheet",
+     "half": "no-sheet"
+    }
+   },
+   "desktop2x": {
+    "tiers": {
+     "a": 2.6,
+     "b": 3.4,
+     "c": 4.2,
+     "d": 7.5
+    },
+    "tiers_derived": {
+     "fit": 2.6,
+     "ceil": 5,
+     "B": 3.4,
+     "C": 4.2
+    },
+    "chrome_cover": {
+     "whole": 0.0414,
+     "layers": 0.1973,
+     "card": 0.256,
+     "peek": "no-sheet",
+     "half": "no-sheet"
+    }
+   }
+  }
+ },
+ "sim": {
+  "date": "2026-12-27",
+  "item": "Mobile 14",
+  "review": "docs/mobile/reviews/mobile-14.json",
+  "capture": "docs/mobile/captures/review-mobile-14.json",
+  "sim_sha": "46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00",
+  "note": "The sim lane final reference (G14). The review capture passed the combined acceptance of D4, S-U1..S-U10, D8, D10 and M14-F1 against rebase-1401 (0 failing, desktop and desktop2x screenshots within the lane invariants) and the UG3 live-loop record (every segment equal to simDays on both seeds). The sim_after_mobile_pass features are grep-confirmed in index.html (street1_ready). Shipped as v0.12.0-alpha.7; staged Pages replay under /annals-kingdom/ on 2026-12-27: epeshu pop 10405 treasury 20431 and tamar1374 Githeros pop 9108 treasury 3176, atlas 226 marks on a phone and a desktop, no console errors. Street 1 freezes under ?dc=desktop.",
+  "profiles": {
+   "iphone13": {
+    "device": {
+     "cls": "phone",
+     "rung": 0,
+     "frame_cap": 30,
+     "ladder_step": 0,
+     "pixel_ratio": 1.6,
+     "antialias": false
+    },
+    "first_load": {
+     "bytes": 1027657,
+     "requests": 4
+    },
+    "targets_under_44": {
+     "count": 0,
+     "total": 14,
+     "ratio": 0
+    },
+    "top_occupancy": {
+     "px": 64,
+     "frac": 0.096,
+     "who": "hud"
+    },
+    "reach_max": 2,
+    "ledger": {
+     "open": true,
+     "cover": 0.441,
+     "under44": 0
+    },
+    "hidden": {
+     "days_advanced_while_hidden": 0,
+     "pauses_when_hidden": true
+    },
+    "seeds": {
+     "epeshu": {
+      "fingerprint": "250ed457bfe3fe17ca33208aba1a60902e82ba0c7932a42ed72c4f910cf571c7",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     },
+     "tamar1374": {
+      "fingerprint": "432a933bbd84d2d86de39d7c9806a3ee054e382e3c36e1e4573f24583a9eec3a",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     }
+    }
+   },
+   "pixel7": {
+    "device": {
+     "cls": "phone",
+     "rung": 0,
+     "frame_cap": 30,
+     "ladder_step": 0,
+     "pixel_ratio": 1.6,
+     "antialias": false
+    },
+    "first_load": {
+     "bytes": 1027657,
+     "requests": 4
+    },
+    "targets_under_44": {
+     "count": 0,
+     "total": 14,
+     "ratio": 0
+    },
+    "top_occupancy": {
+     "px": 64,
+     "frac": 0.076,
+     "who": "hud"
+    },
+    "reach_max": 2,
+    "ledger": {
+     "open": true,
+     "cover": 0.442,
+     "under44": 0
+    },
+    "hidden": {
+     "days_advanced_while_hidden": 0,
+     "pauses_when_hidden": true
+    },
+    "seeds": {
+     "epeshu": {
+      "fingerprint": "250ed457bfe3fe17ca33208aba1a60902e82ba0c7932a42ed72c4f910cf571c7",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     },
+     "tamar1374": {
+      "fingerprint": "432a933bbd84d2d86de39d7c9806a3ee054e382e3c36e1e4573f24583a9eec3a",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     }
+    }
+   },
+   "landscape": {
+    "device": {
+     "cls": "phone",
+     "rung": 0,
+     "frame_cap": 30,
+     "ladder_step": 0,
+     "pixel_ratio": 1.6,
+     "antialias": false
+    },
+    "first_load": {
+     "bytes": 1027657,
+     "requests": 4
+    },
+    "targets_under_44": {
+     "count": 0,
+     "total": 20,
+     "ratio": 0
+    },
+    "top_occupancy": {
+     "px": 63,
+     "frac": 0.185,
+     "who": "hud"
+    },
+    "reach_max": 2,
+    "ledger": {
+     "open": true,
+     "cover": 0.3,
+     "under44": 0
+    },
+    "hidden": {
+     "days_advanced_while_hidden": 0,
+     "pauses_when_hidden": true
+    },
+    "seeds": {
+     "epeshu": {
+      "fingerprint": "250ed457bfe3fe17ca33208aba1a60902e82ba0c7932a42ed72c4f910cf571c7",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     },
+     "tamar1374": {
+      "fingerprint": "432a933bbd84d2d86de39d7c9806a3ee054e382e3c36e1e4573f24583a9eec3a",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     }
+    }
+   },
+   "desktop": {
+    "device": {
+     "cls": "desktop",
+     "rung": 0,
+     "frame_cap": 0,
+     "ladder_step": 0,
+     "pixel_ratio": 1,
+     "antialias": true
+    },
+    "first_load": {
+     "bytes": 1027657,
+     "requests": 4
+    },
+    "targets_under_44": {
+     "count": 20,
+     "total": 20,
+     "ratio": 1
+    },
+    "top_occupancy": {
+     "px": 98,
+     "frac": 0.128,
+     "who": "drawerHandle"
+    },
+    "reach_max": 2,
+    "ledger": {
+     "open": true,
+     "cover": 0.141,
+     "under44": 16
+    },
+    "hidden": {
+     "days_advanced_while_hidden": 0,
+     "pauses_when_hidden": true
+    },
+    "seeds": {
+     "epeshu": {
+      "fingerprint": "250ed457bfe3fe17ca33208aba1a60902e82ba0c7932a42ed72c4f910cf571c7",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     },
+     "tamar1374": {
+      "fingerprint": "432a933bbd84d2d86de39d7c9806a3ee054e382e3c36e1e4573f24583a9eec3a",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     }
+    }
+   },
+   "desktop2x": {
+    "device": {
+     "cls": "desktop",
+     "rung": 0,
+     "frame_cap": 0,
+     "ladder_step": 0,
+     "pixel_ratio": 2,
+     "antialias": true
+    },
+    "first_load": {
+     "bytes": 1027657,
+     "requests": 4
+    },
+    "targets_under_44": {
+     "count": 20,
+     "total": 20,
+     "ratio": 1
+    },
+    "top_occupancy": {
+     "px": 98,
+     "frac": 0.109,
+     "who": "drawerHandle"
+    },
+    "reach_max": 2,
+    "ledger": {
+     "open": true,
+     "cover": 0.114,
+     "under44": 16
+    },
+    "hidden": {
+     "days_advanced_while_hidden": 0,
+     "pauses_when_hidden": true
+    },
+    "seeds": {
+     "epeshu": {
+      "fingerprint": "250ed457bfe3fe17ca33208aba1a60902e82ba0c7932a42ed72c4f910cf571c7",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     },
+     "tamar1374": {
+      "fingerprint": "432a933bbd84d2d86de39d7c9806a3ee054e382e3c36e1e4573f24583a9eec3a",
+      "dayTicked": 474,
+      "live_equal": {
+       "default": true,
+       "ladder": true,
+       "hidden": true,
+       "phone_cap": true
+      }
+     }
+    }
+   }
+  }
+ }
 }

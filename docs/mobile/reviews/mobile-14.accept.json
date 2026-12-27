@@ -207,7 +207,7 @@
     "sim.landscape.chrome_cover.half"
   ],
   "declared_first_view_growth": {
-    "bytes": 344576,
+    "bytes": 345344,
     "requests": 4
   },
   "declared_clock_lines": [],
@@ -246,7 +246,8 @@
     "docs/mobile/accept/S-U7.json",
     "docs/mobile/accept/S-U8.json",
     "docs/mobile/accept/S-U9.json",
-    "docs/mobile/accept/S-U10.json"
+    "docs/mobile/accept/S-U10.json",
+    "docs/mobile/accept/M14-F1.json"
   ],
   "checks": [
     {
@@ -825,12 +826,6 @@
       "op": "==",
       "value": 0,
       "was": 18
-    },
-    {
-      "key": "repo.keydown.sha",
-      "op": "==",
-      "value": "5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21",
-      "was": "5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21"
     },
     {
       "key": "sim.iphone13.renderer.antialias",
@@ -1545,24 +1540,6 @@
       "was": 4
     },
     {
-      "key": "sim.iphone13.renderer.pixelRatio",
-      "op": "==",
-      "value": 1.6,
-      "was": 1.6
-    },
-    {
-      "key": "sim.iphone13.renderer.size",
-      "op": "deep-equals",
-      "value": [
-        390,
-        664
-      ],
-      "was": [
-        390,
-        664
-      ]
-    },
-    {
       "key": "sim.iphone13.env.canvas",
       "op": "deep-equals",
       "value": [
@@ -1627,24 +1604,6 @@
       "op": "==",
       "value": 4,
       "was": 4
-    },
-    {
-      "key": "sim.pixel7.renderer.pixelRatio",
-      "op": "==",
-      "value": 1.6,
-      "was": 1.6
-    },
-    {
-      "key": "sim.pixel7.renderer.size",
-      "op": "deep-equals",
-      "value": [
-        412,
-        839
-      ],
-      "was": [
-        412,
-        839
-      ]
     },
     {
       "key": "sim.pixel7.env.canvas",
@@ -1713,24 +1672,6 @@
       "was": 4
     },
     {
-      "key": "sim.landscape.renderer.pixelRatio",
-      "op": "==",
-      "value": 1.6,
-      "was": 1.6
-    },
-    {
-      "key": "sim.landscape.renderer.size",
-      "op": "deep-equals",
-      "value": [
-        844,
-        340
-      ],
-      "was": [
-        844,
-        340
-      ]
-    },
-    {
       "key": "sim.landscape.env.canvas",
       "op": "deep-equals",
       "value": [
@@ -1797,24 +1738,6 @@
       "was": 4
     },
     {
-      "key": "sim.desktop.renderer.pixelRatio",
-      "op": "==",
-      "value": 1,
-      "was": 1
-    },
-    {
-      "key": "sim.desktop.renderer.size",
-      "op": "deep-equals",
-      "value": [
-        1366,
-        768
-      ],
-      "was": [
-        1366,
-        768
-      ]
-    },
-    {
       "key": "sim.desktop.env.canvas",
       "op": "deep-equals",
       "value": [
@@ -1879,24 +1802,6 @@
       "op": "==",
       "value": 4,
       "was": 4
-    },
-    {
-      "key": "sim.desktop2x.renderer.pixelRatio",
-      "op": "==",
-      "value": 2,
-      "was": 2
-    },
-    {
-      "key": "sim.desktop2x.renderer.size",
-      "op": "deep-equals",
-      "value": [
-        1440,
-        900
-      ],
-      "was": [
-        1440,
-        900
-      ]
     },
     {
       "key": "sim.desktop2x.env.canvas",
@@ -2069,20 +1974,20 @@
     {
       "key": "sim.iphone13.first_load.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.iphone13.first_load.max_asset.bytes",
       "op": "<=",
-      "value": 760004,
-      "was": 757956
+      "value": 759914,
+      "was": 759146
     },
     {
       "key": "sim.iphone13.first_load.by_cat.html_other.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.iphone13.first_load.requests",
@@ -2091,28 +1996,66 @@
       "was": 4
     },
     {
+      "key": "sim.iphone13.renderer.pixelRatio",
+      "op": "==",
+      "value": 1.6,
+      "was": 1.6
+    },
+    {
+      "key": "sim.iphone13.renderer.size",
+      "op": "deep-equals",
+      "value": [
+        390,
+        664
+      ],
+      "was": [
+        390,
+        664
+      ]
+    },
+    {
+      "key": "sim.iphone13.device.rung",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "sim.iphone13.device.ladder_step",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
       "key": "sim.iphone13.shot_diff",
       "op": "<=",
       "value": 0.005,
-      "ref": "rebase-30"
+      "ref": "after-S-U10"
+    },
+    {
+      "key": "sim.iphone13.metrics",
+      "op": "deep-equals",
+      "ref": "after-S-U10",
+      "except": [
+        "declared_change_keys"
+      ]
     },
     {
       "key": "sim.pixel7.first_load.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.pixel7.first_load.max_asset.bytes",
       "op": "<=",
-      "value": 760004,
-      "was": 757956
+      "value": 759914,
+      "was": 759146
     },
     {
       "key": "sim.pixel7.first_load.by_cat.html_other.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.pixel7.first_load.requests",
@@ -2121,28 +2064,66 @@
       "was": 4
     },
     {
+      "key": "sim.pixel7.renderer.pixelRatio",
+      "op": "==",
+      "value": 1.6,
+      "was": 1.6
+    },
+    {
+      "key": "sim.pixel7.renderer.size",
+      "op": "deep-equals",
+      "value": [
+        412,
+        839
+      ],
+      "was": [
+        412,
+        839
+      ]
+    },
+    {
+      "key": "sim.pixel7.device.rung",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "sim.pixel7.device.ladder_step",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
       "key": "sim.pixel7.shot_diff",
       "op": "<=",
       "value": 0.005,
-      "ref": "rebase-30"
+      "ref": "after-S-U10"
+    },
+    {
+      "key": "sim.pixel7.metrics",
+      "op": "deep-equals",
+      "ref": "after-S-U10",
+      "except": [
+        "declared_change_keys"
+      ]
     },
     {
       "key": "sim.landscape.first_load.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.landscape.first_load.max_asset.bytes",
       "op": "<=",
-      "value": 760004,
-      "was": 757956
+      "value": 759914,
+      "was": 759146
     },
     {
       "key": "sim.landscape.first_load.by_cat.html_other.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.landscape.first_load.requests",
@@ -2151,28 +2132,66 @@
       "was": 4
     },
     {
+      "key": "sim.landscape.renderer.pixelRatio",
+      "op": "==",
+      "value": 1.6,
+      "was": 1.6
+    },
+    {
+      "key": "sim.landscape.renderer.size",
+      "op": "deep-equals",
+      "value": [
+        844,
+        340
+      ],
+      "was": [
+        844,
+        340
+      ]
+    },
+    {
+      "key": "sim.landscape.device.rung",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "sim.landscape.device.ladder_step",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
       "key": "sim.landscape.shot_diff",
       "op": "<=",
       "value": 0.005,
-      "ref": "rebase-30"
+      "ref": "after-S-U10"
+    },
+    {
+      "key": "sim.landscape.metrics",
+      "op": "deep-equals",
+      "ref": "after-S-U10",
+      "except": [
+        "declared_change_keys"
+      ]
     },
     {
       "key": "sim.desktop.first_load.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.desktop.first_load.max_asset.bytes",
       "op": "<=",
-      "value": 760004,
-      "was": 757956
+      "value": 759914,
+      "was": 759146
     },
     {
       "key": "sim.desktop.first_load.by_cat.html_other.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.desktop.first_load.requests",
@@ -2181,28 +2200,66 @@
       "was": 4
     },
     {
+      "key": "sim.desktop.renderer.pixelRatio",
+      "op": "==",
+      "value": 1,
+      "was": 1
+    },
+    {
+      "key": "sim.desktop.renderer.size",
+      "op": "deep-equals",
+      "value": [
+        1366,
+        768
+      ],
+      "was": [
+        1366,
+        768
+      ]
+    },
+    {
+      "key": "sim.desktop.device.rung",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "sim.desktop.device.ladder_step",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
       "key": "sim.desktop.shot_diff",
       "op": "<=",
       "value": 0.005,
-      "ref": "rebase-30"
+      "ref": "after-S-U10"
+    },
+    {
+      "key": "sim.desktop.metrics",
+      "op": "deep-equals",
+      "ref": "after-S-U10",
+      "except": [
+        "declared_change_keys"
+      ]
     },
     {
       "key": "sim.desktop2x.first_load.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.desktop2x.first_load.max_asset.bytes",
       "op": "<=",
-      "value": 760004,
-      "was": 757956
+      "value": 759914,
+      "was": 759146
     },
     {
       "key": "sim.desktop2x.first_load.by_cat.html_other.bytes",
       "op": "<=",
-      "value": 1028161,
-      "was": 1026113
+      "value": 1028071,
+      "was": 1027303
     },
     {
       "key": "sim.desktop2x.first_load.requests",
@@ -2211,26 +2268,54 @@
       "was": 4
     },
     {
+      "key": "sim.desktop2x.renderer.pixelRatio",
+      "op": "==",
+      "value": 2,
+      "was": 2
+    },
+    {
+      "key": "sim.desktop2x.renderer.size",
+      "op": "deep-equals",
+      "value": [
+        1440,
+        900
+      ],
+      "was": [
+        1440,
+        900
+      ]
+    },
+    {
+      "key": "sim.desktop2x.device.rung",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
+      "key": "sim.desktop2x.device.ladder_step",
+      "op": "==",
+      "value": 0,
+      "was": 0
+    },
+    {
       "key": "sim.desktop2x.shot_diff",
       "op": "<=",
       "value": 0.005,
-      "ref": "rebase-30"
-    },
-    {
-      "key": "sim.desktop.metrics",
-      "op": "deep-equals",
-      "ref": "rebase-30",
-      "except": [
-        "declared_change_keys"
-      ]
+      "ref": "after-S-U10"
     },
     {
       "key": "sim.desktop2x.metrics",
       "op": "deep-equals",
-      "ref": "rebase-30",
+      "ref": "after-S-U10",
       "except": [
         "declared_change_keys"
       ]
+    },
+    {
+      "key": "repo.keydown.sha",
+      "op": "==",
+      "value": "5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21",
+      "was": "5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21"
     },
     {
       "key": "sim.desktop.shot_diff.1-default",
@@ -2277,7 +2362,8 @@
       "docs/mobile/accept/S-U7.json",
       "docs/mobile/accept/S-U8.json",
       "docs/mobile/accept/S-U9.json",
-      "docs/mobile/accept/S-U10.json"
+      "docs/mobile/accept/S-U10.json",
+      "docs/mobile/accept/M14-F1.json"
     ],
     "browser": "159.0.8154.112",
     "bridge": null,
@@ -2579,6 +2665,11 @@
         "from": "docs/mobile/accept/S-U2.json",
         "key": "sim.iphone13.first_load.requests",
         "why": "replaced by docs/mobile/accept/S-U3.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U2.json",
+        "key": "repo.keydown.sha",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
       },
       {
         "from": "docs/mobile/accept/S-U3.json",
@@ -3482,6 +3573,16 @@
       },
       {
         "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.iphone13.renderer.pixelRatio",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.iphone13.renderer.size",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
         "key": "sim.pixel7.first_load.bytes",
         "why": "replaced by docs/mobile/accept/S-U7.json"
       },
@@ -3514,6 +3615,16 @@
         "from": "docs/mobile/accept/S-U6.json",
         "key": "sim.pixel7.net_total.by_cat.html_other.bytes",
         "why": "replaced by docs/mobile/accept/S-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.pixel7.renderer.pixelRatio",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.pixel7.renderer.size",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
       },
       {
         "from": "docs/mobile/accept/S-U6.json",
@@ -3552,6 +3663,16 @@
       },
       {
         "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.landscape.renderer.pixelRatio",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.landscape.renderer.size",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
         "key": "sim.desktop.first_load.bytes",
         "why": "replaced by docs/mobile/accept/S-U7.json"
       },
@@ -3587,6 +3708,16 @@
       },
       {
         "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.desktop.renderer.pixelRatio",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.desktop.renderer.size",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
         "key": "sim.desktop2x.first_load.bytes",
         "why": "replaced by docs/mobile/accept/S-U7.json"
       },
@@ -3619,6 +3750,16 @@
         "from": "docs/mobile/accept/S-U6.json",
         "key": "sim.desktop2x.net_total.by_cat.html_other.bytes",
         "why": "replaced by docs/mobile/accept/S-U7.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.desktop2x.renderer.pixelRatio",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U6.json",
+        "key": "sim.desktop2x.renderer.size",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
       },
       {
         "from": "docs/mobile/accept/S-U7.json",
@@ -3989,6 +4130,141 @@
         "from": "docs/mobile/accept/S-U9.json",
         "key": "sim.desktop2x.shot_diff",
         "why": "replaced by docs/mobile/accept/S-U10.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.iphone13.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.iphone13.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.iphone13.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.iphone13.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.iphone13.shot_diff",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.pixel7.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.pixel7.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.pixel7.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.pixel7.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.pixel7.shot_diff",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.landscape.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.landscape.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.landscape.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.landscape.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.landscape.shot_diff",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop.shot_diff",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop2x.first_load.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop2x.first_load.max_asset.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop2x.first_load.by_cat.html_other.bytes",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop2x.first_load.requests",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop2x.shot_diff",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop.metrics",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
+      },
+      {
+        "from": "docs/mobile/accept/S-U10.json",
+        "key": "sim.desktop2x.metrics",
+        "why": "replaced by docs/mobile/accept/M14-F1.json"
       }
     ],
     "invariants": 4
