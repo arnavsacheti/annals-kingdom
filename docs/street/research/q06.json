@@ -1,0 +1,249 @@
+{
+ "qid": "q06",
+ "claims": [
+  {
+   "id": "q06-c01",
+   "text": "There are exactly 12 building archetypes, ARCH 0..11: HOUSE, LONGHOUSE, SHOP, SMITHY, MILL, GRANARY, TAVERN, TEMPLE, WAREHOUSE, TOWER, WALL, KEEP. buildArch(t,tier,rng) returns {gb, dims}, with dims = {sx, sz, h, col} only; door and window positions are baked into the triangles and are not returned.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const ARCH = { HOUSE:0, LONGHOUSE:1, SHOP:2, SMITHY:3, MILL:4, GRANARY:5, TAVERN:6, TEMPLE:7, WAREHOUSE:8, TOWER:9, WALL:10, KEEP:11 };"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c02",
+   "text": "Tier materials: wallColFor gives wattle at tier <=1, plaster or plaster2 (0.7/0.3) at tier 2 and stoneWall or stoneWall2 (0.6/0.4) at tier 3, each jittered. roofColFor gives thatch, shingle and slate pairs for the same tiers.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(tier<=1) return jit(rng, hexRGB(PAL.wattle), 0.06);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c03",
+   "text": "Several archetypes override the tier palette: LONGHOUSE roofs are thatch below tier 3; GRANARY uses its own body colour and a tier-1 roof; WALL, TOWER and KEEP use wallStone/keepStone, and only WALL at tier>=3 is brightened (x1.18, 'marble-pale'). Timber framing appears on HOUSE at tier 2 only, on SHOP at tier>=2 and on the TAVERN upper storey at tier>=2.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const base = tier>=3 ? shade(hexRGB(PAL.wallStone), 1.18) : hexRGB(PAL.wallStone);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c04",
+   "text": "Tiers come from generation: ordinary buildings take clamp(round(tierBase + jitter),1,3) with tierBase 2 capital, 1.5 town, 1 otherwise; buildings added mid-sim take clamp(round(1 + prosperity*1.6 + jitter),1,3); walls and towers take 3 in any capital and 2 elsewhere; KEEP is 3; MILL is 2; TEMPLE is 3 in a capital, else 2. So a tier-3 pale WALL is a property of every capital, not only of Epēshu.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const tierBase = s.kind==='capital' ? 2 : s.kind==='town' ? 1.5 : 1;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c05",
+   "text": "Triangles per building (min-max over 200 keyed draws): HOUSE t1 24-26, t2 98-104, t3 38-44; LONGHOUSE 30; SHOP t1 42, t2/t3 112; SMITHY 34; MILL 26; GRANARY 56; TAVERN t1 58, t2/t3 146; TEMPLE 60; WAREHOUSE 34; TOWER 35; WALL 70; KEEP 268.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node script (throwaway) that evals index.html's buildArch, its gb* helpers, PAL, ARCH, makeStream/sfc32/xmur3 and runs buildArch(t,tier,makeStream('q06:'+t+':'+tier+':'+i)) for i<200, counting gb.p.length/9 triangles and gb.g>0 vertices/6"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c06",
+   "text": "ARCH_CACHE is one module-level Map keyed t*10+tier (no settlement or culture in the key). The first 4 calls for a key build a new variant from the rng passed in; every later call consumes one draw and returns one of those 4. It is cleared only at reforge.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const key = t*10+tier;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c07",
+   "text": "Epēshu-only marble (ST12) cannot come from the shared variants as they stand: the cache key has no settlement, and wall colour is baked into the variant's vertex colours, so a marble palette needs its own cache key or a per-append colour remap for Epēshu, keeping the number of rng draws unchanged.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const v = archVariant(b.t, b.tier, rng);"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q06-c08",
+   "text": "A building's variant is not stored on the building record. buildSettlementMeshes re-picks every building from W.rng.det on each rebuild, so shapes and colours can change at a rebuild, and a later near-only builder cannot recover which variant (door, window, roof form) stands on a plot. Detail that must match the walls needs the variant and dims captured at append time (assigning them consumes no randomness), or a mesh rebuilt whenever meshHi is.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const v = archVariant(b.t, b.tier, rng);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c09",
+   "text": "Windows are flat quads 0.045 off the wall in the single window colour 0x2f2b26, with a per-window glow phase in the aGlow vertex attribute (mostly rr(rng,0.15,1) or rr(rng,0.2,1); the two lower TOWER slits have 0 and never light). No frames, mullions or interiors exist. Lit window quads per building: HOUSE t1 1-2, t2/t3 3-6; LONGHOUSE 4; SHOP 3; SMITHY 1; MILL 2; GRANARY 0; TAVERN t1 6, t2/t3 15; TEMPLE 7; WAREHOUSE 6; TOWER 1; WALL 0; KEEP 8.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node script (throwaway) that evals index.html's buildArch, its gb* helpers, PAL, ARCH, makeStream/sfc32/xmur3 and runs buildArch(t,tier,makeStream('q06:'+t+':'+tier+':'+i)) for i<200, counting gb.p.length/9 triangles and gb.g>0 vertices/6; index.html :: function gbWindow(gb, x, y, z, w, h, nx, nz, glowPhase){"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c10",
+   "text": "Night glow is in the shared world shader: where vGlow>0.01 it adds emissive (1.0,0.70,0.38) * uNightG * (0.8+0.2*sin(uTimeG*2.3+vGlow*47)) * 1.35. A near mesh on MAT.world gets it by writing aGlow, with no new material or per-frame code.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: totalEmissiveRadiance += vec3(1.0, 0.70, 0.38) * (uNightG * flick * 1.35);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c11",
+   "text": "Windows do not light at the drawn dark hour: uNightG = clamp01(-sunElev/0.10), while darkHour is non-zero only when sunElev>0 (it is multiplied by clamp01(sunElev*6)). SV2 (tod dark) therefore shows unlit windows unless street code adds its own lamp term.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const night = clamp01(-sunElev/0.10);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c12",
+   "text": "The far mesh meshLo is one box per building with no windows, doors or glow (gbBox passes no glow), casts but does not receive shadow. meshHi/meshLo swap by camera distance to the settlement centre with hysteresis: to lo above 2400, back to hi below 2200.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: gbBox(lo, b.x, gy, b.z, v.dims.sx*b.sc"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c13",
+   "text": "A near-only mesh must not be appended into meshHi: meshHi is the whole settlement (buildings, props, ruins, pier) as one geometry, drawn whenever the camera is within 2200-2400, and disposed and rebuilt whole when the settlement is queued (one settlement per 700 ms). It must be its own scene mesh with its own near-distance visibility, and be rebuilt or invalidated when its settlement is in W.rebuildQueue.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c14",
+   "text": "Because buildSettlementMeshes and archVariant draw from the shared W.rng.det in a render-timed order, street detail must not call archVariant or buildArch with W.rng.det (it would shift later variants); per ST4 it takes a keyed makeStream(W.seed+':st:'+cls+':'+id+':'+day).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function archVariant(t, tier, rng){"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c15",
+   "text": "There are exactly four new THREE.InstancedMesh sites, all on MAT.world: trees (one mesh per species per non-empty chunk), rocks (one global mesh), sheep (one global mesh) and birds (one mesh, 22 instances). All four set instance colours.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -n 'new THREE.InstancedMesh' index.html  (4 hits: buildFloraMeshes x2, buildAmbient x2)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c16",
+   "text": "instanceColor rule: every InstancedMesh sharing MAT.world must carry instanceColor. r128 mechanism: setProgram re-selects the program on an instanced/non-instanced change but never on an instanceColor change, so a colourless instanced mesh drawn after a coloured one reuses the USE_INSTANCING_COLOR program, and setupVertexAttributes then calls attributes.get(null), which throws a TypeError. Drawn in the other order, the colours are silently ignored.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "npm pack three@0.128.0 && tar xzf; sed -n over package/build/three.js: setProgram (needsProgramChange list), updateCommonMaterialProperties (no instancingColor), name === 'instanceColor' -> attributes.get(object.instanceColor), WebGLAttributes get() reads attribute.isInterleavedBufferAttribute; index.html :: every InstancedMesh sharing MAT.world MUST carry"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c17",
+   "text": "setColorAt allocates a zero-filled Float32Array of count*3 on first use, so any instance slot left uncoloured renders black: a street pool must colour every slot at creation, including spare capacity it may raise mesh.count into.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "npm pack three@0.128.0 && tar xzf; sed -n over package/build/three.js: InstancedMesh.prototype.setColorAt (new Float32Array(this.count * 3))"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c18",
+   "text": "Mixing instanced and non-instanced meshes on the one MAT.world makes r128 call getProgram (parameter and cache-key build) at every draw-order transition between them. Each added street InstancedMesh adds possible transitions, which argues for one pooled mesh per prop type rather than one per block.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "npm pack three@0.128.0 && tar xzf; sed -n over package/build/three.js: setProgram: object.isInstancedMesh && materialProperties.instancing === false, and the converse"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q06-c19",
+   "text": "r128 culls a mesh by its base geometry's bounding sphere times matrixWorld, ignoring instance matrices. So each InstancedMesh needs frustumCulled=false plus a manual test (or a geometry-level boundingSphere that encloses all instances), while ordinary near meshes can keep default culling.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "npm pack three@0.128.0 && tar xzf; sed -n over package/build/three.js: Frustum.intersectsObject (geometry.boundingSphere applyMatrix4(object.matrixWorld))"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c20",
+   "text": "Only tree chunks are culled by hand: updateLOD tests each chunk's userData.sphere (radius chunkW*0.75+300) against the camera frustum. A chunk hidden this way also drops out of the shadow pass.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c21",
+   "text": "Rocks are never culled: one InstancedMesh with frustumCulled=false and castShadow=true, not in W.chunks, so all instances (8 triangles each) are submitted to the colour pass and, when shadows are on, to the shadow pass every frame.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const mesh = new THREE.InstancedMesh(rockGeo, MAT.world, W.flora.rocks.length);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c22",
+   "text": "Sheep are never culled: one mesh, frustumCulled=false, castShadow=true. At most 7 flocks of 5-9 (<=63 instances, 18 triangles each, <=1134 triangles) are drawn at every camera radius; only their movement stops at CAM.radius >= 2200.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(W.sheepMesh && CAM.radius < 2200){"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c23",
+   "text": "Birds are never culled: 22 instances of 2 triangles (44 triangles), frustumCulled=false, no castShadow set, matrices rewritten every frame at any radius and scaled 1-3 with CAM.radius.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: W.birdMesh.frustumCulled = false;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c24",
+   "text": "The sheep wander uses the ambient unseeded generator and frame dt inside ambientFrame (presentation only). It is not a pattern for street code, which ST3/ST4 bind to keyed streams and ST.t.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(sh.t <= 0){ sh.t = 4 + Math.random()*7; sh.a = Math.random()*6.28; }"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q06-c25",
+   "text": "disposeScene disposes geometries and non-shared materials only; it never calls InstancedMesh.dispose(), which is what r128 listens for to free instanceMatrix/instanceColor buffers. Street instanced pools should call mesh.dispose() on reforge or eviction.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "npm pack three@0.128.0 && tar xzf; sed -n over package/build/three.js: WebGLObjects onInstancedMeshDispose; index.html :: function disposeScene(){"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q06-c26",
+   "text": "Frozen street-off baseline for the draw budget: SV1 22 calls and 886726 triangles, SV7 25 calls and 1301344 triangles, SV9 112 calls and 1788719 triangles.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/gates/baseline.json#views"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "Instance counts of rocks (and so their triangle cost) on epeshu and tamar1374 were not measured: street-probe.js exposes no flora counts.",
+  "How many buildings of each ARCH and tier stand inside Epēshu, and so the triangle cost of near-only facade detail there, was not measured (no probe flag reads s.buildings).",
+  "The instanceColor crash and the program re-selection cost were read from three r128 source, not reproduced or timed in a browser; the CPU cost per instanced/non-instanced transition is unknown.",
+  "No Blue Temple facade exists in geometry (only the templeName string; the temple uses the generic TEMPLE archetype); whether the generated temple stands on Wood Quay's northern edge was not established.",
+  "Door positions for HOUSE (random x inside buildArch) are not exposed; how a near-only lintel layer learns them needs a design choice (extend dims, or draw its own door over the old one).",
+  "No measured draw-call or triangle budget for added near-only meshes on any device class."
+ ],
+ "summary": "Facades are flat vertex-colour quads from 12 archetypes x 3 tiers, 4 cached variants per key that are re-picked at every settlement rebuild, with shader night glow that stays off at the dark hour. Four InstancedMesh sites share MAT.world (instanceColor mandatory); only tree chunks are culled, so rocks, sheep and birds are always submitted. Near-only detail must be its own mesh outside meshHi, with variant identity captured at append time.",
+ "date": "2026-12-27"
+}

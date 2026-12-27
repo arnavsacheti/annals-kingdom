@@ -1,0 +1,212 @@
+{
+ "qid": "q05",
+ "claims": [
+  {
+   "id": "q05-c01",
+   "text": "s.streets entries hold only {pts, w}: no class, name or id. Widths in m: spokes 4.2 (village) or 5.2, inner ring 4.2, capital outer ring 3.8, radial lanes 3.4, village lanes 3.2; sim growth later appends further 3.2 lanes. Point spacing is resampled at about 14-16 m.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: s.streets.push({pts:path, w: s.kind==='village'?4.2:5.2}); ; index.html :: s.streets.push({pts:lane, w:3.2});"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c02",
+   "text": "At epeshu day 120, Epēshu (R 265) has 21 streets, 5844 m in all (2 at 5.2, 1 at 4.2, 1 at 3.8, 10 at 3.4, 7 at 3.2). The realm has 19 settlements (1 capital, 5 towns, 13 villages). tamar1374 has 16 (1, 6, 9), and its capital Githeros has 16 streets, 5078 m.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) | NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"tamar1374:120:largest-settlement:30:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors [])"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c03",
+   "text": "A building record is exactly {t, x, z, ry, tier, sc}: no id and no y. t is ARCH 0..11 (HOUSE..KEEP, with WALL 10 and TOWER 9 in the same array), tier is 1..3, and sc was 0.92-1.15 in the measured worlds. Epēshu at day 120 holds 452 records, 55 wall runs and 10 towers among them.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (keys, byType, byTier, scRange) ; index.html :: const ARCH = { HOUSE:0, LONGHOUSE:1"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c04",
+   "text": "The index in s.buildings is not a stable id: the sim removes entries with splice (decay, fire, other losses) and appends on growth. A street stream keyed per building needs another stable id, for example one derived from x,z (a suggestion).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(at >= 0){ s.buildings.splice(at, 1); removed++; } ; index.html :: s.buildings.splice(s.buildings.indexOf(b), 1);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c05",
+   "text": "s.gates holds bearings in radians from the settlement centre, one per distinct wall edge opened, not positions. It exists only after buildTownWall: the capital and towns with pop > 650 at forge, other towns later in sim time. A gate's position is the midpoint of the wall edge whose bearing is nearest.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(best>=0 && !gateEdges.has(best)){ gateEdges.add(best); s.gates.push(ea); } ; index.html :: buildTownWall(s, R, true);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c06",
+   "text": "A gate is a whole omitted wall edge, far wider than any street: 56-110 m in the walled towns of both seeds (Epēshu: one gate, 102.3 m, for 2 road entries; Githeros: four of about 103-105 m). Gate leaves as ST5 describes them have no existing opening of door width to hang in.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view <the two views above> with the gate-edge hook (gapLen = length of each gate edge, gate edge chosen as buildTownWall does) ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors [])"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c07",
+   "text": "buildWalls, which would draw gate towers and a lintel, is defined but never called. The drawn circuit is only the WALL and TOWER pieces in s.buildings, so no gatehouse is drawn today.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -n 'buildWalls' index.html -> one hit, the definition at line 3270 ; index.html :: // walls now live in s.buildings as WALL/TOWER pieces"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c08",
+   "text": "Some road polylines cross the wall outside the gate edges: 2 crossings at Epēshu (and 0 through its gate edge) and 2 at Aldrāshos (tamar1374). Caravans follow routes built from these roads, so gate dressing cannot assume all traffic passes a gate.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view <the two views above> with the gate-edge hook (segment intersection of W.roads pts with s.wall edges: roadCrossGate / roadCrossNonGate) ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors [])"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q05-c09",
+   "text": "The 'market reserve (dd<0.30)' is a trade rule, not a space kept clear: within 0.30*s.R of the centre non-village lots become mostly shops, houses and taverns (dd<0.14 shop-heavy), except dockside lots near dockPt. Villages use their own bands. Epēshu at day 120 has 45 records within 0.30*R, 6 within 0.14*R.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: // market ward: shops and taverns by the square, shop density decays outward ; NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (ward)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c10",
+   "text": "The square reserve place(s.x,s.z,26|15|7) does not keep its stated radius. canPlace looks only at the neighbouring 8 m hash cells, and the sim's growth parcels do not consult it. Epēshu has shops 9.1-16.7 m from the centre at forge (day 0) and at day 120, among 11 stalls placed 8.8-24.7 m out, so market crowds and stalls must test real footprints.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) and the same at day 0 (inReserve, stallR) ; index.html :: function hkey(x,z){ return ((x/8)|0) + ':' + ((z/8)|0); }"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c11",
+   "text": "Buildings are not guaranteed clear of streets: the centre of a non-wall building lies within half a street width of its own settlement's street centreline in 177 of 1912 records (epeshu, 50 in Epēshu) and 115 of 2080 (tamar1374); the denominators include wall pieces. Street detail and crowds need their own footprint test.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view <the two views above> with the roofsOnStreet hook ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors [])"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c12",
+   "text": "W.bridges entries are {a, b, y}: a span across a drawn river, half-length = river width/2 + 9, deck y = max(end grounds, water+2)+0.6. The drawn deck is a 5.8 m box with parapets at +/-2.85 m and overruns each end by 3 m. roadY lifts travellers to br.y within 7 m of the span.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: W.bridges.push({ a: A, b: B, ; index.html :: gbBoxRot(gb, ex.x, ex.z, ey.x, ey.z, deckY-0.7, 0.7, 5.8 ; index.html :: if(dist2d(x, z, br.a.x + dx*t, br.a.z + dz*t) < 7) y = Math.max(y, br.y);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c13",
+   "text": "epeshu has 2 bridges, both on routes: spans 27.3 m and 32.6 m, decks 2.2 m and 2.9 m above the drawn terrain at mid-span. Neither is in Epēshu: the SV4 bridge (348,-500) is nearest Sardil, 477 m off, and about 3.5 km from Epēshu. tamar1374 has 5 bridges (32-46 m), all on routes.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) | NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"tamar1374:120:largest-settlement:30:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) ; docs/street/gates/views.json SV4 x,z"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c14",
+   "text": "W.routes is keyed 'i>j' (settlement indices) with {pts, cum, dist}: shortest paths over W.roads resampled at 30 m (342 routes in epeshu, 240 in tamar1374). They do not follow s.streets: inside Epēshu route points lie 2.7-9.3 m from the nearest street centreline (median 7.7 m), with street half-widths of 2.6 m at most; Githeros median 9.2 m, max 19.1 m.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) | NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"tamar1374:120:largest-settlement:30:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (routeToStreetFirst) ; index.html :: W.routes.set(i+'>'+j, {pts:res, cum, dist:cum[cum.length-1]});"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q05-c15",
+   "text": "Road ribbons (7.8 m major, 6.0 m other) stop at 0.86*s.R and at bridge points; inside that radius only the s.streets ribbons are drawn (cobble ramp for the capital, dirt elsewhere).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){ skip=true; break; } ; index.html :: s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c16",
+   "text": "There is no quay object or geometry. The nearest things are s.dockPt (0.85*R toward the first open sea, biases lots to warehouses within 60 m), a 3.2 m plank pier built by the mesh code (sets s.pierEnd, which sea routes use) and, in Epēshu, the label 'Wood Quay'.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: s.dockPt = {x:s.x+Math.cos(da)*s.R*0.85, z:s.z+Math.sin(da)*s.R*0.85}; ; index.html :: s.pierEnd = {x:ex, z:ez}; s.pierOut = bestA; ; index.html :: {name:'Wood Quay', dx:-95, dz:-150},"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c17",
+   "text": "In Epēshu the sim's waterfront is not at the Wood Quay label: offsets from the centre (dx,dz) are label (-95,-150), dockPt (-86,208), pier end (-138,31), so dockPt is about 360 m and the pier end about 190 m from the label. A quay drawn at Wood Quay (SV8) would have to be placed by street code.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (dock, pier)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c18",
+   "text": "Street ground: hAt is bilinear over the sim heightfield, whose sample spacing is W_SIZE/(N-1) = 11.734 m (CELL = W_SIZE/N = 11.719 m; '11.72 m' is nominal). The drawn terrain is a separate 576-vertex mesh at 15.65 m spacing with triangular interpolation, so hAt is not the visible surface between vertices.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function gridToWorld(i){ return (i/(N-1) - 0.5) * W_SIZE; } ; index.html :: const geo = new THREE.PlaneGeometry(W_SIZE, W_SIZE, RES-1, RES-1);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c19",
+   "text": "Gap between the drawn mesh and hAt, |mesh - hAt| sampled every 3 m inside settlement radii: epeshu median 0.06 m, p95 2.93 m, p99 7.35 m, max 31 m; tamar1374 median 0.01 m, p95 0.14 m, p99 0.71 m, max 2.40 m.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) | NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"tamar1374:120:largest-settlement:30:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (meshMinusHAt)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c20",
+   "text": "Street ribbons sit at hAt+0.55 m (centre strip +0.05) with polygonOffset, resampled at 8 m. Sampled every 2 m along street centrelines, hAt+0.55 falls below the drawn mesh at 590 of 10388 points in epeshu (lowest -14.5 m; Epēshu itself -7.9 m) and 160 of 8520 in tamar1374 (lowest -1.18 m). This measures the ground function, not the ribbon triangles or the wet-point rule.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) | NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"tamar1374:120:largest-settlement:30:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (streetAboveMesh) ; index.html :: const y = hAt(xx,zz) + yOff;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c21",
+   "text": "Building bases use buildingGroundY = lowest hAt of five points (+/-3 m) + 0.06, so against the drawn mesh they are mostly slightly buried (median -0.59 m in epeshu, -0.13 m in tamar1374; worst -15.6 m and -2.15 m). Near facades and doors (SV6) cannot assume the ground meets the wall base.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"epeshu:120:settlement=Epēshu:2300:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) | NODE_PATH=/opt/node22/lib/node_modules node -r <tmp>/hook*.js tools/street-probe.js --cdn-dir <tmp> --view \"tamar1374:120:largest-settlement:30:0.5\" ; <tmp> preload hook that reads ANNALS.world and the scene just before the probe closes its page (observe only; index.html sha256 46046ef0...ca00, probe sha256 613f11a5...1b5f, console_errors []) (buildingBaseMinusMesh) ; index.html :: return mn + 0.06;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q05-c22",
+   "text": "For sub-cell street ground, ST2 allows only interpolation of the existing grid corners (hAt), with no new relief. Where the 15.65 m mesh differs, a street surface on hAt will float or sink by the amounts above; a lift or a draw-order offset is a render choice, not new height data (inference).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/filigree/sheet-spec.json :: Outside the window nothing is derived or invented ; index.html :: function hAt(x,z){"
+   },
+   "confidence": "medium"
+  }
+ ],
+ "gaps": [
+  "R22's window [1060,1240]..[1860,2040] is in atlas coordinates; no mapping to sim x,z was established here, so which streets fall under the no-DEM rule is not determined. Procedural seeds have no DEM of this kind at all.",
+  "No sim entity for fords, toll halts or caravan halts was found (only a toll tax counter); their positions for ST6 are undefined.",
+  "The visible z-fighting or burial of street ribbons was not checked on screen; the ground figures are numeric samples of hAt against the terrain mesh, and the cause of the 31 m and -14.5 m extremes (cliffs, the Bangeph Rock spike or other) was not traced.",
+  "Whether a water-skipped wall edge explains the non-gate road crossings at Epēshu and Aldrāshos was not checked.",
+  "Figures are for two seeds at the forge and day 120 (clock day 194.4); walls raised in sim time and grown lanes later than that were not measured."
+ ],
+ "summary": "The street data is thin but usable: s.streets is {pts,w} (3.2-5.2 m), buildings have no stable id, s.gates are bearings onto 56-110 m wall gaps with no drawn gatehouse, there is no quay or ford object, and routes do not follow streets. The market square reserve does not hold and 5.5-9% of records stand on a street. hAt (11.73 m grid) and the drawn 15.65 m terrain mesh disagree, markedly in the Epēshu realm (p95 2.9 m), so sub-cell street ground needs an explicit rule without new relief.",
+ "date": "2026-12-27"
+}

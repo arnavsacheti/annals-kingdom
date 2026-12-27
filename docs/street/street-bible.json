@@ -1,0 +1,2503 @@
+{
+ "date": "2026-12-27",
+ "fil_bible_sha256": "87df9f4a3a1f8be2a3790332032409f0151df1662c7e50d97ceb81906a531cee",
+ "tiers": {
+  "kind": "radius",
+  "bands": [
+   {
+    "tier": "T0",
+    "R_min": 9,
+    "R_max": 40
+   },
+   {
+    "tier": "T1",
+    "R_min": 40,
+    "R_max": 150
+   },
+   {
+    "tier": "T2",
+    "R_min": 150,
+    "R_max": 700
+   },
+   {
+    "tier": "T3",
+    "R_min": 700,
+    "R_max": 2400
+   },
+   {
+    "tier": "T4",
+    "R_min": 2400,
+    "R_max": 11001
+   }
+  ]
+ },
+ "classes": [
+  {
+   "id": "street_quad",
+   "label": "the near ground, streamed piece by piece",
+   "from": [
+    "tiling",
+    "refine_rule",
+    "build_budget",
+    "eviction",
+    "culling",
+    "fade_in"
+   ],
+   "state": "keyed-render",
+   "sim_source": [],
+   "key": "st:street_quad:quad.id:day",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "street_ground",
+   "label": "ruts, kerbs, thresholds and market paving",
+   "from": [
+    "street_surface",
+    "terrain_drape",
+    "near_plane",
+    "fade_in"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));",
+    "function hAt(x,z){"
+   ],
+   "key": "st:street_ground:quad.id:day",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "facade_detail",
+   "label": "doors, lintels and courses up close",
+   "from": [
+    "facades",
+    "near_plane",
+    "fade_in"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "const v = archVariant(b.t, b.tier, rng);"
+   ],
+   "key": "st:facade_detail:b.xz:day",
+   "fil_class": "built_grain",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "marble_facade",
+   "label": "the marble-pale houses of Epēshu",
+   "from": [
+    "facades",
+    "facade_materials"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "const key = t*10+tier;"
+   ],
+   "key": "st:marble_facade:b.xz:day",
+   "fil_class": "built_grain",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "landmark_facade",
+   "label": "the Blue Temple of Thobrauk",
+   "from": [
+    "facades",
+    "facade_materials"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "templeName:'the Blue Temple of Thobrauk'",
+    "{name:'Wood Quay', dx:-95, dz:-150},"
+   ],
+   "key": "",
+   "fil_class": "built_grain",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "town_gate",
+   "label": "town gates, shut at the dark hour",
+   "from": [
+    "gates_bridges_tolls",
+    "traffic"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "s.gates = [];",
+    "if(best>=0 && !gateEdges.has(best)){ gateEdges.add(best); s.gates.push(ea); }",
+    "const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "one_lane_bridge",
+   "label": "one-lane bridges, crossed in turn",
+   "from": [
+    "gates_bridges_tolls",
+    "traffic"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "W.bridges.push({ a: A, b: B,",
+    "if(dist2d(x, z, br.a.x + dx*t, br.a.z + dz*t) < 7) y = Math.max(y, br.y);"
+   ],
+   "key": "",
+   "fil_class": "structure",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "ford_stones",
+   "label": "fords and their stepping stones",
+   "from": [
+    "gates_bridges_tolls",
+    "street_surface"
+   ],
+   "state": "keyed-render",
+   "sim_source": [],
+   "key": "st:ford_stones:crossing.id:day",
+   "fil_class": "caravan_halt",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "caravan_halt",
+   "label": "caravan halts, waystations and toll halts",
+   "from": [
+    "gates_bridges_tolls",
+    "traffic"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "if((day - a.departDay) * a.speed < a.route.dist) continue;"
+   ],
+   "key": "st:caravan_halt:route.key:day",
+   "fil_class": "caravan_halt",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "caravan_near",
+   "label": "caravan strings: pack donkeys, carts and drovers",
+   "from": [
+    "traffic",
+    "agent_lod",
+    "caravan_strings",
+    "instancing",
+    "roads_and_folk"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "function routePos(route, d){",
+    "a.mesh.position.set(p.x, y, p.z);"
+   ],
+   "key": "st:caravan_near:a.trip:day",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "roads and folk",
+   "new": true
+  },
+  {
+   "id": "caravan",
+   "label": "caravans on the ways",
+   "from": [
+    "traffic",
+    "agent_lod",
+    "caravan_strings",
+    "roads_and_folk"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "AGENT_GEO.caravan = gbToGeometry(gbC);",
+    "const sc = clamp(CAM.radius/300, 1, 6)"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T3",
+   "tier_max": "T4",
+   "row": "roads and folk",
+   "new": false
+  },
+  {
+   "id": "ship",
+   "label": "ships on the sea lanes",
+   "from": [
+    "roads_and_folk"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "speed: kind==='cog' ? 480 : 300, mesh, value: 0 };"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "roads and folk",
+   "new": false
+  },
+  {
+   "id": "army",
+   "label": "hosts on the march",
+   "from": [
+    "roads_and_folk"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "function updateArmies(){"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "roads and folk",
+   "new": false
+  },
+  {
+   "id": "crowd",
+   "label": "folk in the market quarter",
+   "from": [
+    "crowds",
+    "instancing",
+    "roads_and_folk",
+    "near_plane"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "if(dd < 0.30){",
+    "// market ward: shops and taverns by the square, shop density decays outward"
+   ],
+   "key": "st:crowd:s.idx:day",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T1",
+   "row": "roads and folk",
+   "new": true
+  },
+  {
+   "id": "cloud_deck",
+   "label": "the cloud deck and its shadows",
+   "from": [
+    "sky_clouds",
+    "cloud_deck"
+   ],
+   "state": "keyed-render",
+   "sim_source": [
+    "W.weather = { state: 'clear', until: 0, wind: 0 };"
+   ],
+   "key": "st:cloud_deck:cell.id:day",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "clouds",
+   "new": true
+  },
+  {
+   "id": "precip_points",
+   "label": "rain and snow",
+   "from": [
+    "weather_density"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "function precipFrame(dt){",
+    "const n = 1500;"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "weather",
+   "new": false
+  },
+  {
+   "id": "sun_shadow",
+   "label": "shadows",
+   "from": [
+    "shadows",
+    "shadows_row"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;",
+    "const shadowRes = DEVICE.phone ? 1024 : 2048;"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "shadows",
+   "new": false
+  },
+  {
+   "id": "sky",
+   "label": "the sky, the sun and Tamar's dark hour",
+   "from": [
+    "sky_clouds"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);",
+    "renderTod = (renderTod + (dt/300) * (nightNow ? 2.9 : 1)) % 1;",
+    "function buildSky(){",
+    "function updateSkyAndLight(nowSec){"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "built_grain",
+   "label": "the houses and halls of each town",
+   "from": [
+    "facades",
+    "facade_materials",
+    "refine_rule"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }",
+    "s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);",
+    "function buildSettlementMeshes(s){"
+   ],
+   "key": "",
+   "fil_class": "built_grain",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "marble_wall",
+   "label": "the pale stone wall of the capital",
+   "from": [
+    "facade_materials"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "const stone = s.kind==='capital' ? 3 : 2;   // tier 3 tints the capital's stone marble-pale"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "arterial",
+   "label": "the great streets",
+   "from": [
+    "street_surface"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "s.streets.push({pts:path, w: s.kind==='village'?4.2:5.2});",
+    "s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));"
+   ],
+   "key": "",
+   "fil_class": "arterial",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "road",
+   "label": "the ways between towns",
+   "from": [
+    "street_surface"
+   ],
+   "state": "sim-read",
+   "sim_source": [
+    "if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){ skip=true; break; }"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "water",
+   "label": "rivers and the sea",
+   "from": [
+    "terrain_drape"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "'  float nearW = 1.0 - smoothstep(320.0, 850.0, camD);',",
+    "function buildWater(){"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "tree_chunk",
+   "label": "woods, drawn in chunks",
+   "from": [
+    "tiling",
+    "culling"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);",
+    "mesh.userData.sphere = new THREE.Sphere(new THREE.Vector3(ccx, hAt(ccx,ccz), ccz), chunkW*0.75 + 300);"
+   ],
+   "key": "",
+   "fil_class": "cover_wash",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "terrain_ground",
+   "label": "the ground itself",
+   "from": [
+    "terrain_drape"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "function hAt(x,z){",
+    "function gridToWorld(i){ return (i/(N-1) - 0.5) * W_SIZE; }",
+    "function buildTerrainMesh(){"
+   ],
+   "key": "",
+   "fil_class": "relief_shade",
+   "tier_min": "T0",
+   "tier_max": "T4",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "quarter_name",
+   "label": "quarter and landmark names",
+   "from": [
+    "refine_rule",
+    "fade_in"
+   ],
+   "state": "seeded-gen",
+   "sim_source": [
+    "else if(l.cls==='dist') op = R < 950 ? 1 : 0;",
+    "s.cityLabels.forEach(c => addLabelRaw(s.x + c.dx, s.z + c.dz, 'dist', c.name, 10, ()=>flyTo(s.x + c.dx, s.z + c.dz, 300)));",
+    "{name:'Wood Quay', dx:-95, dz:-150},"
+   ],
+   "key": "",
+   "fil_class": "",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "",
+   "new": false
+  },
+  {
+   "id": "shut_way",
+   "label": "shut ways (the herald's tidings)",
+   "from": [
+    "tidings"
+   ],
+   "state": "notice",
+   "sim_source": [],
+   "key": "",
+   "fil_class": "shut_way",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "street",
+   "new": true
+  },
+  {
+   "id": "muster_day",
+   "label": "muster days (the herald's tidings)",
+   "from": [
+    "tidings"
+   ],
+   "state": "notice",
+   "sim_source": [],
+   "key": "",
+   "fil_class": "muster_day",
+   "tier_min": "T0",
+   "tier_max": "T2",
+   "row": "street",
+   "new": true
+  }
+ ],
+ "rules": [
+  {
+   "id": "SB-01",
+   "text": "A view's radius tier is the band that holds its camera radius R (R_min <= R < R_max): T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400), T4 [2400, 11001). R is CAM.radius, the orbit distance from eye to focus, log-linear from 9 to 11000 m. A radius tier is a nearness band of the camera; it is not a building tier (wattle, plaster, stone: tier 1 to 3) and not a label tier (near, mid, far).",
+   "kind": "threshold",
+   "cites": [
+    "q07-c09",
+    "q15-c01",
+    "q06-c02"
+   ]
+  },
+  {
+   "id": "SB-02",
+   "text": "A class with tier_min..tier_max is drawn, with the street view on (street=1, rows at their defaults, degradeStep 0), at every R inside those bands for each of its subjects that stands in the frame within R metres of the focus. A class whose subject the place lacks (no wall and so no gate, no market quarter, not Epēshu, no tidings in force, weather not rain, storm or snow, no host afield) draws nothing there, and that absence is not a fault. Outside its bands a new class is absent; an existing class keeps today's drawing.",
+   "kind": "must",
+   "cites": [
+    "q15-c01",
+    "q07-c06"
+   ]
+  },
+  {
+   "id": "SB-03",
+   "text": "Core six by tier for a view whose focus stands in a settlement: T0 and T1 street_quad, street_ground, facade_detail, built_grain, terrain_ground, sky; T2 street_quad, arterial, built_grain, terrain_ground, sun_shadow, sky; T3 and T4 built_grain, terrain_ground, tree_chunk, road, caravan, sky. A view whose focus is a bridge outside a settlement (T0 or T1): street_quad, street_ground, one_lane_bridge, water, terrain_ground, sky, plus caravan_near for caravans in the frame. By focus kind, inside each class's own bands: a gate focus adds town_gate (leaves shut while the drawn dark hour lasts); a labelled quarter of Epēshu adds quarter_name, and its stone-tier houses take marble_facade; a weather day adds cloud_deck, and precip_points when the state is rain, storm or snow; the market quarter adds crowd; Wood Quay's northern edge adds landmark_facade.",
+   "kind": "must",
+   "cites": [
+    "q15-c01",
+    "q15-c02",
+    "q07-c06",
+    "q13-c02"
+   ]
+  },
+  {
+   "id": "SB-04",
+   "text": "Far quiet: no new street class draws at R >= 2200 (the cloud deck included), so every new class has tier_max T2 at most; a view at R >= 2200 renders identically with street=1 and street=0 (calls, tris, geoms and objects equal), and the settlement hi/lo swap (lo above 2400, hi below 2200) is left as it is.",
+   "kind": "forbidden",
+   "cites": [
+    "q15-c02",
+    "q07-c01",
+    "q07-c04"
+   ]
+  },
+  {
+   "id": "SB-05",
+   "text": "Presence is a threshold (R6): a class is absent below its threshold and nothing fades in below it; after arriving its ink eases over at most 0.25 s of ST.t (or 0.25 of the zoom parameter); a name arrives at or after its own ink. A dither fade is a discard injected by onBeforeCompile on a separate street material with its own program cache key (MAT.world is shared, so a uniform on it would fade everything at once); the cast shadow is not faded by it. The labels' existing 0.5 s opacity transition is longer than R6, so a street-tier name takes its own transition.",
+   "kind": "threshold",
+   "cites": [
+    "q14-c10",
+    "q14-c13",
+    "q14-c14",
+    "q07-c15"
+   ]
+  },
+  {
+   "id": "SB-06",
+   "text": "Tier swaps hand-roll their hysteresis (r128 LOD.addLevel has none and flips at the bare threshold). Each in/out pair lies inside one band so every class keeps its whole bands: the caravan near swap (caravan_near in, the existing caravan mesh out) has both thresholds inside T2; any further caravan tier the spec adds also lives inside T2; from R 700 outward the existing caravan mesh is drawn unchanged at its scale clamp(R/300, 1, 6). A settlement rebuild drops the hi/lo state, so street tiers keep their own state outside meshHi.",
+   "kind": "threshold",
+   "cites": [
+    "q14-c16",
+    "q14-c17",
+    "q14-c18",
+    "q07-c03",
+    "q03-c10"
+   ]
+  },
+  {
+   "id": "SB-07",
+   "text": "street_quad refines by screen-space error: refine when geomErr*H/(2*d*tan(fov/2)) > 16 px, with H the CSS viewport height (innerHeight, never device pixels, so the ladder's pixel-ratio rung never changes tiers), fov 46 degrees, d the eye distance to the nearest point of the quad's bounds (CAM.radius is only the distance to the focus), and geomErr in metres authored per quad level by the spec (none exists today). At H 720 the refine distance is about 53 m per metre of error.",
+   "kind": "must",
+   "cites": [
+    "q07-c19",
+    "q07-c20",
+    "q07-c21",
+    "q07-c05"
+   ]
+  },
+  {
+   "id": "SB-08",
+   "text": "Build budget (ST9): no workers. A time-sliced main-thread queue starts at most 6 quad jobs per frame (the phone class 3) under a per-frame triangle cap, and the quads and triangles built per frame are counted. Near-only detail is never appended into meshHi, which is rebuilt whole, one settlement per 700 ms.",
+   "kind": "must",
+   "cites": [
+    "q06-c13",
+    "q07-c05"
+   ]
+  },
+  {
+   "id": "SB-09",
+   "text": "Eviction: built quads live in a Map LRU with a resident triangle cap; an evicted quad disposes its geometries and calls InstancedMesh.dispose() on its pools (disposeScene never does); a full cache stays coarse and never leaves a quad undrawn.",
+   "kind": "must",
+   "cites": [
+    "q06-c25"
+   ]
+  },
+  {
+   "id": "SB-10",
+   "text": "Culling: street InstancedMeshes keep frustumCulled false (the r128 constructor default; r128 tests only the base geometry's sphere) and are culled by setting visible from Frustum.intersectsSphere on a per-quad or per-pool sphere, a conservative test; the street path calls camera.updateMatrixWorld() first so it does not inherit the shared frustum's one-frame rotation lag. Ordinary near meshes may keep default culling.",
+   "kind": "must",
+   "cites": [
+    "q14-c06",
+    "q14-c08",
+    "q14-c09",
+    "q06-c19",
+    "q07-c08"
+   ]
+  },
+  {
+   "id": "SB-11",
+   "text": "Instancing: every InstancedMesh on MAT.world carries instanceColor, allocated before count is lowered and written for every slot at creation, spare capacity included (an unwritten slot renders black, and a colourless instanced mesh on the shared material breaks the colour program); one pooled mesh per prop type, never one per block; needsUpdate is set after writes.",
+   "kind": "must",
+   "cites": [
+    "q06-c15",
+    "q06-c16",
+    "q06-c17",
+    "q06-c18",
+    "q14-c02",
+    "q14-c04"
+   ]
+  },
+  {
+   "id": "SB-12",
+   "text": "Near-only detail (facade_detail, marble_facade, street_ground) is its own scene mesh outside meshHi, with its own near visibility, invalidated whenever its settlement is in W.rebuildQueue. It never calls archVariant or buildArch with W.rng.det; the variant and dims a facade must match are captured at append time by a declared hook line that consumes no randomness.",
+   "kind": "must",
+   "cites": [
+    "q06-c08",
+    "q06-c13",
+    "q06-c14",
+    "q06-c06",
+    "q06-c01"
+   ]
+  },
+  {
+   "id": "SB-13",
+   "text": "Every street choice draws from makeStream(W.seed+':st:'+cls+':'+id+':'+day), the sim's xmur3 -> sfc32, cached per key; the bible writes it st:<class>:<id expr>:day. Id exprs: quad.id = the quadtree path of a streamed piece; b.xz = the building's rounded x,z (positions in s.buildings are not stable: the sim splices and appends); s.idx = the settlement index; a.trip = route key, departDay and goods index (the queue tie-break); route.key = the W.routes key; crossing.id = a way-water crossing's rounded x,z; cell.id = a sky cell. The day term: 0 for classes whose subject does not change by the day (street_quad, street_ground, facade_detail, marble_facade, ford_stones); floor(a.departDay) for a caravan string; floor(W.clock.day) for crowd, caravan_halt dwells and cloud_deck.",
+   "kind": "determinism",
+   "cites": [
+    "q05-c04",
+    "q03-c07",
+    "q03-c20",
+    "q06-c14"
+   ]
+  },
+  {
+   "id": "SB-14",
+   "text": "The STREET block never names W.rng (gen, hist, det or amb), Math.random, Date.now, performance.now or nowMs. Presentation time is ST.t, accumulated from dt only (it advances under ANNALS.step); no accumulator is fed by render frames, and no state carried between frames decides a drawn position.",
+   "kind": "forbidden",
+   "cites": [
+    "q02-c15",
+    "q03-c21",
+    "q06-c24",
+    "q09-c09"
+   ]
+  },
+  {
+   "id": "SB-15",
+   "text": "Street code writes only the transforms of street-owned meshes and, after updateAgents and before updateCamera, a.mesh position, rotation.y and scale. It never writes W.clock, departDay, route, speed, qty, robbed, W.weather or any other W field, and never reorders, filters or splices W.agents (it sorts its own copy). The simDays(400) fingerprint is identical with the street view on, off and never loaded; gates compare the probe's fingerprint.sha256, never the baseline's walk value, which is the views-file sha.",
+   "kind": "determinism",
+   "cites": [
+    "q03-c02",
+    "q03-c03",
+    "q03-c04",
+    "q03-c05",
+    "q09-c04",
+    "q02-c05",
+    "q02-c06",
+    "q01-c05"
+   ]
+  },
+  {
+   "id": "SB-16",
+   "text": "Determinism tests run at speed 0 from a fixed start day with integer chunks or cumulative targets (simDays(target - clock.day)); fractional chunks are not partition independent, and simDays at speed > 0 adds a sliver of day.",
+   "kind": "determinism",
+   "cites": [
+    "q02-c03",
+    "q02-c04",
+    "q02-c07"
+   ]
+  },
+  {
+   "id": "SB-17",
+   "text": "Clocks: the sim day is W.clock.day (74.4 at a forge; advanced only by simAdvance(speed*dt) and simDays; whole days run tickDay; simDays(120) lands on clock day 194.4). The light day is renderTod (dt/300 per frame, 2.9 times faster at night, at every speed), decoupled from the sim day. The drawn dark hour is darkHour inside updateSkyAndLight, from renderTod and the eased season weights W.sv: a render clock. Presentation time is ST.t.",
+   "kind": "source",
+   "cites": [
+    "q02-c01",
+    "q02-c02",
+    "q02-c08",
+    "q02-c09",
+    "q02-c10",
+    "q02-c11",
+    "q01-c26"
+   ]
+  },
+  {
+   "id": "SB-18",
+   "text": "Gates at the dark hour (ST5): town_gate leaves are drawn shut while the drawn darkHour >= 0.5 (the probe's dark test), read through a hook after updateSkyAndLight or recomputed from _sunDir and _tamarDir in the same frame; never derived from W.clock.day and never from W.eclipseUntil (the omen eclipse is another thing). Presentation only, never a hindrance: caravans still pass, so shut leaves are drawn beside a gate watch with the way left clear. Player text: 'the gates shut at the dark hour'. Windows do not light at the dark hour (uNightG needs the sun below the horizon), so the gate's lamps are the street's own lamp term. Canon is unconfirmed: an owner veto leaves them open.",
+   "kind": "must",
+   "cites": [
+    "q02-c14",
+    "q02-c16",
+    "q02-c17",
+    "q02-c18",
+    "q06-c11",
+    "q10-c18"
+   ]
+  },
+  {
+   "id": "SB-19",
+   "text": "A gate site is the midpoint of the wall edge whose bearing from the centre is nearest an s.gates bearing; s.gates exists only after buildTownWall (capitals and big towns at forge, others later in sim time). No gatehouse is drawn today (buildWalls is never called), so town_gate draws its own gatehouse, leaves and lamps at that edge, with no randomness.",
+   "kind": "must",
+   "cites": [
+    "q05-c05",
+    "q05-c07"
+   ]
+  },
+  {
+   "id": "SB-20",
+   "text": "Caravan queues are a closed form, render only: per route, a sorted copy of its caravans (departDay, then goods index; never W.agents itself); d_true = clamp((day - departDay)*speed, 0, route.dist); d_vis[0] = d_true[0], d_vis[k] = min(d_true[k], d_vis[k-1] - (L + gap)) with L = 10.13 m (the mesh at scale 1) and gap the IDM equilibrium gap s_e(v) = (s0 + vT)/sqrt(1 - (v/v0)^4) at one nominal presentation speed per queue; a caravan with d_vis < 0 is hidden by scale 0; position, height and heading come from routePos(route, d_vis). Queues draw only in caravan_near's bands (the mesh is true size only at R <= 300). No cache survives a frame.",
+   "kind": "must",
+   "cites": [
+    "q03-c01",
+    "q03-c02",
+    "q03-c06",
+    "q03-c07",
+    "q03-c08",
+    "q03-c09",
+    "q03-c13",
+    "q03-c17",
+    "q03-c18",
+    "q03-c19",
+    "q03-c20"
+   ]
+  },
+  {
+   "id": "SB-21",
+   "text": "Obstacles (ST6): a one-lane bridge or a ford is crossed in turn by arrival order, from a set per (obstacle, day) built from every route that crosses it (routes are per ordered settlement pair, so different routes share roads and bridges); toll halts hold a dwell on a schedule keyed on (seed, route, day); the queue offset is a closed-form function of the day and the neighbours, visual only. A lagging drawn caravan may show ambush dust ahead of itself or vanish short of its end; that is accepted.",
+   "kind": "must",
+   "cites": [
+    "q03-c24",
+    "q03-c22",
+    "q03-c23",
+    "q05-c12"
+   ]
+  },
+  {
+   "id": "SB-22",
+   "text": "The IDM is never integrated per frame (30 and 60 fps would differ) and never fed the sim's movement rate (300 m per sim-day) as v; only the IDM model's deterministic acceleration calcAccDet enters, and only as the equilibrium gap; calcAcc (it adds unseeded noise) is never used.",
+   "kind": "forbidden",
+   "cites": [
+    "q03-c11",
+    "q03-c13",
+    "q03-c14",
+    "q03-c15",
+    "q03-c21"
+   ]
+  },
+  {
+   "id": "SB-23",
+   "text": "Crowds (ST13): figures stand only in the market quarter of a non-village settlement (lots within 0.30*s.R of the centre), keyed daily by (seed, settlement, day) and scaled by s.pop, near-only and instanced; each figure tests real building and street footprints (the square's reserve is a trade rule, not a kept space); no named market day.",
+   "kind": "must",
+   "cites": [
+    "q05-c09",
+    "q05-c01"
+   ]
+  },
+  {
+   "id": "SB-24",
+   "text": "Street ground sits on the existing heightfield: hAt, bilinear over the 768 grid's corners (11.73 m apart), never new relief. Where the drawn 15.65 m terrain mesh differs from hAt, a lift or a polygon offset is a render choice, not height data. No-DEM rule (R22, fixture F12): on seed epeshu the whole sim grid lies inside the EPESHU_HF window [1060,1240]..[1860,2040] (atlas = (1060,1240) + (g+0.5)*800/768); a procedural seed has no DEM; nowhere is relief invented.",
+   "kind": "must",
+   "cites": [
+    "q05-c18",
+    "q05-c22",
+    "q10-c16",
+    "q07-c13"
+   ]
+  },
+  {
+   "id": "SB-25",
+   "text": "Near plane: camera.near = clamp(R*0.02, 0.5, 50) is already set per frame (0.5 m up to R 25); the eye is held at least 3.5 m above the ground under it and looks at focus height + 2.5 m, so the lowest eye is not a walker's; there is no log depth buffer; overlays a few cm apart take a polygon offset or a lift beyond a few hundred metres.",
+   "kind": "must",
+   "cites": [
+    "q07-c11",
+    "q07-c12",
+    "q07-c13",
+    "q15-c34"
+   ]
+  },
+  {
+   "id": "SB-26",
+   "text": "Marble (ST12): stone-tier (tier 3) buildings inside Epēshu's footprint take a marble-pale palette in the near facade mesh only, under its own key; never through wallColFor or ARCH_CACHE (keyed t*10+tier for every settlement), and never by rewriting meshHi colours; other cities are unchanged. PAL has no marble entry, so the spec sets the value; the capital's existing pale wall tint stays as it is.",
+   "kind": "must",
+   "cites": [
+    "q06-c06",
+    "q06-c07",
+    "q11-c17",
+    "q11-c18",
+    "q11-c20",
+    "q11-c21",
+    "q06-c04"
+   ]
+  },
+  {
+   "id": "SB-27",
+   "text": "Landmark (ST12): the Blue Temple of Thobrauk on Wood Quay's northern edge is the one landmark facade, placed by a pure function of canon data (the record's templeName and the Wood Quay label point) with no randomness. The sim's generic TEMPLE piece stands inland (0.20 to 0.40 of s.R) and the Wood Quay label lies over open water, so the spec chooses the site; world generation is never moved. Its look beyond its name is unsourced except the city chart's L-shaped hall in its own precinct.",
+   "kind": "must",
+   "cites": [
+    "q11-c02",
+    "q11-c07",
+    "q11-c09",
+    "q11-c10",
+    "q11-c11",
+    "q11-c14",
+    "q05-c16"
+   ]
+  },
+  {
+   "id": "SB-28",
+   "text": "Scope (ST2): every settlement of every seed gets the generic classes (the procedural seed tamar1374 tests it); marble_facade, landmark_facade and quarter_name stand only inside Epēshu; its quarters are text labels only (no geometry), and their label points need not match the city chart.",
+   "kind": "must",
+   "cites": [
+    "q11-c13",
+    "q11-c15",
+    "q11-c16"
+   ]
+  },
+  {
+   "id": "SB-29",
+   "text": "cloud_deck: a cloud deck and drifting cloud shadows inside the street band; cover follows the sim-read W.weather.state (clear, overcast, rain, storm, snow: one global state re-rolled every 2 to 6 sim days on W.rng.hist); placement keyed per (cell, day); street code never writes W.weather and adds no fog state.",
+   "kind": "must",
+   "cites": [
+    "q09-c01",
+    "q09-c02",
+    "q09-c03",
+    "q09-c04"
+   ]
+  },
+  {
+   "id": "SB-30",
+   "text": "Weather density (ST19): the weather row has four steps, full, three-quarters, half and quarter, that scale the drawn count of the existing 1500 precipitation points by draw range only (no draw range is set today), with no new randomness; roof masks only where the count stays exact under the probe, else a recorded gap. The device class picks the default step (desktop full, phone half).",
+   "kind": "must",
+   "cites": [
+    "q09-c05",
+    "q09-c06",
+    "q09-c07"
+   ]
+  },
+  {
+   "id": "SB-31",
+   "text": "Fog (R13, ST11): the atlas fog function is copied byte-identical, with the helpers it calls (mulberry32 included; the sim has none), into the STREET namespace from the /* FILIGREE */ block. It does not exist yet (no FILIGREE block in the atlas), so the fog unit records a gap and draws nothing; no W.weather fog state, never wall-clock. The existing distance fog (far plane shortened by rain, storm, snow and winter) is untouched.",
+   "kind": "source",
+   "cites": [
+    "q09-c08",
+    "q09-c10",
+    "q09-c11",
+    "q09-c12",
+    "q09-c13"
+   ]
+  },
+  {
+   "id": "SB-32",
+   "text": "Shadows row: wires shadowsOn (declared true, never written today), default on (today's look); sun shadows cast while R < 1650 and degradeStep < 3 (half-extent clamp(R*1.6, 140, 1600); 2048 map, 1024 on the phone class). The row reads 'held off for speed' while degradeStep >= 3, re-read live, because the ladder is two-way (a 4 s median below 42 fps steps down; 30 s above 50 fps steps back up).",
+   "kind": "must",
+   "cites": [
+    "q13-c01",
+    "q13-c02",
+    "q13-c03",
+    "q13-c05",
+    "q13-c06",
+    "q13-c07",
+    "q13-c08"
+   ]
+  },
+  {
+   "id": "SB-33",
+   "text": "Layers (ST7): rows only, no new keys (the keydown handler stays byte-identical); a 'street' master row (hash param street=1, default off) with sub-rows 'roads and folk', 'clouds', 'weather' and 'shadows'. Rows sit in #ovMenu outside #overlayRow (whose buttons are exclusive overlay modes), styled for both menu layouts, at least 44 CSS px tall on a coarse pointer, never a floating control. The owner flips the street default only after Street 4 and the ST8 device run pass.",
+   "kind": "must",
+   "cites": [
+    "q08-c01",
+    "q08-c02",
+    "q08-c03",
+    "q08-c05",
+    "q08-c06"
+   ]
+  },
+  {
+   "id": "SB-34",
+   "text": "Hash (ST18, slice S0): both seed parse sites anchor to (?:^#|&)s=; every #s= writer (seven, boot included) keeps the other params; existing hashes parse as today; the hashchange listener reads street= (today editing another param only re-runs the goto path). A new street param matches ^[a-z]+$, does not end in s or goto, and is not s, goto, filigree or a living-track reserved name; street qualifies. notices= is read only after this lands.",
+   "kind": "must",
+   "cites": [
+    "q08-c07",
+    "q08-c08",
+    "q08-c10",
+    "q08-c12",
+    "q08-c13",
+    "q08-c15",
+    "q08-c16",
+    "q08-c18",
+    "q08-c19",
+    "q08-c20",
+    "q10-c14"
+   ]
+  },
+  {
+   "id": "SB-35",
+   "text": "Tidings (R12): shut_way and muster_day draw only from a tidings snapshot (annals-notices/1, loaded by hash notices=<url>, a file import or the device keep), never from sim state. The kind alone decides the layer (shut ways: flooded_ford, rockfall_pass, plague_gate, war_gate, hunger_gate, bandit_road; muster days: levy_muster, army_afield, bandit_hold, dragon_flight, dark_hour). A kept snapshot is never current and reads 'last cried, <n> A.B.' with its own cried_ab; with none it reads 'No tidings have been cried.'. Atlas-px geometry snaps to a sim gate, bridge or road inside the Epēshu window; a seed with no mapping draws none. Presentation only: caravans still pass a shut way.",
+   "kind": "must",
+   "cites": [
+    "q10-c01",
+    "q10-c03",
+    "q10-c04",
+    "q10-c05",
+    "q10-c06",
+    "q10-c07",
+    "q10-c11",
+    "q10-c12",
+    "q10-c16",
+    "q10-c18"
+   ]
+  },
+  {
+   "id": "SB-36",
+   "text": "VTT export and party presence are out of scope (ST10): unsourced, with no grid, scale or capture spec. The battle sheet is a separate owner-gated POLISH item, enabled only when ST10 is overridden with its scale.",
+   "kind": "forbidden",
+   "cites": [
+    "q15-c32"
+   ]
+  },
+  {
+   "id": "SB-37",
+   "text": "Words (ST16): new player-facing words come from the Patrinaic lexicon (reserved canon words excluded; the tool reserves Nīmlad) or plain bronze-age English; minted names follow R9. Attested: Khidi bridge, Iedban ford, Heterban marketplace, Sam cloud, Sambar mist, Lanondas tidings, Ietūk gatekeeper, Iet door or portal; no word exists for toll, caravan halt or herald, so those stay English. The R10 list and VOCAB_ST (the bible's Renames) bind every label; the shipped cog stays but is not spread.",
+   "kind": "must",
+   "cites": [
+    "q12-c01",
+    "q12-c02",
+    "q12-c04",
+    "q12-c07",
+    "q12-c08",
+    "q12-c13",
+    "q12-c15",
+    "q12-c16",
+    "q12-c19",
+    "q12-c20",
+    "q12-c22"
+   ]
+  },
+  {
+   "id": "SB-38",
+   "text": "Caps: with the street view on, each frozen view's calls, tris and objects stay at or under caps_ceiling, which is the baseline plus a tier allowance (T0 and T1: +30 calls, +300000 tris, +64 objects; T2: +16, +150000, +32; T3 below R 2200: +8, +50000, +12; R >= 2200: +0, identical). Counts are integers under the probe's virtual clock, never wall-clock times; renderer.info (and so ANNALS.stats and the baseline) excludes the shadow pass, so street shadow casters are counted separately.",
+   "kind": "threshold",
+   "cites": [
+    "q01-c10",
+    "q01-c30",
+    "q06-c26",
+    "q13-c11"
+   ]
+  },
+  {
+   "id": "SB-39",
+   "text": "Device evidence (ST8): the desktop default flip needs an owner-run desktop descent (fps >= 42 with degradeStep 0 over 60 s; tools/street-probe.js --device -> docs/street/device/<date>.json). The phone flip needs a separate owner-run real-phone ANNALS.deviceReport() over a 5-minute descent and idle (median fps >= 27 at the 30 fps cap, degradeStep never past the phone floor step), filed as docs/street/device-phone/<date>.json, never under docs/street/device/. Sandbox counts are measured per device class, the phone class at 390x664 and pixel ratio 1.6 with ?dc=phone; headless frame rates are no evidence.",
+   "kind": "must",
+   "cites": [
+    "q01-c23",
+    "q13-c03"
+   ]
+  },
+  {
+   "id": "SB-40",
+   "text": "Existing debts are listed (determinism.debts) and never copied: unseeded precipitation, lightning, sheep wander, hearth and pyre phases, camera shake and the director's picks, and the omen eclipse's wall-clock end in tickOmens, an accepted recorded debt that street code never reads. Kinds go by the code that owns the call: gen 1 (forgeWorld :: W.rng.amb), sim 3 (earthquake, sendComet and tickOmens :: performance.now), render 93, which includes the debug API's simDays, hold and step and forgeWorld's camera lastInput write.",
+   "kind": "determinism",
+   "cites": [
+    "q04-c03",
+    "q04-c13",
+    "q04-c17",
+    "q04-c22",
+    "q04-c28",
+    "q04-c51",
+    "q09-c09",
+    "q02-c18",
+    "f11-c02",
+    "f11-c08"
+   ]
+  },
+  {
+   "id": "SB-41",
+   "text": "Placement and queue (ST1, ST14, ST15): the street view lives in the sim only (index.html), inside one /* STREET */ ... /* /STREET */ block plus the hook lines the spec declares; the atlas, docs/filigree/ and tools/filigree-* are never edited. Street 3 starts only when the filigree hold is clear (the filigree 3-build gate passed full and unforced, the Filigree 3 box checked, no open Filigree 3 stuck unit, Filigree 4 punch or Filigree data item). Every street run cuts its own patch release, and nothing street-made sits unpushed across a filigree cut.",
+   "kind": "must",
+   "cites": [
+    "q09-c12",
+    "q10-c02"
+   ]
+  },
+  {
+   "id": "SB-42",
+   "text": "Device classes scale, never remove: a device class (desktop, tablet, phone; separate from the radius tiers) changes instance fraction, draw distance, weather step and cloud count only; the fingerprint and street-off identity are the same under ?dc=desktop and ?dc=phone. On WebGL context loss street resources rebuild from their keys, and the world is never regenerated.",
+   "kind": "must",
+   "cites": [
+    "q07-c21",
+    "q13-c06",
+    "q13-c08"
+   ]
+  },
+  {
+   "id": "SB-43",
+   "text": "Rows govern classes: 'roads and folk' shows or hides caravan_near, caravan, ship, army and crowd; 'clouds' cloud_deck; 'weather' precip_points (its step); 'shadows' sun_shadow; every other new class follows the 'street' master; with street=0 every existing class draws as today. Picking reads a.mesh.position, so a caravan hidden by scale 0 or by its row stays pickable unless the spec excludes it.",
+   "kind": "must",
+   "cites": [
+    "q03-c04",
+    "q03-c19",
+    "q15-c35"
+   ]
+  },
+  {
+   "id": "SB-44",
+   "kind": "determinism",
+   "text": "determinism.debts holds one row per occurrence of Math.random, Date.now, performance.now, W.rng.amb and nowMs in index.html (97: nowMs 58, performance.now 19, Math.random 18, W.rng.amb 2, Date.now 0; 36 owner pairs), each with its 1-based line and named by the debt naming rule. A token in a function's parameter list belongs to that function. An if, for, while or try block is not a function, so its tokens belong to the enclosing function. An anonymous callback, listener or IIFE is <anon>@<line of its start>, so the IIFE that opens at line 764 owns let prevMs = performance.now(). A method of the window.ANNALS literal is named by its key (simDays, hold, step). Alias rows carry alias_of (the owner) and the owner's kind: they name the same occurrences under the names a brace-depth block scan gives (<anon>@<block line>, that line less one, or the preceding function for a signature parameter) and the previous round's <top-level>. They add no occurrence and no debt; they let a block-scan check find every pair it reports. The list is re-derived whenever index.html changes.",
+   "cites": [
+    "f11-c01",
+    "f11-c03",
+    "f11-c04",
+    "f11-c05",
+    "f11-c06",
+    "f11-c07",
+    "f11-c09"
+   ]
+  },
+  {
+   "id": "SB-45",
+   "kind": "source",
+   "text": "A class is evidenced at a view only by its own source. A sim-read or seeded-gen class: one of the literals in its own classes[].sim_source, copied verbatim; a literal listed under another class, or found in index.html but not listed for this class, is not this class's source. A keyed-render class: its key exactly as written (st:<class>:<id expr>:day). A notice class: its R12 notice class (shut_way or muster_day). Probe evidence: <SVn>.<metric> of the baseline views, where the metrics are calls, tris, geoms, textures and objects. A submitted mesh counts as drawn; the probe census lists what a view submits (water meshes, tree chunks, terrain, the road ribbon, a settlement's meshHi, the sky sphere, the ground apron and the instanced rocks, sheep and birds).",
+   "cites": [
+    "f12-c01",
+    "f12-c08"
+   ]
+  },
+  {
+   "id": "SB-46",
+   "kind": "must",
+   "text": "A view's footprint is the disc of radius 1.5R + 30 m round its focus, and every instance a view names stands inside it. Classes drawn across the whole frame (terrain_ground, water, sky, sun_shadow, cloud_deck, precip_points, street_quad) take the focus point as their place. A building, street, label, wall or gate takes its own point inside the footprint. landmark_facade takes the Wood Quay label point, the canon input of its pure placement (SB-27), until the spec fixes its site. A class whose nearest subject lies outside the footprint (a caravan, a ship, a host, a bridge, a ford) is not among that view's six, even when its bands hold the view's tier; at R 200 the nearest cog, caravan or bridge can lie 400 m to 3.7 km off. At T2 the camera pitches below the horizon, so no sky band is on screen (the top ray is 19.6 degrees down at R 200 and 34.8 at R 600); the sky sphere is still submitted, so sky still counts as drawn, at the focus point. On a shore, water and terrain_ground both stand at the focus; a quarter label over water still places its houses (built_grain) and streets (arterial) on the nearest dry ground inside the footprint.",
+   "cites": [
+    "f12-c07",
+    "f12-c09",
+    "f12-c10",
+    "f12-c12",
+    "f12-c14",
+    "f12-c20"
+   ]
+  }
+ ],
+ "caps_ceiling": {
+  "SV1": {
+   "calls": 52,
+   "tris": 1186726,
+   "objects": 214
+  },
+  "SV2": {
+   "calls": 55,
+   "tris": 1281036,
+   "objects": 214
+  },
+  "SV3": {
+   "calls": 40,
+   "tris": 1080487,
+   "objects": 179
+  },
+  "SV4": {
+   "calls": 61,
+   "tris": 1498896,
+   "objects": 211
+  },
+  "SV5": {
+   "calls": 38,
+   "tris": 1057823,
+   "objects": 147
+  },
+  "SV6": {
+   "calls": 52,
+   "tris": 1186726,
+   "objects": 214
+  },
+  "SV7": {
+   "calls": 55,
+   "tris": 1601344,
+   "objects": 190
+  },
+  "SV8": {
+   "calls": 38,
+   "tris": 1036726,
+   "objects": 182
+  },
+  "SV9": {
+   "calls": 112,
+   "tris": 1788719,
+   "objects": 147
+  }
+ },
+ "determinism": {
+  "allowed_sources": [
+   "keyed-hash",
+   "sim-read-only"
+  ],
+  "new_sim_state": [],
+  "key_idiom": "makeStream(W.seed+':st:'+cls+':'+id+':'+day)",
+  "debts": [
+   {
+    "fn": "updateFx",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 4490
+   },
+   {
+    "fn": "updateFx",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4510
+   },
+   {
+    "fn": "buildPrecip",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4550
+   },
+   {
+    "fn": "buildPrecip",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4551
+   },
+   {
+    "fn": "buildPrecip",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4552
+   },
+   {
+    "fn": "dragonFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4635
+   },
+   {
+    "fn": "dragonFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4648
+   },
+   {
+    "fn": "dragonFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4680
+   },
+   {
+    "fn": "cometFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4699
+   },
+   {
+    "fn": "cometFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4701
+   },
+   {
+    "fn": "buildAmbient",
+    "token": "W.rng.amb",
+    "kind": "render",
+    "line": 4720
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4784
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4790
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4790
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4809
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4810
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4825
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4833
+   },
+   {
+    "fn": "ambientFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4833
+   },
+   {
+    "fn": "earthquake",
+    "token": "performance.now",
+    "kind": "sim",
+    "line": 5639
+   },
+   {
+    "fn": "sendComet",
+    "token": "performance.now",
+    "kind": "sim",
+    "line": 5644
+   },
+   {
+    "fn": "tickOmens",
+    "token": "performance.now",
+    "kind": "sim",
+    "line": 5662
+   },
+   {
+    "fn": "flyTo",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6253
+   },
+   {
+    "fn": "updateCamera",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6267
+   },
+   {
+    "fn": "updateCamera",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6275
+   },
+   {
+    "fn": "updateCamera",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6294
+   },
+   {
+    "fn": "updateCamera",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6295
+   },
+   {
+    "fn": "updateCamera",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6296
+   },
+   {
+    "fn": "updateCamera",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6297
+   },
+   {
+    "fn": "updateCamera",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6298
+   },
+   {
+    "fn": "<anon>@6343",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6346
+   },
+   {
+    "fn": "<anon>@6356",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6360
+   },
+   {
+    "fn": "<anon>@6356",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6372
+   },
+   {
+    "fn": "endPtr",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6386
+   },
+   {
+    "fn": "<anon>@6401",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6403
+   },
+   {
+    "fn": "<anon>@6422",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6425
+   },
+   {
+    "fn": "updateSkyAndLight",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6550
+   },
+   {
+    "fn": "updateSkyAndLight",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6553
+   },
+   {
+    "fn": "<anon>@6736",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6737
+   },
+   {
+    "fn": "<anon>@6781",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6783
+   },
+   {
+    "fn": "setOverlay",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7197
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7340
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7343
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7344
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7355
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7359
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7361
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7363
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7367
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7368
+   },
+   {
+    "fn": "directorFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7370
+   },
+   {
+    "fn": "directorFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7371
+   },
+   {
+    "fn": "directorFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7379
+   },
+   {
+    "fn": "directorFrame",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7381
+   },
+   {
+    "fn": "directorFrame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7387
+   },
+   {
+    "fn": "forgeWorld",
+    "token": "W.rng.amb",
+    "kind": "gen",
+    "line": 7678
+   },
+   {
+    "fn": "forgeWorld",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7681
+   },
+   {
+    "fn": "<anon>@764",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7723
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7760
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7769
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7773
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7775
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7777
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7781
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7783
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7786
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7788
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7793
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7794
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7795
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7796
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7797
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7798
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7799
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7800
+   },
+   {
+    "fn": "tick",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7805
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7828
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7831
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7832
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7833
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7849
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7858
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7859
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7861
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7862
+   },
+   {
+    "fn": "frame",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7865
+   },
+   {
+    "fn": "drawMinimap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7972
+   },
+   {
+    "fn": "drawMinimap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7975
+   },
+   {
+    "fn": "drawMinimap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7976
+   },
+   {
+    "fn": "updateMap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8013
+   },
+   {
+    "fn": "updateMap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8014
+   },
+   {
+    "fn": "updateMap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8017
+   },
+   {
+    "fn": "updateMap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8018
+   },
+   {
+    "fn": "simDays",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 8076
+   },
+   {
+    "fn": "hold",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 8083
+   },
+   {
+    "fn": "hold",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 8083
+   },
+   {
+    "fn": "step",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 8119
+   },
+   {
+    "fn": "<anon>@4502",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4510,
+    "alias_of": "updateFx",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4501",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4510,
+    "alias_of": "updateFx",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4549",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4550,
+    "alias_of": "buildPrecip",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4548",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4550,
+    "alias_of": "buildPrecip",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@764",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4635,
+    "alias_of": "dragonFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@763",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4635,
+    "alias_of": "dragonFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4641",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4648,
+    "alias_of": "dragonFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4640",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4648,
+    "alias_of": "dragonFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4790",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4790,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4789",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4790,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4804",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4809,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4803",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4809,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4824",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4825,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4823",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4825,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4824",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4833,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@4823",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4833,
+    "alias_of": "ambientFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@5661",
+    "token": "performance.now",
+    "kind": "sim",
+    "line": 5662,
+    "alias_of": "tickOmens",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@5660",
+    "token": "performance.now",
+    "kind": "sim",
+    "line": 5662,
+    "alias_of": "tickOmens",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6294",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6295,
+    "alias_of": "updateCamera",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6293",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6295,
+    "alias_of": "updateCamera",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6294",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6296,
+    "alias_of": "updateCamera",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6293",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6296,
+    "alias_of": "updateCamera",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6342",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6346,
+    "alias_of": "<anon>@6343",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6359",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6360,
+    "alias_of": "<anon>@6356",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6358",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6360,
+    "alias_of": "<anon>@6356",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6355",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6372,
+    "alias_of": "<anon>@6356",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6384",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6386,
+    "alias_of": "endPtr",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6383",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6386,
+    "alias_of": "endPtr",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6400",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6403,
+    "alias_of": "<anon>@6401",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6421",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 6425,
+    "alias_of": "<anon>@6422",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6549",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6550,
+    "alias_of": "updateSkyAndLight",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6548",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6550,
+    "alias_of": "updateSkyAndLight",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6735",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6737,
+    "alias_of": "<anon>@6736",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@6780",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 6783,
+    "alias_of": "<anon>@6781",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7197",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7197,
+    "alias_of": "setOverlay",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7196",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7197,
+    "alias_of": "setOverlay",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7353",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7355,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7352",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7355,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7359",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7361,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7358",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7361,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7367",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7368,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7366",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7368,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7367",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7370,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7366",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7370,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7370",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7371,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7369",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7371,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7377",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7379,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7376",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 7379,
+    "alias_of": "directorFrame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7598",
+    "token": "W.rng.amb",
+    "kind": "gen",
+    "line": 7678,
+    "alias_of": "forgeWorld",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7597",
+    "token": "W.rng.amb",
+    "kind": "gen",
+    "line": 7678,
+    "alias_of": "forgeWorld",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7598",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7681,
+    "alias_of": "forgeWorld",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7597",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7681,
+    "alias_of": "forgeWorld",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@763",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7723,
+    "alias_of": "<anon>@764",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7769",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7773,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7768",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7773,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7775",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7777,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7774",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7777,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7781",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7783,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7780",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7783,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7786",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7788,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7785",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7788,
+    "alias_of": "tick",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7831",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7831,
+    "alias_of": "frame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7830",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7831,
+    "alias_of": "frame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7835",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7849,
+    "alias_of": "frame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@7834",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7849,
+    "alias_of": "frame",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@8015",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8017,
+    "alias_of": "updateMap",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "<anon>@8014",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8017,
+    "alias_of": "updateMap",
+    "alias": "block-scan"
+   },
+   {
+    "fn": "ensureDragonMesh",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4635,
+    "alias_of": "dragonFrame",
+    "alias": "validator"
+   },
+   {
+    "fn": "ensureCometMesh",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4699,
+    "alias_of": "cometFrame",
+    "alias": "validator"
+   },
+   {
+    "fn": "buildAmbient",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 4784,
+    "alias_of": "ambientFrame",
+    "alias": "validator"
+   },
+   {
+    "fn": "<anon>@4788",
+    "token": "Math.random",
+    "kind": "render",
+    "line": 4790,
+    "alias_of": "ambientFrame",
+    "alias": "validator"
+   },
+   {
+    "fn": "applyGotoFromHash",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 6267,
+    "alias_of": "updateCamera",
+    "alias": "validator"
+   },
+   {
+    "fn": "setWatch",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7340,
+    "alias_of": "directorFrame",
+    "alias": "validator"
+   },
+   {
+    "fn": "<anon>@7386",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7387,
+    "alias_of": "directorFrame",
+    "alias": "validator"
+   },
+   {
+    "fn": "ladderForce",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7760,
+    "alias_of": "tick",
+    "alias": "validator"
+   },
+   {
+    "fn": "glxWatch",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7828,
+    "alias_of": "frame",
+    "alias": "validator"
+   },
+   {
+    "fn": "mapLabels",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 7972,
+    "alias_of": "drawMinimap",
+    "alias": "validator"
+   },
+   {
+    "fn": "toggleMap",
+    "token": "nowMs",
+    "kind": "render",
+    "line": 8013,
+    "alias_of": "updateMap",
+    "alias": "validator"
+   },
+   {
+    "fn": "<anon>@8046",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 8076,
+    "alias_of": "simDays",
+    "alias": "validator"
+   },
+   {
+    "fn": "<top-level>",
+    "token": "performance.now",
+    "kind": "render",
+    "line": 7723,
+    "alias_of": "<anon>@764",
+    "alias": "previous-round"
+   }
+  ]
+ },
+ "clocks": {
+  "dark_hour": "render",
+  "sim_day": "W.clock.day",
+  "presentation": "ST.t"
+ },
+ "hash": {
+  "param": "street",
+  "parser_fix": "S0 (ST18)",
+  "writers": [
+   "history.replaceState(null, '', '#s=epeshu');",
+   "seed(s){ history.replaceState(null,'','#s='+encodeURIComponent(s)); return forgeWorld(String(s)); }",
+   "if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));",
+   "const url = location.href.split('#')[0] + '#s=' + encodeURIComponent(W.seed);"
+  ]
+ },
+ "checklist": {
+  "tiling": "street_quad",
+  "refine_rule": "SB-07",
+  "build_budget": "SB-08",
+  "eviction": "SB-09",
+  "culling": "SB-10",
+  "fade_in": "SB-05",
+  "facades": "facade_detail",
+  "street_surface": "street_ground",
+  "instancing": "SB-11",
+  "traffic": "SB-20",
+  "sky_clouds": "cloud_deck",
+  "shadows": "sun_shadow",
+  "layer_ui": "SB-33",
+  "terrain_drape": "SB-24",
+  "vtt_scene": "SB-36",
+  "agent_lod": "SB-06",
+  "near_plane": "SB-25",
+  "gates_bridges_tolls": "SB-21",
+  "caravan_strings": "caravan_near",
+  "crowds": "crowd",
+  "cloud_deck": "cloud_deck",
+  "shadows_row": "SB-32",
+  "roads_and_folk": "SB-43",
+  "weather_density": "SB-30",
+  "tidings": "SB-35",
+  "facade_materials": "marble_facade",
+  "vtt_out_of_scope": "SB-36"
+ },
+ "prerequisites": [
+  {
+   "item": "tools/street-probe.js at sha 613f11a5 with the frozen gates/views.json and gates/baseline.json (the S0 instrument)",
+   "blocks": "S0",
+   "status": "checked"
+  },
+  {
+   "item": "Mobile pass in the sim: device class from ?dc=, the two-way quality ladder (LADDER), the frame cap and ANNALS.deviceReport",
+   "blocks": "S0",
+   "status": "checked"
+  },
+  {
+   "item": "ST15 filigree hold (lenient): docs/filigree/gates/3-build.json passed full and unforced, the Filigree 3 box checked, no open Filigree 3 stuck unit, Filigree 4 punch or Filigree data item",
+   "blocks": "S0",
+   "status": "open"
+  },
+  {
+   "item": "pinDegrade hook inside the sim IIFE that holds LAD.step, DEV.seen and degradeStep together and survives a forge (declared hook lines)",
+   "blocks": "S0",
+   "status": "missing"
+  },
+  {
+   "item": "Stable building id b.xz and the archetype variant captured at append time (declared hook lines outside the STREET block)",
+   "blocks": "S2",
+   "status": "missing"
+  },
+  {
+   "item": "Marble-pale palette value for ST12 (PAL has no marble entry)",
+   "blocks": "S2",
+   "status": "open"
+  },
+  {
+   "item": "Blue Temple site: canon shore at the northern edge of Wood Quay against the inland generic TEMPLE piece (spec or owner decision; world generation is never moved)",
+   "blocks": "S2",
+   "status": "open"
+  },
+  {
+   "item": "Caravan queue presentation constants s0, T, v0 and nominal v (proposals 2 m, 4 s, 1.2 m/s, 1.0 m/s)",
+   "blocks": "S3",
+   "status": "open"
+  },
+  {
+   "item": "Ford and caravan-halt sites: no sim entity exists; derived deterministically from route and river crossings and route ends",
+   "blocks": "S3",
+   "status": "missing"
+  },
+  {
+   "item": "SV2 dark tod against the drawn dark hour: the written scan uses seasonWeights(120) while the view draws at clock day 194.4 (darkHour drawn 0.411 at tod 0.7195)",
+   "blocks": "S3",
+   "status": "open"
+  },
+  {
+   "item": "ST18 parser fix (slice S0) landed before notices= is read",
+   "blocks": "S4",
+   "status": "open"
+  },
+  {
+   "item": "R13 fog function in the atlas /* FILIGREE */ block (filigree unit U22)",
+   "blocks": "S4",
+   "status": "missing"
+  },
+  {
+   "item": "Committed tidings sample snapshot (maps-site/notices/sample.json, seed epeshu, fixed simDays) and its generator",
+   "blocks": "S4",
+   "status": "missing"
+  },
+  {
+   "item": "Sim-side tidings reader and device keep (filigree S-s04-31, unit U28)",
+   "blocks": "S4",
+   "status": "missing"
+  },
+  {
+   "item": "Filigree tidings contract ratified: docs/filigree/gates/2-plan.json read pass false on 2026-12-26",
+   "blocks": "S4",
+   "status": "open"
+  }
+ ]
+}

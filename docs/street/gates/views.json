@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-27",
+  "frozen": true,
+  "rules": "[{\"id\":\"SV1\",\"seed\":\"epeshu\",\"day\":120,\"focus\":\"label:Epēshīn Forum\",\"R\":30,\"tod\":0.5,\"tests\":\"near facades, stalls, crowds (the market)\"},{\"id\":\"SV2\",\"seed\":\"epeshu\",\"day\":120,\"focus\":\"gate:Epēshu>Tamaron\",\"R\":60,\"tod\":\"dark\",\"tests\":\"gate leaves at the drawn dark hour, lamps\"},{\"id\":\"SV3\",\"seed\":\"epeshu\",\"day\":\"weather\",\"focus\":\"label:Whitestreet\",\"R\":600,\"tod\":0.4,\"tests\":\"mid tier (a ward), clouds\"},{\"id\":\"SV4\",\"seed\":\"epeshu\",\"day\":\"queue\",\"focus\":\"bridge:Epēshu\",\"R\":120,\"tod\":0.45,\"tests\":\"caravans taking turns at a one-lane bridge\"},{\"id\":\"SV5\",\"seed\":\"epeshu\",\"day\":120,\"focus\":\"settlement:Epēshu\",\"R\":2300,\"tod\":0.5,\"tests\":\"inside the 2200/2400 settlement hysteresis band: far quiet\"},{\"id\":\"SV6\",\"seed\":\"epeshu\",\"day\":120,\"focus\":\"building-near-label:the Marble Quarter\",\"R\":9,\"tod\":0.5,\"tests\":\"the door; the near plane (already clamp(R*0.02,0.5,50)); marble\"},{\"id\":\"SV7\",\"seed\":\"tamar1374\",\"day\":120,\"focus\":\"largest-settlement\",\"R\":30,\"tod\":0.5,\"tests\":\"procedural scope (ST2)\"},{\"id\":\"SV8\",\"seed\":\"epeshu\",\"day\":\"weather\",\"focus\":\"label:Wood Quay\",\"R\":200,\"tod\":0.45,\"tests\":\"the quay in weather, the cloud deck, the Blue Temple quarter\"},{\"id\":\"SV9\",\"seed\":\"epeshu\",\"day\":120,\"focus\":\"settlement:Epēshu\",\"R\":11000,\"tod\":0.5,\"tests\":\"far quiet (measure only)\"}]\nlabel:<name> = Epēshu centre (s.x, s.z) + the cityLabels entry {dx, dz} of that name; gate:Epēshu>Tamaron = the Epēshu s.gates entry whose bearing from the centre is nearest the bearing to Tamaron (ties: lower index); bridge:Epēshu = the W.bridges entry nearest Epēshu that lies within 30 m of a W.routes polyline (camera on its midpoint); settlement:<name> = s.x, s.z; building-near-label:<name> = the s.buildings entry (of the settlement) nearest that label point; largest-settlement = the settlement with the largest pop (ties: lower index)\nweather = the first d in 120..240 whose W.weather.state after simDays(d) from a cold load is overcast, rain or storm (fallback 120, recorded as fallback); queue = the first d in 120..240 with >= 2 caravans within 300 m of the SV4 bridge after simDays(d) (fallback: the d with the most such caravans, ties lowest d, recorded)\ndark = the midpoint of the longest run of tod in [0,1) (step 1/1000) where the code's dark-hour formula at the view's day (probe --dark-scan) is >= 0.5; no such run writes tod 0.92 with fallback \"dark: none\", and a fallback (or any SV2 tod whose dark hour is < 0.5) fails SG1.11, it is never just recorded\ncold load of /?v=<V_BUST>#s=<seed>, ANNALS.speed(0), ANNALS.simDays(day) (never ANNALS.day(): it skips the weather rolls), then snap the slow season filter: ANNALS.world.sv = the code's seasonWeights(W.clock.day) (the steady state it converges to; render-only, so the drawn sky and the dark hour depend on the day alone), ANNALS.tod(tod), ANNALS.hold(1e12), ANNALS.goto(x, z, R, true), ANNALS.yaw(0); pump frames under the virtual clock until settled (street: stats().pending === 0) or 600 frames",
+  "views": [
+    {
+      "R": 30,
+      "day": 120,
+      "focus": "label:Epēshīn Forum",
+      "id": "SV1",
+      "seed": "epeshu",
+      "tod": 0.5,
+      "x": -2516.949152542373,
+      "yaw": 0,
+      "z": -2543.683181225554
+    },
+    {
+      "R": 60,
+      "day": 120,
+      "focus": "gate:Epēshu>Tamaron",
+      "id": "SV2",
+      "seed": "epeshu",
+      "tod": 0.7195,
+      "x": -2285.8705956110703,
+      "yaw": 0,
+      "z": -2387.2031270457064
+    },
+    {
+      "R": 600,
+      "day": 120,
+      "focus": "label:Whitestreet",
+      "id": "SV3",
+      "seed": "epeshu",
+      "tod": 0.4,
+      "x": -2586.949152542373,
+      "yaw": 0,
+      "z": -2573.683181225554
+    },
+    {
+      "R": 120,
+      "day": 120,
+      "focus": "bridge:Epēshu",
+      "id": "SV4",
+      "seed": "epeshu",
+      "tod": 0.45,
+      "x": 347.8125831928296,
+      "yaw": 0,
+      "z": -500.3549560741857
+    },
+    {
+      "R": 2300,
+      "day": 120,
+      "focus": "settlement:Epēshu",
+      "id": "SV5",
+      "seed": "epeshu",
+      "tod": 0.5,
+      "x": -2516.949152542373,
+      "yaw": 0,
+      "z": -2528.683181225554
+    },
+    {
+      "R": 9,
+      "day": 120,
+      "focus": "building-near-label:the Marble Quarter",
+      "id": "SV6",
+      "seed": "epeshu",
+      "tod": 0.5,
+      "x": -2412.576703059028,
+      "yaw": 0,
+      "z": -2608.5140643587097
+    },
+    {
+      "R": 30,
+      "day": 120,
+      "focus": "largest-settlement",
+      "id": "SV7",
+      "seed": "tamar1374",
+      "tod": 0.5,
+      "x": -3185.788787483703,
+      "yaw": 0,
+      "z": -1308.3441981747064
+    },
+    {
+      "R": 200,
+      "day": 120,
+      "focus": "label:Wood Quay",
+      "id": "SV8",
+      "seed": "epeshu",
+      "tod": 0.45,
+      "x": -2611.949152542373,
+      "yaw": 0,
+      "z": -2678.683181225554
+    },
+    {
+      "R": 11000,
+      "day": 120,
+      "focus": "settlement:Epēshu",
+      "id": "SV9",
+      "seed": "epeshu",
+      "tod": 0.5,
+      "x": -2516.949152542373,
+      "yaw": 0,
+      "z": -2528.683181225554
+    }
+  ]
+}

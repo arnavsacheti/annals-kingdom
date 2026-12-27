@@ -1,0 +1,214 @@
+{
+  "qid": "q07",
+  "date": "2026-12-27",
+  "claims": [
+    {
+      "id": "q07-c01",
+      "text": "updateLOD() does two things each drawn frame: it frustum-culls W.chunks against userData.sphere, and it swaps each settlement between meshHi and meshLo by the distance from camera.position to (s.x,s.y,s.z), where s.y = hAt(s.x,s.z). It goes to lo when d > 2400 and back to hi when d < 2200. It reads neither CAM.radius nor CAM.focus, and it has no tier below hi.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c02",
+      "text": "The hysteresis shows in triangle counts. On the oscillate path (R 2150..2450, parked at the SV1 focus, about 15 m from the Epēshu centre) the swap to lo comes between R 2390 and 2420 going up, and the swap back to hi between R 2210 and 2180 going down. At equal R the two legs differ by 28,498 triangles (1,086,091 vs 1,057,593 at R 2300), which is Epēshu's hi minus lo cost.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --paths oscillate,descent --views docs/street/gates/views.json --metrics calls,tris --cdn-dir <tmp> (index.html sha256 46046ef0..., tool 613f11a5..., console_errors []) -> paths.oscillate.60.records[300..420].tris"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c03",
+      "text": "buildSettlementMeshes(s) disposes both meshes and makes new ones with meshHi visible and meshLo hidden, so a rebuild loses the hysteresis state. A settlement rebuilt while 2200 <= d <= 2400 shows hi even if it showed lo before; above 2400 the updateLOD() later in the same tick restores lo.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: s.meshLo.castShadow = true; s.meshLo.visible = false;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c04",
+      "text": "SV5 (R 2300) sits inside the band, so its tier depends on the camera path. The frozen baseline (1,057,823 triangles) equals a cold --view at R 2300 and the lo-side count at R 2420 on the oscillate path, so SV5 records Epēshu in the lo tier. A street gate that compares SV5 must keep the same approach.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --views <tmp>/v.json (epeshu:120:settlement:Epēshu at R 1800,2100,2300,2500) --metrics calls,tris -> R2300 tris 1057823; docs/street/gates/baseline.json views.SV5.tris 1057823"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q07-c05",
+      "text": "The hi tier is one mesh per settlement (archetype variants plus props and ruins); the lo tier is one box per building. Both are whole-settlement merges with no per-quad or per-building unit, so a tile refine rule has no existing sub-settlement parent to replace.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: gbBox(lo, b.x, gy, b.z, v.dims.sx*b.sc, v.dims.h*b.sc, v.dims.sz*b.sc, shade(v.dims.col,0.9), v.dims.col);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c06",
+      "text": "Below R of about 142 m the drawn count does not change at the SV1 focus: 886,734 at R 142.1 and 886,726 from R 116.6 down to R 9. The sim adds no near-only geometry as the camera closes in. The most seen on the descent path was about 1.78M triangles and 112 calls high up.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --paths oscillate,descent --views docs/street/gates/views.json --metrics calls,tris --cdn-dir <tmp> (index.html sha256 46046ef0..., tool 613f11a5..., console_errors []) -> paths.descent.60.records"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c07",
+      "text": "Only the dec and pine tree chunks are in W.chunks. Their mesh.frustumCulled is false, and each sphere is centred on the chunk with radius chunkW*0.75+300.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: mesh.userData.sphere = new THREE.Sphere(new THREE.Vector3(ccx, hAt(ccx,ccz), ccz), chunkW*0.75 + 300);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c08",
+      "text": "updateLOD() builds its frustum from camera.matrixWorldInverse before render. In r128, lookAt() calls updateWorldMatrix (which refreshes the inverse) before it writes the new quaternion, so at cull time the inverse holds this frame's position with the previous rotation. updateLabels() runs after and refreshes it. A street cull that reuses _frust inherits this one-frame rotation lag; calling camera.updateMatrixWorld() in the street path avoids it.",
+      "evidence": {
+        "kind": "web",
+        "ref": "https://registry.npmjs.org/three/-/three-0.128.0.tgz build/three.js:5146-5160 (Object3D.lookAt) and :8880-8883 (Camera.updateWorldMatrix); index.html :: _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q07-c09",
+      "text": "Camera: perspective, vertical fov 46 degrees, far = CAM_FAR = 30000 and fixed. Orbit radius R = exp(lerp(ln 9, ln 11000, CAM.t)), so zoom is log-linear from 9 to 11,000 m, and CAM.radius is the eye-to-focus orbit distance.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const R = Math.exp(lerp(Math.log(9), Math.log(CAM_ALT_MAX), CAM.t));"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c10",
+      "text": "Pitch is tied to zoom: clamp(lerp(0.30,1.42,smooth(t)) + pitchOff, 0.14, 1.50) radians. With pitchOff 0 and flat ground, R 9 gives pitch 0.30 (eye 2.7 m above the focus ground), R 30 gives 0.39 (11 m), R 600 gives 1.01 (508 m) and R 2300 gives 1.28 (2204 m).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "python3: evaluate the index.html pitch formula at R 9,30,60,200,600,2300"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c11",
+      "text": "The eye is clamped to at least 3.5 m above the ground under it, and it looks at focus height + 2.5 m. At R 9 the clamp binds on flat ground (2.7 m < 3.5 m), so the lowest view is not a 1.7 m walking eye and the true eye-to-focus distance can differ from CAM.radius.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const gy = hAt(px,pz) + 3.5;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c12",
+      "text": "camera.near = clamp(R*0.02, 0.5, 50) is already set every frame: 0.5 up to R 25, 0.6 at R 30, 12 at R 600, 46 at R 2300 and 50 from R 2500. No logarithmic depth buffer is used (no such literal in index.html).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: camera.near = clamp(R*0.02, 0.5, 50);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c13",
+      "text": "On a 24-bit depth buffer the resolvable step is about z^2/(near*2^24). With R 30 (near 0.6) that is under 0.1 mm at 30 m, about 0.1 m at 1 km and about 0.9 m at 3 km. The near plane does not block R 9..60 detail, but flush overlays a few cm apart need polygonOffset or a height lift beyond a few hundred metres.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "python3: z*z/(n*2**24) for (30,0.6),(1000,0.6),(3000,0.6),(9,0.5); index.html :: polygonOffset:true, polygonOffsetFactor:-3"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q07-c14",
+      "text": "Label tiers depend on R alone: cap R > 150, town R > 260, village 300 < R < 3400, district and landmark R < 950, geography (the else branch) R > 900. Labels also go off behind the camera or off screen, and fade by eye distance from 5600 to 6800 m. There is no hysteresis band.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: else if(l.cls==='dist') op = R < 950 ? 1 : 0;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c15",
+      "text": "Labels ease through CSS transition:opacity .5s, which is longer than R6's ink ease of at most 250 ms. Any street-tier name that is to meet R6 needs its own class or transition.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: transition:opacity .5s}"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q07-c16",
+      "text": "Water detail fades per fragment by eye-to-surface distance camD, not by R: nearW = 1 - smoothstep(320,850) drives river streaks and river foam, and nearW2 = 1 - smoothstep(900,2200) drives still-water foam. The sun glint is not distance-faded.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: '  float nearW = 1.0 - smoothstep(320.0, 850.0, camD);',"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c17",
+      "text": "Other zoom gates a street tier must sit beside: sun shadows need R < 1650 (with degradeStep < 3), with box extent clamp(R*1.6,140,1600); hearth smoke spawns at R < 420; sheep move at R < 2200; caravans and cogs scale by clamp(R/300,1,6), so they are true size only at R <= 300.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c18",
+      "text": "Fog rides R: near = 500 + 0.9R, far = clamp(4200 + 2.3R, 5200, 30000), then scaled down by season and by rain, storm or snow. Geometry past fog far is fully veiled, so a street refine or draw radius never needs to go past it.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const fogFar = clamp(4200 + R*2.3, 5200, CAM_FAR) * (1 - 0.20*sw[3])"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c19",
+      "text": "Screen-space-error inputs and where each comes from: (1) geometric error in metres per tier or quad: none exists, it must be authored or computed at build; (2) viewport height H: innerHeight, or innerHeight*ratioNow() for device pixels; (3) fov: camera.fov = 46; (4) d: eye distance to the nearest point of the quad's bounds, which needs a per-quad box or sphere (CAM.radius is only the distance to the focus); (5) threshold: about 16 px; (6) a hand-rolled hysteresis band, like today's 2200/2400. Refine when geomErr*H/(2*d*tan(fov/2)) > threshold.",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/research/streamed-streets.md#Methods that port to r128 (refine by screen-space error row); docs/street/research-dossier.md#S2,V1"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c20",
+      "text": "At H = 720 CSS px (the probe viewport) and 16 px, the refine distance is d* = 53.0 m per metre of geometric error: 13 m for 0.25 m, 53 m for 1 m, 159 m for 3 m, 530 m for 10 m. At H = 1440 every d* doubles. Reproducing today's 2200 m swap would mean a lo-tier error of about 41 m at 720 (21 m at 1440), far above the size of the detail the boxes drop, so the existing swap is much coarser than a 16 px rule.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "python3: k=H/(2*tan(23deg)); d*=e*k/16; e=16*2200/k"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q07-c21",
+      "text": "The pixel ratio depends on device class, width and degradeStep (any step >= 1 gives 1). An SSE rule in device pixels would therefore change tiers when the frame ladder moves; CSS innerHeight keeps tier choice a function of camera and viewport only, which suits exact probe counts.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q07-c22",
+      "text": "LOD choice is presentation only and draws no randomness, but buildSettlementMeshes draws variants from W.rng.det. Street tile builds, which an LRU may repeat in camera-dependent order, must not share that stream; they take cached keyed streams makeStream(W.seed+':st:'+cls+':'+id+':'+day) (ST4).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const rng = W.rng.det;"
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "No geometric error in metres is defined or measured for meshHi, meshLo or any planned street tier; the d* table is parametric until the spec sets these.",
+    "Depth-buffer bit depth and z-fighting on real devices were not read or observed; the depth figures assume 24 bits.",
+    "No frame time or fps: SwiftShader counts only; the refine rule's cost on a phone is unmeasured.",
+    "Hi minus lo triangles were isolated only for Epēshu (28,498); other settlements and tamar1374 were not.",
+    "The cold --view runs at R 1800..2500 ended with rebuild_pending 3 after 600 frames, so their counts include settlements not yet rebuilt; differences between those runs also mix in chunk culling, so only the oscillate equal-R pairs are used for hi minus lo.",
+    "Whether the camera clips into buildings at R 9..30 (no camera collision was looked for) was not tested.",
+    "The one-frame rotation lag in culling was read from r128 source, not observed in a frame."
+  ],
+  "summary": "updateLOD is a two-tier, whole-settlement swap at 2200/2400 m eye-to-centre distance plus tree-chunk culling, with nothing new drawn below about 142 m, and the near plane is already clamp(R*0.02,0.5,50). A screen-space-error rule needs per-quad geometric error and bounds, which do not exist, plus viewport height, the 46 degree fov, a pixel threshold and a hand-rolled hysteresis; at 720 px and 16 px it refines at 53 m per metre of error."
+}

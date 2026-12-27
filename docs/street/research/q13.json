@@ -1,0 +1,168 @@
+{
+ "qid": "q13",
+ "date": "2026-12-27",
+ "claims": [
+  {
+   "id": "q13-c01",
+   "text": "shadowsOn is declared true (line 6500) and has one other occurrence, the read in wantShadow (line 6565). Nothing writes it, so no user shadows toggle exists.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -nE 'shadowsOn' index.html"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c02",
+   "text": "wantShadow = CAM.radius < 1650 && degradeStep < 3 && shadowsOn, re-evaluated each drawn frame in updateSkyAndLight and written to sunLight.castShadow. sunLight is the shadow caster; W.fillLight is never set to cast.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c03",
+   "text": "The task's description of the ladder (one-way, smoothed fps < 42, every 5 s after frame 300) is out of date. The current ladder takes the median of unclamped rAF intervals over a 4 s window, arms 4 s after the scene is ready, steps down one rung per full window below 42 fps (phone 28), and returns to step 0 after 30 s above 50 fps. A relapse within 8 s doubles that hold, up to 240 s. Stalls over 1000 ms are discarded.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c04",
+   "text": "fpsAvg drives only the stats readout and ANNALS.stats().fps, not the ladder. degradeTimer is declared and never used.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -nE 'fpsAvg|degradeTimer' index.html"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c05",
+   "text": "docs/research/streamed-streets.md (and the dossier and todo-inputs lines built on it) still call the ladder one-way at smoothed fps < 42. A spec must not carry that over: the shadows row's 'held off for speed' state can clear again, so it must re-read degradeStep live.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/research/streamed-streets.md :: the degrade ladder is one-way at"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c06",
+   "text": "Rungs: step 1 sets the pixel ratio to 1; step 2 stops the terrain mesh casting (it still receives); step 3 turns the sun's castShadow off. The phone also has step 4, a 20 fps frame cap, while degradeStep stays at min(step, 3).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(W && W.terrainMesh) W.terrainMesh.castShadow = degradeStep < 2;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c07",
+   "text": "Shadow box half-extent is clamp(R*1.6, 140, 1600) m, so it is 140 m for R <= 87.5 and 1600 m for R >= 1000. It is updated only when it differs from the target by more than 15%, so the drawn extent can depend on the camera's history.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(Math.abs(sc.right-ext) > ext*0.15){"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c08",
+   "text": "The shadow map is 2048 square on desktop and tablet (PCFSoftShadowMap) and 1024 on phone (PCFShadowMap); camera near 50, far 7000, bias -0.0005, normalBias 2.0.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const shadowRes = DEVICE.phone ? 1024 : 2048;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c09",
+   "text": "At the 140 m half-extent one shadow texel covers about 0.14 m on desktop and 0.27 m on phone (2*ext/mapSize); at 1600 m it covers about 1.56 m and 3.13 m.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "2*140/2048, 2*140/1024, 2*1600/2048, 2*1600/1024"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c10",
+   "text": "Measured desktop shadow-pass draws at steps 0/1/2/3: R 9: 20/20/19/0; R 30: 19/19/18/0; R 600: 12/12/11/0; R 1600: 16/16/15/0; R 1700 and 2300: 0 at every step. Phone at R 30: 19/19/18/0 with a 1024 map.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node <mktemp>/sh.js (throwaway, this run: Playwright + SwiftShader Chromium, own static server on port 0, #s=epeshu day 1, tod 0.5, 1280x720, virtual rAF clock, gl.draw* wrapped and split by bound framebuffer; index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c11",
+   "text": "renderer.info.render.calls and tris, and so ANNALS.stats() and every count in gates/baseline.json, exclude the shadow pass. r128 runs shadowMap.render before info.reset(); in the probe, calls stayed equal (42 at R 30) while shadow draws went from 19 to 0. A street budget on calls or tris therefore does not see street shadow casters.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "vendor/three.js/r128/three.min.js :: at.render(r,t,e),d.setupLights(),d.setupLightsView(e),!0===O&&st.endShadows(),!0===this.info.autoReset&&this.info.reset() ; confirmed by node <mktemp>/sh.js (throwaway, this run: Playwright + SwiftShader Chromium, own static server on port 0, #s=epeshu day 1, tod 0.5, 1280x720, virtual rAF clock, gl.draw* wrapped and split by bound framebuffer; index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c12",
+   "text": "Headless can measure the shadow state and the shadow pass without timing: castShadow, extent, map size and terrain castShadow through a scene hook, and shadow draw counts by wrapping the GL draw calls and splitting them by bound framebuffer. GS.K3's off_kills_shadow cannot be shown with renderer.info or ANNALS.stats().",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node <mktemp>/sh.js (throwaway, this run: Playwright + SwiftShader Chromium, own static server on port 0, #s=epeshu day 1, tod 0.5, 1280x720, virtual rAF clock, gl.draw* wrapped and split by bound framebuffer; index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c13",
+   "text": "Headless SwiftShader cannot stand in for device frame rate. On the real clock ANNALS.stats().fps read 21, 9, 6, 6, 5 at 8 s intervals and the ladder was at step 2 by 8 s and step 3 by 16 s. These are sandbox figures, not a measure of any GPU.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node <mktemp>/sh.js (throwaway, this run: Playwright + SwiftShader Chromium, own static server on port 0, #s=epeshu day 1, tod 0.5, 1280x720, virtual rAF clock, gl.draw* wrapped and split by bound framebuffer; index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c14",
+   "text": "Under the virtual clock the ladder follows the virtual frame rate, not real speed: at 30 virtual fps it reached step 1 by frame 180, 2 by 300 and 3 by 420. A step forced to 3 at 60 virtual fps held through frame 1800 and was back at 0 by frame 2100. The street probe's walk resets the ladder with ANNALS.ladder(0) every 30 frames for the first reason.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node <mktemp>/sh.js (throwaway, this run: Playwright + SwiftShader Chromium, own static server on port 0, #s=epeshu day 1, tod 0.5, 1280x720, virtual rAF clock, gl.draw* wrapped and split by bound framebuffer; index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00); tools/street-probe.js :: if (f % 30 === 0) window.ANNALS.ladder(0)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c15",
+   "text": "degradeStep, shadowsOn, LAD and ladderForce are not globals: the sim is one IIFE and typeof each is 'undefined' from page.evaluate. A pinDegrade hook must therefore be defined inside that IIFE, closing over these bindings; the public handle today is ANNALS.ladder(n), with ANNALS.device().degrade_step to read.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node <mktemp>/sh.js (throwaway, this run: Playwright + SwiftShader Chromium, own static server on port 0, #s=epeshu day 1, tod 0.5, 1280x720, virtual rAF clock, gl.draw* wrapped and split by bound framebuffer; index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00); index.html :: (function(){"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c16",
+   "text": "The binding that gates shadows is the outer-scope let degradeStep, but holding it alone is not enough. ladderNext keeps changing LAD.step, a restore writes degradeStep = 0, and pixel ratio and terrain castShadow change only in ladderApply. A pin must hold LAD.step, DEV.seen and degradeStep together (what ladderForce(n) sets, with ladderApply) and stop ladderNext from moving them while pinned.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: LAD.step = DEV.seen = clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3); LAD.s = LAD.t; LAD.g = 0;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q13-c17",
+   "text": "A pin must also survive a forge: while the scene is not ready, frame() calls ladderArm, which resets LAD to the device's starting rung and degradeStep with it.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: } else { DEV.drawn = -1e9; if(LAD.t) ladderArm(LAD.h); }   // re-armed after every forge"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "Real GPU cost of the shadow pass (ms or fps, desktop or phone) is not established; it needs the owner's ST8 device run.",
+  "The cost of toggling sunLight.castShadow at runtime (whether r128 recompiles materials and hitches) was not measured.",
+  "Whether pinDegrade should pin pixel ratio and terrain casting as well as the shadow state, or release on a second call, is not defined in any input read; the plan job has to specify it.",
+  "The added shadow-pass cost of street instanced casters cannot be measured until street code exists.",
+  "Shadow appearance (acne, peter-panning, texel stair-steps at street level) was not checked by screenshot; only state and draw counts were measured.",
+  "Draw counts were taken at day 1, tod 0.5 around Epēshu's centre only, not at the SV fixture views or at night."
+ ],
+ "summary": "shadowsOn is never written, and the sun casts only when R < 1650 and degradeStep < 3, with a 140-1600 m half-extent on a 2048 map (1024 on phone). The ladder is now two-way (4 s median, recovery after 30 s above 50 fps), so a pinDegrade hook inside the sim's IIFE must hold LAD.step, DEV.seen and degradeStep together. renderer.info excludes the shadow pass, so headless checks need a GL draw wrapper and cannot establish device frame rate."
+}

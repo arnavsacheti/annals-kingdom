@@ -1,0 +1,333 @@
+{
+ "qid": "q15",
+ "date": "2026-12-27",
+ "claims": [
+  {
+   "id": "q15-c01",
+   "text": "Radius tiers used for every tier_min/tier_max below are the fixed bands T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400), T4 [2400, 11001) (camera radius R in metres); tier_min..tier_max is the nearest..farthest band in which the class must be drawn across the whole band. At the probe viewport (1280x720, fov 46) one metre projects ~21.2 px at R 40, ~5.65 px at R 150, ~1.21 px at R 700, ~0.39 px at R 2200, ~0.35 px at R 2400 and ~0.08 px at R 11000; sub-metre near detail is therefore bounded to T0..T1 and person-scale detail to T0..T1.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node -e 'const H=720,f=46*Math.PI/180,k=H/(2*Math.tan(f/2));for(const R of [9,40,150,700,2200,2400,11000])console.log(R,(k/R).toFixed(2))'  (px per metre at camera distance R; fov 46 from index.html PerspectiveCamera(46, ...), 1280x720 probe viewport from tools/street-probe.js VIEW_SIZE)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c02",
+   "text": "Far quiet bounds every new street class to tier_max <= T2: the street view draws only inside the street band R < 2200 (cloud deck included) and SV5 (R 2300, T3) and SV9 (R 11000, T4) must render identically with street=1 and street=0; T3 runs to 2400, so no new class can be required across the whole of T3. Only existing (new:false) classes (built_grain, tree_chunk, terrain_ground, town_name, caravan, ship, army) reach T3/T4.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/street/design/workflow-3-build.md :: SV5 and SV9 on === off exactly (far quiet: every street class, the cloud deck included, draws only inside the street band R < 2200"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c03",
+   "text": "class street_quad = {\"id\":\"street_quad\",\"label\":\"the near ground, streamed piece by piece\",\"from\":[\"tiling\",\"refine_rule\",\"build_budget\",\"eviction\",\"culling\",\"fade_in\"],\"state\":\"keyed-render\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[],\"key\":\"st:street_quad:quad.id:day\",\"row\":\"street\",\"new\":true}. Why: the streamed unit of street detail: a runtime quadtree around CAM.focus whose detail is a pure function of (seed, quad id) (todo-inputs pieces tiling/refine/build budget/eviction/culling/fade-in r128_route); resident only inside the street band R < 2200 (GS.4 far quiet), so its farthest full band is T2 [150, 700); T3 runs to 2400 and cannot be required. Refinement (SSE), the per-frame job cap, the LRU, per-quad frustum cull and the <=250 ms fade (R6) are rules on this class, not classes of their own.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/todo-inputs.json#pieces[0..5].r128_route"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c04",
+   "text": "class tree_chunk = {\"id\":\"tree_chunk\",\"label\":\"woods, drawn in chunks\",\"from\":[\"tiling\",\"culling\"],\"state\":\"seeded-gen\",\"fil_class\":\"cover_wash\",\"tier_min\":\"T0\",\"tier_max\":\"T4\",\"sim_source\":[\"const CHUNKS = 6;\",\"for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: the only chunked, frustum-culled content today (6x6 tree chunk InstancedMesh, culled per chunk in updateLOD); no radius gate, so present in every band; its atlas counterpart is the wood of the bible cover wash (read from the same seeded biome grid).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c05",
+   "text": "class built_grain = {\"id\":\"built_grain\",\"label\":\"the houses and halls of each town\",\"from\":[\"refine_rule\",\"build_budget\",\"eviction\",\"facades\",\"facade_materials\"],\"state\":\"seeded-gen\",\"fil_class\":\"built_grain\",\"tier_min\":\"T0\",\"tier_max\":\"T4\",\"sim_source\":[\"if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }\",\"s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: the existing building masses: meshHi/meshLo swapped by camera-to-centre distance with the 2400/2200 hysteresis; one of the two is always drawn, so present T0..T4; rebuilds are whole re-batches (build_budget/eviction gap). Reuses the bible id built_grain (the seeded plan's buildings).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c06",
+   "text": "class quarter_name = {\"id\":\"quarter_name\",\"label\":\"quarter and landmark names\",\"from\":[\"refine_rule\"],\"state\":\"seeded-gen\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"else if(l.cls==='dist') op = R < 950 ? 1 : 0;\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: the existing label tier for districts/landmarks (cityLabels): shown only for R < 950, so present across T0..T2 and only partly in T3; the bible has no quarter-name class (block_label is the refused per-block name, a different thing), so fil_class stays empty.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: else if(l.cls==='dist') op = R < 950 ? 1 : 0;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c07",
+   "text": "class town_name = {\"id\":\"town_name\",\"label\":\"town and village names\",\"from\":[\"refine_rule\"],\"state\":\"seeded-gen\",\"fil_class\":\"town_name\",\"tier_min\":\"T3\",\"tier_max\":\"T3\",\"sim_source\":[\"else if(l.cls==='vil') op = (R > 300 && R < 3400) ? 1 : 0;\",\"if(l.cls==='cap') op = R > 150 ? 1 : 0;\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: existing settlement label tiers: cap R > 150, town R > 260, vil 300 < R < 3400; all three kinds are on across the whole of T3 [700, 2400) and villages drop out inside T4, so the band every kind must show in is T3 only (capital names also T2..T4). Reuses the bible id town_name.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: else if(l.cls==='vil') op = (R > 300 && R < 3400) ? 1 : 0;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c08",
+   "text": "class facade_detail = {\"id\":\"facade_detail\",\"label\":\"doors, lintels and courses up close\",\"from\":[\"facades\",\"near_plane\",\"fade_in\"],\"state\":\"keyed-render\",\"fil_class\":\"built_grain\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:facade_detail:b.idx:day\",\"row\":\"street\",\"new\":true}. Why: near-only vertex-colour quads per archetype x tier, its own mesh, never in meshHi (todo-inputs facades r128_route; q06); a 2 m door projects ~11 px at R 150 and ~2.4 px at R 700, so it must be present T0..T1 and is pointless beyond.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node -e 'const H=720,f=46*Math.PI/180,k=H/(2*Math.tan(f/2));for(const R of [9,40,150,700,2200,2400,11000])console.log(R,(k/R).toFixed(2))'  (px per metre at camera distance R; fov 46 from index.html PerspectiveCamera(46, ...), 1280x720 probe viewport from tools/street-probe.js VIEW_SIZE)"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c09",
+   "text": "class marble_facade = {\"id\":\"marble_facade\",\"label\":\"the marble-pale houses of Epēshu\",\"from\":[\"facades\",\"facade_materials\"],\"state\":\"keyed-render\",\"fil_class\":\"built_grain\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:marble_facade:b.idx:day\",\"row\":\"street\",\"new\":true}. Why: ST12: stone-tier buildings inside Epēshu's footprint take a marble-pale palette in the near facade mesh; other cities unchanged (ST2: Epēshu facades only inside Epēshu); same nearness as facade_detail.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/todo-inputs.json#bronze_age[8].analogue"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c10",
+   "text": "class marble_wall = {\"id\":\"marble_wall\",\"label\":\"the marble-pale wall of the capital\",\"from\":[\"facade_materials\"],\"state\":\"seeded-gen\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"const stone = s.kind==='capital' ? 3 : 2;   // tier 3 tints the capital's stone marble-pale\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: the only marble in the city today is the capital wall tier 3 (gen colour); walls several metres tall stay several px to R 700; the bible has no wall class.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const stone = s.kind==='capital' ? 3 : 2;   // tier 3 tints the capital's stone marble-pale"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c11",
+   "text": "class landmark_facade = {\"id\":\"landmark_facade\",\"label\":\"the Blue Temple of Thobrauk\",\"from\":[\"facades\",\"facade_materials\"],\"state\":\"seeded-gen\",\"fil_class\":\"built_grain\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"templeName:'the Blue Temple of Thobrauk'\",\"{name:'Wood Quay'\"],\"key\":\"\",\"row\":\"street\",\"new\":true}. Why: ST12: the one landmark facade, on Wood Quay's northern edge; placed from canon data (CUSTOM_MAP_DATA templeName and the Wood Quay cityLabel), no randomness; must read at the SV8 Wood Quay radius (R 200, T2), so T0..T2.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: templeName:'the Blue Temple of Thobrauk'"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c12",
+   "text": "class arterial = {\"id\":\"arterial\",\"label\":\"the great streets\",\"from\":[\"street_surface\"],\"state\":\"seeded-gen\",\"fil_class\":\"arterial\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"s.streets.push({pts:path, w: s.kind==='village'?4.2:5.2});\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: the existing widest street ribbons (5.2 m spokes; ringR 4.2, lanes 3.2-3.8) drawn by ribbonInto; a 5 m street is ~6 px at R 700 and ~2 px at R 2200, so required T0..T2. Reuses the bible id arterial (the top road class through the city).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: s.streets.push({pts:path, w: s.kind==='village'?4.2:5.2});"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c13",
+   "text": "class street_ground = {\"id\":\"street_ground\",\"label\":\"ruts, kerbs, thresholds and market paving\",\"from\":[\"street_surface\",\"terrain_drape\",\"near_plane\"],\"state\":\"keyed-render\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:street_ground:s.idx:day\",\"row\":\"street\",\"new\":true}. Why: near-only ribbons laid on the existing ground (todo-inputs road/street surface r128_route); ground height interpolates the 11.72 m grid corners, never new relief (ST2, R22); sub-metre ruts and kerbs fall below ~5 px/m beyond R 150, so T0..T1; the bible has no street-surface class.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/todo-inputs.json#pieces[7].r128_route"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c14",
+   "text": "class terrain_ground = {\"id\":\"terrain_ground\",\"label\":\"the ground itself\",\"from\":[\"terrain_drape\"],\"state\":\"seeded-gen\",\"fil_class\":\"relief_shade\",\"tier_min\":\"T0\",\"tier_max\":\"T4\",\"sim_source\":[\"const N = 768;                  // heightfield grid (CELL ≈ 11.72 m, unchanged)\"],\"key\":\"\",\"row\":\"\",\"new\":false}. Why: the existing heightfield (EPESHU_HF inside the Epēshu window, procedural elsewhere); always drawn; no new data and no invented relief (R22, ST2); its atlas counterpart is the bible relief shading (lit relief of the same ground).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const N = 768;                  // heightfield grid (CELL ≈ 11.72 m, unchanged)"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c15",
+   "text": "class caravan_near = {\"id\":\"caravan_near\",\"label\":\"caravan strings: donkeys, carts and drovers\",\"from\":[\"traffic\",\"agent_lod\",\"caravan_strings\",\"instancing\",\"roads_and_folk\"],\"state\":\"keyed-render\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:caravan_near:a.idx:day\",\"row\":\"roads and folk\",\"new\":true}. Why: the near caravan tier: individual instanced animals spaced IDM-style by a render-only offset that is a closed-form f(seed, day, neighbours) (ST3, ST6); routePos, departDay, route and speed untouched; a 1.7 m beast is ~10 px at R 150 and ~2 px at R 700, so T0..T1.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function routePos(route, d){"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c16",
+   "text": "class caravan = {\"id\":\"caravan\",\"label\":\"caravans on the ways\",\"from\":[\"traffic\",\"agent_lod\",\"caravan_strings\",\"roads_and_folk\"],\"state\":\"sim-read\",\"fil_class\":\"\",\"tier_min\":\"T2\",\"tier_max\":\"T4\",\"sim_source\":[\"AGENT_GEO.caravan = gbToGeometry(gbC);\",\"speed: kind==='cog' ? 480 : 300, mesh, value: 0 };\"],\"key\":\"\",\"row\":\"roads and folk\",\"new\":false}. Why: today one fixed mesh (three pack animals and a drover) at every distance, placed by routePos = f(sim day); with the street view on it yields to caravan_near below the near swap, and it must stay unchanged from the street band edge outward (SV5/SV9 on === off), so T2..T4; the bible has no moving-caravan class (caravan_halt is the halt, not the string).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: AGENT_GEO.caravan = gbToGeometry(gbC);"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c17",
+   "text": "class ship = {\"id\":\"ship\",\"label\":\"ships on the sea lanes\",\"from\":[\"roads_and_folk\"],\"state\":\"sim-read\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T4\",\"sim_source\":[\"speed: kind==='cog' ? 480 : 300, mesh, value: 0 };\"],\"key\":\"\",\"row\":\"roads and folk\",\"new\":false}. Why: sea agents share spawnAgent and are drawn at every radius; no street tier is proposed (the shipped word cog is not spread, ST16).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: speed: kind==='cog' ? 480 : 300, mesh, value: 0 };"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c18",
+   "text": "class army = {\"id\":\"army\",\"label\":\"hosts on the march\",\"from\":[\"roads_and_folk\"],\"state\":\"sim-read\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T4\",\"sim_source\":[\"function updateArmies(){\"],\"key\":\"\",\"row\":\"roads and folk\",\"new\":false}. Why: armies are drawn at every radius, scaled by clamp(CAM.radius/300, 1.6, 5) in updateArmies; part of the roads and folk analogue.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function updateArmies(){"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c19",
+   "text": "class sheep_flock = {\"id\":\"sheep_flock\",\"label\":\"flocks at pasture\",\"from\":[\"roads_and_folk\",\"culling\"],\"state\":\"seeded-gen\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"if(W.sheepMesh && CAM.radius < 2200){\"],\"key\":\"\",\"row\":\"roads and folk\",\"new\":false}. Why: seeded flocks (W.sheep from the gen stream) animated only while CAM.radius < 2200 and never culled; a 1 m animal is ~1.2 px at R 700, so required T0..T2.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(W.sheepMesh && CAM.radius < 2200){"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c20",
+   "text": "class crowd = {\"id\":\"crowd\",\"label\":\"folk in the market quarter\",\"from\":[\"crowds\",\"instancing\",\"roads_and_folk\",\"near_plane\"],\"state\":\"keyed-render\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:crowd:s.idx:day\",\"row\":\"roads and folk\",\"new\":true}. Why: near-only instanced figures in the market ward (gen rule dd < 0.30), keyed daily by (seed, settlement, day) and scaled by s.pop (ST13, no named market day); a 1.7 m figure is ~10 px at R 150, ~2 px at R 700, so T0..T1.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(dd < 0.30){"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c21",
+   "text": "class town_gate = {\"id\":\"town_gate\",\"label\":\"town gates, shut at the dark hour\",\"from\":[\"gates_bridges_tolls\",\"traffic\"],\"state\":\"seeded-gen\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[\"s.gates = [];\",\"const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);\"],\"key\":\"\",\"row\":\"street\",\"new\":true}. Why: gate sites are the seeded s.gates bearings onto wall gaps; the leaves are drawn shut while the render-time darkHour lasts (ST5), presentation only and never a hindrance to caravans; a 4 m leaf is ~23 px at R 150 and ~5 px at R 700, and the gate view SV2 sits at R 60 (T1), so T0..T1; the bible has no gate class.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: s.gates = [];"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c22",
+   "text": "class one_lane_bridge = {\"id\":\"one_lane_bridge\",\"label\":\"one-lane bridges, crossed in turn\",\"from\":[\"gates_bridges_tolls\",\"traffic\"],\"state\":\"seeded-gen\",\"fil_class\":\"structure\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"W.bridges = [];\"],\"key\":\"\",\"row\":\"street\",\"new\":false}. Why: the seeded W.bridges spans (river width + 18 m); crossed in turn by arrival order with a closed-form queue offset (ST6); a 30+ m span is >36 px at R 700, so T0..T2 (SV4 at R 120); reuses the bible id structure, whose instance rule names the sim's bridges.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes.structure.instance_rule"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c23",
+   "text": "class ford_stones = {\"id\":\"ford_stones\",\"label\":\"fords and their stepping stones\",\"from\":[\"gates_bridges_tolls\",\"street_surface\",\"traffic\"],\"state\":\"keyed-render\",\"fil_class\":\"caravan_halt\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:ford_stones:route.idx:day\",\"row\":\"street\",\"new\":true}. Why: stones where a way crosses water without a bridge, crossed in turn (ST6); near detail, so T0..T1; the bible lists fords under caravan_halt (caravan halts and waystations: fords, ferry stairs ...).",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes.caravan_halt.fiction_name"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c24",
+   "text": "class caravan_halt = {\"id\":\"caravan_halt\",\"label\":\"caravan halts, waystations and toll halts\",\"from\":[\"gates_bridges_tolls\",\"traffic\"],\"state\":\"keyed-render\",\"fil_class\":\"caravan_halt\",\"tier_min\":\"T0\",\"tier_max\":\"T1\",\"sim_source\":[],\"key\":\"st:caravan_halt:route.idx:day\",\"row\":\"street\",\"new\":true}. Why: the bible id reused: a halt or waystation at a route end or crossing; toll halts hold a dwell on a schedule keyed on (seed, route, day) (ST6), shaping only the render queue offset; the halt and its waiting string read at caravan_near nearness, so T0..T1; the class has no sim entity today.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes.caravan_halt"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c25",
+   "text": "class cloud_deck = {\"id\":\"cloud_deck\",\"label\":\"the cloud deck and its shadows\",\"from\":[\"sky_clouds\",\"cloud_deck\",\"layer_ui\"],\"state\":\"keyed-render\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"W.weather = { state: 'clear', until: 0, wind: 0 };\"],\"key\":\"st:cloud_deck:cell.idx:day\",\"row\":\"clouds\",\"new\":true}. Why: a cloud deck plus a drifting cloud-shadow mask on the ground, its cover driven by the sim-read W.weather state and its placement keyed on (seed, cell, day); the ground shadows make it present at street level (T0), and it draws only inside R < 2200 (GS.4: the cloud deck included), so T0..T2; the bible has no cloud class (fog_wash is fog).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: W.weather = { state: 'clear', until: 0, wind: 0 };"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c26",
+   "text": "class fog_wash = {\"id\":\"fog_wash\",\"label\":\"sea-fog and mist\",\"from\":[\"sky_clouds\",\"weather_density\"],\"state\":\"keyed-render\",\"fil_class\":\"fog_wash\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[],\"key\":\"st:fog_wash:cell.idx:day\",\"row\":\"weather\",\"new\":true}. Why: the bible id reused: fog is the R13 seeded function of (place, notices-snapshot sim day), copied byte-identical into the STREET namespace (ST11); no W.weather fog state; drawn inside the street band, so T0..T2; the atlas function is not built yet (q09), so the class is a recorded gap until it exists.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes.fog_wash.instance_rule"
+   },
+   "confidence": "low"
+  },
+  {
+   "id": "q15-c27",
+   "text": "class precip_points = {\"id\":\"precip_points\",\"label\":\"rain and snow\",\"from\":[\"weather_density\",\"layer_ui\"],\"state\":\"sim-read\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"function precipFrame(dt){\",\"const n = 1500;\"],\"key\":\"\",\"row\":\"weather\",\"new\":false}. Why: the existing 1500-point Points box (560 m square around CAM.focus) shown while W.weather is rain, storm or snow; the weather row scales only its draw range in four steps (ST19); points of size 1.8 are sub-pixel beyond the street band, so T0..T2.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function precipFrame(dt){"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c28",
+   "text": "class sun_shadow = {\"id\":\"sun_shadow\",\"label\":\"shadows\",\"from\":[\"shadows\",\"shadows_row\",\"layer_ui\"],\"state\":\"sim-read\",\"fil_class\":\"\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[\"const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;\",\"let shadowsOn = true;\"],\"key\":\"\",\"row\":\"shadows\",\"new\":false}. Why: existing sun shadows cast only while R < 1650 (extent clamp(R*1.6, 140, 1600)), so all of T0..T2 and part of T3; the shadows row wires shadowsOn (default on) and reads \"held off for speed\" at degradeStep >= 3 (ST7).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c29",
+   "text": "class shut_way = {\"id\":\"shut_way\",\"label\":\"shut ways (the herald's tidings)\",\"from\":[\"tidings\"],\"state\":\"notice\",\"fil_class\":\"shut_way\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[],\"key\":\"\",\"row\":\"street\",\"new\":true}. Why: the bible id reused: an R12 notice (loaded outside the release) drawn as a barrier on a way inside the street band; read as last cried when stale; presentation only.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes.shut_way"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c30",
+   "text": "class muster_day = {\"id\":\"muster_day\",\"label\":\"muster days (the herald's tidings)\",\"from\":[\"tidings\"],\"state\":\"notice\",\"fil_class\":\"muster_day\",\"tier_min\":\"T0\",\"tier_max\":\"T2\",\"sim_source\":[],\"key\":\"\",\"row\":\"street\",\"new\":true}. Why: the bible id reused: an R12 notice drawn as levy banners at its place inside the street band; presentation only.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes.muster_day"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q15-c31",
+   "text": "Checklist map (27 keys -> street class ids): {\"tiling\":[\"street_quad\",\"tree_chunk\"],\"refine_rule\":[\"street_quad\",\"built_grain\",\"quarter_name\",\"town_name\"],\"build_budget\":[\"street_quad\",\"built_grain\"],\"eviction\":[\"street_quad\",\"built_grain\"],\"culling\":[\"street_quad\",\"tree_chunk\",\"sheep_flock\"],\"fade_in\":[\"street_quad\",\"facade_detail\"],\"facades\":[\"built_grain\",\"facade_detail\",\"marble_facade\",\"landmark_facade\"],\"street_surface\":[\"arterial\",\"street_ground\",\"ford_stones\"],\"instancing\":[\"caravan_near\",\"crowd\"],\"traffic\":[\"caravan_near\",\"caravan\",\"town_gate\",\"one_lane_bridge\",\"ford_stones\",\"caravan_halt\"],\"sky_clouds\":[\"cloud_deck\",\"fog_wash\"],\"shadows\":[\"sun_shadow\"],\"layer_ui\":[\"cloud_deck\",\"precip_points\",\"sun_shadow\"],\"terrain_drape\":[\"street_ground\",\"terrain_ground\"],\"vtt_scene\":[\"rule:ST10\"],\"agent_lod\":[\"caravan_near\",\"caravan\"],\"near_plane\":[\"facade_detail\",\"street_ground\",\"crowd\"],\"gates_bridges_tolls\":[\"town_gate\",\"one_lane_bridge\",\"ford_stones\",\"caravan_halt\"],\"caravan_strings\":[\"caravan_near\",\"caravan\"],\"crowds\":[\"crowd\"],\"cloud_deck\":[\"cloud_deck\"],\"shadows_row\":[\"sun_shadow\"],\"roads_and_folk\":[\"caravan_near\",\"caravan\",\"ship\",\"army\",\"sheep_flock\",\"crowd\"],\"weather_density\":[\"fog_wash\",\"precip_points\"],\"tidings\":[\"shut_way\",\"muster_day\"],\"facade_materials\":[\"built_grain\",\"marble_facade\",\"marble_wall\",\"landmark_facade\"],\"vtt_out_of_scope\":[\"rule:ST10\"]}. Pure mechanism pieces (tiling, refine_rule, build_budget, eviction, culling, fade_in, near_plane) map to the classes they govern (street_quad and the near classes) because they draw nothing of their own; the integrator may additionally state each as a rule on street_quad.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/todo-inputs.json#pieces"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c32",
+   "text": "vtt_scene and vtt_out_of_scope map to no street class: both map to the rule stating ST10 (VTT export and party presence out of scope, unsourced: no grid, scale or capture spec); todo-inputs marks the piece sourced:false with size \"?\".",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/todo-inputs.json#pieces[14].sourced"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c33",
+   "text": "Filigree ids reused as street class ids where the feature is the same thing: built_grain, town_name, arterial, caravan_halt, fog_wash, shut_way, muster_day; reused as fil_class only (a part or kin of the bible class): tree_chunk->cover_wash, facade_detail/marble_facade/landmark_facade->built_grain, terrain_ground->relief_shade, one_lane_bridge->structure, ford_stones->caravan_halt. Every fil_class is an existing classes[].id of the density bible (27 ids, dated 2026-12-26); block_label and rest_pin (refused) and the print-only classes are never imported.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/density-bible.json#classes"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c34",
+   "text": "camera.near is already dynamic: clamp(R*0.02, 0.5, 50) gives 0.5 m at R 9 to 25, 0.8 m at R 40, 3 m at R 150 and 14 m at R 700, so the near_plane piece concerns only the T0 classes (facade_detail, street_ground, crowd); the todo-inputs entry \"near 2 far 30000\" describes the constructor value, not the per-frame one.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: camera.near = clamp(R*0.02, 0.5, 50);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q15-c35",
+   "text": "Rows per ST7: \"roads and folk\" carries caravan_near, caravan, ship, army, sheep_flock and crowd; \"clouds\" carries cloud_deck; \"weather\" carries precip_points and fog_wash; \"shadows\" carries sun_shadow; every other new class sits under the street master (hash param street=1, default off). No class adds a key binding.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/street/README.md :: | ST7 | layers | rows only, no new keys;"
+   },
+   "confidence": "medium"
+  }
+ ],
+ "gaps": [
+  "Static near detail (facade_detail, marble_facade, street_ground, ford_stones) must use the ST4 key form ending in day, so a literal reading re-picks facades and paving every sim day; whether the day term is the current day or a fixed day for static classes is unruled (KEY_RE requires the :day suffix).",
+  "Settlements, agents, gates and bridges carry no stable id field (q05: buildings have no stable id; gates are bare bearings; agents have no id), so the key id expressions s.idx, a.idx, b.idx, route.idx and gate index are array positions; their stability across rebuilds and agent churn is not established here.",
+  "fog_wash: the R13 atlas fog function does not exist yet (q09: no FILIGREE block in maps-site/index.html), and its bible key is xmur3(\"fog_wash|\"+cellId+\"|\"+snapshotDay) -> mulberry32, which cannot match the street KEY_RE form; under ST11 the class stays a recorded gap until the function lands.",
+  "Whether the ST12 marble-pale palette must also tint meshHi (seen at T2..T3, e.g. SV3 R 600 and SV5 R 2300) or only the near facade mesh is unruled; tinting meshHi would be a gen-colour hook outside the STREET block.",
+  "No ford entity exists in the sim (q05); ford_stones sites would have to be derived from seeded route/river crossings without a bridge, which this question did not establish.",
+  "landmark_facade: no building record ties the Blue Temple of Thobrauk to a position on Wood Quay's northern edge; only the templeName and the Wood Quay label offset exist in CUSTOM_MAP_DATA.",
+  "The caravan far tier (dot or impostor) required by agent_lod and SG2.16 (at least 3 caravan tiers, hysteresis pairs <= 2200) can only live inside [~700, 2200) because the existing mesh must be unchanged from R 2200 out (far quiet); no third caravan class is proposed here, and its band is left to Street 2.",
+  "Cloud deck tier_min T0 relies on the ground cloud-shadow mask; whether the deck itself enters the frame at T0/T1 depends on the camera pitch for those radii, which was not measured with the probe.",
+  "tier boundaries were derived from code thresholds and projected pixel sizes, not from probe class counts per view (/views/<SVn>/on/classes does not exist until Street 3)."
+ ],
+ "summary": "The 27 checklist keys map onto 28 street classes: 14 new (all bounded to tier_max <= T2 by far quiet) and 14 existing seeded-gen/sim-read classes, with vtt_scene and vtt_out_of_scope mapping to the ST10 rule instead of a class. Seven filigree ids are reused as street ids (built_grain, town_name, arterial, caravan_halt, fog_wash, shut_way, muster_day); three more serve as fil_class only (cover_wash, relief_shade, structure), and built_grain and caravan_halt also tag their sub-parts. Open points are the static-detail day key, unstable array ids, the unbuilt R13 fog function, the marble meshHi question and the caravan far tier."
+}

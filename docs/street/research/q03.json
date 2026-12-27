@@ -1,0 +1,251 @@
+{
+  "qid": "q03",
+  "claims": [
+    {
+      "id": "q03-c01",
+      "text": "routePos(route, d) is a pure read: it takes route.pts, route.cum and route.dist and returns a new {x, z, tx, tz}. It clamps d<=0 to pts[0] with heading (0,1) and d>=route.dist to the last point. Street code can call it with a drawn distance d_vis and nothing in the sim changes.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: function routePos(route, d){"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c02",
+      "text": "updateAgents rewrites every agent mesh from the true distance d = clamp((W.clock.day - a.departDay)*a.speed, 0, a.route.dist): position (roadY + 0.12 + a bob on d), rotation.y from the route tangent, and scale. A queue that runs after it and overwrites only a.mesh.position, a.mesh.rotation.y and a.mesh.scale cannot accumulate from frame to frame. It must recompute y and heading from d_vis. It writes none of departDay, speed, route, qty, good, src, dst, robbed or kind.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: a.mesh.position.set(p.x, y, p.z);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c03",
+      "text": "The hook place is between updateAgents() and updateCamera in tick: CAM.follow copies CAM.follow.mesh.position in updateCamera, so a queue applied there makes the follow camera track the drawn caravan. ANNALS.step drives the same tick.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: updateAgents();\n  if(W.armies) updateArmies();"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c04",
+      "text": "The readers of a caravan mesh position in index.html are the follow camera and click picking (doPick projects a.mesh.position). The minimap markers loop reads armies, not caravans. No day-tick code reads a caravan mesh: the ambush and arrival code use departDay, speed and route.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: _lv.copy(a.mesh.position).project(camera);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c05",
+      "text": "processArrivals removes an agent when (day - departDay)*speed >= route.dist, on integer days only. It iterates a copy of W.agents in array order and draws W.rng.hist per arrival (plague, rich-caravan chronicle), so street code must never reorder, filter or splice W.agents in place; it sorts its own copy.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: if(src.inf > 0.06 && chance(W.rng.hist, 0.13*W.rates.plagueV)) infect(dst, day);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c06",
+      "text": "Between reaching route.dist and the next integer day tick an arrived caravan stays in W.agents clamped at the last point, so arrivals stack there. A queue fans them back behind the earliest departure; when the leader is removed the followers move forward.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: if((day - a.departDay) * a.speed < a.route.dist) continue;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c07",
+      "text": "Neighbour set, computed with no carried state: N(route, day) = a sorted copy of W.agents with kind caravan and route === route. All caravans have speed 300, so the order is departDay ascending at every day. It needs a tie-break because one source can send several goods to one destination on one day: (departDay, GOODS index) or the stable W.agents index. Only spawnTraders calls spawnAgent. The set is a function of (W.agents, W.clock.day), not of (seed, day) alone: sliders, acts and ambushes change W.agents.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: spawnAgent('caravan', src, best.dst, g, qty, best.rt, day);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c08",
+      "text": "Closed form: in that order, d_vis[0] = d_true[0] and d_vis[k] = min(d_true[k], d_vis[k-1] - (L + gap)), with d_true = clamp((day - departDay)*speed, 0, route.dist). It is O(n log n) per route per frame and needs no cache that survives a frame.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c09",
+      "text": "The caravan mesh is about 10.13 m long along its heading at scale 1 (three animals at z -4, 0, 4 and a drover at z 5.4, spanning z -4.6 to 5.53), so gap means centre distance minus L = 10.13.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: for(const mz of [-4, 0, 4]){"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c10",
+      "text": "Caravan meshes are scaled by clamp(CAM.radius/300, 1, 6), so L is 10.13 m only for R <= 300 (SV4 is R 120) and up to about 61 m at the cap. A queue with a fixed L overlaps above R 300: either draw the queue only in the near tier or multiply L by the scale, which makes d_vis depend on the camera radius.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const sc = clamp(CAM.radius/300, 1, 6)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c11",
+      "text": "The IDM in movsim IDM.prototype.calcAccDet is: accFree = a(1-(v/v0)^4) below v0 and a(1-v/v0) at or above it; s* = s0 + max(0, vT + v(v-vl)/(2 sqrt(ab))); accInt = -a(s*/max(s,s0))^2; result max(-bmax, accFree+accInt), bmax 18, 0 if v0 < 1e-5. IDM.calcAcc adds Math.random noise and must not be used.",
+      "evidence": {
+        "kind": "web",
+        "ref": "https://raw.githubusercontent.com/movsim/traffic-simulation-de/master/js/models.js (fetched 2026-12-27, sha256 63e2d8dc79c7d9a2124eb239fb143b0cd6c5eec2e66edb83cc8f51a179c8d721)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c12",
+      "text": "movsim has three calcAccDet functions. Only IDM.prototype.calcAccDet matches dossier M1: ACC.prototype.calcAccDet (the class the file says is generally used) returns a braking value for s<s0 and mixes IDM+ with a CAH term. The spec should name IDM.calcAccDet, not just calcAccDet.",
+      "evidence": {
+        "kind": "web",
+        "ref": "https://raw.githubusercontent.com/movsim/traffic-simulation-de/master/js/models.js (fetched 2026-12-27, sha256 63e2d8dc79c7d9a2124eb239fb143b0cd6c5eec2e66edb83cc8f51a179c8d721)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c13",
+      "text": "A stateless queue uses only the IDM equilibrium gap at a fixed nominal speed v (with vl = v): s_e(v) = (s0 + vT)/sqrt(1 - (v/v0)^4). s_e(0) = s0, and a and b drop out. calcAccDet returns 0 at s = s_e, so no acceleration is ever integrated.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> idm.acc_at_s_eq_moving 0, idm.acc_stopped_at_s0 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c14",
+      "text": "At standstill IDM.calcAccDet returns 0, not a braking value, for any s below s0, including negative (overlapped) gaps, because s is clamped to s0. The IDM does not push stacked caravans apart: gap >= s0 has to come from the closed form.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> idm.acc_stopped_overlapped_s_half 0, acc_stopped_overlapped_s_neg 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c15",
+      "text": "The sim movement rate must not be fed into the IDM as v. It is 300 m per sim-day and the speed steps are 0, 0.1, 1, 5, 30, 120 days per second, so caravans cross the screen at 30 m/s even at the slowest running step. With v = 30 and a donkey v0 of 1.2, s_e is NaN and calcAccDet returns -bmax. v, v0 and T are presentation constants only.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> idm.sim_speed_fed_in {v30: NaN, acc30: -18}; index.html :: const SPEEDS = [0, 0.1, 1, 5, 30, 120];"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c16",
+      "text": "Working donkeys under heavy mounted loads (40-66% of body weight) are reported walking at 0.42 to 0.55 m/s, slower than the 4 to 6 km/h free walk quoted by general reference pages (seen only in a search summary, not verified). A donkey-pace v0 near 1.2 m/s is therefore a free-walk ceiling, not a loaded cruise.",
+      "evidence": {
+        "kind": "web",
+        "ref": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8151148"
+      },
+      "confidence": "low"
+    },
+    {
+      "id": "q03-c17",
+      "text": "Proposed values (design choices, not sourced): s0 = 2 m, T = 4 s, v0 = 1.2 m/s, nominal v = 1.0 m/s. These give s_e = 2.0 m stopped (12.13 m centre to centre) and 8.34 m moving (18.47 m). Use one constant gap per route queue so spacing does not step when an obstacle holds it.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> idm.s_eq_stopped 2, idm.s_eq_moving 8.3386"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q03-c18",
+      "text": "Property test on synthetic agents (4 random routes x 20 seeds, 800 sample times 0.15 day apart, 64000 route states, 402721 agent evaluations, 340089 pairs): drawn order equals departure order (0 violations); d_vis <= d_true (0 violations); clearance >= s0 = 2 m for every drawn pair (0 violations, minimum 2.000); the frozen agent objects are never written (0 writes).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> p123"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c19",
+      "text": "Order, gap >= s0, d_vis <= d_true and d_vis >= 0 cannot all hold at the route origin: caravans that leave together all have d_true = 0. In the test 962 evaluations had d_vis < 0, and clamping them to 0 breaks gap >= s0 962 times. Since ST3 allows only mesh transforms, the clean options are to hide such a mesh by scale 0 until d_vis >= 0 (recommended) or to draw it backward off the route. A hidden mesh can still be picked by click at its position.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> p123.hidden_at_origin 962, gap_viol_if_hidden_ones_were_clamped_to_origin 962"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c20",
+      "text": "Path independence holds: 80 (seed, day) targets reached by 1/30-day steps with a queue call at every step, by 1/60-day steps and by one jump gave identical queue hashes (0 mismatches), and shuffling W.agents changed nothing with the (departDay, good) key. Without the tie-break the shuffled input changed the result in 78 of 80 targets.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> p4"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c21",
+      "text": "Negative control: the same IDM integrated per render frame for 30 s gives different positions at 30 and 60 fps (33.3102 vs 33.2968 m for the lead), so an integrating queue would fail GS.L1 exact equality; the closed form has no dt.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> stateful_control"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c22",
+      "text": "Over 1/600-day samples (4227686 per-agent steps) d_vis never moved backward without an ambush, so it is non-decreasing while the neighbour set only loses leaders or gains followers. It does jump: 61 forward jumps over 1 m beyond normal travel (up to 33.6 m; 58 with a removal, 3 with only an ambush), and 135 backward steps at ambushes (up to 161.6 m, since departDay + 0.5 is already a 150 m step back in the sim today).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop2.js (prop.js plus jump-cause counters; sha256 e5f73536276775fb749005b6f029a7b1898b511d2aa9145e077315bf9dd40bcf) -> p5"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c23",
+      "text": "Ambush tests and their dust use the true position, and the inspector arrival estimate uses departDay. A lagging drawn caravan (up to 60.7 m in the synthetic test) can show dust ahead of itself, and it can vanish short of its destination when processArrivals removes it. These are display differences only; the ambush radius (260 m) is unchanged.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: battleDust(p.x, p.z, day);"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q03-c24",
+      "text": "A per-(route, day) set does not see caravans of other route entries on the same physical road. Routes are one Map entry per ordered settlement pair, built by concatenating road polylines, so different pairs and the two directions share road segments and bridges. Two identical routes under two keys left a clearance of -10.13 m. A one-lane bridge or ford needs a second set per (obstacle, day) built from all routes that cross it.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const seg = p.e.rev ? p.e.pts.slice().reverse() : p.e.pts.slice();"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q03-c25",
+      "text": "The queue spacing is arc length along the route, so straight-line distance is shorter on bends: with 12.13 m arc spacing the synthetic bends gave a minimum centre chord of 11.18 m and 16% of samples (75102 of 463718) below L + s0. A spacing probe must say whether it measures arc or chord gap.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/prop.js (tmp = mktemp -d; prop.js sha256 cc034acee244f40ca50ca826d06f03c07c8ea89cea362b1dd1bca423ca835c90; evals routePos, resample, makeStream from index.html and IDM.prototype.calcAccDet from movsim js/models.js; output sha256 12d2fa40434b35adbf616868a5cb655918efab4430d1452e9f94e80eeac92c03) -> chord"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q03-c26",
+      "text": "The frozen SV4 view (bridge near Epeshu, R 120, tod 0.45) resolved to day 120 with no queue fallback recorded, so the freeze counted at least 2 caravan meshes within 300 m of that bridge. The count reads a.mesh.position, so with the queue on it would read drawn positions; the frozen views are not re-resolved.",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/street/gates/views.json#views/SV4"
+      },
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    "No source was found for the spacing or time headway of donkey strings; s0 and T are proposals for Street 2 to fix (SG2.16 needs s0, T, v0 as positive numbers).",
+    "The donkey speed source (PMC8151148) was read only through a summarising fetch and only its first 100000 characters; no primary measurement of loaded pack-donkey walking speed was verified.",
+    "Not measured on real worlds: how often caravans share a route or overlap, how sharp real route bends are, and how large the forward jumps are on real routes. The probe has no agent or route dump, and browser steps were restricted to the probe; no probe run was made for q03.",
+    "The property test is on synthetic routes and a synthetic spawn, arrival and ambush model, not on street code (none exists). GS.L1 under the live accumulating W.clock.day at 30 and 60 fps (float differences at day boundaries) was not tested; P4 set absolute target days.",
+    "Opposing caravans on the same road (routes i>j and j>i) would pass through each other; no lane-side offset rule was derived or tested.",
+    "The one-lane bridge, ford, toll-halt and gate hold closed forms (ST6) were not derived or tested; they need the per-obstacle set, and removal of arrived caravans can shorten the history such a hold depends on.",
+    "The probe fingerprint does not include a.qty, a.robbed, stores or stream state, so it would not by itself catch every forbidden write by street code; a static check or a frozen-agent test is needed.",
+    "Cogs and armies were out of scope: the queue and test cover kind caravan only."
+  ],
+  "summary": "A render-only queue can be a closed form over a sorted copy of W.agents per (route, day), d_vis[k] = min(d_true[k], d_vis[k-1] - (10.13 m + gap)), writing only mesh transforms after updateAgents; IDM.calcAccDet contributes just the equilibrium gap (s0 + vT)/sqrt(1-(v/v0)^4) with presentation constants. The synthetic test held order, gap >= s0, d_vis <= d_true and path independence with zero violations, provided ties are broken and caravans with d_vis < 0 are hidden. It does not cover shared roads or bridges, camera scaling above R 300, or the jumps when leaders are removed.",
+  "date": "2026-12-27"
+}

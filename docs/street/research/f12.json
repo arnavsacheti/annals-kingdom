@@ -1,0 +1,233 @@
+{
+ "qid": "f12",
+ "claims": [
+  {
+   "id": "f12-c01",
+   "text": "Probe run of the frozen views (every --metrics field): SV8 draws 22 calls, 886726 triangles, 28 geometries, 1 texture, 150 scene objects (142 Mesh, 1 Points). SV3 draws 24 calls, 930487 triangles, 29 geometries, 1 texture, 147 objects. Both equal the frozen baseline rows.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node tools/street-probe.js --views docs/street/gates/views.json --cdn-dir <tmp>/pkgs --metrics calls,tris,geoms,textures,objects,stats_keys --out <tmp>/out/probe.json -> exit 0; SV8 {calls 22, tris 886726, geoms 28, textures 1, objects 150}; SV3 {calls 24, tris 930487, geoms 29, textures 1, objects 147}; stats_keys [fps,calls,tris,buildings,trees,seed,realm,treasury,pop,agents,chron]; index_sha 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00; console_errors []; infra_error ''"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c02",
+   "text": "Both views were measured at day 120 (clock day 194.4), drawn dark hour 0, degrade step 0. SV8 is R 200, tod 0.45, yaw 0: the camera stands at (-2611.9, 131.4, -2532.8) and looks north (-z) at the Wood Quay label point, where the ground is 5.4 m below sea level. Three settlements (Rhup, Rēketis, Kardunash) are still in the rebuild queue; Epēshu is not.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 state {clock_day 194.4, degrade_step 0, cam.pos [-2611.9,131.4,-2532.8], focus [-2611.949,-2678.683], ground_at_focus -5.4, near 4, far 30000, fov 46, rebuild_queue [Rhup,Rēketis,Kardunash]}; a second run is byte-identical (sha256 392d505d76a44f5b0e7980054b4e716efa21120d7fbb08c70101e3faa7cba56c twice)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c03",
+   "text": "W.weather at that clock day is {state 'overcast', until 198, wind 5.526523537123576} for both SV8 and SV3. By the bible's rule this picks cloud_deck and does not pick precip_points (rain, storm or snow only).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 and SV3 state.weather {state:'overcast', until:198, wind:5.526523537123576}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c04",
+   "text": "Precipitation at SV8 and SV3 is not drawn: W.precip is the only Points object in the scene, its visible flag is false, its buffer holds 1500 points with an unrestricted draw range, and the renderer drew 0 points.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> precip {visible false, buffer_points 1500, drawRange_count Infinity, renderer_info_points_drawn 0, points_objects_in_scene [{isPrecip true, visible false, count 1500}]} (both views)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c05",
+   "text": "There is no cloud deck at either view: no scene object or material is named cloud, W has no cloud key, the sky shader has no cloud term (its uniforms are zenith, horizon, sun, moon, Tamar, night, time), and index.html never contains the word.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> cloud {scene_objects_named_cloud 0, W_keys_matching_cloud [], sky_shader_mentions_cloud false}; grep -ci cloud index.html -> 0"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c06",
+   "text": "Distance fog: SV8 near 680, far 5200. SV3 near 1040, far 5580. The water shader carries the same pairs. Overcast adds no weather term to either distance.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 fog {near 679.9999999999999, far 5200, water_uniform_near 680, water_uniform_far 5200}; SV3 fog {near 1040, far 5580, water 1040/5580}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c07",
+   "text": "Caravans and agents within 200 m of the focus: none at SV8 and none at SV3. The world holds 33 caravans, 8 cogs and 0 armies. Nearest to the SV8 focus: caravan 732.6 m, cog 403.4 m. Nearest to the SV3 focus: caravan 624.8 m, cog 320.7 m (that one cog is the only agent in the SV3 frustum; SV8 has none in frustum).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 agents {all_by_kind {caravan 33, cog 8}, armies_total 0, within_200m {}, in_frustum [], nearest caravan 732.6, cog 403.4}; SV3 agents {within_200m {}, in_frustum [{cog 320.7}], nearest caravan 624.8, cog 320.7}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c08",
+   "text": "SV8's 22 calls are fully accounted for: 11 water meshes, 3 tree chunks, and one each of terrain, roads+streets+bridges, Epēshu meshHi, sky sphere, ground apron, rock instances, sheep instances and bird instances. SV3's 24 are the same list with 4 tree chunks and 1 cog. A submitted mesh is not the same as something on screen.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 census_submitted_total 22 = render_info.calls 22 (water 11, tree chunk 3/27, terrain 1, roads 1, meshHi Epēshu 1, birds 1, sheep 1, sky 1, apron CircleGeometry 1, one 8-triangle Lambert instanced mesh 1); SV3 24 = 24 (tree chunk 4/27, agent cog 1); NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/rocks.js -> that 8-triangle mesh has 62 instances = W.flora.rocks.length"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c09",
+   "text": "Instances on screen (origin inside the camera frustum) at SV8: 0 of 4109 trees in the 3 submitted chunks, 0 of 38 sheep, 0 of 22 birds, 0 of 62 rocks. At SV3: 118 of 5790 trees, 0 of 38 sheep, 11 of 22 birds, 1 of 62 rocks.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/extra.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 sheep {38, in 0}, birds {22, in 0}, trees_in_visible_chunks {4109, in 0}; SV3 sheep {38, 0}, birds {22, 11}, trees {5790, 118}; NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/rocks.js -> rocks SV8 62/0 in frustum, SV3 62/1"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c10",
+   "text": "Neither view shows sky pixels, although the sky sphere is submitted: the SV8 view pitches 42.6 degrees down and its top ray is still 19.6 degrees below the horizon (SV3: 57.8 and 34.8).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "python3 -I: atan2(cam.y-(ground+2.5), cam.z-focus.z) - fov/2 with fov 46 -> SV8 pitch_down_deg 42.6, top_ray_below_horizon_deg 19.6; SV3 57.8, 34.8 (inputs from measure.js state.cam)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c11",
+   "text": "The frozen SV8 still agrees: it is mostly open sea with one small island, a foreground shore with street ribbons, three whole houses and a fourth cut by the right edge, two barrels and five place names at full strength (two faint ones, Epēshu and Lepon the Old, are also printed although their style opacity reads 0 in f12-c16). No trees, caravan, ship, cloud, rain or sky band is visible.",
+   "evidence": {
+    "kind": "crop",
+    "ref": "docs/street/gates/view/SV8.jpg 1280x720: houses about (610,510), (815,385), (1178,205), cut house (1275,360); island x690..848 y295..372; barrels (1220,628)"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f12-c12",
+   "text": "Built grain at SV8: 50 Epēshu building pieces stand within 200 m of the focus (HOUSE 2 t1, 16 t2, 4 t3; LONGHOUSE 2 t1, 4 t2, 2 t3; SHOP 7 t2, 6 t3; TAVERN 1 t2, 2 t3; TOWER 1 t3; WALL 3 t3), no other settlement's. Only 3 have their origin in the frustum (HOUSE.t2, LONGHOUSE.t2, SHOP.t2, one each). The whole Epēshu meshHi is submitted either way.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 buildings {within_200m_total 50, in_frustum_total 3, in_frustum_by_arch_tier {HOUSE.t2 1, LONGHOUSE.t2 1, SHOP.t2 1}, other_settlements_buildings_within_200m 0}; epeshu_meshHi_visible true"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c13",
+   "text": "marble_wall at SV8: 3 tier-3 WALL pieces and 1 tier-3 TOWER are within 200 m but none has its origin in the frustum, so the class has no on-screen subject there. At SV3, 30 WALL and 6 TOWER origins are in frustum.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 within_200m_of_focus WALL.t3 3, TOWER.t3 1; SV8 in_frustum_by_arch_tier has no WALL/TOWER key; SV3 in_frustum_by_arch_tier WALL.t3 30, TOWER.t3 6"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c14",
+   "text": "Ground classes at SV8: terrain and 11 water meshes are submitted, and 67.1% of the ground within 200 m is below sea level (SV3: 47.6%). Epēshu has 123 street points within 200 m and 66 in the frustum. Inter-settlement road points: 4 within 200 m, 0 in frustum. Bridges: 0 within 200 m, the nearest 3675 m away. The pier end is 186.5 m away on bearing 193.3 and outside the frustum.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 ground {share_below_sea_within_200m 0.671, street_points_within_200m 123, street_points_in_frustum 66, road_points_within_200m 4, road_points_in_frustum 0, bridges_within_200m 0, nearest_bridge_m 3675, pierEnd {186.5, 193.3, in_frustum false}}; census terrain 1, water 11"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c15",
+   "text": "sun_shadow is on at both views: the sun casts, shadow map 2048, half-extent 320 at SV8 and 960 at SV3.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 shadow {sun_castShadow true, map 2048, half_extent 319.9999999999999, shadowMap_enabled true}; SV3 half_extent 960"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c16",
+   "text": "Names shown at SV8: the 'dist' labels Wood Quay, Whitestreet, Necropolis of the Founders, Mount Mastery and Bangeph Rock; no settlement name. SV3 shows the capital name plus 12 'dist' labels, including all nine city quarters.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> SV8 labels with style.opacity > 0: [Wood Quay, Whitestreet, Necropolis of the Founders, Mount Mastery, Bangeph Rock]; SV3: [♛Epēshu + 12 dist labels]"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c17",
+   "text": "shut_way and muster_day have nothing to draw today: no W key matches notice, tiding, muster or shut, the page hash is only #s=epeshu, and index.html contains none of 'notices=', 'muster', 'shut_way' or 'tiding'.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> notices {W_keys [], hash '#s=epeshu'}; grep -ciE 'notices=|muster|shut_way|tiding' index.html -> 0"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c18",
+   "text": "Epēshu's one TEMPLE piece: x -2412.986, z -2508.004, ry -1.767146 rad (its door side faces compass 281.3, toward the centre), tier 3, scale 1.15, ground 86.3 m. It is 106 m from the Epēshu centre on bearing 101.3 and equals s.templePt (court radius 14). Bearings here are compass degrees with north = -z.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> temple {count 1, x -2412.9859223146814, z -2508.0035593570587, ry -1.7671463267948975, front_compass_deg 281.3, tier 3, sc 1.15, ground 86.3, from_centre {106, 101.3}, templeName 'the Blue Temple of Thobrauk'}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c19",
+   "text": "From the Wood Quay label (-2611.949, -2678.683) the temple is 262.1 m on bearing 130.6 (south-east). It is behind the SV8 camera and outside that frustum, so SV8 cannot show the sim's temple piece; it is inside the SV3 frustum. This replaces q11's bound of at least 71 m with a measured value.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> temple.list[0] from_wood_quay_label {dist_m 262.1, bearing_deg 130.6}; SV8 in_frustum false (camera z -2532.8 looking -z, temple z -2508.0); SV3 in_frustum true"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c20",
+   "text": "Shoreline (nearest sea-level crossing of the bilinear heightfield): from the temple it is 172 m on bearing 240.3, at (-2562.3, -2422.7); the nearest sea-mask cell is 173.2 m on 240.6. The Wood Quay label itself is under water: nearest dry ground is 16.5 m on bearing 81 and a sea cell lies 2.8 m away.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> temple nearest_shore {dry, 172, 240.3, x -2562.3, z -2422.7}, nearest_sea_cell {173.2, 240.6}; label ground -5.4, label_nearest_shore {below sea level, 16.5, 81}, label_nearest_sea_cell {2.8, 23.9}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c21",
+   "text": "Epēshu's building list at day 120 has 452 pieces by ARCH and tier (t1/t2/t3): HOUSE 26/122/23, LONGHOUSE 21/42/5, SHOP 0/30/13, SMITHY 7/29/1, GRANARY 11/33/4, TAVERN 0/2/5, WAREHOUSE 7/4/0, TEMPLE 0/0/1, KEEP 0/0/1, TOWER 0/0/10, WALL 0/0/55, MILL none. Leaving out wall and tower, tier totals are 72/262/53. 360 of the 452 lie inside the s.wall polygon.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> buildings {epeshu_total 452, epeshu_by_arch_tier {...as listed...}, inside_wall_polygon_total 360}; tier sums 72 + 262 + 53 + 65 wall/tower = 452"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c22",
+   "text": "The Wood Quay surroundings change with the sim day: at cold load (day 0) Epēshu has 340 pieces and the nearest to the label is 109.8 m away; at day 120 it has 452, with a tier-2 SHOP 42 m away at (-2573.6, -2661.6) and a tier-2 HOUSE at 69.2 m. q11-c15's 'nothing is built near the Wood Quay label' holds at day 0 only, not in SV8.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/near.js (probe serve/open/aim/settle, read-only page.evaluate) -> day0 {clock_day 74.4, total 340, nearest3[0] {t 0, tier 3, d 109.8}}; SV8 {clock_day 194.4, total 452, nearest3 [{t 2, tier 2, x -2573.6, z -2661.6, d 42}, {t 0, tier 2, d 69.2}, {t 0, tier 3, d 109.8}]}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f12-c23",
+   "text": "Evidence map for the T2 classes at SV8 (claim ids are f12-): drawn with a subject on screen: built_grain c12, arterial c14, water c14, terrain_ground c14, quarter_name c16. Active but with no visible subject: sun_shadow c15 (on), sky c10, road c14, tree_chunk c09, marble_wall c13. Absent from the frame: one_lane_bridge c14, ship and army c07. Not drawn or not built: precip_points c04, cloud_deck c05, shut_way and muster_day c17, landmark_facade c19 (only the generic temple, out of frame), street_quad (no street layer: the census in c08 has no such mesh).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <tmp>/scripts/measure.js (probe serve/open/aim/settle, read-only page.evaluate) -> per-class values cited in f12-c04..c19; SV8 census_submitted_total 22 holds no street-view mesh"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f12-c24",
+   "text": "Neither run wrote to the repo: the probe wrote only its --out file in the temp dir and the evaluate scripts printed to stdout there. The only repo files newer than the pre-run marker were docs/street/research/f11.json and f13.json, which these commands do not name.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "find /home/user/annals-kingdom -newer <tmp>/marker -type f -not -path '*/.git/*' (after probe, measure.js x2, extra.js) -> docs/street/research/f11.json, docs/street/research/f13.json only"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "Frustum tests use one origin point per building or instance and ignore occlusion; a piece cut by the frame edge is missed (the fourth house in the SV8 still). On-screen pixel coverage per class was not measured.",
+  "renderer.info counts the main pass only; what the sun shadow pass submits at SV8 and SV3 was not measured.",
+  "The shoreline is the sea-level contour of the bilinear heightfield; the drawn terrain uses a coarser render grid (RES 576), so the visible waterline may differ by up to about one render cell. It was not measured from pixels.",
+  "Wood Quay has no polygon or 'northern edge' in the sim, so the temple's distance to that edge cannot be measured; only the label point and the shoreline are given.",
+  "Only day 120 was measured; weather, agents and building counts differ on other days. The 120..240 weather search was not re-run (the frozen views fix day 120).",
+  "All values come from headless Chromium under the probe's virtual clock. A real device may step the frame ladder (the sun stops casting at degrade step 3); not measured.",
+  "street_quad, cloud_deck, the shore-side landmark facade, shut_way and muster_day have no geometry today, so their only measurable evidence is absence.",
+  "The throwaway scripts lived in a temp dir and are not kept: they load tools/street-probe.js in memory with the repo path pinned, main() replaced by exports and the render hook also keeping the camera; re-running a ref needs them rewritten."
+ ],
+ "summary": "SV8 (overcast, day 120) draws 22 calls and 886726 triangles: mostly sea and shore with 3 building origins in frame, no precipitation, no cloud deck, fog 680/5200, no agents within 200 m, and SV3 likewise has no precipitation, cloud or agents within 200 m. Epēshu's temple sits 262.1 m south-east of the Wood Quay label and 172 m from the shore, behind the SV8 camera. The Epēshu building list at day 120 holds 452 pieces (360 inside the wall), and growth has put a shop 42 m from the Wood Quay label by then.",
+ "date": "2026-12-27"
+}

@@ -1,0 +1,140 @@
+{
+ "qid": "q09",
+ "claims": [
+  {
+   "id": "q09-c01",
+   "text": "W.weather is one global object {state, until, wind}, initialised to state 'clear', until 0, wind 0 (index.html:3798). It has no per-place field and no fog field.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: W.weather = { state: 'clear', until: 0, wind: 0 };"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c02",
+   "text": "The only states tickWeather assigns are clear, overcast, rain, storm and snow. Odds by season index floor((day%360)/90), as cumulative thresholds on one W.rng.hist roll: 3 = snow .32, overcast .23, storm .09, clear .36; 0 = rain .28, overcast .20, storm .08, clear .44; 1 = rain .13, overcast .15, storm .08, clear .64; else = rain .25, overcast .23, storm .09, clear .43. No fog or mist state exists.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(season === 3) st = roll < 0.32 ? 'snow' : roll < 0.55 ? 'overcast' : roll < 0.64 ? 'storm' : 'clear';"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c03",
+   "text": "Roll cadence: tickDay calls tickWeather(day) once per sim day (index.html:6039, :5336); a new roll happens only when day >= wt.until, then until = day + ri(R,2,6) (a spell of 2 to 6 days) and wind = rr(R,0,6.28). Under drought a rain or storm roll turns clear with probability 0.7; that extra draw is taken only in that case.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: wt.until = day + ri(R, 2, 6);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c04",
+   "text": "Weather is sim state, not only decoration: it feeds snowpack and flood, storm lightning fires, a 0.92 battle factor on army a for storm or rain, fire spread (dry factor and wind direction). Street code that wrote W.weather would change the sim (ST3).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const dry = (W.drought ? 1.8 : 1) * ((wt.state==='rain'||wt.state==='storm') ? 0.3 : wt.state==='snow' ? 0.25 : 1);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c05",
+   "text": "Precipitation is one THREE.Points of n = 1500 vertices in a 560 x 260 x 560 box, built once by buildPrecip (index.html:4546) and seeded with Math.random: render-only, unseeded, so particle positions differ between loads.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const n = 1500;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c06",
+   "text": "precipFrame(dt) shows the points only for rain or storm (rain look) or snow; the box is moved to the camera focus at max(0, ground height), with no dependence on camera radius. Fall speed is 150 (rain), 210 (storm), 13 (snow) units/s; rain drifts in x by cos(wind)*24*dt, snow sways by a sine and ignores wind. Positions advance by dt each frame; no new randomness per frame.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const fall = mode === 'rain' ? (wst === 'storm' ? 210 : 150) : 13;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c07",
+   "text": "Look: rain colour 0x9fb3c4, size 1.7, opacity 0.42; snow 0xf4f6fa, size 2.7, opacity 0.72. index.html contains no setDrawRange call, so all 1500 are drawn; an ST19 density dial would be new code on the existing geometry.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -n 'setDrawRange' /home/user/annals-kingdom/index.html -> no match; sed -n 4564,4586p index.html"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c08",
+   "text": "Fog far-plane modulation: fogFar = clamp(4200 + R*2.3, 5200, CAM_FAR=30000) * (1 - 0.20*sw[3]) * (0.72 for rain or storm, 0.8 for snow, else 1), with R = CAM.radius and sw[3] the fourth eased season weight (winter). fogNear = 500 + R*0.9 has no weather term, and overcast does not change fog distance. The same near, far and colour are copied to the water shader uniforms (index.html:6588-6594).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const fogFar = clamp(4200 + R*2.3, 5200, CAM_FAR) * (1 - 0.20*sw[3])"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c09",
+   "text": "The same render path also uses Math.random (storm lightning flash, which sets the light multiplier to 2.3) and performance.now (eclipseUntil), so light in a storm view is not repeatable frame to frame. STREET code must not copy either (ST4).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(!W._flash && Math.random() < 0.006) W._flash = nowSec + 0.13;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c10",
+   "text": "The R13 fog function is NOT YET BUILT: maps-site/index.html (sha256 5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9) has no FILIGREE marker and no case-insensitive 'fog' anywhere. There is therefore no name, signature, helper list or purity to report. Per ST11 the street fog unit records a gap and invents nothing.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -c FILIGREE maps-site/index.html -> 0; grep -ciE fog maps-site/index.html -> 0; sha256sum maps-site/index.html"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c11",
+   "text": "maps-site/index.html already holds xmur3(s) (line 2791) and mulberry32(a) (line 2795) in its city-plan generator, outside any FILIGREE block. Its xmur3 gives the same outputs as index.html's xmur3 on the 20 sample draws tried. index.html has no mulberry32, so an ST11 copy would have to bring it into the STREET namespace.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node script extracting both xmur3 functions and comparing 4 draws for 5 keys -> 'xmur3 equal 20 of 20'; grep -n 'mulberry32' maps-site/index.html index.html"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c12",
+   "text": "Planned, not code: the filigree sheet spec (Job 2 artefact) sets rule B-37, seed mulberry32(xmur3('fog_wash|' + cellId + '|' + snapshotDay)()), cellId 'cx,cy', snapshotDay = cried_ab - 494280 of the tidings snapshot in force else FOG_DAY_DEFAULT = 400; per cell a density d then three draws of bank centre x, y and radius; no Date, performance.now or Math.random. It gives no JavaScript function name or signature. Build unit U22 (slice C, maps-site/index.html) carries it, and 'Filigree 3' is unchecked in POLISH.md:1067.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#city_rule.fog; docs/filigree/sheet-spec.json#units[id=U22]; POLISH.md:1067"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c13",
+   "text": "R13 as ruled: fog is a seeded function of (place, notices-snapshot sim day), with no new sim weather state and never wall-clock.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": ".claude/workflows/filigree-1-research.js :: R13: 'Fog is a seeded function of (place, notices-snapshot sim day); no new sim weather state; never wall-clock.',"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q09-c14",
+   "text": "The frozen street fixtures resolve the 'weather' day of SV3 and SV8 to day 120 with no fallback field; by the freeze rule that means W.weather.state after simDays(120) is overcast, rain or storm. Overcast would draw no precipitation.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/gates/views.json#views[id=SV3], views[id=SV8], rules"
+   },
+   "confidence": "medium"
+  }
+ ],
+ "gaps": [
+  "R13 fog function: not yet built. maps-site/index.html has no /* FILIGREE */ block, so name, signature, helpers called and purity are unknown (ST11: recorded gap, nothing invented). Re-check after filigree unit U22 lands.",
+  "The planned fog is defined per atlas-pixel cell around the painted city Epēshu (place weights, footprint radius). No source read defines how a sim world (x,z) maps to cellId, how the field applies to other settlements or procedural seeds (ST2), or how it becomes 3D fog.",
+  "How the sim obtains snapshotDay (a loaded or kept tidings snapshot) is not built in what was read here; only the spec's default FOG_DAY_DEFAULT = 400 is stated, for the atlas.",
+  "Which of overcast, rain or storm SV3 and SV8 show at day 120 was not measured, so whether those views contain precipitation is unsettled.",
+  "Whether roof masks can keep the drawn precipitation count exact (ST19) was not probed."
+ ],
+ "summary": "W.weather is a single global state (clear, overcast, rain, storm, snow) re-rolled every 2 to 6 sim days on W.rng.hist; precipitation is 1500 unseeded render-only points, and rain/storm (x0.72), snow (x0.8) and winter shorten only the fog far plane. The R13 fog function is not yet built: maps-site/index.html has no FILIGREE block and no fog code, only a planned spec (B-37, unit U22), so ST11 makes it a recorded gap.",
+ "date": "2026-12-27"
+}

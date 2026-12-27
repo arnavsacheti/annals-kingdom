@@ -1,0 +1,183 @@
+{
+  "qid": "f13",
+  "claims": [
+    {
+      "id": "f13-c01",
+      "text": "Setup: every number here is on index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00 with probe sha256 613f11a5e721084e834681dbdf00bef37f3ce4e6c0bdb5b177777fad88841b5f. Each SV2 --view run lands on clock_day 194.4 (74.4 at the forge plus simDays(120)) with console_errors [] and infra_error \"\".",
+      "evidence": {
+        "kind": "computed",
+        "ref": "sha256sum index.html tools/street-probe.js; node tools/street-probe.js --view 'epeshu:120:gate=Epēshu>Tamaron:60:<0.7195|0.682|0.702>' --metrics calls,tris --cdn-dir <tmp> --out v.json"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c02",
+      "text": "(a) tod 0.7195 (the frozen SV2 tod): drawn darkHour 0.4106, day-120 formula score 1.0000. It passes the day-120 check and fails drawn >= 0.5.",
+      "evidence": {
+        "kind": "probe",
+        "ref": "node tools/street-probe.js --view 'epeshu:120:gate=Epēshu>Tamaron:60:0.7195' --metrics calls,tris --cdn-dir <tmp> --out v.json -> dark_drawn 0.4106382513113887, clock_day 194.4; node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> darkAt(0.7195,120) = 1"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c03",
+      "text": "(a) tod 0.682: drawn darkHour 1.0000, day-120 formula score 0.1760. It passes drawn >= 0.5 and fails the day-120 check.",
+      "evidence": {
+        "kind": "probe",
+        "ref": "node tools/street-probe.js --view 'epeshu:120:gate=Epēshu>Tamaron:60:0.682' --metrics calls,tris --cdn-dir <tmp> --out v.json -> dark_drawn 1; node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> darkAt(0.682,120) = 0.176030124400696 (workflow darkAt gives the same)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c04",
+      "text": "(a) tod 0.702: drawn darkHour 1.0000, day-120 formula score 1.0000.",
+      "evidence": {
+        "kind": "probe",
+        "ref": "node tools/street-probe.js --view 'epeshu:120:gate=Epēshu>Tamaron:60:0.702' --metrics calls,tris --cdn-dir <tmp> --out v.json -> dark_drawn 1; node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> darkAt(0.702,120) = 1 (workflow darkAt gives the same)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c05",
+      "text": "The probe's dark_drawn is its own Node formula at seasonWeights(W.clock.day), not a page reading. An independent reading of the drawn sun agrees: at 0.7195, 0.682 and 0.702 the darkHour recomputed from the sky material's uSunDir is 0.4106, 1 and 1 (difference below 1e-12), with page W.sv [0,0,1,0] and W.clock.day 194.4.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "temp copy of the probe (REPO pinned; measure() also reads the sky material's uSunDir from the drawn scene and applies the smooth x clamp01 darkHour expression with sunElev = asin(y)); --view runs at 0.7195, 0.682, 0.702 -> page.darkHour 0.4106382513113853, 1, 1"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c06",
+      "text": "(b) Drawn darkHour >= 0.5 at clock day 194.4 holds for tod 0.647..0.717 on the probe's 1/1000 grid (midpoint 0.682); the continuous 0.5 crossings are 0.646613 and 0.717704. In-page readings bracket both ends: 0.646 -> 0.4568, 0.647 -> 0.5270, 0.717 -> 0.5330, 0.718 -> 0.4857.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> scan 194.4 {tod 0.682, run [0.647,0.717]}, crossings 0.6466132599603651 and 0.7177042171075405; temp copy of the probe (REPO pinned; measure() also reads the sky material's uSunDir from the drawn scene and applies the smooth x clamp01 darkHour expression with sunElev = asin(y)) at tod 0.646, 0.647, 0.717, 0.718"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c07",
+      "text": "(b) The day-120 formula scores >= 0.5 for tod 0.687..0.752 on the 1/1000 grid (midpoint 0.7195); the continuous crossings are 0.686392 and 0.752597.",
+      "evidence": {
+        "kind": "probe",
+        "ref": "node tools/street-probe.js --dark-scan --seed epeshu --days 120 -> dark {day 120, run [0.687,0.752], tod 0.7195}; node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> crossings 0.6863917578640715 and 0.7525966390216219, darkAt 0.686 = 0.470, 0.687 = 0.546, 0.752 = 0.535, 0.753 = 0.476"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c08",
+      "text": "--dark-scan cannot be given 194.4 (--days takes a whole number, exit 2). --days 194 and 195 both give run [0.647,0.717], midpoint 0.682, the same as the 194.4 evaluation, because the autumn weights are [0,0,1,0] for all days 192..258.",
+      "evidence": {
+        "kind": "probe",
+        "ref": "node tools/street-probe.js --dark-scan --seed epeshu --days 194 (and 195) -> run [0.647,0.717], tod 0.682; node tools/street-probe.js --dark-scan --days 194.4 -> exit 2; index.html :: w[s] = clamp01((57-dd)/24); sum += w[s];"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c09",
+      "text": "The whole conflict is a season swap. seasonWeights(120) is pure summer [0,1,0,0] (maxElev 1.02) and seasonWeights(194.4) is pure autumn [0,0,1,0] (maxElev 0.76), so the afternoon sun passes behind Tamar at a different renderTod.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> weights 120 [0,1,0,0], weights 194.4 [0,0,1,0]; index.html :: const maxElev = 0.82*sw[0] + 1.02*sw[1] + 0.76*sw[2] + 0.48*sw[3];"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c10",
+      "text": "(c) Yes: one frozen tod can satisfy both. Any tod in the overlap 0.687..0.717 (31 grid points) has drawn >= 0.5 and day-120 >= 0.5. 0.702 is the middle of that overlap and scores 1.000 on both, about 0.0156 of renderTod inside the nearer 0.5 crossing on each side.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/ends.js (evals tools/street-probe.js's own grabLine..darkScan section against index.html, and darkAt() cut from .claude/workflows/street-1-research.js) -> overlap 0.687..0.717, 31 points; 0.702 - 0.686392 = 0.0156, 0.717704 - 0.702 = 0.0157"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c11",
+      "text": "The workflow's SG1.11 as written computes only the day-120 formula (darkOk at the view's day, 120); it never computes the drawn value. So 'drawn >= 0.5' is the stricter reading of the rule text ('any SV2 tod whose dark hour is < 0.5 fails SG1.11'), not a number the gate code measures today.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": ".claude/workflows/street-1-research.js :: 'probePass && runs_equal && perturbed_differs && baseline views_sha = views.json sha256 && SV2 tod without fallback and dark hour >= 0.5 (day-120 formula)'"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c12",
+      "text": "The drawn dark hour depends on W.clock.day, never on the view's day: updateSkyAndLight takes raw = seasonWeights(W.clock.day) (index.html:6504), eases W.sv toward it (6506-6508), sets sw = W.sv (6509) and computes darkHour from the sun built with sw (6531).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const raw = seasonWeights(W.clock.day);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c13",
+      "text": "darkHour itself: index.html:6531, a function of _sunDir and the fixed _tamarDir times clamp01(sunElev*6).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c14",
+      "text": "CAMERA_RULE (stamped in views.json rules; street-1-research.js:219) already says the views are drawn with W.clock.day: it snaps ANNALS.world.sv = seasonWeights(W.clock.day), and the probe does that at street-probe.js:361.",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/street/gates/views.json#rules (\"ANNALS.world.sv = the code's seasonWeights(W.clock.day)\"); tools/street-probe.js :: W.sv = new Function(src + '\\nreturn seasonWeights')()(W.clock.day)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c15",
+      "text": "The probe's dark rule uses the other day. darkAt(tod, day) = sky().at(tod, sky().seasonWeights(day)) (line 103); darkScan(day) thresholds it at 0.5 (lines 104-107); todToken passes it the view's day (342, 374) and --dark-scan passes --days, default 120 (588). Only dark_drawn (398) uses cam.sw, the W.clock.day weights.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "tools/street-probe.js :: const darkAt = (tod, day) => sky().at(tod, sky().seasonWeights(day)).darkHour"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c16",
+      "text": "Snapping the frozen views to seasonWeights(120) instead would not hold: the filter pulls W.sv back toward seasonWeights(W.clock.day) with a 5 s constant on the frame clock, so the 600 settle frames (10 virtual seconds at 60 fps) these runs used would close about 86% of the gap.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "index.html :: const kS = 1 - Math.exp(-Math.max(0, nowSec - (W.svLast||nowSec))/5); 1 - exp(-10/5) = 0.865; views.view.settle_frames 600"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c17",
+      "text": "Answer: the probe and the frozen views should use W.clock.day (194.4 for simDays(120); 74.4 + view day in general, or read from the page after aim), not view day 120. Under that rule SV2's dark tod becomes 0.682, which the unchanged day-120 check scores 0.176, so the workflow's darkOk must move to the same day in the same change or SG1.11 fails.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "f13-c03, f13-c06, f13-c12, f13-c15; index.html :: clock: { day: 74.4, speed: 2 },; .claude/workflows/street-1-research.js :: const darkOk = (tod, day) =>"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c18",
+      "text": "Freezing SV2 at 0.702 passes both tests without touching the check, but it is a stopgap: neither day's midpoint rule yields it (0.7195 at day 120, 0.682 at 194.4), so it needs a changed SV2 rule. Either route changes views.json, hence views_sha, so the baseline has to be measured again.",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/street/gates/baseline.json#views_sha (153cb8f9...e330 = sha256 of views.json); .claude/workflows/street-1-research.js :: // stamped verbatim into views.json \"rules\"; any change is a fixture change"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f13-c19",
+      "text": "Consequence of leaving 0.7195 frozen: the bible shuts the gate leaves while drawn darkHour >= 0.5, so the SV2 gate-leaf fixture (drawn 0.411) would show the leaves open.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "docs/street/street-bible.md :: Leaves are shut while the drawn `darkHour >= 0.5`."
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "Which change to make (move the dark rule and the workflow check to W.clock.day, giving tod 0.682, or freeze 0.702 under a changed SV2 rule) needs a central or owner decision: the check lives under .claude/, and views.json and baseline.json were not re-frozen or re-measured here.",
+    "darkHour is a local inside updateSkyAndLight, so it cannot be read from the page directly; the page check reads the drawn uSunDir and reapplies the expression. No pixel comparison of the sky at the three tods was made.",
+    "Only the steady-state season (W.sv snapped, epeshu, clock day 194.4) was measured; in live play W.sv lags across season changes and the window then differs, which was not measured."
+  ],
+  "summary": "At clock day 194.4 the drawn darkHour is 0.411 / 1 / 1 and the day-120 formula scores 1 / 0.176 / 1 at tod 0.7195 / 0.682 / 0.702; the >= 0.5 runs are 0.647..0.717 (drawn) and 0.687..0.752 (day 120). A frozen 0.702 passes both, being the middle of the overlap, but neither day's midpoint rule produces it. The probe and frozen views should use W.clock.day, which gives 0.682 and requires the workflow's day-120 check to change with it.",
+  "date": "2026-12-27"
+}

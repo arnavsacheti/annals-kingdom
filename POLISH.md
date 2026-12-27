@@ -889,7 +889,7 @@ Agents never run git.
     flight. First run its `mode:'plan'` preview (the live gate of Mobile 2's filigree edit).
     Docs-only.
 
-- [ ] **Street 1 · Research → street bible (USER REQUEST)** — measure and read what the street view
+- [x] **Street 1 · Research → street bible (USER REQUEST)** — measure and read what the street view
   must stand on: write the probe (`tools/street-probe.js`: its own read-only server, a virtual clock
   that makes calls, triangles, object counts and sim fingerprints exact); freeze nine camera views
   SV1–SV9 of Epēshu and the procedural seed `tamar1374` (the Forum, the gate at the dark hour, a
@@ -953,6 +953,13 @@ Agents never run git.
     docs/street/street-bible.md for "## Phone (mobile block)" and SM1-SM11 (if absent, insert
     "Mobile · phone criteria into Street 2 (contingency, script)" directly above Street 2).
 
+  - Done 2026-12-27 (full run, 1 follow-up round): blank-street gate pass. Street bible with 28 classes; both
+    appliers name the tier exactly on 8/8 views; class agreement at least 5/6 on 7 of 8 views (minimum 4/6); 100% of
+    refs resolve; bible silence 0; checklist 27/27; probe deterministic. Gate record docs/street/gates/1-research.json.
+    One gap queued above Street 2 (the sim fingerprint is view-dependent).
+- [ ] **Street gap — the sim fingerprint is view-dependent (baseline.json); Street 3 compares walked-on vs walked-off only**
+  - From Street 1 (2026-12-27): the probe's sim fingerprint differs between frozen views, so a view's baseline cannot
+    be compared across views; Street 3's determinism check compares the same view walked on and walked off.
 - [ ] **Street 2 · Planning → street spec (USER REQUEST)** — from the street bible alone: the tiers
   and the refine rule (screen-space error off `CAM.radius`, hand-rolled in/out hysteresis pairs
   inside the settlement band), the streaming queue (quads a pure function of seed and quad id, ≤6

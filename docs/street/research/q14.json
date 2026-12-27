@@ -1,0 +1,173 @@
+{
+ "qid": "q14",
+ "claims": [
+  {
+   "id": "q14-c01",
+   "text": "The published r128 build is the one the sim ships: build/three.min.js from npm three@0.128.0 has the same sha256 as vendor/three.js/r128/three.min.js, which index.html loads.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "sha256sum <mktemp>/three/package/build/three.min.js vendor/three.js/r128/three.min.js -> both 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c02",
+   "text": "InstancedMesh.instanceColor starts null. The first setColorAt allocates a Float32Array of this.count*3, using count at that moment, so unwritten instances are black (0,0,0). Allocate before lowering count.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/objects/InstancedMesh.js :: this.instanceColor = new BufferAttribute( new Float32Array( this.count * 3 ), 3 );"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c03",
+   "text": "setColorAt only writes the array. A later change uploads only if instanceColor.needsUpdate is set; the renderer calls attributes.update on it each frame it is non-null. The sim already sets the flag.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/renderers/webgl/WebGLObjects.js :: attributes.update( object.instanceColor, gl.ARRAY_BUFFER ); ; index.html :: if(mesh.instanceColor) mesh.instanceColor.needsUpdate = true;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c04",
+   "text": "instancingColor (isInstancedMesh && instanceColor !== null) is a program parameter, but setProgram's needsProgramChange tests only the instancing flag, not the colour flag. InstancedMeshes sharing one material must therefore all agree on having instanceColor.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/renderers/webgl/WebGLPrograms.js :: instancingColor: object.isInstancedMesh === true && object.instanceColor !== null, ; renderers/WebGLRenderer.js :: } else if ( object.isInstancedMesh && materialProperties.instancing === false ) {"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c05",
+   "text": "Measured on one shared Lambert: a coloured InstancedMesh drawn before a colourless one throws \"Cannot read properties of null (reading 'isInterleavedBufferAttribute')\". In the other order the colour is silently ignored (0 red pixels). This backs the sim's comment that every InstancedMesh on MAT.world must carry instanceColor, so street instanced meshes on MAT.world must too.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <mktemp>/t.js <mktemp>/three/package/build/three.min.js (headless Chromium, SwiftShader; throwaway script) -> colourThenNone={error:...isInterleavedBufferAttribute}; noneThenColour={red:0,white:1,glErr:0}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c06",
+   "text": "Frustum.intersectsSphere(sphere) tests six planes and returns false only when some plane distance is < -radius. A tangent sphere counts as inside, and the plane-by-plane test can keep spheres near a frustum corner that do not actually touch it (conservative culling).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/math/Frustum.js :: if ( distance < negRadius ) {"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c07",
+   "text": "Measured: inside=true, tangent=true, just outside=false, and a sphere off the corner (centre 1.4,1.4, radius 0.5 against a half-width-1 ortho box, about 0.57 from the corner edge) = true.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <mktemp>/t.js <mktemp>/three/package/build/three.min.js (headless Chromium, SwiftShader; throwaway script) -> sphere={in:true,tangent:true,out:false,corner:true}"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c08",
+   "text": "The InstancedMesh constructor in r128 already sets frustumCulled=false, so instanced meshes are never culled by the renderer unless code re-enables it. Street code must cull by setting visible itself. This refines dossier M4, which reads as if the flag had to be set.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/objects/InstancedMesh.js :: this.frustumCulled = false;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c09",
+   "text": "The sim already culls with intersectsSphere: updateLOD tests each tree chunk's userData.sphere and sets visible.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c10",
+   "text": "r128 has no built-in cross-fade dither. material.dithering only adds a sub-1/255 colour shift against banding, so a stipple fade has to be a discard injected by onBeforeCompile.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/renderers/shaders/ShaderChunk/dithering_pars_fragment.glsl.js :: vec3 dither_shift_RGB = vec3( 0.25 / 255.0, -0.25 / 255.0, 0.25 / 255.0 );"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c11",
+   "text": "A dither on Lambert works in r128: a uniform plus a gl_FragCoord noise discard injected after #include <clipping_planes_fragment> gave coverage 0, 0.250, 0.501, 0.750, 1 for fade 0, 0.25, 0.5, 0.75, 1, with the material left opaque. That chunk is not one patchWorldMaterial replaces (it replaces color_fragment and emissivemap_fragment in the fragment shader).",
+   "evidence": {
+    "kind": "probe",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <mktemp>/t.js <mktemp>/three/package/build/three.min.js (headless Chromium, SwiftShader; throwaway script) -> dither={0:0,0.25:0.2495,0.5:0.5007,0.75:0.7498,1:1}; plain MeshLambertMaterial, not the sim world patch"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c12",
+   "text": "The faded material needs its own customProgramCacheKey. patchWorldMaterial returns the constant 'annals-world', and r128 keys programs on that string, so a dithering variant reusing it gets the already compiled plain program. Measured with a shared key: fade 0 still drew 100% of pixels.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <mktemp>/t.js <mktemp>/three/package/build/three.min.js (headless Chromium, SwiftShader; throwaway script) -> sameKeyFade0Coverage=1; corroborated by index.html :: mat.customProgramCacheKey = function(){ return 'annals-world'; }; and WebGLPrograms.js :: array.push( parameters.customProgramCacheKey );"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c13",
+   "text": "A material has one onBeforeCompile, so a fade variant of MAT.world must chain the world patch and the dither. MAT.world is one material shared by terrain-side meshes, trees, agents and more, so a uniform on it would fade all of them together; a per-object fade needs a separate material (or a per-instance attribute).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: MAT.world = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true}));"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q14-c14",
+   "text": "The shadow pass uses the default depth material unless object.customDepthMaterial is set, and index.html sets none. A colour-pass dither therefore does not fade a mesh's cast shadow, which appears at full strength while the mesh is partly drawn.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/renderers/webgl/WebGLShadowMap.js :: let customMaterial = object.customDepthMaterial;"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q14-c15",
+   "text": "r128 has no BatchedMesh: THREE.BatchedMesh is undefined and the string does not occur in build/three.js, three.module.js or three.min.js.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -c BatchedMesh <mktemp>/three/package/build/{three.js,three.module.js,three.min.js} -> 0, 0, 0; probe: typeof THREE.BatchedMesh = \"undefined\""
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c16",
+   "text": "LOD.addLevel(object, distance = 0) takes no hysteresis argument. It stores {distance: |distance|, object} sorted by distance, and a third argument is ignored.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "npm pack three@0.128.0 -> package/src/objects/LOD.js :: addLevel( object, distance = 0 ) {"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c17",
+   "text": "LOD.update switches at the bare threshold (distance / camera.zoom >= level distance), and the renderer calls it during projection while autoUpdate is true. Measured at camera distances 99, 100, 99.9, 100 with a level at 100: levels 0,1,0,1, so it flips at once and hysteresis must be hand-rolled.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "NODE_PATH=/opt/node22/lib/node_modules node <mktemp>/t.js <mktemp>/three/package/build/three.min.js (headless Chromium, SwiftShader; throwaway script) -> lod=[0,1,0,1]; source npm pack three@0.128.0 -> package/src/objects/LOD.js :: if ( distance >= levels[ i ].distance ) {"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q14-c18",
+   "text": "The sim already hand-rolls a hysteresis band without THREE.LOD for settlements (to low detail above 2400, back to high below 2200), a pattern street tiers can follow.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "The dither was measured on a plain MeshLambertMaterial only; it was not compiled together with patchWorldMaterial inside the running sim, nor with instancing, fog or shadows.",
+  "Frame cost of a discard-based dither (loss of early depth rejection) on phone or desktop GPUs was not measured; SwiftShader timings would not represent it."
+ ],
+ "summary": "In three r128 (byte-identical to the vendored build), setColorAt lazily allocates a zero-filled instanceColor, and InstancedMeshes sharing a material must all carry it or the draw throws or loses colour. Frustum.intersectsSphere is a conservative six-plane test, a discard dither on Lambert works if the variant has its own program cache key (shadows stay unfaded by default), and BatchedMesh does not exist. LOD.addLevel has no hysteresis, so street tiers must hand-roll it.",
+ "date": "2026-12-27"
+}
