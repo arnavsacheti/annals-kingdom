@@ -560,7 +560,13 @@ Agents never run git.
   close", "✦ M") (L3.r0.3); the phone ladder's rung 4 (20 fps) sits on the 0.05 s dt clamp, so a slow phone
   loses up to 37.5% of sim time (L1.r1.1); a 2x desktop window narrowed to 760 px or less now gets the phone's
   1.6 ratio (L2.r1.1); "Hide the court" is no longer within two taps on iphone13 or pixel7 (L3.r1.1).
-- [ ] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
+  - Run 2 of the review (2026-12-27) confirms the chart's touch opener, the key hints on touch, the watch-mode
+    round trip after Hide the court and the README title nit, and adds: on a landscape phone the herald's card
+    sits over the open ledger sheet and its 22 s idle timer keeps bringing it back; the sim's chrome_cover probe
+    is always 1 because #app counts as chrome, so the peek/half checks pass vacuously (tool); the live record's
+    phone_cap segment is not capped when a capture runs with --query (tool); UG3's ?dc= and host-property
+    matrix fingerprints are in no capture (tool).
+- [x] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
   identity, phone parity, lifecycle, voice), each finding reproduced and refuted, then an opus/high
   judge; majors become fix items directly above this one.
   - Done when: no surviving blocker or major; docs/mobile/final.json completed for the sim; the
@@ -570,6 +576,11 @@ Agents never run git.
   - Run 1 (2026-12-26, start reference rebase-1401 = the pre-lane tree recaptured with the fixed tool): the
     mechanical gates passed (combined acceptance 0 failing over 13 units, UG2 0, drift 0, manifest ok, the
     feature grep complete); four majors survived (fix 0 and fix 1 above) and seven minors (follow-ups above).
+  - Done 2026-12-27 (run 2, M14-F1 included, start reference rebase-1401): no surviving blocker or major, 8
+    minor/nit (docs/mobile/reviews/mobile-14.json). Combined acceptance over 14 units 0 failing, UG2 0, drift 0,
+    sim manifest ok, the live-loop record equal on every segment for both seeds, the sim_after_mobile_pass
+    features grep-confirmed (street1_ready). docs/mobile/final.json holds the sim reference (device class,
+    frame cap, pixel ratio, first view, reach and fingerprints per profile). Street 1 and Anchor 0 are unblocked.
   - Carry (D4 review, one minor and two nits): opened from disk (file://), index.html logs two
     console errors (the crossorigin script refused, then the fallback) before three.js loads; the
     load-failure message still says three.js "failed to load from CDN"; README still says three.js

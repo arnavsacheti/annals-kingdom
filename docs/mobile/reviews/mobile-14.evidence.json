@@ -1,8 +1,9 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "item": "Mobile 14",
   "capture": "docs/mobile/captures/review-mobile-14.json",
   "compare_b0": {
+    "cmd": "node tools/mobile-capture.js --compare docs/mobile/baseline.json docs/mobile/captures/review-mobile-14.json",
     "exit": 1,
     "n": 340,
     "output": {
@@ -11,7 +12,7 @@
         {
           "key": "repo.sha.index",
           "a": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-          "b": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71"
+          "b": "46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00"
         },
         {
           "key": "repo.sha.atlas",
@@ -9040,7 +9041,7 @@
         {
           "key": "sim.iphone13.first_load.bytes",
           "a": 1203845,
-          "b": 1027303
+          "b": 1027657
         },
         {
           "key": "sim.iphone13.first_load.requests",
@@ -9050,7 +9051,7 @@
         {
           "key": "sim.iphone13.first_load.max_asset.bytes",
           "a": 1203845,
-          "b": 759146
+          "b": 759500
         },
         {
           "key": "sim.iphone13.first_load.by_cat.html_other.requests",
@@ -9060,7 +9061,7 @@
         {
           "key": "sim.iphone13.first_load.by_cat.html_other.bytes",
           "a": 1203845,
-          "b": 1027303
+          "b": 1027657
         },
         {
           "key": "sim.iphone13.first_load.foreign_origins",
@@ -9976,6 +9977,7 @@
     }
   },
   "compare_r1": {
+    "cmd": "node tools/mobile-capture.js --compare docs/mobile/captures/R1.json docs/mobile/captures/review-mobile-14.json",
     "exit": 1,
     "n": 299,
     "output": {
@@ -9984,7 +9986,7 @@
         {
           "key": "repo.sha.index",
           "a": "343824234963452d359e77502d6468b22e38500ba718c71704c6e33231c60433",
-          "b": "577230ff1c1d5f3db8d47a628b2008197b0cd596cba51e5b40e4829a4e914f71"
+          "b": "46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00"
         },
         {
           "key": "repo.sha.atlas",
@@ -18975,7 +18977,7 @@
         {
           "key": "sim.iphone13.first_load.bytes",
           "a": 746236,
-          "b": 1027303
+          "b": 1027657
         },
         {
           "key": "sim.iphone13.first_load.requests",
@@ -18985,7 +18987,7 @@
         {
           "key": "sim.iphone13.first_load.max_asset.bytes",
           "a": 746236,
-          "b": 759146
+          "b": 759500
         },
         {
           "key": "sim.iphone13.first_load.by_cat.html_other.requests",
@@ -18995,7 +18997,7 @@
         {
           "key": "sim.iphone13.first_load.by_cat.html_other.bytes",
           "a": 746236,
-          "b": 1027303
+          "b": 1027657
         },
         {
           "key": "sim.iphone13.first_load.foreign_origins",
@@ -19957,18 +19959,12 @@
   },
   "accept": {
     "combine": {
+      "cmd": "node tools/mobile-combine-accept.js --unit review-mobile-14 --baseline rebase-1401 --capture docs/mobile/captures/review-mobile-14.json --out docs/mobile/reviews/mobile-14.accept.json <16 lane files in order>",
       "exit": 0,
-      "stdout": {
-        "out": "docs/mobile/reviews/mobile-14.accept.json",
-        "checks": 255,
-        "dropped": 341,
-        "invariants": 4,
-        "gates": 11,
-        "declared": 183
-      },
-      "stderr": ""
+      "stdout": "{\"out\":\"docs/mobile/reviews/mobile-14.accept.json\",\"checks\":268,\"dropped\":379,\"invariants\":4,\"gates\":11,\"declared\":183}"
     },
     "lint": {
+      "cmd": "node tools/mobile-capture.js --lint-accept docs/mobile/reviews/mobile-14.accept.json",
       "exit": 0,
       "output": {
         "ok": true,
@@ -19976,6 +19972,7 @@
       }
     },
     "accept": {
+      "cmd": "node tools/mobile-capture.js --accept docs/mobile/reviews/mobile-14.accept.json --capture docs/mobile/captures/review-mobile-14.json",
       "exit": 0,
       "output": {
         "unit": "review-mobile-14",
@@ -19983,16 +19980,16 @@
         "failing": [],
         "notes": {
           "sim.iphone13.shot_diff": {
-            "1-default": 0.00007,
-            "2-ledger": 0.00007
+            "1-default": 0,
+            "2-ledger": 0
           },
           "sim.pixel7.shot_diff": {
-            "1-default": 0.00006,
-            "2-ledger": 0.00006
+            "1-default": 0,
+            "2-ledger": 0
           },
           "sim.landscape.shot_diff": {
-            "1-default": 0.00241,
-            "2-ledger": 0.00241
+            "1-default": 0,
+            "2-ledger": 0
           },
           "sim.desktop.shot_diff": {
             "1-default": 0,
@@ -20017,25 +20014,39 @@
           "surface.atlas": "not captured: maps-site/index.html equals the baseline",
           "UG9": "voice read (sonnet/low) is outside the tool; VOCAB, jargon and the README listing are scored here"
         }
-      }
-    }
+      },
+      "failing_n": 0
+    },
+    "gates": [
+      "UG1",
+      "UG2",
+      "UG3",
+      "UG4",
+      "UG5",
+      "UG6",
+      "UG7",
+      "UG8",
+      "UG9",
+      "UG10",
+      "UG11"
+    ],
+    "waive": {}
   },
   "drift": {
-    "drift": {
-      "exit": 0,
-      "output": "ok   D0 filigree preludes identical\nok   D1 street-1-research.js: derived ok\nok   D1 street-2-plan.js: derived ok\nok   D1 street-3-build.js: derived ok\nok   D1 street-4-review.js: derived ok\nok   D2 street preludes identical\nok   D3 sandbox recipe in step with filigree-3\nok   D4 recordD verbatim\nok   D5 citations and street rulings ok\nok   D6 street-1-research.js: meta ok\nok   D6 street-2-plan.js: meta ok\nok   D6 street-3-build.js: meta ok\nok   D6 street-4-review.js: meta ok\nstreet drift: ok\n"
-    },
+    "cmd": "node tools/street-drift.js",
+    "exit": 0,
+    "stdout_tail": "ok   D0 filigree preludes identical\nok   D1 street-1-research.js: derived ok\nok   D1 street-2-plan.js: derived ok\nok   D1 street-3-build.js: derived ok\nok   D1 street-4-review.js: derived ok\nok   D2 street preludes identical\nok   D3 sandbox recipe in step with filigree-3\nok   D4 recordD verbatim\nok   D5 citations and street rulings ok\nok   D6 street-1-research.js: meta ok\nok   D6 street-2-plan.js: meta ok\nok   D6 street-3-build.js: meta ok\nok   D6 street-4-review.js: meta ok\nstreet drift: ok\n",
     "self_test": {
+      "cmd": "node tools/street-drift.js --self-test",
       "exit": 0,
-      "output": "ok   self-test faithful copies pass; one-word R6 edit caught by D1 and D2\nstreet drift: ok\n"
+      "stdout_tail": "ok   self-test faithful copies pass; one-word R6 edit caught by D1 and D2\nstreet drift: ok\n"
     }
   },
-  "manifest": {
-    "atlas": null,
-    "sim": {
-      "exit": 0,
-      "output": ""
-    }
+  "manifest_sim": {
+    "cmd": "node tools/build-offline-manifest.js --sim --check",
+    "exit": 0,
+    "stdout_tail": ""
   },
+  "manifest_atlas_exit": null,
   "grep_missing": []
 }
