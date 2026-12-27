@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.7] — 2026-12-27
+- Desktop and phone fixes from the sim lane review (Mobile 14 fix 1): dragging a desktop
+  window refits the scene at once again (the short delay now applies only to phones and
+  touch screens); the full chart on a near-square desktop window is back to its full size,
+  with the close button kept clear of it; and a phone that reports few CPU cores now starts
+  one quality step down instead of being held at low sharpness for the whole session, so
+  it climbs back to full sharpness when it keeps up.
+- The capture tool now checks that the world stays identical while the sim runs live (as
+  loaded, under the phone frame cap, through every quality step and across a hidden tab),
+  not only when fast-forwarded.
+
 ## [0.12.0-alpha.6] — 2026-12-26
 - Night ink for the sim on touch screens (Mobile 13 done): the masthead, ledger and sheets
   take a dark ink that stays readable at the table after dusk, with text contrast of at
