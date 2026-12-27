@@ -1,0 +1,131 @@
+{
+  "qid": "f11",
+  "claims": [
+    {
+      "id": "f11-c01",
+      "text": "The one window run prints 33 peaks (land_frac 0.5059, hmin -46.03 m, hmax 328.19 m). Hex cellId = (floor(x/32), floor(y/32)). No listed peak lies in a hex whose centre is outside the DEM window.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c02",
+      "text": "Window-run peaks, in printed order, as x,y,h,prom@cx,cy: 1) 1649.06,1604.06,328.19,374.22@51,50; 2) 1460.52,1709.27,190.5,42.34@45,53; 3) 1094.9,1760.31,175.94,182.69@34,55; 4) 1539.69,1850.94,172.28,18.63@48,57; 5) 1846.98,1712.4,170.69,27.16@57,53; 6) 1844.9,1884.27,166.72,20.88@57,58; 7) 1724.06,1606.15,63.69,46.59@53,50; 8) 1111.56,1467.6,59.81,70.44@34,45; 9) 1133.44,1820.73,49.88,53.78@35,56; 10) 1321.98,1441.56,46.44,48.38@41,45; 11) 1418.85,1436.35,45.88,47.88@44,44; 12) 1329.27,1399.9,43.47,49.41@41,43; 13) 1301.15,1423.85,41.78,43.81@40,44; 14) 1378.23,1871.77,39.38,30.59@43,58; 15) 1314.69,1420.73,35.81,37.81@41,44; 16) 1341.77,1426.98,34.91,38.41@41,44; 17) 1267.81,1733.23,33.16,38.88@39,54; 18) 1306.35,1430.1,31.16,33.03@40,44; 19) 1307.4,1764.48,30.63,36.28@40,55; 20) 1278.23,1399.9,28.75,33.09@39,43; 21) 1348.02,1418.65,28.63,30.53@42,44; 22) 1324.06,1775.94,28.31,30.56@41,55; 23) 1335.52,1431.15,25.44,16.41@41,44; 24) 1369.9,1414.48,24.63,29.31@42,44; 25) 1295.94,1397.81,24.41,31@40,43; 26) 1308.44,1407.19,23.03,24.94@40,43; 27) 1060.52,1817.6,23,24.97@33,56; 28) 1333.44,1771.77,19.47,23.09@41,55; 29) 1357.4,1407.19,19,23.38@42,43; 30) 1121.98,1595.73,18.22,34.84@35,49; 31) 1288.65,1368.65,16.72,27.44@40,42; 32) 1077.19,1468.65,13.91,15.97@33,45; 33) 1396.98,1295.73,3.16,46.03@43,40.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c03",
+      "text": "Block basis: 169 aligned 2x2-hex blocks hold at least one hex whose centre is inside the DEM window (bx 32..56, by 38..62, even). 22 hold a window-run peak: 50,50 44,52 34,54 48,56 56,52 56,58 52,50 34,44 34,56 40,44 44,44 40,42 42,58 38,54 40,54 38,42 42,44 32,56 42,42 34,48 32,44 42,40. The other 147 hold none: 89 have a promoted top with h >= 0, 55 have a highest cell below 0 m, 3 print no peaks entry.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15 ; node tools/filigree-dem.js --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1 (first peaks entry); block id = bx,by = even cx,cy of its north-west hex"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c04",
+      "text": "Promoted tops with h >= 0, blocks by 38..50 (32), as bx,by:x,y,h@cx,cy: 36,44:1207.4,1471.77,125.41@37,45; 38,44:1258.44,1466.56,133.63@39,45; 46,44:1473.02,1471.77,103.34@46,45; 32,46:1074.06,1472.81,4.09@33,46; 34,46:1112.6,1472.81,56.59@34,46; 36,46:1215.73,1493.65,137.25@37,46; 38,46:1279.27,1535.31,146.06@39,47; 40,46:1285.52,1535.31,147.47@40,47; 42,46:1404.27,1487.4,143.13@43,46; 44,46:1420.94,1489.48,143.34@44,46; 46,46:1475.1,1512.4,140.88@46,47; 48,46:1536.56,1535.31,88.09@48,47; 36,48:1215.73,1536.35,96.13@37,48; 38,48:1279.27,1538.44,146.88@39,48; 40,48:1294.9,1580.1,154.16@40,49; 42,48:1407.4,1599.9,150.94@43,49; 44,48:1444.9,1596.77,164.34@45,49; 46,48:1490.73,1579.06,151.59@46,49; 48,48:1599.06,1599.9,222.16@49,49; 50,48:1650.1,1599.9,326.44@51,49; 52,48:1664.69,1599.9,305.97@52,49; 32,50:1087.6,1663.44,158.47@33,51; 34,50:1089.69,1663.44,158.75@34,51; 36,50:1152.19,1656.15,116.44@36,51; 38,50:1270.94,1628.02,142.34@39,50; 40,50:1343.85,1645.73,150.19@41,51; 42,50:1404.27,1647.81,162.34@43,51; 44,50:1454.27,1663.44,170.19@45,51; 46,50:1473.02,1661.35,165.38@46,51; 48,50:1599.06,1601.98,222.44@49,50; 54,50:1728.23,1663.44,122.97@54,51; 56,50:1792.81,1663.44,104.72@56,51.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1 (first peaks entry); block id = bx,by = even cx,cy of its north-west hex"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c05",
+      "text": "Promoted tops with h >= 0, blocks by 52..62 (57), as bx,by:x,y,h@cx,cy: 32,52:1077.19,1703.02,172.5@33,53; 34,52:1088.65,1726.98,170.78@34,53; 36,52:1152.19,1664.48,108.88@36,52; 38,52:1279.27,1664.48,126.5@39,52; 40,52:1343.85,1667.6,146.56@41,52; 42,52:1407.4,1726.98,167.06@43,53; 46,52:1475.1,1711.35,189.13@46,53; 48,52:1536.56,1690.52,162.28@48,52; 50,52:1662.6,1664.48,179.5@51,52; 52,52:1671.98,1664.48,179.94@52,52; 54,52:1728.23,1689.48,160.38@54,52; 32,54:1074.06,1766.56,175.94@33,55; 36,54:1152.19,1781.15,141.38@36,55; 42,54:1407.4,1728.02,167@43,54; 44,54:1459.48,1731.15,188.16@45,54; 46,54:1473.02,1728.02,184.75@46,54; 48,54:1536.56,1749.9,156.53@48,54; 50,54:1649.06,1767.6,140.09@51,55; 52,54:1702.19,1728.02,150.16@53,54; 54,54:1791.77,1740.52,149.38@55,54; 56,54:1840.73,1728.02,169.34@57,54; 36,56:1162.6,1792.6,135.72@36,56; 38,56:1224.06,1795.73,114.88@38,56; 40,56:1280.31,1792.6,89.97@40,56; 42,56:1407.4,1848.85,84.88@43,57; 44,56:1471.98,1855.1,126.09@45,57; 46,56:1535.52,1854.06,170.47@47,57; 50,56:1600.1,1855.1,154.09@50,57; 52,56:1719.9,1819.69,149.09@53,56; 54,56:1790.73,1826.98,151.72@55,57; 56,56:1848.02,1850.94,164.13@57,57; 40,58:1343.85,1919.69,52.19@41,59; 44,58:1471.98,1879.06,157.19@45,58; 46,58:1535.52,1863.44,170.34@47,58; 48,58:1539.69,1856.15,170.72@48,58; 50,58:1600.1,1873.85,162@50,58; 52,58:1727.19,1856.15,143.84@53,58; 54,58:1790.73,1907.19,158.06@55,59; 40,60:1343.85,1983.23,69.78@41,61; 42,60:1407.4,1920.73,147.66@43,60; 44,60:1419.9,1922.81,152.41@44,60; 46,60:1509.48,1920.73,155.13@47,60; 48,60:1590.73,1983.23,161.19@49,61; 50,60:1610.52,1983.23,158.72@50,61; 52,60:1717.81,1983.23,146.28@53,61; 54,60:1785.52,1920.73,152.88@55,60; 56,60:1792.81,1920.73,150.41@56,60; 38,62:1279.27,2029.06,92.25@39,63; 40,62:1325.1,2039.48,128.41@41,63; 42,62:1407.4,2025.94,134.59@43,63; 44,62:1466.77,1984.27,141.38@45,62; 46,62:1524.06,2039.48,144.16@47,63; 48,62:1591.77,1984.27,161.09@49,62; 50,62:1610.52,1995.73,161.16@50,62; 52,62:1686.56,2039.48,151.78@52,63; 54,62:1728.23,1996.77,148.5@54,62; 56,62:1845.94,2026.98,149.09@57,63.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1 (first peaks entry); block id = bx,by = even cx,cy of its north-west hex"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c06",
+      "text": "Blocks with no window-run peak whose highest cell is below 0 m, so every DEM cell in them is under water and each hex is open_sea or, if centred outside the window, no_dem (55 blocks), as bx,by:x,y,h@cx,cy: 34,38:1151.15,1249.9,-42.94@35,39; 36,38:1204.27,1240.52,-42.25@37,38; 38,38:1237.6,1258.23,-42.06@38,39; 42,38:1394.9,1279.06,-24.69@43,39; 44,38:1408.44,1279.06,-37.06@44,39; 46,38:1500.1,1240.52,-43.69@46,38; 48,38:1538.65,1240.52,-43.81@48,38; 50,38:1663.65,1244.69,-42.53@51,38; 52,38:1711.56,1240.52,-40.25@53,38; 54,38:1728.23,1253.02,-41.19@54,39; 56,38:1855.31,1279.06,-44.03@57,39; 32,40:1064.69,1338.44,-43.28@33,41; 34,40:1136.56,1280.1,-43.31@35,40; 36,40:1215.73,1343.65,-42.34@37,41; 38,40:1237.6,1295.73,-42@38,40; 40,40:1292.81,1343.65,-39.16@40,41; 44,40:1408.44,1296.77,-16.91@44,40; 46,40:1473.02,1320.73,-42.47@46,41; 48,40:1569.9,1321.77,-43.87@49,41; 50,40:1663.65,1313.44,-42.22@51,41; 52,40:1710.52,1280.1,-40.91@53,40; 54,40:1728.23,1280.1,-41.81@54,40; 56,40:1792.81,1343.65,-43.22@56,41; 34,42:1141.77,1407.19,-17.69@35,43; 36,42:1167.81,1407.19,-10.44@36,43; 44,42:1438.65,1407.19,-40.59@44,43; 46,42:1473.02,1389.48,-40.94@46,43; 48,42:1536.56,1390.52,-43.37@48,43; 50,42:1663.65,1389.48,-42.03@51,43; 52,42:1695.94,1378.02,-41.25@52,43; 54,42:1737.6,1403.02,-41.12@54,43; 56,42:1792.81,1401.98,-42.19@56,43; 48,44:1536.56,1471.77,-19.44@48,45; 50,44:1660.52,1408.23,-42.19@51,44; 52,44:1727.19,1408.23,-41.31@53,44; 54,44:1729.27,1408.23,-41.25@54,44; 56,44:1796.98,1408.23,-42.22@56,44; 50,46:1654.27,1535.31,-16.87@51,47; 52,46:1664.69,1535.31,-19.22@52,47; 54,46:1728.23,1499.9,-42.12@54,46; 56,46:1838.65,1514.48,-42.94@57,47; 32,48:1085.52,1599.9,-31@33,49; 54,48:1728.23,1599.9,-2.81@54,49; 56,48:1792.81,1599.9,-41.72@56,49; 32,58:1064.69,1856.15,-41.59@33,58; 34,58:1151.15,1856.15,-17.66@35,58; 36,58:1179.27,1856.15,-7.91@36,58; 38,58:1268.85,1856.15,-35.25@39,58; 32,60:1076.15,1970.73,-42.44@33,61; 34,60:1135.52,1920.73,-42.37@35,60; 36,60:1195.94,1981.15,-41.75@37,61; 38,60:1279.27,1983.23,-13.53@39,61; 32,62:1077.19,2033.23,-41.62@33,63; 34,62:1132.4,2036.35,-41.72@35,63; 36,62:1215.73,2036.35,-31.09@37,63. Five of these tops (blocks 36,38; 46,38; 48,38; 50,38; 52,38) fall in cy=38 hexes, whose centres are outside the DEM window.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1 (first peaks entry); block id = bx,by = even cx,cy of its north-west hex ; density-bible.json#ground_classes.open_sea"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c07",
+      "text": "Three blocks with no window-run peak print an empty peaks list at --min-prom 1 (under 1 m of relief, all below 0 m), so the probe gives no x,y top: 32,38 (hmin -44.81, hmax -44.12); 40,38 (hmin -43.22, hmax -42.44); 32,42 (hmin -43.87, hmax -43.19).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1 (first peaks entry); block id = bx,by = even cx,cy of its north-west hex"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c08",
+      "text": "For all 89 promoted tops with h >= 0, the holding hex own --min-prom 1 first peaks entry has the same x,y, so each block top is also the highest hex top of its block. None of them lies in a hex centred outside the window.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox <holding hex bbox> --min-prom 1, compared with the block top"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c09",
+      "text": "MISMATCH on the ridge list B-07 defines (the one window run): counted by point in each half-open band box, band W holds 13 window-run peaks (nos. 10,12,13,15,16,18,20,21,23,24,25,26,29; 19 to 46.44 m), M holds 1 (no. 11, 45.88 m) and E holds 2 (nos. 1, 7). The bible basis says W 14, M 3, E 2.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15 ; density-bible.md ## Targets, Basis"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c10",
+      "text": "The bible figures W 14, M 3, E 2 are reproduced exactly by running the probe on each band box, which computes prominence inside the band only. The three extra tops sit on a band-box edge and are not window-run peaks: W 1399.06,1649.9 h 160.22 (cell 43,51; also not a promoted top, block 42,50 tops at 162.34); M 1579.27,1594.69 h 180.25 (cell 49,49; not a promoted top, block 48,48 tops at 222.16); M 1454.27,1663.44 h 170.19 (cell 45,51; it is the promoted top of block 44,50).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1216,1376,1400,1664 | 1400,1376,1580,1664 | 1580,1376,1760,1664 --min-prom 15"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c11",
+      "text": "Region-rank names under B-07 (window-run peaks plus promoted tops with h >= 0, by point in the band box): W 13 + 7 = 20, M 1 + 11 = 12, E 2 + 5 = 7. The B-49 band W targets of 14 landform_name and 14 spot_height equal neither the 13 window-run ridges nor these 20. W promoted blocks: 38,44 38,46 40,46 38,48 40,48 38,50 40,50. M: 46,44 42,46 44,46 46,46 48,46 42,48 44,48 46,48 42,50 44,50 46,50. E: 48,48 50,48 52,48 48,50 54,50.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1 (first peaks entry); block id = bx,by = even cx,cy of its north-west hex ; density-bible.json#targets.per_view.region"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c12",
+      "text": "Summits: exactly three window-run peaks have PROMINENCE >= 60 m, matching the bible: 328.19 m at 1649.06,1604.06 (prom 374.22), 175.94 m at 1094.9,1760.31 (prom 182.69), 59.81 m at 1111.56,1467.6 (prom 70.44). Read as HEIGHT >= 60 m the count is seven, not three: 328.19, 190.5, 175.94, 172.28, 170.69, 166.72 and 63.69 m; 59.81 m is not among them.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15 ; density-bible.md :: window summits of prominence >= 60 m"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c13",
+      "text": "F03 (cell 41,47) hex top is 134.81 m at 1312.6,1535.31. It is neither a window-run peak nor a promoted top: its block 40,46 holds no window-run peak and promotes 147.47 m at 1285.52,1535.31 in cell 40,47. So the F03 top is a valley-sheet knoll (rank 5) with no region-sheet placement.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/filigree-dem.js --bbox 1312,1504,1344,1536 --min-prom 1 ; --bbox 1280,1472,1344,1536 --min-prom 1 ; node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15"
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "B-07 does not say whether an all-sea block promotes anything. All hexes of the 58 such blocks are open_sea or no_dem (both with an empty six), so their tops are listed for completeness, not established as ridges.",
+    "Which count the band W targets (14) should carry (13 window-run ridges, or 20 with promoted tops) is a ruling, not something the probe settles. Neither the bible nor its JSON was changed here.",
+    "A promoted top can be a slope cell on a block edge rather than a summit: block 50,48 gives 326.44 m at 1650.1,1599.9, about 4.3 atlas px from the 328.19 m summit in block 50,50. B-07 does not address this, and how many of the 89 land tops are such cells was not counted.",
+    "Peak no. 27 (23 m at 1060.52,1817.6) sits in the first DEM column, so it may be a slope of ground rising outside the window; the DEM cannot show which.",
+    "Block set choice: column bx=58 (x 1856..1920) overlaps the window by 4 px but holds no hex centre inside it (R22/B-03), so it was not probed."
+  ],
+  "summary": "The one window run gives 33 peaks, and 147 of 169 aligned blocks hold none (89 with a land top, 58 all-sea). The bible basis W 14 / M 3 / E 2 comes from band-clipped runs whereas the B-07 window run gives 13 / 1 / 2, and the three summits match only as prominence >= 60 m (by height there are seven). The F03 hex top is neither a window-run peak nor a promoted top.",
+  "date": "2026-12-26"
+}

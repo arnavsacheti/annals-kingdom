@@ -526,6 +526,40 @@ Agents never run git.
     join first). S-U6 moved to Mobile 12 (lane plan under Mobile 11). Before Street 1.
   - Done 2026-12-26: S-U7, S-U8, S-U9 and S-U10 passed (S-U10 on its second attempt, after the
     lanes joined; its review-fix made the Chart/Annals toggle readable in Night ink).
+- [x] **Mobile 14 fix 0 · UG3 on the live loop (central tool change)** — review mobile-14 L1.r0.1 (major):
+  no capture checked determinism while frames run. tools/mobile-capture.js now records
+  `sim.<profile>.seeds.<seed>.live` (as loaded, `?dc=phone`, every ladder rung, a hidden/resume) and UG3 scores
+  each segment against a simDays chain stopped on the same days (docs/mobile/metrics.md section 4).
+  - Done 2026-12-26: self-test 176 checks; a desktop + iphone13 capture of the lane's tree is equal on every
+    segment for both seeds (the world and the gen/hist cursors match simDays day for day; 0 days pass while
+    hidden); the combined acceptance of the lane passes with the record added and fails only
+    `UG3.sim.desktop.epeshu.live.ladder` when that segment is broken.
+- [x] **Mobile 14 fix 1 · Desktop resizes and the full chart as before; the core-count hint only sets the
+  ladder's starting rung (USER REQUEST)** — review mobile-14 L2.r0.1, L5.r0.1, L5.r0.3 (majors), one unit
+  `M14-F1` (docs/mobile/units.json): the 150 ms resize debounce for phones and coarse pointers only; DEVICE.rung
+  seeds the ladder instead of flooring the pixel ratio for the session (iPhones report 4 cores or fewer); the
+  close-button band in #mapPanel under (pointer:coarse) only, #mapClose clear of the chart on fine pointers.
+  - Done when: M14-F1 passes its unit loop (mobile-build item "Mobile 14 (fix 1)"), then a re-run of the
+    Mobile 14 review (extra unit M14-F1) leaves no blocker or major.
+  - Prerequisites: Mobile 14 fix 0.
+  - Run 1 (2026-12-26): failed only UG10.sim.iphone13.bytes (1027743 against 1027303, +440 transferred bytes);
+    every other gate and check passed on all five profiles. The accept file declared no first-view growth and both
+    fixers rightly kept the required code; restored. Central ruling: the unit declares up to 768 bytes and 0
+    requests of growth (units.json).
+  - Done 2026-12-27 (run 2): M14-F1 passed on all five profiles with 0 failing keys, desktop shots identical,
+    first view +354 bytes (1027657, under the 768-byte allowance). On a fine pointer the resize refits at once
+    (the 150 ms trailing call stays for every class); the core-count hint seeds the ladder (an iphone13 with 4
+    cores starts at step 1 and climbs back to ratio 1.6); the close-button band is touch-only and the desktop
+    chart is back to 658 px at 700x700. The review lenses caught the moved #mapClose covering the chart on
+    fine-pointer windows 760 px or narrower; the fix round lowers the panel just enough to keep it clear and a
+    fresh five-lens re-review found nothing.
+- [ ] **Mobile 14 follow-ups · seven minor sim findings (not blocking)** — from review mobile-14 run 1
+  (docs/mobile/reviews/mobile-14.json): the full chart opens only with the M key, so no phone can open it
+  (L3.r0.1, L5.r1.1); after Hide the court, a watch-mode round trip brings the court back without the minimap
+  and the Return-the-court tab (L3.r0.2); key and mouse hints stay on touch screens ("click to travel · Esc to
+  close", "✦ M") (L3.r0.3); the phone ladder's rung 4 (20 fps) sits on the 0.05 s dt clamp, so a slow phone
+  loses up to 37.5% of sim time (L1.r1.1); a 2x desktop window narrowed to 760 px or less now gets the phone's
+  1.6 ratio (L2.r1.1); "Hide the court" is no longer within two taps on iphone13 or pixel7 (L3.r1.1).
 - [ ] **Mobile 14 · Sim lane review (USER REQUEST)** — five blind lenses (determinism, desktop
   identity, phone parity, lifecycle, voice), each finding reproduced and refuted, then an opus/high
   judge; majors become fix items directly above this one.
@@ -533,6 +567,9 @@ Agents never run git.
     "sim_after_mobile_pass" features grep-confirmed in index.html (else the street block's sentence
     is edited).
   - Prerequisites: Mobile 10-13. Must pass before Street 1.
+  - Run 1 (2026-12-26, start reference rebase-1401 = the pre-lane tree recaptured with the fixed tool): the
+    mechanical gates passed (combined acceptance 0 failing over 13 units, UG2 0, drift 0, manifest ok, the
+    feature grep complete); four majors survived (fix 0 and fix 1 above) and seven minors (follow-ups above).
   - Carry (D4 review, one minor and two nits): opened from disk (file://), index.html logs two
     console errors (the crossorigin script refused, then the fallback) before three.js loads; the
     load-failure message still says three.js "failed to load from CDN"; README still says three.js
@@ -805,6 +842,20 @@ Agents never run git.
     check with an id, cmd and expect); no homestead class in `/sheet_one/layers` or the region
     `must`; the gate views are the V1–V7 seeds at each band's midpoint. At most 2 fix rounds.
   - Run: `Workflow({name:'filigree-2-plan', args:{date:'YYYY-MM-DD'}})`.
+  - Run 1 (2026-12-26): gate fail on G2.7,G2.9,G2.10,G2.11 (docs/filigree/gates/2-plan.json). Sheet spec: 204
+    rules, 33 units (A 9 · B 8 · C 7 · D 9); the cold drafters answered 100%/100% of the probes with 0 blocking
+    divergences in round 2 (G2.8 pass). Left: 9 gap guesses the spec does not answer (G2.7: river caps, lining
+    figures, letter-spacing units, layer order, relief cells); 22 red-team contradictions, most of them bible
+    amendments with the fix stated (G2.9; two are spec bugs: the atlas and sim share one localStorage keep key,
+    and the fog seed has no snapshot day when no tidings layer is on); two legend lines in a modern voice
+    ("forest reserve", "shaded relief", G2.10); and G2.11 counted a drafter's read of the harness's saved
+    overflow of its own allowed read of sheet-spec.json. The outputs are committed as the resume cache.
+  - Bible amended 2026-12-26 (central, Filigree 1 amendment run): the 14 bible-side contradictions of run 1
+    (italic floor 12 px, FM4 exact 44 px pads, B-06 highest summit per canon range, class ranks, B-27 rank 8,
+    B-46 region entry = Z_TIER_C 4.2, B-28 settled zoom, B-57 city tone pane, fog default day, B-32 slices B-D,
+    one slice lettering, B-47 Elder Chart exemption, no hover-only halos, the Elder Chart label) applied to the
+    committed bible; the blank-hex gate passed again (61 rules, 12/12 hexes >= 5/6, 100% instances,
+    checklist 27/27). Job 2 re-runs from fresh probes and a fresh spec.
   - Blocked by: Filigree 1 (preflight refuses by throwing an Error naming the gate, which the run
     treats as blocked; needs `gates/1-research.json` passed and the bible unchanged since).
   - Prerequisites: owner glance at rulings R1, R5, R6, R7, R9, R18 (defaults apply otherwise; R7 and
@@ -984,6 +1035,14 @@ Agents never run git.
     `mode:'plan'` preview passes; an adversarial review leaves no blocker or major (≤2 cycles).
   - Blocked by: Filigree 2. Must be checked before the first Filigree 3 run.
 
+- [ ] **Filigree data — Aldorūs sea note** — the city trait says Aldorūs stands "out of sight of the sea",
+  but its anchor record puts the sea 77 atlas px to the north-east. Settle which is right (trait or anchor) in
+  the data files; no filigree unit edits city-traits.json, city-anchors.json or maps_markers.json, and none
+  prints the note on a sheet (sheet spec S-s10-09, S-s10-10). Blocks Filigree 3 slice B.
+- [ ] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
+  anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
+- [ ] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
+  not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then

@@ -1,9 +1,9 @@
 {
   "job": "filigree-1-research",
-  "date": "2026-10-05",
+  "date": "2026-12-26",
   "mode": "full",
   "forced_by": null,
-  "rounds": 0,
+  "rounds": 2,
   "criteria": [
     {
       "id": "G1.1",
@@ -71,7 +71,7 @@
     {
       "id": "G1.10",
       "desc": "coverage",
-      "measured": "research+verify 18/18; verify lenses 0/0; blank-hex rows 12/12; appliers 24/24; resolvers 12/12; crops 12/12",
+      "measured": "research+verify 24/24; verify lenses 7/7; blank-hex rows 12/12; appliers 24/24; resolvers 12/12; crops 12/12",
       "threshold": "every fan-out >=75% kept",
       "pass": true
     },
@@ -86,11 +86,11 @@
   "artifacts": [
     {
       "path": "docs/filigree/density-bible.md",
-      "sha256": "434ae30659f20a4538a986ca289ecba2563787cf138fe66e0a986f9e9c150a85"
+      "sha256": "c28d83c7648d58e193463f9e7f53bd0e535936a48bd6b0ad00649d85dff3124d"
     },
     {
       "path": "docs/filigree/density-bible.json",
-      "sha256": "44aba6b7714ff6b9577d1362c0768a08b2d185abc2265d9283c6cf18f6fb06ba"
+      "sha256": "87df9f4a3a1f8be2a3790332032409f0151df1662c7e50d97ceb81906a531cee"
     },
     {
       "path": "docs/filigree/gates/hexes.json",
@@ -121,7 +121,34 @@
     "R21": "default",
     "R22": "default"
   },
-  "gaps": [],
+  "gaps": [
+    "f11: B-07 does not say whether an all-sea block promotes anything. All hexes of the 58 such blocks are open_sea or no_dem (both with an empty six), so their tops are listed for completeness, not established as ridges.",
+    "f11: Which count the band W targets (14) should carry (13 window-run ridges, or 20 with promoted tops) is a ruling, not something the probe settles. Neither the bible nor its JSON was changed here.",
+    "f11: A promoted top can be a slope cell on a block edge rather than a summit: block 50,48 gives 326.44 m at 1650.1,1599.9, about 4.3 atlas px from the 328.19 m summit in block 50,50. B-07 does not address this, and how many of the 89 land tops are such cells was not counted.",
+    "f11: Peak no. 27 (23 m at 1060.52,1817.6) sits in the first DEM column, so it may be a slope of ground rising outside the window; the DEM cannot show which.",
+    "f11: Block set choice: column bx=58 (x 1856..1920) overlaps the window by 4 px but holds no hex centre inside it (R22/B-03), so it was not probed.",
+    "f12: The identity of the chart's Daemar's Arch (Summarch n3) with the wiki's Daemar's Triumph is inferred from the name only. No file links the two, and chart-pois.json has no wikiSlug for n3. The built-work verdict holds either way, because the d text itself says 'gate-arch of the inner town'.",
+    "f12: B-10's example list '(a hill, a rock, an arch)' conflicts with the canon texts that make both chart arches built works. Whether B-10 meant to make The Fairy Arch a landform label needs a Job 2 / owner ruling; this answer cannot settle it.",
+    "f12: The name-head test is English-only. A future chart POI named with a Patrinaic terrain head (e.g. aldor 'height', as in Aldorūs) would not be caught unless its gloss or lex root is added to TERRAIN_HEADS. The current 28 entries need no such extension.",
+    "f12: Summarch has no entry in maps-site/data/city-anchors.json, so the anchor hex where a Summarch landform POI would be counted cannot be computed. That is moot today, because Summarch has no landform POI.",
+    "f13: Nothing in the repo says the footprint transform is geographically accurate: FOOT_R is a per-kind display radius, so the chart-derived hexes are where the site draws the pins, not established canon positions.",
+    "f13: Which placement governs landform names (chart footprint, sim grid, or counting at the city anchor as density-bible.md B-05 says for chart POIs) is an unresolved ruling.",
+    "f13: Positions were computed from the code formulas, not read back from a running browser.",
+    "f13: Whether overlay-Epeshu.jpg (which sizes the box) is the same crop as the z3 chart tiles (which chart-pois.json pixels refer to) was not re-checked; research/q08.json reports it unsettled.",
+    "f21: Sim days beyond 400 and runs with player actions (crown charters, fate calls) were not tested; a village founded then would add a road.",
+    "f21: Not assessed: whether the sim road alignments match the print's dotted roads.",
+    "f21: Measured in headless SwiftShader Chromium only; no other browser engine was run.",
+    "f22: Geometry identity was checked only in one headless Chromium build on one machine; cross-browser or cross-GPU identity is not established.",
+    "f22: Whether some custom map or procedural seed starts with fewer than 14 settlements was not established beyond seeds 1, 7 and 42.",
+    "f22: Whether B-50's (g+0.5)*800/768 convention exactly matches how the heightfield PNG was resampled from the atlas window was not verified; it differs from a linear mapping by at most about 0.52 atlas px.",
+    "f22: The SVGs under docs/filigree/cold were only string-searched, not checked for paths copied from sim coordinates.",
+    "f23: The stated rule is orthogonal only. Under that rule alone 182 tops (154 land, 28 sea) are non-edge; the 172 figure also removes 10 with a higher diagonal neighbour, so it is the stricter count.",
+    "f23: Ties are not counted as higher (strict greater-than). Plateaus follow the tool's row-major first-cell convention.",
+    "f23: Heights are the raw EPESHU_HF decode, not the genHydrology-carved W.H, per the tool header.",
+    "f23: No top had an unresolvable neighbour outside the DEM window, so no edge test was skipped.",
+    "f23: The full land edge-slope list (194 entries) is stored in docs/filigree/research/f23.json claim f23-c04 rather than repeated here.",
+    "f23: Scratch driver and outputs are in /tmp/tmp.RdBZZWgNjy, outside the repo. Nothing else in the repo was written, and git was not run."
+  ],
   "hex_notes": [
     {
       "id": "F01",

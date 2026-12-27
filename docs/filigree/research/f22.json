@@ -1,0 +1,130 @@
+{
+ "qid": "f22",
+ "claims": [
+  {
+   "id": "f22-c01",
+   "text": "At generation W.roads is built by genRoads() (index.html:1657-1709): reset at :1677; one A* road from each non-first settlement (towns before villages) to the nearest connected one, smoothed with chaikin twice and resampled at 24, pushed at :1684; one extra loop road between the first two towns in the list (the comment says closest, the code takes towns[0] and towns[1]) pushed at :1692; bridges flagged at :1706-1708. It runs as GEN_STEPS step 'Laying the king's roads' (:2474).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function genRoads(); W.roads.push({ pts: path, from:s, to:best (1684); W.roads.push({ pts: path, from:towns[0] (1692)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c02",
+   "text": "RNG: genRoads, roadAstar, chaikin and resample draw from no stream. The inputs (noise, heightfield, hydrology, biomes, settlement fields) come from W.rng.gen = makeStream(seed+':gen') (:7596). For seed epeshu the heightfield is the embedded atlas PNG and the settlement positions are literals from buildEpeshuMapData (:7584).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: rng: { gen: makeStream(seed+':gen') (7596); function genRoads() (1657-1709); window.CUSTOM_MAP_DATA = (String(seed) === 'epeshu') ? buildEpeshuMapData() : null (7584)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c03",
+   "text": "The day-0 network is a pure function of the seed (plus the code version): two separate loads of epeshu gave 19 roads, 1349 vertices and the same geometry hash f264babf2249ebd8. No Math.random or Date.now call was found in the generation functions on this path. Stated exception in the code: if the Epeshu heightfield decode fails, the seed falls back to a procedural realm (:8136).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "headless Chromium throwaway script (temp dir, random port, three r128 served locally), 2026-12-26: load index.html#s=<seed>, ANNALS.speed(0), then ANNALS.simDays to 400/1500/4000/12000 days; sha256 of JSON [x,z] of every W.roads vertex; awk 'NR>=1150&&NR<=7680 && /Math\\.random|Date\\.now/' index.html (hits are render/UI only)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c04",
+   "text": "Sim-time growth has one code path: foundVillage (:4134) uses W.rng.hist (:4140) and roadAstar and pushes one road at :4189 (major:false). It is called from the yearly crowding check (:6193), the busiest-road inn-sprout check (:6211) and the player act 'found' (:7420). It returns early when W.settlements.length >= 14 (:4136). W.rng.hist = makeStream(seed+':hist') (:3756).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(W.settlements.length >= 14){ (4136); const R = W.rng.hist; (4140); W.roads.push(rd); (4189); foundVillage(day) (6193); foundVillage(day, mid) (6211); foundVillage(day, {x: p.x, z: p.z, act: true}) (7420)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c05",
+   "text": "For seed epeshu W.roads never grows: it starts with 19 settlements, over the cap of 14, and no code found removes a settlement. The network hash is identical at 0, 400, 1500, 4000 and 12000 elapsed days, and ANNALS.fate('found') added no road. An epeshu W.roads snapshot is therefore not ambiguous by day under the current code.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "headless Chromium throwaway script (temp dir, random port, three r128 served locally), 2026-12-26: load index.html#s=<seed>, ANNALS.speed(0), then ANNALS.simDays to 400/1500/4000/12000 days; sha256 of JSON [x,z] of every W.roads vertex; grep -nE 'W\\.settlements\\.(splice|filter|pop|shift)|W\\.settlements *=' index.html (assignments at 1528/1617; one filter at 5154 that only reads)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c06",
+   "text": "In general the growth path does depend on days elapsed and on the hist stream (and on player acts), so a world with fewer than 14 settlements would need a named day. Procedural seeds 1, 7 and 42 start with 16, 16 and 18 settlements and also stayed unchanged through 12000 days.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "headless Chromium throwaway script (temp dir, random port, three r128 served locally), 2026-12-26: load index.html#s=<seed>, ANNALS.speed(0), then ANNALS.simDays to 400/1500/4000/12000 days; sha256 of JSON [x,z] of every W.roads vertex; index.html:4136,6188-6213"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f22-c07",
+   "text": "W.roadsDirty is not a sign of road growth: it only asks for the road mesh to be rebuilt (:7756-7760, buildRoads). It is set after a founding (:4211) and after a settlement adds a street lane (:6117), and the latter does not touch W.roads.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: W.roadsDirty = true; (4211, 6117); if(W.roadsDirty && nowMs - (W.lastRoadsMs||0) > 2500){ (7756)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c08",
+   "text": "rd.pts are world units (metres, centred on the realm, W_SIZE=9000 so about -4500..4500), not grid cells. Each vertex is {x,z} (z is the second ground axis), some with bridge:true. A road record is {pts, from, to, major}.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const W_SIZE = 9000; // world edge, meters (778); return path.map(i=>({ x:((i%G)/(G-1)-0.5)*W_SIZE (roadAstar); for(const p of rd.pts) if(...) p.bridge = true (1736)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c09",
+   "text": "World to sim grid (N=768): gx = Math.round(worldToGrid(p.x)), gz = Math.round(worldToGrid(p.z)), worldToGrid(x) = clamp((x/W_SIZE + 0.5)*(N-1), 0, N-1); flat index idx(gx,gz) = gz*N + gx. This is the expression genRoads uses for W.roadMask (which also dilates by 1 cell). The 192-cell A* cost grid is internal and is not B-50's grid.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: function worldToGrid(x){ return clamp((x/W_SIZE + 0.5) * (N-1), 0, N-1); } (1154); const gx = Math.round(worldToGrid(p.x)), gz = Math.round(worldToGrid(p.z)); (1699); function idx(ix,iz) (1152)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c10",
+   "text": "Applying B-50 per axis: atlas_x = 1060 + (gx+0.5)*800/768, atlas_y = 1240 + (gz+0.5)*800/768, y measured down from the image top. For a smooth polyline use the unrounded g = worldToGrid(p.x); rounding first moves a vertex by at most about 0.52 atlas px. Check: Epeshu's runtime position is grid (169,168), giving atlas (1236.6,1415.6), against the marker (1236,1417).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "index.html :: name:'Epēshu', kind:'capital', gridX:169, gridZ:168; maps-site/data/maps_markers.json#Epēshu; docs/filigree/density-bible.json#B-50"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c11",
+   "text": "All epeshu road vertices fall inside the DEM window: world x -3322..2615 and z -2521..2050 map to about atlas x 1165..1692 and y 1416..1822.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "headless Chromium throwaway script (temp dir, random port, three r128 served locally), 2026-12-26: load index.html#s=<seed>, ANNALS.speed(0), then ANNALS.simDays to 400/1500/4000/12000 days; sha256 of JSON [x,z] of every W.roads vertex; B-50 applied to the min/max vertex"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c12",
+   "text": "No baked W.roads snapshot or per-hex road list for epeshu was found in maps-site/data, docs/filigree or tools. maps-site/data holds no filigree file; traced-roads.json (46 atlas-px chains traced off the print) and named-ways.json (2 traces) are not sim output; tools/filigree-notices.js and maps-site/notices/ do not exist yet. The docs/filigree mentions of W.roads are rules, reuse notes and a planned bandit_road mapping.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "ls maps-site/data tools maps-site/notices; grep -rnE 'W\\.roads' tools maps-site docs/filigree; grep -rlE '212\\.041|-2191\\.099' . (first epeshu road vertex: no hit)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c13",
+   "text": "Related day ambiguity for other sim-sourced bakes: the sim clock starts at day 74.4, so simDays(400) leaves dayTicked = 474, which by the sim's dateStr and '494280 + d' is A.B. day 494754. The sheet spec's sample pins sim_days 400 with cried_ab 494680, which treats d as days elapsed. The spec should say which d it means.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "headless Chromium throwaway script (temp dir, random port, three r128 served locally), 2026-12-26: load index.html#s=<seed>, ANNALS.speed(0), then ANNALS.simDays to 400/1500/4000/12000 days; sha256 of JSON [x,z] of every W.roads vertex (dayTicked 74 -> 474); index.html :: clock: { day: 74.4, speed: 2 } (7597), function dateStr(day) (3659); docs/filigree/sheet-spec.json :: \"cried_ab\": 494680 (5435), \"sim_day_to_ab\": \"494280 + d\""
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "Geometry identity was checked only in one headless Chromium build on one machine; cross-browser or cross-GPU identity (canvas PNG decode of the Epeshu heightfield, float maths) is not established.",
+  "Whether some custom map or procedural seed starts with fewer than 14 settlements (so roads could grow) was not established beyond seeds 1, 7 and 42.",
+  "Whether B-50's (g+0.5)*800/768 pixel-centre convention exactly matches how the Epeshu heightfield PNG was resampled from the atlas window was not verified; it differs from a plain linear world-to-window mapping by at most about 0.52 atlas px.",
+  "The hand-drawn SVGs under docs/filigree/cold were only string-searched; whether any drawn path was copied from sim coordinates was not checked."
+ ],
+ "summary": "genRoads draws no RNG itself and its epeshu network is reproducible at day 0 (19 roads); the only growth path (foundVillage, W.rng.hist) is blocked for epeshu by the 14-settlement cap, so the network did not change through 12000 days. rd.pts are world metres, mapped by round(clamp((x/9000+0.5)*767,0,767)) into the 768 grid and then by B-50, and no baked snapshot was found in the repo.",
+ "date": "2026-12-26"
+}

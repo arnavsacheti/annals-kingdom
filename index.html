@@ -232,11 +232,12 @@ body.aiming #app canvas{cursor:crosshair}
   color:#f4ecd8;text-shadow:0 1px 2px rgba(0,0,0,.9);pointer-events:none;line-height:1}
 #inspector{bottom:206px}
 #mapOverlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
-  background:rgba(16,11,6,.72)}
+  background:rgba(16,11,6,.72);overflow-y:auto}
 #mapOverlay.hidden{display:none}
-/* the chart leaves a band below it or beside it for its close button, so no name lies under the button */
-#mapPanel{position:relative;padding:10px;width:min(88vh,88vw,max(100vh - 82px,100vw - 294px));
-  height:min(88vh,88vw,max(100vh - 82px,100vw - 294px))}
+/* a fine pointer keeps the full chart, lowered only as far as the close button above its top corner needs;
+   a window too short for both scrolls the overlay */
+#mapPanel{position:relative;padding:10px;--ch:min(88vh,88vw);width:var(--ch);height:var(--ch);margin:auto 0;
+  top:clamp(0px,40px - (100vh - var(--ch))/2,40px)}
 #mapCv{display:block;width:100%;height:100%;border:1px solid var(--rule);border-radius:2px;cursor:crosshair}
 #mapTitle{position:absolute;top:22px;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;
   padding:3px 22px;font-variant:small-caps;font-size:20px;letter-spacing:.06em;color:var(--ink);white-space:nowrap;
@@ -249,7 +250,8 @@ body.aiming #app canvas{cursor:crosshair}
 #mapArtToggle.hidden{display:none}
 #mapClose,#courtTab{min-width:44px;min-height:44px;white-space:nowrap;
   background:linear-gradient(175deg,var(--parch),var(--parch2))}
-#mapClose{position:fixed;right:calc(8px + var(--sar, 0px));bottom:calc(8px + var(--sab, 0px))}
+/* its foot rests in the frame margin, clear of the canvas */
+#mapClose{position:absolute;right:0;top:-37px}
 /* the way back from a hidden court; the herald's card rides above it */
 #courtTab{position:fixed;left:50%;bottom:calc(8px + var(--sab, 0px));transform:translateX(-50%);z-index:23}
 #courtTab:not(.hidden)~#beatCard{bottom:calc(60px + var(--sab, 0px))}
@@ -286,12 +288,21 @@ body.aiming #app canvas{cursor:crosshair}
   #camFrame{inset:4px}
   #stats{bottom:auto;top:calc(108px + env(safe-area-inset-top));right:8px}
   #minimap{display:none}
-  #mapPanel{width:min(94vw,max(100vh - 82px,100vw - 294px));height:min(94vw,max(100vh - 82px,100vw - 294px))}
+  #mapPanel{--ch:94vw}
   #mapTitle{font-size:16px;padding:2px 14px}
   .ubtn{padding:8px 12px;font-size:14px}
   #drawer .drow{flex-wrap:wrap;row-gap:6px}
   .actrow{max-height:none}
   #chronHead button{padding:5px 10px}
+}
+/* a finger: the chart leaves a band below it or beside it for its close button, so no name lies under the button */
+@media (pointer:coarse){
+  #mapPanel{width:min(88vh,88vw,max(100vh - 82px,100vw - 294px));height:min(88vh,88vw,max(100vh - 82px,100vw - 294px));margin:0;top:0}
+  #mapOverlay{overflow-y:visible}
+  #mapClose{position:fixed;top:auto;right:calc(8px + var(--sar, 0px));bottom:calc(8px + var(--sab, 0px))}
+}
+@media (pointer:coarse) and (max-width: 760px){
+  #mapPanel{width:min(94vw,max(100vh - 82px,100vw - 294px));height:min(94vw,max(100vh - 82px,100vw - 294px))}
 }
 
 /* ---------- labels ---------- */
@@ -2507,11 +2518,11 @@ function chooseDevice(){
 function pixelRatioFor(cls, dpr, step, w){
   return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);
 }
-// the host-hint rung only lowers the start, as a floor under the ladder's own step
-function ratioNow(){ return pixelRatioFor(DEVICE.cls, window.devicePixelRatio, Math.max(degradeStep, DEVICE.rung), innerWidth); }
+function ratioNow(){ return pixelRatioFor(DEVICE.cls, window.devicePixelRatio, degradeStep, innerWidth); }
 
 function initRenderer(){
   if(!DEVICE) DEVICE = chooseDevice();
+  ladderArm();
   renderer = DEVICE.phone ? new THREE.WebGLRenderer({antialias:false, powerPreference:'default'})
                           : new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
   renderer.setPixelRatio(ratioNow());
@@ -2520,15 +2531,21 @@ function initRenderer(){
   renderer.shadowMap.type = DEVICE.phone ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   document.getElementById('app').appendChild(renderer.domElement);
   camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 2, CAM_FAR);
-  // re-size once the window settles: an iOS turn can report the old size at first
+  // a fine-pointer desktop follows the window at once; a phone or a finger re-sizes once the window
+  // settles (an iOS turn can report the old size at first), and every class re-checks then
   let sizeT = 0;
+  const coarsePtr = matchMedia('(pointer:coarse)');
+  const fit = ()=>{
+    ladderApply();   // the pixel ratio for this class, width and rung
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+  };
   const resized = ()=>{
+    if(!DEVICE.phone && !coarsePtr.matches) fit();
     clearTimeout(sizeT);
     sizeT = setTimeout(()=>{
-      ladderApply();   // the pixel ratio for this class, width and rung
-      renderer.setSize(innerWidth, innerHeight);
-      camera.aspect = innerWidth/innerHeight;
-      camera.updateProjectionMatrix();
+      fit();
       if(!document.getElementById('graphsBox').classList.contains('hidden')) drawGraphs();
     }, 150);
   };
@@ -7734,6 +7751,8 @@ function ladderApply(){
   if(renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
   if(W && W.terrainMesh) W.terrainMesh.castShadow = degradeStep < 2;
 }
+// a new scene starts on the host-hint rung; from there the ladder alone moves, as when forced
+function ladderArm(h){ LAD = ladderNew(DEVICE.rung, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }
 function ladderForce(n){
   LAD.step = DEV.seen = clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3); LAD.s = LAD.t; LAD.g = 0;
   degradeStep = Math.min(LAD.step, 3); ladderApply();
@@ -7838,7 +7857,7 @@ function frame(nowMs){
     const cap = frameCapFor(DEVICE.cls, LAD.step);
     if(cap && nowMs - DEV.drawn < 1000/cap - 4) return;
     DEV.drawn = nowMs; DEV.n++;
-  } else { DEV.drawn = -1e9; if(LAD.t) LAD = ladderNew(LAD.step, LAD.h); }   // re-armed after every forge
+  } else { DEV.drawn = -1e9; if(LAD.t) ladderArm(LAD.h); }   // re-armed after every forge
   const ms = nowMs - prevMs, dt = Math.min(0.05, ms/1000);
   prevMs = nowMs;
   if(!ready) return;
