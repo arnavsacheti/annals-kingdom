@@ -146,7 +146,8 @@
     },
     {
      "class": "town_name",
-     "rule": "B-19"
+     "rule": "B-19",
+     "note": "a town the print letters (every sheet-one town) from z 5 only; a town the print leaves unlettered from 4.2 (owner-answers region_town_names, /label_ranks/print_lettered_town)"
     },
     {
      "class": "reserve_wash",
@@ -2805,8 +2806,9 @@
       1414.75
      ],
      "footprint_r": 26,
-     "note": "lettered by the filigree at the place of the shipped marker label, which is hidden while the table map is on (s02 §7)",
-     "reference_arrival": 4.2
+     "note": "lettered by the filigree from z 5 at the place of the shipped marker label, which is hidden while the table map is on; below z 5 the print's lettering is its one name (s02 §8.7)",
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Sardil",
@@ -2831,7 +2833,8 @@
       1636.25
      ],
      "footprint_r": 14,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Sokundo",
@@ -2856,7 +2859,8 @@
       1450
      ],
      "footprint_r": 14,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Aldorūs",
@@ -2881,7 +2885,8 @@
       1527
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Kanae",
@@ -2906,7 +2911,8 @@
       1489.25
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Mago",
@@ -2931,7 +2937,8 @@
       1582.5
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Perōna",
@@ -2956,7 +2963,8 @@
       1631.25
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Pharzeban",
@@ -2981,7 +2989,8 @@
       1620.25
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Rhup",
@@ -3006,7 +3015,8 @@
       1540
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Āglaz",
@@ -3031,7 +3041,8 @@
       1555.5
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.2
+     "reference_arrival": 4.2,
+     "print_lettered": true
     },
     {
      "name": "Rēketis",
@@ -3056,7 +3067,8 @@
       1550.5
      ],
      "footprint_r": 9,
-     "reference_arrival": 4.5
+     "reference_arrival": 4.5,
+     "print_lettered": true
     },
     {
      "name": "Tamaron",
@@ -3081,7 +3093,8 @@
       1553.75
      ],
      "footprint_r": 14,
-     "reference_arrival": 4.55
+     "reference_arrival": 4.55,
+     "print_lettered": true
     }
    ],
    "heights": [
@@ -4049,7 +4062,7 @@
     "svg": {
      "principal_peak": "<path d=\"M1649.06 1601.26 L1651.16 1605.46 L1646.96 1605.46 Z\" fill=\"#3d2f1c\"/> (apex 2.8 atlas px above the summit point, base 1.4 below it, 4.2 wide)",
      "spot_dot": "<circle cx=\"x\" cy=\"y\" r=\"0.7\" fill=\"#3d2f1c\"/>",
-     "halt_diamond": "<path d=\"M x y-1.65 L x+1.65 y L x y+1.65 L x-1.65 y Z\" fill=\"none\" stroke=\"#3d2f1c\" stroke-width=\"0.47\"/>",
+     "halt_diamond": "<path d=\"M x y-1.65 L x+1.65 y L x y+1.65 L x-1.65 y Z\" fill=\"none\" stroke=\"#3d2f1c\" stroke-width=\"0.47\"/> Evaluated per halt with that halt's x and y from /sheet_one/draft/halts: each coordinate is the exact sum, written as a plain decimal rounded half away from zero to 2 decimals with trailing zeros and a bare trailing point dropped (1532, never 1532.00 or 1532.), no exponent, a space between x and y and none after the command letter, exactly as in the principal_peak path. The three drawn paths are therefore exactly H1 d=\"M1440.5 1458.85 L1442.15 1460.5 L1440.5 1462.15 L1438.85 1460.5 Z\", H2 d=\"M1658 1530.35 L1659.65 1532 L1658 1533.65 L1656.35 1532 Z\", H3 d=\"M1691 1566.35 L1692.65 1568 L1691 1569.65 L1689.35 1568 Z\" (the template's own x, y, y-1.65 and x+1.65 words are placeholders and never appear in the drawing).",
      "shield": "<path d=\"M1438.1 1524.25 H1443.7 V1527.83 Q1443.7 1529.45 1440.9 1530.75 Q1438.1 1529.45 1438.1 1527.83 Z\" fill=\"#efe6cf\" stroke=\"#3d2f1c\" stroke-width=\"0.47\" data-shield=\"\" data-x=\"1440.9\" data-y=\"1527.5\"/>"
     }
    },
@@ -4196,7 +4209,7 @@
     }
    },
    "unminted": "tools/mint-names.js is not yet built, so every ridge, promoted top, halt and reserve name is the empty record \"\" (B-09: never a hand-made name). On the live map a block with an empty name is not drawn and the label bake fails on one, so the build mints before it letters. This drawing is a proof made before minting: it draws each such mark or wash with data-name=\"\", writes no name text, and keeps each height numeral beside its empty name record; name_box_reserved is the box the reference pass kept for the minted name (null where the bake will place it).",
-   "towns_rule": "kind and anchor_point come from maps-site/data/city-anchors.json; ring is the centre of the printed ring on the base image (atlas px; Epēshu and Tamaron are double rings); footprint_r (capital 26, town 14, village 9, ruin 8 atlas px) is measured from the ring on the drawing and from anchor_point on the live map. Towns: Sokundo, Tamaron, Sardil; capital: Epēshu; every other must-label place is a village.",
+   "towns_rule": "kind and anchor_point come from maps-site/data/city-anchors.json; ring is the centre of the printed ring on the base image (atlas px; Epēshu and Tamaron are double rings); footprint_r (capital 26, town 14, village 9, ruin 8 atlas px) is measured from the ring on the drawing and from anchor_point on the live map. Towns: Sokundo, Tamaron, Sardil; capital: Epēshu; every other must-label place is a village. Every town here is print-lettered (owner-answers.json region_town_names): its filigree name is absent below z 5 and shows from max(5, reference_arrival) on the desktop, by 5.5 on a coarse pointer; the drawing at z 5.1 letters all twelve.",
    "reference_pass": "greedy pass of /spacing (desktop gap 6 CSS px, anchors NE..S, ink cost from the z5 print, 0.05 per road or river crossing) stepped by 0.05 from 2.55 to 5.1 in Chromium with the shipped EB Garamond faces; a guide for drafts, not the bake (tools/filigree-labels.js is authoritative); heights h6, h8, h17, h19, h20, h30 and h31 were placed by the integrator as numerals only (anchors NE, E, SE, NW, W, SW, N, S; 0.93 atlas px off the dot, a second try at 2.8; gap 2.8 atlas px = 6 CSS px)",
    "halt_rule": "A halt is a network node: a ford where a traced river meets a way, a sea-lane end, a stop of the Company's route, or the end of a sim caravan route. A node inside a settlement footprint (radius 26 capital, 14 town, 9 village, 8 ruin; for a painted city the union of that disc and its `cityBox` box, the city sheet's own footprint) is not drawn on any sheet: the town is the waystation there; Aldorūs's waystation is its shield.",
    "b08_exemption": "pre-mint proof exemption to B-08: the sheet-one drawing is a planning proof that never ships, and its bare numerals stand beside reserved boxes of names the mint will fill; it covers this drawing and the Job 2 gate's reading of it only; the map, the label bake and every capture keep B-08 whole; the bible amendment is owed",
@@ -4299,11 +4312,16 @@
    "threshold": 8.5,
    "source": "city entry + 1.0 (R4)",
    "sheet": "city",
-   "classes": [],
+   "classes": [
+    "arterial",
+    "built_grain",
+    "landform_name"
+   ],
    "labels": [
     "quarter and great-street names",
     "extra landform labels of B-61 (Bangeph Rock)"
-   ]
+   ],
+   "classes_note": "names only: rank 8 is the class a city name reports (arterial and street names as arterial, quarter names as built_grain, B-61's extra landform labels such as Bangeph Rock as landform_name); the ink of arterial and built_grain stays rank 7 (section 9.3)"
   },
   "9": {
    "threshold": null,
@@ -4335,7 +4353,8 @@
    "shut_way": 3,
    "landform_name": [
     3,
-    5
+    5,
+    8
    ],
    "spot_height": [
     3,
@@ -4352,13 +4371,19 @@
    "city_tone": 5,
    "fog_wash": 5,
    "structure": 6,
-   "built_grain": 7,
+   "built_grain": [
+    7,
+    8
+   ],
    "park_void": 7,
-   "arterial": 7,
+   "arterial": [
+    7,
+    8
+   ],
    "block_label": 9,
    "rest_pin": 9
   },
-  "landform_rank_lookup": "rank 3 when x,y is in density-bible.json#ridges window_run.peaks or promoted_tops.blocks, else 5; never a probe run, never hex-local prominence",
+  "landform_rank_lookup": "rank 3 when x,y is in density-bible.json#ridges window_run.peaks or promoted_tops.blocks, else 5; B-61's extra landform labels on the city sheet (Bangeph Rock) are rank 8 (section 9.3); never a probe run, never hex-local prominence",
   "band_follow": "rank 3 = region band start, 4 = +0.5, 5 = valley band start, 6 = +0.5, 7 = city band start, 8 = +1.0",
   "type": {
    "family": "'EB Garamond','EB Garamond fb',serif",
@@ -4499,6 +4524,19 @@
     "fine": "desktop_by of the rank (/spacing/desktop_by)",
     "coarse": "min(rank threshold + 0.5, end of the sheet's band); R2's desktop threshold is the class threshold, never a name's z.fine"
    }
+  },
+  "print_lettered_town": {
+   "date": "2026-12-26",
+   "source": "owner-answers.json region_town_names (Only towns the print skips); R5: the print letters every ring town at z0-5",
+   "class": "town_name",
+   "rank": 3,
+   "threshold": 5,
+   "desktop_by": 5.0,
+   "coarse_by": 5.5,
+   "test": "print-lettered when the label bake's print-ink mask holds a printed ring within the town's footprint radius of its anchor (26 capital, 14 town, 9 village, 8 ruin); the bake writes print_lettered true|false on each town_name record",
+   "unlettered_by_print": "threshold 4.2 (rank 3), as every rank-3 name",
+   "rule": "below z 5 no town name appears twice: the print's lettering is a print-lettered town's one name; from z 5 the filigree letters every town; the shipped .mk .lbl of every town the filigree letters is hidden at every zoom while the toggle is on",
+   "sheet_one": "every sheet-one town is print-lettered"
   }
  },
  "appear": {
@@ -4588,7 +4626,7 @@
    "6": 7,
    "8": 9
   },
-  "coarse_bound": "min(class threshold + 0.5, end of the sheet's band): rank 2 by 3.9, 3 by 4.7, 4 by 5.2, 5 by 6.5, 6 by 7.0, 8 by 9.0",
+  "coarse_bound": "min(class threshold + 0.5, end of the sheet's band): rank 2 by 3.9, 3 by 4.7, 4 by 5.2, 5 by 6.5, 6 by 7.0, 8 by 9.0; a print-lettered town name (threshold 5, /label_ranks/print_lettered_town) by 5.5",
   "band_end": {
    "country": 4.2,
    "region": 6,
@@ -4619,7 +4657,7 @@
    ],
    "apart_atlas_px": 45.9,
    "rank": 3,
-   "check": "z.fine <= 4.7 and z.coarse <= 4.7 (rank 3: min(4.2 + 0.5, 6.0))"
+   "check": "5 <= z.fine <= 5.0 and 5 <= z.coarse <= 5.5 (both print-lettered towns, threshold 5: min(5 + 0.5, 6.0); /label_ranks/print_lettered_town)"
   },
   "masking": {
    "halo": null,
@@ -4651,8 +4689,9 @@
    "method": "each layer composites the step's name boxes into its own drawing (canvas destination-out / SVG mask) on the settled zoom"
   },
   "print": "lettering and rings never moved, masked, recoloured or knocked out; printed ink steers (cost) and never holds a name back",
-  "shipped_labels": "with the filigree on, the shipped .mk .lbl of sheet-one anchors the filigree letters is hidden (glyph, tap, card unchanged); every other shipped label in the window is an obstacle",
-  "desktop_by_rule": "never later than the class threshold + 0.5 (R2); rank 4 by the region gate view 5.1 (inside 5.2); rank 5 at its threshold 6.0, never held back, so every six is complete at the valley entry"
+  "shipped_labels": "with the filigree on, the shipped .mk .lbl of every town the filigree letters (each sheet-one town among them) is hidden at every zoom (glyph, tap, card unchanged); below z 5 a print-lettered town carries the print's name alone, from z 5 the filigree's; every other shipped label in the window is an obstacle",
+  "desktop_by_rule": "never later than the class threshold + 0.5 (R2); rank 4 by the region gate view 5.1 (inside 5.2); rank 5 at its threshold 6.0, never held back, so every six is complete at the valley entry; a print-lettered town name (threshold 5) by 5.0",
+  "desktop_by_print_lettered_town": 5.0
  },
  "city_rule": {
   "date": "2026-12-26",
@@ -4918,7 +4957,8 @@
     "touch_table_map_on": "no at-rest ring on the city sheet; tap on footprint reveals ring and opens card; ring clears when the card closes",
     "long_press_ms": 600,
     "long_press": "shows the name, opens no card",
-    "table_map_off": "today's touch ring and 500 ms hold"
+    "table_map_off": "today's touch ring; the long-press hold is 600 ms as with the table map on (owner-answers long_press)",
+    "long_press_scope": "one 600 ms hold on every pointer, table map on or off: the shared tap resolver's 500 ms hold (Mobile A-U5) becomes 600 ms"
    },
    "census_pins": "suppressed inside the footprint on the city sheet (shipped tier-D fade and icon hiding from z7.5); never re-enabled",
    "hover_or_cursor_growth_dependence": false,
@@ -5300,7 +5340,7 @@
     "shape": "{date, names:[{text,x,y,prov,etym}], dead_roads:[{name,coords,prov}], regrown_wood:[{name,ring,prov}]}",
     "pane": "pFilElderInk",
     "z": 401,
-    "opacity": "dead roads and regrown wood: m * baseOpacity(z) in fade mode (the stated exception to S-s01-10), clipped to the elder side in swipe; old names: m in pFilName, never multiplied by baseOpacity(z), each shown in swipe only while its point lies on the elder side",
+    "opacity": "dead roads and regrown wood: m * baseOpacity(z) in fade mode (the stated exception to S-s01-10), clipped to the elder side in swipe; old names: the full opacity of label_ink in pFilName, never multiplied by m or baseOpacity(z) (FM11: 4.5:1 or more in both themes); the Elder Chart row and the side-by-side strip decide whether an old name shows (in swipe only while its point lies on the elder side); m fades only the tiles and the pFilElderInk ink (2026-12-26)",
     "names": "canon first, else minted via s07, prov invented; dead roads and regrown wood named the same way (classes dead_road, regrown_wood); every prov invented name in filigree-elder.json is a record of filigree-names.json and a line of names-for-owner.md",
     "country_sheet": "the country sheet shows the Elder Chart's tiles alone (rank 2, 3.4); old names, dead roads and regrown wood are rank 3 and arrive at the region entry 4.2, so nothing smaller than the one town stands on the country sheet (B-47)",
     "against_print": "never move or knock out print lettering or rings; offset along placement order where the point sits on printed ink; dead roads and regrown wood knocked out under overlay labels only (B-56); names join s02's one placement pass",
@@ -5308,7 +5348,7 @@
     "pane_holds": "dead roads and regrown wood",
     "name_pane": "pFilName",
     "name_z": 476,
-    "name_never_faded": "an arrived old name is never faded below its arrival opacity m by a closer zoom"
+    "name_never_faded": "an arrived old name is drawn at full label_ink opacity and is never faded by a closer zoom or by m"
    },
    "keep": "keepPack adds the elder era tiles (same zoom set as the live era, under their ?t= addresses in atlas-raster-t<TILES_V>) only when the Elder Chart is visible at the press; filigree-elder.json is kept with the other filigree data whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (R14 gates only the tiles); viewing it without Keep leaves no tiles-imperial/ or tiles-war/ entry in any cache while the live era is modern (D.elder_not_kept)",
    "row_extras": [
@@ -5584,7 +5624,7 @@
     "ATLAS.filigree.sparse(true) === true",
     "every ATLAS.filigree.count(bbox) value 0"
    ],
-   "loading": "filigree data loads lazily on the first switch on, never in the start-up Promise.all; keepPack's data filter skips data/filigree-*, data/rivers.json and data/sim-roads.json while the toggle is off, and with the toggle on keeps data/filigree-elder.json with them, Elder Chart visible or not, for the ruin hexes' old names (S-s04-37, D.keep_off_requests)",
+   "loading": "filigree data loads lazily on the first switch on, never in the start-up Promise.all; keepPack's data filter skips data/filigree-*, data/rivers.json and data/sim-roads.json while the toggle is off, and with the toggle on keeps data/filigree-elder.json with them, Elder Chart visible or not, for the ruin hexes' old names, and the committed tidings sample notices/sample.json, so the table shows it offline (S-s04-37, D.keep_off_requests)",
    "request_count": {
     "metric": "net.toggle_off_requests, exactly as s12's /capture defines it (set difference of the request URLs of a load without filigree=1 and a load with it)",
     "expect": 0,
@@ -5613,13 +5653,15 @@
     "data/sim-roads.json"
    ],
    "keep_when_on_whatever_elder": "data/filigree-elder.json (the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the tiles)",
-   "check": "D.keep_off_requests"
+   "check": "D.keep_off_requests",
+   "keep_when_on_notices_sample": "notices/sample.json in atlas-data under its own unversioned address (no ?t=): the no-link, no-import, no-keep tidings source reads it when its fetch fails; never the device keep (owner-answers tidings_default)"
   },
   "off_changes": [
    "on every coarse-pointer viewport the layers list sits in the table drawer (S-s04-17)",
    "the moveend writer, setHash and the two hash clears keep the hash's tail: with the toggle off, the dormant state keys and unknown keys exactly as the hash held them (S-s04-22)",
    "the R10 renames (Tribute-Yard, Tribute-Barn, harvest-tribute; /renames)",
-   "the sim's tidings line under #chronHead with its own keep, and its two seed readers anchored to (^#|&)s= (S-s04-31)"
+   "the sim's tidings line under #chronHead with its own keep, and its two seed readers anchored to (^#|&)s= (S-s04-31)",
+   "the shared coarse-pointer tap resolver's long-press hold is 600 ms on every pointer, not today's 500 ms (owner-answers long_press, S-s03-17)"
   ]
  },
  "notices": {
@@ -5720,7 +5762,8 @@
    {
     "when": "no notices key and no device keep",
     "how": "the committed sample notices/sample.json (maps-site/notices/sample.json), outside data/, no ?t=, so the atlas worker never answers it",
-    "fm12_exception": "stated exception to FM12's data rule: the worker's stale-while-revalidate on data/*.json would hand back an old copy as if just loaded (and flag a changed body as a new cut), showing a kept snapshot as current"
+    "fm12_exception": "stated exception to FM12's data rule: the worker's stale-while-revalidate on data/*.json would hand back an old copy as if just loaded (and flag a changed body as a new cut), showing a kept snapshot as current",
+    "offline": "while the toggle is on keepPack keeps notices/sample.json (its offline-manifest entry) in atlas-data under its own unversioned address; when the sample's fetch fails this source reads that copy (caches.open('atlas-data').match) and shows it as the committed sample, marked last cried; it is never written to the device keep and never replaces it (owner-answers tidings_default, S-s04-37)"
    },
    {
     "when": "no notices key with a device keep",
@@ -5731,7 +5774,7 @@
     "how": "<input type=file accept='.json,application/json'>; same checks; shown current, kept, hash gets notices=kept"
    }
   ],
-  "fetch_gate": "nothing fetched until the toggle is on and Muster days or Shut ways is visible; turning one on with no notices key shows the device keep as last cried, or loads the sample when there is no keep; notices=<url> turns both on unless layers hides them",
+  "fetch_gate": "nothing fetched until the toggle is on and Muster days or Shut ways is visible; turning one on with no notices key shows the device keep as last cried, or loads the sample when there is no keep; notices=<url> turns both on unless layers hides them; keepPack's copy of notices/sample.json for the table (fetched only by pressing Keep with the toggle on) aside",
   "keep": {
    "per_app": true,
    "cache_api": {
@@ -5751,7 +5794,8 @@
    "why_per_app": "the atlas and the sim share one origin; one key would let one app's load overwrite the other's keep",
    "replace": "every load that passes the checks; showing the keep with no key is not a load and replaces nothing",
    "never_prefix": "atlas- (sw.js deletes atlas-* caches not in KEEP)",
-   "in_table_pack": false
+   "in_table_pack": false,
+   "sample_in_table_pack": "notices/sample.json only, kept by keepPack while the toggle is on (atlas-data, unversioned address), read by the no-link, no-import, no-keep source when its fetch fails; the device keep itself is never in the table pack"
   },
   "current": "only when loaded in this page from its source (200 + checks pass, or a file just posted)",
   "stale": {
@@ -5761,7 +5805,7 @@
    "clock": "never the device clock",
    "kept_is_current": false
   },
-  "empty": "No tidings have been cried.",
+  "empty": "No tidings have been cried. (only with no current load, no device keep and no sample in the table pack)",
   "sample": {
    "path": "maps-site/notices/sample.json",
    "seed": "epeshu",
@@ -5821,7 +5865,7 @@
    "seed_reader": "the two location.hash.match(/s=([^&]+)/) readers are anchored to (^#|&)s= so notices= is never read as a seed; world generation untouched"
   },
   "in_force": {
-   "definition": "the current load, else the device keep (whether or not a tidings row is visible), else none, which gives FOG_DAY_DEFAULT 400 (B-37: none loaded or kept); the one definition, which /city_rule/fog/snapshot_day and section 9.5 point to",
+   "definition": "the current load, else the device keep (whether or not a tidings row is visible), else the sample read from the table pack by source 3 in this page (its cried_ab gives day 400), else none, which gives FOG_DAY_DEFAULT 400 (B-37: none loaded or kept); the one definition, which /city_rule/fog/snapshot_day and section 9.5 point to",
    "exposed": "its cried_ab (or null) to s03's fog",
    "snapshot_day": "cried_ab - 494280",
    "default": "FOG_DAY_DEFAULT = 400 when none is in force (B-37)",
@@ -6810,6 +6854,16 @@
    "blocks": "F3-C",
    "status": "open",
    "polish_title": "Region-chart zoom-through"
+  },
+  {
+   "item": "Sūs Gimīlīn summit",
+   "blocks": "F3-B",
+   "status": "open",
+   "polish_title": "",
+   "fault": "minor-regions.geojson spells the range 'Sūs Gimilīn'; its highest summit is 143 m with prominence 1.4 m (1580.31, 1716.56) against canon's 'Leponnia's greatest mountains'; its outline takes in a 316 m flank of the Aura-Hōth mass",
+   "queue": "insert as 'Filigree data — Sūs Gimīlīn summit' directly above Filigree 3 (R21)",
+   "until_checked": "slice B draws the spec's reading (section 12, S-s06-12): triangle on the 143 m summit, canon spelling on the label, nothing on the Aura-Hōth flank; no filigree unit edits the geojson",
+   "date": "2026-12-26"
   }
  ],
  "fixtures": {
@@ -6819,64 +6873,57 @@
     "sheet": "country",
     "x": 1488,
     "y": 1520,
-    "mask": "",
-    "note": "sheet-one centre",
-    "zoom": 3.375
+    "zoom": 3.375,
+    "mask": ""
    },
    {
     "id": "V2",
     "sheet": "region",
     "x": 1448.6,
     "y": 1527.5,
-    "mask": "Aldorūs",
-    "note": "Aldorūs",
-    "zoom": 5.1
+    "zoom": 5.1,
+    "mask": "Aldorūs"
    },
    {
     "id": "V3",
     "sheet": "valley",
     "x": 1448.6,
     "y": 1527.5,
-    "mask": "Aldorūs",
-    "note": "Aldorūs",
-    "zoom": 7
+    "zoom": 7,
+    "mask": "Aldorūs"
    },
    {
     "id": "V4",
     "sheet": "region",
     "x": 1477.7,
     "y": 1444.2,
-    "mask": "Sokundo",
-    "note": "Sokundo, C1 coast",
-    "zoom": 5.1
+    "zoom": 5.1,
+    "mask": "Sokundo"
    },
    {
     "id": "V5",
     "sheet": "valley",
     "x": 1392,
     "y": 1584,
-    "mask": "",
-    "note": "F02 plateau",
-    "zoom": 7
+    "zoom": 7,
+    "mask": ""
    },
    {
     "id": "V6",
     "sheet": "city",
     "x": 1236.1,
     "y": 1415,
-    "mask": "",
-    "note": "Epēshu",
-    "zoom": 8.69
+    "zoom": 8.69,
+    "mask": ""
    },
    {
     "id": "V7",
     "sheet": "region",
     "x": 1448.6,
     "y": 1527.5,
+    "zoom": 5.1,
     "mask": "",
-    "note": "one-question plate",
-    "plate": "Where can we go this week?",
-    "zoom": 5.1
+    "plate": "Where can we go this week?"
    }
   ],
   "masks": "Settlement disc: radius max(96, 1.5 × footprint) atlas px. Every other anchor/marker in view: a disc of r = 48 atlas px, so the print's hand-lettered town names are covered as well.",
@@ -7437,7 +7484,7 @@
   },
   {
    "id": "S-s01-19",
-   "text": "Sheet one letters Aura-Hōth at the window's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 4.7 at the latest on a coarse pointer. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56)",
+   "text": "Sheet one letters Aura-Hōth at the window's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 5.5 at the latest on a coarse pointer; every sheet-one town is print-lettered, so its filigree name is absent below z 5, where the print's lettering is its one name (owner-answers.json `region_town_names`), and Aura-Hōth stands from the whole chart. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56)",
    "from": [
     "B-06",
     "B-19",
@@ -7697,7 +7744,7 @@
   },
   {
    "id": "S-s02-10",
-   "text": "Desktop bounds. On a fine pointer a rank 1 name is never held back, and every other name is placed by `desktop_by` of its rank, never later than its class threshold + 0.5 (2: 3.9; 3: 4.7; 4: 5.1; 5: 6.0; 6: 7.0; 8: 9.0), so every listed ridge and promoted top in a region view is placed by the region gate zoom and every six is complete at the valley entry. (B-29, B-49, B-06; buildable)",
+   "text": "Desktop bounds. On a fine pointer a rank 1 name is never held back, and every other name is placed by `desktop_by` of its rank, never later than its class threshold + 0.5 (2: 3.9; 3: 4.7; 4: 5.1; 5: 6.0; 6: 7.0; 8: 9.0; a print-lettered town name, threshold 5: 5.0, §8.7), so every listed ridge and promoted top in a region view is placed by the region gate zoom and every six is complete at the valley entry. (B-29, B-49, B-06; buildable)",
    "from": [
     "B-29",
     "B-49",
@@ -7709,7 +7756,7 @@
   },
   {
    "id": "S-s02-11",
-   "text": "Held back, never dropped. On a coarse pointer every name arrives by min(its class threshold + 0.5, its sheet's band end) (2: 3.9; 3: 4.7; 4: 5.2; 5: 6.5; 6: 7.0; 8: 9.0), taking at the bound any anchor that meets nothing at gap 0; no class the desktop shows on a sheet is missing there on a phone, and the fine profile is never removed, delayed or shrunk by the coarse one. (B-29, B-49; buildable)",
+   "text": "Held back, never dropped. On a coarse pointer every name arrives by min(its class threshold + 0.5, its sheet's band end) (2: 3.9; 3: 4.7; 4: 5.2; 5: 6.5; 6: 7.0; 8: 9.0; a print-lettered town name, threshold 5: 5.5, §8.7), taking at the bound any anchor that meets nothing at gap 0; no class the desktop shows on a sheet is missing there on a phone, and the fine profile is never removed, delayed or shrunk by the coarse one. (B-29, B-49; buildable)",
    "from": [
     "B-29",
     "B-49"
@@ -7773,7 +7820,7 @@
   },
   {
    "id": "S-s02-16",
-   "text": "Shipped labels. With the filigree on, the filigree letters each sheet-one town and hides the shipped `.mk .lbl` of those anchors only (glyph, tap and card unchanged); every other shipped label the Contents plates can show in the window is an obstacle. (B-19; buildable)",
+   "text": "Shipped labels. With the filigree on, the filigree letters a town the print letters (every sheet-one town among them) only from z 5, and a town the print leaves unlettered from 4.2, so below z 5 no town name appears twice (owner-answers.json `region_town_names`); it hides the shipped `.mk .lbl` of the towns it letters only (glyph, tap and card unchanged); every other shipped label the Contents plates can show in the window is an obstacle. (B-19; buildable)",
    "from": [
     "B-19"
    ],
@@ -8292,7 +8339,7 @@
   },
   {
    "id": "S-s03-17",
-   "text": "Epēshu's halos stay in `pCityPOI`, invisible at rest on every pointer (border, background, text and shadow at alpha 0; never faded or tier-hidden): on a fine pointer hover reveals ring and name and a click opens the card, as today; with the table map on and on the city sheet, a touch screen draws no at-rest ring, a tap on a halo's footprint reveals its ring and opens its card (the ring clearing when the card closes), and a 600 ms long-press shows its name without a card; with the table map off the atlas keeps today's ring and 500 ms hold. (from B-39, B-10; buildable)",
+   "text": "Epēshu's halos stay in `pCityPOI`, invisible at rest on every pointer (border, background, text and shadow at alpha 0; never faded or tier-hidden): on a fine pointer hover reveals ring and name and a click opens the card, as today; with the table map on and on the city sheet, a touch screen draws no at-rest ring, a tap on a halo's footprint reveals its ring and opens its card (the ring clearing when the card closes), and a 600 ms long-press shows its name without a card; with the table map off the atlas keeps today's ring; the shared tap resolver's long-press hold is 600 ms on every pointer with the table map on or off, today's 500 ms becoming 600 ms (owner-answers.json `long_press`). (from B-39, B-10; buildable)",
    "from": [
     "B-39",
     "B-10"
@@ -8307,6 +8354,10 @@
     {
      "path": "maps-site/index.html",
      "pattern": "['pCityPOI',650]"
+    },
+    {
+     "path": "maps-site/index.html",
+     "pattern": "holdT=setTimeout(function(){peek(t);},500);"
     }
    ]
   },
@@ -8618,7 +8669,7 @@
   },
   {
    "id": "S-s04-08",
-   "text": "The Elder Chart's ink (old names, dead roads, regrown wood) comes from `maps-site/data/filigree-elder.json`, names canon first else minted through s07 (`prov: \"invented\"`, each one a record of `filigree-names.json` and a line of `names-for-owner.md`), and draws only while the Elder Chart is visible (except each ruin hex's old name, which the valley sheet draws from that file in `pFilName` with the Elder Chart off, fetching no Elder Chart tile); dead roads and regrown wood draw in `pFilElderInk` at pane opacity `m × b` in fade mode, clipped to the Elder Chart's side in side by side; old names draw in `pFilName` at opacity `m`, shown in side by side only while their point lies on the Elder Chart's side, and an arrived old name is never faded below `m` by a closer zoom.",
+   "text": "The Elder Chart's ink (old names, dead roads, regrown wood) comes from `maps-site/data/filigree-elder.json`, names canon first else minted through s07 (`prov: \"invented\"`, each one a record of `filigree-names.json` and a line of `names-for-owner.md`), and draws only while the Elder Chart is visible (except each ruin hex's old name, which the valley sheet draws from that file in `pFilName` with the Elder Chart off, fetching no Elder Chart tile); dead roads and regrown wood draw in `pFilElderInk` at pane opacity `m × b` in fade mode, clipped to the Elder Chart's side in side by side; old names draw in `pFilName` at the full opacity of label_ink (FM11's 4.5:1 in both themes), never multiplied by `m` or `b`: the Elder Chart row and the side-by-side strip decide whether one shows (in side by side only while its point lies on the Elder Chart's side), `m` fades only the tiles and the `pFilElderInk` ink, and an arrived old name is never faded by a closer zoom.",
    "from": [
     "B-40"
    ],
@@ -9062,7 +9113,7 @@
   },
   {
    "id": "S-s04-37",
-   "text": "`keepPack`'s data filter skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json` while the toggle is off, and keeps `data/filigree-elder.json` with them whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (F11); so keeping the chart for the table with the toggle off requests no filigree URL (R18; `D.keep_off_requests`), and only the Elder Chart's tiles wait on it being on (R14).",
+   "text": "`keepPack`'s data filter skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json` while the toggle is off, and keeps `data/filigree-elder.json` with them whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (F11), and with them the committed tidings sample `notices/sample.json` (in `atlas-data` under its own unversioned address), which the no-link, no-import, no-keep source reads when its fetch fails, as the release sample and never as the device keep (owner-answers.json `tidings_default`); so keeping the chart for the table with the toggle off requests no filigree URL (R18; `D.keep_off_requests`), and only the Elder Chart's tiles wait on it being on (R14).",
    "from": [
     "B-30",
     "B-40"
@@ -10602,7 +10653,7 @@
   },
   {
    "id": "S-s12-06",
-   "text": "ATLAS.filigree is exactly the contract in /hook. names() returns every named or shield-bearing feature it counts, with class, rank and atlas position. All filigree code sits in the one FILIGREE block of maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (S-s04-31), and the named edits to shipped code (S-s04-22, S-s04-17, S-s04-37, the gazetteer loader's skip of invented entries, the R10 renames).",
+   "text": "ATLAS.filigree is exactly the contract in /hook. names() returns every named or shield-bearing feature it counts, with class, rank and atlas position. All filigree code sits in the one FILIGREE block of maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (S-s04-31), and the named edits to shipped code (S-s04-22, S-s04-17, S-s04-37, the tap resolver's 600 ms long-press of S-s03-17, the gazetteer loader's skip of invented entries, the R10 renames).",
    "from": [
     "B-05",
     "B-29"
@@ -11549,7 +11600,7 @@
   },
   {
    "id": "U14",
-   "title": "Names and heights: ranked landform blocks (triangle or dot, italic name, bare numeral), town names for the sheet-one towns, one ink and face, knockout masking; names arrive at their class threshold until the label bake (U16) supplies per-name z",
+   "title": "Names and heights: ranked landform blocks (triangle or dot, italic name, bare numeral), town names for the sheet-one towns from z 5 only (every one is print-lettered; a town the print leaves unlettered from 4.2; owner-answers region_town_names, /label_ranks/print_lettered_town), one ink and face, knockout masking; names arrive at their class threshold until the label bake (U16) supplies per-name z",
    "slice": "B",
    "kind": "logic",
    "files": [
@@ -11923,6 +11974,16 @@
      "kind": "capture",
      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics counts --out /tmp/filigree-acc/U23-off >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U23-off/metrics.json\");const pre=require(\"./docs/filigree/sheet-spec.json\").hook.pre_filigree_panes;const p=m.panes_when_off||[];console.log(JSON.stringify([m.infra_error,p.length===pre.length&&pre.every(x=>p.includes(x)),Object.values(m.filigree_counts_when_off||{}).every(x=>x===0),m.console_errors.length]))'",
      "expect": "[null,true,true,0]"
+    },
+    {
+     "kind": "grep",
+     "cmd": "grep -c 'peek(t);},500)' maps-site/index.html",
+     "expect": "0"
+    },
+    {
+     "kind": "node",
+     "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const i=s.indexOf(\"holdT=setTimeout\");console.log(i>0&&/^holdT=setTimeout[(]function[(][)][{][^}]*[}],\\s*(600|[A-Z_]+)[)]/.test(s.slice(i,i+120))&&(/[)],600[)]/.test(s.slice(i,i+120))||/\\b[A-Z_]+\\s*=\\s*600\\b/.test(s)))'",
+     "expect": "true"
     }
    ]
   },
@@ -12322,8 +12383,8 @@
     },
     {
      "kind": "capture",
-     "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V7 --modes dense --metrics counts,labels --out /tmp/filigree-acc/U31 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U31/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V7\",\"caravan_halt\")>0,n(\"V7\",\"road_rust\")>0,n(\"V7\",\"blazed_path\"),n(\"V7\",\"structure\"),m.console_errors.length]))'",
-     "expect": "[null,true,true,0,0,0]"
+     "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V7 --modes dense --metrics counts,labels --out /tmp/filigree-acc/U31 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U31/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V7\",\"caravan_halt\")>0,n(\"V7\",\"road_rust\")>0,n(\"V7\",\"river_line\")>0,n(\"V7\",\"town_shield\"),n(\"V7\",\"blazed_path\"),n(\"V7\",\"structure\"),m.console_errors.length]))'",
+     "expect": "[null,true,true,true,1,0,0,0]"
     },
     {
      "kind": "capture",

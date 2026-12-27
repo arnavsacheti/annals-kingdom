@@ -4,7 +4,7 @@ Date: 2026-12-26. Job: Filigree 2 (planning). Machine copy: `docs/filigree/sheet
 
 ## 1. What this is and how to read it
 
-The table map is an optional layer of ink and wash (the "filigree") laid over the atlas's painted print of Leponnia, so that a table of players can read the ground: the shore, the river, the one coast road, the heights, the named places and, closer in, every knoll, steading and track. It is switched on and off as one thing (section 10). With it off the atlas is exactly what ships today, except for these changes, which hold whether the switch is on or off: on a coarse-pointer screen the layers list sits in the table drawer, where R18 puts the switch's row (section 10.5); the moveend writer, `setHash` and the two hash clears keep the hash's tail (with the switch off, the dormant state keys and unknown keys exactly as the hash held them) instead of dropping everything after `#view` (section 10.6); the shipped Tribute-Yard and Tribute-Barn names and the harvest-tribute description stand (R10, "Renames"); and in the sim (`index.html`) the tidings line under the chronicle head with its own keep, and the two seed readers anchored to `(^#|&)s=` (S-s04-31, section 10.7).
+The table map is an optional layer of ink and wash (the "filigree") laid over the atlas's painted print of Leponnia, so that a table of players can read the ground: the shore, the river, the one coast road, the heights, the named places and, closer in, every knoll, steading and track. It is switched on and off as one thing (section 10). With it off the atlas is exactly what ships today, except for these changes, which hold whether the switch is on or off: on a coarse-pointer screen the layers list sits in the table drawer, where R18 puts the switch's row (section 10.5); the moveend writer, `setHash` and the two hash clears keep the hash's tail (with the switch off, the dormant state keys and unknown keys exactly as the hash held them) instead of dropping everything after `#view` (section 10.6); the shipped Tribute-Yard and Tribute-Barn names and the harvest-tribute description stand (R10, "Renames"); in the sim (`index.html`) the tidings line under the chronicle head with its own keep, and the two seed readers anchored to `(^#|&)s=` (S-s04-31, section 10.7); and the shared tap resolver's long-press hold is 600 ms, not today's 500 ms (owner-answers.json `long_press`, S-s03-17).
 
 Units and words used throughout:
 
@@ -408,10 +408,10 @@ Letter spacing is always written in em on the `<text>`, never in atlas px.
 
 - The principal peak: a filled triangle 4.2 atlas px tall and wide (9 CSS px) on its summit point: `<path d="M1649.06 1601.26 L1651.16 1605.46 L1646.96 1605.46 Z" fill="#3d2f1c"/>`.
 - Every ridge and promoted top: a spot dot 1.4 atlas px across (3 CSS px): `<circle r="0.7">` at its point.
-- Caravan halts: a hollow diamond 3.3 atlas px across (7 CSS px) with a 0.47 atlas px (1 CSS px) mark_ink stroke and no fill.
+- Caravan halts: a hollow diamond 3.3 atlas px across (7 CSS px) with a 0.47 atlas px (1 CSS px) mark_ink stroke and no fill. The template `<path d="M x y-1.65 L x+1.65 y L x y+1.65 L x-1.65 y Z" fill="none" stroke="#3d2f1c" stroke-width="0.47"/>` is evaluated with each halt's x and y (table below): every coordinate is the exact sum, written as a plain decimal rounded half away from zero to 2 decimals with trailing zeros and a bare trailing point dropped (1532, never 1532.00), no exponent, a space between x and y and none after the command letter, as in the peak path. The three drawn paths are exactly H1 `d="M1440.5 1458.85 L1442.15 1460.5 L1440.5 1462.15 L1438.85 1460.5 Z"`, H2 `d="M1658 1530.35 L1659.65 1532 L1658 1533.65 L1656.35 1532 Z"`, H3 `d="M1691 1566.35 L1692.65 1568 L1691 1569.65 L1689.35 1568 Z"`; the template's placeholder words never appear in the drawing. (2026-12-26)
 - **The one shield**: only Aldorūs carries an overlay shield, its waystation's sign. A shield 12 x 14 CSS px (5.6 x 6.5 atlas px), fill road_casing `#efe6cf`, a 0.47 atlas px (1 CSS px) mark_ink outline, no lettering. Its outline: flat top; straight sides down to the shoulder at 55 percent of the height; from each shoulder a quadratic curve, its control point on the side line at 80 percent of the height, to the point at the bottom centre. On the drawing exactly `<path d="M1438.1 1524.25 H1443.7 V1527.83 Q1443.7 1529.45 1440.9 1530.75 Q1438.1 1529.45 1438.1 1527.83 Z" fill="#efe6cf" stroke="#3d2f1c" stroke-width="0.47" data-shield="" data-x="1440.9" data-y="1527.5"/>` (in a 12 x 14 CSS px box: `M0 0 H12 V7.7 Q12 11.2 6 14 Q0 11.2 0 7.7 Z`). It hangs just west of the printed Aldorūs ring so the ring stays visible: centre (1440.9, 1527.5), 7.7 atlas px from the anchor (1448.6, 1527.5), which is the placement of §8.3 (ring radius 4 atlas px + 8 CSS px west of the anchor) at this scale. Kanae, Sokundo and every other ring get no shield, on any sheet. Exactly one shield is drawn.
 
-**Town names** (class `town_name`, rank 3) and the principal peak. All thirteen must-label names are lettered. With the table map on, the filigree letters every sheet-one town itself, Epēshu included, and the shipped marker label of those towns is hidden; Epēshu's name stands where that marker label stood. "Reference arrival" is the zoom at which the reference placement first places the name on the desktop (a guide; the label bake decides; never later than 4.7 (`/spacing/desktop_by/3`)).
+**Town names** (class `town_name`, rank 3) and the principal peak. All thirteen must-label names are lettered: the drawing is at z 5.1, at or above z 5. Every sheet-one town is print-lettered, so with the table map on its filigree name is absent below z 5, where the print's lettering is its one name, and stands from z 5 (section 8.7; owner-answers.json `region_town_names`); Epēshu included, the shipped marker label of those towns is hidden, and Epēshu's name stands where that marker label stood. "Reference arrival" is the zoom at which the reference placement first places the name on the desktop, before the z 5 threshold of a print-lettered town applies (a guide; the label bake decides; each town here shows from max(5, its reference arrival) = 5.0 on the desktop and by 5.5 on a coarse pointer).
 
 | name | anchor | reference arrival (z) | text start x, baseline y | box |
 |---|---|---|---|---|
@@ -604,7 +604,7 @@ Thirteen canon names must be lettered. The only principal peak on this ground is
 When the party commits to a valley, the DM holds a sheet with a link such as `#filigree=1&sheet=valley&at=Aldorūs`. The lock holds the zoom and the sheet's rules. It does not hold the party still: panning stays free.
 
 ### On a phone
-The band edges are the same numbers on every screen. At 390x664 the whole of sheet one would need z 3.5, which is country-sheet ground, so a phone reads sheet one by panning: at z 5.1 it shows about 180 atlas px across, about one coast band. At 844x340 it shows about 390 across and fewer down. All thirteen names stand by z 4.7 there at the latest. The lock works the same way, and a pinch stops at its limits.
+The band edges are the same numbers on every screen. At 390x664 the whole of sheet one would need z 3.5, which is country-sheet ground, so a phone reads sheet one by panning: at z 5.1 it shows about 180 atlas px across, about one coast band. At 844x340 it shows about 390 across and fewer down. All thirteen names stand by z 5.5 there at the latest: Aura-Hōth from the whole chart, and the twelve towns, which the print letters below z 5, from z 5 (section 8.7). The lock works the same way, and a pinch stops at its limits.
 
 Rules of this part: S-s01-01, S-s01-02, S-s01-03, S-s01-04, S-s01-05, S-s01-06, S-s01-07, S-s01-08, S-s01-09, S-s01-10, S-s01-11, S-s01-12, S-s01-13, S-s01-14, S-s01-15, S-s01-16, S-s01-17, S-s01-18, S-s01-19, S-s01-20, S-s01-21, S-s01-22 (section 21).
 
@@ -671,11 +671,12 @@ rank 4 = that + 0.5, rank 5 = valley start, rank 6 = that + 0.5, rank 7 = city s
 | `old_survey` at a ruin hex, Elder Chart off | 5 | 6.0 | yes | the ruin's old name, as a member of its six |
 | `structure` | 6 | 6.5 | no | small marks |
 | `built_grain`, `park_void`, `arterial` | 7 | 7.5 | no | grain, green voids, ocher great streets |
-| quarter and great-street names; extra landform labels of B-61 (Bangeph Rock) | 8 | 8.5 | yes | city names |
+| quarter and great-street names; extra landform labels of B-61 (Bangeph Rock), reported as `arterial`, `built_grain` and `landform_name` (names only) | 8 | 8.5 | yes | city names |
 | `block_label`, `rest_pin` | 9 | never | - | refused on every sheet |
 
 A landform instance is one thing whatever its rank. Its rank is a lookup in `density-bible.json#ridges` (B-60):
-rank 3 when its x,y is a listed window-run peak or promoted 2 x 2-block top, else rank 5. The placement reads
+rank 3 when its x,y is a listed window-run peak or promoted 2 x 2-block top, else rank 5; B-61's extra landform
+labels on the city sheet (Bangeph Rock) are rank 8 (section 9.3). The placement reads
 only that list; it never runs the probe and never reads the hex-local prominence. Rank never changes the
 instance, its source, its name or its citation. A rank-3 landform name (a ridge or promoted top) is drawn at
 12 CSS px on the desktop (`/label_ranks/3/size_px`), the size of every landform name, italic 400; a rank-3 town
@@ -795,7 +796,7 @@ live fonts, and runs the pass twice over the same instances: once with the fine-
 coarse-pointer profile. It writes `maps-site/data/filigree-labels.json`: for every lettered instance {id,
 class, rank, x, y, text, height, z: {fine, coarse}, steps: {fine: [[k, anchor]...], coarse: [...]}} plus the
 profile gaps and the sha256 of the inputs. `z.fine` is the name's own desktop arrival (at or after its class
-threshold, which is R2's desktop threshold): on a fine pointer it is present exactly when the settled zoom is at or
+threshold, which is R2's desktop threshold; for a print-lettered town that threshold is 5, section 8.7): on a fine pointer it is present exactly when the settled zoom is at or
 above it. `z.coarse` is its threshold on a coarse pointer.
 
 The live page runs no pass: it reads the file, picks the profile by the pointer and the viewport (the coarse profile applies when `(pointer: coarse)`
@@ -809,10 +810,10 @@ Bounds:
   meets nothing at gap 0). Every other name is placed by `desktop_by` of its rank, which is never later than its
   class threshold + 0.5 (R2): rank 2 by 3.9, rank 3 by 4.7, rank 4 by 5.1 (the region gate view, inside R2's
   5.2), rank 5 by 6.0 (never held back, so every six is complete at the valley entry), rank 6 by 7.0, rank 8 by
-  9.0. So the B-49 counts hold at the desktop gate views of the region (5.1) and valley (7.0) sheets.
+  9.0; a print-lettered town name (threshold 5, section 8.7) by 5.0. So the B-49 counts hold at the desktop gate views of the region (5.1) and valley (7.0) sheets.
 - Coarse (the phone): every name arrives by min(its class threshold + 0.5, the end of its sheet's band: country
   4.2, region 6.0, valley 8.0, city the chart's deepest zoom), that is rank 2 by 3.9, rank 3 by 4.7, rank 4 by
-  5.2, rank 5 by 6.5, rank 6 by 7.0 and rank 8 by 9.0. A phone never drops a class the desktop shows on a sheet,
+  5.2, rank 5 by 6.5, rank 6 by 7.0 and rank 8 by 9.0; a print-lettered town name by 5.5. A phone never drops a class the desktop shows on a sheet,
   never draws a name smaller, and never changes anything the desktop shows: the fine profile reads only its own
   half of the file.
 
@@ -837,7 +838,8 @@ arrives by min(its class threshold + 0.5, band end).
 The spacing fixture is the closest pair on sheet one, Rēketis (1279.8,1551.5) and Āglaz (1234,1554.6), 45.9
 atlas px apart, both villages, both rank 3. The research's estimate (fixed right-hand boxes, 8 px clearance)
 had them collide at 4.2-4.5 and fit from 5.0; with eight anchors they may fit sooner. The bake records both
-z values; the check is z.fine <= 4.7 and z.coarse <= 4.7 (both rank 3: min(4.2 + 0.5, 6.0)).
+z values; both are print-lettered towns (threshold 5, section 8.7), so the check is 5 <= z.fine <= 5.0 and
+5 <= z.coarse <= 5.5 (min(5 + 0.5, 6.0)).
 
 ### 8.6 Selective masking: knockout, no halo
 Overlay names carry no halo of their own: a halo paints over the print's letters, which the sheet accepts as
@@ -868,9 +870,22 @@ DEM window: one bit per atlas px, set where the print is darker than grey 90 (th
 in memory by the bake and never committed or fetched. The Imperial and War eras are a land-hue recolour with
 the same lettering, so one mask serves every era.
 
-Shipped labels. With the filigree on, the filigree letters every sheet-one town itself (B-19), and the
-shipped marker label (`.mk .lbl`) of those same anchors is hidden; their glyph, tap and card are unchanged,
-and nothing changes with the filigree off. Every other shipped label inside the window is an obstacle (§8.4).
+Towns the print letters (owner-answers.json `region_town_names`, "Only towns the print skips"). The print
+letters every ring town below z 5 (R5), and there its lettering is that town's one name: on the region sheet
+the filigree letters a town only where PatrinorModern.png leaves it unlettered at z < 5, and no town name
+appears twice. A town is print-lettered when the label bake's print-ink mask holds a printed ring within the
+town's footprint radius of its anchor (26 capital, 14 town, 9 village, 8 ruin); the bake writes
+`print_lettered: true|false` on each `town_name` record. Every sheet-one town is print-lettered (their printed
+rings are listed in section 6.7). A print-lettered town's filigree name keeps rank 3, its ink, size and anchors,
+but its threshold is z 5 (`/label_ranks/print_lettered_town`): absent below 5, placed by 5.0 on the desktop and
+by 5.5 on a coarse pointer (5 + 0.5, inside the region band). A town the print leaves unlettered keeps the
+rank-3 threshold 4.2. From z 5 the print is an enlargement past its lettered z5 tiles and the filigree letters
+every town (B-19).
+
+Shipped labels. With the filigree on, the shipped marker label (`.mk .lbl`) of every town the filigree letters,
+each sheet-one town among them, is hidden at every zoom; their glyph, tap and card are unchanged, and nothing
+changes with the filigree off. So below z 5 a print-lettered town carries the print's name alone and from z 5
+the filigree's. Every other shipped label inside the window is an obstacle (§8.4).
 
 ### 8.8 The appear effect
 Presence is a threshold (R6, B-28). A feature is present only while the settled zoom (the end of a pinch,
@@ -906,8 +921,8 @@ heights, ridge and knoll names, contour hair, forks, blazed paths, halts, overla
 the towns), homesteads, structures, cover, reserves, city tone, fog, built grain, park voids, arterials, block
 labels, pins at rest.
 
-Region, sheet one (which valley do we commit to?): the country's classes plus heights, ridge names, town names,
-caravan halts and reserves as a named wash. Refused: contour hair, forks, blazed paths, homesteads, structures,
+Region, sheet one (which valley do we commit to?): the country's classes plus heights, ridge names, town names
+(a town the print letters only from z 5, §8.7), caravan halts and reserves as a named wash. Refused: contour hair, forks, blazed paths, homesteads, structures,
 cover, city tone, fog, built grain, park voids, arterials, block labels, pins at rest.
 
 Valley (what is around us?): everything the region carries, nothing dropped, plus contour hair, forks, blazed
@@ -991,7 +1006,7 @@ On the city sheet the filigree draws no pin, roundel, icon, badge, cartouche or 
 
 **Epēshu's halos stay.** The shipped halos over Epēshu's nineteen chart points (pane `pCityPOI`, built by `buildWorldPOIs`, shown from z 8 by `setCityPOIVisible`, each a 26 CSS px ring centred on its chart point) remain, invisible at rest on every pointer: border, background, text and shadow all at alpha 0. They are unpainted, never faded or tier-hidden, so they still take a tap.
 - Fine pointer: unchanged. The ring shows only while the cursor is on it; its name rides the hover tooltip; a click opens its card.
-- Touch (hover:none): today the shipped style draws a pale ring at rest on touch screens. With the table map on and the reader on the city sheet, that ring is not drawn at rest. A tap on a halo's footprint reveals its ring and opens its card; the ring stays while that card is open and clears when it closes. A long-press of 600 ms (Leaflet's figure, R7) shows the halo's name and opens no card. With the table map off, the atlas keeps today's ring and today's 500 ms hold.
+- Touch (hover:none): today the shipped style draws a pale ring at rest on touch screens. With the table map on and the reader on the city sheet, that ring is not drawn at rest. A tap on a halo's footprint reveals its ring and opens its card; the ring stays while that card is open and clears when it closes. A long-press of 600 ms (Leaflet's figure, R7) shows the halo's name and opens no card. With the table map off, the atlas keeps today's ring; the hold is 600 ms there too: the shared coarse-pointer tap resolver's 500 ms hold (Mobile A-U5) becomes 600 ms on every pointer, with the table map on or off (owner-answers.json `long_press`).
 
 **Census pins are suppressed.** The cursor-growing census (lesser settlement) pins are hidden inside the footprint on the city sheet. The shipped tier-D rule already fades their pane and hides their icons from z 7.5; the filigree never re-enables them, and nothing it adds depends on hover or cursor growth.
 
@@ -1200,9 +1215,11 @@ veto list), `prov: "invented"`; dead roads and regrown wood are named the same w
 Dead roads and regrown wood are drawn in `pFilElderInk` (401) and follow the Elder Chart's tiles: that pane's
 opacity is `m × b` in fade mode (the stated exception to S-s01-10), and in side by side it carries the same clip
 as the Elder Chart side (only the strip left of the divider shows it). Old names are drawn in `pFilName` (476),
-above the fog and the painted city, at opacity `m` (the old_survey field, never multiplied by `b`); in side by
-side an old name shows only while its point lies in the strip left of the divider. An arrived old name is never
-faded below its arrival opacity `m` by a closer zoom: `baseOpacity(z)` never reaches it.
+above the fog and the painted city, at the full opacity of label_ink like every filigree name, so each keeps
+4.5:1 or more on its ground (FM11, section 8.2); `m` and `b` never reach them. The Elder Chart row and the
+side-by-side strip decide whether an old name shows: in side by side an old name shows only while its point lies
+in the strip left of the divider. The `m` field fades only the Elder Chart's tiles and the dead-road and
+regrown-wood ink in `pFilElderInk`. An arrived old name is never faded by a closer zoom.
 
 - On the country sheet the Elder Chart shows its tiles alone: they keep rank 2 (3.4), while its old names, dead
   roads and regrown wood are rank 3 and arrive with the region entry (4.2), so the country sheet holds nothing
@@ -1298,8 +1315,8 @@ the layers list, **"❦ The table map"** (R18).
 - **Coarse pointer.** On every coarse-pointer viewport (`(pointer:coarse)`) the table drawer is in force:
   `tdControls` and the drawer's media rules take `PHONE || (pointer:coarse)` wherever they read `PHONE`
   today, so the layers control, the toggle row and its children live in the drawer's layers list (`#tdLayers`)
-  whether the toggle is on or off. That is R18's own placement and the one change a coarse tablet sees with the
-  toggle off; on a fine pointer nothing moves. Every filigree row, heading, button, switch and slider there is at
+  whether the toggle is on or off. That is R18's own placement and the one layout change a coarse tablet sees with the
+  toggle off (the other toggle-off changes are listed in section 1 and `/toggle/off_changes`); on a fine pointer nothing moves. Every filigree row, heading, button, switch and slider there is at
   least 44 CSS px tall (`/toggle/coarse_row_min_height_px` = 44). The toggle adds no floating control (FM8); the
   Elder Chart's divider exists only while side by side is on (section 10.2).
 - **Sparse = toggle off.** The sparse view is the same view with the toggle off. It is
@@ -1317,7 +1334,8 @@ the layers list, **"❦ The table map"** (R18).
   `Promise.all`, and joins the chart kept for the table only while the toggle is on: `keepPack`'s data filter
   (`^data/(?!lexicon)`) also skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json`
   while the toggle is off; with the toggle on it keeps `data/filigree-elder.json` with them, Elder Chart visible or
-  not, since the valley sheet draws each ruin hex's old name from it (S-s04-37). Pressing "Keep this chart for the table" with the toggle off requests no filigree URL (check
+  not, since the valley sheet draws each ruin hex's old name from it, and the committed tidings sample
+  `notices/sample.json`, so the table shows it offline (S-s04-37, section 10.7). Pressing "Keep this chart for the table" with the toggle off requests no filigree URL (check
   `D.keep_off_requests`).
 - **Navigators.** Search, `#place`, `#journey`, `#chart`, `#company` and `#faction` behave as
   today with the toggle off, and none of them turns the toggle on.
@@ -1471,14 +1489,19 @@ top-level check is treated as a failed load (below). Nothing is written to the c
    `data/*.json` stale-while-revalidate and would hand back an old copy as if it had just
    loaded (and flag a changed body as a new cut), which would show a kept snapshot as
    current. Outside `data/` and without `?t=` the worker does not touch it. The bible's FM12 is owed this exception in its own
-   words (section 20, "Owed to the bible").
+   words (section 20, "Owed to the bible"). While the toggle is on, `keepPack` keeps `notices/sample.json` (its
+   offline-manifest entry) with the filigree data, in the `atlas-data` cache under its own unversioned address
+   (no `?t=`); when the fetch of the sample fails (offline at the table), this source reads that kept copy with
+   `caches.open('atlas-data')` and `match`, and shows it as the committed sample, marked last cried. It stays the
+   release sample: it is never written to the device keep and never replaces it (S-s04-37).
 4. No key with a device keep: read as `notices=kept`. The keep is shown, marked last cried, with no fetch of
    the sample and no overwrite of the keep.
 5. "Post tidings from a file": an `<input type="file" accept=".json,application/json">`
    behind the button row; the file goes through the same checks. A good file is shown as
    current, kept, and the hash gets `notices=kept`.
 
-Nothing is fetched until the toggle is on and Muster days or Shut ways is visible.
+Nothing is fetched until the toggle is on and Muster days or Shut ways is visible (the table pack's copy of the
+sample, fetched only by pressing Keep with the toggle on, aside).
 Turning one on with no `notices` key shows the device keep as last cried, or loads the sample when there is no keep; `notices=<url>` in a link turns both
 on unless `layers` hides them.
 
@@ -1494,18 +1517,22 @@ on unless `layers` hides them.
   apart exactly as the Cache API key does.
 
 The cache name never starts with `atlas-`, because the atlas worker deletes every `atlas-*`
-cache not in its `KEEP` list when it activates. The notices are not in the "keep this chart
-for the table" pack; their keep is always the last snapshot this app loaded.
+cache not in its `KEEP` list when it activates. The device keep is not in the "keep this chart
+for the table" pack; it is always the last snapshot this app loaded. The pack holds only the committed sample
+`notices/sample.json`, kept while the toggle is on, so that source 3 still shows it offline (owner-answers.json
+`tidings_default`).
 
 **Current and last cried.** A snapshot is current only when it was loaded in this page from
 its source (a fetch that answered 200 and passed the checks, or a file just posted). When a
 fetch fails (network down, an error status, a failed check), the keep is shown instead, and
 a kept snapshot is never current: its list line reads `last cried, <n> A.B.` with `n` the year
 of the kept file's own `cried_ab`. No date in the tidings is ever read from the device clock.
-With no keep either, the list reads "No tidings have been cried." and no notice draws.
+With no keep either, source 3 shows the sample from the table pack if the pack holds it (above); only with
+neither does the list read "No tidings have been cried." and no notice draw.
 
 **The snapshot in force (for the fog).** The snapshot in force is the current load (a snapshot
-loaded in this page), else the device keep, whether or not a tidings row is visible; else none, which gives
+loaded in this page), else the device keep, whether or not a tidings row is visible; else the sample read from
+the table pack, if source 3 read it in this page (its `cried_ab` gives day 400, the same as the default); else none, which gives
 `FOG_DAY_DEFAULT = 400` (B-37's "none loaded or kept"). This is its one definition; section 9.5 points here. The tidings
 module exposes its `cried_ab` (or null) to the fog of s03, which takes `snapshotDay =
 cried_ab − 494280`, or the constant `FOG_DAY_DEFAULT = 400` when none is in force (B-37). The
@@ -2069,12 +2096,15 @@ Some printed rings still have no marker, and at least one marker may carry a wro
 | Aldorūs and the sea | the anchor says sea to the north-east at 77 atlas px; the town note says "out of sight of the sea entirely" and the biome note says it lies well inland | POLISH "Filigree data — Aldorūs sea note" |
 | Drāmūz marker | marker at (1344, 1769); anchor and printed dot near (1335, 1733.8), about 35 px north | POLISH "Anchor 3 · Rings, not labels" |
 | Hordon and Maeges | both anchors at (1139, 1730); Hordon's marker at (1124, 1690), Maeges' at (1139, 1731) | POLISH "Anchor 3 · Rings, not labels" |
+| Sūs Gimīlīn summit and outline | `minor-regions.geojson` spells the range "Sūs Gimilīn"; its highest summit is 143 m with a prominence of 1.4 m (1580.31, 1716.56), against canon's "Leponnia's greatest mountains", and its outline takes in a 316 m flank of the Aura-Hōth mass | POLISH "Filigree data — Sūs Gimīlīn summit" (to be queued) |
 
 **Aldorūs.** The note is marked `invented`, not canon. The height grid also reads below sea level 77 px to the north-east, which speaks for the anchor, but the data item decides. No filigree unit edits the note or the anchor.
 
 **Drāmūz, Hordon and Maeges.** They lie south of sheet one but inside the height window. Each also has its own "Filigree data —" line in POLISH, closed when Anchor 3 is checked, so nothing new is queued for them.
 
-All three data lines are queued directly above Filigree 3 and are meant to block slice B. The build script does not check them; queue order keeps them. While any "Filigree data —" line stands unchecked, the street-view build is also held.
+**Sūs Gimīlīn.** It lies south of sheet one but inside the height window. Until the data item is checked, slice B draws the spec's reading (section 12, S-s06-12): the triangle on the 143 m summit, the canon spelling on the label, nothing on the Aura-Hōth flank. The item blocks slice B's principal-peak names. No filigree unit edits the geojson.
+
+All four data lines are queued directly above Filigree 3 and are meant to block slice B (the Sūs Gimīlīn line is not yet in POLISH; the central session inserts it as "Filigree data — Sūs Gimīlīn summit", R21). The build script does not check them; queue order keeps them. While any "Filigree data —" line stands unchecked, the street-view build is also held.
 
 ### Other queued work
 Five more items sit above the build for slices C and D: grain softening and region-chart zoom-through (C), and data cache-busting, tier-hidden clicks and sim-to-atlas links (D). These are not faults in the data, and the build script does not check them.
@@ -2337,23 +2367,23 @@ Items each part left for the owner, for Job 3 or for Job 4, with what this spec 
 2. The Epēshu plate registered in the atlas is 2863x3072, so cityMaxZ is 9.88. Bible B-33 says 10.34 (from the 4200 px chart) and asks for tests at zooms 10 and 10.34, which the world map cannot reach today. Settled for this spec: 9.88 everywhere (city band, V6, the city part), grain read at z 8, 9 and 9.88, and the textile range of section 9.2 re-derived for 59.1 chart px per atlas px (about z 8.75 to 9.75, re-measured in slice C). The bible's City grain paragraph and B-33 are owed the registered plate's numbers ("Owed to the bible" below).
 3. B-46 gives the city sheet to painted cities only. The earlier s03 text also put seeded town plans on the city sheet. The integrator should keep one. Settled: painted cities only (section 19, item 3).
 4. The city sheet refuses caravan_halt and reserve_wash (section 8.9), while a halt or a reserve name could stand inside a painted footprint at wider zooms and vanish at the city entry. Settled: section 19, item 14.
-5. The shipped Epēshu and Tamaron marker labels may stand beside the overlay's own town names on sheet one. s02's pass must say whether a shipped label counts as the required lettering or is only an obstacle. Settled: with the table map on the shipped label of each sheet-one town is hidden and the filigree letters the town (section 8.7).
+5. The shipped Epēshu and Tamaron marker labels may stand beside the overlay's own town names on sheet one. s02's pass must say whether a shipped label counts as the required lettering or is only an obstacle. Settled: with the table map on the shipped label of each sheet-one town is hidden; below z 5 the print's lettering is the town's one name and from z 5 the filigree letters it (section 8.7; owner-answers.json `region_town_names`).
 6. The sheet-one view at z 5.10 in a 1280x800 window and the phone extents are computed from the zoom arithmetic, not captured. (Open.)
 
 **Section 8 (s02)**
 
 1. R2's text sets the coarse italic floor at 11 CSS px; the bible (B-29, FM3, R18) sets 12 for italic too. Every name here is drawn at 12 or 13 px. Settled: every phone check gates italic names at 12 (section 19, item 9).
-2. Region town names double the print's own lettering of the same towns (B-19 must on the region sheet vs R5's accepted print lettering). The spec letters them and steers them off the printed name by ink cost; the owner may prefer to letter only towns the print leaves unlettered or illegible. (Open.)
-3. With the filigree on, the shipped `.mk .lbl` of the sheet-one towns (Epēshu, Tamaron among them) is hidden so each town carries one name (as section 7's item 5 settles); the owner may still prefer a variant baked per Settlements layer state. Settled for this spec; owner may confirm.
+2. Region town names would double the print's own lettering of the same towns (B-19 must on the region sheet vs R5's accepted print lettering). Settled by owner-answers.json `region_town_names` ("Only towns the print skips"): below z 5 the filigree letters only towns PatrinorModern.png leaves unlettered, and a print-lettered town's filigree name has threshold 5 (section 8.7, `/label_ranks/print_lettered_town`); no town name appears twice below z 5. B-19 and B-47 are owed the wording ("Owed to the bible", item 22).
+3. With the filigree on, the shipped `.mk .lbl` of the sheet-one towns (Epēshu, Tamaron among them) is hidden so each town carries one name at a time: the print's below z 5 and the filigree's from z 5 (as section 7's item 5 settles; owner-answers.json `region_town_names`); the owner may still prefer a variant baked per Settlements layer state. Settled for this spec; owner may confirm.
 4. Dynamic shipped labels (journey playback stops, faction badges) cannot be baked as obstacles; the union over Contents plates covers static ones only. Job 3 should measure whether any dynamic label enters the DEM window. (Open.)
 5. desktop_by (2: 3.9; 3: 4.7; 4: 5.1; 5: 6.0; 6: 7.0; 8: 9.0) is never later than each class threshold + 0.5 (R2) and meets the gate views; if band W's 20 region-rank names cannot all fit by 4.7 at gap 6, or a valley six's names by 6.0, the bake fails and the gap or anchor set must be revisited with real boxes. (Open.)
 6. Rank 8 city names (quarter and great-street names) have no class id in the bible's class table; the city rule section must name them and their data source for the pass. Settled by the city part: arterial and street names report as class arterial and quarter names as built_grain, both rank 8.
-7. The +0.5 offsets for ranks 4 and 6 and +1.0 for rank 8 are this section's settings derived from B-27's arrival order; Job 4 may tune them by eye. (Open.)
+7. The +0.5 offsets for ranks 4 and 6 are this section's settings derived from B-27's arrival order; Job 4 may tune them by eye. Rank 8 is not tunable: it stays `Z_TIER_D` + 1.0 = 8.5, fixed by R4 (one step above the city entry; section 9.3, B-27). Any Job 4 tuning of the rank 4 or rank 6 offset also updates `/label_ranks/band_follow`, `/spacing/desktop_by` and the coarse bounds (`/spacing/coarse_bound`, `/label_ranks/pass/bound/coarse`) in the same change, so section 8.1 stays true. (Open for ranks 4 and 6.)
 
 **Section 9 (s03)**
 
 1. Contour-hill clip: bible B-38 says clip to the chart's own coast; README section 7 (anchor finding gap-coasts:tc-6) says slice C clips relief to the print mask, never the chart coast. S-s03-06 clips to land on both (their intersection), which honours both texts; B-38 is owed the print mask ("Owed to the bible" below). Kept: both clips apply (their intersection).
-2. Long-press time: R7 says Leaflet's 600 ms, but the shipped coarse-pointer resolver holds 500 ms. S-s03-17 uses 600 ms with the table map on and keeps 500 ms with it off (toggle-off parity, R18); confirm with the owner whether the shared resolver should move to 600 ms for everyone. (Open.)
+2. Long-press time: R7 says Leaflet's 600 ms, but the shipped coarse-pointer resolver holds 500 ms. Settled by owner-answers.json `long_press` ("600 ms everywhere"): the shared resolver holds 600 ms on every pointer, with the table map on or off (S-s03-17); the change is listed among the toggle-off changes (section 1, `/toggle/off_changes`).
 3. Touch at-rest ring: the mobile lane's @media (hover:none) ring on .poi-mk is not drawn on the city sheet with the table map on (S-s03-17). Confirm that the chart's printed numbered badges are enough of a cue on touch. (Open.)
 4. fog.diff_day_differs needs a second fixture tidings snapshot whose cried_ab is one day later than the first; its file and how the capture loads it belong to /notices (s04) and /fixtures (s12). (Open.)
 5. names() class for city names: the bible has no street-name or quarter-name class. Settled: class `arterial` for arterial and street names and `built_grain` for quarter names, both rank 8 (section 9.3; s02 item 6).
@@ -2389,7 +2419,7 @@ Items each part left for the owner, for Job 3 or for Job 4, with what this spec 
 2. s12's prose for imhof_F01 says 'slope 5 degrees or more'. A degree has no meaning without a ground scale, so this section defines the threshold as 0.3 m per atlas px. The check command and pass condition match s12's. The integrator should keep one wording. Settled: the slope threshold of 0.3 m per atlas px is the one wording (`/relief/imhof_check_def`).
 3. s11 (S-s11-14) asks for a one-sample and a two-sample file for each baked wash. The heightfield is 1.04 atlas px per cell, so relief ships as one 768 px weight image, and the land and ink mask is applied in the browser. (Open.)
 4. The day fill relief_shadow (#a8966c) is only slightly cooler than the land (#c2ad7b), so by day the valley shadow reads mostly as darkening. s11 may want a cooler hex that still passes delta E <= 10. (Open.)
-5. B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of prominence 1.4 m, hardly a visible top, although the wiki calls these Leponnia's greatest mountains. Its outline also takes in a 316 m flank of the Aura-Hōth mass. Owner: accept, or ask for a change to the outline or heightfield. minor-regions.geojson spells it 'Sūs Gimilīn'. (Open.)
+5. B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of prominence 1.4 m, hardly a visible top, although the wiki calls these Leponnia's greatest mountains. Its outline also takes in a 316 m flank of the Aura-Hōth mass. minor-regions.geojson spells it 'Sūs Gimilīn'. Settled: recorded as a data fault (section 16, `/prerequisites`) and queued as "Filigree data — Sūs Gimīlīn summit" directly above Filigree 3 (R21), blocking slice B's principal-peak names; until it is checked the spec's reading of section 12 stands.
 6. River R1 breaks for 36.5 atlas px where a capital L is printed. The section bridges it and draws through the letter. The print does not prove it is one river. Settled for the drawing: R1 is drawn through the letter as one line.
 7. B-38 clips city contour hills to the chart's own coast. README section 7, row 'city placement', says slice C clips relief to the print mask, never the chart coast. Settled: city contour hills clip to the intersection of the print land mask and the chart's land (section 9.2, section 12, S-s03-06, S-s06-11), as s03 item 1 keeps; window relief clips to the print mask. B-38 is owed the print mask ("Owed to the bible" below).
 8. B-44 puts contours under city grain and names under city grain and fog, while the city rule draws contour hills last inside the city_grain step, multiplied, and names ride `pFilName` above the fog. Kept: `/paint_order` holds the gate's B-44 id sequence and the drawn stack follows the pane table (section 4); the bible's B-44 keeps its id sequence and is owed a pane note ("Owed to the bible" below). (Open until the bible is amended.)
@@ -2429,7 +2459,7 @@ Items each part left for the owner, for Job 3 or for Job 4, with what this spec 
 1. Aldorūs: whether the invented trait note or the anchor's sea record (NE, 77 px) is wrong is left to the data item. The height grid reads below sea level there (h -1.53 m at 1503,1473), which favours the anchor. (Open.)
 2. Drāmūz and Hordon/Maeges are each queued twice: a 'Filigree data —' line and Anchor 3. /prerequisites points at the Anchor 3 title, following the README §7 reuse map. Anchor 3's text also tells the central session to drop or check off such inserts. (Open.)
 3. rivers.json has no /prerequisites entry: a slice A unit builds it, and an entry with no POLISH title would be inserted as a new 'Filigree data —' line, which would also hold Street 3. (Open.)
-4. The build script does not check the three data lines or the five other queued items against their slices; only queue order keeps them. (Open.)
+4. The build script does not check the four data lines or the five other queued items against their slices; only queue order keeps them. (Open.)
 5. The file and format that 'Traced road network' will deliver is not fixed, so the coast-road unit's input path cannot be named yet. (Open.)
 
 **Section 17 (s11)**
@@ -2449,7 +2479,7 @@ Items each part left for the owner, for Job 3 or for Job 4, with what this spec 
 1. Italic floor: the amended bible (B-29, FM3) and R18 say 12 CSS px for italic too, while the verbatim /capture text says 11. Settled: every phone check expects min_italic_px null or >= 12; the /capture text keeps its clause verbatim as the workflow's fixed wording (sections 18 and 19, item 9), and that text is owed the 12 px clause ("Owed to the workflows' fixed text" below).
 2. The bands, the frozen views and the city part must agree on the band middles (G2.13); earlier drafts used other band ends (a country band from 0, a city band to 11.5) and other middles. Settled: section 19, item 1.
 3. `net.toggle_off_requests` is defined once, in the verbatim capture contract (a set difference of request URLs); the s04 part had wanted a URL-pattern definition instead. Settled: one definition, the one in `/capture`.
-4. The verbatim contract routes CDN globs to --cdn-dir, but Leaflet and three.js are now vendored in the repo. The '**/leaflet@1.9.4/dist/*' route would also catch app-origin files and drop them from net. The checks pass no --cdn-dir. (Open.)
+4. The verbatim contract routes CDN globs to --cdn-dir, but Leaflet and three.js are now vendored in the repo. The '**/leaflet@1.9.4/dist/*' route would also catch app-origin files and drop them from net. The checks pass no --cdn-dir. Settled: /capture routes the CDN globs only when --cdn-dir is given and never drops app-origin responses from net; the /capture text keeps its clause verbatim and is owed this one ("Owed to the workflows' fixed text", item 3).
 5. The JSON keys printed by `tools/filigree-rivers.js --check` and `tools/filigree-bake.js --check` are set here; the relief part gives the pass conditions. The units that build those tools must print these keys. Settled: `/checks/A` uses these keys.
 6. Earlier relief counts (1 principal peak, 32 ridges) predate the amended B-06, which makes Rhoshkhon and Sūs Gimīlīn principal peaks too. Settled: the counts are exact (section 19, item 10).
 7. Job 3's G3.C5 reads edge_delta from /paint/pooled_edge/delta_lum, which the s11 fragment in the earlier state does not carry (it has coast.min_dL = 4). If it stays absent, the edge delta is taken as 0. Settled: `/paint/pooled_edge/delta_lum` = 4.
@@ -2462,11 +2492,11 @@ Also open from the integration: the reference placement could not fit the minted
 
 **Owed to the bible.** This job writes only the sheet spec, so these density-bible amendments are owed to the next central amendment run; the spec already reads each rule as amended:
 
-1. FM12: add "except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14), and the herald's tidings (notices/*.json), which sit outside data/, are kept only by the R12 per-app keep and never in the table pack"; and read "joins the chart kept for the table" as "joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included whether or not the Elder Chart is on, because the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the Elder Chart's tiles".
+1. FM12: add "except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14), and the herald's tidings (notices/*.json), which sit outside data/, are kept by the R12 per-app keep and never in the table pack, except the committed sample notices/sample.json, which the table pack keeps while the toggle is on so the sample still shows offline (owner-answers.json `tidings_default`)"; and read "joins the chart kept for the table" as "joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included whether or not the Elder Chart is on, because the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the Elder Chart's tiles".
 2. B-47, amendment (12): drop the Elder Chart exemption; the Elder Chart's names and ink and every tidings sign or stretch are rank 3, so nothing smaller than the one town stands on the country sheet. With it, B-42's sheets lose country (region, valley, city); the per-class table's ranks become `old_survey` 2/3/5, `muster_day` 2/3 and `shut_way` 3 (sheets region, valley, city; forbidden on country); and the Country "Classes present" line drops `shut_way`.
 3. B-44: keep the id sequence ("relief, contours, water, rust road, reserves, homestead dots, names and heights, city grain, fog") and add a pane note: "names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups".
 4. City grain paragraph and B-33: the registered plate, 59.1 chart px per atlas px, cityMaxZ 9.88, tests at z 8, 9 and 9.88, the textile range about z 8.75 to 9.75 (re-measured in slice C).
-5. ## Prerequisites and `density-bible.json#prerequisites`: the three "Filigree data —" items are "queued (open)"; replace "are not yet queued" with "are queued directly above Filigree 3 (R21); Drāmūz and Hordon/Maeges close when Anchor 3 is checked".
+5. ## Prerequisites and `density-bible.json#prerequisites`: the three "Filigree data —" items are "queued (open)"; replace "are not yet queued" with "are queued directly above Filigree 3 (R21); Drāmūz and Hordon/Maeges close when Anchor 3 is checked"; add a fourth, "Sūs Gimīlīn summit" (geojson spelling 'Sūs Gimilīn', 143 m summit of prominence 1.4 m against canon's greatest mountains, outline over a 316 m Aura-Hōth flank), queued the same way (section 16).
 6. B-08: a pre-mint proof exemption for the sheet-one drawing alone (section 6.7).
 7. B-43: the loading parenthesis reads "(the hash param notices=<url>, or a local file import; with neither, the device keep, shown as last cried; with none of these and no device keep, the one committed fixed-seed sample)".
 8. B-37, the ## City grain paragraph's fog sentence and the fog_wash instance rule: "on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge", in place of "over built grain only, never over a name" (section 9.5).
@@ -2481,11 +2511,15 @@ Also open from the integration: the reference placement could not fit the minted
 17. B-56: reads "overlay lines are knocked out under overlay labels only, except the rust coast road (B-16, unbroken) and the tidings marks, which steer names by crossing cost instead" (section 8.6).
 18. B-60: gains "except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json" (section 12; s06 item 10).
 19. B-33, B-35 and B-36: their seeded-plan clauses are marked held for the owner (B-33's "or the seeded plan", B-35's park primitive for generated plans, B-36's ocher channel over the seeded plans' cream roads), because B-46 gives the city sheet to painted cities only (section 19, item 3; `/city_rule/seeded_plans`).
+20. B-35: reads "the temple lawn (chart point 5; point 6 has no lawn)" in place of "the temple lawns" (section 9.2 item 3, section 17 item 1, section 19 item 4).
+21. B-09, B-40 and the old_survey instance rule: "dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey)" beside the old name's `old_survey|cellId` key (section 13, `/names/classes`).
+22. B-19 and B-47: "on the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5" (owner-answers.json `region_town_names`; section 8.7).
 
 **Owed to the workflows' fixed text.** The /hook and /capture blocks of section 18 stay verbatim as the workflow gives them; the workflow's text is owed these changes, applied centrally with the bible amendments:
 
 1. /capture: "min_italic_px = the same among italic filigree names (null when none), because the coarse-pointer floor is 12 px for upright and italic names alike (R18, FM3)", in place of "12 px upright and 11 px italic (R2, FM3)" (section 18; section 19, item 9).
-2. /hook: "All filigree code lives in one block /* FILIGREE */ … /* /FILIGREE */ in maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (R12, S-s04-31), and the named edits to shipped code (setHash, the moveend writer and the two hash clears, S-s04-22; tdControls and the drawer's media rules, S-s04-17; keepPack's data filter, S-s04-37; the gazetteer loader's skip of invented entries, section 13; the R10 renames)".
+2. /hook: "All filigree code lives in one block /* FILIGREE */ … /* /FILIGREE */ in maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (R12, S-s04-31), and the named edits to shipped code (setHash, the moveend writer and the two hash clears, S-s04-22; tdControls and the drawer's media rules, S-s04-17; keepPack's data filter, S-s04-37; the coarse-pointer tap resolver's long-press hold, 500 to 600 ms, S-s03-17; the gazetteer loader's skip of invented entries, section 13; the R10 renames)".
+3. /capture: "Routes **/leaflet@1.9.4/dist/* and **/three.js/r128/three.min.js to the extracted `npm pack leaflet@1.9.4 three@0.128.0` files only when --cdn-dir is given; app-origin responses (the vendored maps-site/vendor/leaflet@1.9.4/dist/ and vendor/three.js/r128/ files included) are never routed and never dropped from net", in place of the unconditional route (section 18; section 20, s12 item 4).
 
 ## 21. Rules (`/rules`)
 
@@ -2511,7 +2545,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s01-16** Sheets exist only inside the DEM window x 1060 to 1860, y 1240 to 2040. Outside it no filigree sheet is drawn and no relief is derived or shaded, at any zoom and under any lock; the print and canon markers still show. (B-03, B-46) [from B-03, B-46; buildable]
 - **S-s01-17** Sheet one is the region sheet over the Pēshunor north coast, bbox x 1216 to 1760, y 1376 to 1664. The whole bbox is on screen at `#view=1488,1520,5.10` in a 1280x800 window. (B-55, B-46) [from B-55, B-46; buildable]
 - **S-s01-18** Sheet one is painted in this order, bottom first: `relief` (shading only), `water` (pooled shore and traced river), `rust_road`, `reserves`, `names_heights`. The Aldorūs shield is drawn with `names_heights` (`pFilMark` 475); caravan halt marks ride `pFilHalt` 474 in the over group just under it; only the sheet-one drawing keeps the halt diamonds in `layer-names_heights`. It carries no `contours`, `homesteads`, `city_grain` or `fog`. (B-44, B-55, B-12, B-13, B-15, B-16, B-18, B-20, B-24, B-22, B-48) [from B-44, B-55, B-12, B-13, B-15, B-16, B-18, B-20, B-24, B-22, B-48; buildable]
-- **S-s01-19** Sheet one letters Aura-Hōth at the window's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 4.7 at the latest on a coarse pointer. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56) [from B-06, B-19, B-29, B-55, B-56; buildable]
+- **S-s01-19** Sheet one letters Aura-Hōth at the window's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 5.5 at the latest on a coarse pointer; every sheet-one town is print-lettered, so its filigree name is absent below z 5, where the print's lettering is its one name (owner-answers.json `region_town_names`), and Aura-Hōth stands from the whole chart. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56) [from B-06, B-19, B-29, B-55, B-56; buildable]
 - **S-s01-20** The DM holds a sheet with the hash pair `sheet=<country|region|valley|city>&at=<place>`, acted on only with the toggle on. `at=` is resolved as a city anchor, else a map marker, else a gazetteer place, with diacritics folded. An unknown sheet sets no lock. An absent or unknown `at=` locks without moving the view, except that a city lock needs a painted city as its place and is otherwise not set. No case raises an error. (B-46) [from B-46; buildable]
 - **S-s01-21** A lock keeps the zoom inside the held sheet's band: country from the map floor to 4.2, region 4.2 to 6, valley 6 to 8, city 7.5 to the plate's depth (8 while the view is far from the city). It is re-applied after every place where the atlas resets its zoom limits (`worldCityUpdate`, `refit`, `flyIntoCity`, leaving chart mode). While held, every point follows the held sheet's rules, so a held valley sheet does not turn into the city sheet over Epēshu; a held city sheet still keeps city rules to the footprint, with valley rules around it. Panning stays free. (B-46) [from B-46; buildable]
 - **S-s01-22** A locked link opens on its `view=` centre if it has one, with the zoom clamped to the band; else, with no entity key, on the `at=` place at the middle of the band (country 3.375, region 5.1, valley 7, city 8.69). The lock itself opens no card. Removing `sheet=` restores the atlas's own zoom limits. (B-46) [from B-46; buildable]
@@ -2527,13 +2561,13 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s02-07** Steps hold. Steps are integer multiples of 0.05 zoom from the rank threshold to the band end, and every placed pair must stay separated along the same axis at both ends of its step. (B-29; buildable) [from B-29; buildable]
 - **S-s02-08** Baked placement. `tools/filigree-labels.js` runs the pass for the fine and the coarse profile in the capture harness's Chromium and writes `maps-site/data/filigree-labels.json` (per instance z.fine, z.coarse and anchor steps); the live page runs no pass, picks the coarse profile when `(pointer: coarse)` and the viewport is narrower or shorter than the desktop reference 1366 x 768 CSS px (the three phone profiles included) and the fine profile otherwise, and shows a name from its z; the bake is byte-for-byte repeatable. (B-27, B-29; buildable) [from B-27, B-29; buildable]
 - **S-s02-09** Minimum gap per viewport. Name boxes keep 6 CSS px apart on `desktop_control` and `desktop_retina` and 8 CSS px on `phone_portrait`, `phone_tall` and `phone_landscape`; any other viewport takes 8 (coarse profile) when `(pointer: coarse)` and it is narrower or shorter than the desktop reference 1366 x 768 CSS px, and 6 (fine profile) otherwise; mark clearance 2 CSS px; no count budget. (B-29; buildable) [from B-29; buildable]
-- **S-s02-10** Desktop bounds. On a fine pointer a rank 1 name is never held back, and every other name is placed by `desktop_by` of its rank, never later than its class threshold + 0.5 (2: 3.9; 3: 4.7; 4: 5.1; 5: 6.0; 6: 7.0; 8: 9.0), so every listed ridge and promoted top in a region view is placed by the region gate zoom and every six is complete at the valley entry. (B-29, B-49, B-06; buildable) [from B-29, B-49, B-06; buildable]
-- **S-s02-11** Held back, never dropped. On a coarse pointer every name arrives by min(its class threshold + 0.5, its sheet's band end) (2: 3.9; 3: 4.7; 4: 5.2; 5: 6.5; 6: 7.0; 8: 9.0), taking at the bound any anchor that meets nothing at gap 0; no class the desktop shows on a sheet is missing there on a phone, and the fine profile is never removed, delayed or shrunk by the coarse one. (B-29, B-49; buildable) [from B-29, B-49; buildable]
+- **S-s02-10** Desktop bounds. On a fine pointer a rank 1 name is never held back, and every other name is placed by `desktop_by` of its rank, never later than its class threshold + 0.5 (2: 3.9; 3: 4.7; 4: 5.1; 5: 6.0; 6: 7.0; 8: 9.0; a print-lettered town name, threshold 5: 5.0, §8.7), so every listed ridge and promoted top in a region view is placed by the region gate zoom and every six is complete at the valley entry. (B-29, B-49, B-06; buildable) [from B-29, B-49, B-06; buildable]
+- **S-s02-11** Held back, never dropped. On a coarse pointer every name arrives by min(its class threshold + 0.5, its sheet's band end) (2: 3.9; 3: 4.7; 4: 5.2; 5: 6.5; 6: 7.0; 8: 9.0; a print-lettered town name, threshold 5: 5.5, §8.7), taking at the bound any anchor that meets nothing at gap 0; no class the desktop shows on a sheet is missing there on a phone, and the fine profile is never removed, delayed or shrunk by the coarse one. (B-29, B-49; buildable) [from B-29, B-49; buildable]
 - **S-s02-12** Once arrived, kept. A placed name is placed first at every later step with its previous anchor tried first; it is never dropped, generalised, shrunk or replaced by a pin at a closer zoom; its mark never moves; a forced overlap is a bake error. (B-07, B-06, B-10, B-27; buildable) [from B-07, B-06, B-10, B-27; buildable]
 - **S-s02-13** Appear effect. Presence is decided on the settled zoom; a feature above the live zoom hides at once and leaves the DOM at the next settle; arrivals ease on CSS opacity only, 200 ms ease-out (ceiling 0.25 zoom or 250 ms), each name starting 50 ms after its own ink and ending by 250 ms; nothing eases mid-gesture; instant under reduced motion; the filigree's city tone uses the same ease. (B-28, B-57; buildable) [from B-28, B-57; buildable]
 - **S-s02-14** Selective masking. Overlay names carry no halo; contour hair, form lines, blazed paths, overlay rivers and forks and the fog are erased under each name box + 2 CSS px; relief, cover, reserve wash and city tone drop to 40 percent there; the rust road, marks, the shield, tidings marks, built grain and the print are never knocked out. (B-56, B-37, B-16, B-31; buildable) [from B-56, B-37, B-16, B-31; buildable]
 - **S-s02-15** The print's lettering. The print's lettering and rings are never moved, masked or knocked out; an overlay name on printed ink moves along its anchors while its mark stays; the ink mask (grey < 90 on the modern z5 tiles, one bit per atlas px over the window) is an offline input of the bake only; printed ink steers and never holds a name back. (B-56, B-31; buildable) [from B-56, B-31; buildable]
-- **S-s02-16** Shipped labels. With the filigree on, the filigree letters each sheet-one town and hides the shipped `.mk .lbl` of those anchors only (glyph, tap and card unchanged); every other shipped label the Contents plates can show in the window is an obstacle. (B-19; buildable) [from B-19; buildable]
+- **S-s02-16** Shipped labels. With the filigree on, the filigree letters a town the print letters (every sheet-one town among them) only from z 5, and a town the print leaves unlettered from 4.2, so below z 5 no town name appears twice (owner-answers.json `region_town_names`); it hides the shipped `.mk .lbl` of the towns it letters only (glyph, tap and card unchanged); every other shipped label the Contents plates can show in the window is an obstacle. (B-19; buildable) [from B-19; buildable]
 - **S-s02-17** The one shield. Only Aldorūs carries the overlay shield, a rank 1 mark from the whole chart down that enters the pass as an obstacle and carries no lettering; Kanae, Sokundo and every other ring get none on any sheet; the print's double rings and rings are untouched. (B-20; buildable) [from B-20; buildable]
 - **S-s02-18** Country lists. Country must: principal_peak, relief_shade, coast_edge, river_line, road_rust, town_shield, and while their layers are on old_survey (its tiles only) and muster_day (the bandit-held hatch only); every other class, shut_way included, is forbidden, so nothing smaller than the one town stands there. (B-06, B-12, B-13, B-15, B-16, B-20, B-30, B-31, B-46, B-47, B-22, B-10, B-40, B-41, B-42; buildable) [from B-06, B-12, B-13, B-15, B-16, B-20, B-30, B-31, B-46, B-47, B-22, B-10, B-40, B-41, B-42; buildable]
 - **S-s02-19** Region lists. Region must: the country's classes plus spot_height, landform_name, caravan_halt, town_name and reserve_wash; forbidden: contour_hair, river_fork, blazed_path, homestead, structure, cover_wash, city_tone, fog_wash, built_grain, park_void, arterial, block_label, rest_pin. (B-06, B-07, B-08, B-12, B-13, B-15, B-16, B-18, B-19, B-20, B-24, B-30, B-55, B-48, B-22, B-52, B-53, B-10; buildable) [from B-06, B-07, B-08, B-12, B-13, B-15, B-16, B-18, B-19, B-20, B-24, B-30, B-55, B-48, B-22, B-52, B-53, B-10; buildable]
@@ -2560,7 +2594,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s03-14** Label cap: at most 24 names, at most 8 of them rank 8, in any 1280 x 800 desktop view on the city sheet (V6 worst case 20); the cap is met by placement data, never by removing an arrived name. (from B-29, B-19, B-27; buildable) [from B-29, B-19, B-27; buildable]
 - **S-s03-15** On a smaller viewport there is no count budget: the 8 CSS px gap of s02 is the only phone limit; a held name arrives by its class threshold + 0.5 or the band end (city names by z 9.0); names on screen keep their places when zooming in; the desktop is never thinned, and the 24-name desktop cap (S-s03-14) is checked on the placement data. [from B-29; buildable]
 - **S-s03-16** Nothing is drawn at rest on the city sheet: the filigree adds no pin, roundel, icon, badge, cartouche or floating control; printed chart badges are the chart's legend and are not counted; at V6 `pins_at_rest` = 0 and `controls_at_rest` = 0 on the desktop and phone_portrait pages. (from B-39, B-30; buildable) [from B-39, B-30; buildable]
-- **S-s03-17** Epēshu's halos stay in `pCityPOI`, invisible at rest on every pointer (border, background, text and shadow at alpha 0; never faded or tier-hidden): on a fine pointer hover reveals ring and name and a click opens the card, as today; with the table map on and on the city sheet, a touch screen draws no at-rest ring, a tap on a halo's footprint reveals its ring and opens its card (the ring clearing when the card closes), and a 600 ms long-press shows its name without a card; with the table map off the atlas keeps today's ring and 500 ms hold. (from B-39, B-10; buildable) [from B-39, B-10; buildable]
+- **S-s03-17** Epēshu's halos stay in `pCityPOI`, invisible at rest on every pointer (border, background, text and shadow at alpha 0; never faded or tier-hidden): on a fine pointer hover reveals ring and name and a click opens the card, as today; with the table map on and on the city sheet, a touch screen draws no at-rest ring, a tap on a halo's footprint reveals its ring and opens its card (the ring clearing when the card closes), and a 600 ms long-press shows its name without a card; with the table map off the atlas keeps today's ring; the shared tap resolver's long-press hold is 600 ms on every pointer with the table map on or off, today's 500 ms becoming 600 ms (owner-answers.json `long_press`). (from B-39, B-10; buildable) [from B-39, B-10; buildable]
 - **S-s03-18** Cursor-growing census pins stay suppressed inside the footprint on the city sheet (the shipped tier-D fade and icon hiding from z 7.5); the filigree never re-enables them and nothing it adds depends on hover or cursor growth. (from B-39; buildable) [from B-39; buildable]
 - **S-s03-19** Taps on every sheet go through the atlas's one tap resolver: a glyph keeps its drawn size; a hit pad of exactly 44 CSS px on a coarse pointer (up to 44 on a fine one) never decides; one drawn glyph centre within 22 CSS px opens its card, two or more open the chooser nearest first, none opens no card and leaves the tap to the map; faded or tier-hidden glyphs never take a tap; a halo registers as a drawn glyph. (from B-39; buildable) [from B-39; buildable]
 - **S-s03-20** With the table map on, a seeded plan is drawn bare (the same plan without its baked title cartouche and hearsay mark) and the hearsay provenance line moves to the city's card. (from B-39; buildable) [from B-39; buildable]
@@ -2582,7 +2616,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s04-05** Fade mode: with `m` the old_survey opacity (default 0.5) and `b = baseOpacity(z)`, the live base takes `b × (1 − m)` and the Elder Chart `b`, both set in `worldOpacityUpdate` on the live zoom event and by `setEra` while the Elder Chart is visible. [from B-40; buildable]
 - **S-s04-06** Side by side: `compare=c` with `0 < c < 1` clips the live base's tile container (CSS `clip-path`, recomputed on move, zoom and resize) so the strip left of `c × width` shows the Elder Chart; out-of-range or absent `compare` means fade mode and is dropped on the next write. [from B-40; buildable]
 - **S-s04-07** The side-by-side divider is drawn only while side by side is on, has a hit area at least 44 CSS px wide on every pointer, moves only by its own handle (pointer capture; a map drag never moves it and a handle drag never pans), is a keyboard `role="slider"` labelled "Where the elder days end" stepping 0.05 within 0.05-0.95, and writes `compare` on pointerup or key step only. [from B-40; buildable]
-- **S-s04-08** The Elder Chart's ink (old names, dead roads, regrown wood) comes from `maps-site/data/filigree-elder.json`, names canon first else minted through s07 (`prov: "invented"`, each one a record of `filigree-names.json` and a line of `names-for-owner.md`), and draws only while the Elder Chart is visible (except each ruin hex's old name, which the valley sheet draws from that file in `pFilName` with the Elder Chart off, fetching no Elder Chart tile); dead roads and regrown wood draw in `pFilElderInk` at pane opacity `m × b` in fade mode, clipped to the Elder Chart's side in side by side; old names draw in `pFilName` at opacity `m`, shown in side by side only while their point lies on the Elder Chart's side, and an arrived old name is never faded below `m` by a closer zoom. [from B-40; buildable]
+- **S-s04-08** The Elder Chart's ink (old names, dead roads, regrown wood) comes from `maps-site/data/filigree-elder.json`, names canon first else minted through s07 (`prov: "invented"`, each one a record of `filigree-names.json` and a line of `names-for-owner.md`), and draws only while the Elder Chart is visible (except each ruin hex's old name, which the valley sheet draws from that file in `pFilName` with the Elder Chart off, fetching no Elder Chart tile); dead roads and regrown wood draw in `pFilElderInk` at pane opacity `m × b` in fade mode, clipped to the Elder Chart's side in side by side; old names draw in `pFilName` at the full opacity of label_ink (FM11's 4.5:1 in both themes), never multiplied by `m` or `b`: the Elder Chart row and the side-by-side strip decide whether one shows (in side by side only while its point lies on the Elder Chart's side), `m` fades only the tiles and the `pFilElderInk` ink, and an arrived old name is never faded by a closer zoom. [from B-40; buildable]
 - **S-s04-09** `keepPack` adds the Elder Chart's era tiles (under their `?t=` addresses) only when the Elder Chart is visible at the press of "Keep this chart for the table" (`filigree-elder.json` is kept with the other filigree data whenever the toggle is on, for the ruin hexes' old names); otherwise none of its tiles is kept, and viewing it without Keep leaves no `tiles-imperial/` or `tiles-war/` entry in any cache while the live era is modern (`D.elder_not_kept`). [from B-40; buildable]
 - **S-s04-10** Pulling the Elder Chart, changing its era or mix, or swapping the tidings needs no redraw: only the Elder Chart layer, its ink pane, the base opacity and the two notice layer groups change; the live base layer instance and every other pane keep their DOM nodes, and the page does not reload (capture `stack.node_identity_kept` true, `stack.reload` false). [from B-40, B-41, B-42; buildable]
 - **S-s04-11** Wells, folds and shrines, caravan halts and blazed paths are registered here (row, pane, default visible, band presence: structures and blazed paths on the valley sheet, caravan halts on the region and valley sheets); their features are drawn by their own rules' units, and the structure and halt panes join the tap resolver's `KIND` table with a hit pad of exactly 44 CSS px on a coarse pointer that never decides a tap. [from B-17, B-18, B-23; buildable]
@@ -2611,7 +2645,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s04-34** The Aldorūs shield is drawn by its own section from the country sheet down and is never part of the `caravan_halts` layer: unchecking Caravan halts removes halt marks and halt names only. [from B-18, B-20; buildable]
 - **S-s04-35** The Elder Chart's old names, dead roads and regrown wood are rank 3 and arrive at the region entry (4.2), never on the country sheet, where only its rank-2 tiles show (B-47); the names join s02's one placement pass; they never move or knock out the print's lettering or rings, offset along their placement order where their point sits on printed ink, and the Elder Chart's dead roads and regrown wood are knocked out under overlay labels only. [from B-40, B-47, B-56; buildable]
 - **S-s04-36** Over a painted city at the city band the overlays draw nothing at rest: structures, blazed paths and caravan halts are absent there by band, the tidings draw only while the reader has their row on (default off) and inside a painted footprint only as line or hatch ink, never a Point sign, and the divider exists only while side by side is on. [from B-39, B-41, B-42; buildable]
-- **S-s04-37** `keepPack`'s data filter skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json` while the toggle is off, and keeps `data/filigree-elder.json` with them whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (F11); so keeping the chart for the table with the toggle off requests no filigree URL (R18; `D.keep_off_requests`), and only the Elder Chart's tiles wait on it being on (R14). [from B-30, B-40; buildable]
+- **S-s04-37** `keepPack`'s data filter skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json` while the toggle is off, and keeps `data/filigree-elder.json` with them whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (F11), and with them the committed tidings sample `notices/sample.json` (in `atlas-data` under its own unversioned address), which the no-link, no-import, no-keep source reads when its fetch fails, as the release sample and never as the device keep (owner-answers.json `tidings_default`); so keeping the chart for the table with the toggle off requests no filigree URL (R18; `D.keep_off_requests`), and only the Elder Chart's tiles wait on it being on (R14). [from B-30, B-40; buildable]
 - **S-s04-38** `sw.js` gains one request kind, `elder`: a `tiles-imperial/` or `tiles-war/` request with an `e` query key is answered from `atlas-raster-t<TV>` under that tile's `?t=<TV>` address when `keepPack` kept it, else from the network with no cache write; only the Elder Chart layer uses `?e=`, so the live era base keeps today's `?t=` cache-first path, and viewing the Elder Chart without Keep caches none of its tiles (R14; `D.elder_not_kept`). [from B-40; buildable]
 
 ### Section 11 (s05)
@@ -2730,7 +2764,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s12-03** In a masked view the named town is covered by an opaque disc of radius max(96, 1.5 times its footprint) atlas px, and every other anchor or marker in view by a disc of radius 48 atlas px, so the lettering on the print is covered too. [from B-56; buildable]
 - **S-s12-04** The twelve fixture hexes F01 to F12 are read from gates/hexes.json and never edited; one hex is one z7 tile of 32 atlas px. Changing them needs the research job run again. [from B-05, B-55; buildable]
 - **S-s12-05** Only Aldorūs carries the overlay shield. Kanae and Sokundo carry none on any filigree sheet, and the print's own ring glyphs are left as they are. B.one_shield counts it on V1 to V4. [from B-20; buildable]
-- **S-s12-06** ATLAS.filigree is exactly the contract in /hook. names() returns every named or shield-bearing feature it counts, with class, rank and atlas position. All filigree code sits in the one FILIGREE block of maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (S-s04-31), and the named edits to shipped code (S-s04-22, S-s04-17, S-s04-37, the gazetteer loader's skip of invented entries, the R10 renames). [from B-05, B-29; buildable]
+- **S-s12-06** ATLAS.filigree is exactly the contract in /hook. names() returns every named or shield-bearing feature it counts, with class, rank and atlas position. All filigree code sits in the one FILIGREE block of maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (S-s04-31), and the named edits to shipped code (S-s04-22, S-s04-17, S-s04-37, the tap resolver's 600 ms long-press of S-s03-17, the gazetteer loader's skip of invented entries, the R10 renames). [from B-05, B-29; buildable]
 - **S-s12-07** With the toggle off there is no filigree pane and no filigree feature: the atlas adds no pane beyond the twenty in /hook/pre_filigree_panes, and sparse(true) answers true. Leaflet's own built-in panes are not listed or compared. [from B-31; buildable]
 - **S-s12-08** tools/filigree-capture.js takes the flags and writes the metrics.json of /capture with no change of name or shape. It counts only through ATLAS.filigree, so a mark in a faded pane or off the screen is not counted. [from B-05, B-27; buildable]
 - **S-s12-09** The phone numbers come from a second page at 390 by 664, DPR 3, touch. Over several views the phone block holds the worst case: overlaps and wrong taps summed, hscroll true if any view scrolls, and the smallest name sizes and gap seen. [from B-27, B-29; buildable]
