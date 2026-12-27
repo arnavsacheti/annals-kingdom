@@ -307,7 +307,18 @@ const diffKeys = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(
 const setEq = (a, b) => Array.isArray(a) && Array.isArray(b) && same([...new Set(a)].sort(), [...new Set(b)].sort())
 const strArr = v => Array.isArray(v) && v.every(x => typeof x === 'string')
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v)
-async function crit(p, o) { return (await agent(p, o)) ?? (await agent(p, {...o, label: o.label + ' (retry)'})) }
+const unrelay = v => {   // a relaying agent may hand back a helper line's nested values JSON-encoded as strings; the decoded form is taken only when it re-checks the line's len and sum exactly
+  const relayOk = o => lenOk(o) || lenOk(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'dir')))
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x)
+  if (typeof v === 'string' && /^\s*\{/.test(v)) { try { const q = unrelay(JSON.parse(v)); return obj(q) && Number.isInteger(q.len) && relayOk(q) ? q : v } catch (e) { return v } }
+  if (Array.isArray(v)) return v.map(unrelay)
+  if (!obj(v)) return v
+  const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unrelay(x)]))
+  if (!Number.isInteger(o.len) || typeof o.sum !== 'string' || relayOk(o)) return o
+  const d = Object.fromEntries(Object.entries(o).map(([k, x]) => { if (typeof x !== 'string' || k === 'sum' || k === 'dir') return [k, x]; try { const p = JSON.parse(x); return [k, typeof p === 'string' ? x : p] } catch (e) { return [k, x] } }))
+  return relayOk(d) ? d : o
+}
+async function crit(p, o) { return unrelay((await agent(p, o)) ?? (await agent(p, {...o, label: o.label + ' (retry)'}))) }
 const F = (key, expected, got) => ({key, op: 'loop', expected, got: typeof got === 'string' ? got.slice(0, 300) : got})
 const ID_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$/   // as tools/anchor-drift.js ID_OK
 const holdsPath = (files, p) => files.some(f => f.endsWith('/') ? p.startsWith(f) : p === f)
