@@ -886,6 +886,9 @@ Agents never run git.
     labels each item spec, owed or owner; the first pass found 17 spec-side, 6 owed, 1 owner; after one patch the
     last pass found 7 spec-side and 14 owed (each owed item quotes its §20 line). Units, checks and both cold
     drafters re-ran clean (217 rules, 33 units). Next: the patch/red-team pair repeats while spec-side items remain.
+  - Run 4 (2026-12-27, the patch/red-team pair repeated up to four times): does not converge. Spec-side items per
+    pass 7, 13, 8, 13; owed 14 to 21; two owner items (region town names doubling the print's lettering; the
+    long-press 600 ms vs today's 500 ms). Cold drafters still 100%/100%, 0 blocking divergences.
   - Blocked by: Filigree 1 (preflight refuses by throwing an Error naming the gate, which the run
     treats as blocked; needs `gates/1-research.json` passed and the bible unchanged since).
   - Prerequisites: owner glance at rulings R1, R5, R6, R7, R9, R18 (defaults apply otherwise; R7 and
