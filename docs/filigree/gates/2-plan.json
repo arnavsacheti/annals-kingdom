@@ -3,7 +3,7 @@
   "date": "2026-12-26",
   "mode": "full",
   "forced_by": null,
-  "rounds": 2,
+  "rounds": 1,
   "criteria": [
     {
       "id": "G2.0",
@@ -83,92 +83,154 @@
       "desc": "red-team contradictions",
       "measured": [
         {
-          "a": "Bible B-47 (density-bible.md, and amendment (12) in its Provenance): \"The Elder Chart's old names, while the reader has it on, are outside this rule (an opt-in overlay; its tiles and dead-road ink keep rank 2).\" density-bible.json classes[old_survey].rank = 2, sheets country..city.",
-          "b": "Spec §10.2 / S-s04-35 / §8.1 rank table / JSON /label_ranks/by_class/old_survey = [2,3,5]: \"its old names, dead roads and regrown wood are rank 3 and arrive with the region entry (4.2), so the country sheet holds nothing smaller than the one town (B-47)\". The spec cites B-47 for the opposite of what B-47 says.",
-          "fix": "Apply spec owed item 2 in the next central bible amendment. Rewrite B-47's last sentence to: \"The Elder Chart's tiles (rank 2, 3.4) are outside this rule. Its old names, dead roads and regrown wood are rank 3 and wait for the region entry, as does every tidings sign or stretch.\" Strike amendment (12). Record classes[old_survey].rank as tiles 2, ink 3, ruin old name 5, matching /label_ranks/by_class/old_survey."
+          "a": "Bible ## Targets (B-49): region view (band W) target \"`caravan_halt` | 1\", basis \"band W holds ... the Epēshu harbour (two sea-lane ends)\"; B-18: halts are placed at \"route ends and crossings (sea-lane ends, ...)\".",
+          "b": "Spec S-s01-09: \"a caravan halt whose node falls inside a settlement footprint is not drawn on any sheet (the town is the waystation there; Epēshu's harbour landing is such a node)\"; §6.7 sheet one has only H1 (1440.5, 1460.5), H2 (1658, 1532), H3 (1691, 1568), all in bands M/E (band W is x1216-1400); §8.5: \"So the B-49 counts hold at the desktop gate views\". Band W draws 0 halts against a target of 1, and §20 does not record this as owed.",
+          "fix": "Add to §20 \"Owed to the bible\" an item 13: \"## Targets: set the band W caravan_halt target to 0 and reword the basis: the Epēshu harbour's sea-lane ends lie inside the capital's 26 atlas px footprint, where the town is the waystation (S-s01-09, R1)\". Alternatively place a band-W halt H4 at the first sea-lane vertex outside Epēshu's footprint and add it to §6.7 and /sheet_one/draft.",
+          "side": "spec",
+          "owed_ref": ""
         },
         {
-          "a": "Bible: classes[shut_way] has rank 2 and sheets [country, region, valley, city]. Its country sheet lists \"Classes present: ... muster_day, shut_way\". B-42 lists sheets \"country, region, valley, city\". classes[muster_day] is rank 2 as a whole.",
-          "b": "Spec §5 / S-s02-18 / S-s02-22 / JSON /sheets/country/forbidden includes \"shut_way\": \"every other class, shut_way included, is forbidden\". It also sets \"muster_day ... the bandit-held hatch only\" at rank 2 and \"signs and stretches rank 3\". §10.1 puts shut_ways on region, valley and city only.",
-          "fix": "Amend the bible. Remove shut_way from the country sheet's classes present and add it to the country forbidden list. Set classes[shut_way].rank = 3 and forbidden_on [country]. Change B-42's sheets to region, valley, city. Note on classes[muster_day] that only the bandit-held Polygon hatch is rank 2; Point and LineString marks are rank 3."
+          "a": "R2: \"Rank decides WHEN a name appears (its threshold), not HOW it is inked\". Spec §8.2: town names 13 px and ridge/knoll names 12 px, both rank 3; S-s02-03 sizes by class.",
+          "b": "Spec JSON /label_ranks/1..9 each carry a per-rank \"size_px\" (1: 13, 2: 12, 3: 12, 4: 12, 5: 12, 8: 12). The §1 fixed-values row reads \"desktop size of a rank-3 landform name | **12** CSS px | `/label_ranks/3/size_px`\". /label_ranks/3/size_px = 12 also contradicts town_name, rank 3, at 13 px (/label_ranks/type/town_name/size_px).",
+          "fix": "Delete size_px from /label_ranks/1 to /label_ranks/9. Keep type sizes only in /label_ranks/type/<class>. Repoint the §1 row to \"desktop size of a ridge or knoll name | 12 CSS px | `/label_ranks/type/landform_name/size_px`\".",
+          "side": "spec",
+          "owed_ref": ""
         },
         {
-          "a": "Bible FM12: \"every filigree raster (baked relief, any tile) is fetched as <path>?t=<TILES_V> ... The atlas worker can then keep it cache-first. Filigree JSON follows the atlas data rule\". Read literally, the worker would keep Elder Chart tiles cache-first with no Keep press, which also breaks R14: \"kept for offline play only if it is on when the reader keeps the chart for the table\".",
-          "b": "Spec §10.2 / S-s04-04 / S-s04-38: Elder Chart tiles carry \"?e=<TILES_V> ... never the ?t= the live base writes, so the atlas worker never keeps one by itself\". §10.7 / S-s04-27 puts the tidings sample at \"maps-site/notices/sample.json\", \"outside data/ and with no ?t=\" (\"a stated exception to FM12\").",
-          "fix": "Apply owed item 1 to FM12. Append: \"except Elder Chart tiles, which carry ?e= and are kept only through keepPack while the Elder Chart is on (R14), and the herald's tidings (notices/*.json), which sit outside data/, are kept only by the R12 per-app keep and never in the table pack.\""
+          "a": "Spec JSON /label_ranks/type/coarse_gate_italic_px = 11.",
+          "b": "Spec /label_ranks/type/coarse_min_italic_px = 12 and /label_ranks/type/italic_floor_note: \"every phone check gates both at 12\"; §8.10 and every <S> phone check: \"phone.min_italic_px null or >= 12\"; §19 item 9. R18's Job 4 phone checks: \"no name under 12 px\".",
+          "fix": "Delete /label_ranks/type/coarse_gate_italic_px, or set it to 12, so the one italic gate the JSON states is the 12 px gate that §8.10, §19 item 9 and the /checks use.",
+          "side": "spec",
+          "owed_ref": ""
         },
         {
-          "a": "R12: notices \"load outside the release: a hash param notices=<url> or a local file import; one sample snapshot (fixed seed, fixed simDays) is committed\". Bible B-43: \"(a hash or URL param, a local file import, or a separately cached notices URL)\".",
-          "b": "Spec S-s04-27 / §10.7 \"Sources, in order\" has four routes: \"notices=<url>\", \"notices=kept\" (the device keep), the \"Post tidings from a file\" import, \"or with no key the committed maps-site/notices/sample.json\". It allows no query-string param and no separately cached URL.",
-          "fix": "Amend B-43's parenthesis to: \"(the hash param notices=<url>, notices=kept for this app's device keep, or a local file import; with none of these, the one committed fixed-seed sample)\". Drop \"URL param\" and \"a separately cached notices URL\". This is owed item 7, extended with notices=kept. Have the owner confirm that the sample default is R12's committed-sample route."
+          "a": "R7: \"a pad never decides a tap: one drawn glyph centre within 22 CSS px of the tap opens that card, two or more open a small chooser naming each (nearest first), and none opens no card and leaves the tap to the map\". The footprint-tap exception in R7 covers only Epēshu's hover halos.",
+          "b": "Spec §10.4: a Point notice inside the footprint \"is folded into the tidings list and into the city's card, which a tap on the footprint opens through the tap resolver\"; S-s04-13: \"(its notice is in the list and the city's card, opened by a tap on the footprint)\"; JSON /overlays/tidings/city_sheet says the same. At z 8.69 the footprint is about 1250 CSS px across, so a tap with no glyph within 22 px would open the city card.",
+          "fix": "Delete \"which a tap on the footprint opens through the tap resolver\" from §10.4, the matching parenthesis from S-s04-13 (/rules) and the clause from /overlays/tidings/city_sheet. State instead: \"inside the footprint such a notice is reached from its line in the tidings list, or from the city card when a drawn glyph of the city (a halo or marker) is the one glyph within 22 CSS px of the tap\".",
+          "side": "spec",
+          "owed_ref": ""
         },
         {
-          "a": "Bible B-44 / ## Fiction stack: \"Paint and stack order: relief, contours, water, rust road, reserves, homestead dots, names and heights, city grain, fog\". Here names and heights lie under city grain and fog.",
-          "b": "Spec §4 / §9.2 / S-s03-07: \"names and heights ride their own pane above the fog (pFilName)\" (476 over pFilFog 460). \"every name lies above the fog\". Contour hills are multiplied last inside city_grain.",
-          "fix": "Apply owed item 3. Rewrite B-44 as: \"relief, contours, water, rust road, reserves, homestead dots, city grain (with contour hills multiplied over it on the city sheet), fog, names and heights; the old survey as a second tile layer under the live base; notices above everything; structure marks under halts and over ways.\""
+          "a": "Spec §4 paint step 1: \"`relief`: shaded slopes (and, on the valley and city sheets, the cover wash beneath them)\". The pane table and JSON /paint/panes/3: \"cover wash (valley and city sheets; first part of the relief step) | pFilCover | 402\". JSON /units/6/title: \"Relief paint: cover wash (valley and city sheets) ...\".",
+          "b": "Spec §5 and JSON /sheets/city/forbidden include `cover_wash`; S-s02-21 city forbidden list includes cover_wash; §8.9: \"City ... Refused: ... cover\"; §17: \"**Cover** is flat, with no pooled edge and soft borders, from the valley sheet only.\"",
+          "fix": "Change §4 step 1, the pane-table row, /paint/panes/3/content and /units/6/title to \"cover wash (valley sheet only; outside a painted footprint once the city sheet holds)\".",
+          "side": "spec",
+          "owed_ref": ""
+        },
+        {
+          "a": "Spec §10.1: \"The paint order of the other sections (relief > contours > water > rust_road > reserves > homesteads > names_heights > city_grain > fog) lies between the Elder Chart and the over group below.\" §4 step 7 also puts the \"halt diamond\" in names_heights.",
+          "b": "Same §10.1, a few lines later: \"their point marks and every overlay name and height ride `pFilMark` 475 and `pFilName` 476, above the over group\". §4 pane table: blazed paths 470, structures 472, caravan halts `pFilHalt` 474 (the halt marks), then pFilMark 475 and pFilName 476. So names_heights does not lie between the Elder Chart and the over group, and halt diamonds ride pFilHalt, not names_heights.",
+          "fix": "In §10.1, read: \"The paint panes of the other sections (relief > contours > water > rust_road > reserves > homesteads > city_grain > fog, 402-469) lie between the Elder Chart's ink and the over group; names_heights rides pFilMark 475 and pFilName 476 above the over group.\" In §4 step 7, replace \"halt diamond\" with \"(halt marks ride pFilHalt 474 in the over group)\".",
+          "side": "spec",
+          "owed_ref": ""
+        },
+        {
+          "a": "Bible sheets.city: \"Classes forbidden here: `homestead`, `structure`, `block_label`, `rest_pin`\". classes[].forbidden_on for blazed_path (country, region), caravan_halt (country), town_shield (none), cover_wash (country, region), reserve_wash (country) does not include city. B-25: \"elsewhere it may still be drawn\". Bible sheets.valley forbids only block_label and rest_pin, and built_grain/park_void/arterial are forbidden_on country and region only.",
+          "b": "Spec §5, S-s02-21 and JSON /sheets/city/forbidden forbid `blazed_path`, `caravan_halt`, `town_shield`, `homestead`, `structure`, `cover_wash`, `reserve_wash`, `block_label`, `rest_pin`. /sheets/valley/forbidden adds `built_grain`, `park_void`, `arterial`. None of these is listed under §20 \"Owed to the bible\".",
+          "fix": "Add to §20 \"Owed to the bible\" an item: \"sheets.city's forbidden list gains blazed_path, caravan_halt, town_shield, cover_wash and reserve_wash (each class's forbidden_on gains city); sheets.valley's gains built_grain, park_void and arterial outside a painted footprint (their forbidden_on gains valley, per B-54); B-25's 'elsewhere it may still be drawn' narrows to 'elsewhere on the valley sheet'\".",
+          "side": "spec",
+          "owed_ref": ""
+        },
+        {
+          "a": "Bible FM12: \"every filigree raster (baked relief, any tile) is fetched as <path>?t=<TILES_V> ... The atlas worker can then keep it cache-first. Filigree JSON follows the atlas data rule (no-cache with ETag revalidation) and joins the chart kept for the table.\"",
+          "b": "Spec §10.2: Elder Chart tiles carry \"`?e=<TILES_V>` ... never the `?t=` the live base writes, so the atlas worker never keeps one by itself\". §10.7: the sample sits at \"`notices/sample.json` (under `maps-site/`, outside `data/`, with no `?t=`)\". §10.5: filigree data joins the kept chart \"only while the toggle is on\".",
+          "fix": "Central bible amendment: apply §20 owed item 1 to FM12 verbatim.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 1: \"FM12: add \"except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14), and the herald's tidings (notices/*.json), which sit outside data/, are kept only by the R12 per-app keep and never in the table pack\"; and read \"joins the chart kept for the table\" as \"joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included ...\"\""
+        },
+        {
+          "a": "Bible B-47: \"The Elder Chart's old names, while the reader has it on, are outside this rule (an opt-in overlay; its tiles and dead-road ink keep rank 2).\" classes[old_survey].rank = 2; classes[muster_day].rank = 2; classes[shut_way].rank = 2 with sheets country..city; Country \"Classes present: ... `muster_day`, `shut_way`\"; B-42 sheets \"country, region, valley, city\".",
+          "b": "Spec §10.2: \"its old names, dead roads and regrown wood are rank 3 and arrive with the region entry (4.2), so the country sheet holds nothing smaller than the one town (B-47)\"; /label_ranks/by_class: old_survey [2,3,5], muster_day [2,3], shut_way 3; /sheets/country/forbidden includes shut_way; S-s02-18: \"every other class, shut_way included, is forbidden\".",
+          "fix": "Central bible amendment: apply §20 owed item 2 (drop the B-47 exemption; per-class ranks old_survey 2/3/5, muster_day 2/3, shut_way 3; B-42 and shut_way sheets region, valley, city; Country classes present drops shut_way).",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 2: \"B-47, amendment (12): drop the Elder Chart exemption; the Elder Chart's names and ink and every tidings sign or stretch are rank 3, so nothing smaller than the one town stands on the country sheet. With it, B-42's sheets lose country (region, valley, city); the per-class table's ranks become `old_survey` 2/3/5, `muster_day` 2/3 and `shut_way` 3 (sheets region, valley, city; forbidden on country); and the Country \"Classes present\" line drops `shut_way`.\""
+        },
+        {
+          "a": "Bible B-44 and ## Fiction stack: \"Paint and stack order: relief, contours, water, rust road, reserves, homestead dots, names and heights, city grain, fog\". Read as a stack, names lie under city grain and fog.",
+          "b": "Spec §4: \"names and heights ride their own pane above the fog (`pFilName`)\" (476 over pFilFog 460), and \"inside the city_grain step the contour hills are multiplied over the grain\"; notices at 648-649.",
+          "fix": "Central bible amendment: apply §20 owed item 3, the pane note added to B-44 and the Fiction stack line.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 3: \"B-44: keep the id sequence (...) and add a pane note: \"names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups\".\""
         },
         {
           "a": "Bible ## City grain: \"The grid becomes a textile between about z8.3 and z9.3 on the shipped chart (80.77 chart px per atlas px; cityMaxZ 10.34), so grain, arterial and void tests are read at fixed zooms (8, 9, 10, 10.34)\". B-33 gives the same 8.3-9.3 range.",
-          "b": "Spec §3 / §9.1 / S-s01-04: Epēshu cityMaxZ = 4 + log2(3072/52) = 9.88, and the city band is [7.5, 9.88]. §9.2: \"between about z 8.75 and z 9.75 ... Grain is read at z 8, z 9 and the city's deepest zoom\", at 59.1 chart px per atlas px.",
-          "fix": "Apply owed item 4. In the City grain paragraph and B-33, use the registered plate: 59.1 chart px per atlas px, cityMaxZ 9.88, tests at z 8, 9 and 9.88, and a textile range of about z 8.75 to 9.75, re-measured in slice C."
+          "b": "Spec §3 and §7: city band [7.5, 9.88], \"4 + log2(3072 / 52) = **9.88**\"; §9.2: textile range about z 8.75 to 9.75 at 59.1 chart px per atlas px; grain read at z 8, z 9 and the city's deepest zoom.",
+          "fix": "Central bible amendment: apply §20 owed item 4 to the City grain paragraph and B-33.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 4: \"City grain paragraph and B-33: the registered plate, 59.1 chart px per atlas px, cityMaxZ 9.88, tests at z 8, 9 and 9.88, the textile range about z 8.75 to 9.75 (re-measured in slice C).\""
         },
         {
-          "a": "Bible ## Prerequisites (and density-bible.json#prerequisites): the three \"Filigree data —\" items have status \"missing\", and \"The three 'Filigree data' items are not yet queued\".",
-          "b": "Spec §16: \"All three data lines are queued directly above Filigree 3 and are meant to block slice B.\" POLISH.md lines 1027-1033 do hold them unchecked, directly above Filigree 3, as R21 requires.",
-          "fix": "Apply owed item 5. Set their status to \"queued (open)\". Replace \"are not yet queued\" with \"are queued directly above Filigree 3 (R21); Drāmūz and Hordon/Maeges close when Anchor 3 is checked\"."
+          "a": "Bible ## Prerequisites: the three \"Filigree data —\" items have status \"missing\", and \"The three \"Filigree data\" items are not yet queued\".",
+          "b": "Spec §16: \"All three data lines are queued directly above Filigree 3 and are meant to block slice B.\" Drāmūz and Hordon/Maeges are \"closed when Anchor 3 is checked\".",
+          "fix": "Central bible amendment: apply §20 owed item 5 to ## Prerequisites and density-bible.json#prerequisites.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 5: \"## Prerequisites and `density-bible.json#prerequisites`: the three \"Filigree data —\" items are \"queued (open)\"; replace \"are not yet queued\" with \"are queued directly above Filigree 3 (R21); Drāmūz and Hordon/Maeges close when Anchor 3 is checked\".\""
         },
         {
           "a": "Bible B-08: \"A height always sits beside a landform name or a triangle, never alone on a pin.\"",
-          "b": "Spec §6.7 / /sheet_one/draft/b08_exemption: the sheet-one drawing \"draws each block's spot dot with data-name=\"\", writes no name text, and writes its numeral\" for h2-h39. That is 38 heights with no name, under a self-declared \"pre-mint proof exemption\".",
-          "fix": "Either add owed item 6 to B-08 (\"except the pre-mint sheet-one planning proof, which never ships\"), or regenerate the sheet-one draft after tools/mint-names.js emits names, so every numeral stands beside its minted name."
+          "b": "Spec §6.7 and /sheet_one/draft/b08_exemption: the sheet-one drawing draws spot dots with data-name=\"\" and numerals h2-h39 with no name text, under a \"pre-mint proof exemption\"; §19 item 12: \"On the live map an empty name is never drawn\".",
+          "fix": "Central bible amendment: apply §20 owed item 6 to B-08.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 6: \"B-08: a pre-mint proof exemption for the sheet-one drawing alone (section 6.7).\""
         },
         {
-          "a": "Bible ## Targets: the region view (band W) target is caravan_halt = 1. Its basis: band W holds \"the Epēshu harbour (two sea-lane ends)\". B-18: halts are \"placed at route ends and crossings (sea-lane ends ...)\".",
-          "b": "Spec S-s01-09: \"a caravan halt whose node falls inside a settlement footprint is not drawn on any sheet (the town is the waystation there; Epēshu's harbour landing is such a node)\". All of sheet one's halts lie in bands M and E (H1 at x 1440.5; H2 and H3 at x 1658 and 1691). So band W draws 0 halts against a target of 1, although §8.5 says \"the B-49 counts hold at the desktop gate views\".",
-          "fix": "Amend the bible's Targets table: set the band W caravan_halt target to 0. Reword the basis: the Epēshu harbour ends lie inside the capital's 26 atlas px footprint, where the town is the waystation, per spec S-s01-09 and R1. Alternatively, place the harbour halt at the first sea-lane vertex outside the footprint as H4 in band W. Pick one and make spec and bible agree."
+          "a": "Bible B-43: notices load \"(a hash or URL param, a local file import, or a separately cached notices URL)\".",
+          "b": "Spec §10.7 \"Sources, in order\": `notices=<url>`, `notices=kept` (the device keep), the committed sample when there is no key and no keep, and the \"Post tidings from a file\" import. There is no query-string param and no separately cached URL. This matches R12 and owner-answers.json tidings_default.",
+          "fix": "Central bible amendment: apply §20 owed item 7 to B-43's parenthesis.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 7: \"B-43: the loading parenthesis reads \"(the hash param notices=<url>, or a local file import; with neither, the device keep, shown as last cried; with none of these and no device keep, the one committed fixed-seed sample)\".\""
         },
         {
-          "a": "R2: \"on a coarse-pointer viewport none is drawn below 12 CSS px (11 px italic)\". Spec /capture contract text (§18 and JSON /capture): \"because the coarse-pointer floor is 12 px upright and 11 px italic (R2, FM3)\".",
-          "b": "R18 Job 4 phone checks: \"no name under 12 px\". Bible B-29 and FM3: \"none is drawn below 12 CSS px (italic too, R18)\". Spec §8.10 / §19 item 9 / every <S>.phone check: \"phone.min_italic_px null or >= 12\". So the spec's own capture contract attributes an 11 px italic floor to FM3, which says 12.",
-          "fix": "Have the owner amend R2's parenthesis to \"(italic too)\", so R2 and R18 agree on 12 CSS px. Change the /capture clause to \"because the coarse-pointer floor is 12 px for upright and italic names alike (R18, FM3)\". That clause is the workflows' fixed text, so the central session edits it there and the spec copies it. Then delete /fixtures/italic_floor_note."
+          "a": "Bible B-37: \"on the city sheet it lies over built grain only, never over a name\". ## City grain: \"Fog lies over built grain only and never over a name.\"",
+          "b": "Spec §9.5: \"on the city sheet the fog lies over paint only (grain, voids and water), never over a name or a badge\".",
+          "fix": "Central bible amendment: apply §20 owed item 8 to B-37 and to the City grain paragraph's fog sentence.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 8: \"B-37: \"on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge\", in place of \"over built grain only, never over a name\" (section 9.5).\""
         },
         {
-          "a": "R2: \"Rank decides WHEN a name appears (its threshold), not HOW it is inked\". Spec §8.2 sizes by class: town names 13 px, ridge and knoll names 12 px, both rank 3.",
-          "b": "Spec JSON /label_ranks/1..9 each carry a per-rank \"size_px\" (rank 1 = 13, rank 3 = 12, ...). The md fixed-values row \"desktop size of a rank-3 landform name | 12 | /label_ranks/3/size_px\" keys type size to rank. /label_ranks/3/size_px = 12 also contradicts town_name, rank 3 at 13 px.",
-          "fix": "Remove size_px from /label_ranks/1 to /label_ranks/9. Keep type sizes only in the per-class table (/label_ranks/type). Repoint the md fixed-values row to that class entry (landform_name 12 px)."
-        },
-        {
-          "a": "R2: \"one ink colour and one face family for landform and homestead names\". Spec S-s05-11: \"Every filigree name and height uses label_ink ... No second name ink exists.\"",
-          "b": "Spec §8.2 / S-s02-03 / S-s05-04: \"a name inside a city chart's footprint always takes the day label_ink, at night too\". At night, landform names inside Epēshu's footprint (Mount Mastery, Bangeph Rock, knolls) are #2c2418, while landform names outside it are #e8ecf3. That makes two inks for one class.",
-          "fix": "Have the owner confirm a ground exception. Then write it into bible B-27 and spec S-s05-11 as: \"one name ink per ground: the theme's --ink on the print, the day label_ink over a city chart (which never inverts); rank and class never change it\". Replace \"No second name ink exists\" with that wording."
-        },
-        {
-          "a": "R7: \"one drawn glyph centre within 22 CSS px of the tap opens that card, two or more open a small chooser ..., and none opens no card and leaves the tap to the map\".",
-          "b": "Spec §10.4 / S-s04-13: a Point notice inside the footprint \"is folded into the tidings list and into the city's card, which a tap on the footprint opens through the tap resolver\". At z 8.69 the footprint is about 1250 CSS px across, so a tap anywhere on it would open the city card with no glyph within 22 px.",
-          "fix": "Delete \"which a tap on the footprint opens through the tap resolver\" from §10.4, S-s04-13 and the JSON. Inside the footprint, a Point notice is reached from its line in the tidings list, or from the city's own marker glyph when that glyph's centre is within 22 CSS px of the tap."
+          "a": "Bible B-38: contour hills are \"smoothed, and clipped to the chart's own coast where the DEM shore disagrees with it\". The City grain table's contour_hill row has the same clip: \"a clip to the chart coast\".",
+          "b": "Spec §9.2, §12, S-s03-06 and S-s06-11: city contour hills clip to the intersection of the print's land/water mask and the chart's own land (§20 s03 item 1, s06 item 7).",
+          "fix": "Central bible amendment: apply §20 owed item 9 to B-38 and to the City grain table's contour_hill gap cell.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 9: \"B-38: \"smoothed, and clipped to land on both counts: the print's land/water mask and the chart's own coast (their intersection)\", in place of \"clipped to the chart's own coast where the DEM shore disagrees with it\" (sections 9.2 and 12).\""
         },
         {
           "a": "Bible B-30: \"overlays 'where can we go this week?', which extends the shipped Roads & Waters plate with halts, shut ways and muster days only\".",
-          "b": "Spec §14 / S-s08-03: week \"of the filigree paint keeps only the rust coast road, the traced river, the pooled shore, the Aldorūs shield and halt names\". It adds filigree road, river, shore and shield to the plate, and open item s08-2 admits this goes beyond B-30.",
-          "fix": "Either amend B-30 to \"... with halts, shut ways and muster days, keeping of the filigree paint only the rust coast road, the traced river, the pooled shore and the Aldorūs shield\", or cut S-s08-03 down to halts, muster days and shut ways only. Record which one the owner chose."
+          "b": "Spec §14 and S-s08-03: week \"of the filigree paint keeps only the rust coast road, the traced river, the pooled shore, the Aldorūs shield and halt names\". This matches owner-answers.json week_plate (\"Keep them for orientation\").",
+          "fix": "Central bible amendment: apply §20 owed item 10 to B-30.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 10: \"B-30: \"which extends the shipped Roads & Waters plate with halts, shut ways and muster days, keeping the rust coast road, the traced river, the pooled shore and the Aldorūs shield for orientation\" (owner-answers.json `week_plate`; section 14).\""
         },
         {
           "a": "Bible FM8: \"Chrome: the filigree adds no floating control. Its rows live in the layers list\".",
-          "b": "Spec §10.2 / S-s04-07 (from R14): the Elder Chart's side-by-side divider \"is a handle inside the map container, outside every pane. Its hit area is at least 44 CSS px wide\". That is an on-map control (open item s04-5).",
-          "fix": "Amend FM8 to add: \"except the Elder Chart's side-by-side handle (R14), drawn only while side by side is on, at least 44 CSS px wide, never a control at rest\"."
+          "b": "Spec §10.2 and S-s04-07 (R14): the side-by-side divider \"is a handle inside the map container, outside every pane. Its hit area is at least 44 CSS px wide ... It is drawn only while side by side is on\".",
+          "fix": "Central bible amendment: apply §20 owed item 11 to FM8.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 11: \"FM8: \"Chrome: the filigree adds no floating control, except the Elder Chart's side-by-side handle (R14), drawn only while side by side is on\" (section 10.2).\""
         },
         {
-          "a": "R9 and bible B-09 / landform_name instance rule: one mint key per hex, xmur3(\"landform_name|\" + cellId). Bible B-07: \"every peak of that list in view is a ridge with a name\". Five hexes hold more than one window-run peak, so one key per hex cannot name them all.",
-          "b": "Spec §13 / S-s07-03: \"Any other window-run peak in the same hex takes landform_name|cx,cy|p2, then |p3\". This key form is in neither R9 nor the bible (open item s07-3).",
-          "fix": "Amend B-09 and the landform_name instance rule to add: \"a further window-run peak in the same hex is keyed landform_name|cx,cy|pN, N = 2, 3 ... in the probe's printed order; rerolls append |aK after it\"."
+          "a": "Bible B-09 and the landform_name instance rule: one mint key per hex, xmur3(class + \"|\" + cellId), with rerolls salted \"|a\"+k. Bible B-07: every peak of the window run in view is a ridge with a name. Five hexes hold more than one window-run peak.",
+          "b": "Spec §13 and S-s07-03: \"Any other window-run peak in the same hex takes `landform_name|cx,cy|p2`, then `|p3`, in the order the probe lists the peaks.\"",
+          "fix": "Central bible amendment: apply §20 owed item 12 to B-09 and to the landform_name instance rule.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the bible\" item 12: \"B-09: \"a further window-run peak in the same hex is keyed class|cellId|pN (p2, p3, …) in probe order; the hex's highest cell keeps class|cellId\" (section 13).\""
         },
         {
-          "a": "Bible sheets.city: \"Classes forbidden here: homestead, structure, block_label, rest_pin\". classes[cover_wash] is forbidden_on only country and region, and B-25 says \"elsewhere it may still be drawn\". blazed_path, caravan_halt, reserve_wash and town_shield are not forbidden on the city sheet either.",
-          "b": "Spec /sheets/city/forbidden and S-s02-21 forbid blazed_path, caravan_halt, town_shield, homestead, structure, cover_wash, reserve_wash, block_label and rest_pin on the city sheet.",
-          "fix": "Amend the bible. Add blazed_path, caravan_halt, town_shield, cover_wash and reserve_wash to sheets.city's forbidden list. Add \"city\" to each one's classes[].forbidden_on. Narrow B-25's \"elsewhere it may still be drawn\" to \"elsewhere on the valley sheet\"."
+          "a": "Workflow fixed /capture text (.claude/workflows/filigree-2-plan.js, copied verbatim into spec §18 and JSON /capture): \"min_italic_px = the same among italic filigree names (null when none), because the coarse-pointer floor is 12 px upright and 11 px italic (R2, FM3)\".",
+          "b": "Bible FM3 and B-29: \"none is below 12 CSS px (italic too, R18)\"; R18: \"no name under 12 px\"; spec §8.10, §19 item 9 and every <S> phone check: \"phone.min_italic_px null or >= 12\".",
+          "fix": "Central edit of the workflow's /capture text, as §20 \"Owed to the workflows' fixed text\" item 1 gives it; then re-copy it into §18 and /capture and delete /fixtures/italic_floor_note.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the workflows' fixed text\" item 1: \"/capture: \"min_italic_px = the same among italic filigree names (null when none), because the coarse-pointer floor is 12 px for upright and italic names alike (R18, FM3)\", in place of \"12 px upright and 11 px italic (R2, FM3)\" (section 18; section 19, item 9).\""
+        },
+        {
+          "a": "Workflow fixed /hook text (.claude/workflows/filigree-2-plan.js, copied verbatim into spec §18 and JSON /hook): \"All filigree code lives in one block /* FILIGREE */ … /* /FILIGREE */ in maps-site/index.html.\"",
+          "b": "Spec places filigree code outside that block: sw.js's `elder` rule (S-s04-38), the sim's tidings line and keep in index.html (S-s04-31), the setHash, moveend-writer and hash-clear edits (S-s04-22), tdControls and drawer media rules (S-s04-17), keepPack's data filter (S-s04-37), the gazetteer loader's invented-entry skip (§13) and the R10 renames.",
+          "fix": "Central edit of the workflow's /hook text, as §20 \"Owed to the workflows' fixed text\" item 2 gives it; then re-copy it into §18 and /hook.",
+          "side": "owed",
+          "owed_ref": "§20 \"Owed to the workflows' fixed text\" item 2: \"/hook: \"All filigree code lives in one block /* FILIGREE */ … /* /FILIGREE */ in maps-site/index.html, except sw.js's `elder` request rule (S-s04-38), the sim's tidings line and its keep in index.html (R12, S-s04-31), and the named edits to shipped code (...; the R10 renames)\".\""
         }
       ],
-      "threshold": "last pass 0",
+      "threshold": "last pass: 0 spec-side and 0 owner-side (owed items, each with the spec line that records it, are applied to the bible after the gate)",
       "pass": false
     },
     {
@@ -215,11 +277,11 @@
   "artifacts": [
     {
       "path": "docs/filigree/sheet-spec.md",
-      "sha256": "04650e1727d5de7d46ec1fb8b501bf56445930cc89c202897d2406bbd672f6a9"
+      "sha256": "c7aea089b225ea0db7485a7e3aaa93dcdc4ce6c17364838d21f6ad637fa72757"
     },
     {
       "path": "docs/filigree/sheet-spec.json",
-      "sha256": "42a6dd166a050c0fabf7d77d85684cc0c6b3a1bf0e2fc42c2821bf1f72f3a94a"
+      "sha256": "8de0d1a3d699b18abc2bd22784bec489022fe7eac8e8f064abad8cff56b544a2"
     },
     {
       "path": "docs/filigree/density-bible.json",

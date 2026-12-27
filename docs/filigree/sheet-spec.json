@@ -4181,6 +4181,17 @@
      "style": "upright",
      "weight": 400,
      "size_atlas_px": 5.6
+    },
+    "svg_attributes": {
+     "date": "2026-12-26",
+     "rule": "Every <text> on the drawing carries exactly these presentation attributes: font-family, font-size, font-weight, font-style only when italic, fill, text-anchor, letter-spacing only when the class has letter_spacing_em, and style=\"font-variant-numeric:lining-nums\" only on a numeral <text>; x, y and the data- attributes of the drawing format come in addition, and attribute order carries no meaning. font-size is a unitless number in atlas px (user units of the viewBox) written as size_atlas_px exactly (font-size=\"6.06\", font-size=\"5.6\"), never in CSS px, px, pt or em. font-weight is the numeric weight (font-weight=\"600\", font-weight=\"400\"), never bold or normal. Italic writes font-style=\"italic\"; upright writes no font-style attribute. fill is label_ink (fill=\"#2c2418\"). No CSS class, <style> block or inherited group attribute sets any of these.",
+     "town_name": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"6.06\" font-weight=\"600\" fill=\"#2c2418\" text-anchor=\"start\"",
+     "principal_peak": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"6.06\" font-weight=\"400\" font-style=\"italic\" fill=\"#2c2418\" text-anchor=\"start\" letter-spacing=\"0.08em\"",
+     "landform_name": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"5.6\" font-weight=\"400\" font-style=\"italic\" fill=\"#2c2418\" text-anchor=\"start\"",
+     "reserve_wash": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"5.6\" font-weight=\"400\" font-style=\"italic\" fill=\"#2c2418\" text-anchor=\"start\" letter-spacing=\"0.15em\"",
+     "caravan_halt": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"5.6\" font-weight=\"400\" fill=\"#2c2418\" text-anchor=\"start\"",
+     "spot_height": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"5.6\" font-weight=\"400\" fill=\"#2c2418\" text-anchor=\"start\" style=\"font-variant-numeric:lining-nums\"",
+     "key": "font-family=\"'EB Garamond','EB Garamond fb',serif\" font-size=\"5.6\" font-weight=\"400\" fill=\"#2c2418\" text-anchor=\"start\""
     }
    },
    "unminted": "tools/mint-names.js is not yet built, so every ridge, promoted top, halt and reserve name is the empty record \"\" (B-09: never a hand-made name). On the live map a block with an empty name is not drawn and the label bake fails on one, so the build mints before it letters. This drawing is a proof made before minting: it draws each such mark or wash with data-name=\"\", writes no name text, and keeps each height numeral beside its empty name record; name_box_reserved is the box the reference pass kept for the minted name (null where the bake will place it).",
@@ -4357,7 +4368,7 @@
   "band_follow": "rank 3 = region band start, 4 = +0.5, 5 = valley band start, 6 = +0.5, 7 = city band start, 8 = +1.0",
   "type": {
    "family": "'EB Garamond','EB Garamond fb',serif",
-   "ink": "var(--ink) (day #2c2418); inside a city chart footprint always the day label_ink, at night too (S-s05-04)",
+   "ink": "var(--ink) (day #2c2418); over a drawn city chart (inside its footprint where overlayOpacity(z) > 0, from z 6.8, and on the city sheet) the day label_ink, at night too; everywhere else, Epēshu's own name below z 6.8 included, the theme's ink (S-s05-04)",
    "faces_used": [
     "normal 400",
     "normal 600",
@@ -5301,7 +5312,7 @@
     "against_print": "never move or knock out print lettering or rings; offset along placement order where the point sits on printed ink; dead roads and regrown wood knocked out under overlay labels only (B-56); names join s02's one placement pass",
     "ruin_name": "each ruin hex's old name is drawn by the valley sheet from filigree-elder.json in pFilName with the Elder Chart off; loading the file for it fetches no Elder Chart tile"
    },
-   "keep": "keepPack adds the elder era tiles (same zoom set as the live era, under their ?t= addresses in atlas-raster-t<TILES_V>) and filigree-elder.json only when the Elder Chart is visible at the press; viewing it without Keep leaves no tiles-imperial/ or tiles-war/ entry in any cache while the live era is modern (D.elder_not_kept)",
+   "keep": "keepPack adds the elder era tiles (same zoom set as the live era, under their ?t= addresses in atlas-raster-t<TILES_V>) only when the Elder Chart is visible at the press; filigree-elder.json is kept with the other filigree data whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (R14 gates only the tiles); viewing it without Keep leaves no tiles-imperial/ or tiles-war/ entry in any cache while the live era is modern (D.elder_not_kept)",
    "row_extras": [
     "era choice: Imperial (the golden age) / War of the Patrons (1124–1133)",
     "slider: How much of the elder days shows",
@@ -5575,7 +5586,7 @@
     "ATLAS.filigree.sparse(true) === true",
     "every ATLAS.filigree.count(bbox) value 0"
    ],
-   "loading": "filigree data loads lazily on the first switch on, never in the start-up Promise.all; keepPack's data filter skips data/filigree-*, data/rivers.json and data/sim-roads.json while the toggle is off and data/filigree-elder.json unless the Elder Chart is visible at the press (S-s04-37, D.keep_off_requests)",
+   "loading": "filigree data loads lazily on the first switch on, never in the start-up Promise.all; keepPack's data filter skips data/filigree-*, data/rivers.json and data/sim-roads.json while the toggle is off, and with the toggle on keeps data/filigree-elder.json with them, Elder Chart visible or not, for the ruin hexes' old names (S-s04-37, D.keep_off_requests)",
    "request_count": {
     "metric": "net.toggle_off_requests, exactly as s12's /capture defines it (set difference of the request URLs of a load without filigree=1 and a load with it)",
     "expect": 0,
@@ -5603,11 +5614,15 @@
     "data/rivers.json",
     "data/sim-roads.json"
    ],
-   "skip_unless_elder_visible": [
-    "data/filigree-elder.json"
-   ],
+   "keep_when_on_whatever_elder": "data/filigree-elder.json (the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the tiles)",
    "check": "D.keep_off_requests"
-  }
+  },
+  "off_changes": [
+   "on every coarse-pointer viewport the layers list sits in the table drawer (S-s04-17)",
+   "the moveend writer, setHash and the two hash clears keep the hash's tail: with the toggle off, the dormant state keys and unknown keys exactly as the hash held them (S-s04-22)",
+   "the R10 renames (Tribute-Yard, Tribute-Barn, harvest-tribute; /renames)",
+   "the sim's tidings line under #chronHead with its own keep, and its two seed readers anchored to (^#|&)s= (S-s04-31)"
+  ]
  },
  "notices": {
   "date": "2026-12-26",
@@ -5705,16 +5720,20 @@
     "how": "the device keep, no fetch"
    },
    {
-    "when": "no notices key",
+    "when": "no notices key and no device keep",
     "how": "the committed sample notices/sample.json (maps-site/notices/sample.json), outside data/, no ?t=, so the atlas worker never answers it",
     "fm12_exception": "stated exception to FM12's data rule: the worker's stale-while-revalidate on data/*.json would hand back an old copy as if just loaded (and flag a changed body as a new cut), showing a kept snapshot as current"
+   },
+   {
+    "when": "no notices key with a device keep",
+    "how": "read as notices=kept: the keep is shown, marked last cried, with no fetch of the sample and no overwrite of the keep"
    },
    {
     "when": "Post tidings from a file",
     "how": "<input type=file accept='.json,application/json'>; same checks; shown current, kept, hash gets notices=kept"
    }
   ],
-  "fetch_gate": "nothing fetched until the toggle is on and Muster days or Shut ways is visible; notices=<url> turns both on unless layers hides them",
+  "fetch_gate": "nothing fetched until the toggle is on and Muster days or Shut ways is visible; turning one on with no notices key shows the device keep as last cried, or loads the sample when there is no keep; notices=<url> turns both on unless layers hides them",
   "keep": {
    "per_app": true,
    "cache_api": {
@@ -5732,7 +5751,7 @@
     "when": "no Cache API or no secure context"
    },
    "why_per_app": "the atlas and the sim share one origin; one key would let one app's load overwrite the other's keep",
-   "replace": "every load that passes the checks",
+   "replace": "every load that passes the checks; showing the keep with no key is not a load and replaces nothing",
    "never_prefix": "atlas- (sw.js deletes atlas-* caches not in KEEP)",
    "in_table_pack": false
   },
@@ -5824,7 +5843,7 @@
   "label_ink": {
    "day": "#2c2418",
    "night": "#e8ecf3",
-   "use": "Every filigree name and height (the atlas --ink of each theme); day value over city charts."
+   "use": "Every filigree name and height (the atlas --ink of each theme); day value over a drawn city chart (inside its footprint where overlayOpacity(z) > 0, from z 6.8, and on the city sheet); the theme's value everywhere else, Epēshu's own name below z 6.8 included."
   },
   "road_casing": {
    "day": "#efe6cf",
@@ -6216,7 +6235,9 @@
    {
     "content": "park and chart-shore pools on the canon chart",
     "pane": "pFilCityPool",
-    "z": 451
+    "z": 451,
+    "present_from": "the settled z 7.5 for park pools (rank 7, like pFilCity); chart-shore pools from their own threshold, the city sheet entry (settled z 7.5)",
+    "opacity": "its own, never overlayOpacity: eases in within 0.25 zoom or 250 ms on arrival; absent below its threshold"
    },
    {
     "content": "built grain, park voids, ocher arterials and contour hills inside a painted footprint (/city_rule/panes/pFilCity)",
@@ -6267,7 +6288,7 @@
   "pane_note": "A filigree pane exists only while its layer is on, the switch is on and the view is inside one of its sheets' bands; otherwise its element is removed, never left at opacity 0. Shipped marker panes (618-645), pCityPOI (650), tooltips and popups stay above every filigree pane.",
   "water_colour": "sampled_print_hue",
   "bone_paper": "print_itself",
-  "order_note": "paint_order is the painting sequence. city_grain and fog are painted after names_heights but never cover a name: names ride pFilName (476) above the fog (pFilFog 460) and the painted city (pCity 450, pFilCity 452), fog is cut away under every name box, and over a city the fog lies over the built grain only. /paint_order keeps the gate's B-44 id sequence; the drawn stack is /paint/panes, and the bible's B-44 is owed the matching amendment.",
+  "order_note": "paint_order is the painting sequence. city_grain and fog are painted after names_heights but never cover a name: names ride pFilName (476) above the fog (pFilFog 460) and the painted city (pCity 450, pFilCity 452), fog is cut away under every name box, and over a city the fog lies over paint only (grain, voids and water). /paint_order keeps the gate's B-44 id sequence; the drawn stack is /paint/panes, and the bible's B-44 keeps this id sequence and is owed only a pane note.",
   "wash_hex_role": "sheet-one reference values: the step applied to the sheet-one ground; painted by the sheet-one drawing and read by the delta E check, never a fixed fill for the whole window"
  },
  "relief": {
@@ -6349,7 +6370,7 @@
   ],
   "hachures": null,
   "city_hills": {
-   "clip": "the chart's own coast",
+   "clip": "the intersection of the print land/water mask's land side (sampleCityMask) and the chart's own land (inside its coast)",
    "blend": "multiply",
    "step": "city_grain"
   },
@@ -6605,7 +6626,8 @@
     "end_ab": "null or >= cried_ab"
    },
    "empty": "No tidings have been cried.",
-   "stale": "last cried, <n> A.B."
+   "stale": "last cried, <n> A.B.",
+   "source": "with no notices key: the device keep, marked last cried (read as notices=kept), with no fetch of the sample and no overwrite of the keep; the committed sample only when there is no keep (/notices/sources)"
   },
   "around": {
    "key": "around",
@@ -6861,7 +6883,7 @@
    "read": "through ATLAS.filigree.count on the phone page at each view (visible = pane opacity > 0.5 and intersects that page's viewport)",
    "note": "an extension beside the fixed /capture contract, whose text stays verbatim; per view, not the worst case; a capture without it fails every phone_parity check"
   },
-  "italic_floor_note": "the /capture text keeps the workflow's fixed clause \"12 px upright and 11 px italic\"; the floor this spec gates is 12 px upright and italic (R18, FM3): every phone check reads phone.min_italic_px null or >= 12"
+  "italic_floor_note": "the /capture text keeps the workflow's fixed clause \"12 px upright and 11 px italic\" (owed the 12 px clause, section 20); the floor this spec gates is 12 px upright and italic (R18, FM3): every phone check reads phone.min_italic_px null or >= 12"
  },
  "hook": {
   "contract": "ATLAS.filigree = {on, classes, version, count(bbox)->{class:n}, names(bbox)->[{text,class,rank,x,y}], sparse(bool)}\n- bbox is [x0,y0,x1,y1] in atlas px.\n- count and names see only features whose pane opacity is > 0.5 and that intersect the viewport.\n- sparse(true) equals the toggle off.\n- All filigree code lives in one block /* FILIGREE */ … /* /FILIGREE */ in maps-site/index.html.",
@@ -7560,7 +7582,7 @@
   },
   {
    "id": "S-s02-03",
-   "text": "One ink, one family, one size step. Names are EB Garamond in the theme's `--ink`, in the shipped faces (upright 400 and 600, italic 400); only 12 and 13 CSS px; landform names italic; letter spacing in em; a name inside a city chart footprint always uses the day `label_ink`, at night too. Every size meets the 12 px coarse floor, so a phone draws each name at its desktop size. (B-27, B-29; buildable)",
+   "text": "One ink, one family, one size step. Names are EB Garamond in the theme's `--ink`, in the shipped faces (upright 400 and 600, italic 400); only 12 and 13 CSS px; landform names italic; letter spacing in em; a name over a drawn city chart (inside its footprint where `overlayOpacity(z) > 0`, from z 6.8, and on the city sheet) uses the day `label_ink`, at night too, and everywhere else, Epēshu's own name below z 6.8 included, the theme's `--ink`. Every size meets the 12 px coarse floor, so a phone draws each name at its desktop size. (B-27, B-29; buildable)",
    "from": [
     "B-27",
     "B-29"
@@ -8597,7 +8619,7 @@
   },
   {
    "id": "S-s04-09",
-   "text": "`keepPack` adds the Elder Chart's era tiles (under their `?t=` addresses) and `filigree-elder.json` only when the Elder Chart is visible at the press of \"Keep this chart for the table\"; otherwise nothing of it is kept, and viewing it without Keep leaves no `tiles-imperial/` or `tiles-war/` entry in any cache while the live era is modern (`D.elder_not_kept`).",
+   "text": "`keepPack` adds the Elder Chart's era tiles (under their `?t=` addresses) only when the Elder Chart is visible at the press of \"Keep this chart for the table\" (`filigree-elder.json` is kept with the other filigree data whenever the toggle is on, for the ruin hexes' old names); otherwise none of its tiles is kept, and viewing it without Keep leaves no `tiles-imperial/` or `tiles-war/` entry in any cache while the live era is modern (`D.elder_not_kept`).",
    "from": [
     "B-40"
    ],
@@ -8859,7 +8881,7 @@
   },
   {
    "id": "S-s04-27",
-   "text": "Notices load outside the release: `notices=<url>` (https or same-origin, `cache:'no-cache'`, CORS for cross-origin with \"cried from <host>\"), `notices=kept`, the \"Post tidings from a file\" import, or with no key the committed `maps-site/notices/sample.json`, outside `data/` and with no `?t=` so the atlas worker never answers it (a stated exception to FM12); nothing is fetched until the toggle is on and Muster days or Shut ways is visible.",
+   "text": "Notices load outside the release: `notices=<url>` (https or same-origin, `cache:'no-cache'`, CORS for cross-origin with \"cried from <host>\"), `notices=kept`, the \"Post tidings from a file\" import, or with no key and no device keep the committed `maps-site/notices/sample.json`, outside `data/` and with no `?t=` so the atlas worker never answers it (a stated exception to FM12); with no key and a device keep, the keep, read as `notices=kept` and marked last cried, with no fetch of the sample and no overwrite of the keep; nothing is fetched until the toggle is on and Muster days or Shut ways is visible.",
    "from": [
     "B-41",
     "B-42",
@@ -8876,7 +8898,7 @@
   },
   {
    "id": "S-s04-28",
-   "text": "Every load that passes the checks replaces this app's device keep: the Cache API cache `filigree-notices` (never an `atlas-` name), key `<page directory>notices-kept.json`, in a secure context, else `localStorage` key `filigree-notices-kept:<page directory>` (atlas `filigree-notices-kept:/maps-site/`, sim `filigree-notices-kept:/`), so neither app overwrites the other's keep; the keep is not part of the table pack.",
+   "text": "Every load that passes the checks replaces this app's device keep: the Cache API cache `filigree-notices` (never an `atlas-` name), key `<page directory>notices-kept.json`, in a secure context, else `localStorage` key `filigree-notices-kept:<page directory>` (atlas `filigree-notices-kept:/maps-site/`, sim `filigree-notices-kept:/`), so neither app overwrites the other's keep; showing the keep with no key is not a load and never overwrites it; the keep is not part of the table pack.",
    "from": [
     "B-41",
     "B-42",
@@ -9022,7 +9044,7 @@
   },
   {
    "id": "S-s04-37",
-   "text": "`keepPack`'s data filter skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json` while the toggle is off, and `data/filigree-elder.json` unless the Elder Chart is visible at the press, so keeping the chart for the table with the toggle off requests no filigree URL (R18; `D.keep_off_requests`) and the Elder Chart's data is kept only while it is on (R14).",
+   "text": "`keepPack`'s data filter skips every `data/filigree-` file, `data/rivers.json` and `data/sim-roads.json` while the toggle is off, and keeps `data/filigree-elder.json` with them whenever the toggle is on, Elder Chart visible or not, because the valley sheet draws each ruin hex's old name from it (F11); so keeping the chart for the table with the toggle off requests no filigree URL (R18; `D.keep_off_requests`), and only the Elder Chart's tiles wait on it being on (R14).",
    "from": [
     "B-30",
     "B-40"
@@ -9111,7 +9133,7 @@
   },
   {
    "id": "S-s05-04",
-   "text": "Anything drawn over a painted or generated city chart footprint (which night does not invert), names included, uses the day value of its token at night too. ocher_arterial and rose_brown_block hold one value for both themes.",
+   "text": "Anything drawn over a painted or generated city chart where the chart is drawn (inside its footprint where `overlayOpacity(z) > 0`, from z 6.8, and on the city sheet), names included, uses the day value of its token at night too, because night does not invert the chart. Everywhere else, Epēshu's own name and the rust road through the footprint below z 6.8 included, takes the theme's ink and the theme's token values. ocher_arterial and rose_brown_block hold one value for both themes.",
    "from": [
     "B-33",
     "B-36",
@@ -9208,7 +9230,7 @@
   },
   {
    "id": "S-s05-12",
-   "text": "No name has a halo. Every filigree name is drawn at full opacity once arrived and, on the open sheets, reaches at least 4.5:1 (WCAG 1.4.3) in both themes against the sampled land and sea, and over a city chart (day `label_ink` always) by the placement pass's hard reject of chart ground under 4.5:1, with the washes and relief inside its box lowered to 40 percent and the line work there erased as the label ranks section sets.",
+   "text": "No name has a halo. Every filigree name is drawn at full opacity once arrived and, on the open sheets, reaches at least 4.5:1 (WCAG 1.4.3) in both themes against the sampled land and sea, and over a drawn city chart (day `label_ink` there) by the placement pass's hard reject of chart ground under 4.5:1, with the washes and relief inside its box lowered to 40 percent and the line work there erased as the label ranks section sets.",
    "from": [
     "B-56"
    ],
@@ -9422,7 +9444,7 @@
   },
   {
    "id": "S-s06-11",
-   "text": "City-sheet contour hills come from the heightfield, smoothed, clipped to the chart's own coast, and blended into the city painting by multiply. (B-38, B-11)",
+   "text": "City-sheet contour hills come from the heightfield, smoothed, clipped to the intersection of the print's land mask and the chart's own land (inside its coast), and blended into the city painting by multiply. (B-38, B-11)",
    "from": [
     "B-38",
     "B-11"
@@ -10466,7 +10488,7 @@
   },
   {
    "id": "S-s11-13",
-   "text": "Paint order from the bottom: cover, relief shade, contours, water, rust road, reserves, all above the tile pane and below the realm strokes; city tone under the chart; park and chart-shore pools on the chart (for the canon chart a layer just above pCity, `pFilCityPool` 451; in a seeded plan an image op, held with the city section's seeded-plan clauses); fog last of the paint, under every name.",
+   "text": "Paint order from the bottom: cover, relief shade, contours, water, rust road, reserves, all above the tile pane and below the realm strokes; city tone under the chart; park and chart-shore pools on the chart (for the canon chart a layer just above pCity, `pFilCityPool` 451, on its own opacity and never the chart's ramp: present from the settled z 7.5 for park pools (rank 7, like `pFilCity`) and from its own threshold, the city sheet entry (settled z 7.5), for chart-shore pools, easing in within 0.25 zoom or 250 ms; in a seeded plan an image op, held with the city section's seeded-plan clauses); fog last of the paint, under every name.",
    "from": [
     "B-31",
     "B-44"

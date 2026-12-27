@@ -873,6 +873,10 @@ Agents never run git.
     (docs/filigree/owner-answers.json): spec leads, bible follows (G2.9 counts only spec-side and owner-side
     contradictions; owed items are applied to the bible afterwards and re-tested by the blank-hex gate); one name
     ink per ground; the week plate keeps its orientation paint; the committed sample is the tidings default.
+  - Run 3 (2026-12-27, resumed from the red-team under the spec-leads rule): gate fail on G2.9 alone. The red-team
+    labels each item spec, owed or owner; the first pass found 17 spec-side, 6 owed, 1 owner; after one patch the
+    last pass found 7 spec-side and 14 owed (each owed item quotes its §20 line). Units, checks and both cold
+    drafters re-ran clean (217 rules, 33 units). Next: the patch/red-team pair repeats while spec-side items remain.
   - Blocked by: Filigree 1 (preflight refuses by throwing an Error naming the gate, which the run
     treats as blocked; needs `gates/1-research.json` passed and the bible unchanged since).
   - Prerequisites: owner glance at rulings R1, R5, R6, R7, R9, R18 (defaults apply otherwise; R7 and

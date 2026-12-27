@@ -123,35 +123,7 @@
           "9": {"threshold": null, "source": "never", "sheet": null, "size_px": null, "classes": ["block_label", "rest_pin"]},
           "date": "2026-12-26",
           "unit": "absolute map zoom (NZ 4: one atlas px = 2^(z-4) CSS px); never moved by viewport, DPR, fitZoom, TIER_CEIL, tierZoom or a tier class",
-          "by_class": {
-            "principal_peak": 1,
-            "relief_shade": 1,
-            "coast_edge": 1,
-            "river_line": 1,
-            "road_rust": 1,
-            "town_shield": 1,
-            "old_survey": 2,
-            "muster_day": 2,
-            "shut_way": 2,
-            "landform_name": [3, 5],
-            "spot_height": [3, 5],
-            "town_name": 3,
-            "caravan_halt": 4,
-            "reserve_wash": 4,
-            "contour_hair": 5,
-            "river_fork": 5,
-            "blazed_path": 5,
-            "cover_wash": 5,
-            "homestead": 5,
-            "city_tone": 5,
-            "fog_wash": 5,
-            "structure": 6,
-            "built_grain": 7,
-            "park_void": 7,
-            "arterial": 7,
-            "block_label": 9,
-            "rest_pin": 9
-          },
+          "by_class": {"principal_peak": 1, "relief_shade": 1, "coast_edge": 1, "river_line": 1, "road_rust": 1, "town_shield": 1, "old_survey": 2, "muster_day": 2, "shut_way": 2, "landform_name": [3, 5], "spot_height": [3, 5], "town_name": 3, "caravan_halt": 4, "reserve_wash": 4, "contour_hair": 5, "river_fork": 5, "blazed_path": 5, "cover_wash": 5, "homestead": 5, "city_tone": 5, "fog_wash": 5, "structure": 6, "built_grain": 7, "park_void": 7, "arterial": 7, "block_label": 9, "rest_pin": 9},
           "landform_rank_lookup": "rank 3 when x,y is in density-bible.json#ridges window_run.peaks or promoted_tops.blocks, else 5; never a probe run, never hex-local prominence",
           "band_follow": "rank 3 = region band start, 4 = +0.5, 5 = valley band start, 6 = +0.5, 7 = city band start, 8 = +1.0",
           "type": {
@@ -1093,16 +1065,7 @@
           "row": {
             "label": "❦ The table map",
             "host": ".leaflet-control-layers-list; moved into #tdLayers by tdControls wherever the table drawer is in force (the shipped PHONE query)",
-            "children_only_when_on": [
-              " ◫ The Elder Chart",
-              " ▪ Raised halls and steadings",
-              " ◇ Caravan halts",
-              " ⟋ Blazed paths",
-              " The herald's tidings",
-              " ⚐ Muster days",
-              " ⊘ Shut ways",
-              " Post tidings from a file"
-            ],
+            "children_only_when_on": [" ◫ The Elder Chart", " ▪ Raised halls and steadings", " ◇ Caravan halts", " ⟋ Blazed paths", " The herald's tidings", " ⚐ Muster days", " ⊘ Shut ways", " Post tidings from a file"],
             "coarse_min_height_css_px": 44,
             "floating_control": false,
             "coarse_min_height_applies_to": "every filigree row, heading, button, switch and slider on every coarse pointer, drawer or not"
@@ -1124,12 +1087,7 @@
               "expect": 0,
               "second_definition": null
             },
-            "lazy_kinds": [
-              "data/filigree-* files",
-              "the relief bake",
-              "the notices file",
-              "Elder Chart tiles"
-            ],
+            "lazy_kinds": ["data/filigree-* files", "the relief bake", "the notices file", "Elder Chart tiles"],
             "lazy_kinds_note": "listed so a builder knows what must stay lazy; not a second count"
           },
           "navigators": "search, #place, #journey, #chart, #company, #faction behave as today with the toggle off; none turns it on; question cards never turn it on",
@@ -1477,11 +1435,7 @@
             "length_atlas_px": 2.5,
             "sheets": ["valley", "city"]
           },
-          "city_hills": {
-            "clip": "the chart's own coast",
-            "blend": "multiply",
-            "step": "city_grain"
-          },
+          "city_hills": {"clip": "the chart's own coast", "blend": "multiply", "step": "city_grain"},
           "prominence_ridge_m": 15,
           "prominence_principal_m": 100,
           "principal": [
@@ -1490,21 +1444,9 @@
             {"x": 1580.31, "y": 1716.56, "h": 143.13, "label": "143", "name": "Sūs Gimīlīn", "range_polygon": "Sūs Gimilīn"}
           ],
           "ridge_data": "docs/filigree/density-bible.json#ridges",
-          "counts": {
-            "window_peaks": 33,
-            "principal": 3,
-            "ridges": 31,
-            "promoted": 89,
-            "sheet_one_heights": 39
-          },
+          "counts": {"window_peaks": 33, "principal": 3, "ridges": 31, "promoted": 89, "sheet_one_heights": 39},
           "promotion": {"block_hexes": 2, "align": "even cx, even cy"},
-          "heights": {
-            "unit": "",
-            "rounding": "nearest metre, halves up",
-            "legend": "height above the sea",
-            "prov": "derived",
-            "never_alone": true
-          },
+          "heights": {"unit": "", "rounding": "nearest metre, halves up", "legend": "height above the sea", "prov": "derived", "never_alone": true},
           "imhof_check_cmd": "node tools/filigree-check.js imhof_F01",
           "imhof_check_expect": "n_nw > 0 and n_se > 0 and nw_mean > se_mean",
           "imhof_check_def": {
@@ -1713,7 +1655,10 @@
             "layers_off": ["blazed_paths", "structures"],
             "paint_kept": ["rust_road", "river_line", "coast_edge", "town_shield", "caravan_halt names"],
             "moves_view": false,
-            "notice_filter": {"start_ab_max": "cried_ab+7", "end_ab": "null or >= cried_ab"},
+            "notice_filter": {
+              "start_ab_max": "cried_ab+7",
+              "end_ab": "null or >= cried_ab"
+            },
             "empty": "No tidings have been cried.",
             "stale": "last cried, <n> A.B."
           },
@@ -2215,7 +2160,7 @@
     "R22": "default"
   },
   "spec": {
-    "md_sha256": "04650e1727d5de7d46ec1fb8b501bf56445930cc89c202897d2406bbd672f6a9",
-    "json_sha256": "42a6dd166a050c0fabf7d77d85684cc0c6b3a1bf0e2fc42c2821bf1f72f3a94a"
+    "md_sha256": "c7aea089b225ea0db7485a7e3aaa93dcdc4ce6c17364838d21f6ad637fa72757",
+    "json_sha256": "8de0d1a3d699b18abc2bd22784bec489022fe7eac8e8f064abad8cff56b544a2"
   }
 }
