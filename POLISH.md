@@ -845,6 +845,12 @@ Agents never run git.
     one slice lettering, B-47 Elder Chart exemption, no hover-only halos, the Elder Chart label) applied to the
     committed bible; the blank-hex gate passed again (61 rules, 12/12 hexes >= 5/6, 100% instances,
     checklist 27/27). Job 2 re-runs from fresh probes and a fresh spec.
+  - Run 2 (2026-12-27, fresh spec on the amended bible): gate fail on G2.9 alone. 217 rules, 33 units; cold
+    drafters 100%/100%, 0 blocking divergences; G2.7, G2.10, G2.11 now pass. The red-team found 17 new places
+    where the fresh spec goes beyond the bible, so the strict loop does not converge. Owner answers 2026-12-27
+    (docs/filigree/owner-answers.json): spec leads, bible follows (G2.9 counts only spec-side and owner-side
+    contradictions; owed items are applied to the bible afterwards and re-tested by the blank-hex gate); one name
+    ink per ground; the week plate keeps its orientation paint; the committed sample is the tidings default.
   - Blocked by: Filigree 1 (preflight refuses by throwing an Error naming the gate, which the run
     treats as blocked; needs `gates/1-research.json` passed and the bible unchanged since).
   - Prerequisites: owner glance at rulings R1, R5, R6, R7, R9, R18 (defaults apply otherwise; R7 and
