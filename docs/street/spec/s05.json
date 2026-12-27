@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-27",
+  "sid": "s05",
+  "fragment": {
+    "/traffic": {
+      "s0": 2,
+      "T": 4,
+      "v0": 1.2,
+      "obstacles": [
+        {
+          "class": "one_lane_bridge",
+          "key": "st:one_lane_bridge:bridge.xz:day",
+          "rule": "A one-lane bridge is every W.bridges span a route passes within 7 m of its midpoint; its span on the route runs from the projected midpoint minus half the deck length minus 3 m to plus the same. Its crossing set is every live caravan on any route that crosses it, ordered by the sim day its centre reaches the hold point (span start minus 5.53 m minus s0), then departDay, route key and goods index. Release r_k = max(t_in_k, last release the same way + (L+gap)/speed, last release the other way + (2*s0 + span + L)/speed): caravans the same way follow at the queue spacing, the other way waits until the span is clear. Held caravans stand at the hold point; after release they move at 1.5 times their sim rate until they meet their true place. No random number is drawn; bridge.xz is the rounded midpoint."
+        },
+        {
+          "class": "ford_stones",
+          "key": "st:ford_stones:crossing.id:day",
+          "rule": "A ford is a crossing of a route polyline and a W.rivers polyline (segInt) that lies more than 7 m from every bridge span, so no deck lifts the way there; its span is the crossing arc plus and minus half the river width ((rv.pts[j].w || 16)/2) plus 3 m, its sides are the river banks, and crossing.id is the hit point rounded to whole metres. It takes the bridge's turn-taking rule unchanged: one direction at a time, in arrival order, the same way following at the queue spacing. No random number is drawn for the crossing order."
+        },
+        {
+          "class": "caravan_halt",
+          "key": "st:caravan_halt:route.key:day",
+          "rule": "A toll halt stands where a route enters its destination's walls: the first crossing of the route polyline with a gate edge of the destination settlement (an s.wall edge chosen for an s.gates bearing); its hold point is 12 m before that crossing. The schedule is keyed on (seed, route key, floor of the sim day the caravan reaches the hold point): two draws u0, u1; the halt is manned when u0 < 0.6 and then holds a dwell of 0.04 + 0.08*u1 sim days, else 0. Members are the route's live caravans in arrival order; release r_k = max(t_in_k + dwell_k, r_(k-1) + (L+gap)/speed). Unwalled destinations have no toll halt."
+        }
+      ],
+      "tiers": [
+        {
+          "tier": "far",
+          "in_R": 620,
+          "out_R": 680,
+          "repr": "far marker: the caravan's own mesh at today's place and today's swollen scale clamp(R/300, 1, 6), read as a dot on the way; the street writes nothing to it in this tier"
+        },
+        {
+          "tier": "mid",
+          "in_R": 360,
+          "out_R": 420,
+          "repr": "the current mesh: the caravan's own mesh pinned to true size (scale 1) on its drawn place, with the right-hand way-side offset eased in below R 360"
+        },
+        {
+          "tier": "near",
+          "in_R": 230,
+          "out_R": 270,
+          "repr": "individual animals and load: instanced pack donkeys (or a donkey and its two-wheeled cart), packs and cart loads coloured by goods, and the drover, all on the queued place; the caravan's own mesh is scaled to 0 once their ease ends"
+        }
+      ]
+    },
+    "/gates": {
+      "clock": "render"
+    }
+  },
+  "rules": [
+    {
+      "id": "s05-01",
+      "text": "Caravan tiers are a render-side ladder on the camera radius R (CAM.radius): out, far, mid, near. Each frame the state steps down while R is below the next finer tier's in_R and steps up while R is above the current tier's out_R (far 620/680, mid 360/420, near 230/270), repeating until it is stable; it resets to out on every forge and every context restore and is then stepped in the same frame. All six thresholds lie inside T2 [150, 700), so caravan_near keeps the whole of T0..T1 and the existing caravan keeps T3..T4.",
+      "traces": [
+        "SB-06",
+        "SB-01",
+        "SB-02"
+      ]
+    },
+    {
+      "id": "s05-02",
+      "text": "Out and far: above far's out_R (and while the state is out or far) the street writes no caravan transform at all, so from R 680 outward, and at every R >= 2200, the caravan draws exactly as with the street view off. The far tier is today's swollen marker, a dot on the way at that nearness.",
+      "traces": [
+        "SB-06",
+        "SB-04"
+      ]
+    },
+    {
+      "id": "s05-03",
+      "text": "Mid: the caravan's own mesh is drawn at true size (scale 1, where today it swells to clamp(R/300, 1, 6)), on the place the placement pipeline gives; it is the current mesh, unchanged in shape.",
+      "traces": [
+        "SB-06"
+      ]
+    },
+    {
+      "id": "s05-04",
+      "text": "Near: individual animals and load from instanced pools, one pool per prop type (beast, pack load, cart, drover; four draw calls), every slot's instanceColor written at creation including spare capacity, pools sized for 36 strings (the spawn cap), frustumCulled left false and visible set from Frustum.intersectsSphere on a pool sphere after camera.updateMatrixWorld(). On entering near the pools ease in over the street fade (at most 250 ms of ST.t) and the caravan's own mesh is then set to scale 0; on leaving near the mesh returns at once and the pools are hidden. A string beyond pool capacity keeps the mid drawing.",
+      "traces": [
+        "SB-06",
+        "SB-11",
+        "SB-10",
+        "SB-05"
+      ]
+    },
+    {
+      "id": "s05-05",
+      "text": "Near strings keep the mesh footprint (z -4.6 to 5.53, L 10.13 m): pack string (three donkeys at z -4, 0 and 4, packs on each) or, with probability 0.25, cart string (a draught donkey at z 4 and a two-wheeled cart over z -4.0 to 1.6); the drover walks at x 0.55, z 5.4. Choices come from makeStream(W.seed+':st:caravan_near:'+trip+':'+floor(a.departDay)) with trip = route key + '|' + departDay + '|' + goods index; the drawn record (string kind, hide tint, tunic colour) is drawn once and cached per key, never drawn again from a kept stream, and dropped when its caravan leaves W.agents.",
+      "traces": [
+        "SB-13",
+        "SB-14"
+      ]
+    },
+    {
+      "id": "s05-06",
+      "text": "The caravan pass runs every tick after updateAgents and updateArmies and before updateCamera. It writes only a.mesh position, rotation.y and scale of caravans, plus street-owned meshes; it never writes W.clock, departDay, route, speed, qty, robbed or any other W field, and never reorders, filters or splices W.agents: it works on sorted copies of the kind-caravan agents.",
+      "traces": [
+        "SB-15",
+        "SB-14"
+      ]
+    },
+    {
+      "id": "s05-07",
+      "text": "Stage 1, holds: every caravan's held distance d1 = d_true minus the largest lag over the one-lane bridges, fords and toll halts on its route, each lag a closed form of the sim day and the crossing set: zero before the caravan reaches the hold point, growing while it waits there until its release, then closing at 0.5 times its sim rate until it meets the true place.",
+      "traces": [
+        "SB-21"
+      ]
+    },
+    {
+      "id": "s05-08",
+      "text": "Toll halts hold a dwell on a schedule keyed on (seed, route, day) through st:caravan_halt:route.key:day, the day term being the sim day the caravan reaches the hold point, so a dwell never changes while it is held; the halt rule is presentation only.",
+      "traces": [
+        "SB-21",
+        "SB-13"
+      ]
+    },
+    {
+      "id": "s05-09",
+      "text": "Stage 2, lines at a crossing: for each bridge and ford, per direction and in release order, a follower's distance before the hold point is pushed back to at least its predecessor's plus L + gap, weighted 1 from 150 m before the hold point until the follower's rear clears the span, then fading to 0 over the next 40 m; caravans of different routes therefore keep one line at a crossing.",
+      "traces": [
+        "SB-21",
+        "SB-20"
+      ]
+    },
+    {
+      "id": "s05-10",
+      "text": "Stage 3, the route queue: per route, a sorted copy (departDay, then goods index); d_vis[0] = d2[0], d_vis[k] = min(d2[k], d_vis[k-1] - (L + gap)), with L = 10.13 m and gap the equilibrium gap s_e(v) = (s0 + vT)/sqrt(1 - (v/v0)^4) at the nominal presentation speed v = 1.0 m/s, s0 = 2 m, T = 4 s, v0 = 1.2 m/s: gap 8.3386 m, 18.4686 m centre to centre, one constant per queue. Away from crossings d2 = d_true, which is the bible's queue exactly.",
+      "traces": [
+        "SB-20",
+        "SB-22"
+      ]
+    },
+    {
+      "id": "s05-11",
+      "text": "The IDM is never integrated per frame and never fed the sim's 300 m per sim-day as v; only its deterministic equilibrium gap enters, as a constant; the noisy acceleration is never used. The sim rate a.speed enters only to turn metres into sim days for holds and releases.",
+      "traces": [
+        "SB-22"
+      ]
+    },
+    {
+      "id": "s05-12",
+      "text": "Every stage is non-increasing in distance, so d_vis <= d_true for every caravan, the drawn order on a route equals departure order, and drawn arc clearance on a route is at least gap >= s0. A caravan whose drawn distance is below 0 is hidden by scale 0 at the route start; it stays pickable at its hidden place.",
+      "traces": [
+        "SB-20",
+        "SB-43"
+      ]
+    },
+    {
+      "id": "s05-13",
+      "text": "The offset is shown only in caravan_near's bands: drawn distance = d_true - w(R)*(d_true - d_vis), with w(R) = 1 - smooth((R - 125)/25), so w is 1 at R <= 125, 0 at R >= 150, and a pure function of the current R; at R 150 and beyond caravans stand on their true places, as today.",
+      "traces": [
+        "SB-20",
+        "SB-06"
+      ]
+    },
+    {
+      "id": "s05-14",
+      "text": "Way side: caravans keep 1.2 m to the right hand of their heading, weighted by 1 - smooth((R - 300)/60) and eased to 0 over the 8 m before and after every bridge or ford span, so the two directions pass side by side and cross one-lane spans on the centre line; lateral offset is a mesh transform only.",
+      "traces": [
+        "SB-20",
+        "SB-15"
+      ]
+    },
+    {
+      "id": "s05-15",
+      "text": "Placement: p = routePos(route, drawn distance); position = p plus the way-side offset; y = roadY(x, z) + 0.12 + sin(drawn distance*0.9)*0.05; rotation.y = atan2(p.tx, p.tz); near beasts bob by the same term with phase 2.1 per slot. Nothing in placement reads ST.t, so a still sim draws still caravans.",
+      "traces": [
+        "SB-20",
+        "SB-15"
+      ]
+    },
+    {
+      "id": "s05-16",
+      "text": "No queue data survives a frame: sets, releases and distances are recomputed each tick from W.agents and W.clock.day. Only pure geometry is memoised (route spans of bridges, fords and toll halts, route keys from W.settlements indices), keyed on the route object and the W.bridges, W.rivers and destination s.wall objects; dropping the memo at any frame changes no drawn place.",
+      "traces": [
+        "SB-20",
+        "SB-14"
+      ]
+    },
+    {
+      "id": "s05-17",
+      "text": "The debug API's queueHash() is the xmur3 digest of every caravan's trip key and d_vis (fixed to 6 decimals), sorted by trip key, taken before the R weighting; it is the same at any frame rate and any partition of whole sim days, because no stage reads dt.",
+      "traces": [
+        "SB-14",
+        "SB-16"
+      ]
+    },
+    {
+      "id": "s05-18",
+      "text": "Accepted differences: a leader's removal on arrival moves its followers forward at once; a lagging drawn caravan may show ambush dust ahead of itself or vanish short of its destination; caravans of different routes on one stretch the same way are spaced only at crossings; on bends the chord gap can fall below the arc gap.",
+      "traces": [
+        "SB-21"
+      ]
+    },
+    {
+      "id": "s05-19",
+      "text": "Rows and devices: with the roads and folk row off the pass sets every caravan mesh to scale 0 and hides the pools at every R (the row is the only write above far's out_R); device classes never move caravan thresholds or thin strings, since each string is a sim agent; from degradeStep 2 the near pools stop casting shadows.",
+      "traces": [
+        "SB-43",
+        "SB-42"
+      ]
+    },
+    {
+      "id": "s05-20",
+      "text": "The simDays(400) fingerprint is identical with the street view on, off and never loaded: nothing here writes sim state, and ships and hosts are not queued.",
+      "traces": [
+        "SB-15"
+      ]
+    },
+    {
+      "id": "s05-21",
+      "text": "Gates run on the render clock: the gate pass runs after updateSkyAndLight in the same tick and recomputes the drawn dark hour exactly as smooth((_sunDir.dot(_tamarDir) - 0.955)/(0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6); it never reads W.clock.day or W.eclipseUntil.",
+      "traces": [
+        "SB-18",
+        "SB-17"
+      ]
+    },
+    {
+      "id": "s05-22",
+      "text": "Leaf swing is a closed form of the dark hour: shut fraction f = smooth((darkHour - 0.3)/0.2), so the leaves begin to swing at 0.3 and are fully shut while the drawn dark hour is >= 0.5; leaf yaw = (1 - f)*90 degrees from shut.",
+      "traces": [
+        "SB-18",
+        "SB-05"
+      ]
+    },
+    {
+      "id": "s05-23",
+      "text": "Gatehouse: one per gate edge (the s.wall edge whose midpoint bearing is nearest an s.gates bearing, ties to the lower edge index), centred on the edge midpoint and slid along the edge, if needed, until its 14 m width stands at least 4 m clear of every route crossing the edge; two 3 m piers, two 4 m leaves, two watchmen and three lamps (one on each pier, one by the way). If no clear place exists the gatehouse stands with leaves open. No randomness. Caravans never wait for it: the way beside it stays open.",
+      "traces": [
+        "SB-19",
+        "SB-18"
+      ]
+    },
+    {
+      "id": "s05-24",
+      "text": "Gate lamps glow by max(darkHour, SH.uNightG.value) times a flicker 0.9 + 0.1*sin(7*ST.t + 2.4*k) for gate k, on a street-owned unlit material; windows stay as they are.",
+      "traces": [
+        "SB-18",
+        "SB-14"
+      ]
+    },
+    {
+      "id": "s05-25",
+      "text": "Player text is exactly 'the gates shut at the dark hour'. Canon is unconfirmed: a single STREET constant gatesShutAtDarkHour (default true) left false by an owner veto keeps the leaves open and changes nothing else.",
+      "traces": [
+        "SB-18"
+      ]
+    },
+    {
+      "id": "s05-26",
+      "text": "Town gates draw only in T0..T1 with the street view on, arriving and leaving by the T1 pair of /tiers/hysteresis; at most four draw calls and 2,000 triangles per walled settlement in range; the near caravan pools cost at most four calls and 30,240 triangles.",
+      "traces": [
+        "SB-02",
+        "SB-04",
+        "SB-38"
+      ]
+    }
+  ]
+}

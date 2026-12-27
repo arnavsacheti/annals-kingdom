@@ -1,0 +1,4659 @@
+{
+ "date": "2026-12-27",
+ "bible_sha256": "1c2cde6e06328132c540479f838f9936ac8b4bd742afda037ee6145d699befc9",
+ "rules": [
+  {
+   "id": "SS-01",
+   "text": "The radius tiers are T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400) and T4 [2400, 11001), with R_min <= R < R_max, in metres of CAM.radius. They are contiguous over the whole zoom range 9..11000.",
+   "traces": [
+    "SB-01",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-02",
+   "text": "A frame's tier is a pure function of R. No device class, ladder step, pixel ratio, viewport size or sim day moves a band.",
+   "traces": [
+    "SB-01",
+    "SB-07",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-03",
+   "text": "Each new class follows the presence row of its tier_max: T0 (in 40, out 46), T1 (in 150, out 172) or T2 (in 700, out 805). The caravan strings are the exception and use /traffic/tiers. A row arrives when R < in_R, departs when R >= out_R, and otherwise keeps its state.",
+   "traces": [
+    "SB-02",
+    "SB-06"
+   ]
+  },
+  {
+   "id": "SS-04",
+   "text": "A row's in_R equals its tier's R_max, and its out_R lies in the next band out, so a class is drawn at every R inside its bands and never arrives beyond them.",
+   "traces": [
+    "SB-02",
+    "SB-06"
+   ]
+  },
+  {
+   "id": "SS-05",
+   "text": "A row is set from R alone (on = R < in_R) in five cases: the first street frame, a seed change or forge, street turning on, a context restore, and any one-frame change of ln R larger than ln(out_R / in_R).",
+   "traces": [
+    "SB-06",
+    "SB-16"
+   ]
+  },
+  {
+   "id": "SS-06",
+   "text": "Row state lives in ST, outside meshHi and every settlement record. A settlement rebuild never resets it, and near meshes re-attached after a rebuild take the current state.",
+   "traces": [
+    "SB-06",
+    "SB-12"
+   ]
+  },
+  {
+   "id": "SS-07",
+   "text": "Every in_R and out_R is at most 805 m. No new class draws at R >= 2200, and the rows never read or write the settlement hi/lo state or its 2200/2400 pair.",
+   "traces": [
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-08",
+   "text": "A street quad splits when geomErr * H / (2 * d * tan(fov / 2)) > 16 px. H is innerHeight in CSS px, fov is camera.fov (46 degrees), and d is the eye distance to the nearest point of the quad's hAt-bounded box, taken after camera.updateMatrixWorld() and clamped below at camera.near.",
+   "traces": [
+    "SB-07"
+   ]
+  },
+  {
+   "id": "SS-09",
+   "text": "Children merge back when their parent's sse falls below 13.6 px (0.85 of the target), so a quad does not flicker at the split distance.",
+   "traces": [
+    "SB-07"
+   ]
+  },
+  {
+   "id": "SS-10",
+   "text": "Quad levels: T4 quads are 1125 m (depth 3 of the 9000 m world square) with geomErr 45.3 m, T3 562.5 m with 13.2 m, T2 281.25 m with 2.83 m, T1 140.625 m with 0.75 m and T0 70.3125 m with 0.17 m. T3 and T4 quads are undrawn scaffolding and T0 is the leaf. A drawn ground quad holds street_quad's own ink, the trodden band of every way segment whose midpoint lies in it, laid alike at every level so a split or merge changes nothing that is seen.",
+   "traces": [
+    "SB-07",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-11",
+   "text": "A split is complete only when all four children are built; until then the parent draws. A merge hides the children only after the parent draws again. No quad is ever left as a hole.",
+   "traces": [
+    "SB-07",
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-12",
+   "text": "The ground quadtree runs only while the T2 row is on; the detail pieces run only while the T1 row is on.",
+   "traces": [
+    "SB-04",
+    "SB-02"
+   ]
+  },
+  {
+   "id": "SS-13",
+   "text": "Splits are ordered by descending sse, then by quad id, so the build order depends only on the camera and the viewport.",
+   "traces": [
+    "SB-07",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-14",
+   "text": "Arriving ink eases in by an ordered 4x4 dither over 250 ms of ST.t, with f = clamp((ST.t - t_arrive) * 4, 0, 1) in seconds; 250 ms is the longest ease after a class crosses its threshold. The ease reads no wall-clock source and no random source.",
+   "traces": [
+    "SB-05",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-15",
+   "text": "A fade starts only on arrival, or when a near mesh is attached while its row is on. Nothing fades in while its row is off. Departure is instant at out_R, and level swaps of the ground itself are instant.",
+   "traces": [
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-16",
+   "text": "The dither is a discard injected by a second onBeforeCompile, chained after the world patch on a separate street material with its own program cache key ('annals-street-fade'). Each fading group takes its own clone for its uFade, and swaps back to the plain street material at f = 1. MAT.world is never given a fade uniform.",
+   "traces": [
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-17",
+   "text": "Cast shadows are not dithered and appear at full strength on arrival.",
+   "traces": [
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-18",
+   "text": "A street-added name is shown no earlier than its ink's t_arrive. It eases on its own 250 ms opacity transition, never the labels' shared 0.5 s one.",
+   "traces": [
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-19",
+   "text": "The street pending count includes every running fade, so a settled frame shows all ink at full.",
+   "traces": [
+    "SB-05",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-20",
+   "text": "/stream is {max_jobs_frame: 6, tri_cap_frame: 48000, resident_tris: 480000, lru: \"map\", cull: \"sphere\"}. There are no workers. One main-thread queue is sliced per drawn frame by jobs started and triangles built, never by elapsed time.",
+   "traces": [
+    "SB-08",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-21",
+   "text": "Jobs are slices of a build: a ground quad or a detail piece is built by one or more jobs of at most 8000 triangles each (tri_cap_frame / max_jobs_frame of /stream, the same bound on every device class), cut only between buildings, segments or cells. A job starts only while jobs_started < J and tris_built + 8000 <= T and ends in the frame it starts. A quad or piece is attached only when its last job has ended; nothing half-built is drawn, and a partial build that stops being wanted is dropped.",
+   "traces": [
+    "SB-08"
+   ]
+  },
+  {
+   "id": "SS-22",
+   "text": "The queue is rebuilt each frame from the wanted set: non-resident wanted ground quads, detail pieces and fine meshes plus stale resident ones, ordered by level ascending (a detail piece counts as level T1, a fine mesh as level T0), screen error descending, then id ascending. It carries no frame timing; a partial build decides only when a quad appears, never what it holds.",
+   "traces": [
+    "SB-07",
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-23",
+   "text": "Admission: calls_budget = min(class calls_cap, tier calls allowance) and tris_budget = min(class tris_cap, tier tris allowance), the tier allowance being +30 calls and +300000 triangles at T0 and T1 and +16 and +150000 at T2. Drawn leaves (ground quads, detail pieces and fine meshes together) stay at or under floor(calls_budget/2): 15 on the desktop class at T0 and T1, 8 at T2, 8 on the phone class. Leaves are taken in this order: the ground quad holding CAM.focus; then, while the T1 row is on, detail pieces meeting the detail disc, nearest the focus first; then, while the T0 row is on, the fine mesh of each admitted piece in the same order; then ground-quad splits in screen-error order. They are attached in that order while their drawn triangles stay at or under floor(2*tris_budget/3) (200000 on the desktop class at T0 and T1). A leaf that would pass either bound is not admitted and leaves the view coarser, never empty; the other half of the calls is kept for the shared pools and the near classes outside the stream.",
+   "traces": [
+    "SB-38",
+    "SB-07",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-24",
+   "text": "Built quads and pieces live in one Map keyed by id. Drawn ones are touched each frame (delete, then set) in ascending id order. Eviction walks from the first key, skips what is drawn and every drawn fallback, and runs until resident triangles and bytes are under their caps (resident triangles: the lower of the class figure and the view tier's /caps resident_tris). Before a job starts there must be room for 8000 more triangles; otherwise no further job starts that frame.",
+   "traces": [
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-25",
+   "text": "Eviction detaches the mesh, disposes its geometry and drops the instance records it owned, whose pools are refilled; a pool with no drawn instance is detached, and a flush or a forge calls InstancedMesh.dispose() on every pool. A resident quad or piece outside the drawn set is detached from the scene.",
+   "traces": [
+    "SB-09",
+    "SB-11"
+   ]
+  },
+  {
+   "id": "SS-26",
+   "text": "Refinement of ground quads is all-or-nothing per parent. A resident ancestor draws for its whole subtree until every wanted leaf under it is resident, and a descendant never draws beside it. A drawn detail piece stands in for the ground quads it covers, which stay cached and detached. With nothing street-made resident, today's world shows through. A full cache stays coarse, never empty and never black.",
+   "traces": [
+    "SB-09",
+    "SB-02"
+   ]
+  },
+  {
+   "id": "SS-27",
+   "text": "The street builds its own frustum after camera.updateMatrixWorld(), never the shared one. Each quad and piece gets a conservative sphere (cx, hAt(cx,cz), cz) with radius 0.7072*size + (hmax-hmin)/2 + 20. Each pool gets a sphere round its placed instances, grown by the shape's own radius, recomputed when its records change. visible is set from intersectsSphere, and pools keep frustumCulled = false.",
+   "traces": [
+    "SB-10"
+   ]
+  },
+  {
+   "id": "SS-28",
+   "text": "There is one shared InstancedMesh pool per prop shape for the whole world, never one per quad or per settlement. Capacity is fixed at creation and the same on every class; instanceColor is present and every slot up to capacity is written at creation (zero scale, neutral colour) with needsUpdate set. A pool is refilled from its live records, nearest the focus first, when that set changes. A record set draws all n keyed choices and writes the first ceil(n*instance_frac) in keyed order.",
+   "traces": [
+    "SB-11",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-29",
+   "text": "A ground quad or detail piece records the s.meshHi object of every settlement it touches, and a detail piece also W.roadsMesh. When a recorded meshHi is replaced, a ground quad stays drawn and is re-queued, while a detail piece is disposed that frame and re-queued at the head, since its doors would no longer match the walls; when only W.roadsMesh changes, the piece stays drawn until its replacement is ready. The street never appends to meshHi and never writes W.rebuildQueue.",
+   "traces": [
+    "SB-12",
+    "SB-08"
+   ]
+  },
+  {
+   "id": "SS-30",
+   "text": "When the street row is off, at CAM.radius >= 2200, or when the world object changes, the cache is flushed in that frame before render: every quad, piece and pool is disposed and the Map is cleared, leaving nothing street-made in the scene.",
+   "traces": [
+    "SB-04",
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-31",
+   "text": "The step runs inside tick, between updateLOD() and the render. It parks with the loop when the page is hidden or the context is lost, and does no catch-up on resume. On context restore the CPU-side cache is kept; a flush and keyed refill is always a correct fallback. The world is never regenerated.",
+   "traces": [
+    "SB-42",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-32",
+   "text": "Quad and piece content comes only from makeStream(W.seed+':st:'+cls+':'+id+':'+day), cached per key (street_quad by the quad id of the T2 ancestor, street_ground by that of the detail piece, finer quads reading those records; facade_detail and marble_facade by b.xz; day 0 for all four). The stream decides when and whether, never where. It reads camera, CSS viewport, degradeStep, W.rebuildQueue, s.meshHi and hAt. It writes only street-owned objects and never names W.rng, Math.random, Date.now, performance.now or nowMs. Once the queue is empty, the drawn set is a pure function of camera pose, viewport and device class.",
+   "traces": [
+    "SB-13",
+    "SB-14",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-33",
+   "text": "Each step publishes integer counters (quads_per_frame, built_tris_per_frame, resident_tris, resident_bytes, evicted, queue_len, drawn_quads) and a digest of the pending order followed by the LRU key order.",
+   "traces": [
+    "SB-08",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-34",
+   "text": "/device_classes mirrors the sim's DEVICE classes (desktop, tablet, phone), chosen once per session. Desktop and tablet use the /stream pace. The phone uses 3 jobs and 24000 triangles per frame, with resident bytes 48000000. Each class carries the values in the table above. A class scales pace, counts and distance only. It never changes a key, a quad's content, the seed or the sim, and fingerprint and street-off identity hold under every ?dc=.",
+   "traces": [
+    "SB-42",
+    "SB-39",
+    "SB-08"
+   ]
+  },
+  {
+   "id": "SS-35",
+   "text": "Resident memory is 156 bytes per built triangle and 76 per pool slot. A class's resident triangles are resident_tris * class.resident_bytes / desktop.resident_bytes. Every class's resident_bytes is at most 100000000.",
+   "traces": [
+    "SB-09",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-36",
+   "text": "The street rung reads degradeStep and never writes it. At >= 1, J = ceil(max_jobs_frame/2) and T = tri_cap_frame/2. At >= 2, tris_budget is scaled by 0.75. This acts before the sim holds shadows off.",
+   "traces": [
+    "SB-32",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-37",
+   "text": "Counts are integers under the counting clock for every class, the phone at 390x664, pixel ratio 1.6, ?dc=phone. The desktop flip needs the owner's 60 s desktop descent at fps >= 42 with degradeStep 0 (docs/street/device/<date>.json). The phone flip needs a separate real-phone ANNALS.deviceReport() over a 5-minute descent and idle: median fps >= 27 at the 30 fps cap, degradeStep <= 2, filed as docs/street/device-phone/<date>.json. The sim ladder's phone step-down point of 28 stays one fps above the phone floor of 27.",
+   "traces": [
+    "SB-39",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-38",
+   "text": "The building variant is captured where buildSettlementMeshes picks it, by the replacing hook line 'const v = archVariant(b.t, b.tier, rng); STREET.capture(s, b, v);', which stores {x, z, t, tier, ry, sc, dims, gb} under b.xz in that settlement's capture map; the base height is recomputed in the block as buildingGroundY(b.x, b.z), a pure read of hAt. The capture draws no randomness, writes no field of b, v or W, and runs whether or not the street view is on. Street code never calls archVariant or buildArch.",
+   "traces": [
+    "SB-12",
+    "SB-14",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-39",
+   "text": "facade_detail stands while the T1 row is on (arrives below R 150, departs at R >= 172) on every captured building with a door or window quad, WALL, TOWER and GRANARY excepted, in every admitted detail piece that meets the disc of radius draw_dist_frac * (1.5R + 30) round the focus.",
+   "traces": [
+    "SB-02",
+    "SB-05",
+    "SB-46"
+   ]
+  },
+  {
+   "id": "SS-40",
+   "text": "Doors and windows are placed from the captured variant's own door-colour and window-colour quads, scaled, turned and moved exactly as gbAppend places the variant, so detail always matches the walls drawn.",
+   "traces": [
+    "SB-12"
+   ]
+  },
+  {
+   "id": "SS-41",
+   "text": "Every facade and surface choice comes from makeStream(W.seed+':st:'+cls+':'+id+':0') with cls facade_detail, marble_facade or street_ground, in a fixed draw order; b.xz is the rounded x,z of the record, never its index; the day term is always 0.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-42",
+   "text": "Inside Epēshu, tier 3 records other than WALL, TOWER, KEEP and GRANARY get a marble-pale skin and trim in the near mesh only; wallColFor, ARCH_CACHE and meshHi colours are untouched, the capital wall keeps its tint, and no other settlement turns pale.",
+   "traces": [
+    "SB-26",
+    "SB-28"
+   ]
+  },
+  {
+   "id": "SS-43",
+   "text": "The Blue Temple of Thobrauk stands on a stone footing centred 30 m north of the Wood Quay label point: a pale-green precinct, an L-shaped marble hall with deep-blue roofs, a round drum in the angle and a plank causeway to the shore. It uses no randomness, reads only the label, templeName and the heightfield, and moves nothing that world generation made.",
+   "traces": [
+    "SB-27",
+    "SB-28",
+    "SB-45"
+   ]
+  },
+  {
+   "id": "SS-44",
+   "text": "The landmark is drawn while the T2 row is on (arrives below R 700, departs at R >= 805) as one mesh of at most 1200 triangles that casts and receives shadow.",
+   "traces": [
+    "SB-02",
+    "SB-04",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-45",
+   "text": "street_ground draws ruts on streets, roads outside settlements and bridge decks, kerbs on capital and town streets, flag paving in the market quarter of towns and capitals, and doorsteps, while the T1 row is on, in every settlement of every seed.",
+   "traces": [
+    "SB-02",
+    "SB-03",
+    "SB-28"
+   ]
+  },
+  {
+   "id": "SS-46",
+   "text": "Every street-ground height comes from the existing heightfield: hAt(x,z), the bilinear reading of the sim's 768 by 768 grid corners (nominal 11.72 m apart; 11.73 m as computed, 9000/767). On a street, road or bridge ribbon the ground is the ribbon's own surface (the triangle covering the point, built from hAt at the points resampled every 8 m; on a bridge the deck height br.y) plus the layer's fixed lift; off the ribbons it is hAt plus the layer's fixed lift. Lifts: ruts 0.02 m on a ribbon and 0.015 m on a bridge deck, kerb tops 0.12 m (capital) or 0.08 m (town) above the ribbon, market paving 0.08 m above hAt, doorstep tops 0.06 m above the higher of the building base and hAt at the door. A lift is a drawing choice, not height data. No noise, displacement, smoothing, height map or finer height grid is added anywhere; W.H is never written; the drawn terrain mesh (15.65 m cells) is neither read as a height source nor altered. No relief is invented: seed epeshu lies wholly inside the EPESHU_HF window [1060,1240]..[1860,2040], and a procedural seed, which has no DEM, uses its own heightfield as it stands (R22).",
+   "traces": [
+    "SB-24",
+    "SB-25",
+    "SB-28"
+   ]
+  },
+  {
+   "id": "SS-47",
+   "text": "Each detail piece (a T1-level quad, side 140.625 m) is one merged, non-instanced mesh on the street detail material holding its trodden band, facade detail, marble skin and street ground. Pieces count among the drawn leaves of the stream (at most floor(calls_budget/2) leaves, 15 on the desktop class) and are attached nearest the focus first while the leaves' drawn triangles stay within floor(2*tris_budget/3) (200000 on the desktop class). Any InstancedMesh on MAT.world carries instanceColor, written for every slot at creation.",
+   "traces": [
+    "SB-11",
+    "SB-10",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-48",
+   "text": "A piece is built by queue jobs of at most 8000 triangles and appears only when its last job ends; when a recorded meshHi is replaced the piece mesh is disposed that frame and queued at the head, when only W.roadsMesh is replaced the old mesh stays until the new one is ready, and a new world empties every facade and surface cache.",
+   "traces": [
+    "SB-08",
+    "SB-09",
+    "SB-12",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-49",
+   "text": "Device classes scale and never remove: the detail disc takes draw_dist_frac, kerb stones lengthen to 2/instance_frac m, paving cells to 2/sqrt(instance_frac) m and the shutter chance takes instance_frac; the landmark is the same on every class.",
+   "traces": [
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-50",
+   "text": "Facades, surface and landmark follow the street row and write only their own meshes; with street=0 none is built or drawn, and once the T2 row has departed none of them is drawn.",
+   "traces": [
+    "SB-04",
+    "SB-15",
+    "SB-33",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-51",
+   "text": "Every street prop and figure is instanced: one InstancedMesh per pool for the whole world, never one per quad or per settlement. Instance records are held by their owners (a settlement for folk, a gate for its fittings and watch, a crossing for ford stones, a halt site for halt fittings, a tidings entry for barriers and banners); dropping an owner drops its records and refills the pool.",
+   "traces": [
+    "SB-11",
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-52",
+   "text": "Every pool carries instanceColor, written for every slot up to capacity at creation and before mesh.count is lowered; needsUpdate is set after each write of matrices or colours. Pools use the street's own materials, not MAT.world.",
+   "traces": [
+    "SB-11",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-53",
+   "text": "A pool keeps frustumCulled false and takes its visible flag from Frustum.intersectsSphere on a sphere round its placed instances, after camera.updateMatrixWorld(). A pool with no drawn instance is detached from the scene, so at R >= 2200 and with the street view off the scene holds no street pool.",
+   "traces": [
+    "SB-10",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-54",
+   "text": "A reforge calls dispose() on every pool mesh, geometry and material and empties the layout cache; after a lost WebGL context the pools are rebuilt from their keys. The world is never regenerated for a prop.",
+   "traces": [
+    "SB-09",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-55",
+   "text": "Every keyed choice for a prop or figure uses makeStream(W.seed+':st:'+cls+':'+id+':'+day). Each item takes a fixed number of draws in a fixed order, and the finished layout is cached per key, so a layout is a function of its key and the sim state read, never of frame history.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-56",
+   "text": "Crowds are keyed daily as st:crowd:s.idx:day, where s.idx is the settlement's index in W.settlements and day is floor(W.clock.day). There is no named market day.",
+   "traces": [
+    "SB-13",
+    "SB-23"
+   ]
+  },
+  {
+   "id": "SS-57",
+   "text": "A capital or town has clamp(round(s.pop * 0.03), 6, 96) wanted folk in its ward; a village has none.",
+   "traces": [
+    "SB-23"
+   ]
+  },
+  {
+   "id": "SS-58",
+   "text": "Folk stand only within 0.30 * s.R of the centre, on dry ground, clear of every building record, wall piece and market stall; a figure whose four candidate spots all fail is left out.",
+   "traces": [
+    "SB-23"
+   ]
+  },
+  {
+   "id": "SS-59",
+   "text": "Folk and props are placed with y from hAt and add no relief. Street code writes only its own pool transforms and colours and no field of W.",
+   "traces": [
+    "SB-15",
+    "SB-23"
+   ]
+  },
+  {
+   "id": "SS-60",
+   "text": "Folk draw only in T0 and T1 (the T1 row), with the street view on and the roads and folk row on. Arrival uses the street's common fade.",
+   "traces": [
+    "SB-02",
+    "SB-43",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-61",
+   "text": "A device class scales the drawn count to ceil(wanted * instance_frac) and the range to draw_dist_frac * (R + 30); it never removes a class, and the kept instances are a prefix of the same keyed order.",
+   "traces": [
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-62",
+   "text": "Caravan tiers are a render-side ladder on the camera radius R (CAM.radius): out, far, mid, near. Each frame the state steps down while R is below the next finer tier's in_R and steps up while R is above the current tier's out_R (far 620/680, mid 360/420, near 230/270), repeating until it is stable; it resets to out on every forge and every context restore and is then stepped in the same frame. All six thresholds lie inside T2 [150, 700), so caravan_near keeps the whole of T0..T1 and the existing caravan keeps T3..T4.",
+   "traces": [
+    "SB-06",
+    "SB-01",
+    "SB-02"
+   ]
+  },
+  {
+   "id": "SS-63",
+   "text": "Out and far: above far's out_R (and while the state is out or far) the street writes no caravan transform at all, so from R 680 outward, and at every R >= 2200, the caravan draws exactly as with the street view off. The far tier is today's swollen marker, a dot on the way at that nearness.",
+   "traces": [
+    "SB-06",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-64",
+   "text": "Mid: the caravan's own mesh is drawn at true size (scale 1, where today it swells to clamp(R/300, 1, 6)), on the place the placement pipeline gives; it is the current mesh, unchanged in shape.",
+   "traces": [
+    "SB-06"
+   ]
+  },
+  {
+   "id": "SS-65",
+   "text": "Near: individual animals and load from instanced pools, one pool per prop type (beast, pack load, cart, drover; four draw calls), every slot's instanceColor written at creation including spare capacity, pools sized for 36 strings (the spawn cap), frustumCulled left false and visible set from Frustum.intersectsSphere on a pool sphere after camera.updateMatrixWorld(). On entering near the pools ease in over /fade/ms (250 ms) of ST.t and the caravan's own mesh is then set to scale 0; on leaving near the mesh returns at once and the pools are hidden. A string beyond pool capacity keeps the mid drawing.",
+   "traces": [
+    "SB-06",
+    "SB-11",
+    "SB-10",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-66",
+   "text": "Near strings keep the mesh footprint (z -4.6 to 5.53, L 10.13 m): pack string (three donkeys at z -4, 0 and 4, packs on each) or, with probability 0.25, cart string (a draught donkey at z 4 and a two-wheeled cart over z -4.0 to 1.6); the drover walks at x 0.55, z 5.4. Choices come from makeStream(W.seed+':st:caravan_near:'+a.trip+':'+Math.floor(a.departDay)) with a.trip the route key, departDay and goods index joined with ','; the drawn record (string kind, hide tint, tunic colour) is drawn once and cached per key, never drawn again from a kept stream, and dropped when its caravan leaves W.agents.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-67",
+   "text": "The caravan pass runs every tick after updateAgents and updateArmies and before updateCamera. It writes only a.mesh position, rotation.y and scale of caravans, plus street-owned meshes; it never writes W.clock, departDay, route, speed, qty, robbed or any other W field, and never reorders, filters or splices W.agents: it works on sorted copies of the kind-caravan agents.",
+   "traces": [
+    "SB-15",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-68",
+   "text": "Stage 1, holds: every caravan's held distance d1 = d_true minus the largest lag over the one-lane bridges, fords and toll halts on its route, each lag a closed form of the sim day and the crossing set: zero before the caravan reaches the hold point, growing while it waits there until its release, then closing at 0.5 times its sim rate until it meets the true place.",
+   "traces": [
+    "SB-21"
+   ]
+  },
+  {
+   "id": "SS-69",
+   "text": "Toll halts hold a dwell on a schedule keyed on (seed, route, day) through st:caravan_halt:route.key:day, the day term being the whole sim day (a value of floor(W.clock.day)) on which the caravan reached the hold point, so a dwell never changes while it is held; the fittings drawn today read the record of floor(W.clock.day). The halt rule is presentation only.",
+   "traces": [
+    "SB-21",
+    "SB-13"
+   ]
+  },
+  {
+   "id": "SS-70",
+   "text": "Stage 2, lines at a crossing: for each bridge and ford, per direction and in release order, a follower's distance before the hold point is pushed back to at least its predecessor's plus L + gap, weighted 1 from 150 m before the hold point until the follower's rear clears the span, then fading to 0 over the next 40 m; caravans of different routes therefore keep one line at a crossing.",
+   "traces": [
+    "SB-21",
+    "SB-20"
+   ]
+  },
+  {
+   "id": "SS-71",
+   "text": "Stage 3, the route queue: per route, a sorted copy (departDay, then goods index); d_vis[0] = d2[0], d_vis[k] = min(d2[k], d_vis[k-1] - (L + gap)), with L = 10.13 m and gap the equilibrium gap s_e(v) = (s0 + vT)/sqrt(1 - (v/v0)^4) at the nominal presentation speed v = 1.0 m/s, s0 = 2 m, T = 4 s, v0 = 1.2 m/s: gap 8.3386 m, 18.4686 m centre to centre, one constant per queue. Away from crossings d2 = d_true, which is the bible's queue exactly.",
+   "traces": [
+    "SB-20",
+    "SB-22"
+   ]
+  },
+  {
+   "id": "SS-72",
+   "text": "The IDM is never integrated per frame and never fed the sim's 300 m per sim-day as v; only its deterministic equilibrium gap enters, as a constant; the noisy acceleration is never used. The sim rate a.speed enters only to turn metres into sim days for holds and releases.",
+   "traces": [
+    "SB-22"
+   ]
+  },
+  {
+   "id": "SS-73",
+   "text": "Every stage is non-increasing in distance, so d_vis <= d_true for every caravan, the drawn order on a route equals departure order, and drawn arc clearance on a route is at least gap >= s0. A caravan whose drawn distance is below 0 is hidden by scale 0 at the route start, and the pick hook skips it while it is hidden.",
+   "traces": [
+    "SB-20",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-74",
+   "text": "The offset is shown only in caravan_near's bands: drawn distance = d_true - w(R)*(d_true - d_vis), with w(R) = 1 - smooth((R - 125)/25), so w is 1 at R <= 125, 0 at R >= 150, and a pure function of the current R; at R 150 and beyond caravans stand on their true places, as today.",
+   "traces": [
+    "SB-20",
+    "SB-06"
+   ]
+  },
+  {
+   "id": "SS-75",
+   "text": "Way side: caravans keep 1.2 m to the right hand of their heading, weighted by 1 - smooth((R - 300)/60) and eased to 0 over the 8 m before and after every bridge or ford span, so the two directions pass side by side and cross one-lane spans on the centre line; lateral offset is a mesh transform only.",
+   "traces": [
+    "SB-20",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-76",
+   "text": "Placement: p = routePos(route, drawn distance); position = p plus the way-side offset; y = roadY(x, z) + 0.12 + sin(drawn distance*0.9)*0.05; rotation.y = atan2(p.tx, p.tz); near beasts bob by the same term with phase 2.1 per slot. Nothing in placement reads ST.t, so a still sim draws still caravans.",
+   "traces": [
+    "SB-20",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-77",
+   "text": "No queue data survives a frame: sets, releases and distances are recomputed each tick from W.agents and W.clock.day. Only pure geometry is memoised (route spans of bridges, fords and toll halts, route keys from W.settlements indices), keyed on the route object and the W.bridges, W.rivers and destination s.wall objects; dropping the memo at any frame changes no drawn place.",
+   "traces": [
+    "SB-20",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-78",
+   "text": "The debug API's queueHash() is the xmur3 digest of every caravan's trip key, drawn distance d_vis rounded to 1 cm and hidden flag, sorted by trip key, taken before the R weighting; it is the same at any frame rate and any partition of whole sim days, because no stage reads dt.",
+   "traces": [
+    "SB-14",
+    "SB-16"
+   ]
+  },
+  {
+   "id": "SS-79",
+   "text": "Accepted differences: a leader's removal on arrival moves its followers forward at once; a lagging drawn caravan may show ambush dust ahead of itself or vanish short of its destination; caravans of different routes on one stretch the same way are spaced only at crossings; on bends the chord gap can fall below the arc gap.",
+   "traces": [
+    "SB-21"
+   ]
+  },
+  {
+   "id": "SS-80",
+   "text": "Rows and devices: with the roads and folk row off the pass sets every caravan mesh to scale 0 and hides the pools at every R (the row is the only write above far's out_R), and the pick hook skips those meshes; device classes never move caravan thresholds or thin strings, since each string is a sim agent; from degradeStep 2 the near pools stop casting shadows.",
+   "traces": [
+    "SB-43",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-81",
+   "text": "The simDays(400) fingerprint is identical with the street view on, off and never loaded: nothing here writes sim state, and ships and hosts are not queued.",
+   "traces": [
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-82",
+   "text": "Gates run on the render clock: the gatehouse step runs after updateSkyAndLight in the same tick and recomputes the drawn dark hour exactly as smooth((_sunDir.dot(_tamarDir) - 0.955)/(0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6); it never reads W.clock.day or W.eclipseUntil.",
+   "traces": [
+    "SB-18",
+    "SB-17"
+   ]
+  },
+  {
+   "id": "SS-83",
+   "text": "Leaf swing is a closed form of the dark hour: shut fraction f = smooth((darkHour - 0.3)/0.2), so the leaves begin to swing at 0.3 and are fully shut while the drawn dark hour is >= 0.5; leaf yaw = (1 - f)*90 degrees from shut.",
+   "traces": [
+    "SB-18",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-84",
+   "text": "Gatehouse: one per gate edge (the s.wall edge whose midpoint bearing is nearest an s.gates bearing, ties to the lower edge index), centred on the edge midpoint and slid along the edge, if needed, until its 14 m width stands at least 4 m clear of every route crossing the edge; two 3 m piers, two 4 m leaves, two watchmen and three lamps (one on each pier, one by the way). If no clear place exists the gatehouse stands with leaves open. No randomness. Caravans never wait for it: the way beside it stays open.",
+   "traces": [
+    "SB-19",
+    "SB-18"
+   ]
+  },
+  {
+   "id": "SS-85",
+   "text": "Gate lamps glow by max(darkHour, SH.uNightG.value) times a flicker 0.9 + 0.1*sin(7*ST.t + 2.4*k) for gate k, on a street-owned unlit material; windows stay as they are.",
+   "traces": [
+    "SB-18",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-86",
+   "text": "Player text is exactly 'the gates shut at the dark hour'. Canon is unconfirmed: a single STREET constant gatesShutAtDarkHour (default true) left false by an owner veto keeps the leaves open and changes nothing else.",
+   "traces": [
+    "SB-18"
+   ]
+  },
+  {
+   "id": "SS-87",
+   "text": "Town gates draw only in T0..T1 with the street view on, arriving and leaving by the T1 pair of /tiers/hysteresis; at most four draw calls and 2,000 triangles per walled settlement in range; the near caravan pools cost at most four calls and 30,240 triangles.",
+   "traces": [
+    "SB-02",
+    "SB-04",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-88",
+   "text": "The cloud deck and its shadows are keyed render only: each cell draws from makeStream(W.seed+':st:cloud_deck:'+cell.id+':'+day) with day = floor(W.clock.day), cached per key; drift comes from ST.t and the sim wind angle.",
+   "traces": [
+    "SB-13",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "SS-89",
+   "text": "Cloud cover and shadow strength follow W.weather.state over clear, overcast, rain, storm and snow; STREET never writes W.weather, W.clock or any other sim field.",
+   "traces": [
+    "SB-29",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-90",
+   "text": "The deck and its shadows draw only with the street view on, the clouds row on and the T2 row on (arrives below R 700, departs at R >= 805); nothing of them shows at R >= 2200.",
+   "traces": [
+    "SB-04",
+    "SB-43",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "SS-91",
+   "text": "The deck eases in over /fade/ms (250 ms) of ST.t on arrival, and a change of day or state crosses over within 250 ms (125 ms out, 125 ms in).",
+   "traces": [
+    "SB-05"
+   ]
+  },
+  {
+   "id": "SS-92",
+   "text": "Puffs are one instanced mesh on a street material, culled by setting visible. Cloud shadows are a shader term installed once on MAT.world and MAT.road from inside STREET, chained after their existing patch, with its own program cache key and zero strength whenever the deck is not drawn; the street's own Lambert materials carry the same term. No fade uniform or discard ever goes on MAT.world.",
+   "traces": [
+    "SB-05",
+    "SB-10",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "SS-93",
+   "text": "Device classes scale the grid by draw_dist_frac and the puffs per cell by instance_frac, and never remove the deck.",
+   "traces": [
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-94",
+   "text": "The shadows row drives shadowsOn, defaults on, and leaves shadows as today while the street view is off.",
+   "traces": [
+    "SB-32",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-95",
+   "text": "While degradeStep >= 3 the shadows row reads \"held off for speed\", re-read live, and keeps its stored choice.",
+   "traces": [
+    "SB-32"
+   ]
+  },
+  {
+   "id": "SS-96",
+   "text": "The weather row has the steps 1, 0.75, 0.5 and 0.25 and changes only the draw range of the 1500 precipitation points (1500, 1125, 750, 375), with no new random numbers; the default step follows the device class.",
+   "traces": [
+    "SB-30",
+    "SB-42",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-97",
+   "text": "The full count is drawn when the street view is off or the T2 row is off.",
+   "traces": [
+    "SB-04",
+    "SB-30",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-98",
+   "text": "Roof masks are not built; this is a recorded gap.",
+   "traces": [
+    "SB-30"
+   ]
+  },
+  {
+   "id": "SS-99",
+   "text": "Fog source is absent: STREET draws no fog and adds no W.weather fog state until the atlas function exists, then copies it and its helpers byte for byte into the STREET namespace; the existing distance fog is untouched.",
+   "traces": [
+    "SB-31"
+   ]
+  },
+  {
+   "id": "SS-100",
+   "text": "Layer rows are one master row 'street' (default off) and sub-rows 'roads and folk', 'clouds', 'weather', 'shadows'; no new keys, and the keydown handler is byte-identical.",
+   "traces": [
+    "SB-33"
+   ]
+  },
+  {
+   "id": "SS-101",
+   "text": "The rows are built in #ovMenu outside #overlayRow, styled for both menu layouts, at least 44 CSS px tall on a coarse pointer, never floating.",
+   "traces": [
+    "SB-33"
+   ]
+  },
+  {
+   "id": "SS-102",
+   "text": "With street off the sub-rows are disabled and every existing class draws as today.",
+   "traces": [
+    "SB-43",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-103",
+   "text": "'roads and folk' off omits crowds and caravan strings and hides caravan, ship and host meshes by scale 0; the pick hook skips any mesh the street has hidden, so a hidden caravan, ship or host cannot be picked.",
+   "traces": [
+    "SB-43",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-104",
+   "text": "The weather row has four steps that set only the draw range of the 1500 points, starts at the device class's step, and applies only with street on and the T2 row on.",
+   "traces": [
+    "SB-30",
+    "SB-42",
+    "SB-04",
+    "SB-02"
+   ]
+  },
+  {
+   "id": "SS-105",
+   "text": "The shadows row writes shadowsOn, defaults on, and is disabled reading 'held off for speed' while degradeStep >= 3, re-read live.",
+   "traces": [
+    "SB-32"
+   ]
+  },
+  {
+   "id": "SS-106",
+   "text": "Both seed parse sites anchor to (?:^#|&)s=, and existing links parse as before.",
+   "traces": [
+    "SB-34"
+   ]
+  },
+  {
+   "id": "SS-107",
+   "text": "All seven #s= writers keep every other hash param, boot and the copied link included.",
+   "traces": [
+    "SB-34"
+   ]
+  },
+  {
+   "id": "SS-108",
+   "text": "'street' is the only new hash param, on only for street=1, read at boot and on every hashchange.",
+   "traces": [
+    "SB-34",
+    "SB-33"
+   ]
+  },
+  {
+   "id": "SS-109",
+   "text": "notices= is read only after the anchored parser is in place.",
+   "traces": [
+    "SB-34",
+    "SB-35"
+   ]
+  },
+  {
+   "id": "SS-110",
+   "text": "shut_way and muster_day draw only from a tidings snapshot, in the annals-notices/1 form or the committed sample form, never from sim state.",
+   "traces": [
+    "SB-35",
+    "SB-45"
+   ]
+  },
+  {
+   "id": "SS-111",
+   "text": "A snapshot is at most 256 KB and 200 entries, each checked alone, strings set through textContent, nothing written to the console.",
+   "traces": [
+    "SB-35"
+   ]
+  },
+  {
+   "id": "SS-112",
+   "text": "The sim keeps the last snapshot that passed; a kept one reads 'last cried, <n> A.B.' from its own cried_ab, is never shown as current, and no date comes from the device clock; with none the line reads 'No tidings have been cried.'.",
+   "traces": [
+    "SB-35",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-113",
+   "text": "With street off and no notices param nothing about tidings is read, fetched or shown.",
+   "traces": [
+    "SB-35",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-114",
+   "text": "Tidings draw only in the Epēshu window, snapped to a sim gate, bridge, ford, road or settlement; another world lists them and draws nothing.",
+   "traces": [
+    "SB-35",
+    "SB-24"
+   ]
+  },
+  {
+   "id": "SS-115",
+   "text": "Tidings props are presentation only: caravans still pass, the way stays clear, no W field is written, and their places and counts draw no number.",
+   "traces": [
+    "SB-35",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-116",
+   "text": "Player text says 'the herald's tidings', 'shut ways' and 'muster days', and sits in the chronicle sheet, never a new floating panel.",
+   "traces": [
+    "SB-37",
+    "SB-35"
+   ]
+  },
+  {
+   "id": "SS-117",
+   "text": "With the street layer on, at the desktop class, every frozen view SV1 to SV9 reads at or under its /caps entry in calls, tris, objects, quads_per_frame, built_tris_per_frame and resident_tris. The figures are whole-number counts under the virtual clock, never wall-clock times.",
+   "traces": [
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-118",
+   "text": "Far quiet: SV5 and SV9 with the layer on equal the street-off reading of the same build in calls, tris, geometries, textures and objects, and read 0 for quads_per_frame, built_tris_per_frame and resident_tris after a fresh load. At R >= 2200 no street object is attached to the scene, and no street pool, geometry or material is made before a piece first needs it.",
+   "traces": [
+    "SB-04",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-119",
+   "text": "With the layer off, every view equals the street-off reference exactly, stats().objects is 0, nothing is queued or built, and the keys of ANNALS.stats() are unchanged. Street figures are reported only under ANNALS.street.",
+   "traces": [
+    "SB-02",
+    "SB-33",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-120",
+   "text": "quads_per_frame and built_tris_per_frame are the largest number of quad jobs started, and of street triangles built, in any one frame from camera placement to the end of the settle. resident_tris is the triangles held by all built street pieces, drawn or not, at the settled frame.",
+   "traces": [
+    "SB-08",
+    "SB-09",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-121",
+   "text": "The build queue obeys both the view figure in /caps and the device class budget, so the lower of the two binds. When a piece would pass the resident limit and nothing can be evicted, the coarse piece stays drawn and the refused job does not count as pending.",
+   "traces": [
+    "SB-08",
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-122",
+   "text": "Every device class is measured. A class other than desktop adds no more than the view's tier allowance over its own street-off reading of the same view, stays within that class's calls_cap, tris_cap, max_jobs_frame, tri_cap_frame and resident_bytes, and leaves the far views identical to its street-off reading.",
+   "traces": [
+    "SB-38",
+    "SB-39",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-123",
+   "text": "Counts are the only sandbox evidence of cost. The desktop default flip waits for the owner's desktop device run and the phone flip for the owner's separate real-phone run; neither run stands in for the other.",
+   "traces": [
+    "SB-39"
+   ]
+  },
+  {
+   "id": "SS-124",
+   "text": "ANNALS.street exists as soon as the STREET block has loaded, on or off, and has the members on, set, stats, settledHash, queueHash, parseHash and pinDegrade.",
+   "traces": [
+    "SB-33"
+   ]
+  },
+  {
+   "id": "SS-125",
+   "text": "Reading on, stats, settledHash, queueHash or parseHash builds nothing, moves nothing, draws from no seeded stream, reads no wall clock and writes no sim field.",
+   "traces": [
+    "SB-14",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "SS-126",
+   "text": "stats().pending counts quad jobs still to be started plus pieces whose ease is below 1; a settled view reads 0 within its settle frames.",
+   "traces": [
+    "SB-05",
+    "SB-08"
+   ]
+  },
+  {
+   "id": "SS-127",
+   "text": "settledHash() is a function of what the layer draws in the current frame only: two runs with the same seed, sim day, camera and device class give the same string, whatever pieces the cache holds out of sight.",
+   "traces": [
+    "SB-13",
+    "SB-14",
+    "SB-16"
+   ]
+  },
+  {
+   "id": "SS-128",
+   "text": "queueHash() is a function of the sim day and the caravans alone: after the same presentation time at 30 and at 60 virtual frames a second it gives the same non-empty string.",
+   "traces": [
+    "SB-20",
+    "SB-22"
+   ]
+  },
+  {
+   "id": "SS-129",
+   "text": "parseHash(hash) runs the same anchored expressions that boot and the hash-change listener run, on the string given, and changes neither the address nor the world.",
+   "traces": [
+    "SB-34"
+   ]
+  },
+  {
+   "id": "SS-130",
+   "text": "pinDegrade(n) holds the ladder rung, the last-seen rung and degradeStep together at n, through frames and through a forge, until pinDegrade(null) releases them.",
+   "traces": [
+    "SB-32",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-131",
+   "text": "Every measured view pumps its full 600 frames with the layer on as with it off, so that both readings are taken at the same virtual time.",
+   "traces": [
+    "SB-16",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-132",
+   "text": "The measuring tool is extended, never broken: each existing flag and output field keeps its meaning, the added flags are those in /probe/flags_added, and views, baseline and fingerprints stay as they are.",
+   "traces": [
+    "SB-38",
+    "SB-39"
+   ]
+  },
+  {
+   "id": "SS-133",
+   "text": "A forge releases every street geometry and instanced buffer, so the geometry count after a reseed round trip returns to what it was before.",
+   "traces": [
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-134",
+   "text": "Street shadow casters are reported in stats().shadow_casters, apart from calls and tris, which leave out the shadow pass.",
+   "traces": [
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-135",
+   "text": "Every street value is keyed-hash or sim-read-only; the street adds no sim state, writes no W field and keeps all its state in the STREET closure.",
+   "traces": [
+    "SB-13",
+    "SB-15",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "SS-136",
+   "text": "The block's one makeStream call is makeStream(W.seed+':st:'+cls+':'+id+':'+day) inside one helper; ids are :-free strings stable for the world's life (b.xz = rounded x,z, s.idx = index in W.settlements); the day term is 0, floor(a.departDay) or floor(W.clock.day) by class as the bible sets it.",
+   "traces": [
+    "SB-13"
+   ]
+  },
+  {
+   "id": "SS-137",
+   "text": "The key cache stores derived records, never a half-drawn stream: a miss draws the whole record from a fresh stream in fixed code order; the cache is evicted with its quad and cleared at a forge, so a rebuild after eviction or context loss is identical.",
+   "traces": [
+    "SB-09",
+    "SB-13",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-138",
+   "text": "ST.t += dt in STREET.frame is the only street clock; a drawn position is a pure function of keys, sim-read state, ST.t and the camera; the queue keeps no cache across frames and the IDM is never integrated.",
+   "traces": [
+    "SB-14",
+    "SB-17",
+    "SB-20",
+    "SB-22"
+   ]
+  },
+  {
+   "id": "SS-139",
+   "text": "The block never contains a name in /determinism/forbidden; a hook line never adds one.",
+   "traces": [
+    "SB-14",
+    "SB-22",
+    "SB-26",
+    "SB-31",
+    "SB-40",
+    "SB-08"
+   ]
+  },
+  {
+   "id": "SS-140",
+   "text": "Street writes are only the eight listed under /determinism; W.agents is never reordered, filtered or spliced; MAT.world and MAT.road receive only the cloud-shadow term, never a fade uniform or discard.",
+   "traces": [
+    "SB-15",
+    "SB-20",
+    "SB-05",
+    "SB-30",
+    "SB-32"
+   ]
+  },
+  {
+   "id": "SS-141",
+   "text": "The town gate leaves read the dark hour recomputed in STREET.frame from _sunDir and _tamarDir of the same frame; never W.clock.day, never the omen eclipse.",
+   "traces": [
+    "SB-18",
+    "SB-17"
+   ]
+  },
+  {
+   "id": "SS-142",
+   "text": "The simDays(400) fingerprint sha256 is identical with the street view on, off and never loaded, under ?dc=desktop, ?dc=tablet and ?dc=phone, and across a context loss, at speed 0 with integer chunks.",
+   "traces": [
+    "SB-15",
+    "SB-16",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-143",
+   "text": "One /* STREET */ ... /* /STREET */ block sits directly above // ---------- boot ----------, inside the sim IIFE, with const STREET its only top-level binding; it builds nothing at evaluation and sets window.ANNALS.street.",
+   "traces": [
+    "SB-41"
+   ]
+  },
+  {
+   "id": "SS-144",
+   "text": "Exactly the thirteen declared hook lines carry /*ST-HOOK*/; they land with the block skeleton in S0; replacing hooks swap one whole line and keep its indentation; inserting hooks go directly below the one line holding their anchor.",
+   "traces": [
+    "SB-41"
+   ]
+  },
+  {
+   "id": "SS-145",
+   "text": "Both seed parse sites use (?:^#|&)s=; every seed writer keeps the other params (boot and copy link in place, the five forge-preceded writers through the forge hook); a change to street= or notices= alone does not re-fly the goto; the pick loop skips a mesh the street has hidden.",
+   "traces": [
+    "SB-34",
+    "SB-33"
+   ]
+  },
+  {
+   "id": "SS-146",
+   "text": "The forge hook runs before the forging guard: it always keeps the hash params and releases street resources (InstancedMesh.dispose() included) only when no forge is already running.",
+   "traces": [
+    "SB-09",
+    "SB-34"
+   ]
+  },
+  {
+   "id": "SS-147",
+   "text": "The capture hooks record each building's variant and dims under b.xz at append time, draw no randomness and write nothing on the building or the variant; near meshes of a rebuilt settlement go stale.",
+   "traces": [
+    "SB-12",
+    "SB-26"
+   ]
+  },
+  {
+   "id": "SS-148",
+   "text": "The agents hook runs after updateAgents() and updateArmies() and before updateCamera; the frame hook runs after updateLOD() and before renderer.render, calling camera.updateMatrixWorld() before its frustum work.",
+   "traces": [
+    "SB-15",
+    "SB-10",
+    "SB-20"
+   ]
+  },
+  {
+   "id": "SS-149",
+   "text": "pinDegrade(n) holds LAD.step, DEV.seen and degradeStep together through the ladder and through a forge; with no pin the ladder lines behave as the originals.",
+   "traces": [
+    "SB-32",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-150",
+   "text": "With the street view off and no pin, every hook is the original statement or an immediate return, except the forge hook's hash keep, the frame hook's one-time build of the layer rows and its restore of today's state after a switch-off; with the street view never turned on, no street mesh, material, texture, pool or stream record is built.",
+   "traces": [
+    "SB-02",
+    "SB-04",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-151",
+   "text": "All thirteen static checks print OK after every street change to index.html; the keydown handler stays byte-identical and the atlas, docs/filigree/ and tools/filigree-* stay untouched.",
+   "traces": [
+    "SB-33",
+    "SB-41"
+   ]
+  },
+  {
+   "id": "SS-152",
+   "text": "The measuring tool tools/street-probe.js gains one value flag, --check <name>, in slice S0: it takes the measurements that name calls for, prints exactly one line to stdout (progress goes to stderr), accepts --cdn-dir and --port beside it, and writes nothing inside the repository. A name whose subject arrives in a later slice is added by the work that adds the subject.",
+   "traces": [
+    "SB-38",
+    "SB-16"
+   ]
+  },
+  {
+   "id": "SS-153",
+   "text": "Every slice S0 to S4 runs the twelve shared checks; S0 adds the hash table, S1 the fade, swaps and paths checks, S3 the frame-rate, spacing and caravan-tier checks, S4 the cloud, shadows-row, weather-dial, tidings and folk-row checks. A check keeps the same command and expected output in every slice.",
+   "traces": [
+    "SB-15",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "SS-154",
+   "text": "A check reads only counts, hashes, booleans and static text taken at speed 0 under the virtual clock, on integer or cumulative day targets. No check reads a wall clock, an unseeded number or a frame rate; device frame rates are recorded by the owner-run device pass alone.",
+   "traces": [
+    "SB-16",
+    "SB-38",
+    "SB-39"
+   ]
+  },
+  {
+   "id": "SS-155",
+   "text": "The reference record is docs/street/state/3-build/off-ref.json when that file exists, else docs/street/gates/baseline.json. Fingerprints compare with fingerprint.<seed>.plain through the sha256 field of each run, never with the walk field of the baseline.",
+   "traces": [
+    "SB-15",
+    "SB-16"
+   ]
+  },
+  {
+   "id": "SS-156",
+   "text": "The 400-day fingerprint of both seeds is equal with the street view never loaded, off, on, on during the camera walk, on under the phone class and on under the tablet class.",
+   "traces": [
+    "SB-15",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-157",
+   "text": "With street=0 the nine views repeat the reference calls, tris, geoms, textures and objects exactly, under the phone and tablet classes street=0 equals a load without the param, and at SV5 and SV9 street=1 equals street=0.",
+   "traces": [
+    "SB-04",
+    "SB-42",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-158",
+   "text": "With street=1 every view stays within /caps/<SVn>/on for every key listed there; a missing reading counts as over the cap.",
+   "traces": [
+    "SB-38",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "SS-159",
+   "text": "The STREET block names no clock or unseeded random source and no sim generator, and every line that calls makeStream carries the :st: key on that same line. A missing or doubled block fails both static checks.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-160",
+   "text": "Every instanced mesh in the scene carries instanceColor, and every slot of a street-owned instanced mesh is written up to its capacity.",
+   "traces": [
+    "SB-11"
+   ]
+  },
+  {
+   "id": "SS-161",
+   "text": "Outside the STREET block only declared hook lines change, the keydown handler and the stats keys stay as they are, the filigree anchors resolve outside the block, and no street marker appears under maps-site, docs/filigree or tools/filigree-*.",
+   "traces": [
+    "SB-33",
+    "SB-41"
+   ]
+  },
+  {
+   "id": "SS-162",
+   "text": "Both seeds load and run with no console or page error, street off and on, desktop, tablet and phone; only the aborted font hosts are left out.",
+   "traces": [
+    "SB-28",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "SS-163",
+   "text": "Both seed parse sites are anchored, every row of /hash/table parses as written, and a seed written through ANNALS.seed keeps street=1.",
+   "traces": [
+    "SB-34"
+   ]
+  },
+  {
+   "id": "SS-164",
+   "text": "No class pops in within one virtual step, every ease ends within /fade/ms (at most 250), each tier threshold swaps once in and once out, and the three camera paths hold the build, reuse, return and per-frame budgets, the phone and tablet budgets included.",
+   "traces": [
+    "SB-05",
+    "SB-06",
+    "SB-08",
+    "SB-09"
+   ]
+  },
+  {
+   "id": "SS-165",
+   "text": "Queue positions hash the same at 30 and 60 virtual frames a second, no drawn caravan stands closer than /traffic/s0 to the one ahead or passes its true place, and the far, mid and near caravan tiers each swap once in and once out.",
+   "traces": [
+    "SB-06",
+    "SB-20",
+    "SB-22"
+   ]
+  },
+  {
+   "id": "SS-166",
+   "text": "Clouds repeat within a sim day, differ the next and follow the weather; the shadows row kills the shadow pass when off and reads held off for speed at degradeStep 3; the weather dial draws 1500, 1125, 750 and 375 points; the fixture tidings draw one way barrier and one muster, and none when not loaded.",
+   "traces": [
+    "SB-29",
+    "SB-30",
+    "SB-32",
+    "SB-35"
+   ]
+  },
+  {
+   "id": "SS-167",
+   "text": "With the roads and folk row off the caravan, caravan_near, ship, army and crowd counts at SV1 and SV4 are 0; with it on those views are within their caps and show folk at SV1 and caravans at SV4; the fingerprint is the reference either way.",
+   "traces": [
+    "SB-15",
+    "SB-38",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "SS-168",
+   "text": "The T0-only elements, the plank lines and shutters of /facades and the kerb joints of /surface, follow the T0 presence row (in 40, out 46), never the quad level. They lie in each detail piece's fine mesh, wanted only while the T0 row is on, which eases in over /fade/ms from the row's arrival or from the frame it is first attached while the row is on, and is hidden the frame the row departs. A T0 quad adds, removes and recolours nothing: it carries only finer sampling of ink its parent already draws.",
+   "traces": [
+    "SB-02",
+    "SB-05",
+    "SB-06",
+    "SB-07"
+   ]
+  },
+  {
+   "id": "SS-169",
+   "text": "Street draws do not depend on the quad level. street_quad draws come from the record keyed by the quad id of the containing T2 quad, one value per segment in that quad's draw order; street_ground draws from the record keyed by the quad id of the containing detail piece, sixteen per segment and one per cell in the piece's draw order. A finer quad reads its segments' and cells' values from those records by their index there, so an instant split or merge lays the same jitter, ruts, kerb tones and paving.",
+   "traces": [
+    "SB-07",
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-170",
+   "text": "The block may call the sim's xmur3 as the string hash of settledHash and queueHash. It defines no xmur3, sfc32 or mulberry32 of its own (no function, const, let, var, property or method of those names) and never calls sfc32 or mulberry32; its one stream is the key idiom.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "SS-171",
+   "text": "The tablet class is counted like the others: forced with ?dc=tablet at 1280x720 and device scale factor 1, it is held to the desktop rows of /caps, its paths to its own per-frame figures of /device_classes, and the fingerprint, street-off identity and console hold under it.",
+   "traces": [
+    "SB-39",
+    "SB-42"
+   ]
+  }
+ ],
+ "tiers": {
+  "bands": [
+   {
+    "tier": "T0",
+    "R_min": 9,
+    "R_max": 40
+   },
+   {
+    "tier": "T1",
+    "R_min": 40,
+    "R_max": 150
+   },
+   {
+    "tier": "T2",
+    "R_min": 150,
+    "R_max": 700
+   },
+   {
+    "tier": "T3",
+    "R_min": 700,
+    "R_max": 2400
+   },
+   {
+    "tier": "T4",
+    "R_min": 2400,
+    "R_max": 11001
+   }
+  ],
+  "refine": {
+   "kind": "sse",
+   "target_px": 16,
+   "geom_err_m": {
+    "T0": 0.17,
+    "T1": 0.75,
+    "T2": 2.83,
+    "T3": 13.2,
+    "T4": 45.3
+   }
+  },
+  "hysteresis": [
+   {
+    "tier": "T0",
+    "in_R": 40,
+    "out_R": 46
+   },
+   {
+    "tier": "T1",
+    "in_R": 150,
+    "out_R": 172
+   },
+   {
+    "tier": "T2",
+    "in_R": 700,
+    "out_R": 805
+   }
+  ]
+ },
+ "fade": {
+  "ms": 250,
+  "method": "dither"
+ },
+ "stream": {
+  "max_jobs_frame": 6,
+  "tri_cap_frame": 48000,
+  "resident_tris": 480000,
+  "lru": "map",
+  "cull": "sphere"
+ },
+ "device_classes": {
+  "desktop": {
+   "inputs": {
+    "dc": "desktop",
+    "auto": "chosen when the phone rule does not hold",
+    "source": "index.html :: function chooseDevice(){",
+    "rule_source": "index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');",
+    "pixel_ratio_source": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);",
+    "ladder_source": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
+   },
+   "pixel_ratio": 2,
+   "max_jobs_frame": 6,
+   "tri_cap_frame": 48000,
+   "resident_bytes": 96000000,
+   "calls_cap": 30,
+   "tris_cap": 300000,
+   "ladder_floor_fps": 42,
+   "ladder_floor_step": 0,
+   "instance_frac": 1,
+   "draw_dist_frac": 1,
+   "weather_step": 1
+  },
+  "phone": {
+   "inputs": {
+    "dc": "phone",
+    "auto": "coarse pointer and short side of the viewport at most 600 CSS px",
+    "min_side_css_px": 600,
+    "frame_cap_fps": 30,
+    "counted_viewport": "390x664",
+    "counted_pixel_ratio": 1.6,
+    "source": "index.html :: function chooseDevice(){",
+    "rule_source": "index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');",
+    "pixel_ratio_source": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);",
+    "frame_cap_source": "index.html :: const frameCapFor = (cls, step) => cls === 'phone' ? (step > 3 ? 20 : 30) : 0;",
+    "ladder_source": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
+   },
+   "pixel_ratio": 1.6,
+   "max_jobs_frame": 3,
+   "tri_cap_frame": 24000,
+   "resident_bytes": 48000000,
+   "calls_cap": 16,
+   "tris_cap": 150000,
+   "ladder_floor_fps": 27,
+   "ladder_floor_step": 2,
+   "instance_frac": 0.5,
+   "draw_dist_frac": 0.7,
+   "weather_step": 0.5
+  },
+  "tablet": {
+   "inputs": {
+    "dc": "tablet",
+    "auto": "never chosen automatically; forced only",
+    "source": "index.html :: function chooseDevice(){",
+    "settings_source": "index.html :: // Presentation only: never the seed, the seeded streams or instance counts. Tablet takes desktop settings.",
+    "pixel_ratio_source": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);"
+   },
+   "pixel_ratio": 2,
+   "max_jobs_frame": 6,
+   "tri_cap_frame": 48000,
+   "resident_bytes": 96000000,
+   "calls_cap": 30,
+   "tris_cap": 300000,
+   "ladder_floor_fps": 42,
+   "ladder_floor_step": 0,
+   "instance_frac": 1,
+   "draw_dist_frac": 1,
+   "weather_step": 1
+  }
+ },
+ "facades": {
+  "classes": {
+   "facade_detail": {
+    "bands": "T0..T1: the T1 row (arrives below R 150, departs at R >= 172)",
+    "key": "st:facade_detail:b.xz:0",
+    "day": 0
+   },
+   "marble_facade": {
+    "bands": "T0..T1: the T1 row (arrives below R 150, departs at R >= 172)",
+    "key": "st:marble_facade:b.xz:0",
+    "day": 0,
+    "scope": "Epēshu only"
+   },
+   "landmark_facade": {
+    "bands": "T0..T2: the T2 row (arrives below R 700, departs at R >= 805)",
+    "key": null,
+    "scope": "Epēshu only"
+   }
+  },
+  "detail_piece": {
+   "side_m": 140.625,
+   "grid": "9000/64, aligned to the world square: the T1 level of the street quadtree",
+   "quad_id": "the six-step quadtree path of the piece from the world root, one digit 0..3 per step (x half + 2 * z half)",
+   "content": "the trodden band, facade detail, marble skin and street ground of the piece, merged into one mesh",
+   "t0_level": "a T0 quarter carries its parent's content for the quarter, read from the same records, with finer ground sampling only; it adds, removes and recolours nothing",
+   "fine_mesh": "the T0-only elements of the piece (plank lines, shutters, kerb joints) in a second mesh, id the piece id followed by f; wanted only while the T0 row (in 40, out 46) is on and the piece or its T0 quarters are drawn, whatever the quad level; built in jobs of at most 8000 triangles from the piece's records, queued as level T0, held and evicted with its piece, one leaf toward the stream bounds, at most 24000 triangles; its own fading group, easing in over /fade/ms from the row's arrival or its first attach while the row is on, hidden the frame the row departs"
+  },
+  "detail_disc": {
+   "centre": "CAM.focus",
+   "radius": "draw_dist_frac * (1.5*R + 30)",
+   "rule": "while the T1 row is on, every detail piece that meets the disc is wanted; pieces are taken nearest the focus first, after the focus ground quad, within the stream leaf bound floor(calls_budget/2), and attached in that order while the drawn leaves stay within floor(2*tris_budget/3) triangles"
+  },
+  "capture": {
+   "call": "STREET.capture(s, b, v)",
+   "placement": "hook line H02, replacing the variant pick inside buildSettlementMeshes; hook line H01 opens a fresh capture map for the settlement",
+   "store": "per settlement (a WeakMap keyed by the settlement record), a Map from b.xz to {x, z, t, tier, ry, sc, dims, gb}; no field of b, v or W is written",
+   "base": "buildingGroundY(b.x, b.z), recomputed in the block: a pure read of hAt",
+   "sources": [
+    "index.html :: const v = archVariant(b.t, b.tier, rng);",
+    "index.html :: const gy = buildingGroundY(b.x, b.z);",
+    "index.html :: return mn + 0.06;"
+   ]
+  },
+  "openings": {
+   "rule": "door and window quads are the runs of six vertices in v.gb whose colour equals PAL.door or PAL.window exactly",
+   "sources": [
+    "index.html :: door: 0x4a3826, window: 0x2f2b26,",
+    "index.html :: function addDoor(gb, x, wallZ, hgt){",
+    "index.html :: function gbWindow(gb, x, y, z, w, h, nx, nz, glowPhase){",
+    "index.html :: function buildArch(t, tier, rng){"
+   ]
+  },
+  "exclude_archetypes": [
+   "WALL",
+   "TOWER",
+   "GRANARY"
+  ],
+  "wall_box": "the first 30 vertices of v.gb (the first box appended) give the wall footprint and wall height wh; the first vertex colour is the wall base colour",
+  "elements_m": {
+   "jamb": {
+    "w": 0.12,
+    "proud": 0.1,
+    "h": "door top"
+   },
+   "lintel_door": {
+    "w": "door width + 0.4",
+    "h": 0.18,
+    "proud": 0.14
+   },
+   "plank_line": {
+    "count": "3 or 4",
+    "w": 0.03,
+    "offset_from_wall": 0.05,
+    "colour": "PAL.door * 0.75",
+    "row": "T0"
+   },
+   "sill": {
+    "w": "window width + 0.2",
+    "h": 0.08,
+    "proud": 0.12
+   },
+   "lintel_window": {
+    "w": "window width + 0.2",
+    "h": 0.1,
+    "proud": 0.08
+   },
+   "shutter": {
+    "w": 0.3,
+    "h": "window height",
+    "offset_from_wall": 0.06,
+    "chance": "0.33 * instance_frac",
+    "row": "T0"
+   },
+   "plinth": {
+    "y0": 0,
+    "h": 0.35,
+    "proud": 0.05,
+    "colour": "wall base * 0.80"
+   },
+   "eaves_course": {
+    "y": "wh - 0.14",
+    "h": 0.12,
+    "proud": 0.05,
+    "tiers": [
+     2,
+     3
+    ]
+   },
+   "door_head_course": {
+    "y": "door top + 0.18",
+    "h": 0.12,
+    "proud": 0.05,
+    "tiers": [
+     3
+    ]
+   },
+   "withy_bands": {
+    "y": [
+     0.9,
+     1.7
+    ],
+    "h": 0.08,
+    "proud": 0.03,
+    "tiers": [
+     1
+    ],
+    "colour": "PAL.wattle * 0.80"
+   },
+   "cut_clearance": 0.1
+  },
+  "trim_colour_by_building_tier": {
+   "1": "PAL.timber",
+   "2": "PAL.timber",
+   "3": "PAL.stoneWall2 * 1.08"
+  },
+  "draws": {
+   "facade_detail": "eight values in fixed order: d0 plank count, d1 shutter side, d2..d7 shutter chance for window index mod 6",
+   "marble_facade": "two values: m0 tone (below 0.6 marble, else marble2), m1 jitter 1 +/- 0.03",
+   "sources": [
+    "index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }"
+   ]
+  },
+  "marble": {
+   "who": "tier 3 records of Epēshu's own s.buildings, except WALL, TOWER, KEEP and GRANARY",
+   "epeshu_is": "the settlement whose templeName is the Blue Temple of Thobrauk",
+   "palette": {
+    "marble": "#e6e4de",
+    "marble2": "#d9d8d3",
+    "marble_trim": "#f2f0ea"
+   },
+   "skin": "copy each triangle of v.gb whose face normal has |ny| < 0.1 and whose colour is wall base * f (each channel within 1e-6), push it 0.02 m along its normal, colour it chosen marble * jitter * f",
+   "face_factors": [
+    1,
+    0.95,
+    0.97,
+    0.91,
+    0.96,
+    0.864,
+    0.94,
+    0.893,
+    0.9118,
+    0.8554,
+    0.846
+   ],
+   "smithy_factor": 0.8,
+   "trim": "jambs, lintels, sills, courses take marble_trim; the plinth takes marble2",
+   "sources": [
+    "index.html :: if(d.templeName) s.templeName = d.templeName; if(d.cityLabels) s.cityLabels = d.cityLabels;",
+    "index.html :: templeName:'the Blue Temple of Thobrauk',",
+    "index.html :: const cw = wallColFor(tier, rng), cr = roofColFor(tier, rng);",
+    "index.html :: const key = t*10+tier;"
+   ]
+  },
+  "landmark": {
+   "name": "the Blue Temple of Thobrauk",
+   "when": "a settlement has templeName the Blue Temple of Thobrauk and a Wood Quay city label",
+   "site": {
+    "x": "s.x + quay.dx",
+    "z": "s.z + quay.dz - 30",
+    "floor_y": "max(SEA_Y + 1.6, highest hAt of a 5 by 5 spread over the precinct + 0.1)",
+    "footing_bottom_y": "lowest hAt of the same spread - 0.5"
+   },
+   "precinct_m": {
+    "w": 24,
+    "d": 24,
+    "parapet_h": 1.1,
+    "parapet_t": 0.5,
+    "opening_south_x": [
+     8.5,
+     11.5
+    ]
+   },
+   "hall_m": {
+    "long_wing": {
+     "cx": -4,
+     "cz": -1,
+     "w": 5,
+     "d": 18,
+     "wall_h": 6,
+     "roof_rise": 2.6,
+     "ridge": "north-south"
+    },
+    "short_arm": {
+     "cx": 2,
+     "cz": 5.5,
+     "w": 7,
+     "d": 5,
+     "wall_h": 5,
+     "roof_rise": 2.2,
+     "ridge": "east-west"
+    }
+   },
+   "drum_m": {
+    "cx": 2,
+    "cz": -2,
+    "r": 1.6,
+    "h": 1.2,
+    "sides": 9
+   },
+   "columns_m": {
+    "r": 0.28,
+    "h": 4,
+    "sides": 6,
+    "at": [
+     [
+      -0.9,
+      -6
+     ],
+     [
+      -0.9,
+      -2
+     ],
+     [
+      0.5,
+      2.3
+     ],
+     [
+      3.5,
+      2.3
+     ]
+    ]
+   },
+   "door_m": {
+    "face": "south face of the short arm",
+    "w": 2.2,
+    "h": 2.8
+   },
+   "windows": {
+    "west_of_long_wing": 5,
+    "east_of_long_wing": 3,
+    "w": 0.45,
+    "h": 1.5,
+    "glow_phase": 0.7
+   },
+   "causeway_m": {
+    "w": 2.4,
+    "from": "local (10, 12)",
+    "bearing": "south-east",
+    "step": 2,
+    "max": 80,
+    "to": "first point with waterMask 0 and hAt >= 0.6; none found: no causeway",
+    "end_y": "hAt + 0.3"
+   },
+   "palette": {
+    "wall": "#e6e4de",
+    "trim": "#f2f0ea",
+    "roof": "#2f5d8c",
+    "ridge": "#244a73",
+    "precinct_floor": "#b9c8a2",
+    "footing": "PAL.stoneWall2",
+    "planks": "PAL.timber"
+   },
+   "shadow": {
+    "cast": true,
+    "receive": true
+   },
+   "tri_max": 1200,
+   "sources": [
+    "index.html :: templeName:'the Blue Temple of Thobrauk',",
+    "index.html :: {name:'Wood Quay', dx:-95, dz:-150},",
+    "index.html :: if(d.templeName) s.templeName = d.templeName; if(d.cityLabels) s.cityLabels = d.cityLabels;",
+    "index.html :: const SEA_Y = 0;",
+    "index.html :: W.waterMask = new Uint8Array(N*N);",
+    "index.html :: function hAt(x,z){"
+   ]
+  },
+  "mesh": {
+   "per_piece": "one merged non-instanced mesh per detail piece holding the trodden band, facade detail, marble skin and street ground",
+   "material": "the street detail material: vertex-colour Lambert with the world shader patch and the street fade, polygonOffset factor -4 units -4, its own program cache key",
+   "shadow": {
+    "cast": false,
+    "receive": true
+   },
+   "culling": "visible from Frustum.intersectsSphere on the piece sphere (cx, hAt(cx,cz), cz), radius 0.7072*side + (hmax-hmin)/2 + 20",
+   "instancing": "none; any InstancedMesh added later on MAT.world carries instanceColor, written for every slot at creation",
+   "stale_when": {
+    "meshHi": "a settlement whose centre is within 2 * s.R of the piece has a meshHi other than the one recorded at build: dispose the piece mesh that frame and queue it at the head",
+    "roadsMesh": "W.roadsMesh is not the one recorded: queue the piece and keep the old mesh until the new one is ready"
+   },
+   "sources": [
+    "index.html :: function patchWorldMaterial(mat){",
+    "index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);",
+    "index.html :: function gbAppend(dst, src, x, y, z, ry, s){",
+    "index.html :: W.roadsMesh = mesh;"
+   ]
+  },
+  "limits": {
+   "tri_per_building": 600,
+   "tri_per_piece": 90000,
+   "leaves_drawn": "floor(calls_budget/2) ground quads, detail pieces and fine meshes together: 15 desktop at T0 and T1, 8 phone",
+   "tri_drawn_leaves": "floor(2*tris_budget/3): 200000 desktop at T0 and T1, 100000 phone"
+  }
+ },
+ "surface": {
+  "class": "street_ground",
+  "bands": "T0..T1: the T1 row (arrives below R 150, departs at R >= 172)",
+  "key": "st:street_ground:quad.id:0",
+  "covers": [
+   "settlement street ribbons",
+   "road ribbons outside settlements",
+   "bridge decks",
+   "market quarters of towns and capitals",
+   "doorsteps"
+  ],
+  "segments": {
+   "rule": "resample each polyline every 8 m as the ribbon does; a segment belongs to the piece that holds its midpoint; wet segments (waterMask 1, 2 or 3) get no detail",
+   "sources": [
+    "index.html :: function ribbonInto(gb, ptsIn, w, ramp, yOff){",
+    "index.html :: const pts = resample(ptsIn, 8);",
+    "index.html :: s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));",
+    "index.html :: const flush = ()=>{ if(run.length>1) ribbonInto(gb, run, rd.major?7.8:6.0, PAL.roadDirt, 0.50); run = []; };",
+    "index.html :: if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){ skip=true; break; }"
+   ]
+  },
+  "ruts": {
+   "offset_m": 0.75,
+   "w": 0.18,
+   "piece_m": 2,
+   "gap_chance": 0.25,
+   "colour": "ribbon ramp low colour * 0.70",
+   "where": "streets, roads, bridge decks",
+   "sources": [
+    "index.html :: gbBoxRot(gb, ex.x, ex.z, ey.x, ey.z, deckY-0.7, 0.7, 5.8, stone, shade(stone,1.08));"
+   ]
+  },
+  "kerbs": {
+   "capital": {
+    "w": 0.22,
+    "top": 0.12,
+    "colour": "PAL.stoneWall2"
+   },
+   "town": {
+    "w": 0.16,
+    "top": 0.08,
+    "colour": "PAL.rock low"
+   },
+   "village": "none",
+   "stone_m": "2 / instance_frac",
+   "joint_m": 0.04,
+   "jitter": 0.05,
+   "lateral": "half street width - half kerb width, both sides",
+   "omit": "a stone whose centre is within half width + 0.1 m of another street centreline of the same settlement",
+   "where": "streets only",
+   "joints": "T0 only, in the piece's fine mesh under the T0 row: at each stone end a strip 0.04 m wide over the stone's top and street-side face, 0.005 m proud, the stone's own tone * 0.75; stones are laid end to end"
+  },
+  "market_paving": {
+   "area": "cells whose centre is within 0.30 * s.R of a town or capital centre",
+   "cell_m": "2 / sqrt(instance_frac)",
+   "joint_m": 0.06,
+   "capital_colour": "PAL.roadCobble, one of its two tones by draw",
+   "town_colour": "PAL.roadDirt * 1.10",
+   "town_laid_share": 0.6,
+   "skip": "wet cells, cells whose corner heights differ by more than 0.6 m, cells under a street ribbon",
+   "sources": [
+    "index.html :: // market ward: shops and taverns by the square, shop density decays outward"
+   ]
+  },
+  "thresholds": {
+   "w": "door width + 0.5",
+   "depth": 0.9,
+   "bottom": "gy - 0.2",
+   "top": "max(gy, hAt(door front)) + 0.06",
+   "colour": "PAL.stoneWall; marble_trim on an Epēshu marble house"
+  },
+  "draw_order": "segments by settlement, street, segment; then roads by road, segment; then paving cells by z then x; 16 values per segment and 1 per cell, drawn whether used or not; the 16 values of a segment and the 1 of a cell are read from the piece's one record by that index, so a T0 quarter lays what its parent lays",
+  "material": {
+   "rule": "the street detail material, drawn over the ribbon",
+   "sources": [
+    "index.html :: MAT.road  = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide,"
+   ]
+  },
+  "key_quad": "quad.id is the id of the detail piece holding the segment or cell; a T0 quarter reads its parent piece's record"
+ },
+ "ground": {
+  "rule": "hAt"
+ },
+ "props": {
+  "instanced": true,
+  "mesh": "one InstancedMesh per pool for the whole world",
+  "colour": "instanceColor written for every slot at creation",
+  "cull": "sphere",
+  "attach": "in the scene only while the pool holds a drawn instance",
+  "count": "ceil(wanted * instance_frac), a prefix of the keyed order",
+  "range": "distance from focus <= draw_dist_frac * (R + 30)",
+  "key": "st:<class>:<id>:<day term>",
+  "pools": [
+   {
+    "id": "folk",
+    "class": "crowd",
+    "shape": "legs, tunic, head, shoulder bundle: four boxes",
+    "capacity": 192,
+    "tris_each_max": 48,
+    "day_term": "floor(W.clock.day)",
+    "material": "street",
+    "cast_shadow": true,
+    "serves": "crowd figures; also the gate watch of town_gate and of a shut gate (each instance follows its own class row)"
+   },
+   {
+    "id": "ford_stone",
+    "class": "ford_stones",
+    "shape": "flat six-sided stone",
+    "capacity": 128,
+    "tris_each_max": 24,
+    "day_term": "0",
+    "material": "street",
+    "cast_shadow": false
+   },
+   {
+    "id": "halt_rail",
+    "class": "caravan_halt",
+    "shape": "tether rail on two posts",
+    "capacity": 48,
+    "tris_each_max": 36,
+    "day_term": "floor(W.clock.day)",
+    "material": "street",
+    "cast_shadow": true
+   },
+   {
+    "id": "halt_jar",
+    "class": "caravan_halt",
+    "shape": "water jar",
+    "capacity": 160,
+    "tris_each_max": 32,
+    "day_term": "floor(W.clock.day)",
+    "material": "street",
+    "cast_shadow": true
+   },
+   {
+    "id": "halt_bundle",
+    "class": "caravan_halt",
+    "shape": "roped bale",
+    "capacity": 96,
+    "tris_each_max": 24,
+    "day_term": "floor(W.clock.day)",
+    "material": "street",
+    "cast_shadow": true
+   },
+   {
+    "id": "gate_leaf",
+    "class": "town_gate",
+    "shape": "plank leaf with two bands",
+    "capacity": 16,
+    "tris_each_max": 48,
+    "day_term": "none (no draw)",
+    "material": "street",
+    "cast_shadow": true
+   },
+   {
+    "id": "gate_pier",
+    "class": "town_gate",
+    "shape": "stone gate pier with cap",
+    "capacity": 16,
+    "tris_each_max": 24,
+    "day_term": "none (no draw)",
+    "material": "street",
+    "cast_shadow": true
+   },
+   {
+    "id": "gate_lamp",
+    "class": "town_gate",
+    "shape": "lamp bowl and flame",
+    "capacity": 16,
+    "tris_each_max": 24,
+    "day_term": "none (no draw)",
+    "material": "flame",
+    "cast_shadow": false
+   },
+   {
+    "id": "way_bar",
+    "class": "shut_way",
+    "shape": "barred frame with waymark",
+    "capacity": 32,
+    "tris_each_max": 48,
+    "day_term": "none (no draw)",
+    "material": "street",
+    "cast_shadow": true
+   },
+   {
+    "id": "levy_banner",
+    "class": "muster_day",
+    "shape": "pole and hanging cloth",
+    "capacity": 64,
+    "tris_each_max": 24,
+    "day_term": "none (no draw)",
+    "material": "street",
+    "cast_shadow": true
+   }
+  ],
+  "code": [
+   "index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }",
+   "index.html :: function gbToGeometry(gb){",
+   "index.html :: // every InstancedMesh sharing MAT.world MUST carry instanceColor: the",
+   "index.html :: function disposeScene(){"
+  ],
+  "owners": "a settlement holds its folk; a gate its leaves, piers, lamps and watch; a crossing its ford stones; a halt site its fittings; a tidings entry its barrier or banners",
+  "capacity": "fixed at creation, the same on every device class; a full pool drops the farthest records first",
+  "bands": "folk, halt fittings, ford stones and gate fittings follow the T1 row (arrives below R 150, departs at R >= 172); way bars and banners follow the T2 row (arrives below R 700, departs at R >= 805)"
+ },
+ "crowds": {
+  "key": "st:crowd:s.idx:day",
+  "scale": "s.pop"
+ },
+ "traffic": {
+  "s0": 2,
+  "T": 4,
+  "v0": 1.2,
+  "obstacles": [
+   {
+    "class": "one_lane_bridge",
+    "key": "st:one_lane_bridge:bridge.xz:day",
+    "rule": "A one-lane bridge is every W.bridges span a route passes within 7 m of its midpoint; its span on the route runs from the projected midpoint minus half the deck length minus 3 m to plus the same. Its crossing set is every live caravan on any route that crosses it, ordered by the sim day its centre reaches the hold point (span start minus 5.53 m minus s0), then departDay, route key and goods index. Release r_k = max(t_in_k, last release the same way + (L+gap)/speed, last release the other way + (2*s0 + span + L)/speed): caravans the same way follow at the queue spacing, the other way waits until the span is clear. Held caravans stand at the hold point; after release they move at 1.5 times their sim rate until they meet their true place. No random number is drawn; bridge.xz is the rounded midpoint. The key names the crossing set; no number is drawn from it."
+   },
+   {
+    "class": "ford_stones",
+    "key": "st:ford_stones:crossing.id:day",
+    "rule": "A ford is a crossing of a route polyline and a W.rivers polyline (segInt) that lies more than 7 m from every bridge span, so no deck lifts the way there; its span is the crossing arc plus and minus half the river width ((rv.pts[j].w || 16)/2) plus 3 m, its sides are the river banks, and crossing.id is the hit point rounded to whole metres. It takes the bridge's turn-taking rule unchanged: one direction at a time, in arrival order, the same way following at the queue spacing. No random number is drawn for the crossing order. The stepping stones themselves are laid from the key with day term 0."
+   },
+   {
+    "class": "caravan_halt",
+    "key": "st:caravan_halt:route.key:day",
+    "rule": "A toll halt stands where a route enters its destination's walls: the first crossing of the route polyline with a gate edge of the destination settlement (an s.wall edge chosen for an s.gates bearing); its hold point is 12 m before that crossing. A route to an unwalled destination has a waystation instead, at the first route point within s.R of the destination centre, with fittings and no dwell. Sites within 12 m of an earlier site (in route-key order) merge into it. The record of key st:caravan_halt:route.key:n (n a whole sim day) draws, in order: u0 and u1, then the fitting counts, then four draws per fitting. A caravan's dwell reads the record of the day n on which it reached the hold point: the halt is manned when u0 < 0.6 and then holds a dwell of 0.04 + 0.08*u1 sim days, else 0. Members are the route's live caravans in arrival order; release r_k = max(t_in_k + dwell_k, r_(k-1) + (L+gap)/speed). The fittings drawn today read the record of n = floor(W.clock.day)."
+   }
+  ],
+  "tiers": [
+   {
+    "tier": "far",
+    "in_R": 620,
+    "out_R": 680,
+    "repr": "far marker: the caravan's own mesh at today's place and today's swollen scale clamp(R/300, 1, 6), read as a dot on the way; the street writes nothing to it in this tier"
+   },
+   {
+    "tier": "mid",
+    "in_R": 360,
+    "out_R": 420,
+    "repr": "the current mesh: the caravan's own mesh pinned to true size (scale 1) on its drawn place, with the right-hand way-side offset eased in below R 360"
+   },
+   {
+    "tier": "near",
+    "in_R": 230,
+    "out_R": 270,
+    "repr": "individual animals and load: instanced pack donkeys (or a donkey and its two-wheeled cart), packs and cart loads coloured by goods, and the drover, all on the queued place; the caravan's own mesh is scaled to 0 once their ease ends"
+   }
+  ]
+ },
+ "gates": {
+  "clock": "render"
+ },
+ "sky": {
+  "clouds": {
+   "key": "st:cloud_deck:cell.id:day",
+   "states": [
+    "clear",
+    "overcast",
+    "rain",
+    "storm",
+    "snow"
+   ]
+  },
+  "shadows": {
+   "row_default": "on"
+  }
+ },
+ "fog": {
+  "source": "absent",
+  "helpers": []
+ },
+ "weather": {
+  "steps": [
+   1,
+   0.75,
+   0.5,
+   0.25
+  ]
+ },
+ "layers": {
+  "rows": [
+   {
+    "label": "street",
+    "default": "off"
+   },
+   {
+    "label": "roads and folk",
+    "default": "on"
+   },
+   {
+    "label": "clouds",
+    "default": "on"
+   },
+   {
+    "label": "weather",
+    "default": "device step"
+   },
+   {
+    "label": "shadows",
+    "default": "on"
+   }
+  ],
+  "param": "street"
+ },
+ "hash": {
+  "params": [
+   "street"
+  ],
+  "consumes": [
+   "notices"
+  ],
+  "parser": {
+   "pattern": "(?:^#|&)s=",
+   "sites": 2
+  },
+  "table": [
+   {
+    "hash": "#s=epeshu",
+    "expect": {
+     "seed": "epeshu",
+     "goto": null,
+     "street": false
+    }
+   },
+   {
+    "hash": "#s=a&goto=B",
+    "expect": {
+     "seed": "a",
+     "goto": "B",
+     "street": false
+    }
+   },
+   {
+    "hash": "#goto=B&s=a",
+    "expect": {
+     "seed": "a",
+     "goto": "B",
+     "street": false
+    }
+   },
+   {
+    "hash": "#notices=u&s=a",
+    "expect": {
+     "seed": "a",
+     "goto": null,
+     "street": false
+    }
+   },
+   {
+    "hash": "#s=a&street=1",
+    "expect": {
+     "seed": "a",
+     "goto": null,
+     "street": true
+    }
+   },
+   {
+    "hash": "#street=1",
+    "expect": {
+     "seed": null,
+     "goto": null,
+     "street": true
+    }
+   },
+   {
+    "hash": "#notices=u",
+    "expect": {
+     "seed": null,
+     "goto": null,
+     "street": false
+    }
+   },
+   {
+    "hash": "#notices=kept&s=epeshu",
+    "expect": {
+     "seed": "epeshu",
+     "goto": null,
+     "street": false
+    }
+   },
+   {
+    "hash": "#s=a&street=0",
+    "expect": {
+     "seed": "a",
+     "goto": null,
+     "street": false
+    }
+   }
+  ]
+ },
+ "notices": {
+  "schema_source": "bible",
+  "fixture": "fixtures/tidings.json",
+  "classes": [
+   "shut_way",
+   "muster_day"
+  ]
+ },
+ "caps": {
+  "SV1": {
+   "on": {
+    "calls": 52,
+    "tris": 1186726,
+    "objects": 214,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 600000
+   }
+  },
+  "SV2": {
+   "on": {
+    "calls": 55,
+    "tris": 1281036,
+    "objects": 214,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 600000
+   }
+  },
+  "SV3": {
+   "on": {
+    "calls": 40,
+    "tris": 1080487,
+    "objects": 179,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 300000
+   }
+  },
+  "SV4": {
+   "on": {
+    "calls": 61,
+    "tris": 1498896,
+    "objects": 211,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 600000
+   }
+  },
+  "SV5": {
+   "on": {
+    "calls": 38,
+    "tris": 1057823,
+    "objects": 147,
+    "quads_per_frame": 0,
+    "built_tris_per_frame": 0,
+    "resident_tris": 0
+   }
+  },
+  "SV6": {
+   "on": {
+    "calls": 52,
+    "tris": 1186726,
+    "objects": 214,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 600000
+   }
+  },
+  "SV7": {
+   "on": {
+    "calls": 55,
+    "tris": 1601344,
+    "objects": 190,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 600000
+   }
+  },
+  "SV8": {
+   "on": {
+    "calls": 38,
+    "tris": 1036726,
+    "objects": 182,
+    "quads_per_frame": 6,
+    "built_tris_per_frame": 150000,
+    "resident_tris": 300000
+   }
+  },
+  "SV9": {
+   "on": {
+    "calls": 112,
+    "tris": 1788719,
+    "objects": 147,
+    "quads_per_frame": 0,
+    "built_tris_per_frame": 0,
+    "resident_tris": 0
+   }
+  }
+ },
+ "probe": {
+  "flags_added": [
+   "--hash-table",
+   "--queue-hash",
+   "--phone",
+   "--class",
+   "--cpu",
+   "--tidings",
+   "--sky",
+   "--fog-pairs"
+  ],
+  "api": [
+   "on",
+   "set",
+   "stats",
+   "settledHash",
+   "queueHash",
+   "parseHash",
+   "pinDegrade"
+  ]
+ },
+ "determinism": {
+  "allowed_sources": [
+   "keyed-hash",
+   "sim-read-only"
+  ],
+  "new_sim_state": [],
+  "key_idiom": "makeStream(W.seed+':st:'+cls+':'+id+':'+day)",
+  "forbidden": [
+   "W.rng",
+   "Math.random",
+   "Date.now",
+   "Date(",
+   "Date.parse",
+   "performance.now",
+   "nowMs",
+   "Intl.DateTimeFormat",
+   "crypto.getRandomValues",
+   "requestIdleCallback",
+   "requestAnimationFrame",
+   "setTimeout",
+   "setInterval",
+   "new Worker",
+   "mulberry32",
+   "W.eclipseUntil",
+   "calcAcc(",
+   "archVariant(",
+   "ARCH_CACHE"
+  ]
+ },
+ "block": {
+  "placement": "// ---------- boot ----------",
+  "namespace": "STREET"
+ },
+ "hook_lines": [
+  {
+   "line": "  STREET.rebuilt(s);   /*ST-HOOK*/",
+   "replaces": null,
+   "anchor": "function buildSettlementMeshes(s){"
+  },
+  {
+   "line": "    const v = archVariant(b.t, b.tier, rng); STREET.capture(s, b, v);   /*ST-HOOK*/",
+   "replaces": "    const v = archVariant(b.t, b.tier, rng);",
+   "anchor": null
+  },
+  {
+   "line": "    const url = location.href.split('#')[0] + STREET.hashFor(W.seed);   /*ST-HOOK*/",
+   "replaces": "    const url = location.href.split('#')[0] + '#s=' + encodeURIComponent(W.seed);",
+   "anchor": null
+  },
+  {
+   "line": "    const m = location.hash.match(/(?:^#|&)s=([^&]+)/); STREET.readHash(location.hash);   /*ST-HOOK*/",
+   "replaces": "    const m = location.hash.match(/s=([^&]+)/);",
+   "anchor": null
+  },
+  {
+   "line": "    else if(!STREET.hashOnly) applyGotoFromHash();   /*ST-HOOK*/ // same world, new &goto= target: just fly there, no reforge",
+   "replaces": "    else applyGotoFromHash();   // same world, new &goto= target: just fly there, no reforge",
+   "anchor": null
+  },
+  {
+   "line": "    if(_lv.z > 1 || _lv.z < -1 || STREET.unpicked(a)) continue;   /*ST-HOOK*/",
+   "replaces": "    if(_lv.z > 1 || _lv.z < -1) continue;",
+   "anchor": null
+  },
+  {
+   "line": "  STREET.onForge(seed);   /*ST-HOOK*/",
+   "replaces": null,
+   "anchor": "async function forgeWorld(seed){"
+  },
+  {
+   "line": "function ladderArm(h){ LAD = ladderNew(STREET.pin < 0 ? DEVICE.rung : STREET.pin, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }   /*ST-HOOK*/",
+   "replaces": "function ladderArm(h){ LAD = ladderNew(DEVICE.rung, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }",
+   "anchor": null
+  },
+  {
+   "line": "  STREET.agents();   /*ST-HOOK*/",
+   "replaces": null,
+   "anchor": "  if(W.armies) updateArmies();"
+  },
+  {
+   "line": "  STREET.frame(dt);   /*ST-HOOK*/",
+   "replaces": null,
+   "anchor": "  updateLOD();"
+  },
+  {
+   "line": "    ladderNext(LAD, raw, DEVICE.cls); if(STREET.pin >= 0) LAD.step = STREET.pin;   /*ST-HOOK*/",
+   "replaces": "    ladderNext(LAD, raw, DEVICE.cls);",
+   "anchor": null
+  },
+  {
+   "line": "  const m = location.hash.match(/(?:^#|&)s=([^&]+)/); STREET.readHash(location.hash);   /*ST-HOOK*/",
+   "replaces": "  const m = location.hash.match(/s=([^&]+)/);",
+   "anchor": null
+  },
+  {
+   "line": "  if(!m) history.replaceState(null, '', STREET.hashFor(seed));   /*ST-HOOK*/",
+   "replaces": "  if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));",
+   "anchor": null
+  }
+ ],
+ "static": {
+  "checks": [
+   {
+    "id": "ST-K01",
+    "desc": "One STREET block: each marker occurs once, open before close, the line after the close marker holds /block/placement, and the block's only top-level binding is const STREET.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(t.split(\"/* STREET */\").length!==2||t.split(\"/* /STREET */\").length!==2)fail(\"markers\");if(!(a>=0&&b>a))fail(\"order\");if(!L[b+1].includes(S.block.placement))fail(\"placement\");const d=L.slice(a+1,b).filter(l=>l.match(/^(const|let|var|function|class|async)\\b/));if(d.length!==1||!d[0].startsWith(\"const \"+S.block.namespace+\" = \"))fail(\"namespace: \"+d.join(\" | \"));console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K02",
+    "desc": "No name in /determinism/forbidden appears in the block, and no hook line adds one beyond the line it replaces.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K03",
+    "desc": "The key idiom is the block's one and only stream: /determinism/key_idiom occurs once, makeStream( occurs once, and the block defines no generator of its own (no function, const, let, var, property or method named xmur3, sfc32 or mulberry32) and calls neither sfc32 nor mulberry32. Calling the sim's xmur3 as the string hash of settledHash and queueHash is allowed.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const k=S.determinism.key_idiom;if(B.split(k).length!==2)fail(\"key idiom count\");if(B.split(\"makeStream(\").length!==2)fail(\"makeStream count\");if(B.match(/\\bfunction\\b[\\s*]*(?:xmur3|sfc32|mulberry32)\\b|\\b(?:xmur3|sfc32|mulberry32)\\s*(?:[:=](?!=)|\\([^()]*\\)\\s*\\{)|\\b(?:sfc32|mulberry32)\\s*\\(/))fail(\"own generator\");console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K04",
+    "desc": "The block writes no sim state: no assignment, increment or mutating call on a W path, no assignment to W, and no assignment to departDay, route, speed, qty or robbed anywhere in the block.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K05",
+    "desc": "Hook census: at most 16 declared; the lines carrying /*ST-HOOK*/ are exactly the declared hook lines, none inside the block; replaced hooks keep the original indentation; anchor is set exactly when replaces is null; no hook or replaced line holds a street or filigree anchor literal.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const SA=[\"function xmur3(str){\",\"function makeStream(s){\",\"function updateLOD()\",\"function tick(dt, nowMs)\",\"function frame(nowMs)\",\"function simAdvance(nd)\",\"function updateAgents()\",\"function processArrivals(day)\",\"function routePos(\",\"let shadowsOn = true\",\"const wantShadow\",\"const darkHour =\",\"renderTod = (renderTod\",\"camera.near = clamp(R*0.02, 0.5, 50)\",\"window.addEventListener(\\x27keydown\\x27\",\"let fpsAvg = 60, degradeStep\",\"function applyGotoFromHash()\",\"window.ANNALS = {\",\"W.weather = \",\"s.gates = []\",\"s.streets.push\",\"W.bridges = []\",\"every InstancedMesh sharing MAT.world MUST carry instanceColor\",\"templeName:\\x27the Blue Temple of Thobrauk\\x27\",\"{name:\\x27Wood Quay\\x27\",\"{name:\\x27Epēshīn Forum\\x27\",\"id=\\\"ovMenu\\\"\"],FA=[\"const EPESHU_HF_URI\",\"function genHydrology\",\"const NAME = \",\"NAME.used.has(n)\",\"const PATRINAIC_ROOTS\",\"W.weather = \",\"W.dragon = \",\"name:\\x27Aldorūs\\x27\"];if(H.length>16)fail(\"too many\");if(B.includes(\"/*ST-HOOK*/\"))fail(\"tag in block\");const g=L.filter(l=>l.includes(\"/*ST-HOOK*/\")).sort().join(\"\\n\");if(g!==H.map(h=>h.line).sort().join(\"\\n\"))fail(\"census\");const ind=l=>l.match(/^\\s*/)[0];for(const h of H){if(!h.line.includes(\"/*ST-HOOK*/\"))fail(\"untagged\");if((h.replaces===null)===(h.anchor===null))fail(\"anchor xor replaces\");if(h.replaces!==null&&ind(h.line)!==ind(h.replaces))fail(\"indent: \"+h.line);for(const s of SA.concat(FA))if(h.line.includes(s)||(h.replaces||\"\").includes(s))fail(\"anchor literal on hook: \"+s)}console.log(\"OK \"+H.length)'",
+    "expect": "prints OK 13, exit 0"
+   },
+   {
+    "id": "ST-K06",
+    "desc": "Pure addition: index.html with the block removed and every hook reverted (an inserted hook deleted, a replaced hook restored) equals the same normalisation of index.html at STREET_BASE, the commit the street run started from.",
+    "cmd": "B0=$(mktemp) && git show \"$STREET_BASE:index.html\" > \"$B0\" && node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const norm=x=>{const l=x.split(\"\\n\"),i=l.indexOf(\"/* STREET */\"),j=l.indexOf(\"/* /STREET */\");return (i<0?l:l.slice(0,i).concat(l.slice(j+1))).flatMap(z=>{const h=H.find(h=>h.line===z);return h?(h.replaces===null?[]:[h.replaces]):[z]})};if(norm(t).join(\"\\n\")!==norm(fs.readFileSync(process.argv[1],\"utf8\")).join(\"\\n\"))fail(\"change outside the block and hooks\");console.log(\"OK\")' \"$B0\"",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K07",
+    "desc": "Hook placement: in the normalised index.html every replaced line occurs as a whole line exactly once and every inserted hook's anchor on exactly one line; each inserted hook sits directly below its anchor line, the anchor carries no tag and is not part of the hook line.",
+    "cmd": "B0=$(mktemp) && git show \"$STREET_BASE:index.html\" > \"$B0\" && node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const norm=x=>{const l=x.split(\"\\n\"),i=l.indexOf(\"/* STREET */\"),j=l.indexOf(\"/* /STREET */\");return (i<0?l:l.slice(0,i).concat(l.slice(j+1))).flatMap(z=>{const h=H.find(h=>h.line===z);return h?(h.replaces===null?[]:[h.replaces]):[z]})};const n=norm(fs.readFileSync(process.argv[1],\"utf8\"));for(const h of H){if(h.replaces!==null){if(n.filter(l=>l===h.replaces).length!==1)fail(\"replaces: \"+h.replaces)}else{if(!h.anchor||n.filter(l=>l.includes(h.anchor)).length!==1)fail(\"anchor: \"+h.anchor);if(h.anchor.includes(\"/*ST-HOOK*/\")||h.line.includes(h.anchor))fail(\"anchor text: \"+h.anchor);const i=L.indexOf(h.line);if(i<1||!L[i-1].includes(h.anchor))fail(\"not below anchor: \"+h.anchor)}}console.log(\"OK\")' \"$B0\"",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K08",
+    "desc": "The keydown handler is byte-identical: sha256 of the text from window.addEventListener('keydown' to its closing \");\" equals the frozen baseline keydown digest.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const i=t.indexOf(\"window.addEventListener(\\x27keydown\\x27\");if(i<0)fail(\"no keydown\");let j=t.indexOf(\"{\",i),d=0;for(;j<t.length;j++){if(t[j]===\"{\")d++;else if(t[j]===\"}\"){d--;if(d===0)break}}const e=t.indexOf(\");\",j),r=t.slice(i,e<0?j+1:e+2);if(require(\"crypto\").createHash(\"sha256\").update(r).digest(\"hex\")!==\"5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21\")fail(\"keydown changed\");console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K09",
+    "desc": "Seed parse: outside the block the anchored pattern (?:^#|&)s= occurs exactly twice, each time on a hook line, and the unanchored seed match is gone.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const n=O.split(\"(?:^#|&)s=\").length-1;if(n!==2)fail(\"anchored sites \"+n);if(O.includes(\"match(/s=([^&]+)/)\"))fail(\"unanchored seed parse\");for(const l of O.split(\"\\n\"))if(l.includes(\"(?:^#|&)s=\")&&!l.includes(\"/*ST-HOOK*/\"))fail(\"site off a hook: \"+l);console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K10",
+    "desc": "Every street and filigree anchor literal is still found in index.html outside the block.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const SA=[\"function xmur3(str){\",\"function makeStream(s){\",\"function updateLOD()\",\"function tick(dt, nowMs)\",\"function frame(nowMs)\",\"function simAdvance(nd)\",\"function updateAgents()\",\"function processArrivals(day)\",\"function routePos(\",\"let shadowsOn = true\",\"const wantShadow\",\"const darkHour =\",\"renderTod = (renderTod\",\"camera.near = clamp(R*0.02, 0.5, 50)\",\"window.addEventListener(\\x27keydown\\x27\",\"let fpsAvg = 60, degradeStep\",\"function applyGotoFromHash()\",\"window.ANNALS = {\",\"W.weather = \",\"s.gates = []\",\"s.streets.push\",\"W.bridges = []\",\"every InstancedMesh sharing MAT.world MUST carry instanceColor\",\"templeName:\\x27the Blue Temple of Thobrauk\\x27\",\"{name:\\x27Wood Quay\\x27\",\"{name:\\x27Epēshīn Forum\\x27\",\"id=\\\"ovMenu\\\"\"],FA=[\"const EPESHU_HF_URI\",\"function genHydrology\",\"const NAME = \",\"NAME.used.has(n)\",\"const PATRINAIC_ROOTS\",\"W.weather = \",\"W.dragon = \",\"name:\\x27Aldorūs\\x27\"];for(const s of SA.concat(FA))if(!O.includes(s))fail(\"lost \"+s);console.log(\"OK\")'",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K11",
+    "desc": "Every inline script block of index.html compiles.",
+    "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+    "expect": "prints OK followed by the block count, exit 0"
+   },
+   {
+    "id": "ST-K12",
+    "desc": "The atlas, docs/filigree and tools/filigree-* are untouched since STREET_BASE (tracked and untracked).",
+    "cmd": "[ -z \"$(git diff --name-only \"$STREET_BASE\" -- maps-site docs/filigree \"tools/filigree-*\"; git status --porcelain -- maps-site docs/filigree \"tools/filigree-*\")\" ] && echo OK",
+    "expect": "prints OK, exit 0"
+   },
+   {
+    "id": "ST-K13",
+    "desc": "Code weight: the block, markers included, gzips to at most 32768 bytes.",
+    "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const z=require(\"zlib\").gzipSync(B,{level:9}).length;if(z>32768)fail(\"gzip \"+z);console.log(\"OK \"+z)'",
+    "expect": "prints OK followed by the gzip byte count (<= 32768), exit 0"
+   }
+  ]
+ },
+ "checks": {
+  "S0": [
+   {
+    "id": "street.fingerprint",
+    "cmd": "node tools/street-probe.js --check fingerprint",
+    "expect": "equal"
+   },
+   {
+    "id": "street.off_identity",
+    "cmd": "node tools/street-probe.js --check off_identity",
+    "expect": "equal"
+   },
+   {
+    "id": "street.caps",
+    "cmd": "node tools/street-probe.js --check caps",
+    "expect": "within"
+   },
+   {
+    "id": "street.static_clock",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.static_rng",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.instance_color",
+    "cmd": "node tools/street-probe.js --check instance_color",
+    "expect": "==0"
+   },
+   {
+    "id": "street.fil_anchors",
+    "cmd": "node tools/street-probe.js --check fil_anchors",
+    "expect": "==0"
+   },
+   {
+    "id": "street.untouched",
+    "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+    "expect": "==0"
+   },
+   {
+    "id": "street.console",
+    "cmd": "node tools/street-probe.js --check console",
+    "expect": "==0"
+   },
+   {
+    "id": "street.hooks",
+    "cmd": "node tools/street-probe.js --check hooks",
+    "expect": "==0"
+   },
+   {
+    "id": "street.keydown",
+    "cmd": "node tools/street-probe.js --check keydown",
+    "expect": "equal"
+   },
+   {
+    "id": "street.stats_keys",
+    "cmd": "node tools/street-probe.js --check stats_keys",
+    "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+   },
+   {
+    "id": "street.hash_table",
+    "cmd": "node tools/street-probe.js --check hash_table",
+    "expect": "pass"
+   }
+  ],
+  "S1": [
+   {
+    "id": "street.fingerprint",
+    "cmd": "node tools/street-probe.js --check fingerprint",
+    "expect": "equal"
+   },
+   {
+    "id": "street.off_identity",
+    "cmd": "node tools/street-probe.js --check off_identity",
+    "expect": "equal"
+   },
+   {
+    "id": "street.caps",
+    "cmd": "node tools/street-probe.js --check caps",
+    "expect": "within"
+   },
+   {
+    "id": "street.static_clock",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.static_rng",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.instance_color",
+    "cmd": "node tools/street-probe.js --check instance_color",
+    "expect": "==0"
+   },
+   {
+    "id": "street.fil_anchors",
+    "cmd": "node tools/street-probe.js --check fil_anchors",
+    "expect": "==0"
+   },
+   {
+    "id": "street.untouched",
+    "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+    "expect": "==0"
+   },
+   {
+    "id": "street.console",
+    "cmd": "node tools/street-probe.js --check console",
+    "expect": "==0"
+   },
+   {
+    "id": "street.hooks",
+    "cmd": "node tools/street-probe.js --check hooks",
+    "expect": "==0"
+   },
+   {
+    "id": "street.keydown",
+    "cmd": "node tools/street-probe.js --check keydown",
+    "expect": "equal"
+   },
+   {
+    "id": "street.stats_keys",
+    "cmd": "node tools/street-probe.js --check stats_keys",
+    "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+   },
+   {
+    "id": "street.fade",
+    "cmd": "node tools/street-probe.js --check fade",
+    "expect": "pass"
+   },
+   {
+    "id": "street.swaps",
+    "cmd": "node tools/street-probe.js --check swaps",
+    "expect": "pass"
+   },
+   {
+    "id": "street.paths",
+    "cmd": "node tools/street-probe.js --check paths",
+    "expect": "pass"
+   }
+  ],
+  "S2": [
+   {
+    "id": "street.fingerprint",
+    "cmd": "node tools/street-probe.js --check fingerprint",
+    "expect": "equal"
+   },
+   {
+    "id": "street.off_identity",
+    "cmd": "node tools/street-probe.js --check off_identity",
+    "expect": "equal"
+   },
+   {
+    "id": "street.caps",
+    "cmd": "node tools/street-probe.js --check caps",
+    "expect": "within"
+   },
+   {
+    "id": "street.static_clock",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.static_rng",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.instance_color",
+    "cmd": "node tools/street-probe.js --check instance_color",
+    "expect": "==0"
+   },
+   {
+    "id": "street.fil_anchors",
+    "cmd": "node tools/street-probe.js --check fil_anchors",
+    "expect": "==0"
+   },
+   {
+    "id": "street.untouched",
+    "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+    "expect": "==0"
+   },
+   {
+    "id": "street.console",
+    "cmd": "node tools/street-probe.js --check console",
+    "expect": "==0"
+   },
+   {
+    "id": "street.hooks",
+    "cmd": "node tools/street-probe.js --check hooks",
+    "expect": "==0"
+   },
+   {
+    "id": "street.keydown",
+    "cmd": "node tools/street-probe.js --check keydown",
+    "expect": "equal"
+   },
+   {
+    "id": "street.stats_keys",
+    "cmd": "node tools/street-probe.js --check stats_keys",
+    "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+   }
+  ],
+  "S3": [
+   {
+    "id": "street.fingerprint",
+    "cmd": "node tools/street-probe.js --check fingerprint",
+    "expect": "equal"
+   },
+   {
+    "id": "street.off_identity",
+    "cmd": "node tools/street-probe.js --check off_identity",
+    "expect": "equal"
+   },
+   {
+    "id": "street.caps",
+    "cmd": "node tools/street-probe.js --check caps",
+    "expect": "within"
+   },
+   {
+    "id": "street.static_clock",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.static_rng",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.instance_color",
+    "cmd": "node tools/street-probe.js --check instance_color",
+    "expect": "==0"
+   },
+   {
+    "id": "street.fil_anchors",
+    "cmd": "node tools/street-probe.js --check fil_anchors",
+    "expect": "==0"
+   },
+   {
+    "id": "street.untouched",
+    "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+    "expect": "==0"
+   },
+   {
+    "id": "street.console",
+    "cmd": "node tools/street-probe.js --check console",
+    "expect": "==0"
+   },
+   {
+    "id": "street.hooks",
+    "cmd": "node tools/street-probe.js --check hooks",
+    "expect": "==0"
+   },
+   {
+    "id": "street.keydown",
+    "cmd": "node tools/street-probe.js --check keydown",
+    "expect": "equal"
+   },
+   {
+    "id": "street.stats_keys",
+    "cmd": "node tools/street-probe.js --check stats_keys",
+    "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+   },
+   {
+    "id": "street.vfps",
+    "cmd": "node tools/street-probe.js --check vfps",
+    "expect": "equal"
+   },
+   {
+    "id": "street.spacing",
+    "cmd": "node tools/street-probe.js --check spacing",
+    "expect": "pass"
+   },
+   {
+    "id": "street.caravan_tiers",
+    "cmd": "node tools/street-probe.js --check caravan_tiers",
+    "expect": "pass"
+   }
+  ],
+  "S4": [
+   {
+    "id": "street.fingerprint",
+    "cmd": "node tools/street-probe.js --check fingerprint",
+    "expect": "equal"
+   },
+   {
+    "id": "street.off_identity",
+    "cmd": "node tools/street-probe.js --check off_identity",
+    "expect": "equal"
+   },
+   {
+    "id": "street.caps",
+    "cmd": "node tools/street-probe.js --check caps",
+    "expect": "within"
+   },
+   {
+    "id": "street.static_clock",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.static_rng",
+    "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+    "expect": "==0"
+   },
+   {
+    "id": "street.instance_color",
+    "cmd": "node tools/street-probe.js --check instance_color",
+    "expect": "==0"
+   },
+   {
+    "id": "street.fil_anchors",
+    "cmd": "node tools/street-probe.js --check fil_anchors",
+    "expect": "==0"
+   },
+   {
+    "id": "street.untouched",
+    "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+    "expect": "==0"
+   },
+   {
+    "id": "street.console",
+    "cmd": "node tools/street-probe.js --check console",
+    "expect": "==0"
+   },
+   {
+    "id": "street.hooks",
+    "cmd": "node tools/street-probe.js --check hooks",
+    "expect": "==0"
+   },
+   {
+    "id": "street.keydown",
+    "cmd": "node tools/street-probe.js --check keydown",
+    "expect": "equal"
+   },
+   {
+    "id": "street.stats_keys",
+    "cmd": "node tools/street-probe.js --check stats_keys",
+    "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+   },
+   {
+    "id": "street.clouds",
+    "cmd": "node tools/street-probe.js --check clouds",
+    "expect": "json:{\"deck_matches_weather\":true,\"next_day_differs\":true,\"same_day_equal\":true}"
+   },
+   {
+    "id": "street.shadows_row",
+    "cmd": "node tools/street-probe.js --check shadows_row",
+    "expect": "json:{\"default_on_equal\":true,\"disabled\":true,\"held_text\":true,\"off_kills_shadow\":true}"
+   },
+   {
+    "id": "street.weather_dial",
+    "cmd": "node tools/street-probe.js --check weather_dial",
+    "expect": "json:{\"counts\":[1500,1125,750,375],\"exact\":true}"
+   },
+   {
+    "id": "street.tidings",
+    "cmd": "node tools/street-probe.js --check tidings",
+    "expect": "json:{\"atlas_ok\":true,\"barriers\":1,\"musters\":1,\"off_zero\":true}"
+   },
+   {
+    "id": "street.folk_row",
+    "cmd": "node tools/street-probe.js --check folk_row",
+    "expect": "pass"
+   }
+  ]
+ },
+ "fixtures": {
+  "views": "gates/views.json",
+  "baseline": "gates/baseline.json",
+  "tidings": "fixtures/tidings.json"
+ },
+ "prerequisites": [
+  {
+   "item": "ST15 filigree hold (lenient): docs/filigree/gates/3-build.json passed full and unforced, the Filigree 3 box checked, no open Filigree 3 stuck unit, Filigree 4 punch or Filigree data item",
+   "blocks": "S0",
+   "polish_title": "Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "pinDegrade inside the sim function scope, holding LAD.step, DEV.seen and degradeStep together through a forge (hook lines H08 and H11 and ANNALS.street.pinDegrade)",
+   "blocks": "S0",
+   "polish_title": "Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "Stable building id b.xz and the archetype variant captured at append time (hook lines H01 and H02)",
+   "blocks": "S2",
+   "polish_title": "Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "Marble-pale palette value for ST12",
+   "blocks": "S2",
+   "polish_title": "Street data (S3) — Marble-pale palette value for ST12"
+  },
+  {
+   "item": "Blue Temple site at the northern edge of Wood Quay",
+   "blocks": "S2",
+   "polish_title": "Street data (S3) — Blue Temple site at the northern edge of Wood Quay"
+  },
+  {
+   "item": "Caravan queue presentation constants s0, T, v0 and nominal v",
+   "blocks": "S3",
+   "polish_title": "Street data (S3) — Caravan queue presentation constants s0, T, v0 and nominal v"
+  },
+  {
+   "item": "SV2 dark tod against the drawn dark hour",
+   "blocks": "S3",
+   "polish_title": "Street data (S3) — SV2 dark tod against the drawn dark hour"
+  },
+  {
+   "item": "Ford and caravan-halt sites (no sim entity; derived from route and river crossings, gate edges and route ends)",
+   "blocks": "S3",
+   "polish_title": "Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "ST18 parser fix (slice S0) landed before notices= is read",
+   "blocks": "S4",
+   "polish_title": "Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "R13 fog function in the atlas /* FILIGREE */ block (filigree unit U22)",
+   "blocks": "S4",
+   "polish_title": "Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "Committed atlas tidings sample snapshot (maps-site/notices/sample.json, seed epeshu, fixed simDays) and its generator",
+   "blocks": "S4",
+   "polish_title": "Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "Sim-side tidings loader and device keep from the table-map work (filigree S-s04-31, unit U28)",
+   "blocks": "S4",
+   "polish_title": "Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)"
+  },
+  {
+   "item": "Filigree tidings contract ratified (the table-map sheet spec that carries it was not yet accepted on 2026-12-26)",
+   "blocks": "S4",
+   "polish_title": "Filigree 2 · Planning → sheet spec (USER REQUEST)"
+  }
+ ],
+ "units": [
+  {
+   "id": "S0.U00",
+   "slice": "S0",
+   "title": "The STREET block skeleton: one /* STREET */ ... /* /STREET */ block holding only const STREET, placed directly above // ---------- boot ----------, with the surface the hook lines use (pin, hashOnly, readHash, hashFor, onForge, rebuilt, capture, unpicked, agents, frame), the one keyed-stream helper makeStream(W.seed+':st:'+cls+':'+id+':'+day) cached per key, STREET.t += dt (written ST.t inside the closure, where ST === STREET) as the only street clock, the ANNALS.street getter (on, set, stats, settledHash, queueHash, parseHash, pinDegrade through ladderForce), the default-off master row \"street\" built once in #ovMenu, and the street=1 read at load; plus the seven non-parser hook lines (rebuilt, capture, unpicked, ladderArm pin, agents, frame, ladderNext pin). Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [],
+   "covers": [
+    "SS-108",
+    "SS-119",
+    "SS-124",
+    "SS-125",
+    "SS-130",
+    "SS-135",
+    "SS-136",
+    "SS-137",
+    "SS-138",
+    "SS-139",
+    "SS-140",
+    "SS-143",
+    "SS-144",
+    "SS-147",
+    "SS-148",
+    "SS-149",
+    "SS-150",
+    "SS-159",
+    "SS-170"
+   ],
+   "hooks": [
+    "  STREET.rebuilt(s);   /*ST-HOOK*/",
+    "    const v = archVariant(b.t, b.tier, rng); STREET.capture(s, b, v);   /*ST-HOOK*/",
+    "    if(_lv.z > 1 || _lv.z < -1 || STREET.unpicked(a)) continue;   /*ST-HOOK*/",
+    "function ladderArm(h){ LAD = ladderNew(STREET.pin < 0 ? DEVICE.rung : STREET.pin, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }   /*ST-HOOK*/",
+    "  STREET.agents();   /*ST-HOOK*/",
+    "  STREET.frame(dt);   /*ST-HOOK*/",
+    "    ladderNext(LAD, raw, DEVICE.cls); if(STREET.pin >= 0) LAD.step = STREET.pin;   /*ST-HOOK*/"
+   ],
+   "acceptance": [
+    {
+     "id": "S0.U00.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(t.split(\"/* STREET */\").length!==2||t.split(\"/* /STREET */\").length!==2)fail(\"markers\");if(!(a>=0&&b>a))fail(\"order\");if(!L[b+1].includes(S.block.placement))fail(\"placement\");const d=L.slice(a+1,b).filter(l=>l.match(/^(const|let|var|function|class|async)\\b/));if(d.length!==1||!d[0].startsWith(\"const \"+S.block.namespace+\" = \"))fail(\"namespace: \"+d.join(\" | \"));console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S0.U00.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S0.U00.a03",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const k=S.determinism.key_idiom;if(B.split(k).length!==2)fail(\"key idiom count\");if(B.split(\"makeStream(\").length!==2)fail(\"makeStream count\");if(B.match(/\\bfunction\\b[\\s*]*(?:xmur3|sfc32|mulberry32)\\b|\\b(?:xmur3|sfc32|mulberry32)\\s*(?:[:=](?!=)|\\([^()]*\\)\\s*\\{)|\\b(?:sfc32|mulberry32)\\s*\\(/))fail(\"own generator\");console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S0.U00.a04",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S0.U00.a05",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),H=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")).hook_lines;console.log([0,1,5,7,8,9,10].filter(i=>{const k=L.indexOf(H[i].line);return k>=0&&L.lastIndexOf(H[i].line)===k&&(H[i].anchor===null||(L[k-1]||\"\").includes(H[i].anchor)||(L[k+1]||\"\").includes(H[i].anchor))}).length)'",
+     "expect": "==7"
+    },
+    {
+     "id": "S0.U00.a06",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/^const STREET = /m,/\\bsettledHash\\b/,/\\bqueueHash\\b/,/\\bparseHash\\b/,/\\bpinDegrade\\b/,/ladderForce\\(/,/ST\\.t\\s*\\+=\\s*dt/,/street=1/,/ovMenu/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==9"
+    },
+    {
+     "id": "S0.U00.a07",
+     "kind": "grep",
+     "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U00.a08",
+     "kind": "grep",
+     "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U00.a09",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+     "expect": "re:^OK \\d+$"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S0.U02",
+   "slice": "S0",
+   "title": "Hash parser (ST18): both seed parse sites anchored to (?:^#|&)s= with STREET.readHash at each (hashchange listener and boot), hashOnly keeping a street= or notices= change from re-flying the goto, the copy link and boot writing through STREET.hashFor, and the forge hook STREET.onForge(seed) at the top of forgeWorld putting kept params back after the five forge-preceded #s= writers and releasing street resources unless already forging; parseHash runs the same expressions. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S0.U00"
+   ],
+   "covers": [
+    "SS-106",
+    "SS-107",
+    "SS-108",
+    "SS-129",
+    "SS-145",
+    "SS-146",
+    "SS-163"
+   ],
+   "hooks": [
+    "    const url = location.href.split('#')[0] + STREET.hashFor(W.seed);   /*ST-HOOK*/",
+    "    const m = location.hash.match(/(?:^#|&)s=([^&]+)/); STREET.readHash(location.hash);   /*ST-HOOK*/",
+    "    else if(!STREET.hashOnly) applyGotoFromHash();   /*ST-HOOK*/ // same world, new &goto= target: just fly there, no reforge",
+    "  STREET.onForge(seed);   /*ST-HOOK*/",
+    "  const m = location.hash.match(/(?:^#|&)s=([^&]+)/); STREET.readHash(location.hash);   /*ST-HOOK*/",
+    "  if(!m) history.replaceState(null, '', STREET.hashFor(seed));   /*ST-HOOK*/"
+   ],
+   "acceptance": [
+    {
+     "id": "S0.U02.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),H=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")).hook_lines;console.log([2,3,4,6,11,12].filter(i=>{const k=L.indexOf(H[i].line);return k>=0&&L.lastIndexOf(H[i].line)===k&&(H[i].anchor===null||(L[k-1]||\"\").includes(H[i].anchor)||(L[k+1]||\"\").includes(H[i].anchor))}).length)'",
+     "expect": "==6"
+    },
+    {
+     "id": "S0.U02.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const SA=[\"function xmur3(str){\",\"function makeStream(s){\",\"function updateLOD()\",\"function tick(dt, nowMs)\",\"function frame(nowMs)\",\"function simAdvance(nd)\",\"function updateAgents()\",\"function processArrivals(day)\",\"function routePos(\",\"let shadowsOn = true\",\"const wantShadow\",\"const darkHour =\",\"renderTod = (renderTod\",\"camera.near = clamp(R*0.02, 0.5, 50)\",\"window.addEventListener(\\x27keydown\\x27\",\"let fpsAvg = 60, degradeStep\",\"function applyGotoFromHash()\",\"window.ANNALS = {\",\"W.weather = \",\"s.gates = []\",\"s.streets.push\",\"W.bridges = []\",\"every InstancedMesh sharing MAT.world MUST carry instanceColor\",\"templeName:\\x27the Blue Temple of Thobrauk\\x27\",\"{name:\\x27Wood Quay\\x27\",\"{name:\\x27Epēshīn Forum\\x27\",\"id=\\\"ovMenu\\\"\"],FA=[\"const EPESHU_HF_URI\",\"function genHydrology\",\"const NAME = \",\"NAME.used.has(n)\",\"const PATRINAIC_ROOTS\",\"W.weather = \",\"W.dragon = \",\"name:\\x27Aldorūs\\x27\"];if(H.length>16)fail(\"too many\");if(B.includes(\"/*ST-HOOK*/\"))fail(\"tag in block\");const g=L.filter(l=>l.includes(\"/*ST-HOOK*/\")).sort().join(\"\\n\");if(g!==H.map(h=>h.line).sort().join(\"\\n\"))fail(\"census\");const ind=l=>l.match(/^\\s*/)[0];for(const h of H){if(!h.line.includes(\"/*ST-HOOK*/\"))fail(\"untagged\");if((h.replaces===null)===(h.anchor===null))fail(\"anchor xor replaces\");if(h.replaces!==null&&ind(h.line)!==ind(h.replaces))fail(\"indent: \"+h.line);for(const s of SA.concat(FA))if(h.line.includes(s)||(h.replaces||\"\").includes(s))fail(\"anchor literal on hook: \"+s)}console.log(\"OK \"+H.length)'",
+     "expect": "OK 13"
+    },
+    {
+     "id": "S0.U02.a03",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const n=O.split(\"(?:^#|&)s=\").length-1;if(n!==2)fail(\"anchored sites \"+n);if(O.includes(\"match(/s=([^&]+)/)\"))fail(\"unanchored seed parse\");for(const l of O.split(\"\\n\"))if(l.includes(\"(?:^#|&)s=\")&&!l.includes(\"/*ST-HOOK*/\"))fail(\"site off a hook: \"+l);console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S0.U02.a04",
+     "kind": "grep",
+     "cmd": "grep -cF -- \"location.hash.match(/s=([^&]+)/)\" index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U02.a05",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\(\\?:\\^#\\|&\\)s=/,/\\(\\?:\\^#\\|&\\)street=1\\(\\?:&\\|\\$\\)/,/\\(\\?:\\^#\\|&\\)notices=/,/history\\.replaceState\\(/,/hashOnly/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S0.U02.a06",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+     "expect": "re:^OK \\d+$"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S0.U01",
+   "slice": "S0",
+   "title": "Probe extension in tools/street-probe.js: --layers street=1 (and street=0 now asserts ANNALS.street absent OR stats().objects === 0; both values comma-separated go under /views/<SVn>/off and /on), --metrics classes, appear, swaps, jobs, resident, path builds/jobs/resident, --paths and --vfps accepting comma lists (--paths descent,oscillate,flyaway; --vfps 30,60) with --queue-hash <t>, --hash-table (rows of /hash/table through parseHash plus the ANNALS.seed writer round trip), --phone <SVn,..|all> (each listed view at 390x664, deviceScaleFactor 3, isMobile, hasTouch, loaded with ?dc=phone; default all nine SV views), --class desktop|tablet|phone (?dc=<class> on the page URL for every metric and the fingerprint, read once at load by the sim), --cpu <k> (CDP CPU throttling, recorded, never gated), the device pass degrade_step; every Street 1 flag, token and output literal unchanged, so the baseline.json fields re-measure exactly. The S4 flags --tidings, --sky and --fog-pairs are added by S4.U05. Stamped 2026-12-27.",
+   "kind": "tool",
+   "files": [
+    "tools/street-probe.js"
+   ],
+   "deps": [
+    "S0.U00",
+    "S0.U02"
+   ],
+   "covers": [
+    "SS-37",
+    "SS-120",
+    "SS-123",
+    "SS-131",
+    "SS-132",
+    "SS-171"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S0.U01.a01",
+     "kind": "grep",
+     "cmd": "node tools/street-probe.js --help | grep -cE -- \"--(hash-table|queue-hash|phone|class|cpu)\"",
+     "expect": ">=5"
+    },
+    {
+     "id": "S0.U01.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --layers street=0 >/dev/null 2>&1; echo $?",
+     "expect": "0"
+    },
+    {
+     "id": "S0.U01.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --stats-keys --layers street=1 | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);console.log(JSON.stringify(o.stats_keys))})'",
+     "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+    },
+    {
+     "id": "S0.U01.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --hash-table | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);console.log(String(Array.isArray(o.hash_table)&&o.hash_table.length===9&&o.hash_table.every(r=>r.ok===true)&&o.writer_roundtrip===true))})'",
+     "expect": "true"
+    },
+    {
+     "id": "S0.U01.a05",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --views docs/street/gates/views.json --layers street=0 --metrics calls,tris,geoms,textures,objects | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);const fs=require(\"fs\"),F=\"docs/street/state/3-build/off-ref.json\",REF=JSON.parse(fs.readFileSync(fs.existsSync(F)?F:\"docs/street/gates/baseline.json\",\"utf8\"));const k=[\"calls\",\"tris\",\"geoms\",\"textures\",\"objects\"],bad=Object.keys(REF.views).filter(v=>!o.views[v]||k.some(x=>o.views[v][x]!==REF.views[v][x]));console.log(bad.length?bad.join(\",\"):\"equal\")})'",
+     "expect": "equal"
+    },
+    {
+     "id": "S0.U01.a06",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --fingerprint --days 400 --seed tamar1374 | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);const fs=require(\"fs\"),F=\"docs/street/state/3-build/off-ref.json\",REF=JSON.parse(fs.readFileSync(fs.existsSync(F)?F:\"docs/street/gates/baseline.json\",\"utf8\"));console.log(o.fingerprint.sha256===REF.fingerprint.tamar1374.plain?\"equal\":\"differs\")})'",
+     "expect": "equal"
+    },
+    {
+     "id": "S0.U01.a07",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --fingerprint --days 400 --seed epeshu --layers street=1 --class phone | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);const fs=require(\"fs\"),F=\"docs/street/state/3-build/off-ref.json\",REF=JSON.parse(fs.readFileSync(fs.existsSync(F)?F:\"docs/street/gates/baseline.json\",\"utf8\"));console.log(o.fingerprint.sha256===REF.fingerprint.epeshu.plain?\"equal\":\"differs\")})'",
+     "expect": "equal"
+    },
+    {
+     "id": "S0.U01.a08",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --phone SV1 --layers street=0,street=1 --metrics calls,objects | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);console.log(JSON.stringify([Number.isInteger(o.phone.SV1.off.calls),Number.isInteger(o.phone.SV1.on.objects)]))})'",
+     "expect": "json:[true,true]"
+    },
+    {
+     "id": "S0.U01.a09",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --layers street=1 --vfps 30,60 --queue-hash 600 | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);console.log(String(typeof o.vfps.h30===\"string\"&&o.vfps.h30===o.vfps.h60))})'",
+     "expect": "true"
+    },
+    {
+     "id": "S0.U01.a10",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --layers street=1 --paths descent,oscillate,flyaway --vfps 30,60 --class tablet --cpu 2 >/dev/null 2>&1; echo $?",
+     "expect": "0"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "high"
+  },
+  {
+   "id": "S0.U03",
+   "slice": "S0",
+   "title": "The probe value flag --check <name> (one stdout line, progress to stderr, --cdn-dir and --port beside it, exit 3 on a setup fault, nothing written in the repository) with the twelve shared names (fingerprint, off_identity, caps, instance_color, fil_anchors, console, hooks, keydown, stats_keys and the three shell checks) and the S0 name hash_table, reading the reference record (state/3-build/off-ref.json when present, else gates/baseline.json). Stamped 2026-12-27.",
+   "kind": "tool",
+   "files": [
+    "tools/street-probe.js"
+   ],
+   "deps": [
+    "S0.U00",
+    "S0.U01",
+    "S0.U02"
+   ],
+   "covers": [
+    "SS-117",
+    "SS-118",
+    "SS-119",
+    "SS-142",
+    "SS-151",
+    "SS-152",
+    "SS-153",
+    "SS-154",
+    "SS-155",
+    "SS-156",
+    "SS-157",
+    "SS-158",
+    "SS-161",
+    "SS-162",
+    "SS-163"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S0.U03.a01",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S0.U03.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check off_identity",
+     "expect": "equal"
+    },
+    {
+     "id": "S0.U03.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    },
+    {
+     "id": "S0.U03.a04",
+     "kind": "grep",
+     "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a05",
+     "kind": "grep",
+     "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a06",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check instance_color",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a07",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fil_anchors",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a08",
+     "kind": "grep",
+     "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a09",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check console",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a10",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check hooks",
+     "expect": "==0"
+    },
+    {
+     "id": "S0.U03.a11",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check keydown",
+     "expect": "equal"
+    },
+    {
+     "id": "S0.U03.a12",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check stats_keys",
+     "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+    },
+    {
+     "id": "S0.U03.a13",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check hash_table",
+     "expect": "pass"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U00",
+   "slice": "S1",
+   "title": "Radius tiers T0..T4 as a pure function of CAM.radius and the three presence rows with hysteresis (T0 40/46, T1 150/172, T2 700/805) held in ST outside meshHi, set from R alone on the first street frame, a forge, street on, a context restore and a jump; no class at R >= 2200; stats().bands. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S0.U00",
+    "S0.U03"
+   ],
+   "covers": [
+    "SS-01",
+    "SS-02",
+    "SS-03",
+    "SS-04",
+    "SS-05",
+    "SS-06",
+    "SS-07"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U00.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\b40\\b/,/\\b46\\b/,/\\b150\\b/,/\\b172\\b/,/\\b700\\b/,/\\b805\\b/,/CAM\\.radius/,/\\bbands\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==8"
+    },
+    {
+     "id": "S1.U00.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    },
+    {
+     "id": "S1.U00.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check off_identity",
+     "expect": "equal"
+    }
+   ],
+   "model": "opus",
+   "effort": "medium"
+  },
+  {
+   "id": "S1.U01",
+   "slice": "S1",
+   "title": "The street quadtree over the 9000 m world square with screen-space-error refinement (split above 16 px, merge below 13.6 px, levels T4 1125 m to T0, geomErr per level), all-four-children splits, ordering by sse then quad id, the ground quadtree only while the T2 row is on, and quad content from the keyed record of the containing T2 quad so draws never depend on quad level. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U00"
+   ],
+   "covers": [
+    "SS-08",
+    "SS-09",
+    "SS-10",
+    "SS-11",
+    "SS-12",
+    "SS-13",
+    "SS-26",
+    "SS-32",
+    "SS-169"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U01.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/innerHeight/,/camera\\.fov/,/Math\\.tan\\(/,/13\\.6|0\\.85/,/\\b1125\\b|\\b9000\\b/,/street_quad/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==6"
+    },
+    {
+     "id": "S1.U01.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const k=S.determinism.key_idiom;if(B.split(k).length!==2)fail(\"key idiom count\");if(B.split(\"makeStream(\").length!==2)fail(\"makeStream count\");if(B.match(/\\bfunction\\b[\\s*]*(?:xmur3|sfc32|mulberry32)\\b|\\b(?:xmur3|sfc32|mulberry32)\\s*(?:[:=](?!=)|\\([^()]*\\)\\s*\\{)|\\b(?:sfc32|mulberry32)\\s*\\(/))fail(\"own generator\");console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S1.U01.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U02",
+   "slice": "S1",
+   "title": "The street fade: an ordered 4x4 dither discard over 250 ms of ST.t injected by a second onBeforeCompile on a separate street material with its own program cache key; fades only on arrival or attach while the row is on, departure instant, cast shadows undithered, street names easing on their own 250 ms; stats().pending counts running fades and stats().arriving lists eases. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U00"
+   ],
+   "covers": [
+    "SS-14",
+    "SS-15",
+    "SS-16",
+    "SS-17",
+    "SS-18",
+    "SS-19",
+    "SS-126"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U02.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/onBeforeCompile/,/customProgramCacheKey/,/discard/,/\\barriving\\b/,/\\bpending\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S1.U02.a02",
+     "kind": "grep",
+     "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S1.U02.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U03",
+   "slice": "S1",
+   "title": "The main-thread build queue: rebuilt each frame from the wanted set, ordered by level, screen error and id; jobs of at most 8000 triangles, J jobs and T triangles per frame from /stream; admission by calls and tris budgets with the drawn-leaf bounds; the street rung reading degradeStep (never writing it); integer counters and the pending/LRU digest. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U01"
+   ],
+   "covers": [
+    "SS-20",
+    "SS-21",
+    "SS-22",
+    "SS-23",
+    "SS-33",
+    "SS-36",
+    "SS-120",
+    "SS-121"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U03.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\b48000\\b/,/\\b480000\\b/,/\\bjobs_frame\\b/,/\\bbuilt_tris_frame\\b/,/\\bdegradeStep\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S1.U03.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");console.log((B.match(/\\bdegradeStep\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/g)||[]).length)'",
+     "expect": "==0"
+    },
+    {
+     "id": "S1.U03.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U04",
+   "slice": "S1",
+   "title": "The Map LRU (touch in ascending id order, eviction from the oldest, disposal and pool refill), staleness against recorded s.meshHi and W.roadsMesh, the flush at street off, R >= 2200 or a new world, the step inside tick between updateLOD() and render, parking with the loop, and context restore keeping the cache. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U03"
+   ],
+   "covers": [
+    "SS-24",
+    "SS-25",
+    "SS-29",
+    "SS-30",
+    "SS-31",
+    "SS-133"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U04.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/new Map\\(/,/\\b2200\\b/,/\\.dispose\\(\\)/,/\\bresident_tris\\b/,/\\bevicted\\b/,/meshHi/,/roadsMesh/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==7"
+    },
+    {
+     "id": "S1.U04.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");console.log((B.match(/rebuildQueue\\s*\\.\\s*(?:add|set|delete|clear)\\(|\\b(?:s|st|set|settlement)\\.meshHi\\s*=(?!=)|meshHi\\.add\\(/g)||[]).length)'",
+     "expect": "==0"
+    },
+    {
+     "id": "S1.U04.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S1.U04.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check off_identity",
+     "expect": "equal"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U05",
+   "slice": "S1",
+   "title": "Culling and shared pools: the street frustum built after camera.updateMatrixWorld(), a conservative sphere per quad and piece, visible from intersectsSphere; one InstancedMesh pool per prop shape for the world with fixed capacity, instanceColor and every slot written at creation, refill nearest the focus first; stats().shadow_casters. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U03"
+   ],
+   "covers": [
+    "SS-27",
+    "SS-28",
+    "SS-134",
+    "SS-160"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U05.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/new THREE\\.Frustum\\(/,/intersectsSphere/,/updateMatrixWorld\\(\\)/,/InstancedMesh/,/instanceColor|InstancedBufferAttribute/,/\\bshadow_casters\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==6"
+    },
+    {
+     "id": "S1.U05.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check instance_color",
+     "expect": "==0"
+    },
+    {
+     "id": "S1.U05.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "medium"
+  },
+  {
+   "id": "S1.U06",
+   "slice": "S1",
+   "title": "Device classes from the sim DEVICE (desktop, tablet, phone) chosen once: per-class max_jobs_frame, tri_cap_frame, resident_bytes, calls_cap, tris_cap, instance_frac and draw_dist_frac from /device_classes; 156 bytes per built triangle and 76 per pool slot; classes scale and never remove. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U03",
+    "S1.U05"
+   ],
+   "covers": [
+    "SS-34",
+    "SS-35",
+    "SS-37",
+    "SS-122",
+    "SS-171"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U06.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/DEVICE\\.(?:cls|phone)/,/instance_frac|instanceFrac/,/draw_dist_frac|drawDistFrac/,/\\b156\\b/,/\\b76\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S1.U06.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    },
+    {
+     "id": "S1.U06.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U07",
+   "slice": "S1",
+   "title": "Detail pieces (T1 quads of 140.625 m, one merged non-instanced mesh each on the street detail material) carrying the trodden band, built in jobs and attached when the last job ends, re-queued on a replaced meshHi or roadsMesh, plus the T0 fine-mesh slot; settledHash() over drawn pieces with the sim xmur3; far views quiet. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U02",
+    "S1.U04",
+    "S1.U05",
+    "S1.U06"
+   ],
+   "covers": [
+    "SS-47",
+    "SS-48",
+    "SS-118",
+    "SS-127"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U07.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/140\\.625|9000\\s*\\/\\s*64/,/xmur3\\(/,/roadsMesh/,/\\bsettledHash\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==4"
+    },
+    {
+     "id": "S1.U07.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    },
+    {
+     "id": "S1.U07.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check off_identity",
+     "expect": "equal"
+    },
+    {
+     "id": "S1.U07.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check instance_color",
+     "expect": "==0"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S1.U08",
+   "slice": "S1",
+   "title": "Probe check names for S1: fade (no pop within one 1/60 s virtual step, slowest ease <= /fade/ms), swaps (radius sweep, every threshold in 1 out 1) and paths (descent, oscillate, flyaway against /stream and each class of /device_classes). Stamped 2026-12-27.",
+   "kind": "tool",
+   "files": [
+    "tools/street-probe.js"
+   ],
+   "deps": [
+    "S1.U00",
+    "S1.U01",
+    "S1.U02",
+    "S1.U03",
+    "S1.U04",
+    "S1.U05",
+    "S1.U06",
+    "S1.U07"
+   ],
+   "covers": [
+    "SS-153",
+    "SS-164"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S1.U08.a01",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fade",
+     "expect": "pass"
+    },
+    {
+     "id": "S1.U08.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check swaps",
+     "expect": "pass"
+    },
+    {
+     "id": "S1.U08.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check paths",
+     "expect": "pass"
+    },
+    {
+     "id": "S1.U08.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check hooks",
+     "expect": "==0"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S2.U00",
+   "slice": "S2",
+   "title": "Building capture behind the S0 hooks: STREET.rebuilt opens a fresh per-settlement WeakMap entry and STREET.capture stores {x, z, t, tier, ry, sc, dims, gb} under b.xz with the base from buildingGroundY recomputed by hAt; no randomness, nothing written on b, v or W. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U07"
+   ],
+   "covers": [
+    "SS-38",
+    "SS-147"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S2.U00.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/WeakMap/,/\\.xz\\b/,/\\bdims\\b/,/hAt\\(/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==4"
+    },
+    {
+     "id": "S2.U00.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S2.U00.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S2.U00.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check console",
+     "expect": "==0"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S2.U01",
+   "slice": "S2",
+   "title": "facade_detail: doors, lintels and windows from the captured variant quads placed as gbAppend places them, on the T1 row, with the T0-only plank lines and shutters in the fine mesh on the T0 row; keyed st:facade_detail:b.xz:0. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S2.U00"
+   ],
+   "covers": [
+    "SS-39",
+    "SS-40",
+    "SS-41",
+    "SS-168"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S2.U01.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/facade_detail/,/shutter/i,/plank/i,/door/i];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==4"
+    },
+    {
+     "id": "S2.U01.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    },
+    {
+     "id": "S2.U01.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check instance_color",
+     "expect": "==0"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S2.U02",
+   "slice": "S2",
+   "title": "Marble skin inside Epēshu: tier 3 records other than WALL, TOWER, KEEP and GRANARY get the marble-pale skin and trim (#e6e4de, #d9d8d3, #f2f0ea) in the near mesh only, keyed st:marble_facade:b.xz:0; wallColFor and the archetype cache untouched. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S2.U01"
+   ],
+   "covers": [
+    "SS-42"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S2.U02.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/marble_facade/,/e6e4de/i,/d9d8d3/i,/f2f0ea/i];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==4"
+    },
+    {
+     "id": "S2.U02.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S2.U02.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S2.U03",
+   "slice": "S2",
+   "title": "The Blue Temple of Thobrauk landmark: stone footing centred 30 m north of the Wood Quay label point, precinct and L-shaped marble hall, one mesh of at most 1200 triangles casting and receiving shadow, drawn on the T2 row; the same on every class. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U07"
+   ],
+   "covers": [
+    "SS-43",
+    "SS-44"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S2.U03.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/landmark_facade|Blue Temple/,/\\b1200\\b/,/receiveShadow/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==3"
+    },
+    {
+     "id": "S2.U03.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    },
+    {
+     "id": "S2.U03.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fil_anchors",
+     "expect": "==0"
+    }
+   ],
+   "model": "opus",
+   "effort": "medium"
+  },
+  {
+   "id": "S2.U04",
+   "slice": "S2",
+   "title": "street_ground: ruts on streets, roads and bridge decks, kerbs on capital and town streets, flag paving in market quarters, doorsteps, on the T1 row in every settlement of every seed, heights from hAt, kerb joints in the T0 fine mesh; values from the detail-piece record so splits lay the same ink. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U07",
+    "S2.U00"
+   ],
+   "covers": [
+    "SS-45",
+    "SS-46",
+    "SS-169"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S2.U04.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/street_ground/,/kerb/i,/rut/i,/pav/i,/hAt\\(/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S2.U04.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const k=S.determinism.key_idiom;if(B.split(k).length!==2)fail(\"key idiom count\");if(B.split(\"makeStream(\").length!==2)fail(\"makeStream count\");if(B.match(/\\bfunction\\b[\\s*]*(?:xmur3|sfc32|mulberry32)\\b|\\b(?:xmur3|sfc32|mulberry32)\\s*(?:[:=](?!=)|\\([^()]*\\)\\s*\\{)|\\b(?:sfc32|mulberry32)\\s*\\(/))fail(\"own generator\");console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S2.U04.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S2.U05",
+   "slice": "S2",
+   "title": "Near-detail class scaling and discipline: the detail disc takes draw_dist_frac, kerb stones and paving cells lengthen by instance_frac, shutter chance by instance_frac, landmark fixed; facades, surface and landmark follow the street row, write only their own meshes, and a new world empties every facade and surface cache. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S2.U01",
+    "S2.U02",
+    "S2.U03",
+    "S2.U04"
+   ],
+   "covers": [
+    "SS-48",
+    "SS-49",
+    "SS-50"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S2.U05.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/instance_frac|instanceFrac/,/draw_dist_frac|drawDistFrac/,/Math\\.sqrt\\(/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==3"
+    },
+    {
+     "id": "S2.U05.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check off_identity",
+     "expect": "equal"
+    },
+    {
+     "id": "S2.U05.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S2.U05.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S3.U00",
+   "slice": "S3",
+   "title": "Prop pools and owners: the ten /props pools (folk, ford_stone, halt_rail, halt_jar, halt_bundle, gate_leaf, gate_pier, gate_lamp, way_bar, levy_banner), records held by owners, fixed draws per item from the keyed stream, y from hAt, dispose on reforge and rebuild from keys after context loss. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U05",
+    "S1.U06"
+   ],
+   "covers": [
+    "SS-51",
+    "SS-52",
+    "SS-53",
+    "SS-54",
+    "SS-55",
+    "SS-59"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U00.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\bfolk\\b/,/ford_stone/,/halt_rail/,/halt_jar/,/halt_bundle/,/gate_leaf/,/gate_pier/,/gate_lamp/,/way_bar/,/levy_banner/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==10"
+    },
+    {
+     "id": "S3.U00.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S3.U00.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check instance_color",
+     "expect": "==0"
+    }
+   ],
+   "model": "opus",
+   "effort": "medium"
+  },
+  {
+   "id": "S3.U01",
+   "slice": "S3",
+   "title": "Crowds: daily key st:crowd:s.idx:day, clamp(round(s.pop * 0.03), 6, 96) folk in a capital or town ward within 0.30 * s.R on dry ground clear of buildings, walls and stalls, drawn on the T1 row with the roads and folk row on, scaled by instance_frac and draw_dist_frac. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S3.U00"
+   ],
+   "covers": [
+    "SS-56",
+    "SS-57",
+    "SS-58",
+    "SS-60",
+    "SS-61"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U01.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\bcrowd\\b/,/0\\.03\\b/,/\\b96\\b/,/0\\.30?\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==4"
+    },
+    {
+     "id": "S3.U01.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S3.U01.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "medium"
+  },
+  {
+   "id": "S3.U02",
+   "slice": "S3",
+   "title": "Caravan tiers in STREET.agents(): the out, far, mid and near ladder on R (far 620/680, mid 360/420, near 230/270), mid pinning the own mesh to true size, near strings from four instanced pools (beast, pack load, cart, drover) keeping the mesh footprint; writes only mesh position, rotation.y and scale; near pools stop casting at degradeStep 2. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S3.U00"
+   ],
+   "covers": [
+    "SS-62",
+    "SS-63",
+    "SS-64",
+    "SS-65",
+    "SS-66",
+    "SS-67",
+    "SS-80"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U02.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\b620\\b/,/\\b680\\b/,/\\b360\\b/,/\\b420\\b/,/\\b230\\b/,/\\b270\\b/,/caravan_near/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==7"
+    },
+    {
+     "id": "S3.U02.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S3.U02.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S3.U03",
+   "slice": "S3",
+   "title": "The caravan queue stages, recomputed each tick from W.agents and W.clock.day: holds at one-lane bridges, fords and toll halts (keyed halt dwell), lines per direction at each crossing, the per-route queue at the constant equilibrium gap (s0 2 m, T 4 s, v0 1.2 m/s, v 1.0 m/s, L 10.13 m), every stage non-increasing; ford and halt sites derived from route and river crossings, gate edges and route ends. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S3.U02"
+   ],
+   "covers": [
+    "SS-68",
+    "SS-69",
+    "SS-70",
+    "SS-71",
+    "SS-72",
+    "SS-73",
+    "SS-77",
+    "SS-79"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U03.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/one_lane_bridge/,/ford_stones/,/caravan_halt/,/10\\.13/,/W\\.rivers/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S3.U03.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S3.U03.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    }
+   ],
+   "model": "opus",
+   "effort": "xhigh"
+  },
+  {
+   "id": "S3.U04",
+   "slice": "S3",
+   "title": "Caravan presentation: the offset w(R) shown only in caravan_near bands, the 1.2 m way side eased at crossings, placement from routePos and roadY, the hidden-at-start rule with the pick hook, and queueHash() as the xmur3 digest of trip key, d_vis and hidden flag read from the sim day and W.agents only. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S3.U03"
+   ],
+   "covers": [
+    "SS-74",
+    "SS-75",
+    "SS-76",
+    "SS-78",
+    "SS-81",
+    "SS-128"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U04.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\bqueueHash\\b/,/xmur3\\(/,/roadY\\(/,/routePos\\(/,/\\b1\\.2\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S3.U04.a02",
+     "kind": "grep",
+     "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+     "expect": "==0"
+    },
+    {
+     "id": "S3.U04.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S3.U05",
+   "slice": "S3",
+   "title": "Town gates at the dark hour on the render clock: one gatehouse per gate edge, leaves swinging by smooth((darkHour - 0.3)/0.2) from _sunDir and _tamarDir of the same frame, lamps on a street unlit material flickering on ST.t, the gatesShutAtDarkHour constant and the text \"the gates shut at the dark hour\", on the T1 row within four calls and 2000 triangles. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S3.U00"
+   ],
+   "covers": [
+    "SS-82",
+    "SS-83",
+    "SS-84",
+    "SS-85",
+    "SS-86",
+    "SS-87",
+    "SS-141"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U05.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/gatesShutAtDarkHour/,/the gates shut at the dark hour/,/_sunDir/,/_tamarDir/,/uNightG/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S3.U05.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S3.U05.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S3.U06",
+   "slice": "S3",
+   "title": "Probe check names for S3: vfps (--vfps 30,60 --queue-hash 600 at SV4, equal and not empty), spacing (least clear gap >= /traffic/s0, none ahead) and caravan_tiers (far, mid, near each swap in 1 out 1 on a 2300 to 9 sweep). Stamped 2026-12-27.",
+   "kind": "tool",
+   "files": [
+    "tools/street-probe.js"
+   ],
+   "deps": [
+    "S3.U02",
+    "S3.U03",
+    "S3.U04"
+   ],
+   "covers": [
+    "SS-153",
+    "SS-165"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S3.U06.a01",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check vfps",
+     "expect": "equal"
+    },
+    {
+     "id": "S3.U06.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check spacing",
+     "expect": "pass"
+    },
+    {
+     "id": "S3.U06.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caravan_tiers",
+     "expect": "pass"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S4.U00",
+   "slice": "S4",
+   "title": "The cloud deck and its shadows: cells keyed st:cloud_deck:cell.id:day, cover by W.weather.state over clear, overcast, rain, storm and snow, puffs as one instanced mesh on a street material, a shadow term installed once on MAT.world and MAT.road, drawn on the T2 row with the clouds row on, a 250 ms ease and 125/125 ms crossover. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S1.U02",
+    "S1.U05"
+   ],
+   "covers": [
+    "SS-88",
+    "SS-89",
+    "SS-90",
+    "SS-91",
+    "SS-92",
+    "SS-93"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.U00.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/cloud_deck/,/weather\\.state/,/overcast/,/storm/,/snow/,/MAT\\.world/,/MAT\\.road/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==7"
+    },
+    {
+     "id": "S4.U00.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S4.U00.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check caps",
+     "expect": "within"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S4.U01",
+   "slice": "S4",
+   "title": "Layer rows in #ovMenu outside #overlayRow: the master row \"street\" (default off) and the sub-rows \"roads and folk\", \"clouds\", \"weather\" and \"shadows\", styled for both menu layouts, at least 44 CSS px on a coarse pointer, sub-rows disabled while street is off, no new keys, ANNALS.street.set by label. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S0.U00",
+    "S1.U00"
+   ],
+   "covers": [
+    "SS-100",
+    "SS-101",
+    "SS-102"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.U01.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/ovMenu/,/roads and folk/,/clouds/,/shadows/,/weather/,/\\b44\\b/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==6"
+    },
+    {
+     "id": "S4.U01.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const i=t.indexOf(\"window.addEventListener(\\x27keydown\\x27\");if(i<0)fail(\"no keydown\");let j=t.indexOf(\"{\",i),d=0;for(;j<t.length;j++){if(t[j]===\"{\")d++;else if(t[j]===\"}\"){d--;if(d===0)break}}const e=t.indexOf(\");\",j),r=t.slice(i,e<0?j+1:e+2);if(require(\"crypto\").createHash(\"sha256\").update(r).digest(\"hex\")!==\"5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21\")fail(\"keydown changed\");console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S4.U01.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check keydown",
+     "expect": "equal"
+    },
+    {
+     "id": "S4.U01.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check stats_keys",
+     "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S4.U02",
+   "slice": "S4",
+   "title": "The shadows row: writes shadowsOn, defaults on, leaves shadows as today while street is off, disabled reading \"held off for speed\" while degradeStep >= 3, re-read live, keeping its stored choice. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S4.U01"
+   ],
+   "covers": [
+    "SS-94",
+    "SS-95",
+    "SS-105"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.U02.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/shadowsOn/,/held off for speed/,/degradeStep\\s*>=\\s*3/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==3"
+    },
+    {
+     "id": "S4.U02.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S4.U02.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check console",
+     "expect": "==0"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S4.U03",
+   "slice": "S4",
+   "title": "The weather row: steps 1, 0.75, 0.5 and 0.25 setting only the draw range of the 1500 precipitation points, starting at the class weather_step, applied only with street and the T2 row on, the full count otherwise; stats().precip_drawn; roof masks recorded as not built. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S4.U01"
+   ],
+   "covers": [
+    "SS-96",
+    "SS-97",
+    "SS-98",
+    "SS-104"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.U03.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/\\b1500\\b/,/setDrawRange|drawRange/,/0\\.75/,/0\\.25/,/precip_drawn/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==5"
+    },
+    {
+     "id": "S4.U03.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S4.U03.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check console",
+     "expect": "==0"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S4.U04",
+   "slice": "S4",
+   "title": "The \"roads and folk\" row: off omits crowds and caravan strings and hides caravan, ship and host meshes by scale 0 (the only caravan write above far out_R), STREET.unpicked keeps hidden meshes from the pick; on restores today. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S4.U01",
+    "S3.U01",
+    "S3.U02"
+   ],
+   "covers": [
+    "SS-80",
+    "SS-103",
+    "SS-167"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.U04.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/roads and folk/,/\\bunpicked\\b/,/armies/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==3"
+    },
+    {
+     "id": "S4.U04.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S4.U04.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check fingerprint",
+     "expect": "equal"
+    },
+    {
+     "id": "S4.U04.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check console",
+     "expect": "==0"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "medium"
+  },
+  {
+   "id": "S4.Unotices",
+   "slice": "S4",
+   "title": "The herald's tidings reader for notices=<url> (after S0.U02): the annals-notices/1 contract form and the committed sample form (docs/street/fixtures/tidings.json), at most 262144 bytes and 200 entries each checked alone, strings through textContent, no console; https or same-origin fetch with no-cache, file post and the device keep (notices=kept); \"last cried, <n> A.B.\" from the snapshot cried_ab, never shown as current; the line in the chronicle sheet; shut ways and muster days drawn from the R12 schema with the way_bar, levy_banner and folk pools only inside the Epēshu window, snapped to a gate, bridge, ford, road or settlement; nothing read with street off and no notices param. Stamped 2026-12-27.",
+   "kind": "logic",
+   "files": [
+    "index.html"
+   ],
+   "deps": [
+    "S0.U02",
+    "S3.U00",
+    "S3.U05",
+    "S4.U01"
+   ],
+   "covers": [
+    "SS-109",
+    "SS-110",
+    "SS-111",
+    "SS-112",
+    "SS-113",
+    "SS-114",
+    "SS-115",
+    "SS-116"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.Unotices.a01",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");const R=[/annals-notices\\/1/,/262144/,/textContent/,/no-cache/,/last cried/,/shut way/,/muster day/,/chronHead|chronicle/];console.log(R.filter(r=>r.test(B)).length)'",
+     "expect": "==8"
+    },
+    {
+     "id": "S4.Unotices.a02",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),L=fs.readFileSync(\"index.html\",\"utf8\").split(\"\\n\"),a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\");console.log((B.match(/console\\./g)||[]).length)'",
+     "expect": "==0"
+    },
+    {
+     "id": "S4.Unotices.a03",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S4.Unotices.a04",
+     "kind": "node",
+     "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const n=O.split(\"(?:^#|&)s=\").length-1;if(n!==2)fail(\"anchored sites \"+n);if(O.includes(\"match(/s=([^&]+)/)\"))fail(\"unanchored seed parse\");for(const l of O.split(\"\\n\"))if(l.includes(\"(?:^#|&)s=\")&&!l.includes(\"/*ST-HOOK*/\"))fail(\"site off a hook: \"+l);console.log(\"OK\")'",
+     "expect": "OK"
+    },
+    {
+     "id": "S4.Unotices.a05",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check hash_table",
+     "expect": "pass"
+    }
+   ],
+   "model": "opus",
+   "effort": "high"
+  },
+  {
+   "id": "S4.U05",
+   "slice": "S4",
+   "title": "Probe additions for S4: --tidings <path>, --sky and --fog-pairs <n> (present false with both equalities null while the atlas has no fog function: the recorded fog gap), and the check names clouds, shadows_row, weather_dial, tidings and folk_row. Stamped 2026-12-27.",
+   "kind": "tool",
+   "files": [
+    "tools/street-probe.js"
+   ],
+   "deps": [
+    "S4.U00",
+    "S4.U02",
+    "S4.U03",
+    "S4.U04",
+    "S4.Unotices"
+   ],
+   "covers": [
+    "SS-99",
+    "SS-153",
+    "SS-166",
+    "SS-167"
+   ],
+   "hooks": [],
+   "acceptance": [
+    {
+     "id": "S4.U05.a01",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check clouds",
+     "expect": "json:{\"deck_matches_weather\":true,\"next_day_differs\":true,\"same_day_equal\":true}"
+    },
+    {
+     "id": "S4.U05.a02",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check shadows_row",
+     "expect": "json:{\"default_on_equal\":true,\"disabled\":true,\"held_text\":true,\"off_kills_shadow\":true}"
+    },
+    {
+     "id": "S4.U05.a03",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check weather_dial",
+     "expect": "json:{\"counts\":[1500,1125,750,375],\"exact\":true}"
+    },
+    {
+     "id": "S4.U05.a04",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check tidings",
+     "expect": "json:{\"atlas_ok\":true,\"barriers\":1,\"musters\":1,\"off_zero\":true}"
+    },
+    {
+     "id": "S4.U05.a05",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --check folk_row",
+     "expect": "pass"
+    },
+    {
+     "id": "S4.U05.a06",
+     "kind": "probe",
+     "cmd": "node tools/street-probe.js --fog-pairs 8 | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const o=JSON.parse(s);console.log(JSON.stringify(o.fog))})'",
+     "expect": "json:{\"pairs_equal\":null,\"present\":false,\"src_equal\":null}"
+    }
+   ],
+   "model": "sonnet",
+   "effort": "high"
+  }
+ ]
+}

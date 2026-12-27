@@ -1,0 +1,331 @@
+{
+  "date": "2026-12-27",
+  "frozen": true,
+  "bible_sha256": "1c2cde6e06328132c540479f838f9936ac8b4bd742afda037ee6145d699befc9",
+  "rulings_stamp": "r1:db32302ddf2967df",
+  "probes": [
+    {
+      "id": "P-tier-SV5",
+      "q": "Which radius tier holds view SV5's camera radius R (2300 m, per views.json)? Answer with exactly one of the options: T0, T1, T2, T3, T4.",
+      "kind": "enum",
+      "options": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "answer": "T3",
+      "source": "bible"
+    },
+    {
+      "id": "P-key-crowd",
+      "q": "Write the key form the crowd class draws its keyed stream from, in the bible's st:<class>:<id expr>:day notation (for example st:street_quad:quad.id:day), exactly as written, no spaces.",
+      "kind": "string",
+      "answer": "st:crowd:s.idx:day",
+      "source": "bible"
+    },
+    {
+      "id": "P-hash-param",
+      "q": "What is the name of the hash param that turns the street view on? Answer with the param name only, lowercase letters only, no '=' or value.",
+      "kind": "string",
+      "answer": "street",
+      "source": "ruling"
+    },
+    {
+      "id": "P-departDay",
+      "q": "May a caravan queue (or any street code) move a caravan's departDay? Answer with one of: yes, no.",
+      "kind": "enum",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "answer": "no",
+      "source": "ruling"
+    },
+    {
+      "id": "P-fade-ms",
+      "q": "What is the longest ease after a class crosses its threshold, in milliseconds (R6)? Answer with an integer number of ms, digits only.",
+      "kind": "number",
+      "answer": 250,
+      "tol": 0,
+      "source": "ruling"
+    },
+    {
+      "id": "P-near",
+      "q": "After the build, what does camera.near equal? Give the right-hand side expression only, exactly as in code (function name, arguments and spacing as written in index.html), with no trailing semicolon.",
+      "kind": "string",
+      "answer": "clamp(R*0.02, 0.5, 50)",
+      "source": "baseline"
+    },
+    {
+      "id": "P-parser",
+      "q": "After slice S0, what regex source anchors the seed param at both parse sites? Give the regex source only, without slashes or flags.",
+      "kind": "string",
+      "answer": "(?:^#|&)s=",
+      "source": "ruling"
+    },
+    {
+      "id": "P-dark-hour",
+      "q": "Which clock closes the gate leaves at the dark hour? Answer with one of: render (the drawn light day), sim (W.clock.day), wall (the device clock).",
+      "kind": "enum",
+      "options": [
+        "render",
+        "sim",
+        "wall"
+      ],
+      "answer": "render",
+      "source": "bible"
+    },
+    {
+      "id": "P-shadows-default",
+      "q": "What is the default of the shadows layer row? Answer with one of: on, off.",
+      "kind": "enum",
+      "options": [
+        "on",
+        "off"
+      ],
+      "answer": "on",
+      "source": "ruling"
+    },
+    {
+      "id": "P-fog-source",
+      "q": "Where does the street fog come from at this date? Answer either \"filigree:<function name>\" (the atlas function it copies) or the single word \"absent\" if that function does not exist yet.",
+      "kind": "string",
+      "answer": "absent",
+      "source": "bible"
+    },
+    {
+      "id": "P-stats-keys",
+      "q": "May ANNALS.stats() gain a new key for the street view? Answer with one of: yes, no.",
+      "kind": "enum",
+      "options": [
+        "yes",
+        "no"
+      ],
+      "answer": "no",
+      "source": "baseline"
+    },
+    {
+      "id": "P-hook-marker",
+      "q": "What exact marker comment does every street hook line outside the STREET block carry? Give the comment text exactly, including its /* and */.",
+      "kind": "string",
+      "answer": "/*ST-HOOK*/",
+      "source": "ruling"
+    },
+    {
+      "id": "P-tier-SV3",
+      "q": "Which radius tier holds view SV3's camera radius R (600 m)? Answer with exactly one of: T0, T1, T2, T3, T4.",
+      "kind": "enum",
+      "options": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "answer": "T2",
+      "source": "bible"
+    },
+    {
+      "id": "P-tier-SV2",
+      "q": "Which radius tier holds view SV2's camera radius R (60 m)? Answer with exactly one of: T0, T1, T2, T3, T4.",
+      "kind": "enum",
+      "options": [
+        "T0",
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "answer": "T1",
+      "source": "bible"
+    },
+    {
+      "id": "P-far-quiet",
+      "q": "At or beyond what camera radius R, in metres, does no new street class draw (the view is identical with street=1 and street=0)? Answer with an integer number of metres.",
+      "kind": "number",
+      "answer": 2200,
+      "tol": 0,
+      "source": "bible"
+    },
+    {
+      "id": "P-max-jobs",
+      "q": "On the desktop class, at most how many street quad jobs may start per frame? Answer with an integer.",
+      "kind": "number",
+      "answer": 6,
+      "tol": 0,
+      "source": "ruling"
+    },
+    {
+      "id": "P-phone-jobs",
+      "q": "On the phone device class, at most how many street quad jobs may start per frame? Answer with an integer.",
+      "kind": "number",
+      "answer": 3,
+      "tol": 0,
+      "source": "bible"
+    },
+    {
+      "id": "P-caravan-len",
+      "q": "What caravan length L, in metres, does the queue rule use (d_vis[k] = min(d_true[k], d_vis[k-1] - (L + gap)))? Answer in metres to two decimals.",
+      "kind": "number",
+      "answer": 10.13,
+      "tol": 0.01,
+      "source": "bible"
+    },
+    {
+      "id": "P-SV5-calls",
+      "q": "With the street view on, what is the ceiling on draw calls at view SV5 (R 2300)? Answer with an integer number of calls.",
+      "kind": "number",
+      "answer": 38,
+      "tol": 0,
+      "source": "bible"
+    },
+    {
+      "id": "P-weather-steps",
+      "q": "List the four steps of the weather row from the most drawn precipitation to the least. Answer with all four tokens from the options, each once, in that order.",
+      "kind": "order",
+      "options": [
+        "full",
+        "three-quarters",
+        "half",
+        "quarter"
+      ],
+      "answer": [
+        "full",
+        "three-quarters",
+        "half",
+        "quarter"
+      ],
+      "source": "ruling"
+    },
+    {
+      "id": "P-street-default",
+      "q": "What is the default of the street view toggle (hash param and layers row) when this build ships? Answer with one of: on, off.",
+      "kind": "enum",
+      "options": [
+        "on",
+        "off"
+      ],
+      "answer": "off",
+      "source": "ruling"
+    },
+    {
+      "id": "P-phone-dpr",
+      "q": "At what pixel ratio are the phone-class sandbox counts measured (390x664, ?dc=phone)? Answer as a decimal number, e.g. 2.5.",
+      "kind": "number",
+      "answer": 1.6,
+      "tol": 0,
+      "source": "ruling"
+    },
+    {
+      "id": "P-refine-px",
+      "q": "A street quad refines when its screen-space error exceeds how many CSS pixels? Answer with a number of pixels.",
+      "kind": "number",
+      "tol": 0,
+      "pointer": "/tiers/refine/target_px",
+      "source": "spec"
+    },
+    {
+      "id": "P-fade-method",
+      "q": "Which method fades street ink in after its threshold? Answer with one of: dither, opacity, crossfade.",
+      "kind": "enum",
+      "options": [
+        "dither",
+        "opacity",
+        "crossfade"
+      ],
+      "pointer": "/fade/method",
+      "source": "spec"
+    },
+    {
+      "id": "P-tri-cap",
+      "q": "On the desktop class, what is the cap on triangles built per frame by the street streaming queue? Answer with an integer number of triangles.",
+      "kind": "number",
+      "tol": 0,
+      "pointer": "/stream/tri_cap_frame",
+      "source": "spec"
+    },
+    {
+      "id": "P-phone-floor-fps",
+      "q": "What is the phone device class's quality-ladder floor in frames per second? Answer with an integer fps.",
+      "kind": "number",
+      "tol": 0,
+      "pointer": "/device_classes/phone/ladder_floor_fps",
+      "source": "spec"
+    },
+    {
+      "id": "P-ground-rule",
+      "q": "What existing height function does street ground follow for its height? Answer with the JavaScript function name only (identifier, no parentheses or arguments).",
+      "kind": "string",
+      "pointer": "/ground/rule",
+      "source": "spec"
+    },
+    {
+      "id": "P-crowd-scale",
+      "q": "Which settlement field scales the crowd count? Answer with the JavaScript member expression only, in the form s.<field>.",
+      "kind": "string",
+      "pointer": "/crowds/scale",
+      "source": "spec"
+    },
+    {
+      "id": "P-traffic-s0",
+      "q": "What is the queue's minimum standstill gap s0, in metres? Answer with a number of metres.",
+      "kind": "number",
+      "tol": 0,
+      "pointer": "/traffic/s0",
+      "source": "spec"
+    },
+    {
+      "id": "P-traffic-T",
+      "q": "What is the queue's time headway T, in seconds? Answer with a number of seconds.",
+      "kind": "number",
+      "tol": 0,
+      "pointer": "/traffic/T",
+      "source": "spec"
+    },
+    {
+      "id": "P-cloud-key",
+      "q": "Write the key form the cloud deck draws its keyed stream from, in st:<class>:<id expr>:day notation, exactly as written, no spaces.",
+      "kind": "string",
+      "pointer": "/sky/clouds/key",
+      "source": "spec"
+    },
+    {
+      "id": "P-layer-rows",
+      "q": "List the street layer rows in the order they appear in the layers panel, top to bottom. Answer with all five tokens from the options, each once, in that order.",
+      "kind": "order",
+      "options": [
+        "street",
+        "roads and folk",
+        "clouds",
+        "weather",
+        "shadows"
+      ],
+      "pointer": "/layers/rows",
+      "source": "spec"
+    },
+    {
+      "id": "P-resident-tris",
+      "q": "With the street view on at view SV1, what is the cap on resident street triangles? Answer with an integer number of triangles.",
+      "kind": "number",
+      "tol": 0,
+      "pointer": "/caps/SV1/on/resident_tris",
+      "source": "spec"
+    },
+    {
+      "id": "P-namespace",
+      "q": "What is the JavaScript identifier of the street namespace object inside the STREET block (the object whose t field is presentation time)? Answer with the identifier only.",
+      "kind": "string",
+      "pointer": "/block/namespace",
+      "source": "spec"
+    },
+    {
+      "id": "P-tidings-fixture",
+      "q": "What is the repo-relative path of the committed tidings sample snapshot fixture? Answer with the path only, no leading ./ or /.",
+      "kind": "string",
+      "pointer": "/fixtures/tidings",
+      "source": "spec"
+    }
+  ]
+}

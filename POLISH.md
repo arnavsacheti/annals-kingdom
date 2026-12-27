@@ -22,6 +22,10 @@ non-conflicting item instead.
   "District borders" layer traced dotted lines as boundaries — they are ROADS
   (relabel/retire the layer when the network ships), and any way-trace that followed a
   SOLID line was following a river (audit the East-West Road trace).
+  - Research 2026-12-27: docs/research/roads-and-census.md (spacing-first chain finder picked; road graph
+    format in maps-site/data/traced-roads.json; acceptance proposals), lab evidence docs/research/roads-lab/,
+    owner answers docs/research/roads-and-census.owner.json (print spellings win, Ūmak-nūs-Ion deleted, the Sun
+    Road as one way with two stretches, Python tracer pinned, approach bearings move into Anchor 6's re-cut).
 
 ### Filigree for the Table (USER REQUEST): the table map in four jobs, strictly in order
 
@@ -977,7 +981,7 @@ Agents never run git.
 - [ ] **Street gap — the sim fingerprint is view-dependent (baseline.json); Street 3 compares walked-on vs walked-off only**
   - From Street 1 (2026-12-27): the probe's sim fingerprint differs between frozen views, so a view's baseline cannot
     be compared across views; Street 3's determinism check compares the same view walked on and walked off.
-- [ ] **Street 2 · Planning → street spec (USER REQUEST)** — from the street bible alone: the tiers
+- [x] **Street 2 · Planning → street spec (USER REQUEST)** — from the street bible alone: the tiers
   and the refine rule (screen-space error off `CAM.radius`, hand-rolled in/out hysteresis pairs
   inside the settlement band), the streaming queue (quads a pure function of seed and quad id, ≤6
   jobs and a triangle cap per frame, an LRU with dispose that stays coarse when full, own culling),
@@ -1021,6 +1025,10 @@ Agents never run git.
     checked; first re-run its `mode:'plan'` preview (the live gate of Mobile 2's street edits);
     SG2.17 (/device_classes) joins its gate.
 
+  - Done 2026-12-27 (full run, 1 fix round): cold-engineer gate pass. Street spec with 33 units (S0 4 / S1 9 /
+    S2 6 / S3 7 / S4 7), 35 probes; blind readers 94.3% and 91.4%; all 18 SG2 criteria pass. The plan preview
+    first failed its chain on a relay that shortened three long ruling texts; a fresh preview held. Four data
+    items queued above Street 3. Gate record docs/street/gates/2-plan.json.
 - [ ] **Notch safe-areas** — add viewport-fit=cover + env(safe-area-inset-*) padding
   on the header/dock so notched phones in landscape don't clip controls.
 - [ ] **Trackpad gesture feel** — after real-finger feedback: tune the sim's pan gain
@@ -1055,6 +1063,8 @@ Agents never run git.
   v0.9.12); only ○ towns remain. Artifacts: lab_orphans.json, lab_assign.json,
   lab_ncc_r1.npy in the session scratchpad. Consider whether ◉ majors should reveal
   a tier earlier than lesser towns.
+  - Research 2026-12-27: 162 rings (16 double), 18 printed towns to add, Pish/Paril/Ītor Hāspira/Pomos/Ishin
+    moved, Drāmūz made a major city; see docs/research/roads-and-census.md and its owner answers.
 - [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`:
   Shengo, the six trace records (Pomos, Ishin, Pish, Ītor Hāspira, Ūmak-nūs-Ion, Paril) and any
   anchor whose marker the census added or moved, onto their rings with their twins; gazetteer and
@@ -1248,6 +1258,14 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
     Street 2 passes; synthetic GS.P7c and GS.Rp cases; review clean.
   - Blocked by: Street 2.
 
+- [ ] **Street data (S3) — Marble-pale palette value for ST12**
+  - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
+- [ ] **Street data (S3) — Blue Temple site at the northern edge of Wood Quay**
+  - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
+- [ ] **Street data (S3) — Caravan queue presentation constants s0, T, v0 and nominal v**
+  - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
+- [ ] **Street data (S3) — SV2 dark tod against the drawn dark hour**
+  - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
 - [ ] **Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)** — build
   `street-spec.json`'s units slice by slice (S0 instrument: the STREET block, the `ANNALS.street`
   hook, the default-off row and `street=1`, the probe extension, the seed-parser fix; S1 streaming:

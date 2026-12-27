@@ -1,0 +1,15 @@
+{
+ "atlas_png": "/tmp/claude-0/s/848456082722/scratchpad/roads/atlas.png",
+ "w": 4390,
+ "h": 2188,
+ "z5_more_detail": false,
+ "frame_ok": true,
+ "offsets": {
+  "median": 1.25,
+  "p90": 15.41,
+  "max": 39.75,
+  "within3": 212
+ },
+ "method": "atlas.png = z4 tiles stitched, cropped top-left to 4390x2188 (maps-site/index.html: px(x,y)=map.unproject([x,y],NZ=4), tileBounds=px(0,0)..px(4608,2304); columns >=4390 and rows >=2188 of the z4 grid are flat padding). Rings (scripts/rings.py): normalised cross-correlation with empirical 8-fold-symmetrised templates of the plain ring and double ring (seeded from synthetic annuli), parabolic subpixel peak, radial ink/paper test, then a round-hole shape test that rejects letters and islets; 162 rings kept. Offsets (scripts/register.py): nearest ring within 40 px of each point, in continuous atlas px (pixel index + 0.5); headline distribution is markers+anchors pooled over the 251 of 267 with a ring in range (within3=212). Split: markers n=131 matched=127 median=1.02 p90=1.93 max=37.29 within3=122; anchors n=136 matched=124 median=1.47 p90=25.19 max=39.75 within3=90. The long tail is data placement (many anchors sit on the label text, some markers have no ring at their point), checked visually in register_bad.png, not a frame error: affine fit over the 122 marker pairs within 3 px moves the four atlas corners by at most 0.94 px; a 20 px shifted control leaves only 0/0/0/0 points within 3 px. atlas-z5.png is the whole z5 grid 8960x4608 (atlas px times 2, same top-left origin). Matched pairs carry a median ring-minus-data offset of +0.98 px in x and about 0 px in y. z5 is a 2x upscale plus sharpening (scripts/z5detail.py, z5linear.py): on 5 crops PSNR z5 vs z4 upsampled by Lanczos 26.39 dB, Lanczos+unsharp(1.2, 160, 3) 32.03 dB; 9x9 linear predictor z4->z5 31.24 dB against 25.77 dB for the z3->z4 control where detail is really added.",
+ "script": "/tmp/claude-0/s/848456082722/scratchpad/roads/scripts/register.py"
+}

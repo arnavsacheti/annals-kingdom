@@ -1,0 +1,228 @@
+{
+ "date": "2026-12-27",
+ "sid": "s04",
+ "fragment": {
+  "/props": {
+   "instanced": true,
+   "mesh": "one InstancedMesh per pool for the whole world",
+   "colour": "instanceColor written for every slot at creation",
+   "cull": "sphere",
+   "attach": "in the scene only while the pool holds a drawn instance",
+   "count": "ceil(wanted * instance_frac), a prefix of the keyed order",
+   "range": "distance from focus <= draw_dist_frac * (R + 30)",
+   "key": "st:<class>:<id>:<day term>",
+   "pools": [
+    {
+     "id": "folk",
+     "class": "crowd",
+     "shape": "legs, tunic, head, shoulder bundle: four boxes",
+     "capacity": 192,
+     "tris_each_max": 48,
+     "day_term": "floor(W.clock.day)",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "ford_stone",
+     "class": "ford_stones",
+     "shape": "flat six-sided stone",
+     "capacity": 128,
+     "tris_each_max": 24,
+     "day_term": "0",
+     "material": "street",
+     "cast_shadow": false
+    },
+    {
+     "id": "halt_rail",
+     "class": "caravan_halt",
+     "shape": "tether rail on two posts",
+     "capacity": 48,
+     "tris_each_max": 36,
+     "day_term": "floor(W.clock.day)",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "halt_jar",
+     "class": "caravan_halt",
+     "shape": "water jar",
+     "capacity": 160,
+     "tris_each_max": 32,
+     "day_term": "floor(W.clock.day)",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "halt_bundle",
+     "class": "caravan_halt",
+     "shape": "roped bale",
+     "capacity": 96,
+     "tris_each_max": 24,
+     "day_term": "floor(W.clock.day)",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "gate_leaf",
+     "class": "town_gate",
+     "shape": "plank leaf with two bands",
+     "capacity": 16,
+     "tris_each_max": 48,
+     "day_term": "none",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "gate_pier",
+     "class": "town_gate",
+     "shape": "stone gate pier with cap",
+     "capacity": 16,
+     "tris_each_max": 24,
+     "day_term": "none",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "gate_lamp",
+     "class": "town_gate",
+     "shape": "lamp bowl and flame",
+     "capacity": 16,
+     "tris_each_max": 24,
+     "day_term": "none",
+     "material": "flame",
+     "cast_shadow": false
+    },
+    {
+     "id": "way_bar",
+     "class": "shut_way",
+     "shape": "barred frame with waymark",
+     "capacity": 32,
+     "tris_each_max": 48,
+     "day_term": "none",
+     "material": "street",
+     "cast_shadow": true
+    },
+    {
+     "id": "levy_banner",
+     "class": "muster_day",
+     "shape": "pole and hanging cloth",
+     "capacity": 64,
+     "tris_each_max": 24,
+     "day_term": "none",
+     "material": "street",
+     "cast_shadow": true
+    }
+   ],
+   "code": [
+    "index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }",
+    "index.html :: function gbToGeometry(gb){",
+    "index.html :: // every InstancedMesh sharing MAT.world MUST carry instanceColor: the",
+    "index.html :: function disposeScene(){"
+   ]
+  },
+  "/crowds": {
+   "key": "st:crowd:<settlement id>:day",
+   "scale": {
+    "by": "s.pop",
+    "per_head": 0.03,
+    "min": 6,
+    "max": 96,
+    "ward_frac": 0.3,
+    "kinds": [
+     "capital",
+     "town"
+    ],
+    "street_share": 0.7,
+    "tries": 4
+   }
+  }
+ },
+ "rules": [
+  {
+   "id": "s04-01",
+   "text": "Every street prop and figure is instanced: one InstancedMesh per pool for the whole world, never one per quad or per settlement. Quads and settlements hold instance records only, and evicting one drops its records and refills the pool.",
+   "traces": [
+    "SB-11",
+    "SB-09"
+   ]
+  },
+  {
+   "id": "s04-02",
+   "text": "Every pool carries instanceColor, written for every slot up to capacity at creation and before mesh.count is lowered; needsUpdate is set after each write of matrices or colours. Pools use the street's own materials, not MAT.world.",
+   "traces": [
+    "SB-11",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "s04-03",
+   "text": "A pool keeps frustumCulled false and takes its visible flag from Frustum.intersectsSphere on a sphere round its placed instances, after camera.updateMatrixWorld(). A pool with no drawn instance is detached from the scene, so at R >= 2200 and with the street view off the scene holds no street pool.",
+   "traces": [
+    "SB-10",
+    "SB-04"
+   ]
+  },
+  {
+   "id": "s04-04",
+   "text": "A reforge calls dispose() on every pool mesh, geometry and material and empties the layout cache; after a lost WebGL context the pools are rebuilt from their keys. The world is never regenerated for a prop.",
+   "traces": [
+    "SB-09",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "s04-05",
+   "text": "Every keyed choice for a prop or figure uses makeStream(W.seed+':st:'+cls+':'+id+':'+day). Each item takes a fixed number of draws in a fixed order, and the finished layout is cached per key, so a layout is a function of its key and the sim state read, never of frame history.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "s04-06",
+   "text": "Crowds are keyed daily as st:crowd:<settlement id>:day, where the id is the settlement's index in W.settlements and day is floor(W.clock.day). There is no named market day.",
+   "traces": [
+    "SB-13",
+    "SB-23"
+   ]
+  },
+  {
+   "id": "s04-07",
+   "text": "A capital or town has clamp(round(s.pop * 0.03), 6, 96) wanted folk in its ward; a village has none.",
+   "traces": [
+    "SB-23"
+   ]
+  },
+  {
+   "id": "s04-08",
+   "text": "Folk stand only within 0.30 * s.R of the centre, on dry ground, clear of every building record, wall piece and market stall; a figure whose four candidate spots all fail is left out.",
+   "traces": [
+    "SB-23"
+   ]
+  },
+  {
+   "id": "s04-09",
+   "text": "Folk and props are placed with y from hAt and add no relief. Street code writes only its own pool transforms and colours and no field of W.",
+   "traces": [
+    "SB-15",
+    "SB-23"
+   ]
+  },
+  {
+   "id": "s04-10",
+   "text": "Folk draw only in T0 and T1, with the street view on and the roads and folk row on. Arrival uses the street's common fade.",
+   "traces": [
+    "SB-02",
+    "SB-43",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "s04-11",
+   "text": "A device class scales the drawn count to ceil(wanted * instance_frac) and the range to draw_dist_frac * (R + 30); it never removes a class, and the kept instances are a prefix of the same keyed order.",
+   "traces": [
+    "SB-42"
+   ]
+  }
+ ]
+}

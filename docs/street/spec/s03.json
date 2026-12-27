@@ -1,0 +1,509 @@
+{
+ "date": "2026-12-27",
+ "sid": "s03",
+ "fragment": {
+  "/facades": {
+   "classes": {
+    "facade_detail": {
+     "bands": "R < 150",
+     "key": "st:facade_detail:b.xz:0",
+     "day": 0
+    },
+    "marble_facade": {
+     "bands": "R < 150",
+     "key": "st:marble_facade:b.xz:0",
+     "day": 0,
+     "scope": "Epēshu only"
+    },
+    "landmark_facade": {
+     "bands": "R < 700",
+     "key": null,
+     "scope": "Epēshu only"
+    }
+   },
+   "detail_piece": {
+    "side_m": 140.625,
+    "grid": "9000/64, aligned to the world square",
+    "quad_id": "the six-step quadtree path of the piece"
+   },
+   "detail_disc": {
+    "centre": "CAM.focus",
+    "radius": "draw_dist_frac * (1.5*R + 30)",
+    "rule": "every detail piece that meets the disc while R < 150 is queued, nearest first"
+   },
+   "capture": {
+    "call": "STREET.facadeCapture(b, v, gy)",
+    "placement": "one inserted hook line directly below the building-base line inside buildSettlementMeshes",
+    "store": "WeakMap from building record to {v, gy}, made on first use; no field of b or W is written",
+    "sources": [
+     "index.html :: const v = archVariant(b.t, b.tier, rng);",
+     "index.html :: const gy = buildingGroundY(b.x, b.z);",
+     "index.html :: return mn + 0.06;"
+    ]
+   },
+   "openings": {
+    "rule": "door and window quads are the runs of six vertices in v.gb whose colour equals PAL.door or PAL.window exactly",
+    "sources": [
+     "index.html :: door: 0x4a3826, window: 0x2f2b26,",
+     "index.html :: function addDoor(gb, x, wallZ, hgt){",
+     "index.html :: function gbWindow(gb, x, y, z, w, h, nx, nz, glowPhase){",
+     "index.html :: function buildArch(t, tier, rng){"
+    ]
+   },
+   "exclude_archetypes": [
+    "WALL",
+    "TOWER",
+    "GRANARY"
+   ],
+   "wall_box": "the first 30 vertices of v.gb (the first box appended) give the wall footprint and wall height wh; the first vertex colour is the wall base colour",
+   "elements_m": {
+    "jamb": {
+     "w": 0.12,
+     "proud": 0.1,
+     "h": "door top"
+    },
+    "lintel_door": {
+     "w": "door width + 0.4",
+     "h": 0.18,
+     "proud": 0.14
+    },
+    "plank_line": {
+     "count": "3 or 4",
+     "w": 0.03,
+     "offset_from_wall": 0.05,
+     "colour": "PAL.door * 0.75"
+    },
+    "sill": {
+     "w": "window width + 0.2",
+     "h": 0.08,
+     "proud": 0.12
+    },
+    "lintel_window": {
+     "w": "window width + 0.2",
+     "h": 0.1,
+     "proud": 0.08
+    },
+    "shutter": {
+     "w": 0.3,
+     "h": "window height",
+     "offset_from_wall": 0.06,
+     "chance": "0.33 * instance_frac"
+    },
+    "plinth": {
+     "y0": 0,
+     "h": 0.35,
+     "proud": 0.05,
+     "colour": "wall base * 0.80"
+    },
+    "eaves_course": {
+     "y": "wh - 0.14",
+     "h": 0.12,
+     "proud": 0.05,
+     "tiers": [
+      2,
+      3
+     ]
+    },
+    "door_head_course": {
+     "y": "door top + 0.18",
+     "h": 0.12,
+     "proud": 0.05,
+     "tiers": [
+      3
+     ]
+    },
+    "withy_bands": {
+     "y": [
+      0.9,
+      1.7
+     ],
+     "h": 0.08,
+     "proud": 0.03,
+     "tiers": [
+      1
+     ],
+     "colour": "PAL.wattle * 0.80"
+    },
+    "cut_clearance": 0.1
+   },
+   "trim_colour_by_building_tier": {
+    "1": "PAL.timber",
+    "2": "PAL.timber",
+    "3": "PAL.stoneWall2 * 1.08"
+   },
+   "draws": {
+    "facade_detail": "eight values in fixed order: d0 plank count, d1 shutter side, d2..d7 shutter chance for window index mod 6",
+    "marble_facade": "two values: m0 tone (below 0.6 marble, else marble2), m1 jitter 1 +/- 0.03",
+    "sources": [
+     "index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }"
+    ]
+   },
+   "marble": {
+    "who": "tier 3 records of Epēshu's own s.buildings, except WALL, TOWER, KEEP and GRANARY",
+    "epeshu_is": "the settlement whose templeName is the Blue Temple of Thobrauk",
+    "palette": {
+     "marble": "#e6e4de",
+     "marble2": "#d9d8d3",
+     "marble_trim": "#f2f0ea"
+    },
+    "skin": "copy each triangle of v.gb whose face normal has |ny| < 0.1 and whose colour is wall base * f (each channel within 1e-6), push it 0.02 m along its normal, colour it chosen marble * jitter * f",
+    "face_factors": [
+     1,
+     0.95,
+     0.97,
+     0.91,
+     0.96,
+     0.864,
+     0.94,
+     0.893,
+     0.9118,
+     0.8554,
+     0.846
+    ],
+    "smithy_factor": 0.8,
+    "trim": "jambs, lintels, sills, courses take marble_trim; the plinth takes marble2",
+    "sources": [
+     "index.html :: if(d.templeName) s.templeName = d.templeName; if(d.cityLabels) s.cityLabels = d.cityLabels;",
+     "index.html :: templeName:'the Blue Temple of Thobrauk',",
+     "index.html :: const cw = wallColFor(tier, rng), cr = roofColFor(tier, rng);",
+     "index.html :: const key = t*10+tier;"
+    ]
+   },
+   "landmark": {
+    "name": "the Blue Temple of Thobrauk",
+    "when": "a settlement has templeName the Blue Temple of Thobrauk and a Wood Quay city label",
+    "site": {
+     "x": "s.x + quay.dx",
+     "z": "s.z + quay.dz - 30",
+     "floor_y": "max(SEA_Y + 1.6, highest hAt of a 5 by 5 spread over the precinct + 0.1)",
+     "footing_bottom_y": "lowest hAt of the same spread - 0.5"
+    },
+    "precinct_m": {
+     "w": 24,
+     "d": 24,
+     "parapet_h": 1.1,
+     "parapet_t": 0.5,
+     "opening_south_x": [
+      8.5,
+      11.5
+     ]
+    },
+    "hall_m": {
+     "long_wing": {
+      "cx": -4,
+      "cz": -1,
+      "w": 5,
+      "d": 18,
+      "wall_h": 6,
+      "roof_rise": 2.6,
+      "ridge": "north-south"
+     },
+     "short_arm": {
+      "cx": 2,
+      "cz": 5.5,
+      "w": 7,
+      "d": 5,
+      "wall_h": 5,
+      "roof_rise": 2.2,
+      "ridge": "east-west"
+     }
+    },
+    "drum_m": {
+     "cx": 2,
+     "cz": -2,
+     "r": 1.6,
+     "h": 1.2,
+     "sides": 9
+    },
+    "columns_m": {
+     "r": 0.28,
+     "h": 4,
+     "sides": 6,
+     "at": [
+      [
+       -0.9,
+       -6
+      ],
+      [
+       -0.9,
+       -2
+      ],
+      [
+       0.5,
+       2.3
+      ],
+      [
+       3.5,
+       2.3
+      ]
+     ]
+    },
+    "door_m": {
+     "face": "south face of the short arm",
+     "w": 2.2,
+     "h": 2.8
+    },
+    "windows": {
+     "west_of_long_wing": 5,
+     "east_of_long_wing": 3,
+     "w": 0.45,
+     "h": 1.5,
+     "glow_phase": 0.7
+    },
+    "causeway_m": {
+     "w": 2.4,
+     "from": "local (10, 12)",
+     "bearing": "south-east",
+     "step": 2,
+     "max": 80,
+     "to": "first point with waterMask 0 and hAt >= 0.6; none found: no causeway",
+     "end_y": "hAt + 0.3"
+    },
+    "palette": {
+     "wall": "#e6e4de",
+     "trim": "#f2f0ea",
+     "roof": "#2f5d8c",
+     "ridge": "#244a73",
+     "precinct_floor": "#b9c8a2",
+     "footing": "PAL.stoneWall2",
+     "planks": "PAL.timber"
+    },
+    "shadow": {
+     "cast": true,
+     "receive": true
+    },
+    "tri_max": 1200,
+    "sources": [
+     "index.html :: templeName:'the Blue Temple of Thobrauk',",
+     "index.html :: {name:'Wood Quay', dx:-95, dz:-150},",
+     "index.html :: if(d.templeName) s.templeName = d.templeName; if(d.cityLabels) s.cityLabels = d.cityLabels;",
+     "index.html :: const SEA_Y = 0;",
+     "index.html :: W.waterMask = new Uint8Array(N*N);",
+     "index.html :: function hAt(x,z){"
+    ]
+   },
+   "mesh": {
+    "per_piece": "one merged non-instanced mesh per detail piece holding facade detail, marble skin and street ground",
+    "material": "the street detail material: vertex-colour Lambert with the world shader patch and the street fade, polygonOffset factor -4 units -4, its own program cache key",
+    "shadow": {
+     "cast": false,
+     "receive": true
+    },
+    "culling": "default renderer culling on the piece's bounding sphere",
+    "instancing": "none; any InstancedMesh added later on MAT.world carries instanceColor, written for every slot at creation",
+    "stale_when": {
+     "meshHi": "a settlement whose centre is within 2 * s.R of the piece has a meshHi other than the one recorded at build: dispose the piece mesh that frame and queue it at the head",
+     "roadsMesh": "W.roadsMesh is not the one recorded: queue the piece and keep the old mesh until the new one is ready"
+    },
+    "sources": [
+     "index.html :: function patchWorldMaterial(mat){",
+     "index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);",
+     "index.html :: function gbAppend(dst, src, x, y, z, ry, s){",
+     "index.html :: W.roadsMesh = mesh;"
+    ]
+   },
+   "limits": {
+    "tri_per_building": 600,
+    "tri_per_piece": 90000,
+    "tri_drawn_facades_and_ground": 200000,
+    "piece_meshes_in_disc": 21
+   }
+  },
+  "/surface": {
+   "class": "street_ground",
+   "bands": "R < 150",
+   "key": "st:street_ground:quad.id:0",
+   "covers": [
+    "settlement street ribbons",
+    "road ribbons outside settlements",
+    "bridge decks",
+    "market quarters of towns and capitals",
+    "doorsteps"
+   ],
+   "segments": {
+    "rule": "resample each polyline every 8 m as the ribbon does; a segment belongs to the piece that holds its midpoint; wet segments (waterMask 1, 2 or 3) get no detail",
+    "sources": [
+     "index.html :: function ribbonInto(gb, ptsIn, w, ramp, yOff){",
+     "index.html :: const pts = resample(ptsIn, 8);",
+     "index.html :: s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));",
+     "index.html :: const flush = ()=>{ if(run.length>1) ribbonInto(gb, run, rd.major?7.8:6.0, PAL.roadDirt, 0.50); run = []; };",
+     "index.html :: if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){ skip=true; break; }"
+    ]
+   },
+   "ruts": {
+    "offset_m": 0.75,
+    "w": 0.18,
+    "piece_m": 2,
+    "gap_chance": 0.25,
+    "colour": "ribbon ramp low colour * 0.70",
+    "where": "streets, roads, bridge decks",
+    "sources": [
+     "index.html :: gbBoxRot(gb, ex.x, ex.z, ey.x, ey.z, deckY-0.7, 0.7, 5.8, stone, shade(stone,1.08));"
+    ]
+   },
+   "kerbs": {
+    "capital": {
+     "w": 0.22,
+     "top": 0.12,
+     "colour": "PAL.stoneWall2"
+    },
+    "town": {
+     "w": 0.16,
+     "top": 0.08,
+     "colour": "PAL.rock low"
+    },
+    "village": "none",
+    "stone_m": "2 / instance_frac",
+    "joint_m": 0.04,
+    "jitter": 0.05,
+    "lateral": "half street width - half kerb width, both sides",
+    "omit": "a stone whose centre is within half width + 0.1 m of another street centreline of the same settlement",
+    "where": "streets only"
+   },
+   "market_paving": {
+    "area": "cells whose centre is within 0.30 * s.R of a town or capital centre",
+    "cell_m": "2 / sqrt(instance_frac)",
+    "joint_m": 0.06,
+    "capital_colour": "PAL.roadCobble, one of its two tones by draw",
+    "town_colour": "PAL.roadDirt * 1.10",
+    "town_laid_share": 0.6,
+    "skip": "wet cells, cells whose corner heights differ by more than 0.6 m, cells under a street ribbon",
+    "sources": [
+     "index.html :: // market ward: shops and taverns by the square, shop density decays outward"
+    ]
+   },
+   "thresholds": {
+    "w": "door width + 0.5",
+    "depth": 0.9,
+    "bottom": "gy - 0.2",
+    "top": "max(gy, hAt(door front)) + 0.06",
+    "colour": "PAL.stoneWall; marble_trim on an Epēshu marble house"
+   },
+   "draw_order": "segments by settlement, street, segment; then roads by road, segment; then paving cells by z then x; 16 values per segment and 1 per cell, drawn whether used or not",
+   "material": {
+    "rule": "the street detail material, drawn over the ribbon",
+    "sources": [
+     "index.html :: MAT.road  = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide,"
+    ]
+   }
+  },
+  "/ground": {
+   "rule": "Every street-ground height comes from the existing heightfield: hAt(x,z), the bilinear reading of the sim's 768 by 768 grid corners (nominal 11.72 m apart; 11.73 m as computed, 9000/767). On a street, road or bridge ribbon the ground is the ribbon's own surface (the triangle covering the point, built from hAt at the points resampled every 8 m; on a bridge the deck height br.y) plus the layer's fixed lift; off the ribbons it is hAt plus the layer's fixed lift. Lifts: ruts 0.02 m on a ribbon and 0.015 m on a bridge deck, kerb tops 0.12 m (capital) or 0.08 m (town) above the ribbon, market paving 0.08 m above hAt, doorstep tops 0.06 m above the higher of the building base and hAt at the door. A lift is a drawing choice, not height data. No noise, displacement, smoothing, height map or finer height grid is added anywhere; W.H is never written; the drawn terrain mesh (15.65 m cells) is neither read as a height source nor altered. No relief is invented: seed epeshu lies wholly inside the EPESHU_HF window [1060,1240]..[1860,2040], and a procedural seed, which has no DEM, uses its own heightfield as it stands (R22)."
+  }
+ },
+ "rules": [
+  {
+   "id": "s03-01",
+   "text": "The building variant and base are captured where buildSettlementMeshes appends the building, by STREET.facadeCapture(b, v, gy) into a WeakMap; the call draws no randomness, writes no W field and runs whether or not the street view is on. Street code never calls archVariant or buildArch.",
+   "traces": [
+    "SB-12",
+    "SB-14",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "s03-02",
+   "text": "facade_detail stands while R < 150 on every captured building with a door or window quad, WALL, TOWER and GRANARY excepted, in every detail piece that meets the disc of radius draw_dist_frac * (1.5R + 30) round the focus.",
+   "traces": [
+    "SB-02",
+    "SB-05",
+    "SB-46"
+   ]
+  },
+  {
+   "id": "s03-03",
+   "text": "Doors and windows are placed from the captured variant's own door-colour and window-colour quads, scaled, turned and moved exactly as gbAppend places the variant, so detail always matches the walls drawn.",
+   "traces": [
+    "SB-12"
+   ]
+  },
+  {
+   "id": "s03-04",
+   "text": "Every facade and surface choice comes from makeStream(W.seed+':st:'+cls+':'+id+':0') with cls facade_detail, marble_facade or street_ground, in a fixed draw order; b.xz is the rounded x,z of the record, never its index; the day term is always 0.",
+   "traces": [
+    "SB-13",
+    "SB-14"
+   ]
+  },
+  {
+   "id": "s03-05",
+   "text": "Inside Epēshu, tier 3 records other than WALL, TOWER, KEEP and GRANARY get a marble-pale skin and trim in the near mesh only; wallColFor, ARCH_CACHE and meshHi colours are untouched, the capital wall keeps its tint, and no other settlement turns pale.",
+   "traces": [
+    "SB-26",
+    "SB-28"
+   ]
+  },
+  {
+   "id": "s03-06",
+   "text": "The Blue Temple of Thobrauk stands on a stone footing centred 30 m north of the Wood Quay label point: a pale-green precinct, an L-shaped marble hall with deep-blue roofs, a round drum in the angle and a plank causeway to the shore. It uses no randomness, reads only the label, templeName and the heightfield, and moves nothing that world generation made.",
+   "traces": [
+    "SB-27",
+    "SB-28",
+    "SB-45"
+   ]
+  },
+  {
+   "id": "s03-07",
+   "text": "The landmark is drawn while R < 700 as one mesh of at most 1200 triangles that casts and receives shadow.",
+   "traces": [
+    "SB-02",
+    "SB-04",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "s03-08",
+   "text": "street_ground draws ruts on streets, roads outside settlements and bridge decks, kerbs on capital and town streets, flag paving in the market quarter of towns and capitals, and doorsteps, while R < 150, in every settlement of every seed.",
+   "traces": [
+    "SB-02",
+    "SB-03",
+    "SB-28"
+   ]
+  },
+  {
+   "id": "s03-09",
+   "text": "Every street-ground height comes from the existing heightfield: hAt(x,z), the bilinear reading of the sim's 768 by 768 grid corners (nominal 11.72 m apart; 11.73 m as computed, 9000/767). On a street, road or bridge ribbon the ground is the ribbon's own surface (the triangle covering the point, built from hAt at the points resampled every 8 m; on a bridge the deck height br.y) plus the layer's fixed lift; off the ribbons it is hAt plus the layer's fixed lift. Lifts: ruts 0.02 m on a ribbon and 0.015 m on a bridge deck, kerb tops 0.12 m (capital) or 0.08 m (town) above the ribbon, market paving 0.08 m above hAt, doorstep tops 0.06 m above the higher of the building base and hAt at the door. A lift is a drawing choice, not height data. No noise, displacement, smoothing, height map or finer height grid is added anywhere; W.H is never written; the drawn terrain mesh (15.65 m cells) is neither read as a height source nor altered. No relief is invented: seed epeshu lies wholly inside the EPESHU_HF window [1060,1240]..[1860,2040], and a procedural seed, which has no DEM, uses its own heightfield as it stands (R22).",
+   "traces": [
+    "SB-24",
+    "SB-25",
+    "SB-28"
+   ]
+  },
+  {
+   "id": "s03-10",
+   "text": "Each detail piece (side 140.625 m) is one merged, non-instanced mesh on the street detail material; the detail disc meets at most 21 pieces and facades with ground stay within 200000 drawn triangles. Any InstancedMesh on MAT.world carries instanceColor, written for every slot at creation.",
+   "traces": [
+    "SB-11",
+    "SB-10",
+    "SB-38"
+   ]
+  },
+  {
+   "id": "s03-11",
+   "text": "A piece is built by queue jobs that each stay within the frame's triangle cap and appears only when its last job ends; when a recorded meshHi is replaced the piece mesh is disposed that frame and queued at the head, when only W.roadsMesh is replaced the old mesh stays until the new one is ready, and a new world empties every facade and surface cache.",
+   "traces": [
+    "SB-08",
+    "SB-09",
+    "SB-12",
+    "SB-42"
+   ]
+  },
+  {
+   "id": "s03-12",
+   "text": "Device classes scale and never remove: the detail disc takes draw_dist_frac, kerb stones lengthen to 2/instance_frac m, paving cells to 2/sqrt(instance_frac) m and the shutter chance takes instance_frac; the landmark is the same on every class.",
+   "traces": [
+    "SB-42"
+   ]
+  },
+  {
+   "id": "s03-13",
+   "text": "Facades, surface and landmark follow the street row and write only their own meshes; with street=0 none is built or drawn, and from R 700 out none of them is drawn.",
+   "traces": [
+    "SB-04",
+    "SB-15",
+    "SB-33",
+    "SB-43"
+   ]
+  }
+ ]
+}
