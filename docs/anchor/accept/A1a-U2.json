@@ -1,0 +1,61 @@
+{
+  "unit": "A1a-U2",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG2": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG3": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG4": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG5": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG6": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG7": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG8": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG9": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG10": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG11": "Anchor 1a creates tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)"
+  },
+  "checks": [
+    {
+      "key": "anchor-measure.self_test_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code",
+      "finding": "AN29"
+    },
+    {
+      "key": "camera_baseline_runs_differing_keys",
+      "op": "==",
+      "value": 0,
+      "unit": "keys (outside timing/shots; anchor-measure --compare of the two camera baseline runs)",
+      "finding": "AN2"
+    },
+    {
+      "key": "cam.ease_down.dz_max_at_head",
+      "op": ">=",
+      "value": 1.0,
+      "unit": "zoom levels (known positive: P1 after panBy([1800,0]) at Kanae)",
+      "finding": "AN8"
+    },
+    {
+      "key": "base.tiles_visible_at_z10_5_dpr_gt1",
+      "op": "==",
+      "value": 0,
+      "unit": "tiles (known positive at HEAD: iphone13, pixel7, desktop2x; P12)",
+      "finding": "AN3"
+    },
+    {
+      "key": "p5.maeges_selects_hordon_plan_at_head",
+      "op": "==",
+      "value": true,
+      "unit": "bool (known positive: #chart=Maeges gets Hordon's plan; P5)",
+      "finding": "AN3"
+    }
+  ]
+}

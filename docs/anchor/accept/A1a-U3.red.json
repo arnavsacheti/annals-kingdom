@@ -1,0 +1,32 @@
+{
+  "unit": "A1a-U3",
+  "accept_sha256": "d07c60b17a5f35630c289c53889aab31e9a98540e4c97f4f9ee387ae9987e57c",
+  "mobile_accept_sha256": null,
+  "expected_output_sha256": "d8216e684fc30a481f1a1add1a7d59cb486904a2fe99dfcc829f42a7931ccb24",
+  "red": {
+    "pass": false,
+    "targets": [
+      "anchor-measure.self_test_exit",
+      "town_set.static_vs_live_mismatch",
+      "plan_shas.rows_minus_town_set_n",
+      "plan_shas.ungenerated",
+      "plan_shas.twin_duplicate",
+      "plan_shas_unequal_within_dpr_class"
+    ],
+    "failing": [
+      "anchor-measure.self_test_exit",
+      "town_set.static_vs_live_mismatch",
+      "plan_shas.rows_minus_town_set_n",
+      "plan_shas.ungenerated",
+      "plan_shas.twin_duplicate",
+      "plan_shas_unequal_within_dpr_class"
+    ],
+    "identity_failing": []
+  },
+  "rehearsal": {
+    "pass": true
+  },
+  "declared": [],
+  "surplus_keys": 0,
+  "notes": "Anchor 1a serves nothing and has no before-capture: red is the accept file scored on {} (every check fails), the rehearsal is the same file scored on the central synthetic capture docs/anchor/measure/expected/A1a-U3.json (README section 7, Anchor 1a). plan_shas_rows = N(town-set@1a) is checked as plan_shas.rows_minus_town_set_n = 0, so N is derived, never typed (AN33)."
+}

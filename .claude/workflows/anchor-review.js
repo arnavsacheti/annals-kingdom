@@ -121,10 +121,21 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const isHex = s => /^[0-9a-f]{64}$/.test(String(s ?? ''))
 const infraOf = x => oneLine(x && x.infra_error)
 const lowBudget = () => !!(budget && budget.total && budget.remaining() < ROUND_TOKENS)
-async function crit(p, o) { return (await agent(p, o)) ?? (await agent(p, {...o, label: o.label + ' (retry)'})) }
+async function crit(p, o) { return unrelay((await agent(p, o)) ?? (await agent(p, {...o, label: o.label + ' (retry)'}))) }
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }   // must equal fnv in tools/anchor-drift.js
 const canonJ = v => Array.isArray(v) ? v.map(canonJ) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonJ(v[k])])) : v
 const lenOk = r => { if (!r || r.ok !== true || !Number.isInteger(r.len)) return false; const t = JSON.stringify(canonJ(Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'ok' && k !== 'len' && k !== 'sum')))); return t.length === r.len && fnv(t) === r.sum }   // anchor-drift prints len and sum over every other field: a relay that dropped or altered anything fails here
+const unrelay = v => {   // a relaying agent may hand back a helper line's nested values JSON-encoded as strings; the decoded form is taken only when it re-checks the line's len and sum exactly
+  const relayOk = o => lenOk(o) || lenOk(Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'dir')))
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x)
+  if (typeof v === 'string' && /^\s*\{/.test(v)) { try { const q = unrelay(JSON.parse(v)); return obj(q) && Number.isInteger(q.len) && relayOk(q) ? q : v } catch (e) { return v } }
+  if (Array.isArray(v)) return v.map(unrelay)
+  if (!obj(v)) return v
+  const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, unrelay(x)]))
+  if (!Number.isInteger(o.len) || typeof o.sum !== 'string' || relayOk(o)) return o
+  const d = Object.fromEntries(Object.entries(o).map(([k, x]) => { if (typeof x !== 'string' || k === 'sum' || k === 'dir') return [k, x]; try { const p = JSON.parse(x); return [k, typeof p === 'string' ? x : p] } catch (e) { return [k, x] } }))
+  return relayOk(d) ? d : o
+}
 // node one-liners the script hands over verbatim: each prints one line in anchor-drift's {ok, ..., len, sum} form, checked by lenOk (single-quoted in the shell, so no ' and no ${ inside)
 const EMIT_JS = 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};'
 const WVE = 'write_vs_expected_bytes_differ'

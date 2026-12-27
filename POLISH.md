@@ -699,7 +699,7 @@ Agents never run git.
     (7 major, 8 minor) re-checked by a final verify pass: all 15 hold; a contract audit found one
     more major (geom-live's `mismatch` key had no `contract:` bullet; fixed) and an end-to-end dry run
     of the helper commands found none. Gates G1–G15 pass again.
-- [ ] **Anchor 0 · Install the anchor workflows (central)** — central: once
+- [x] **Anchor 0 · Install the anchor workflows (central)** — central: once
   `node docs/anchor/design/tools/anchor-drift.js --install-window` prints `"open":true` AND
   `node tools/living-drift.js --install-window` prints `"edit_ok":true` (not its `open`, which
   stays false for good once Living 0 has installed), copy the staged anchor workflows to
@@ -711,6 +711,15 @@ Agents never run git.
   show it in `blocked_by`, and in placement C Anchor 6, the Mobile rebase line, 7t, 7a, 7d, 7 and
   Living 1 are unblocked. **Prerequisites** Mobile 9 and Mobile 14 checked with no fix item open;
   Anchor 0r.
+  - Done 2026-12-27: both install windows open (anchor "open":true, living "edit_ok":true); the three files copied
+    byte for byte and the staged copies removed; other tracks' workflow shas unchanged; street-drift, living-drift,
+    `anchor-drift --staged` and `--self-test` (106/106) exit 0. Previews: anchor-build Anchor 1a reason plan with
+    chain_ok in A, B and C (dependency.ok false only on Anchor 0); anchor-review registration chain_ok in A, B and
+    C; 4o shows only in Anchors 4, 4r, 8, 9, 9r (and 4f in B and C); in C, Anchor 6, 7t, 7a, 7d, 7, the Mobile
+    rebase line and Living 1 do not wait on it. Central fix before the previews passed: relay agents handed back
+    the helper's nested values as JSON strings, so the len/sum relay check failed twice on every build preflight;
+    both workflows' crit() now decodes such a relay and keeps the decoded form only when it re-checks len and sum
+    exactly (DELIVERED.json re-stamped for both). Next: Anchor 1a's accept files (central), then Anchor 1a.
 - [ ] **Anchor 1a · The harness, the camera baseline and the plan hashes (tool)** —
   `tools/anchor-measure.js`: the harness (`--capture`, `--ref`, `--compare`, `--declare`,
   `--compare-city-canvas`, `--root`, `--jobs`; all five `PROFILES` read from mobile-capture's
@@ -943,6 +952,8 @@ Agents never run git.
     the baseline and STATS_KEYS are measured on the phone-ready sim; if Filigree 3 later moves the
     sim, Street 3 re-baselines (the `rebaselined` note; it does not re-resolve view focuses; README
     §12). After a later Filigree 1 re-run, re-run Street 1 with `resume:true` (README §12).
+  - Plan preview 2026-12-27: agents_bound 182, not the README's 180. The script is unchanged since delivery
+    (street-drift ok); README section 11 counts Verify as 30 where lensMax gives 32. Full run started 2026-12-27.
   - Prerequisites: the street delivery commit (scripts, `tools/street-drift.js`, README, dossier,
     todo-inputs, rulings, design docs) is in the checkout; verify with `ls
     .claude/workflows/street-1-research.js docs/street/README.md tools/street-drift.js && node
