@@ -1270,7 +1270,8 @@
       "Regenerate the sim offline manifest after the last edit: `node tools/build-offline-manifest.js --sim`, then `node tools/build-offline-manifest.js --check --sim` exits 0 (the only change is index.html's recorded size and hash).",
       "Everything else is unchanged: the simDays(400) fingerprints and rng cursors on all five profiles (UG3 against B0), the live-loop record, desktop and desktop2x screenshots and metrics, the phones' layout, reach and chrome metrics, ANNALS.stats() keys, the keydown handler. Player-visible strings: none added.",
       "sandbox note (central, 2026-12-25): server.js listens on `+process.env.PORT || 8544`, so PORT=0 binds port 8544. Never start server.js for a throwaway server; measure through node tools/mobile-capture.js (spawn mode picks a free port and passes it), or serve the tree from your own static server on an explicit free port.",
-      "temp files (central, 2026-12-26): every screenshot, probe script and scratch file goes in your own directory made with `D=$(mktemp -d)`, referenced by that exact path; never write into the repo tree outside the unit's files, never run a glob such as /tmp/tmp.*/name.py."
+      "temp files (central, 2026-12-26): every screenshot, probe script and scratch file goes in your own directory made with `D=$(mktemp -d)`, referenced by that exact path; never write into the repo tree outside the unit's files, never run a glob such as /tmp/tmp.*/name.py.",
+      "Declared first-view growth (central ruling 2026-12-26, after run 1 measured +440 transferred bytes on iphone13 from the required rules and refit code alone): declared_first_view_growth {bytes: 768, requests: 0}. Growth past 768 bytes or any added request still fails UG10; do not pad or strip code to meet it."
     ]
   }
 ]
