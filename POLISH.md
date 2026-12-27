@@ -534,7 +534,7 @@ Agents never run git.
     segment for both seeds (the world and the gen/hist cursors match simDays day for day; 0 days pass while
     hidden); the combined acceptance of the lane passes with the record added and fails only
     `UG3.sim.desktop.epeshu.live.ladder` when that segment is broken.
-- [ ] **Mobile 14 fix 1 · Desktop resizes and the full chart as before; the core-count hint only sets the
+- [x] **Mobile 14 fix 1 · Desktop resizes and the full chart as before; the core-count hint only sets the
   ladder's starting rung (USER REQUEST)** — review mobile-14 L2.r0.1, L5.r0.1, L5.r0.3 (majors), one unit
   `M14-F1` (docs/mobile/units.json): the 150 ms resize debounce for phones and coarse pointers only; DEVICE.rung
   seeds the ladder instead of flooring the pixel ratio for the session (iPhones report 4 cores or fewer); the
@@ -542,6 +542,17 @@ Agents never run git.
   - Done when: M14-F1 passes its unit loop (mobile-build item "Mobile 14 (fix 1)"), then a re-run of the
     Mobile 14 review (extra unit M14-F1) leaves no blocker or major.
   - Prerequisites: Mobile 14 fix 0.
+  - Run 1 (2026-12-26): failed only UG10.sim.iphone13.bytes (1027743 against 1027303, +440 transferred bytes);
+    every other gate and check passed on all five profiles. The accept file declared no first-view growth and both
+    fixers rightly kept the required code; restored. Central ruling: the unit declares up to 768 bytes and 0
+    requests of growth (units.json).
+  - Done 2026-12-27 (run 2): M14-F1 passed on all five profiles with 0 failing keys, desktop shots identical,
+    first view +354 bytes (1027657, under the 768-byte allowance). On a fine pointer the resize refits at once
+    (the 150 ms trailing call stays for every class); the core-count hint seeds the ladder (an iphone13 with 4
+    cores starts at step 1 and climbs back to ratio 1.6); the close-button band is touch-only and the desktop
+    chart is back to 658 px at 700x700. The review lenses caught the moved #mapClose covering the chart on
+    fine-pointer windows 760 px or narrower; the fix round lowers the panel just enough to keep it clear and a
+    fresh five-lens re-review found nothing.
 - [ ] **Mobile 14 follow-ups · seven minor sim findings (not blocking)** — from review mobile-14 run 1
   (docs/mobile/reviews/mobile-14.json): the full chart opens only with the M key, so no phone can open it
   (L3.r0.1, L5.r1.1); after Hide the court, a watch-mode round trip brings the court back without the minimap
