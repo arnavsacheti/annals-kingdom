@@ -1,0 +1,337 @@
+{
+  "job": "street-1-research",
+  "date": "2026-12-28",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 2,
+  "criteria": [
+    {
+      "id": "SG1.1",
+      "desc": "bible files exist + validator ok",
+      "measured": "ok",
+      "threshold": "ok && failures=[] && validator sha256 = integrator sha256 (64-hex) for both bible files",
+      "pass": true
+    },
+    {
+      "id": "SG1.2",
+      "desc": "checklist coverage (validator read of street-bible.json)",
+      "measured": "27/27",
+      "threshold": "27/27 keys -> existing rule or class ids",
+      "pass": true
+    },
+    {
+      "id": "SG1.3",
+      "desc": "both appliers valid on every gate view, tier exact",
+      "measured": "8/8",
+      "threshold": "8/8",
+      "pass": true
+    },
+    {
+      "id": "SG1.4",
+      "desc": "class agreement",
+      "measured": "4/8 views >=5/6; min 3/6",
+      "threshold": ">=5/6 on >=7/8 AND >=4/6 on all 8",
+      "pass": false
+    },
+    {
+      "id": "SG1.5",
+      "desc": "ref resolution",
+      "measured": "overall 97.9%",
+      "threshold": "each applier >=5/6 on every view; overall >=90% (nothing scored = fail)",
+      "pass": true
+    },
+    {
+      "id": "SG1.6",
+      "desc": "bible silence",
+      "measured": 0,
+      "threshold": 0,
+      "pass": true
+    },
+    {
+      "id": "SG1.7",
+      "desc": "VOCAB_ST hits",
+      "measured": 0,
+      "threshold": 0,
+      "pass": true
+    },
+    {
+      "id": "SG1.8",
+      "desc": "struck claims cited (validator read of rules[].cites)",
+      "measured": 0,
+      "threshold": "none cited",
+      "pass": true
+    },
+    {
+      "id": "SG1.9",
+      "desc": "blind compliance (allowlist check on self-reported files_read; not a guarantee)",
+      "measured": 0,
+      "threshold": "0 reads outside APPLIER_ALLOWED",
+      "pass": true
+    },
+    {
+      "id": "SG1.10",
+      "desc": "coverage",
+      "measured": "research+verify 23/23; verify stages 7/7; view rows 8/8; appliers 16/16; resolvers 8/8",
+      "threshold": "every fan-out >=75% kept",
+      "pass": true
+    },
+    {
+      "id": "SG1.11",
+      "desc": "probe literals 1-8 (recount) + baseline double run equal, measured on the frozen views.json + fingerprint sensitive + SV2 inside the dark hour",
+      "measured": "probe: literals 1-8 met; baseline runs_equal true, perturbed_differs true, views_sha current; SV2 tod 0.7195, dark hour 1.00",
+      "threshold": "probePass && runs_equal && perturbed_differs && baseline views_sha = views.json sha256 && SV2 tod without fallback and dark hour >= 0.5 (day-120 formula)",
+      "pass": true
+    },
+    {
+      "id": "SG1.12",
+      "desc": "determinism contract (validator)",
+      "measured": "all empty",
+      "threshold": "new_sim_state = debts_missing = bad_keys = []",
+      "pass": true
+    },
+    {
+      "id": "SG1.13",
+      "desc": "caps ceiling (validator)",
+      "measured": "numeric for SV1-SV9, >= baseline",
+      "threshold": "ceiling_missing = ceiling_below_baseline = []",
+      "pass": true
+    },
+    {
+      "id": "SG1.14",
+      "desc": "filigree imports",
+      "measured": "filigree bible unchanged",
+      "threshold": "fil_class_unknown = [] AND the filigree bible sha unchanged during the run",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/street/street-bible.md",
+      "sha256": "9dcfcc0140848c1ff3a23ce9fc84cae7ac75ccb7e328054e201590aa8818429b"
+    },
+    {
+      "path": "docs/street/street-bible.json",
+      "sha256": "f7053e4a5de591d52d065dba354c2c580dc8e6b4d07f869ca6d6829a552077cd"
+    },
+    {
+      "path": "docs/street/gates/views.json",
+      "sha256": "153cb8f96b4654686054b3644fd3093394ed1a745d9ea50ceb6934517286e330"
+    },
+    {
+      "path": "docs/street/gates/baseline.json",
+      "sha256": "b0af6a810512a125155223952f4d230bb749ea4533a298bc949bd676f8c1a051"
+    },
+    {
+      "path": "tools/street-probe.js",
+      "sha256": "613f11a5e721084e834681dbdf00bef37f3ce4e6c0bdb5b177777fad88841b5f"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [
+    "SV1 § Naming card step 3(c) and R (tier-and-kind rows); SB-49: Step 3(c) says to take the R row 'in order' but never says this means filling the remaining slots strictly from the head of the row (terrain_ground first), with no choosing by salience or by what a near street shot shows. The street_on line ('the street classes count wherever their tiers and subjects hold') reads as a preference for street classes. Applier A skipped terrain_ground, sky, tree_chunk and rocks and took built_grain, arterial and street_ground. The bible order gives crowd, quarter_name, marble_facade, facade_detail, built_grain, terrain_ground, which is what B named. The card also has no worked example: no frozen view carries its computed six to check against.",
+    "SV1 § Naming card S row 7 and C quarter_name subject: A dropped quarter_name, which comes first in row 7, although V records 'cityLabels Epēshīn Forum 0: in'. The quarter_name subject ('a cityLabels label point within reach') never says that the focus's own label at d = 0 counts. It also never says that a forum or landmark label counts as well as a quarter. The card never says a settled class whose subject holds cannot be dropped in favour of tested-word or row classes.",
+    "SV1 § Classes by tier (full table, multi-literal source column and label column) vs W: The full table lists built_grain's 's.meshHi = new THREE.Mesh(...)' and arterial's 's.streets.push(...)' as second literals, with nothing next to them marking them as non-canonical. A cited those two as sources. The canonical-first rule lives only in the SB-51 prose. street_ground's label in the same table, 'ruts, kerbs, thresholds and market paving', overlaps the W phrase 'the market', which maps only to crowd. W does not say that 'market' never names street_ground, and A named street_ground.",
+    "SV3 § Naming card S rows 8-11 (world facts) and SB-49's last sentence: Rows 8-11 say their classes are 'required where they hold, named only through W or R'. SB-49 ends with 'every class whose tiers and subject hold stays required'. Neither forbids outright naming a world-fact class that no tested word or R slot reaches. B named caravan, because V has '3 caravans in reach', and street_quad, which is 8th in the T2 R row, in place of terrain_ground and sky. The card needs an explicit rule that, outside rows 1-7, only W and the R prefix can put a class in the six.",
+    "SV3 § Naming card S row 7 (order within a row) and step 3(a): B named row 7's classes in reverse (landmark_facade, marble_wall, quarter_name) and put street_quad between cloud_deck and them. Step 3(a) says 'each row's classes in its order', but the card never says the output list is ordered and that order is scored. It does not say the six are emitted exactly in the sequence the procedure produces them.",
+    "SV3 § Naming card C (caravan vs caravan_near anchors) and Classes by tier source column: B cited 'function routePos(route, d){' as caravan's source. The card gives that literal as the subject anchor of caravan_near. The full table lists it as caravan's second literal. Nothing in the card says that a literal quoted as another class's anchor, or a class's later literal, is never its ref. The SB-51 exclusion rule is outside the card.",
+    "SV5 § Naming card W (tested words, no-class list) and C built_grain source: The tests string is 'inside the 2200/2400 settlement hysteresis band: far quiet'. 'settlement' is in neither the map nor the no-class list, and 'hysteresis band' is a no-class phrase, but built_grain's canonical source is the 2400/2200 hysteresis swap literal. W does not say that a no-class phrase or an unmapped word never names the class whose source implements it. B led with built_grain and arterial as if the words named them, instead of starting from the T3 R row.",
+    "SV5 § Naming card step 5 and SB-03 (far quiet, R >= 2200): Step 5 says a view with R >= 2200 'must equal the baseline exactly' but does not say whether that check changes which six are named. B named water, road and caravan, which are classes drawn in the baseline and recorded in V as holding, and pushed terrain_ground to last place. Step 5 and SB-03 need to state that the baseline equality is a count check only, and that naming at T3/T4 is still steps 3(a)-(c), which here means the T3 town R prefix. They should also state that world facts such as water, caravan or road never enter except through W or R.",
+    "SV5 § Classes by tier (fil column): B gave road the ref {kind:'fil', ref:'road_rust'}, a filigree density-bible class id taken from the full table's fil column, instead of the canonical literal 'if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){...'. Neither the card nor SB-51 says that the fil column is cross-reference only and is never a source or ref kind.",
+    "SV6 § Naming card S rows 8-11 (row 11 weather) and SB-55: B named cloud_deck in a view with numeric day 120 and no weather word in its tests. Row 11 is a world fact that 'settles: no', and SB-55 says a numeric day settles nothing. Neither says outright that cloud_deck may enter only through row 5 (day token 'weather') or a W phrase, and V's 'weather overcast: not clear' line on every epeshu view invites naming it.",
+    "SV6 § Naming card step 3(c) and R row (T0 town): B skipped terrain_ground, sky and tree_chunk, which lead the T0 town row, and took street_ground and built_grain out of row order, apparently because at R 9 facing a door the sky and trees seem off-frame. SB-02/SB-50 say 'on screen or not', but the card's step 3(c) does not restate that R-row classes are taken from the head of the row whatever is on screen. B also put marble_facade before quarter_name, ignoring row 7's order.",
+    "SV6 § Naming card C quarter_name source vs SB-51 (outside the card): B cited the cityLabels record line '{name:'the Marble Quarter', dx:120, dz:-105},' as quarter_name's source. SB-51 says explicitly that this literal is not quarter_name's source, but that exclusion sits in Classes by tier, after the card. The card claims to be the whole naming input, and its C row gives only the canonical literal, with no statement that the map-data record line or any other unlisted literal is an invalid ref.",
+    "f21: Drawn extent of water, walls, buildings and labels was not measured: reach uses centre points, waterMask cells and polylines. Margins to watch: SV2 Kohabron 118.37 of 120 m (inside); SV7 river 82.97 of 75 m (outside); SV7 bridge span 72.3 of 75 m (inside); SV3 crowd 83.22 of 79.5 m (outside).",
+    "f21: Whether any counted subject is inside the camera frame or unoccluded was not measured (SB-02 does not require it).",
+    "f21: Caravan counts hold only at clock day 194.4 after one cold load with simDays(120); no other day was sampled.",
+    "f21: The ford_stones, caravan_halt, shut_way, muster_day and fog_wash subject facts were outside this question and were not measured.",
+    "f21: SV9 was run by the probe (the views file holds it) but the facts script measured SV1..SV8 only, as asked.",
+    "f22: No rule yet says which near-facade windows light at the dark hour (all aGlow>0 quads, or a keyed subset) or where gate lamps mount. This is a Street 2 design choice, not readable from code.",
+    "f22: No browser still was taken for this question; the gate findings are static reads of index.html (q01 records that the SV2 still shows open ground between towers).",
+    "f22: Whether the Street 1/2 gate checks accept a sim-read class that adds new geometry was not tested against the workflow checkers.",
+    "f31: The validator's own output reporting line 7723 as missing was not provided and was not re-run, so its source of the 'missing' report is not established.",
+    "f31: Kind for the 7723 debt is taken from the bible table and the frame-ladder comment, not from a separate trace of the owning call chain.",
+    "f32: A halt site is the geometric meeting of a route polyline with the 0.86*s.R circle. Where the drawn road ribbon actually stops (buildRoads drops whole W.roads vertices inside the circle, so the ribbon ends at or outside it) was not measured.",
+    "f32: Neither the bible nor SB-23 says when two route keys share one halt site or one crossing; the 20 m (halt) and 30 m (crossing) merges are this run's choice. Per-key lists were not saved, only each merged site with its key count.",
+    "f32: Ford measurement covers W.routes centrelines against waterMask cells and W.rivers centrelines only: a road running beside drawn water whose ribbon or channel overlaps without either test firing was not measured, and W.seaRoutes were not walked.",
+    "f32: Every value holds at clock day 194.4 after one cold load with simDays(120); no other day was sampled, so weather and caravan positions may differ elsewhere.",
+    "f32: Reach uses points and polylines, not footprints, and whether any counted subject is inside the camera frame was not measured.",
+    "f32: The shut_way, muster_day and fog_wash facts are outside this question and were not measured.",
+    "f33: The sea side of Epēshu's ring has no drawn wall and no rule says how to close it, so whether SV3 is inside the ring is undetermined.",
+    "f33: The SV3 crowd has no drawn extent today; where Street 3 will place figures, and whether any would be in frame, was not measured.",
+    "f33: Camera-frame presence and occlusion of the river, bridge and label points were not measured, except that the Kohabron label is on screen; SB-02 counts subjects on screen or not.",
+    "f33: The Kohabron box size uses the fallback font and the 1280x720 probe viewport; another font or viewport would change the 117.64 m figure slightly.",
+    "f33: Which individual Epēshu building footprints straddle s.R = 265 m was not measured; only the focus was tested.",
+    "f33: All figures hold at clock day 194.4 after one cold load; wall pieces can burn or be removed and the river widens in flood on other days.",
+    "the sim fingerprint is view-dependent (baseline.json): Street 3 compares walked-on with walked-off only (README §5.3)"
+  ],
+  "street_rulings_used": {
+    "ST1": "default",
+    "ST2": "default",
+    "ST3": "default",
+    "ST4": "default",
+    "ST5": "default",
+    "ST6": "default",
+    "ST7": "default",
+    "ST8": "rulings.json",
+    "ST9": "default",
+    "ST10": "default",
+    "ST11": "default",
+    "ST12": "default",
+    "ST13": "default",
+    "ST14": "default",
+    "ST15": "default",
+    "ST16": "default",
+    "ST17": "default",
+    "ST18": "default",
+    "ST19": "default"
+  },
+  "fil_bible_sha256": "5860f23eed747c51dc6df3bf491b8b8557fabe36c329383b6332b7b1c2b070e9",
+  "fil_rulings_cited": {
+    "R6": "Presence is a threshold (absent below minZoom); after arriving, ink eases over <=0.25 zoom or <=250 ms; names arrive at or after their own ink; nothing fades in below its threshold.",
+    "R9": "Invented names are allowed where the land is unnamed: minted deterministically (xmur3(class+cellId) -> mulberry32 over the Patrinaic roots tool, reserved words excluded), prov \"invented\", every one listed in docs/filigree/names-for-owner.md; owner veto = add to the tool veto list and re-mint; no numeric cap.",
+    "R10": "Vocabulary: \"coach posts\" -> caravan halts / waystations; \"artillery hours\" and live-fire \"range\" wording dropped (the layer is muster days); \"the 1864 sheet\" -> the old survey (Imperial / War era sheets); \"closures\" -> shut ways; the shipped The Tithe-Yard / The Tithe-Barn POIs are renamed by a Job 3 unit to The Tribute-Yard / The Tribute-Barn, and the same unit rewords their description (d:) strings too (the Tithe-Yard's \"harvest-tithe\" -> \"harvest-tribute\"), so no \"tithe\" in any case remains in maps-site/index.html (a rename, never a Job 1 gate failure; Job 4 F06 checks this pair by name AND grep -ci tithe maps-site/index.html == 0).",
+    "R12": "Notices (muster days, shut ways; player-facing label: the herald's tidings) load outside the release: a hash param notices=<url> or a local file import; one sample snapshot (fixed seed, fixed simDays) is committed; no mid-cycle pushes. When stale it reads 'last cried, <n> A.B.'. Each app (the atlas and the sim) keeps the last snapshot it loaded on the device (the Cache API, or local storage where there is no secure context) and, when the network is down, shows it marked as last cried with the snapshot's own A.B. date, never a date read from the device clock; a kept snapshot is never shown as current.",
+    "R13": "Fog is a seeded function of (place, notices-snapshot sim day); no new sim weather state; never wall-clock.",
+    "R15": "Docs-only runs (Jobs 1, 2, 4 without fixes) still cut a patch release; their CHANGELOG line starts \"docs:\".",
+    "R16": "Review punch items go directly above the Filigree 4 entry; at most 2 review cycles, then the owner decides.",
+    "R18": "The table map ships behind a default-off toggle (hash param filigree=1 + a layers-panel row). The sparse version = the same view with the toggle off, verified by DOM (no filigree pane or feature). The owner flips the default after Job 4 passes. Wherever the capture records requests, the sparse view also makes zero filigree requests. On a coarse-pointer viewport the toggle row sits in the table drawer's layers list, at least 44 CSS px tall, never as a floating control. The owner may flip the default for fine pointers first; coarse pointers flip only after Job 4's phone checks at 390x664 portrait, DPR 3, pass (no label overlap, no horizontal scroll, no name under 12 px, no wrong-card tap).",
+    "R22": "Sheets cover the EPESHU_HF window [1060,1240]..[1860,2040] only; outside it there is no DEM, the bible states a no-DEM rule (fixture F12), and no relief is invented there."
+  },
+  "view_rules": [
+    {
+      "id": "SV1",
+      "seed": "epeshu",
+      "day": 120,
+      "focus": "label:Epēshīn Forum",
+      "R": 30,
+      "tod": 0.5,
+      "tests": "near facades, stalls, crowds (the market)"
+    },
+    {
+      "id": "SV2",
+      "seed": "epeshu",
+      "day": 120,
+      "focus": "gate:Epēshu>Tamaron",
+      "R": 60,
+      "tod": "dark",
+      "tests": "gate leaves at the drawn dark hour, lamps"
+    },
+    {
+      "id": "SV3",
+      "seed": "epeshu",
+      "day": "weather",
+      "focus": "label:Whitestreet",
+      "R": 600,
+      "tod": 0.4,
+      "tests": "mid tier (a ward), clouds"
+    },
+    {
+      "id": "SV4",
+      "seed": "epeshu",
+      "day": "queue",
+      "focus": "bridge:Epēshu",
+      "R": 120,
+      "tod": 0.45,
+      "tests": "caravans taking turns at a one-lane bridge"
+    },
+    {
+      "id": "SV5",
+      "seed": "epeshu",
+      "day": 120,
+      "focus": "settlement:Epēshu",
+      "R": 2300,
+      "tod": 0.5,
+      "tests": "inside the 2200/2400 settlement hysteresis band: far quiet"
+    },
+    {
+      "id": "SV6",
+      "seed": "epeshu",
+      "day": 120,
+      "focus": "building-near-label:the Marble Quarter",
+      "R": 9,
+      "tod": 0.5,
+      "tests": "the door; the near plane (already clamp(R*0.02,0.5,50)); marble"
+    },
+    {
+      "id": "SV7",
+      "seed": "tamar1374",
+      "day": 120,
+      "focus": "largest-settlement",
+      "R": 30,
+      "tod": 0.5,
+      "tests": "procedural scope (ST2)"
+    },
+    {
+      "id": "SV8",
+      "seed": "epeshu",
+      "day": "weather",
+      "focus": "label:Wood Quay",
+      "R": 200,
+      "tod": 0.45,
+      "tests": "the quay in weather, the cloud deck, the Blue Temple quarter"
+    },
+    {
+      "id": "SV9",
+      "seed": "epeshu",
+      "day": 120,
+      "focus": "settlement:Epēshu",
+      "R": 11000,
+      "tod": 0.5,
+      "tests": "far quiet (measure only)"
+    }
+  ],
+  "probe": {
+    "exists": true,
+    "sha_run1": "558a56c989ea11c6fc4f163e28743079af8ab689957453344b53c2f180850470",
+    "sha_run2": "558a56c989ea11c6fc4f163e28743079af8ab689957453344b53c2f180850470",
+    "perturbed_differs": true,
+    "view_calls": 24,
+    "view_tris": 930487,
+    "view_geoms": 28,
+    "view_textures": 1,
+    "view_objects": 147,
+    "stats_keys": [
+      "fps",
+      "calls",
+      "tris",
+      "buildings",
+      "trees",
+      "seed",
+      "realm",
+      "treasury",
+      "pop",
+      "agents",
+      "chron"
+    ],
+    "clock_hits": 0,
+    "views_equal": true,
+    "flags_missing": [],
+    "dark_tod": 0.7195,
+    "tool_sha": "613f11a5e721084e834681dbdf00bef37f3ce4e6c0bdb5b177777fad88841b5f",
+    "infra_error": ""
+  },
+  "pass": false
+}

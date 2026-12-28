@@ -1,0 +1,53 @@
+{
+  "qid": "f31",
+  "date": "2026-12-28",
+  "summary": "The frame-ladder seed at index.html:7723 (let prevMs = performance.now()) is the debt <anon>@764 | performance.now | render, not a top-level debt. Line 764 opens the (function(){ IIFE, and acorn's parse shows that IIFE runs to line 8225, so line 7723 is inside it. A full acorn scan of index.html (sha 46046ef0…) finds 97 occurrences folding to 36 (fn, token) pairs, and these match determinism.debts of street-bible.json exactly, with no pairs missing on either side and equal per-pair counts. The entry for line 7723 is already present in the bible, so nothing is reported as missing at this sha.",
+  "claims": [
+    {
+      "id": "f31-c01",
+      "text": "Line 7723 is `let prevMs = performance.now(), frameN = 0;`. It sits in the frame ladder block (comment at line 7724 begins 'The frame ladder'). Its owning fn is <anon>@764, not <top-level>: the IIFE opened at line 764 contains line 7723, so the premise 'expected top-level' does not hold.",
+      "evidence": {"kind": "anchor", "ref": "index.html :: let prevMs = performance.now(), frameN = 0;"},
+      "confidence": "high"
+    },
+    {
+      "id": "f31-c02",
+      "text": "The IIFE opened at line 764 spans lines 764 to 8225 (an ExpressionStatement at 764-8226 in the script block, with the closing `})();` at 8225). Line 956 `})();` closes an inner block, not the IIFE. So line 7723 lies inside <anon>@764 under the bible naming rule (<anon>@<line> for an unnamed IIFE, line where it starts).",
+      "evidence": {"kind": "computed", "ref": "node acorn parse of the inline script block (locations:true): top-level statements containing lines 760-7723 = IfStatement 761-761, ExpressionStatement 763-763, ExpressionStatement 764-8226; closers at column 0: 956 `})();`, 8225 `})();`, 8226 `})();`"},
+      "confidence": "high"
+    },
+    {
+      "id": "f31-c03",
+      "text": "The debt for line 7723 is { fn: '<anon>@764', token: 'performance.now', kind: 'render' }. Kind is render because the value only seeds the frame ladder, which is presentation pacing driven by frame(nowMs); no sim or gen state reads prevMs.",
+      "evidence": {"kind": "anchor", "ref": "index.html :: // The frame ladder: a pure function of the unclamped rAF intervals (ms) it is fed, presentation only."},
+      "confidence": "high"
+    },
+    {
+      "id": "f31-c04",
+      "text": "Scan of index.html as it stands: Math.random 18, Date.now 0, performance.now 19, W.rng.amb 2, nowMs 58, total 97 occurrences; 36 distinct (fn, token) pairs. The scan uses an acorn AST walk over the inline script (Identifier nowMs; non-computed MemberExpression text for the four member tokens), with fn = nearest enclosing function (named by declaration, variable, assignment or property key; else <anon>@<start line>; else <top-level>). Line 7723 maps to <anon>@764 | performance.now.",
+      "evidence": {"kind": "computed", "ref": "node $T/scan.js (mktemp -d), acorn from /opt/node-tools/node_modules/acorn; printed: occurrences(code) 97; { 'performance.now': 19, 'Math.random': 18, nowMs: 58, 'W.rng.amb': 2 }; 36 pair lines, including '<anon>@764 | performance.now | 7723'"},
+      "confidence": "high"
+    },
+    {
+      "id": "f31-c05",
+      "text": "Plain-grep cross-check of the five tokens: `grep -nE 'Math\\.random|Date\\.now|performance\\.now|W\\.rng\\.amb|nowMs' index.html` prints 94 matching lines (`| wc -l` = 94; some lines hold more than one token, so occurrences are 97). Its hits include line 7723 and every line in the acorn scan; the only grep hits outside the code scan are in comments or strings, and none of them add a pair.",
+      "evidence": {"kind": "computed", "ref": "grep -nE 'Math\\.random|Date\\.now|performance\\.now|W\\.rng\\.amb|nowMs' index.html | wc -l  -> 94"},
+      "confidence": "medium"
+    },
+    {
+      "id": "f31-c06",
+      "text": "Pair comparison: pairs in scan not in determinism.debts = none; pairs in determinism.debts not in scan = none; per-pair counts agree for all 36 pairs. Both sides hold 97 occurrences and 36 pairs. The list of 36 is: updateFx|performance.now, updateFx|Math.random, buildPrecip|Math.random, dragonFrame|nowMs, cometFrame|nowMs, buildAmbient|W.rng.amb, ambientFrame|nowMs, ambientFrame|Math.random, earthquake|performance.now, sendComet|performance.now, tickOmens|performance.now, flyTo|performance.now, updateCamera|nowMs, updateCamera|Math.random, <anon>@6343|performance.now, <anon>@6356|performance.now, endPtr|performance.now, <anon>@6401|performance.now, <anon>@6422|performance.now, updateSkyAndLight|Math.random, updateSkyAndLight|performance.now, <anon>@6736|Math.random, <anon>@6781|Math.random, setOverlay|performance.now, directorFrame|nowMs, directorFrame|Math.random, forgeWorld|W.rng.amb, forgeWorld|performance.now, <anon>@764|performance.now, tick|nowMs, frame|nowMs, drawMinimap|nowMs, updateMap|nowMs, simDays|performance.now, hold|performance.now, step|performance.now.",
+      "evidence": {"kind": "computed", "ref": "node cmp.js in mktemp -d: reads index.html and docs/street/street-bible.json (determinism.debts); printed 'scan occurrences 97 pairs 36 | bible occurrences 97 pairs 36'; 'in scan not bible: []'; 'in bible not scan: []'; 'count mismatches: []'; '764 entry: 1 1'"},
+      "confidence": "high"
+    },
+    {
+      "id": "f31-c07",
+      "text": "Bible debts already carry the <anon>@764 | performance.now | render entry (one occurrence). The 'validator reports as missing' premise therefore does not match the bible as it stands. The bible's own text (f11-c04) names line 7723 as <anon>@764 and not top-level, which agrees with the parse.",
+      "evidence": {"kind": "anchor", "ref": "docs/street/street-bible.json :: determinism.debts entry { fn: '<anon>@764', token: 'performance.now', kind: 'render' }; docs/street/street-bible.md :: 'Line 7723 sits in the top-level IIFE that starts at 764, so it is named `<anon>@764` [f11-c04].'"},
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "The validator's own output (which reports line 7723 as missing) was not provided and was not re-run, so whether it reads a different line or a stale sha is not established here.",
+    "Kind assignments are taken from the bible's debts table and the frame-ladder comment; no separate kind check was run against the owning call chain beyond the comment and the frame(nowMs) caller."
+  ]
+}

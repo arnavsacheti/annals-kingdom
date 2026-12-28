@@ -1272,6 +1272,15 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
 - [ ] **Street data (S3) — SV2 dark tod against the drawn dark hour**
   - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
+- [ ] **Street re-pin — Street 1 and Street 2 on the amended filigree bible (central; before Street 3)** — the
+  filigree bible amendment (2026-12-28) changed density-bible.json, so Street 2 refuses until Street 1 re-runs
+  (street-2-plan: "the filigree density bible changed since Street 1"). First attempt 2026-12-28 (`resume:true`,
+  all 18 questions resumed, re-synthesis + 2 follow-up rounds, ~105 agents) failed SG1.4 class agreement at 4/8
+  views >= 5/6, min 3/6 (the kept bible passed 7/8, min 4/6). Its gate and 35 gaps, mostly naming-card ambiguity
+  (strict head-of-row order in step 3(c), the focus label at d = 0, canonical-first literals, only W and the R
+  prefix outside rows 1-7), are in docs/street/attempts/; the passing street bible was kept. Before the next run,
+  settle those naming-card rules in the synthesis inputs, then re-run Street 1 (`resume:true`) and Street 2. Not
+  on the critical path: Street 3 also waits for the filigree hold.
 - [ ] **Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)** — build
   `street-spec.json`'s units slice by slice (S0 instrument: the STREET block, the `ANNALS.street`
   hook, the default-off row and `street=1`, the probe extension, the seed-parser fix; S1 streaming:
