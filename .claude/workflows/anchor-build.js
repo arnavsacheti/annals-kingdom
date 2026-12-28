@@ -661,6 +661,7 @@ function scoreOne(sc, u, what) {   // one --score run: exit code, pass and faili
   if (sc.code === 0 && r.pass === true && !r.failing.length && r.unit === u.id) return {pass: true, failing: []}
   return {failing: (r.failing.length ? r.failing : [F('measure.' + what + '.unit', u.id, r.unit)]).slice(0, 60)}
 }
+const REPRO_SHA = 'reproduce', REPRO_OK = p => /^docs\/anchor\//.test(p)   // README §7: only a docs/anchor/ record may be checked by reproduction; app bytes keep a central sha
 const BROWSER_WRITE = u => /^node tools\/anchor-measure\.js /.test(u.write_cmd || '')   // its outputs are page measurements: CDNs are blocked in the sandbox
 async function writeCheck(u, tag) {   // T1, scored here: write_cmd on a fresh copy leaves exactly the expected record's outputs; every unit file exists
   const steps = u.write_cmd ? [`node T/h.mjs wcopy T ${u.id} ${SNAPDIR(u.id)} > T/wcopy.json 2> T/wcopy.err`,
@@ -677,7 +678,7 @@ async function writeCheck(u, tag) {   // T1, scored here: write_cmd on a fresh c
   const ex = r.expected || {}, outs = isObj(ex.outputs) ? ex.outputs : null, want = (UR[u.id] && UR[u.id].expected && UR[u.id].expected.sha256) || null
   if (r.write_cmd !== u.write_cmd) out.push(F('T1.write_cmd', u.write_cmd, r.write_cmd))
   if (!hex(ex.sha256) || ex.sha256 !== want) out.push(F('T1.expected.sha', 'the sha-locked expected record (' + want + ')', ex.sha256))
-  if (!outs || !Object.keys(outs).length || !Object.values(outs).every(hex)) return {failing: [...out, F('T1.expected.outputs', 'outputs: {<repo-relative path>: <sha256>}, non-empty', ex.error || JSON.stringify(ex.outputs ?? null))]}
+  if (!outs || !Object.keys(outs).length || !Object.entries(outs).every(([p, v]) => hex(v) || (v === REPRO_SHA && REPRO_OK(p)))) return {failing: [...out, F('T1.expected.outputs', 'outputs: {<repo-relative path>: <sha256> | "reproduce" (docs/anchor/ records only)}, non-empty', ex.error || JSON.stringify(ex.outputs ?? null))]}
   const c = r.copy
   if (!c || !c.relay_ok) return {infra: true, failing: [...out, F('T1.copy', 'a fresh copy made', (c && c.error) || 'no copy record')]}
   const lists = [c.tree_sha256 === SNAPS[u.id].tree_sha256 ? '' : 'tree.json ' + c.tree_sha256, c.manifest_fnv === fnv(JSON.stringify(canonJ(SNAPS[u.id].manifest))) ? '' : 'manifest.json ' + c.manifest_fnv].filter(Boolean)
@@ -687,6 +688,12 @@ async function writeCheck(u, tag) {   // T1, scored here: write_cmd on a fresh c
   if (r.run.code !== 0) return {failing: [...out, F('T1.write.exit', u.write_cmd + ' exits 0', 'exit ' + r.run.code + ' ' + String(r.run.err).slice(-200))]}
   for (const [p, sh] of Object.entries(outs)) {
     if (!holdsPath(u.files, p)) { out.push(F('T1.outputs.scope.' + p, 'an output inside the unit files', 'outside')); continue }
+    if (sh === REPRO_SHA) {   // a measurement record no central sha can predict: the fresh-copy write must reproduce the committed bytes
+      const wr = (r.written || {})[p], rp = (r.repo || {})[p]
+      if (!hex(rp)) out.push(F('T1.repo_vs_expected.' + p, 'the unit commits this record', rp ?? 'absent'))
+      if (!hex(wr) || wr !== rp) out.push(F('T1.write_vs_expected.' + p, 'the committed bytes ' + (rp ?? 'absent'), wr ?? 'absent'))
+      continue
+    }
     if ((r.written || {})[p] !== sh) out.push(F('T1.write_vs_expected.' + p, sh, (r.written || {})[p] ?? 'absent'))
     if ((r.repo || {})[p] !== sh) out.push(F('T1.repo_vs_expected.' + p, sh, (r.repo || {})[p] ?? 'absent'))   // the committed output, not only the copy's
   }

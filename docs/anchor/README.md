@@ -593,7 +593,11 @@ Except for 1a (above), the expected output is
 `{"outputs": {"<repo-relative path>": "<sha256>"}, ...}`, every path inside the unit's files. Every tool-creating unit but
 1a carries a `write_cmd` in `units.json` (`node tools/<tool>.js [args]`), fixed when its accept files are authored;
 `anchor-build` refuses such a unit without one. The command is run on a fresh copy with those outputs reset to the
-snapshot, and must write each of them in place at its sha (§12). Anchor 1b writes
+snapshot, and must write each of them in place at its sha (§12). A record under `docs/anchor/` whose bytes no central sha can
+predict (a measurement record, as in 1b and 7a) is listed as `"reproduce"` instead of a sha (central ruling 2026-12-28):
+T1 then requires the fresh-copy write to reproduce the record the unit committed, byte for byte, and the rehearsal
+applies nothing for it (the unit's `write_vs_expected_bytes_differ` is written as 0 by hand, as for every tool the unit
+creates). App bytes (`maps-site/**`, `index.html`) and every data unit's outputs always carry a central sha. Anchor 1b writes
 `docs/anchor/measure/anchor-3-rows.json` (the plan's `expected/anchor-3.json`; contract in `A1b-U2`); the central session
 derives `A3-U1`'s expected output `docs/anchor/measure/expected/A3-U1.json` from it before `A3-U1`'s red record.
 Anchor 4's expected record comes from the recorded pick plus `epeshu-fit-at-pick.json`. For Anchor 7t the central session

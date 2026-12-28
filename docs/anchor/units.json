@@ -482,6 +482,7 @@
           "title": "Print and art models (overlay bounds, z5 print model: rings, glyph class, water mask, road dots, river pixels; art model) and registration probes (P4, roads and the Sun Road offset, P13, P14/P16 seam rendering on mktemp copies, P15 report, P18, P19, R1, R2, stub-miss)",
           "files": [
             "tools/anchor-measure.js",
+            "docs/anchor/measure/probes.json",
             "docs/anchor/measure/print-model.json",
             "docs/anchor/measure/roads.json"
           ],
@@ -501,7 +502,8 @@
             "contract: --probe summarch-coast prints {summarch.coast_rms_art_to_print, summarch.coast_rms_print_to_art} (atlas px: the P4 coast chamfer of the overlay-Summarch.jpg art model at the current Summarch anchor); exit 0 when it ran, 2 on any error (Anchor 3 re-evaluates the summarch-coast deferred.json row with exactly this)",
             "contract: --probe roads also prints sun_road.offset_px_median (atlas px: the median of the sun_road.offset_px measure that roads.missing_measures counts, the live Sun Road of maps-site/data/named-ways.json against the printed road; 31.3 today, gap-print:vop-01), the key A6-U1 scores (probe_registry: the unit that adds a probe adds every key its citing units score)",
             "gate: rehearsed against a central expected output (T1)",
-            "gate: lock held; port != 8544"
+            "gate: lock held; port != 8544",
+            "contract: expected_output records every output under docs/anchor/ as \"reproduce\" (README §7, central ruling 2026-12-28: measurement records no central sha can predict); T1 then requires the write_cmd on a fresh copy to reproduce each committed record byte for byte, and the records hold no wall time, so two writes are identical"
           ]
         },
         {
@@ -509,6 +511,7 @@
           "title": "The anchor-to-ring table with the per-glyph convention block (138 anchors), the moved rows (anchor-3-rows.json, the plan's expected/anchor-3.json), and the G0-3 convention-sensitivity report",
           "files": [
             "tools/anchor-measure.js",
+            "docs/anchor/measure/probes.json",
             "docs/anchor/measure/anchor-rings-table.json",
             "docs/anchor/measure/g0-3.json",
             "docs/anchor/measure/anchor-3-rows.json"
@@ -524,8 +527,8 @@
             "rings.within3px_of_98 = 88 (anchors, known positive (anchors-off-print.json summary)); measured by node tools/anchor-measure.js --probe rings",
             "rings.over3px_set_mismatch = 0 (names vs anchors-off-print.json summary.over_3px (10)); measured by node tools/anchor-measure.js --probe rings",
             "rings.gt5px_count = 39 within the remeasure tolerance (anchors, known positive (shift:anchor-on-label [S])); measured by node tools/anchor-measure.js --probe rings",
-            "penthelon.literal_to_ring = 112.8 ± 0.5 (atlas px, known positive); measured by node tools/anchor-measure.js --probe rings",
-            "summarch.literal_to_ring = findings value ± 0.5 (atlas px, known positive (shift:summarch-anchor-literal [S], read at authoring)); measured by node tools/anchor-measure.js --probe rings",
+            "penthelon.literal_to_ring = 110.8 ± 0.5 (atlas px, known positive: the literal (1962,644) to the traced ◉ ring centre (1942,753) of docs/roads/rings.json; the dossier's 112.8 is to the marker (1942,755), central ruling 2026-12-28); measured by node tools/anchor-measure.js --probe rings",
+            "summarch.literal_to_ring = 20.6 ± 0.5 (atlas px, known positive: the literal (523,58) to the traced ◉ ring centre (542,50.01) of docs/roads/rings.json; shift:summarch-anchor-literal's 19.9 is to the marker (542,52), central ruling 2026-12-28); measured by node tools/anchor-measure.js --probe rings",
             "rings.convention_blocks = 2 (glyph classes (○, ◉) each with candidate counts and residuals); measured by node tools/anchor-measure.js --probe rings",
             "gate: app_tree_sha_changed = 0 (count); checked by sha256 of maps-site/**, index.html, .claude/workflows/*.js, tools/mobile-capture.js, docs/mobile/** (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
             "anchor-measure.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/A1b-U2.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by the unit write_cmd node tools/anchor-measure.js --write A1b-U2, run by anchor-build inside the copy with --cdn-dir",
@@ -539,7 +542,8 @@
             "gate: docs/anchor/measure/expected/A1b-U2.json records \"inputs\" {path: sha256} for docs/roads/census.json, maps-site/data/traced-roads.json and tools/roads-to-ways.js beside its \"outputs\" (the way A7t records trace-masks.json; README §7 \"Road and census inputs\"); any later edit of one of them re-runs trace-roads all --write and re-authors the expected outputs and red records of every unbuilt anchor data unit, after Anchor 6m also re-runs 6m, and when Anchor 1b has passed and Anchor 3 or Anchor 3c is unbuilt raises an A1b-U2 re-run entry (anchor-build's rerunEntry, title rerunTitle('Anchor 1b', <the changing line's title>)) whose title is added to the depends_on of the next unbuilt one of Anchor 3 and Anchor 3c, in one commit (docs/roads/plan.md §7)",
             "gate: rehearsed against a central expected output (T1)",
             "gate: g0-3.json labelled report-only: never a gate reference for any later item",
-            "gate: lock held; port != 8544"
+            "gate: lock held; port != 8544",
+            "contract: expected_output records every output under docs/anchor/ as \"reproduce\" (README §7, central ruling 2026-12-28: measurement records no central sha can predict); T1 then requires the write_cmd on a fresh copy to reproduce each committed record byte for byte, and the records hold no wall time, so two writes are identical"
           ]
         },
         {
@@ -547,6 +551,7 @@
           "title": "Two-run baseline M0, the remaining remeasure rows, deferred.json (with the S13/S22 reports and the P10/P11/P17 timing probes), and the Epēshu scale sheet (nine columns 0.60-1.00, adaptive centre grid, composite JPEG)",
           "files": [
             "tools/anchor-measure.js",
+            "docs/anchor/measure/probes.json",
             "docs/anchor/measure/baseline.json",
             "docs/anchor/measure/remeasure.json",
             "docs/anchor/measure/deferred.json",
@@ -586,7 +591,9 @@
             "gate: rehearsed against a central expected output (T1)",
             "gate: a tc-4 or edge_hit failure fails the item with the cause written down; Anchors 2 and 7t are not blocked by it",
             "gate: S13/S22 only ever write handed_off rows (to \"Sim ↔ atlas continuity; Street 1 q11\"); they never trip and never fail the unit",
-            "gate: lock held; port != 8544"
+            "gate: lock held; port != 8544",
+            "contract: --capture carries baseline_runs_differing_keys (the capture compared with docs/anchor/measure/baseline.json outside timing and shots, as A1a-U2's capture carries camera_baseline_runs_differing_keys against baseline-camera.json) and scale_sheet.preference_words (the --lint-sheet count over docs/anchor/measure/epeshu-scale-options.md), both at top level, so the build scores them from the capture",
+            "contract: expected_output records every output under docs/anchor/ as \"reproduce\" (README §7, central ruling 2026-12-28: measurement records no central sha can predict); T1 then requires the write_cmd on a fresh copy to reproduce each committed record byte for byte, and the records hold no wall time, so two writes are identical"
           ]
         }
       ]
