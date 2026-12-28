@@ -1104,11 +1104,17 @@ Agents never run git.
 - [ ] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
   prominence 1.4 m, while the wiki calls these Leponnia's greatest mountains, and minor-regions.geojson spells
   the name differently (sheet-spec §16 and §20 s06 item 5). Data item per R21; blocks slice B's print checks.
-- [ ] **Filigree bible — apply the owed items (central)** — the 21 items sheet-spec §20 records as owed to the
+- [x] **Filigree bible — apply the owed items (central)** — the 25 items (22 bible, 3 workflow text; the POLISH count of 21 predates Job 2's later fix rounds) sheet-spec §20 records as owed to the
   density bible and to Job 2's fixed /hook and /capture text (owner answer "spec leads, bible follows"): one
   Filigree 1 amendment run (scratch copy with `amend`) that re-runs the blank-hex gate, then the /hook and
   /capture edits. Run after Street 2 finishes, since the street jobs pin the bible; then re-run Street 1 with
   `resume:true` and Street 2 before Street 3.
+  Done 2026-12-28: a scratch amend mode of Job 1 applied 29 items (22 owed, 5 mirrors so the bible never
+  contradicts itself, 2 bookkeeping; 116 exact-text ops) and re-ran the blank-hex gate: pass, 12/12 hexes agree,
+  100% instances resolve, checklist 27/27, G1.12 (ids, ground classes, sixes and sheets unchanged); the previous
+  gate is in gates/history/. W1-W3 plus W4 (owner answer italic_floor: 12 px for every phone name) edit
+  filigree-2-plan.js text only (README §8 (a)-(d) and street-drift pass). Next: Street 1 resume and Street 2
+  re-check, then Street 3 waits only for its own filigree hold.
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then
