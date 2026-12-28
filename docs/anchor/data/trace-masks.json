@@ -1,0 +1,267 @@
+{
+ "note": "Hand-reviewed by the central session 2026-12-28 (overlays and badge crops). Masks for tools/anchor-trace.js (Anchor 7t, read only) and the POI footprint map of Anchor 8 (A8-U2). Coordinates are chart px of the z3 mosaic named by chart (tiles pasted at (x*256, y*256), cropped to size; pixel sha256 = mosaicPixelSha256, as in dm-chart-vector-budget.json inputs): origin top-left, x right, y down; pixel (i, j) covers [i, i+1) x [j, j+1), centre (i+0.5, j+0.5). A badge masks every pixel whose centre lies within r of (cx, cy). r = r_fit + 9.5 px (Epēshu) or + 6.0 px (Summarch), rounded up to 0.5 px; r_fit is the alpha-0.5 edge of the disc fill against its cream ring, least-squares circle over 720 rays (cx, cy to 0.1 px); the margin covers the anti-aliased rim and the cream ring round each disc (Epēshu to ~r_fit + 7.7, Summarch to ~r_fit + 4.6, haloMedian in measure-log.json), so in-filling leaves no halo; in Summarch it reaches ~1.4 px into the ink that abuts the ring. r_fit is informational. legend and compass mask pixel columns x0..x1-1 and rows y0..y1-1: the frame outer edge (alpha 0.5 against the colour outside it, median along the side) plus 2 px, floored/ceiled. n is the numeral printed on the badge (read by eye on badges.jpg) and poi the name of the entry with that n in maps-site/data/chart-pois.json[city]. compass (Summarch only) is outside the plan's mask list (badges + legend); it is the box the budget's wall rule uses, measured to include the N, kept on review. Measured by measure.py (numpy + PIL).",
+ "epeshu": {
+  "city": "Epēshu",
+  "chart": "maps-site/charts/epeshu/3/{x}/{y}.jpg",
+  "size": [
+   3914,
+   4200
+  ],
+  "mosaicPixelSha256": "50c35539b55eee4116e4879ee8077da611eda454cca34fa463d6a54e0722a69a",
+  "legend": {
+   "x0": 3046,
+   "y0": 2795,
+   "x1": 3882,
+   "y1": 4150
+  },
+  "badges": [
+   {
+    "n": 1,
+    "poi": "Necropolis of the Founders",
+    "cx": 786,
+    "cy": 2078,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 2,
+    "poi": "Wood Quay",
+    "cx": 1010,
+    "cy": 1782,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 3,
+    "poi": "Whitestreet",
+    "cx": 709,
+    "cy": 2545,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 4,
+    "poi": "Marble Quarter",
+    "cx": 1464,
+    "cy": 1447,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 5,
+    "poi": "Temple of Thobrauk Tegendes",
+    "cx": 1076,
+    "cy": 1319,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 6,
+    "poi": "Temple of the Ēkromatkar",
+    "cx": 1538,
+    "cy": 2083,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 7,
+    "poi": "Epēshīn Forum",
+    "cx": 1197,
+    "cy": 2132,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 8,
+    "poi": "The Māmban",
+    "cx": 970,
+    "cy": 2206,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 9,
+    "poi": "The Relkhonak",
+    "cx": 1020,
+    "cy": 2344,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 10,
+    "poi": "Thūkīn Amphitheatre",
+    "cx": 706,
+    "cy": 2972,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 11,
+    "poi": "Outwall",
+    "cx": 2046,
+    "cy": 1360,
+    "r": 56,
+    "r_fit": 46.02
+   },
+   {
+    "n": 12,
+    "poi": "Eelwynd",
+    "cx": 1420,
+    "cy": 464,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 13,
+    "poi": "Kohabron",
+    "cx": 3188,
+    "cy": 1302,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 14,
+    "poi": "Black Barghest Inn",
+    "cx": 1273,
+    "cy": 3159,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 15,
+    "poi": "Road That Walks with the Sun",
+    "cx": 3785,
+    "cy": 1710,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 16,
+    "poi": "Old Quarry Lot",
+    "cx": 1412,
+    "cy": 3839,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 17,
+    "poi": "Mount Mastery",
+    "cx": 251,
+    "cy": 113,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 18,
+    "poi": "Bangeph Rock",
+    "cx": 722,
+    "cy": 1061,
+    "r": 56,
+    "r_fit": 46.03
+   },
+   {
+    "n": 19,
+    "poi": "The Fairy Arch",
+    "cx": 2865,
+    "cy": 2646,
+    "r": 56,
+    "r_fit": 46.03
+   }
+  ]
+ },
+ "summarch": {
+  "city": "Summarch",
+  "chart": "maps-site/charts/summarch/3/{x}/{y}.jpg",
+  "size": [
+   4245,
+   3951
+  ],
+  "mosaicPixelSha256": "c5557e3dc171d8f19a54f09721725f4f5c461ddd426589811f1130e440278954",
+  "legend": {
+   "x0": 41,
+   "y0": 41,
+   "x1": 1167,
+   "y1": 1656
+  },
+  "compass": {
+   "x0": 3457,
+   "y0": 3099,
+   "x1": 4201,
+   "y1": 3905
+  },
+  "badges": [
+   {
+    "n": 1,
+    "poi": "First Temple of the Flower",
+    "cx": 2081.5,
+    "cy": 1605.4,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 2,
+    "poi": "Regimens Magor",
+    "cx": 2478.1,
+    "cy": 2131.4,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 3,
+    "poi": "Daemar's Arch",
+    "cx": 1862.3,
+    "cy": 2273.2,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 4,
+    "poi": "Winehall",
+    "cx": 1870.7,
+    "cy": 2730.5,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 5,
+    "poi": "The Seat",
+    "cx": 1389.3,
+    "cy": 2079.1,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 6,
+    "poi": "Chet East",
+    "cx": 3226.8,
+    "cy": 2048.1,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 7,
+    "poi": "Cabbage End",
+    "cx": 2130.8,
+    "cy": 884.6,
+    "r": 66,
+    "r_fit": 59.63
+   },
+   {
+    "n": 8,
+    "poi": "Glass Corner",
+    "cx": 2898.2,
+    "cy": 1603.9,
+    "r": 66,
+    "r_fit": 59.62
+   },
+   {
+    "n": 9,
+    "poi": "Chet West",
+    "cx": 1011.6,
+    "cy": 1892.3,
+    "r": 66,
+    "r_fit": 59.63
+   }
+  ]
+ }
+}
