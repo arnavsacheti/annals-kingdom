@@ -7,6 +7,9 @@ Revised 2026-12-27 for the owner's three plan answers (`answered_2` in the owner
 artisans", `census_towns` "Full towns", `roads_card` "Yes, turn it on") and for the completeness critic's gaps (§12).
 Revised again 2026-12-27 for the plan review's findings (the §6.0 fallback loop, the `overridePrereqs` wedge, the pin
 paths, the lane-window preflights, the A6 patches, the week edge, the Sun Road gate and the census lookups; §12).
+Revised 2026-12-28 for `answered_3` in the owner file: the owner answer `spellings_2` ("Follow the print": Phumkha →
+Phumkhar, Bēgroth Amar → Bēgrokh Amar) and the canon ruling `canon_neth` (Netho → Neth). They join the two
+`spellings` renames, so the plan carries five renames, all applied by Anchor 3c (§1, §11).
 
 Sources: the corrected digest `docs/research/roads-and-census.md` (findings F1-F32; criteria C31, C32), its lab
 `docs/research/roads-lab/`, the owner answers `docs/research/roads-and-census.owner.json` (final), the research
@@ -32,8 +35,9 @@ from the "unblock" draft (§9).
    - Traits are looked up by the same folded key (`cityAnchorKey`, 2481).
    - `cityApproaches` reads only `APPR_POLYS`, which `buildApprPolys(route,res[13],res[12])` (2816, 4371) builds once
      at boot from the party route, the named ways and the sea lanes.
-   - So marker-only census rows change no plan sha and no town set. The renames re-seed two plans, the deletion removes
-     a town, and a rename that skips `city-traits.json` loses the traits.
+   - So marker-only census rows change no plan sha and no town set. The five renames re-seed five plans (Mīth
+     Mirdānak, Ilongazoro, Phumkha, Netho, Bēgroth Amar; none is in the trio), the deletion removes a town, and a
+     rename that skips `city-traits.json` loses the traits (only Mīth has a traits row).
 3. **The sim rename is RNG-neutral.**
    - `genSettlements` takes a given `s.name` and draws a name only when one is missing (`index.html`:1534).
    - Every seeded stream is keyed by seed strings (`makeStream`: 818, 3773, 3915, 4435, 7613). No code sorts by name.
@@ -88,8 +92,10 @@ from the "unblock" draft (§9).
 15. **The gazetteer adds markers before anchors** (`tools/build-gazetteer.js`:37-41, first name wins). A marker added for
     an anchor-only town changes that row's `kind`, `x` and `y`; an anchor added for a marker-backed town changes nothing.
 16. **A stale deep link is benign.** `#place=` with no `MREF`/`GAZ` hit returns (`maps-site/index.html`:4316-4322); a
-    `#chart=` name that is no fly-in city falls to `enterChart`, whose `detailKey` miss returns `false` (2381). Neither
-    old name occurs in the wiki's `contentIndex.json` (`$R/dl/wiki/`).
+    `#chart=` name that is no fly-in city falls to `enterChart`, whose `detailKey` miss returns `false` (2381). None of
+    the five old names (Mīth Mirdānak, Ilongazoro, Phumkha, Netho, Bēgroth Amar) occurs in the wiki's
+    `contentIndex.json` (`$R/dl/wiki/`; 0 hits each, read 2026-12-28). The wiki names "Neth" in prose only;
+    `wiki-places.json` (51 pages) has no Neth page.
 17. **The Roads card.** `THEMES.roads` (1814) turns on Ways & Waters, Sea lanes and Named ways; `THEMES.realms` turns
     every `WW_LABELS` row off; the capture taps only `.tcard[data-theme=whole]` (`tools/mobile-capture.js`:728, 944,
     957), so no first-load capture leaf sees the Roads card.
@@ -115,7 +121,7 @@ from the "unblock" draft (§9).
 - **The census writes no anchor and moves no existing marker.**
   - The census adds marker rows and sets Drāmūz's `mag`.
   - Anchor 3c (amended) handles every row tied to an anchor change: the five trace records with their twin markers, the
-    Shengo anchor, both renames, the deletion and, by owner answer `census_towns`, anchors for the 18 added towns. The
+    Shengo anchor, all five renames, the deletion and, by owner answer `census_towns`, anchors for the 18 added towns. The
     new Mīth marker is added under the anchor's current key, and Anchor 3c renames it with the anchor. So that the
     rejected spelling is never published on a fresh pin, release cut 3 (C2) waits until Anchor 3c has landed (§7
     Releases).
@@ -123,15 +129,31 @@ from the "unblock" draft (§9).
     the digest's circular criterion: the census would be "scored after 3c" while 3c depends on the census.
 - **The sim follows the print.** The `spellings` answer names "the sim's town list". Re-pinning the epeshu fingerprint
   in B0 is the mechanical consequence. The pin is gated by the name-only proof (S1), so no owner question.
+  - Only Mīth has a sim surface. `grep -cE 'Phumkh|Netho|Neth|Bēgro|Ilongazor' index.html` = 0 (read 2026-12-28),
+    so Ilongazor and the three 2026-12-28 renames have no sim surface. They need no S unit, no B0 re-pin and no name
+    proof, and the epeshu and tamar1374 fingerprints do not move for them.
+- **Three more renames (owner answer `spellings_2`, canon ruling `canon_neth`, 2026-12-28).** Phumkha → Phumkhar
+  (ring r019), Netho → Neth (r065) and Bēgroth Amar → Bēgrokh Amar (r067) join Mīth Mirdānak → Mīth Mīrdak and
+  Ilongazoro → Ilongazor. They use the same mechanism in the same place:
+  - `census.json` `renames` holds all five pairs (§3 R3);
+  - Anchor 3c applies all five, together, to marker, anchor and gazetteer (§6.1). Nothing renames them earlier:
+    nothing in `maps-site/**` changes for the three before A3c, and `index.html` never changes for them;
+  - each of the three is an existing marker (`minor:true`), an anchor and a gazetteer row today. None has a
+    `city-traits.json` row, an ETYM key, a gazetteer `etym` or a `wiki-places.json` page, before or after the rename.
+    So the trait-key rename and the gloss stay Mīth-only, and Neth gains no `wiki` field;
+  - Bēgroth Amar's anchor is an Anchor 3 point (`points[]` owner a3, r067). Anchor 3 moves it under its current key,
+    and A3c renames it with its marker. `points[]` records today's data keys, so its row stays "Bēgroth Amar" (§3 R3).
 - **Labels come from the digest** (F19-F22: Nīs, Paril, Krot, Ilongazor, Mīth Mīrdak), never from the lab's
-  `label_reads_by_eye` alone.
+  `label_reads_by_eye` alone. Phumkhar, Neth and Bēgrokh Amar come from the 2026-12-28 blind label read and the
+  answers `spellings_2` and `canon_neth` (§11).
 - **New and moved rows sit at the marker convention point.**
   - Anchor 1b's `anchor-rings-table.json` covers the 138 anchors and has no marker column, so it is never the source.
   - The point is measured by C1 on the tree it runs on (after Anchor 3): the per-axis median of (marker − ring) over
     the `rings[]` rows with `marker_act` matched and `kind` ring whose marker lies ≤ 3 px from the ring. These rows C2
     never writes. **A row's marker** is defined the same way in C1 and R2: the nearest `type:'Settlements'` marker
     within 3 px of the ring; failing that, the marker whose fold(name) equals fold of the row's `name` mapped through
-    the inverse of `renames` (so r037 Ilongazor finds "Ilongazoro" and r113 finds "Mīth Mirdānak" before Anchor 3c).
+    the inverse of `renames` (so before Anchor 3c r037 Ilongazor finds "Ilongazoro", r113 finds "Mīth Mirdānak",
+    r019 Phumkhar finds "Phumkha", r065 Neth finds "Netho" and r067 Bēgrokh Amar finds "Bēgroth Amar").
     Each written row is ring + that offset, rounded to whole px as 198 of 212 existing rows are (F1; today about
     (−0.98, +0.01)).
   - R2 derives the same point by the same stated rule, from the same committed files, and prints it as
@@ -152,9 +174,9 @@ from the "unblock" draft (§9).
   layer, so there is one served change and one rebase. The fetch stays reader-initiated, so the lazy rule holds until
   Anchor 6.
 - **No served alias for the renamed deep links.**
-  - An alias table would put both old spellings back into a served file, against the owner's "everywhere" and Z1's
-    grep = 0.
-  - The wiki, the campaign's link source, holds neither old name (fact 16).
+  - An alias table would put the five old spellings back into a served file, against the owner's "everywhere" and
+    "Follow the print", and against Z1's grep = 0.
+  - The wiki, the campaign's link source, holds none of the five old names (fact 16).
   - A stale link lands on the plain chart with no error (fact 16, scored in Z1).
   - Z1's result note and the release's CHANGELOG line tell the owner.
 - **The ◉ question goes to a named item.** The census item's "Consider whether ◉ majors should reveal a tier earlier
@@ -203,7 +225,7 @@ Also amended (anchor-owned; RC0-U2a/U2b change their contracts, anchor-build run
   contract, the added-anchor row rule);
 - **Anchor 4** (`A4-U1`: the registration fetch goes before `getJSON('data/traced-roads.json')` when that call is
   present, so `TRACED` keeps binding the road file in Window C; §6.1);
-- **Anchor 3c** (`A3c-U1`: files, renames, deletion, the 18 added anchors, N = 153, phase-3c score);
+- **Anchor 3c** (`A3c-U1`: files, the five renames, deletion, the 18 added anchors, N = 153, phase-3c score);
 - **Anchor 5** (its prompt, `.claude/workflows/anchor-review.js`:80, drops Ūmak-nūs-Ion from the off-dot keeps and
   names the owner's census answers as not defects);
 - **Anchor 6** (`depends_on` += "Roads · week card round trip with the road row (central check)"; `A6-U1`: the
@@ -252,9 +274,10 @@ plan, never from the tracer's code, by a different implementer. Modes:
 - `--census-table` and `--census --phase census|3c [--before-root DIR]` score C32 over `rings[]` and `points[]`; keys
   include `orphans`, `mag` and `convention_point: [dx, dy]` (printed whatever the exit code).
   - **Names by phase.** In phase `census`, every `census.json` name is mapped through the inverse of `renames` before
-    markers and anchors are looked up (r113 is looked up as "Mīth Mirdānak", r037 as "Ilongazoro"); in phase `3c` the
-    names are used as written. A row's marker is the one §1 defines (nearest Settlements marker ≤ 3 px, else the
-    inverse-renamed fold match).
+    markers and anchors are looked up (r113 is looked up as "Mīth Mirdānak", r037 as "Ilongazoro", r019 as "Phumkha",
+    r065 as "Netho", r067 as "Bēgroth Amar"); in phase `3c` the names are used as written. `points[]` names are
+    today's data keys and are never inverse-renamed: r067's anchor row is "Bēgroth Amar" until A3c. A row's marker
+    is the one §1 defines (nearest Settlements marker ≤ 3 px, else the inverse-renamed fold match).
   - **Byte identity.** `--before-root DIR` names a root holding the pre-unit `maps-site/data/maps_markers.json` and
     `maps-site/data/gazetteer.json`; "every unwritten row byte-identical" and the gazetteer diff (§4 C2) are scored
     against it. Without it those two keys report `not_scored` and the run exits 1.
@@ -298,7 +321,7 @@ plan, never from the tracer's code, by a different implementer. Modes:
   a temp dir, substituted and compared; the captures' `fingerprint` fields are a cross-check. On HEAD (both roots `.`,
   `--from` = `--to`), the epeshu/desktop record sha equals `docs/mobile/baseline.json`
   `/sim/desktop/seeds/epeshu/fingerprint`.
-- `--self-test` runs 10 mutants, each of which must fail its named key:
+- `--self-test` runs 18 mutants, each of which must fail its named key:
   1. coast_road x-clipped (sp001 indices 0-67 + 125-296);
   2. the two pieces joined;
   3. a vertex in the legend box;
@@ -309,7 +332,15 @@ plan, never from the tracer's code, by a different implementer. Modes:
   8. a marker renamed without its anchor;
   9. phase `census` looking r113 up under its new name "Mīth Mīrdak" (must fail: the marker is "Mīth Mirdānak" until
      3c);
-  10. an unwritten marker row edited against `--before-root`.
+  10. an unwritten marker row edited against `--before-root`;
+  11. the roads file pretty-printed (`bytes_without_meta`);
+  12. a written row one pixel off its convention point (`written_off_convention`);
+  13. phase `3c` with the old name Phumkha left in prose beside Phumkhar (`old_names`);
+  14. phase `3c` with the old word Bēgroth left in prose (`old_names`);
+  15. phase `3c` with a gazetteer row still named Netho (`new_names`);
+  16. phase `3c` with the `city-traits.json` key left as Mīth Mirdānak (`mith_traits_key`);
+  17. phase `3c` with the Neth gazetteer row given a `wiki` key (`renamed_rows_unglossed`);
+  18. the r067 `points[]` anchor row inverse-renamed to Bēgrokh Amar (`--census-table` key `points_rename_keys`).
 
 The checker writes nothing in the repo. Before R5 and R9 land, `--roads` and `--lazy-probe` exit 1 on HEAD, which is
 the red record. The `--census` red record runs on HEAD plus the R1 and R3 files (in a scratch copy).
@@ -331,9 +362,12 @@ marker act and an anchor owner at once (Shengo), and the F23 split counts data p
     `marker_owner` and `anchor_owner` a3c.
   - Drāmūz r152: `marker_owner` a3, `set_mag` true. Paga r049: `marker_owner` a3.
   - `alias`: r104; `matched`: the rest.
-- `points[]`: the 46 unfound data points `{src: marker|anchor, name, owner: a3|a3c|keep|removal, ring|null}`.
+- `points[]`: the 46 unfound data points `{src: marker|anchor, name, owner: a3|a3c|keep|removal, ring|null}`, each
+  under its data key today (the lab's `unfound` names), never inverse-renamed: Anchor 3 acts on these points before
+  A3c, so r067's anchor row stays "Bēgroth Amar" until A3c renames the anchor.
 - Top-level fields:
-  - `renames` {"Mīth Mirdānak": "Mīth Mīrdak", "Ilongazoro": "Ilongazor"};
+  - `renames` {"Mīth Mirdānak": "Mīth Mīrdak", "Ilongazoro": "Ilongazor", "Phumkha": "Phumkhar", "Netho": "Neth",
+    "Bēgroth Amar": "Bēgrokh Amar"} (owner answers `spellings`, `spellings_2`, canon ruling `canon_neth`);
   - `removals` ["Ūmak-nūs-Ion"];
   - `keeps` [Sjefenhold, Kolens];
   - `badges_excluded: 0` with its method;
@@ -345,7 +379,16 @@ marker act and an anchor owner at once (Shengo), and the F23 split counts data p
   - the `rings[]` act and owner counts above hold (`anchor_owner` a3c on 24 rows: the five moves, Shengo, the 18 adds);
   - `rings_sha256` = sha256 of `JSON.stringify(rings.json .rings)`, the canonical array, not the file;
   - names are fold-unique, and Nhandar is distinct from Nhandar Khezīn;
-  - no `name` equals an old name.
+  - no `name` equals an old name (a `renames` key or a removal): r113, r037, r019, r065 and r067 carry Mīth Mīrdak,
+    Ilongazor, Phumkhar, Neth and Bēgrokh Amar in `name` and `printed`;
+  - the only `points[]` name equal to a `renames` key or value is r067's anchor row "Bēgroth Amar" (key
+    `points_rename_keys`), and `points[]` equals the lab `unfound` list by `src:name` (key `points_vs_lab_unfound`);
+  - `renames` has exactly the five pairs above, and every key exists today in `city-anchors.json`.
+- **The 2026-12-28 re-cut.** R3 first wrote `census.json` with the two `spellings` pairs and the old `name` on r019,
+  r065 and r067. It is re-cut centrally to the five pairs and the printed names above, with those rows' `source`
+  citing `spellings_2` or `canon_neth` in place of "owner question open". Only names, sources and `renames` change,
+  so `rings_sha256` and every act and owner count stay. The re-cut lands before R5 and RC0-U2b, so no record is
+  stale; if it lands later, the §7 staleness rule applies.
 
 **R4 · The chain finder, byte-faithful (tool).**
 - Ports `rings.py`, `sp_detect.py`, `sp_chain.py`, `sp_link.py`, `sp_solid.py` and the two `sp_eval.py` counters (never
@@ -610,7 +653,8 @@ before it, on the tree R9 lands on. A G1 cut would be stale by G4 (A2, A3, C2, A
     the `points[]` markers owned a3c, removal or keep whose nearest ring is over 3 px (Paril's marker is 1.03 px from
     r040, so it is not in the set);
   - Paga ≤ 3 px from r049 and Drāmūz ≤ 3 px from r152 (Anchor 3 has landed);
-  - every unwritten row byte-identical to `$T/before`'s file;
+  - every unwritten row byte-identical to `$T/before`'s file (the Phumkha, Netho and Bēgroth Amar markers among them:
+    C2 renames nothing, so they keep their old spellings until 3c);
   - gazetteer 176 → 194 (diffed against `$T/before`). The diff holds exactly the 18 new rows and the 16 marker-for-anchor rows changed in
     {kind, x, y}, because markers win over anchors (fact 15). Every other row is byte-identical;
   - town set unchanged, and `--probe plan-shas --ref $T/C2-before.anchor.json` gives `plan_shas.unexpected_changed = 0`
@@ -670,17 +714,25 @@ references), else S1 stops `held`. Acceptance:
 - `node tools/roads-check.js --census --phase 3c` exits 0:
   - 164 Settlements markers;
   - every ring claimed exactly once except r104;
-  - `grep -o 'Mirdānak\|Ilongazoro\|Ūmak-nūs-Ion' maps-site/data/*.json | wc -l` = 0 (11 today; three in
-    `city-traits.json`, one of them the prose note "not stated for Mīth Mirdānak itself", which A3c's rename covers);
-  - each new name exactly once;
+  - `grep -o 'Mirdānak\|Ilongazoro\|Ūmak-nūs-Ion\|Phumkha\b\|Netho\|Bēgroth' maps-site/data/*.json | wc -l` = 0
+    (20 today: 11 for the first three, three in `city-traits.json`, one of them the prose note "not stated for Mīth
+    Mirdānak itself", which A3c's rename covers; and 9 for the three 2026-12-28 names, one each in markers, anchors
+    and gazetteer). `Phumkha\b` keeps the new "Phumkhar" out of the count;
+  - each new name exactly once, as a whole name (equality of `name` or key, never a substring, so "Neth" is not
+    counted inside another name): Mīth Mīrdak, Ilongazor, Phumkhar, Neth and Bēgrokh Amar once each in markers,
+    anchors and gazetteer (key `new_names`), and Mīth Mīrdak also as the `city-traits.json` key (key
+    `mith_traits_key`);
   - Iimak-nūs-Ion ≤ 3 px from r010;
   - the five moved records ≤ 3 px from their rings;
-  - Mīth Mīrdak's gazetteer row carries `etym` 'the town of the artisans' and `lex` 'mīth';
+  - Mīth Mīrdak's gazetteer row carries `etym` 'the town of the artisans' and `lex` 'mīth' (key `mith_etym`). The
+    other renamed rows (Ilongazor, Phumkhar, Neth and Bēgrokh Amar) carry no `etym`, `lex` or `wiki` key, as their
+    old rows do not (key `renamed_rows_unglossed`);
   - 153 anchors and 193 gazetteer rows.
 - `roads-check --census-resolve --names 3c` exits 0 (34 rows: the 16 and the 18).
-- `#chart=Mīth%20Mirdānak` and `#place=Ilongazoro` each land on the plain chart with 0 page errors (fact 16).
-- The result note tells the owner that the old links now open the plain chart (§1), and the release CHANGELOG line says
-  so.
+- `#chart=Mīth%20Mirdānak`, `#place=Ilongazoro`, `#chart=Phumkha`, `#place=Netho` and `#chart=Bēgroth%20Amar` each
+  land on the plain chart with 0 page errors (fact 16).
+- The result note tells the owner that the old links naming any of the five old spellings now open the plain chart
+  (§1), and the release CHANGELOG line says so.
 - Lands before Filigree 3, whose U10 edits the same tool. R10 waits for it, which enforces the order (§7).
 
 **W1 · The week-card round trip (central check, after Filigree 3's slice D).** This is the S-s08-06 re-check that owner
@@ -801,20 +853,29 @@ are in their snapshot).
   - It writes:
     - the five trace records with their twin markers;
     - Shengo's anchor;
-    - the two renames, applied to marker, anchor, trait key, `name`, every string value in `city-traits.json` (its
-      note "not stated for Mīth Mirdānak itself") and gazetteer together (`cityAnchorKey` folds names, so a half-rename
-      loses the plan and the card);
+    - the five renames from `census.json` `renames` (Mīth Mirdānak → Mīth Mīrdak, Ilongazoro → Ilongazor, Phumkha →
+      Phumkhar, Netho → Neth, Bēgroth Amar → Bēgrokh Amar), each applied to marker, anchor, `name` and gazetteer
+      together, and for Mīth also to the trait key and every string value in `city-traits.json` (its note "not stated
+      for Mīth Mirdānak itself"; the other four have no traits row). `cityAnchorKey` folds names, so a half-rename
+      loses the plan and the card, and an anchor renamed without its marker leaves two gazetteer rows;
     - the deletion of both Ūmak-nūs-Ion records;
     - the 18 added anchors (§6.3).
   - Acceptance += `node tools/roads-check.js --census --phase 3c` exits 0, `--census-resolve --names 3c` exits 0, and
-    `grep -o 'Mirdānak\|Ilongazoro\|Ūmak-nūs-Ion' maps-site/data/*.json | wc -l` = 0.
-  - `town-set@3c.json` lists `added`, `removed` and `renamed {from,to}` beside N (§6.3 gives the numbers).
+    `grep -o 'Mirdānak\|Ilongazoro\|Ūmak-nūs-Ion\|Phumkha\b\|Netho\|Bēgroth' maps-site/data/*.json | wc -l` = 0.
+  - `town-set@3c.json` lists `added`, `removed` and `renamed {from,to}` beside N (§6.3 gives the numbers); `renamed`
+    holds the five pairs.
   - `town_set.added_without_plan_sha = 0` counts renamed names as added. Renamed towns change their plan sha by seed,
-    as listed rows, never unexpected ones.
+    as listed rows, never unexpected ones. That holds for all five: each is re-seeded by its new name (`xmur3(name)`,
+    fact 2), none is in the trio, so `cityCanvasSha` and the mobile `city_canvas` leaves do not move (fact 5).
   - Samples are frozen after the renames and the additions.
   - The central `ref_stale` step after A3c also re-takes `docs/mobile/controls.json` (`mobile-capture --controls`)
-    under the mobile rules: it lists `button:Ilongazoro — lesser sett` and `button:Ūmak-nūs-Ion — lesser se`, which A-U8
-    would otherwise report missing.
+    under the mobile rules: it lists `button:Ilongazoro — lesser sett`, `button:Bēgroth Amar — lesser se`,
+    `button:Netho — lesser settlemen` and `button:Ūmak-nūs-Ion — lesser se`, which A-U8 would otherwise report
+    missing. The mobile reference (`docs/mobile/baseline.json` today) also lists `button:Phumkha — lesser settlem`
+    on desktop2x, and its whole-view tap records name Ilongazoro and Phumkha and open `#place=Netho`; the rebase the
+    `ref_stale` step triggers re-takes them under the mobile rules, never by string replacement. No sim leaf and no
+    epeshu or tamar1374 fingerprint moves for any rename at A3c: the sim reads only `index.html`, which A3c never
+    touches (Mīth's sim name moves later, in S1).
 - **A6-U1**: files += `maps-site/data/named-ways.json`.
   - Scope of `maps-site/index.html` widens from "literal twins only" to exactly `docs/roads/a6-reference.patch` plus
     `docs/roads/a6-layer.patch` (R10, §6.4). The patches are applied by the write command (A3-U1 contract above), not
@@ -863,8 +924,8 @@ are in their snapshot).
   - Anchor 3 drops "(and Ūmak-nūs-Ion by default)" and gains the Prerequisites line "docs/roads/census.json,
     maps-site/data/traced-roads.json and tools/roads-to-ways.js landed (Traced road network R3, R5, R6)". The line is
     enforced through the Roads 1 edge: `anchor-rings.js` reads the first and calls the third, which reads the second.
-  - Anchor 3c drops Ūmak-nūs-Ion from its six trace records and gains the renames, the deletion and the 18 added
-    anchors.
+  - Anchor 3c drops Ūmak-nūs-Ion from its six trace records and gains the five renames (each named old → new), the
+    deletion and the 18 added anchors.
   - Anchor 6 gains the bearings, the boot fetch, the layer switch and the named-ways rewrite. "No other plan-shas
     change" becomes "only the predicted set changes". It also gets the Sun Road known-deferred note (§7 Filigree).
   - Anchor 7a and Anchor 7 note N = 153 from `town-set@3c`.
@@ -882,9 +943,10 @@ are in their snapshot).
   off-dot with written reasons (Penthelon, Kolens, Sjefenhold, Ūmak-nūs-Ion)" becomes:
 
   > towns kept off-dot with written reasons (Penthelon, Kolens, Sjefenhold); the owner\'s census answers of 2026-12-27
-  > (docs/research/roads-and-census.owner.json; the AN5 override): Ūmak-nūs-Ion deleted as a duplicate of Iimak-nūs-Ion
-  > (its marker, anchor, card and plan gone), Mīth Mirdānak renamed Mīth Mīrdak and Ilongazoro renamed Ilongazor (their
-  > plans re-seeded by name), and the 18 census towns added as anchored towns
+  > and 2026-12-28 (docs/research/roads-and-census.owner.json; the AN5 override): Ūmak-nūs-Ion deleted as a duplicate
+  > of Iimak-nūs-Ion (its marker, anchor, card and plan gone), Mīth Mirdānak renamed Mīth Mīrdak, Ilongazoro renamed
+  > Ilongazor, Phumkha renamed Phumkhar, Netho renamed Neth and Bēgroth Amar renamed Bēgrokh Amar to follow the
+  > printed atlas (their plans re-seeded by name), and the 18 census towns added as anchored towns
 
   `NOT_DEFECTS_ALL` is a single-quoted JS literal that already escapes apostrophes (`Summarch\'s`), so the source
   carries `owner\'s` exactly as quoted. Without it, the registration lenses would read the deletion as a dropped name,
@@ -892,6 +954,7 @@ are in their snapshot).
   Checks:
   - the file parses (`node --check` on a `.mjs` copy);
   - it differs by that one line;
+  - each of the five "X renamed Y" phrases occurs once (`grep -c`), so no rename is read as a dropped name;
   - `--staged` shows `docs/anchor/design/workflows/anchor-review.js` "installed" at the new sha.
 - **Re-stamp** `docs/anchor/design/DELIVERED.json` for `rulings.json`, `units.json`, `README.md` and
   `docs/anchor/design/workflows/anchor-review.js`. Then `node tools/anchor-drift.js --staged`, `--self-test` and
@@ -901,16 +964,24 @@ are in their snapshot).
 ### 6.3 Full towns: what the 18 anchors change (owner answer `census_towns`)
 
 - **Town set.** `town-set@3c` N = 136 − 1 (Ūmak-nūs-Ion) + 18 = **153**, split 17 town / 133 village / 3 ruin at
-  today's kinds. `added` = the 18 plus the two renamed names (20); `removed` = 1.
-- **Plan shas.** `plan-shas@3c` holds 153 rows per DPR class, and `town_set.added_without_plan_sha = 0` covers the 20.
-  - The trio and `cityCanvasSha` are untouched; the 18 are far from them.
+  today's kinds (the renames change no kind). `added` = the 18 plus the five renamed names (23 = 18 + 5); `removed` = 1;
+  `renamed` = the five pairs.
+- **Plan shas.** `plan-shas@3c` holds 153 rows per DPR class, and `town_set.added_without_plan_sha = 0` covers the 23.
+  - The five renamed towns re-seed by name (fact 2): Mīth Mīrdak, Ilongazor, Phumkhar, Neth and Bēgrokh Amar change
+    their plan sha at 3c as listed rows.
+  - The trio and `cityCanvasSha` are untouched; the 18 are far from them, and none of the five renamed towns is in
+    the trio.
   - `samples.json` is frozen once at 3c over the 153 sorted names.
 - **Anchor 6.** Eleven of the 18 lie on a traced chain: nine on sp001, Ernbury on sp006, Rābamīth on sp007. So 6m's
   prediction grows from about 60 of 133 non-ruin anchors to about 71 of 150, and 6m predicts them all.
 - **Mobile.**
   - A3c's mobile accept declares the `city-anchors.json` growth (18 rows) among its AN32 data-unit byte leaves.
   - The gazetteer rows of the 18 do not change at 3c, because markers win (fact 15).
-  - `controls.json` is re-taken after A3c (above).
+  - `controls.json` is re-taken after A3c (above), with the renamed buttons (Ilongazoro, Bēgroth Amar, Netho; Phumkha
+    on desktop2x) and the deleted Ūmak-nūs-Ion button.
+  - The five renames change bytes only by spelling in `maps_markers.json`, `city-anchors.json` and `gazetteer.json`
+    (UTF-8, per occurrence: Mīth Mīrdak −2 B, Ilongazor −1, Phumkhar +1, Neth −1, Bēgrokh Amar ±0); A3c's AN32 data
+    leaves cover them.
   - The authoring step checks that 0 of the 18 lie inside an Epēshu tap-fixture view. The nearest, Rābamīth, is about
     440 atlas px from Epēshu.
   - The capture's `city_canvas` descends only into the trio (fact 5), so the reference grows only by data bytes.
@@ -922,7 +993,8 @@ are in their snapshot).
 
   That is about 13 % more run time. The 18 are villages, the smallest footprint, so the `V_ceiling_phone` risk is low.
   Anchor 9's drawn lane reads the same N.
-- **The sim.** No change: census towns stay out of `buildEpeshuMapData` (F24).
+- **The sim.** No change: census towns stay out of `buildEpeshuMapData` (F24). Of the five renames only Mīth has a sim
+  name (S1); Ilongazor, Phumkhar, Neth and Bēgrokh Amar have 0 hits in `index.html` (§1).
 
 ### 6.4 The road layer after Anchor 6
 
@@ -1007,7 +1079,9 @@ Rule by rule:
     unbuilt, the central session also inserts an A1b-U2 re-run entry (`rerunEntry`, title
     `rerunTitle('Anchor 1b', <the changing line's title>)`) and adds that title to the `depends_on` of the next
     unbuilt one of Anchor 3 and Anchor 3c, in one commit.
-  - Renames happen only inside A3c, the one point after 1a where the town set may change (AN33).
+  - Renames happen only inside A3c, the one point after 1a where the town set may change (AN33). That holds for all
+    five, the three 2026-12-28 renames included: no earlier unit (R3's re-cut writes only `census.json`, C1/C2 never
+    apply `renames`) changes a spelling in `maps-site/**`.
 - **Mobile.**
   - Data-only changes (R5, C2, A3c) do not fire the app_sha trigger. The central session sets `ref_stale:true` or
     re-takes the reference (README:756).
@@ -1064,13 +1138,15 @@ Rule by rule:
     input.
   - RC0-U3 writes the same rivers-line text into the staged copy `docs/living/design/polish-entries.md` and re-stamps
     `docs/living/design/DELIVERED.json` for it, so the two copies agree.
-- **Sim.** Only S1, after A5. The atlas shows "Mīth Mīrdak" from A3c, and the sim follows in the next gap.
+- **Sim.** Only S1, after A5. The atlas shows "Mīth Mīrdak" from A3c, and the sim follows in the next gap. The other
+  four renames are atlas-only (no sim surface, §1), so they finish at A3c.
 - **Releases.** Each landed feature is squash-merged to master, in four cuts:
   1. R1-R6 with RC0;
   2. R9 (its own cut if it lands in G1; otherwise with the G4 cut);
   3. C2 with the census check-off, held until Anchor 3c has landed (C2 adds the Mīth pin under the rejected spelling
      "Mīth Mirdānak", which only A3c renames; the `spellings` answer says "everywhere", so that pin is never published
-     alone);
+     alone). Ilongazoro, Phumkha, Netho and Bēgroth Amar are already served under the old spellings today; no cut adds
+     a fresh pin for them, and they change in the first cut after A3c;
   4. S1 + S2 + Z1 + R10, with the road check-off.
 
   Each cut follows CLAUDE.md:
@@ -1090,8 +1166,9 @@ Rule by rule:
      The same smoke is repeated on the live Pages URL after the merge.
   3. **Version and log.** `VERSION` and `CHANGELOG.md` are bumped on the working branch. Bump the minor for the road
      network's first cut as a feature milestone (0.13.0-alpha.1 after today's 0.12.0-alpha.7); later cuts bump N. The
-     CHANGELOG line is player-facing, in the chronicle voice, and the S1/Z1 cut's line notes that old links to Mīth
-     Mirdānak and Ilongazoro now open the plain chart.
+     CHANGELOG line is player-facing, in the chronicle voice. The cut that first publishes A3c's renames names the five
+     printed spellings, and the S1/Z1 cut's line notes that old links to Mīth Mirdānak, Ilongazoro, Phumkha, Netho and
+     Bēgroth Amar now open the plain chart.
   4. **Merge.** A squash-merged pull request titled `vX.Y.Z-alpha.N: <summary>`, then `master` merged back into the
      branch with `-s ours`.
 
@@ -1108,7 +1185,7 @@ Rule by rule:
 | R9 layer, Roads card line, District retired | G1 or G4 | app_sha rebase; declared: layers rows ±1, requests −1, data −(minor-regions request size, 4,312 B today), html Δ ± band; UG9 string with its voice read (R8); the Roads card moves no capture leaf (lazy probe on five profiles instead); any other track's authored before-capture of an older tree (living LRM, a mobile atlas unit) re-taken under its own rule | before A2's and A3's captures or after A5: no capture_stale; plan shas, `atlas_fn_sha`, clock tokens unchanged (gated) | literals at count 1; no pane; before Filigree 3; the week card now turns the road row on (W1) | drift exit 0 | none | none |
 | R10 check-off, `a6-layer.patch` | G4, after S1, S2, Z1 | none | A6 eligible once Filigree 4, A5 and W1 are checked; A6 scope gains `a6-layer.patch`; `a6-reference.patch` refreshed onto the R10 tree | R11 roads half met; slices B-D released in code | none | `traced_roads_checked` | none |
 | C2 markers, gazetteer | G3 | `ref_stale` in C2's own landing commit; scored by its own mobile accept (0 page errors, Epēshu tap fixtures `wrong_card` 0, declared controls and data leaves) and `--census-resolve`; 16 gazetteer rows change {kind, x, y} by design | A3c accept files authored after (preflight: none exists yet); Window A: after A4-U1 passed; release cut 3 held until A3c | before slice B; S-s10-08 re-bake if later | none | census-pin hold unchanged | none |
-| A3c amended | anchor | `ref_stale` (planned); `docs/mobile/controls.json` re-taken (renamed and deleted buttons); `city-anchors.json` +18 rows in the AN32 data leaves | town-set@3c N = 153 (20 added, 1 removed), plan-shas@3c 153 rows; samples frozen over 153 names; Anchor 7a/7 workloads scale to N = 153 | before Filigree 3 (slice B bakes the 18) | none | none | none |
+| A3c amended | anchor | `ref_stale` (planned); `docs/mobile/controls.json` re-taken (renamed and deleted buttons) and the whole-view tap records rebased; `city-anchors.json` +18 rows and the five spellings in the AN32 data leaves; no sim leaf or fingerprint | town-set@3c N = 153 (23 added = 18 + 5 renamed, 1 removed), plan-shas@3c 153 rows (the five renamed towns re-seeded by name, none in the trio); samples frozen over 153 names; Anchor 7a/7 workloads scale to N = 153 | before Filigree 3 (slice B bakes the 18) | none | none | none |
 | S1 + S2 | G4, after A5 ✓ (preflight) | sim app_sha rebase (S2 sets `ref_stale`); B0 epeshu re-pin in the live pins only (captures history untouched); `docs/roads/accept/S2-sim.json` UG3 score; any other track's authored sim before-capture of an older tree re-taken under its own rule | A6's later before-capture covers it | before Filigree 3 | baseline re-measured at Street 3 preflight | none | epeshu strings change, numbers equal; tamar1374 identical |
 | Z1 | G4 | none (gazetteer identical) | none | before U10 (enforced by R10) | none | none | none |
 | W1 week round trip | after Filigree 3 slice D | none (a check; writes `docs/roads/week-roundtrip.json`) | releases Anchor 6's week edge | S-s08-06 re-checked for the road row; a fail is a punch line above Filigree 4 | none | none | none |
@@ -1158,8 +1235,8 @@ Rule by rule:
   it cannot match.
 - **Dense ways.** `buildNamedWays` runs `crSpline(pts,16)` over about 632 Sun Road vertices. Anchor 6 may want a
   no-spline path for dense ways (report only).
-- **Old links.** Old `#chart=`/`#place=` links for Mīth Mirdānak and Ilongazoro open the plain chart. This is decided,
-  scored in Z1 and told to the owner (§1).
+- **Old links.** Old `#chart=`/`#place=` links for Mīth Mirdānak, Ilongazoro, Phumkha, Netho and Bēgroth Amar open
+  the plain chart. This is decided, scored in Z1 and told to the owner (§1).
 - **Census before Anchor 3.** The phase-census claims assume Anchor 3 has moved Paga and Drāmūz, so the census never
   runs before it.
 - **Anchor 1b waits for the road data.** The Roads 0 and Roads 1 edges make Anchor 1b, and through it the Epēshu scale
@@ -1174,7 +1251,7 @@ Rule by rule:
 - **Unauditable vision claim.** F4 is unauditable; no acceptance rests on it. The recall counters bound only runs of 4
   dots or more.
 
-## 11. Owner answers on the plan (2026-12-27, final; recorded as `answered_2` in the owner file)
+## 11. Owner answers on the plan (2026-12-27 and 2026-12-28, final; recorded as `answered_2` and `answered_3` in the owner file)
 
 1. **`mith_gloss`: "Town of the artisans".** Mīth Mīrdak keeps the old DM gloss "the town of the artisans" (lex
    *mīth*) under the printed spelling.
@@ -1192,6 +1269,18 @@ Rule by rule:
    - The lazy probe scores the Roads card in R9 (`pre-a6`) and in A6 (`a6`).
    - The mobile accept records that no capture leaf moves.
    - W1 re-checks Filigree's S-s08-06 wrapping for the new row after Filigree 3's slice D.
+4. **`spellings_2`: "Follow the print" (2026-12-28, `answered_3`), with the canon ruling `canon_neth`.** Phumkha →
+   Phumkhar (r019) and Bēgroth Amar → Bēgrokh Amar (r067) follow the printed atlas (the wiki has neither spelling).
+   Netho → Neth (r065) follows canon, not an owner question: the print reads "Neth" with the ring after it (the ring
+   was transcribed as an "o", as with Ilongazoro), and the wiki names the seaport Neth that watches the Gates of Neth.
+   - The three join the two `spellings` renames in `census.json` `renames` (R3's re-cut, §3) and are applied only by
+     Anchor 3c, with the same contract and in the same commit as the other two (§6.1), never early.
+   - Nothing in `maps-site/**` or `index.html` changes for them before A3c. They have no sim surface (0 hits in
+     `index.html`), no traits row, no ETYM key and no wiki page, so S1, S2, the Mīth gloss and the dm-rulings line stay
+     Mīth-only.
+   - Counts that follow: `added` at 3c = 23 (18 + 5 renamed), five plans re-seeded by name (none in the trio), Z1's
+     old-name grep over six names (20 hits today), the Anchor 5 prompt names all five renames, and the CHANGELOG and Z1
+     note name all five old links.
 
 No owner question remains open. One small evidence default is noted for the owner rather than asked: the 18 added
 anchors take `kind` 'village' (§1).
@@ -1208,6 +1297,7 @@ anchors take `kind` 'village' (§1).
 | ◉ reveal tier neither answered nor deferred | §1: deferred to "Census later · ◉ majors reveal a tier before lesser towns" below Anchor 9r |
 | S1/Z1 before Filigree 3 by queue position only | §1, §7: R10 waits for S1, S2, Z1; `filigree-3-build` refuses slices B-D in code until R10 |
 | Renamed deep links | §1: no served alias, with reasons; benign miss scored in Z1; owner told in Z1's note and the CHANGELOG |
+| Three more print spellings (owner file `answered_3`, 2026-12-28) | §1 "Three more renames"; §3 R3 re-cut (five `renames`, printed names); §6.1 A3c (five renames, grep over six old names, controls and tap records, plan shas); §6.2 Anchor 5 prompt; §6.3 counts (23 added); §5 Z1 (whole-name once checks, five deep links); §11 item 4 |
 | S2's docs/anchor scan lacked the captures/shots exclusion | `units.json` S2 now excludes `docs/anchor/captures/**` and `docs/anchor/shots/**`, as plan §5 does |
 | `census.json` rows lacked x, y, kind | §3 R3: `rings[]` rows carry x, y, kind copied from `rings.json`; R3 checks them |
 | Release steps lacked VERSION, CHANGELOG and the Pages smoke | §7 Releases |

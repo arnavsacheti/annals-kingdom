@@ -35,7 +35,7 @@ const U09_PROBES = [[1239.75, 1438.5], [1440.5, 1460.5], [1523, 1489.5], [1566.9
 const F19_ADDS = {r009: 'Ernbury', r029: 'Herītor', r028: 'Ūgdon', r040: 'Mūmakon', r046: 'Tōron', r073: 'Hauk', r077: 'Tolēmi', r079: 'Therel', r100: 'Nīs', r102: 'Rhelbe', r106: 'Guzhub', r125: 'Tasta', r128: 'Nhandar', r136: 'Hemer', r145: 'Krot', r153: 'Auloron', r154: 'Mānūs', r161: 'Rābamīth'}
 const F20_MARKERS = ['r110', 'r111', 'r113', 'r114', 'r116', 'r118', 'r120', 'r122', 'r127', 'r130', 'r135', 'r141', 'r146', 'r148', 'r159', 'r157']
 const F21_MOVES = ['r042', 'r039', 'r026', 'r038', 'r030']
-const RENAMES = {'Mīth Mirdānak': 'Mīth Mīrdak', 'Ilongazoro': 'Ilongazor'}, REMOVALS = ['Ūmak-nūs-Ion'], KEEPS = ['Sjefenhold', 'Kolens']
+const RENAMES = {'Mīth Mirdānak': 'Mīth Mīrdak', 'Ilongazoro': 'Ilongazor', 'Phumkha': 'Phumkhar', 'Netho': 'Neth', 'Bēgroth Amar': 'Bēgrokh Amar'}, REMOVALS = ['Ūmak-nūs-Ion'], KEEPS = ['Sjefenhold', 'Kolens']
 const SUN_NAME = 'Road that Walks with the Sun'
 const ROAD_ROW = ' ⋯ Roads of the chart'
 
@@ -287,6 +287,9 @@ function tableKeys(c, rings, anchors, labUnfound) {
     const d = [...got.filter(k => !want.includes(k)), ...want.filter(k => !got.includes(k))]
     return [d, d.length === 0]
   })
+  // points[] keep today's data keys until A3c: the only rename-touched point is r067's anchor, under its old key
+  const renamedPts = pts.filter(p => p.name in RENAMES || Object.values(RENAMES).includes(p.name)).map(p => p.src + ':' + p.name + ':' + p.ring)
+  R.add('points_rename_keys', renamedPts, same(renamedPts, ['anchor:Bēgroth Amar:r067']))
   const names = rows.map(r => r.name).filter(Boolean), folded = names.map(fold)
   const dups = folded.filter((n, i) => folded.indexOf(n) !== i)
   R.add('names_fold_duplicates', dups, names.length === 162 && dups.length === 0)
@@ -432,12 +435,19 @@ function censusKeys(d) {
       return [{before: a.size, after: b.size, added: added.length, changed: changed.length, removed}, a.size === 176 && sameSet(added, want('add')) && sameSet(changed, want('marker-for-anchor')) && removed.length === 0 && keysOk]
     })
   } else {
-    // the plan's grep over maps-site/data/*.json: the last word of each old name, so prose that drops 'Mīth' is caught too
-    const olds = [...Object.keys(renames), ...census.removals].map(n => n.split(' ').pop())
-    const oldHits = d.dataTexts.reduce((s, t) => s + olds.reduce((q, n) => q + t.split(n).length - 1, 0), 0)
-    R.add('old_names', oldHits, olds.length === 3 && d.dataTexts.length > 0 && oldHits === 0)
+    // the plan's grep over maps-site/data/*.json: the words each rename drops, so prose that drops 'Mīth' is caught too;
+    // 'Phumkha' is a prefix of 'Phumkhar', so a new name that holds the old word is cut out before counting
+    const olds = [...Object.entries(renames).map(([a, b]) => [a.split(' ').filter(w => !b.split(' ').includes(w)).join(' '), b]), ...census.removals.map(n => [n, ''])]
+    const hits = (t, [o, n]) => (n.includes(o) ? t.split(n).join('\n') : t).split(o).length - 1
+    const oldHits = d.dataTexts.reduce((s, t) => s + olds.reduce((q, x) => q + hits(t, x), 0), 0)
+    R.add('old_names', oldHits, olds.length === 6 && olds.every(x => x[0]) && d.dataTexts.length > 0 && oldHits === 0)
     const once = Object.values(renames).map(n => [n, S.filter(m => m.name === n).length, Object.keys(anchors).filter(k => k === n).length, gaz.filter(g => g.name === n).length])
-    R.add('new_names', once, once.length === 2 && once.every(x => x[1] === 1 && x[2] === 1 && x[3] === 1))
+    R.add('new_names', once, once.length === 5 && once.every(x => x[1] === 1 && x[2] === 1 && x[3] === 1))
+    const mithNew = renames['Mīth Mirdānak'], traitKeys = Object.keys(traits).filter(k => k === mithNew).length
+    R.add('mith_traits_key', traitKeys, !!mithNew && traitKeys === 1)
+    // only Mīth carries a gloss: the other renamed rows gain no etym, lex or wiki, as their old rows had none
+    const glossed = gaz.filter(g => g.name !== mithNew && Object.values(renames).includes(g.name) && ['etym', 'lex', 'wiki'].some(k => k in g)).map(g => g.name)
+    R.add('renamed_rows_unglossed', glossed, glossed.length === 0)
     const r010 = rings.find(g => g.id === 'r010'), iimak = !!r010 && S.some(m => m.name === 'Iimak-nūs-Ion' && off(m, r010) <= 3)
     R.add('iimak_on_r010', iimak, iimak)
     const moved = moves.filter(r => !(named(r.name).some(m => off(m, r) <= 3) && anchorAt(r.name, r))).map(r => r.ring)
@@ -786,7 +796,21 @@ function selfTest() {
   mutant('unwritten marker row edited against --before-root', 'unwritten_identical', cscore, census, d => { d.markers[0].x = 98 })
   mutant('written row one pixel off its convention point', 'written_off_convention', cscore, census, d => { d.markers[3].x = 400 })
 
-  const pass = results.length >= 10 && results.every(r => r.holds_before && r.fails_after)
+  // phase 3c names with all five renames landed: text holding only the new names passes, 'Phumkhar' included
+  const now = Object.values(RENAMES)
+  const named = {...census, phase: '3c', markers: now.map((n, i) => mark(n, 100 * i, 300)), anchors: Object.fromEntries(now.map((n, i) => [n, anchor(100 * i, 300)])), traits: {'Mīth Mīrdak': {}},
+    gaz: now.map(name => name === 'Mīth Mīrdak' ? {name, etym: 'the town of the artisans', lex: 'mīth'} : {name}), dataTexts: [JSON.stringify(now)]}
+  mutant('old name Phumkha left in prose beside Phumkhar', 'old_names', censusKeys, named, d => { d.dataTexts.push('the road to Phumkha.') })
+  mutant('old word Bēgroth left in prose', 'old_names', censusKeys, named, d => { d.dataTexts.push('east of Bēgroth') })
+  mutant('gazetteer row still named Netho', 'new_names', censusKeys, named, d => { d.gaz[now.indexOf('Neth')].name = 'Netho' })
+  mutant('city-traits key left as Mīth Mirdānak', 'mith_traits_key', censusKeys, named, d => { d.traits = {'Mīth Mirdānak': {}} })
+  mutant('Neth gazetteer row given a wiki key', 'renamed_rows_unglossed', censusKeys, named, d => { d.gaz[now.indexOf('Neth')].wiki = 'Neth' })
+
+  // the census table's points[]: r067's anchor keeps today's key until A3c
+  const table = c => tableKeys(c, [], {}, [])
+  mutant('r067 points[] anchor row inverse-renamed to Bēgrokh Amar', 'points_rename_keys', table, {points: [{src: 'anchor', name: 'Bēgroth Amar', owner: 'a3', ring: 'r067'}]}, c => { c.points[0].name = 'Bēgrokh Amar' })
+
+  const pass = results.length >= 18 && results.every(r => r.holds_before && r.fails_after)
   return {mode: 'self-test', pass, mutants: results.length, failing: results.filter(r => !(r.holds_before && r.fails_after)).map(r => r.mutant), results}
 }
 
