@@ -1,0 +1,159 @@
+{
+  "unit": "A2-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG2": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG3": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG4": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG5": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG6": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG7": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG8": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG9": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG10": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only",
+    "UG11": "A2-U1 serves maps-site/index.html: its mobile gates and identity are scored by docs/anchor/accept/A2-U1-mobile.json against captures/A2-U1-before.json; this anchor file holds the anchor-measure targets only"
+  },
+  "checks": [
+    {
+      "key": "cam.ease_down.dz_max",
+      "op": "<=",
+      "value": 0.001,
+      "unit": "zoom levels (worst zoom lost in 3 s with no input after leaving a catchment by panBy or a drag, from a landing and from the cap at Kanae, the capital, a village and a ruin; remeasure.json shift:maxzoom-ease-down confirmed, 2.3301 at HEAD); --probe P1",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.cap_below_zoom",
+      "op": "==",
+      "value": 0,
+      "unit": "events (zoomend/moveend with maxZoom below the zoom, 12-pan sweep at z9.5); --probe sweep",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.unrequested_zoom_changes",
+      "op": "==",
+      "value": 0,
+      "unit": "count (12-pan sweep at z9.5: pans whose zoom moved more than DZ); --probe sweep",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.jump_after_input",
+      "op": "==",
+      "value": 0,
+      "unit": "view changes after a drag at t=300 ms into a descent onto the capital (remeasure.json shift:hard-arrival-setview confirmed, 7.3345 levels at HEAD); --probe P8",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.exitchart.centre_err",
+      "op": "<=",
+      "value": 1,
+      "unit": "atlas px between the view saved at enterChart and the view exitChart restores (remeasure.json shift:setminmax-zoom-race confirmed, 1113.62 at HEAD); --probe P6",
+      "finding": "AN12"
+    },
+    {
+      "key": "cam.exitchart.zoom_err",
+      "op": "<=",
+      "value": 0.01,
+      "unit": "zoom levels (same restore; remeasure.json shift:setminmax-zoom-race confirmed); --probe P6",
+      "finding": "AN12"
+    },
+    {
+      "key": "cam.view_boot.zoom_err",
+      "op": "<=",
+      "value": 0.01,
+      "unit": "zoom levels between the view a #view= link boots to and min(request, capAt) (#view=1236,1415,9.5; #view=542,50,10.5; a ruin at z11; remeasure.json shift:view-hash-lossy confirmed, landed z8 at HEAD); --probe P9",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.view_boot.centre_err",
+      "op": "<=",
+      "value": 0.1,
+      "unit": "atlas px (same boots; remeasure.json shift:view-hash-lossy confirmed); --probe P9",
+      "finding": "AN8"
+    },
+    {
+      "key": "view_hash.roundtrip_screen_err",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "screen px between a view and the view parsed back from the hash its moveend wrote, at z 6.15, 9.5, 10.5 and 11.5 (integer px today loses up to 0.5 atlas px = 90 screen px at z11.5); --probe P9",
+      "finding": "AN8"
+    },
+    {
+      "key": "view_hash.reference_strings_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "'#view=' strings in the mobile reference (the before-capture's, and the newest rebase capture holding any: rebase-14 landscape tap_epeshu.opened_hash #view=1236,1417,3.30 today) whose re-captured value differs; z <= 4 byte-identical, z > 4 by parse-equality; --probe view-hash",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.midfly_no_overlay_frames",
+      "op": "==",
+      "value": 0,
+      "unit": "rAF frames at z >= 6.8 with no city image in the pCity pane, descending onto Sokundo from the start and from Kanae z9 with the mask held 300 ms (remeasure.json shift:midfly-mask-callback and shift:eager-overlay-swap confirmed); --probe P7",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.poi_dest_drift",
+      "op": "<=",
+      "value": 1,
+      "unit": "atlas px between the first flyTo target of a POI flight and POI 1 of the plan that settled (remeasure.json shift:synthetic-to-melded-swap REVISED, measured 168.62 screen px at HEAD, the dossier value 287 not cited; AN2); --probe P2",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.catchment_swaps_10_oscillations",
+      "op": "<=",
+      "value": 1,
+      "unit": "overlay swaps over ten swings of a quarter footR across the Sokundo/Kanae bisector at z7.6 (remeasure.json shift:catchment-swap-pop confirmed); --probe catchment",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.fly_overshoot",
+      "op": "==",
+      "value": 0,
+      "unit": "count over every fly entry (descend, marker, company, faction, #place, search index row, #chart, waypoint; from the start and from a ruin at z11.5): a target above capAt(dest) or a second stage after landing (remeasure.json shift:flyto-unclamped-target confirmed); --probe flies",
+      "finding": "AN8"
+    },
+    {
+      "key": "gen.setview_probe_complete",
+      "op": "==",
+      "value": 135,
+      "unit": "towns whose setView-path plan sha equals the before-capture (--ref captures/A2-U1-before.anchor.json): N(town-set@1a) = 136 read from docs/anchor/measure/town-set@1a.json, minus the listed twins [\"Maeges\"] (gen.setview.twins: a pan cannot select a town that shares its anchor point) = 135 (AN33: derived, never typed); --probe plan-shas --path setView",
+      "finding": "AN8"
+    },
+    {
+      "key": "gen.pinch_descent_registered",
+      "op": "==",
+      "value": 1,
+      "unit": "per kind: an ungenerated village, a ruin and a town registered after a scripted pinch/wheel past z6.5, no fly; --probe pinch-gen",
+      "finding": "AN8"
+    },
+    {
+      "key": "cam.melded_swap_pending_after_settle",
+      "op": "==",
+      "value": 0,
+      "unit": "count (P7 descents whose settled view does not show the destination plan alone); --probe P7",
+      "finding": "AN8"
+    },
+    {
+      "key": "base.tiles_visible_z10_5_11_11_5",
+      "op": ">",
+      "value": 0,
+      "unit": "tiles per view, the least over iphone13, pixel7, desktop2x and desktop, three eras, at z10.5, 11 and 11.5 (remeasure.json shift:retina-base-dropout confirmed, 0 at HEAD); --probe P12",
+      "finding": "AN29"
+    },
+    {
+      "key": "placedAnchor_vs_CITY_ANCHORS_mismatch",
+      "op": "==",
+      "value": 0,
+      "unit": "keys whose placedAnchor(key) does not deep-equal the raw anchor (pass-through until Anchor 4; null while placedAnchor is absent); --probe consumers",
+      "finding": "AN10"
+    }
+  ]
+}
