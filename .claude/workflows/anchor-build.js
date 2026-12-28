@@ -227,7 +227,7 @@ if (mode === 'pre') {
     if (!isObj(mf) || !isObj(mf.files) || !Array.isArray(mf.dirs) || !isObj(tr)) die('no snapshot under ' + U)
     fs.rmSync(C, {recursive: true, force: true}); fs.mkdirSync(C, {recursive: true})
     const skip = [R('docs/anchor/shots'), R('.git'), R('.claude'), U]
-    for (const p of ['index.html', 'maps-site', 'tools', 'server.js', 'vendor', 'docs/anchor', ...arr(u.files).map(x => String(x).replace(/\/$/, ''))]) {
+    for (const p of ['index.html', 'maps-site', 'tools', 'server.js', 'vendor', 'docs/anchor', 'docs/roads', 'docs/research/roads-lab/plan', ...arr(u.files).map(x => String(x).replace(/\/$/, ''))]) {
       if (fs.existsSync(R(p))) fs.cpSync(R(p), path.join(C, p), {recursive: true, filter: src => !skip.some(k => src === k || src.startsWith(k + '/'))})
     }
     const reset = [], unreset = [], corrupt = []

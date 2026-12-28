@@ -1,0 +1,40 @@
+--- a/maps-site/index.html
++++ b/maps-site/index.html
+@@ -2812,16 +2812,17 @@
+   // route legs (incl. vias) + named ways classify 'land' (→ gates/roads); sea lanes 'sea'
+   // (→ quay bias). Pure fn of static geometry, cached on the anchor, so a city's plan is
+   // identical across reloads.
+   var APPR_POLYS=null;             // [{pts:[[x,y]..],cls:'land'|'sea'}] built once at load
+-  function buildApprPolys(route,ways,lanes){
++  function buildApprPolys(route,ways,lanes,traced){
+     var P=[];
+     if(route)for(var i=1;i<route.length;i++){        // party legs: [prev, ...via, cur]
+       var leg=[[route[i-1].x,route[i-1].y]];
+       (route[i].via||[]).forEach(function(v){leg.push([v[0],v[1]]);});
+       leg.push([route[i].x,route[i].y]);
+       P.push({pts:leg,cls:'land'});}
+     if(ways)ways.forEach(function(w){if(w.pts&&w.pts.length>=2)P.push({pts:w.pts,cls:'land'});});
++    if(traced&&traced.edges)traced.edges.forEach(function(e){if(e.pts&&e.pts.length>=2)P.push({pts:e.pts,cls:'land'});});
+     if(lanes)lanes.forEach(function(l){if(l.pts&&l.pts.length>=2)P.push({pts:l.pts,cls:'sea'});});
+     APPR_POLYS=P;
+   }
+   function segCircleHits(ax,ay,bx,by,cx,cy,Rr,out){  // push bearings of segment∩circle, t∈[0,1]
+@@ -4356,5 +4357,7 @@
++    ,getJSON('data/traced-roads.json')
+   ]).then(function(res){
++    var TRACED=res[res.length-1];
+     var markers=res[0]||[], wiki=res[1]||[], reviews=res[2]||[],
+         route=res[3]||[], realms=res[4];
+     PARTY=res[5]||[]; FACTIONS=res[6]||[];
+     DETAIL=res[7]||{}; POIS=res[8]||{}; LOCART=res[9]||{};
+@@ -4367,9 +4370,9 @@
+     Object.keys(DETAIL).forEach(function(k){DETAILFOLD[fold(k)]=k;});
+     Object.keys(LOCART).forEach(function(k){LOCARTFOLD[fold(k)]=LOCART[k];});
+ 
+     meshedWorldInit(res[10],res[11]);      // anchors + traits + real overlays (before handleHash)
+-    buildApprPolys(route,res[13],res[12]); // approach bearings: anchors + polylines ready, before any gen
++    buildApprPolys(route,res[13],res[12],TRACED); // approach bearings: anchors + polylines ready, before any gen
+ 
+     buildMarkers(markers);
+ 
+     var overlays={};

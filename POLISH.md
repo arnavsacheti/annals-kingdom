@@ -26,6 +26,15 @@ non-conflicting item instead.
     format in maps-site/data/traced-roads.json; acceptance proposals), lab evidence docs/research/roads-lab/,
     owner answers docs/research/roads-and-census.owner.json (print spellings win, Ūmak-nūs-Ion deleted, the Sun
     Road as one way with two stretches, Python tracer pinned, approach bearings move into Anchor 6's re-cut).
+  - Plan 2026-12-27/28: `docs/roads/plan.md` and `docs/roads/units.json` (units R1-R10). Scope of this item: the
+    tracer (`tools/trace-roads.py`, pinned by `tools/trace-roads.requirements.txt`), the data (`docs/roads/rings.json`,
+    `docs/roads/census.json`, `maps-site/data/traced-roads.json`), the scoring (`tools/roads-check.js`), the lazy
+    road layer ' ⋯ Roads of the chart' (fetched on its first showing; the Roads card turns it on, owner answer
+    `roads_card`) and the retirement of "District borders" (its boot fetch of `minor-regions.geojson` dropped; the file
+    and '◆ Minor Regions' kept). The named-ways rewrite (`tools/roads-to-ways.js`, dormant here) and the approach
+    bearings move into Anchor 6's one re-cut (owner answers `approach_bearings`, `trio_recut`). Answer to sheet-spec
+    §16 open item 5: the coast road is `maps-site/data/traced-roads.json`, `routes.find(r=>r.id==='coast_road').pts`.
+    Checked (R10) only after the sim and closeout lines below Anchor 5 are checked.
 
 ### Filigree for the Table (USER REQUEST): the table map in four jobs, strictly in order
 
@@ -760,10 +769,14 @@ Agents never run git.
   up to z11.5 and every reference `#view=` string unchanged; mobile identity with only the AN32
   code-unit byte leaves declared (each within [ref, ref + bound] on all five profiles, request
   counts unchanged). **Prerequisites** Anchor 1a.
-- [ ] **Roads 0 · anchor contracts and queue text (central)** — central, docs only: checked as soon as
+- [x] **Roads 0 · anchor contracts and queue text (central)** — central, docs only: checked as soon as
   RC0-U2b and RC0-U3 of `docs/roads/units.json` have landed in their one commit (`docs/roads/plan.md` §6.0), in
   the normal case and in the §6.0 fallback alike. Holds Anchor 1b and Anchor 3 in code (`depends_on`). **Done
   when** that commit is on the tree.
+  Done 2026-12-28: RC0-U2b and RC0-U3 landed in one commit (normal case: no A1b accept or expected file
+  existed). An adversarial review of U2b found 1 blocker (T1 copy lacked the road inputs), 3 majors (the boot
+  hunk broke once Anchor 4 appends its fetch, A3-U1 lacked the census write, keys no capture produces) and 9
+  minors; all fixed and re-checked (patch dry-runs on both fetch-list shapes, anchor-drift, living-drift).
 - [ ] **Anchor 1b · The registration instrument and the Epēshu sheet (tool)** — extends
   `tools/anchor-measure.js`: print and art models; registration probes (P4, the road chamfer metric
   and the Sun Road offset written to `docs/anchor/measure/roads.json` for "Traced road network",
@@ -804,14 +817,16 @@ Agents never run git.
   measured per-glyph convention point: Summarch with every exact twin (factions seat, party rows,
   route waypoint; its literal in `maps-site/index.html`), Hordon onto its own ◉ off Maeges' dot,
   Paga, Drāmūz's marker; holds the trio (Anchor 6) and the census rows incl. Paril (Anchor 3c);
-  keeps Penthelon, Kolens, Sjefenhold (and Ūmak-nūs-Ion by default) with reasons; regenerates
+  keeps Penthelon, Kolens, Sjefenhold with reasons (Ūmak-nūs-Ion is deleted in Anchor 3c, AN5 override); regenerates
   gazetteer and manifest. Central: drop Filigree 2 inserts naming Hordon/Maeges or Drāmūz, check off
   any already written. **Done when** every moved row ≤ 0.5 atlas px from its convention point; every
   unmoved row byte-identical (incl. the 87 on-ring rows of the 98-anchor scope); 523/58 appears 0
   times; `--check` exits 0 twice and `--write` equals the expected output; `#chart=Maeges` gets
   Maeges' plan; trio plan-shas and `cityCanvasSha` unchanged; mobile identity with only the
   gazetteer/search rows and the AN32 data-unit byte leaves declared. **Prerequisites** Anchor 1b;
-  AN4, AN5, AN7 overrides read first; before "Living · the sheet-wide sea mask (tool)".
+  AN4, AN5, AN7 overrides read first; before "Living · the sheet-wide sea mask (tool)";
+  docs/roads/census.json, maps-site/data/traced-roads.json and tools/roads-to-ways.js landed (Traced road network R3, R5, R6)
+  (held in code by the Roads 0 and Roads 1 lines).
 - [ ] **Anchor 4 · The two DM charts registered: one record, every reader** — one per-city placement
   record (`maps-site/data/city-registration.json`, by `tools/anchor-register.js` from the pick and
   the centrally written `epeshu-fit-at-pick.json`; fetched at boot in the existing data
@@ -1087,22 +1102,62 @@ Agents never run git.
   a tier earlier than lesser towns.
   - Research 2026-12-27: 162 rings (16 double), 18 printed towns to add, Pish/Paril/Ītor Hāspira/Pomos/Ishin
     moved, Drāmūz made a major city; see docs/research/roads-and-census.md and its owner answers.
-- [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`:
-  Shengo, the six trace records (Pomos, Ishin, Pish, Ītor Hāspira, Ūmak-nūs-Ion, Paril) and any
-  anchor whose marker the census added or moved, onto their rings with their twins; gazetteer and
-  manifest regenerated; the town set re-derived (`town-set@3c.json`), every added name listed with
-  its plan sha taken by name, and the profile and tap samples frozen once in `samples.json` (AN33).
-  Then the central session marks the mobile reference stale (data-only change) under the mobile
-  rules. **Done when** as Anchor 3 for these rows (≤ 0.5 atlas px; unmoved rows byte-identical; trio
-  plan-shas and `cityCanvasSha` unchanged); plan-shas N rows with 0 added names missing; samples
-  frozen; mobile identity with only the gazetteer rows and the AN32 data-unit byte leaves declared;
-  `ref_stale` step recorded. **Prerequisites** "Census second pass — orphan ○ dots & unmarkered
-  towns" and Anchor 3.
+  - Plan 2026-12-27/28 (`docs/roads/plan.md` §4; owner answers in `docs/research/roads-and-census.owner.json`): the
+    printed names are Paril (not "Parli"), Krot (not "Kroton"), Ilongazor, Phumkhar, Neth and Bēgrokh Amar. This
+    item adds markers only (`tools/census-rows.js`: the 18 printed towns, 16 markers for anchors that had none, and
+    Drāmūz made a major city); "Anchor 3c · The census rows" moves the trace records, applies the five renames
+    and deletes Ūmak-nūs-Ion (a duplicate on Iimak-nūs-Ion's lettering). By owner answer `census_towns` the 18 added
+    towns are full towns, and their anchors land in Anchor 3c: Ernbury, Ūgdon, Herītor, Mūmakon, Tōron, Hauk, Tolēmi, Therel, Nīs, Rhelbe, Guzhub, Tasta, Nhandar, Hemer, Krot, Auloron, Mānūs, Rābamīth.
+    The ◉ question above is not census data work: it is deferred to "Census later · ◉ majors reveal a tier
+    before lesser towns" (directly below Anchor 9r, owner-gated).
+- [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
+  (files += `maps-site/data/city-traits.json`): Shengo, the five trace records (Pomos, Ishin, Pish, Ītor Hāspira,
+  Paril; Ūmak-nūs-Ion is deleted, not moved) and any anchor whose marker the census added or moved, onto their
+  rings with their twins; the five renames of `docs/roads/census.json` `renames`, each named old → new and applied
+  to marker, anchor and gazetteer together (for Mīth also the `city-traits.json` key and every string value naming it):
+  Mīth Mirdānak → Mīth Mīrdak, Ilongazoro → Ilongazor, Phumkha → Phumkhar, Netho → Neth, Bēgroth Amar → Bēgrokh Amar;
+  the deletion of both Ūmak-nūs-Ion records (a duplicate on Iimak-nūs-Ion's lettering, which keeps r010; AN5
+  override, owner 2026-12-27); the 18 added anchors of the census towns (owner answer `census_towns`; each
+  `{atlasX, atlasY}` at the ○ convention point, `kind:'village'`, `harbor:false`, `sea` by Anchor 3's rule,
+  `prov:'trace'`, keyed by the printed name):
+  Ernbury, Ūgdon, Herītor, Mūmakon, Tōron, Hauk, Tolēmi, Therel, Nīs, Rhelbe, Guzhub, Tasta, Nhandar, Hemer, Krot, Auloron, Mānūs, Rābamīth;
+  gazetteer and manifest regenerated; the town set re-derived (`town-set@3c.json`: N = 136 − 1 + 18 = 153,
+  `added` 23 = the 18 + the five renamed, `removed` 1, `renamed` the five pairs), every added name listed with
+  its plan sha taken by name (the five renamed towns re-seed by name; none is in the trio), and the profile and
+  tap samples frozen once in `samples.json` over the 153 names (AN33). Then the central session marks the mobile
+  reference stale (data-only change) under the mobile rules and re-takes `docs/mobile/controls.json` (the
+  renamed and deleted buttons). **Done when** as Anchor 3 for these rows (≤ 0.5 atlas px; unmoved rows
+  byte-identical; trio plan-shas and `cityCanvasSha` unchanged); plan-shas N rows with 0 added names missing;
+  samples frozen; `node tools/roads-check.js --census --phase 3c` and `--census-resolve --names 3c` exit 0;
+  `grep -o 'Mirdānak\|Ilongazoro\|Ūmak-nūs-Ion\|Phumkha\b\|Netho\|Bēgroth' maps-site/data/*.json | wc -l` = 0;
+  mobile identity with only the gazetteer rows and the AN32 data-unit byte leaves declared (the 18
+  `city-anchors.json` rows and the five spellings among them); `ref_stale` step recorded. **Prerequisites**
+  "Census second pass — orphan ○ dots & unmarkered towns" and Anchor 3.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
   five profiles, data-tool `--check`); 0 surviving blocker/major (majors become `Anchor 5 (fix K)`
   above it). **Prerequisites** Anchors 2, 3, 3c; Anchor 4 only if it ran in Window A.
+- [ ] **Census · the sim says Mīth Mīrdak (sim surface)** — unit S1 of `docs/roads/units.json`: `index.html`:8194
+  `name:'Mīth Mirdānak'` becomes `name:'Mīth Mīrdak'`, its `etym` kept as 'the town of the artisans' (owner answer
+  `mith_gloss`), then `build-offline-manifest.js --sim`. Central S2 in the same session re-pins B0's epeshu
+  fingerprint in the live pins only (`docs/mobile/baseline.json`, `docs/mobile/final.json`; capture history is never
+  rewritten) with the name-only substitution proof as its written reason, and sets `docs/mobile/state.json`
+  `ref_stale:true` (`docs/roads/plan.md` §5). The other four renames have no sim surface. **Done when** the syntax
+  check prints OK; `grep -c 'Mirdānak' index.html` = 0; `node tools/roads-check.js --name-proof` exits 0 (the after
+  record with the old name put back equals the before sha on all five profiles; tamar1374 and `rng_next`
+  byte-identical); `street-drift.js` and the `--check --sim` manifest check exit 0; `maps-site/**` unchanged; S2's
+  UG3-only accept `docs/roads/accept/S2-sim.json` green. **Prerequisites** Anchor 3c and "Anchor 5 · Registration
+  review" checked (S1's preflight refuses otherwise); never during a Street 3/4 or Filigree 3 run.
+- [ ] **Roads and census · closeout (central)** — unit Z1 of `docs/roads/units.json`: the dead `'mith mirdanak'` ETYM
+  key leaves `tools/build-gazetteer.js` (the gazetteer stays byte-identical), and the census is scored after Anchor
+  3c. The result note tells the owner that old links naming Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth
+  Amar now open the plain chart (no served alias; `docs/roads/plan.md` §1). **Done when**
+  `node tools/roads-check.js --census --phase 3c` exits 0 (164 Settlements markers, 153 anchors, 193 gazetteer rows, each new name once,
+  Mīth Mīrdak's gazetteer `etym` 'the town of the artisans'); `--census-resolve --names 3c` exits 0 (34 rows); the
+  five old deep links land on the plain chart with 0 page errors. **Prerequisites** Anchor 3c and the sim line
+  above checked. Lands before Filigree 3, whose U10 edits the same tool ("Traced road network" is checked only
+  after this line, and Filigree 3 refuses slices B-D until then).
 
 ### Filigree for the Table (cont.): build and review
 
@@ -1186,9 +1241,22 @@ Agents never run git.
     gate, a refused slice and a spec with no `/checks` are thrown Errors, which the run treats as
     blocked); "Traced road network" and "Census second pass" checked (R11; only these come back as a
     returned `reason:'blocked'`). The owner may pass `overridePrereqs:true` to build slice A only.
+  - overridePrereqs must not be used before "Anchor 5 · Registration review" is checked: once slice A writes its ledger, anchor-drift --hold holds Anchors 3, 3c and 5, and the road and census check-offs slices B-D need depend on them (`docs/roads/plan.md` §1).
   - Prerequisites: holds `maps-site/index.html` while running. Data gaps it finds go directly above
     this item. "Mobile · Filigree 3 phone slice pass (script)" checked; Mobile 4-14 checked (this
     job holds both maps-site/index.html and index.html).
+- [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
+  `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
+  on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
+  Filigree 3's slice D has passed, before "Mobile · Filigree 4 phone gate and bytes (script)":
+  `node tools/roads-check.js --week-roundtrip` on the five profiles, recorded in `docs/roads/week-roundtrip.json`
+  (`docs/roads/plan.md` §3 R2, §5 W1). Held in code: Anchor 6's `depends_on` names this title. A fail goes as a
+  punch line directly above Filigree 4 naming U31's wrapping (directly above Anchor 6 once a
+  `docs/filigree/gates/4-review-c*.json` exists); `docs/filigree/**` is never edited here. **Done when** with the
+  filigree toggle on, the six filigree rows return to their prior states after `theme('week')` then
+  `theme('whole')`; the road row is on during the question and off after "whole", sea lanes and named ways on
+  during the question; at most 1 cumulative `traced-roads.json` request; 0 page errors on the five profiles.
+  **Prerequisites** Filigree 3's slice D gate passed.
 
 - [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: F08
   moves from 390x844 to 390x664 (plus 844x340). MET_KEYS and the metrics digest gain net and the new
@@ -1229,18 +1297,32 @@ Agents never run git.
   - Prerequisites: none. Docs-only. On fail the returned punch items go DIRECTLY ABOVE this entry
     and this item stays unchecked for a re-review (at most 2 cycles, then the owner decides; R16).
     On pass the owner may flip the table map on by default (R18).
+  - Known, deferred: the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the printed road until Anchor 6 rewrites it (owner answers `approach_bearings` and `trio_recut`), so it is not a Filigree 4 finding; a punch line raising it is closed by pointing to Anchor 6.
+  - Known, deferred: the week question turns on ' ⋯ Roads of the chart' by owner answer `roads_card` (docs/research/roads-and-census.owner.json, 2026-12-27); W1 re-checks it; it is not a Filigree 4 finding.
 - [ ] **Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)**
   — after the table map (owner answer 5): Tamaron, Sokundo and Kanae onto their printed rings at the
-  measured convention, with deferred twins, gazetteer and manifest; the trio's plan hashes predicted
-  on the pre-unit tree in fresh pages (`page.route`) and sha-locked; the single `cityCanvasSha`
-  re-cut declared by concrete leaf keys (UG3 waived with a written reason, replaced by static gates)
-  and handed to the mobile track in `docs/anchor/handoff/cityCanvasSha.json`. **Done when** exactly
-  the three trio `city_canvas` values differ, equal to the prediction per DPR class and stable over
-  two captures; no other plan-shas or mobile key changes beyond the AN32 data-unit byte leaves;
-  `atlas_fn_sha` unchanged; the "Mobile rebase · trio cityCanvasSha re-cut (central)" line sits
-  directly below. **Prerequisites** "Filigree 4 · Review → punch list" checked with no open punch c;
-  "Traced road network" checked; Anchor 5 (and Anchor 4f only when Anchor 4 ran in Window B; in
-  Window C Anchor 6 does not wait for Anchor 4); no Street 3/4, Living 3 or sea-mask run live.
+  measured convention, with deferred twins, gazetteer and manifest; in the same one re-cut, the traced roads
+  (owner answers `approach_bearings`, `trio_recut`; `docs/roads/plan.md` §6.1, §6.4): `anchor-rings.js --write
+  --include trio` writes `maps-site/data/named-ways.json` from `tools/roads-to-ways.js` (the named-ways rewrite:
+  the Sun Road and the East-West Road on the traced chains) and applies `docs/roads/a6-reference.patch` (the boot
+  fetch of `traced-roads.json`, bound as `TRACED`, feeding the approach bearings through `buildApprPolys`) then
+  `docs/roads/a6-layer.patch` (the road layer switched to `TRACED`); the plan hashes predicted by Anchor 6m on a
+  copy with both patches and the planned ways, in fresh pages (`page.route`), and sha-locked; the single
+  `cityCanvasSha` re-cut declared by concrete leaf keys (UG3 waived with a written reason, replaced by static
+  gates) and handed to the mobile track in `docs/anchor/handoff/cityCanvasSha.json`. **Done when** exactly the
+  three trio `city_canvas` values differ, equal to the prediction per DPR class and stable over two captures;
+  among plan-shas only the predicted set changes (`measure/pre-anchor6/plan-shas.json`, about 71 of 150 non-ruin
+  anchors), and no mobile key changes beyond the AN32 `code+fetch` byte leaves; `atlas_fn_sha` unchanged;
+  `node tools/roads-to-ways.js --check` exits 0; a live `--probe roads` Sun Road offset median ≤ 3 px (baseline
+  31.3); `roads-check.js --lazy-probe --phase a6` passes (one boot request of `traced-roads.json`, 75 road paths
+  drawn from `TRACED`); both patches reverse-apply; the "Mobile rebase · trio cityCanvasSha re-cut (central)" line
+  sits directly below. **Prerequisites** "Filigree 4 · Review → punch list" checked with no open punch c;
+  "Traced road network" checked; the week line ("Roads · week card round trip with the road row
+  (central check)", W1) checked, held in code by its `depends_on`; Anchor 5 (and Anchor 4f only when Anchor 4 ran
+  in Window B; in Window C Anchor 6 does not wait for Anchor 4); no Street 3/4, Living 3 or sea-mask run live.
+  - Known, deferred to this item: until it runs, the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the
+    printed road (owner answers `approach_bearings`, `trio_recut`); Filigree 4 does not raise it, and this item
+    rewrites it. It waits for the week line (W1) because it changes the same road layer.
 - [ ] **Mobile rebase · trio cityCanvasSha re-cut (central)** — central, mobile-owned (never an
   anchor agent): re-take the mobile reference with the mobile track's capture tooling (both
   surfaces, under the mobile rules; shots outside `docs/mobile`), with `--server spawn` and a
@@ -1258,17 +1340,16 @@ Agents never run git.
   `docs/anchor/handoff/cityCanvasSha.json` appears, the file's after values equal the re-taken
   capture's, and the only other keys are AN32 byte leaves that
   `docs/anchor/accept/A6-U1-mobile.json` declares, each inside its bound; recorded once (owner
-  answer 5). **Prerequisites** Anchor 6. Must be checked before "Mobile later · census pin names on
+  answer 5). Non-trio plan shas move by design at Anchor 6 (the traced-road bearings, the predicted set);
+  the capture's `city_canvas` descends only into the trio, so they add no key to this gate.
+  **Prerequisites** Anchor 6. Must be checked before "Mobile later · census pin names on
   phones" or any later Mobile item.
 
 - [ ] **Mobile later · census pin names on phones (A12 part b)** — a ranked, delay-not-drop label
   budget for the atlas's own census pins at the whole chart on phones. It reuses the filigree
   collision pass (R2 bounds: desktop threshold + 0.5 zoom); never a second label engine.
   - Blocked by: Filigree 4 passed and the Filigree 3 hold clear.
-- [ ] **Mobile later · WebP rasters (OWNER-GATED)** — a WebP q80 cut of the z0-4 pyramids (about
-  0.55x the bytes) behind a TILES_V bump and a regenerated offline manifest, after the owner
-  eyeballs ink-dense tiles (cities, coasts); no AVIF without a perceptual check. Leave unchecked
-  until the owner says go.
+- [ ] **Mobile later · WebP rasters (OWNER-GATED)** — a WebP q80 cut of the z0-4 pyramids (about 0.55x the bytes) behind a TILES_V bump and a regenerated offline manifest, after the owner eyeballs ink-dense tiles (cities, coasts); no AVIF without a perceptual check. The z4 JPEG pyramid (`maps-site/tiles/4/*.jpg`) stays as the road tracer's input (tools/trace-roads.py and tools/trace-roads.requirements.txt are never edited by another item); a change to the z4 JPEGs themselves re-runs `tools/trace-roads.py`, and Anchor 6m after it ran. Leave unchecked until the owner says go. **Done when** (besides the owner's go) sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged.
 
 ### Street view (USER REQUEST): the streamed street view in four jobs, after the table map
 
@@ -1476,7 +1557,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   28/28 POI footprints; no app file written. **Prerequisites** Anchor 1a. Must land before Anchor 8.
 - [ ] **Anchor 7a · Measure the drawn band on the final generator (tool)** — on the final generator:
   `geom-canon.json` with golden vectors; recorder parity; the geometry census for all N towns
-  (`town-set@7a.json`) at three LODs with POI footprints; `budget.json` per-town rows; an
+  (`town-set@7a.json`; N = 153 from `town-set@3c`, 459 rows) at three LODs with POI footprints; `budget.json` per-town rows; an
   independent ceiling fixed before the census (`V_ceiling_phone` 8,500 vertices per view from
   gap-vecbudget:C1 [S], desktop scaled by CSS area) and the regression constants min(census × 1.25,
   ceiling) (sandbox timing advisory; AN25); a DM rows block from the 7t trace (per city and per s:
@@ -1503,7 +1584,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   transition otherwise; three LODs by zoom with culling; it paints its own ground and fades in above
   the unchanged plan past the plan's native zoom; it is the clickable layer (POI footprints open
   their card, plain buildings take no tap, nothing at rest). **Done when** live geometry hashes
-  equal the census for N towns × 3 LODs; raster pairing 0 mismatches; plan-shas and `cityCanvasSha`
+  equal the census for N towns (N = 153 from `town-set@3c`) × 3 LODs; raster pairing 0 mismatches; plan-shas and `cityCanvasSha`
   unchanged; every swept view within the vertex constants and ≤ 30 paths; plan and wash opacity
   untouched and 0 plan pixels through the drawn ground; 0.00 atlas px offset at rest and in flight;
   taps: 12-town frozen sample (5 towns, 4 villages, all 3 ruins, ≥ 36 POIs) 100 % with 0 wrong
@@ -1539,6 +1620,12 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   sea at z9, tap a footprint and a plain building, judge frame feel; notes in
   `docs/anchor/devices.json`. **Done when** notes recorded; if Anchor 7d did not run, this confirms
   AN25 or raises "Anchor later · lower V_max_phone". Gates nothing. **Prerequisites** Anchor 9.
+- [ ] **Census later · ◉ majors reveal a tier before lesser towns** — OWNER-GATED: the census item's open question, deferred here
+  (`docs/roads/plan.md` §1): should the ◉ major cities reveal at a zoom tier before the lesser ○ towns? An atlas
+  served change (`maps-site/index.html` reveal tiers) with its own mobile accept file under the mobile rules. The
+  owner decides the tier when this item reaches the head; until then a polish run leaves it unchecked and takes
+  the next item. **Done when** the owner's tier is recorded and built, and its mobile accept scores green on the
+  five profiles with 0 page errors. **Prerequisites** Anchor 9r (checked or declined); the owner's tier choice.
 
 ### The living chart (USER REQUEST): motion and life on the atlas, four jobs, after the street view
 
@@ -1836,22 +1923,15 @@ and the cut happens at merge.
   after an LC4 override names each creature, its place and its behaviour; every one carries the
   rumour mark (`prov:'invented'`). Absent the override: blocked, leave unchecked, take the next
   item.
-- [ ] **Living later · trace the rivers (data, tool)** — the sibling of "Traced road network":
-  trace the print's SOLID black lines (canon: rivers) sheet-wide with `tools/living-rivers.js`
-  into `maps-site/living/rivers.json`, reusing that item's committed lab (text-component mask
-  first, chain radius and direction coherence); its scratchpad groundwork is not reachable, so if
-  "Traced road network" lands without committing its lab under `tools/`, this item rebuilds the
-  tracer from the committed `traced-roads.json` and the atlas print. Never writes Filigree 3's
-  in-window `rivers.json` (B-13); where both exist the window stretch is cross-checked, never
-  overwritten. It feeds only "Living later · river flow and barges".
+- [ ] **Living later · trace the rivers (data, tool)** — the sibling of "Traced road network": trace the print's SOLID black lines (canon: rivers) sheet-wide with `tools/living-rivers.js` into `maps-site/living/rivers.json`. It reads the road graph's `edges[].pts` (`maps-site/data/traced-roads.json`) and reuses that item's committed tracer (`tools/trace-roads.py`: text-component mask first, chain radius and direction coherence) either by copy into the rivers item's own tool or by `importlib.util.spec_from_file_location('trace_roads', 'tools/trace-roads.py')` (the hyphen rules out a plain `import`); tools/trace-roads.py and tools/trace-roads.requirements.txt are never edited by another item, so its Done when holds sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged. Never writes Filigree 3's in-window `rivers.json` (B-13); where both exist the window stretch is cross-checked, never overwritten. It feeds only "Living later · river flow and barges".
   - Done when (scored by commands): two runs byte-identical; every polyline has ≥ 8 vertices in
     top-origin atlas px; inside the window each polyline lies within 3 px of Filigree's
     `rivers.json` over ≥ 90% of its length; each canon river named in `wiki-places.json` labels a
     polyline within 40 px or is listed as not found; no polyline runs within 6 px of a
-    `traced-roads.json` chain for more than 20% of its length; no vertex inside filigree fixture
+    `traced-roads.json` edge (`edges[].pts`) for more than 20% of its length; no vertex inside filigree fixture
     F08 (open sea); the way-traces that follow a solid line are listed in `_meta` (the East-West
     Road audit); `maps-site/index.html` sha unchanged; the manifest regenerated when present and
-    `--atlas --check` exits 0.
+    `--atlas --check` exits 0; sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged.
   - Blocked by: "Traced road network" checked; Filigree 4 passed; Mobile 9 and Mobile 14 checked.
   - Prerequisites: holds as the sea mask item. Delegated per `.claude/CLAUDE.md` (sonnet/high).
 - [ ] **Living later · river flow and barges** — the river devices the research found blocked:
