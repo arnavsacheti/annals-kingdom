@@ -429,6 +429,18 @@ function loadSnap(c) {
   for (const k of Object.keys(manifest.files)) if (!fileEntryOk(k) && !manifest.dirs.some(d => k.startsWith(d))) fail('bad manifest file ' + JSON.stringify(k))
   return {manifest, tree, repo}
 }
+// A unit directory under a per-chunk root (A7t's docs/anchor/trace/<city>/, A8's maps-site/drawn/<city>/) holds hundreds of files: every
+// relayed list names it once, and files_sha holds "bulk:<n>:<sha of its sorted path<TAB>leaf lines>", so a check line stays short enough to relay.
+const BULK_ROOTS = ['docs/anchor/trace/', 'maps-site/drawn/']
+const bulkDirs = m => m.dirs.filter(d => BULK_ROOTS.some(r => d.startsWith(r) && d.length > r.length))
+const bulkOf = (dirs, p) => dirs.find(d => p.startsWith(d))
+const bulkList = (l, dirs) => [...new Set(l.map(p => bulkOf(dirs, p) || p))].sort()
+function bulkMap(o, dirs) {
+  const out = {}, acc = {}
+  for (const [k, v] of Object.entries(o)) { const d = bulkOf(dirs, k); if (d) (acc[d] = acc[d] || []).push(k + '\t' + v); else out[k] = v }
+  for (const [d, l] of Object.entries(acc)) out[d] = 'bulk:' + l.length + ':' + sha(l.sort().join('\n'))
+  return sortObj(out)
+}
 function filesSha(c, manifest) {
   const out = {}
   for (const k of Object.keys(manifest.files)) out[k] = leafOf(c.R(k))
@@ -438,9 +450,10 @@ function filesSha(c, manifest) {
 const guardSha = c => { const [acc, red, mob, own, exp] = c.guard; return {accept_sha: shaOf(c.R(acc)), red_sha: shaOf(c.R(red)), mobile_accept_sha: shaOf(c.R(mob)), owner_sha: shaOf(c.R(own)), expected_sha: exp ? shaOf(c.R(exp)) : null} }
 function check(repo, a) {
   const c = ctxOf(repo, a), s = loadSnap(c)
-  return {pipeline_sha: pipeSha(c), ...guardSha(c), changed: diff(s.repo, repoWalk(c)), tree_changed: diff(s.tree, treeWalk(c)),
+  const bd = bulkDirs(s.manifest)
+  return {pipeline_sha: pipeSha(c), ...guardSha(c), changed: bulkList(diff(s.repo, repoWalk(c)), bd), tree_changed: bulkList(diff(s.tree, treeWalk(c)), bd),
     tree_base_sha256: sha(fs.readFileSync(path.join(c.U, 'tree.json'))), ug1: {index: ug1(c.R('index.html')), atlas: ug1(c.R('maps-site/index.html'))},
-    files_sha: filesSha(c, s.manifest), app_sha: appSha(c), meta_base_sha256: metaSha(c.U)}
+    files_sha: bulkMap(filesSha(c, s.manifest), bd), app_sha: appSha(c), meta_base_sha256: metaSha(c.U)}
 }
 function restore(repo, a) {
   const c = ctxOf(repo, a), s = loadSnap(c), U = c.U, {manifest} = s, G = c.guard, meta = metaSha(U)
@@ -520,8 +533,9 @@ function restore(repo, a) {
     const root = TREE.find(t => t.endsWith('/') && rel.startsWith(t))   // a planted node_modules/x/ left empty would still shadow a package name
     if (root) for (let d = path.posix.dirname(rel); d + '/' !== root && d.startsWith(root); d = path.posix.dirname(d)) { const st = lst(c.R(d)); if (!st || !st.isDirectory() || fs.readdirSync(c.R(d)).length) break; fs.rmdirSync(c.R(d)) }
   }
-  return {dirs: manifest.dirs, files: filesSha(c, manifest), ...guardSha(c), tree_changed: diff(s.tree, treeWalk(c)),
-    tree_base_sha256: sha(fs.readFileSync(path.join(U, 'tree.json'))), reverted: [...reverted].sort(), blocked: blocked.sort(),
+  const bd = bulkDirs(manifest)
+  return {dirs: manifest.dirs, files: bulkMap(filesSha(c, manifest), bd), ...guardSha(c), tree_changed: bulkList(diff(s.tree, treeWalk(c)), bd),
+    tree_base_sha256: sha(fs.readFileSync(path.join(U, 'tree.json'))), reverted: bulkList([...reverted].sort(), bd), blocked: blocked.sort(),
     owner_changed: ownMoved ? {snapshot_sha: ownSnap, now_sha: ownNow} : null, meta_base_sha256: meta,
     warning: a['meta-sha'] === undefined ? 'no --meta-sha: manifest.json, repo.json, guard.json, tree.json and guard/ of the snapshot were not verified' : null}
 }
@@ -1067,6 +1081,17 @@ function selfTest(REPO) {
       W('docs/victim.txt', 'SECRET\n'); fs.unlinkSync(path.join(R, 'tools/x.js')); fs.symlinkSync(path.join(R, 'docs/victim.txt'), path.join(R, 'tools/x.js'))
       const r3 = go(['restore', 'A3-U1', '--snap', SNAP], 'restore over a link')
       add('restore replaces a symlinked target and never writes through it', same(r3.reverted, ['tools/x.js']) && RD('docs/victim.txt') === 'SECRET\n' && fs.lstatSync(path.join(R, 'tools/x.js')).isFile())
+      const tbS = go(['snapshot', 'TB', '--snap', SNAP, '--files', '["docs/anchor/trace/ep/","docs/anchor/data/"]'], 'snapshot bulk')
+      for (let i = 0; i < 3; i++) W('docs/anchor/trace/ep/dp1/' + i + '_0.json', '{"c":' + i + '}\n')
+      W('docs/anchor/data/b.json', '{}\n')
+      const tbC = go(['check', 'TB', '--snap', SNAP], 'check bulk'), tbL = 'docs/anchor/trace/ep/dp1/0_0.json\t' + S('docs/anchor/trace/ep/dp1/0_0.json')
+      const tbW = 'bulk:3:' + sha([0, 1, 2].map(i => 'docs/anchor/trace/ep/dp1/' + i + '_0.json\t' + S('docs/anchor/trace/ep/dp1/' + i + '_0.json')).sort().join('\n'))
+      const tbB = S('docs/anchor/data/b.json'), tbR = go(['restore', 'TB', '--snap', SNAP, '--meta-sha', tbS.meta_sha256], 'restore bulk')
+      add('bulk: a per-chunk unit directory is one entry in changed, tree_changed, files_sha and reverted; other directories stay per file',
+        same(tbC.changed, ['docs/anchor/data/b.json', 'docs/anchor/trace/ep/']) && tbC.files_sha['docs/anchor/trace/ep/'] === tbW && tbC.files_sha['docs/anchor/data/b.json'] === tbB &&
+        !Object.keys(tbC.files_sha).some(k => k.startsWith('docs/anchor/trace/ep/') && k !== 'docs/anchor/trace/ep/') && tbL.length > 0 &&
+        tbR.reverted.includes('docs/anchor/trace/ep/') && !tbR.reverted.some(r => r.startsWith('docs/anchor/trace/ep/') && r !== 'docs/anchor/trace/ep/') && tbR.reverted.includes('docs/anchor/data/b.json') &&
+        same(tbR.tree_changed, []) && !fs.existsSync(path.join(R, 'docs/anchor/trace/ep/dp1/0_0.json')), JSON.stringify([tbC.changed, tbC.files_sha, tbR.reverted]))
       const t = go(['snapshot', 'T2', '--snap', SNAP, '--files', '["maps-site/data/"]', '--prune', 'A3-U1'], 'snapshot T2')
       add('--files and --prune; absent guards are null', t.accept_sha === null && t.red_sha === null && !fs.existsSync(path.join(SNAP, 'A3-U1/tree')) && isFile(path.join(SNAP, 'A3-U1/manifest.json')))
       for (const e of ['.claude/x', 'tools/anchor-drift.js', 'docs/mobile/x.json', 'docs/anchor/accept/x.json', ANSWERS, 'docs/anchor/design/x.js', '../x', 'a//b', 'tools/', 'docs/', 'docs/anchor/', '.git/']) no(['snapshot', 'T3', '--snap', SNAP, '--files', JSON.stringify([e])], 'files entry ' + e)

@@ -300,6 +300,9 @@ Record step from the file itself.
                  "anchor_sha256", "mobile_sha256", "tools_sha256"} | null,   // the bytes the last passing measurement scored, or null;
                                                           // anchor-review refuses a member whose capture no longer has them
     "files_sha": {"<path>": <sha256 or null>},
+                                                          // a unit directory under docs/anchor/trace/ or maps-site/drawn/ is one key,
+                                                          // "bulk:<n>:<sha256 of its sorted path<TAB>leaf lines>" (central ruling 2026-12-28,
+                                                          // Anchor 7t: check, restore and every relayed path list name it once)
     "rulings_overrides": {"ANn": "<text>"},
     "pins": {"atlas_fn_sha": "unchanged", "cityCanvasSha": "unchanged" | "re-cut"}  // passed units only
   }},
