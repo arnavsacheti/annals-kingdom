@@ -1,0 +1,193 @@
+{
+  "qid": "q08",
+  "date": "2026-12-27",
+  "claims": [
+    {
+      "id": "q08-c01",
+      "text": "index.html has one keyboard listener, window keydown at :6437. It lowercases e.key and binds: space (pause, with preventDefault), 1-5 (speed), h (hide UI), l (labels), f (stats), t (territory overlay), c (watch mode), g (director), m (map), escape (close map; else hide inspector, drop follow, cancel aiming, leave watch). grep for keydown|keyup|keypress finds no other listener, so WASD and arrows are unbound.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: window.addEventListener('keydown', e => {"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c02",
+      "text": "The keydown handler ignores events only from INPUT and TEXTAREA targets and never tests ctrlKey, metaKey or altKey, so browser shortcuts such as Ctrl/Cmd+C, +F or +L also toggle watch mode, stats or labels. ST7 adds no keys, and the build gate GS.X4 requires the handler's sha to stay unchanged.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: if(e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c03",
+      "text": "#ovMenu (:719, hidden by default) holds one title 'Overlays' and one #overlayRow of seven exclusive buttons: data-ov '' (None), territory, trade, pop (Population), prosperity, plague, unrest. It has no toggle or checkbox row and no street, cloud, weather or shadow row.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: <button data-ov=\"\" class=\"on\">None</button><button data-ov=\"territory\">Territories</button><button data-ov=\"trade\">Trade</button>"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c04",
+      "text": "The only opener of #ovMenu is the #icoOverlay quick icon, which toggles the class 'hidden'.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: document.getElementById('ovMenu').classList.toggle('hidden');"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c05",
+      "text": "Every '#overlayRow button' is wired to setOverlay(b.dataset.ov), and setOverlay (:7193) resets the 'on' class on all of them. The ST7 street rows therefore must sit in #ovMenu outside #overlayRow (or be excluded from both selectors), or a click would be treated as an overlay mode.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: document.querySelectorAll('#overlayRow button').forEach(b => {"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c06",
+      "text": "#ovMenu is 148px wide in the base desktop style with its buttons in a column; media rules (:389-391) widen it to min(308px, 100vw-70px), make it scroll and lay #overlayRow out as a grid. New rows need styling for both layouts.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: #ovMenu{position:fixed;top:52px;right:12px;z-index:24;padding:8px 10px;width:148px}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c07",
+      "text": "The seed is parsed by the unanchored /s=([^&]+)/ at exactly two sites: the hashchange listener (:6802) and boot (:8216).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const m = location.hash.match(/s=([^&]+)/);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c08",
+      "text": "With the current regex, '#notices=u&s=a' reads seed 'u' (not 'a'), '#notices=u' reads seed 'u', '#clouds=1' reads seed '1' and '#shadows=0&s=a' reads seed '0': any param ending in s that comes before s= is taken as the seed. With (?:^#|&)s= these read a, none, none and a, while #s=epeshu, #s=a&goto=B, #goto=B&s=a, #s=a&street=1 and #street=1 parse the same as today.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/h.js (the literal regexes of index.html:6257/6802/8216 and the ST18 anchor (?:^#|&)s=, decodeURIComponent on group 1; index.html sha256 46046ef0...ca00)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c09",
+      "text": "Both seed sites call decodeURIComponent without try/catch (applyGotoFromHash has one): '#s=%E0' throws URIError, and anchoring the regex does not change that.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/h.js (the literal regexes of index.html:6257/6802/8216 and the ST18 anchor (?:^#|&)s=, decodeURIComponent on group 1; index.html sha256 46046ef0...ca00); index.html:6803 and :8217 versus the try/catch at :6259"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c10",
+      "text": "There are seven '#s=' writers, six of them history.replaceState and each writing only '#s=<seed>': btnReforge :6738, btnEpeshu :6745, the custom-map forge (btnForgeDnd) :6759, btnClearDnd :6785, ANNALS.seed :8126 and boot :8218 (quoted literal is the btnEpeshu one). Each discards goto, street, notices and any other param.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: history.replaceState(null, '', '#s=epeshu');"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c11",
+      "text": "The seventh writer is the copy-link button (:6789): it builds location.href up to '#' plus '#s='+seed, so the copied link keeps the query string (for example ?dc= or ?sw=1) but no other hash param.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const url = location.href.split('#')[0] + '#s=' + encodeURIComponent(W.seed);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c12",
+      "text": "ANNALS.seed(s) writes the hash before forging, so today #s=epeshu&street=1 followed by ANNALS.seed loses street=1; the writer_roundtrip check of GS.X5 therefore needs this writer changed.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: seed(s){ history.replaceState(null,'','#s='+encodeURIComponent(s)); return forgeWorld(String(s)); }"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c13",
+      "text": "Boot rewrites the hash whenever the seed regex finds no match, before forgeWorld and so before applyGotoFromHash runs (:7700). A load of '#goto=Tamaron' or '#street=1' with no s= becomes '#s=epeshu' and the other param is lost. The boot writer must add s= while keeping the rest, not only the UI writers.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c14",
+      "text": "applyGotoFromHash (:6256) reads the unanchored /goto=([^&]+)/, decodes it (raw value on failure), returns unless W.settlements exists, then matches the name exactly against W.settlements, else against CUSTOM_MAP_DATA.extraLandmarks, and calls flyTo at altitude 600; an unknown name is ignored.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const gm = location.hash.match(/goto=([^&]+)/);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c15",
+      "text": "Because the goto regex is unanchored, any param whose name ends in 'goto' is read as goto ('#xgoto=B' yields B). ST18 anchors only the seed, so new param names should also avoid ending in 'goto'.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node <tmp>/h.js (the literal regexes of index.html:6257/6802/8216 and the ST18 anchor (?:^#|&)s=, decodeURIComponent on group 1; index.html sha256 46046ef0...ca00)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c16",
+      "text": "applyGotoFromHash has two call sites: after the world is ready (:7700) and in the hashchange listener when s is absent or equals W.seed (:6805). Editing only another param (e.g. street=1) therefore does nothing for that param and re-flies any goto still in the hash; a runtime street=1 reader has to be added to this listener. replaceState writers fire no hashchange.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: else applyGotoFromHash();   // same world, new &goto= target: just fly there, no reforge"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c17",
+      "text": "The sim reads two hash params, s and goto; the literals street= and filigree= do not occur in index.html. dc and sw are query-string params (location.search), a separate space from the hash.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "grep -nE 'location\\.hash|location\\.search' index.html; grep -c 'street=' index.html -> 0; grep -c 'filigree=' index.html -> 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c18",
+      "text": "ST18's rule for a new street hash param is: matches ^[a-z]+$, does not end in 's', and is not s, goto or filigree. 'street' (ST7) meets it and is unused in the sim today. So the names 'clouds', 'shadows', 'roads' and 'notices' fail the rule, while the row labels may still use those words; notices= is the R12 key and is safe only after the anchor lands.",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/street/design/workflow-1-research.md#ST18 (line 191); docs/street/README.md:635"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q08-c19",
+      "text": "Besides the ST18 three, the living-chart track's PARAM_BAN reserves notices, journey, chart, poi, company, faction, place and view; a new street param should avoid these too.",
+      "evidence": {
+        "kind": "data",
+        "ref": "tools/living-drift.js#PARAM_BAN (line 44)"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q08-c20",
+      "text": "The S0 gate GS.X5 expects all of #s=epeshu, #s=a&goto=B, #goto=B&s=a, #notices=u&s=a (seed a), #s=a&street=1, #street=1, #notices=u to parse correctly, and ANNALS.seed from #s=epeshu&street=1 to keep street=1.",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/street/design/workflow-3-build.md#GS.X5 (line 270); docs/street/README.md:438"
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "The 'X5 table' that ST18 cites gives hash strings and a few expected outcomes (GS.X5); no file read here states the expected seed for every row (e.g. #street=1 and #notices=u, presumably the default epeshu).",
+    "No browser run was made: parser results come from running the source regexes in node, and the writer and boot-order behaviour from reading the code.",
+    "Whether the keydown handler's preventDefault on space blocks keyboard activation of a focused #ovMenu row button was not tested.",
+    "How writers should treat goto when the seed changes (keep it, so it applies in the new world, or drop it) is not ruled: ST18 says writers keep the other params."
+  ],
+  "summary": "One keydown listener (space, 1-5, h l f t c g m, escape) and an #ovMenu holding only seven exclusive overlay buttons, so street rows must sit outside #overlayRow. The unanchored seed regex at two sites reads notices=, clouds= or shadows= as the seed, and all seven '#s=' writers drop other params, including the boot writer, which loses a goto= or street= given without s=. 'street' is free and ST18-compliant; names ending in s or goto should be avoided."
+}

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-26",
   "frozen": true,
-  "bible_sha256": "44aba6b7714ff6b9577d1362c0768a08b2d185abc2265d9283c6cf18f6fb06ba",
+  "bible_sha256": "87df9f4a3a1f8be2a3790332032409f0151df1662c7e50d97ceb81906a531cee",
   "rulings": {
     "R1": "Peaks: principal peaks (▲ + canon range names Rhoshkhon, Sūs Gimīlīn, Aura-Hōth) from the country sheet; ridge names and heights from the region sheet down; once arrived a name or height is never dropped, generalized or replaced by a pin at closer zoom.",
     "R2": "Rank decides WHEN a name appears (its threshold), not HOW it is inked: one ink colour and one face family for landform and homestead names; at most one size step between ranks. Thresholds are absolute zooms that no viewport or device pixel ratio moves, and the desktop placement is the reference. Placement is one ranked, greedy pass in CSS px with a minimum gap per viewport, trying each name's anchors before holding it back; a smaller viewport may hold a lower-ranked name back to a closer zoom but never drops a class the desktop shows on that sheet, and every held-back name appears by its desktop threshold + 0.5 zoom or by the end of its sheet's band, whichever comes first. Type never shrinks to fit: no name is drawn smaller than on the desktop, and on a coarse-pointer viewport none is drawn below 12 CSS px (11 px italic). A phone budget never removes, delays or shrinks anything on the desktop.",
@@ -29,8 +29,19 @@
   "probes": [
     {
       "id": "P01",
-      "q": "Give the full paint order of the table map from first painted (bottom) to last painted (top). Answer with all nine of these tokens, each once, in order: fog, water, names_heights, relief, city_grain, rust_road, homesteads, contours, reserves.",
+      "q": "Sheet one is the region sheet over bbox 1216,1376,1760,1664 atlas px. Give the filigree paint order from first painted (bottom) to last painted (top). Answer an array of these exact tokens, each once.",
       "kind": "order",
+      "options": [
+        "fog",
+        "water",
+        "names_heights",
+        "relief",
+        "city_grain",
+        "reserves",
+        "contours",
+        "homesteads",
+        "rust_road"
+      ],
       "source": "brief",
       "expected": [
         "relief",
@@ -43,253 +54,254 @@
         "city_grain",
         "fog"
       ],
-      "cite": "brief p5",
-      "options": [
-        "fog",
-        "water",
-        "names_heights",
-        "relief",
-        "city_grain",
-        "rust_road",
-        "homesteads",
-        "contours",
-        "reserves"
-      ]
+      "cite": "brief p5"
     },
     {
       "id": "P02",
-      "q": "In the paint order (1 = painted first, at the bottom), at which position is rust_road painted? Answer with an integer.",
+      "q": "In the filigree paint order (bottom = position 1), at which position is the rust coast road painted? Answer a whole number.",
       "kind": "number",
-      "source": "brief",
+      "tolerance": 0,
+      "source": "bible",
       "expected": 4,
-      "cite": "brief p5",
-      "tolerance": 0
+      "cite": "B-44"
     },
     {
       "id": "P03",
-      "q": "In the paint order (1 = painted first, at the bottom), at which position is names_heights painted? Answer with an integer.",
+      "q": "In the filigree paint order (bottom = position 1, nine layers), at which position is the fog wash painted? Answer a whole number.",
       "kind": "number",
+      "tolerance": 0,
       "source": "bible",
-      "expected": 7,
-      "cite": "B-44",
-      "tolerance": 0
+      "expected": 9,
+      "cite": "B-44"
     },
     {
       "id": "P04",
-      "q": "Order these four overlay layers from bottom to top of the stack. Answer with these tokens, each once, in order: caravan_halts, old_survey, structures, blazed_paths.",
-      "kind": "order",
-      "source": "bible",
-      "expected": [
-        "old_survey",
-        "blazed_paths",
-        "structures",
-        "caravan_halts"
-      ],
-      "cite": "B-44",
-      "options": [
-        "caravan_halts",
-        "old_survey",
-        "structures",
-        "blazed_paths"
-      ]
-    },
-    {
-      "id": "P05",
-      "q": "Where does the old survey tile layer sit relative to the live base raster? Answer with exactly one token: under_base | over_base.",
-      "kind": "enum",
-      "source": "ruling",
-      "expected": "under_base",
-      "cite": "R14",
-      "options": [
-        "under_base",
-        "over_base"
-      ]
-    },
-    {
-      "id": "P06",
-      "q": "Where do the notices (muster_days, shut_ways) sit in the stack? Answer with exactly one token: above_everything | under_names | under_base.",
-      "kind": "enum",
-      "source": "bible",
-      "expected": "above_everything",
-      "cite": "B-44",
-      "options": [
-        "above_everything",
-        "under_names",
-        "under_base"
-      ]
-    },
-    {
-      "id": "P07",
-      "q": "On sheet one (the region sheet), are homestead dots or homestead names drawn? Answer true or false.",
-      "kind": "bool",
-      "source": "brief",
-      "expected": false,
-      "cite": "brief p8"
-    },
-    {
-      "id": "P08",
-      "q": "On sheet one (the region sheet), is contour hair drawn? Answer true or false.",
-      "kind": "bool",
-      "source": "bible",
-      "expected": false,
-      "cite": "B-48"
-    },
-    {
-      "id": "P09",
-      "q": "On sheet one (the region sheet), are blazed paths drawn? Answer true or false.",
-      "kind": "bool",
-      "source": "bible",
-      "expected": false,
-      "cite": "B-48"
-    },
-    {
-      "id": "P10",
-      "q": "On sheet one (the region sheet), are reserves drawn as a named wash? Answer true or false.",
-      "kind": "bool",
-      "source": "bible",
-      "expected": true,
-      "cite": "B-24"
-    },
-    {
-      "id": "P11",
-      "q": "On the country sheet, is any height numeral drawn by the filigree overlay? Answer true or false.",
-      "kind": "bool",
-      "source": "bible",
-      "expected": false,
-      "cite": "B-47"
-    },
-    {
-      "id": "P12",
-      "q": "On sheet one (the region sheet), is the fog wash drawn? Answer true or false (fog arrives at the valley band).",
+      "q": "May the fog wash lie over a name (any label) on the city sheet? Answer true or false.",
       "kind": "bool",
       "source": "bible",
       "expected": false,
       "cite": "B-37"
     },
     {
-      "id": "P13",
-      "q": "Which one settlement carries the overlay shield? Answer with its canon name exactly as spelled in canon, diacritics included.",
+      "id": "P05",
+      "q": "Where does the old survey (player label: the Elder Chart) sit relative to the live base raster? Answer with one of these exact tokens.",
+      "kind": "enum",
+      "options": [
+        "under",
+        "over",
+        "replaces"
+      ],
+      "source": "ruling",
+      "expected": "under",
+      "cite": "R14"
+    },
+    {
+      "id": "P06",
+      "q": "Where do the herald's tidings (muster days and shut ways notices) sit in the stack? Answer with one of these exact tokens.",
+      "kind": "enum",
+      "options": [
+        "under_base",
+        "in_base",
+        "above_everything"
+      ],
+      "source": "bible",
+      "expected": "above_everything",
+      "cite": "B-44"
+    },
+    {
+      "id": "P07",
+      "q": "List the six overlays in the order the brief's Implementation step names them as separate sheets (fiction names per R10). Answer an array of these exact tokens, each once.",
+      "kind": "order",
+      "options": [
+        "muster_days",
+        "structures",
+        "shut_ways",
+        "old_survey",
+        "blazed_paths",
+        "caravan_halts"
+      ],
+      "source": "brief",
+      "expected": [
+        "old_survey",
+        "structures",
+        "caravan_halts",
+        "blazed_paths",
+        "muster_days",
+        "shut_ways"
+      ],
+      "cite": "brief p5"
+    },
+    {
+      "id": "P08",
+      "q": "Which one town carries the overlay shield on the filigree sheets? Answer with the canon town name exactly as spelled in city-anchors.json, with its diacritics.",
       "kind": "name",
       "source": "ruling",
       "expected": "Aldorūs",
       "cite": "R19"
     },
     {
-      "id": "P14",
-      "q": "Does Kanae carry an overlay shield on sheet one? Answer true or false.",
+      "id": "P09",
+      "q": "Do Kanae or Sokundo get an overlay shield on any filigree sheet? Answer true or false.",
       "kind": "bool",
       "source": "ruling",
       "expected": false,
       "cite": "R19"
     },
     {
-      "id": "P15",
-      "q": "How many overlay shields are drawn on sheet one? Answer with an integer.",
-      "kind": "number",
+      "id": "P10",
+      "q": "Sheet one is the region sheet over bbox 1216,1376,1760,1664 atlas px. Are homestead dots or homestead names drawn on the region sheet? Answer true or false.",
+      "kind": "bool",
       "source": "bible",
-      "expected": 1,
-      "cite": "B-20",
-      "tolerance": 0
+      "expected": false,
+      "cite": "B-22"
+    },
+    {
+      "id": "P11",
+      "q": "Sheet one is the region sheet over bbox 1216,1376,1760,1664 atlas px. Which ONE of these classes is drawn on the region sheet? Answer with one of these exact class ids.",
+      "kind": "enum",
+      "options": [
+        "contour_hair",
+        "river_fork",
+        "blazed_path",
+        "reserve_wash",
+        "cover_wash",
+        "built_grain"
+      ],
+      "source": "bible",
+      "expected": "reserve_wash",
+      "cite": "B-48"
+    },
+    {
+      "id": "P12",
+      "q": "Sheet one is the region sheet over bbox 1216,1376,1760,1664 atlas px. How are reserves (a Kembar's grove, the crown's chase, the commons) drawn on the region sheet? Answer with one of these exact tokens.",
+      "kind": "enum",
+      "options": [
+        "named_wash",
+        "pin",
+        "outlined_area",
+        "icon_pin"
+      ],
+      "source": "bible",
+      "expected": "named_wash",
+      "cite": "B-24"
+    },
+    {
+      "id": "P13",
+      "q": "Sheet one is the region sheet over bbox 1216,1376,1760,1664 atlas px. What line style is the rust coast road? Answer with one of these exact tokens.",
+      "kind": "enum",
+      "options": [
+        "solid",
+        "dotted",
+        "dashed"
+      ],
+      "source": "bible",
+      "expected": "solid",
+      "cite": "B-16"
+    },
+    {
+      "id": "P14",
+      "q": "Sheet one is the region sheet over bbox 1216,1376,1760,1664 atlas px. Do ridge names and their heights appear on the region sheet (sheet one)? Answer true or false.",
+      "kind": "bool",
+      "source": "ruling",
+      "expected": true,
+      "cite": "R1"
+    },
+    {
+      "id": "P15",
+      "q": "How is a height written on the sheet? Answer with one of these exact tokens.",
+      "kind": "enum",
+      "options": [
+        "bare_numeral",
+        "numeral_with_m",
+        "numeral_with_ft"
+      ],
+      "source": "ruling",
+      "expected": "bare_numeral",
+      "cite": "R20"
     },
     {
       "id": "P16",
-      "q": "On the city sheet, where may the fog wash lie? Answer with exactly one token: over_built_grain_only | over_names | over_everything.",
-      "kind": "enum",
+      "q": "At what absolute zoom does the region sheet begin (the region entry, Z_TIER_C)? Answer a number rounded to 1 decimal place.",
+      "kind": "number",
+      "tolerance": 0.01,
       "source": "bible",
-      "expected": "over_built_grain_only",
-      "cite": "B-37",
-      "options": [
-        "over_built_grain_only",
-        "over_names",
-        "over_everything"
-      ]
+      "expected": 4.2,
+      "cite": "B-46"
     },
     {
       "id": "P17",
-      "q": "What two inputs seed the fog field? Answer with exactly one token: place_and_snapshot_day | place_and_wall_clock | sim_weather_state.",
-      "kind": "enum",
-      "source": "ruling",
-      "expected": "place_and_snapshot_day",
-      "cite": "R13",
-      "options": [
-        "place_and_snapshot_day",
-        "place_and_wall_clock",
-        "sim_weather_state"
-      ]
+      "q": "At what absolute zoom does the city sheet begin (Z_TIER_D)? Answer a number rounded to 1 decimal place.",
+      "kind": "number",
+      "tolerance": 0.01,
+      "source": "bible",
+      "expected": 7.5,
+      "cite": "B-46"
     },
     {
       "id": "P18",
-      "q": "After a name or line arrives at its threshold, what is the maximum ink ease in zoom levels? Answer as a decimal zoom delta, two decimal places.",
+      "q": "At what absolute zoom do arterial and street names arrive inside the city band? Answer a number rounded to 1 decimal place.",
       "kind": "number",
-      "source": "ruling",
-      "expected": 0.25,
-      "cite": "R6",
-      "tolerance": 0
+      "tolerance": 0.01,
+      "source": "bible",
+      "expected": 8.5,
+      "cite": "B-27"
     },
     {
       "id": "P19",
-      "q": "After arriving, what is the maximum ink ease duration in milliseconds? Answer with an integer number of ms.",
-      "kind": "number",
-      "source": "ruling",
-      "expected": 250,
-      "cite": "R6",
-      "tolerance": 0
-    },
-    {
-      "id": "P20",
-      "q": "When does a name arrive relative to its own ink (dot, contour, way)? Answer with exactly one token: before_ink | at_or_after_ink.",
-      "kind": "enum",
-      "source": "ruling",
-      "expected": "at_or_after_ink",
-      "cite": "R6",
-      "options": [
-        "before_ink",
-        "at_or_after_ink"
-      ]
-    },
-    {
-      "id": "P21",
-      "q": "On the city sheet, does any block, house or lane carry a label at rest? Answer true or false.",
+      "q": "Does any block, house or lane carry a label at rest on the city sheet? Answer true or false.",
       "kind": "bool",
       "source": "ruling",
       "expected": false,
       "cite": "R4"
     },
     {
-      "id": "P22",
-      "q": "When do arterial and street names arrive? Answer with exactly one token: at_city_entry | one_step_above_city_entry | never | at_valley_entry.",
-      "kind": "enum",
+      "id": "P20",
+      "q": "After a layer arrives at its threshold, over at most how many zoom levels does its ink ease in? Answer a number rounded to 2 decimal places.",
+      "kind": "number",
+      "tolerance": 0.001,
       "source": "ruling",
-      "expected": "one_step_above_city_entry",
-      "cite": "R4",
+      "expected": 0.25,
+      "cite": "R6"
+    },
+    {
+      "id": "P21",
+      "q": "After a layer arrives at its threshold, over at most how many milliseconds does its ink ease in? Answer a whole number of milliseconds.",
+      "kind": "number",
+      "tolerance": 0,
+      "source": "ruling",
+      "expected": 250,
+      "cite": "R6"
+    },
+    {
+      "id": "P22",
+      "q": "When does a name arrive relative to its own ink (dot, contour, way)? Answer with one of these exact tokens.",
+      "kind": "enum",
       "options": [
-        "at_city_entry",
-        "one_step_above_city_entry",
-        "never",
-        "at_valley_entry"
-      ]
+        "before_its_ink",
+        "at_or_after_its_ink"
+      ],
+      "source": "ruling",
+      "expected": "at_or_after_its_ink",
+      "cite": "R6"
     },
     {
       "id": "P23",
-      "q": "Fixture F02 (cell 43,49, bbox 1376,1568..1408,1600): what is its ground class? Answer with exactly one token: open_ground | coast | hill | settlement | islets | open_sea | no_dem.",
-      "kind": "enum",
-      "source": "bible",
-      "expected": "open_ground",
-      "cite": "B-02",
-      "options": [
-        "open_ground",
-        "coast",
-        "hill",
-        "settlement",
-        "islets",
-        "open_sea",
-        "no_dem"
-      ]
-    },
-    {
-      "id": "P24",
-      "q": "List the six classes that must stand on fixture F02 (cell 43,49), in the order the bible lists that ground class's six. Answer with six of these tokens, each once, in order: homestead, relief_shade, blazed_path, spot_height, coast_edge, contour_hair, cover_wash, landform_name.",
+      "q": "Fixture hex F02 (cell 43,49, bbox 1376,1568,1408,1600) is ground class open_ground. List the six classes that must stand on it, in the order the density bible's ground-class table lists them. Answer an array of six of these exact class ids.",
       "kind": "order",
+      "options": [
+        "coast_edge",
+        "contour_hair",
+        "town_name",
+        "spot_height",
+        "relief_shade",
+        "landform_name",
+        "road_rust",
+        "cover_wash",
+        "river_line",
+        "homestead",
+        "city_tone",
+        "blazed_path"
+      ],
       "source": "bible",
       "expected": [
         "contour_hair",
@@ -299,162 +311,136 @@
         "homestead",
         "blazed_path"
       ],
-      "cite": "B-05",
+      "cite": "B-05"
+    },
+    {
+      "id": "P24",
+      "q": "What colour source does the water wash use? Answer with one of these exact tokens.",
+      "kind": "enum",
       "options": [
-        "homestead",
-        "relief_shade",
-        "blazed_path",
-        "spot_height",
-        "coast_edge",
-        "contour_hair",
-        "cover_wash",
-        "landform_name"
-      ]
+        "named_palette",
+        "sampled_print_hue",
+        "bone_paper"
+      ],
+      "source": "ruling",
+      "expected": "sampled_print_hue",
+      "cite": "R3"
     },
     {
       "id": "P25",
-      "q": "How is the water wash coloured? Answer with exactly one token: named_palette_hex | sampled_print_hue.",
-      "kind": "enum",
+      "q": "On a coarse-pointer viewport, what is the smallest size in CSS px at which a non-italic name may be drawn? Answer a whole number of CSS px.",
+      "kind": "number",
+      "tolerance": 0,
       "source": "ruling",
-      "expected": "sampled_print_hue",
-      "cite": "R3",
-      "options": [
-        "named_palette_hex",
-        "sampled_print_hue"
-      ]
+      "expected": 12,
+      "cite": "R2"
     },
     {
       "id": "P26",
-      "q": "What is the bone paper of the sheet? Answer with exactly one token: print_itself | flat_fill.",
-      "kind": "enum",
-      "source": "ruling",
-      "expected": "print_itself",
-      "cite": "R3",
-      "options": [
-        "print_itself",
-        "flat_fill"
-      ]
-    },
-    {
-      "id": "P27",
-      "q": "What unit suffix is printed after a height numeral? Answer with exactly one token: none | m | ft.",
-      "kind": "enum",
-      "source": "ruling",
-      "expected": "none",
-      "cite": "R20",
-      "options": [
-        "none",
-        "m",
-        "ft"
-      ]
-    },
-    {
-      "id": "P28",
-      "q": "Is the rust coast road ever drawn dotted or broken at lettering gaps on sheet one? Answer true or false.",
-      "kind": "bool",
-      "source": "bible",
-      "expected": false,
-      "cite": "B-16"
-    },
-    {
-      "id": "P29",
-      "q": "Which canon range name does the window's highest summit take? Answer with the range name exactly as spelled in canon, diacritics and hyphen included.",
+      "q": "Which canon range name does the window's highest summit take as its principal peak? Answer with the canon name exactly, with its diacritics and hyphen.",
       "kind": "name",
       "source": "bible",
       "expected": "Aura-Hōth",
       "cite": "B-06"
     },
     {
-      "id": "P30",
-      "q": "Which canon river town does the spec pick? Answer with the canon name, diacritics included.",
+      "id": "P27",
+      "q": "How many region-rank names (window-run ridges plus promoted 2x2-block tops) must a view of coast band W (x1216-1400) place? Answer a whole number.",
+      "kind": "number",
+      "tolerance": 0,
+      "source": "bible",
+      "expected": 20,
+      "cite": "B-49"
+    },
+    {
+      "id": "P28",
+      "q": "Which river town does the spec pick? Answer with the canon town name exactly as spelled in city-anchors.json, with its diacritics.",
       "kind": "name",
       "source": "spec",
       "pointer": "/picks/river_town/name"
     },
     {
-      "id": "P31",
-      "q": "At what absolute zoom does the region sheet (sheet one) begin? Answer as a zoom level rounded to two decimals.",
-      "kind": "number",
+      "id": "P29",
+      "q": "Which painted city does the spec pick? Answer with the canon city name exactly as spelled in city-anchors.json, with its diacritics.",
+      "kind": "name",
       "source": "spec",
-      "pointer": "/sheets/region/band/0",
-      "tolerance": 0.01
+      "pointer": "/picks/painted_city/name"
     },
     {
-      "id": "P32",
-      "q": "What is the day colour of the rust coast road? Answer #rrggbb lowercase.",
+      "id": "P30",
+      "q": "What is the day-theme colour of the rust coast road line? Answer #rrggbb lowercase.",
       "kind": "hex",
       "source": "spec",
       "pointer": "/palette/rust_road/day"
     },
     {
+      "id": "P31",
+      "q": "What is the day-theme colour of the ocher arterial line? Answer #rrggbb lowercase.",
+      "kind": "hex",
+      "source": "spec",
+      "pointer": "/palette/ocher_arterial/day"
+    },
+    {
+      "id": "P32",
+      "q": "What is the day-theme colour of the rose-brown built grain (blocks)? Answer #rrggbb lowercase.",
+      "kind": "hex",
+      "source": "spec",
+      "pointer": "/palette/rose_brown_block/day"
+    },
+    {
       "id": "P33",
-      "q": "What is the day colour of the contour hair line? Answer #rrggbb lowercase.",
+      "q": "What is the day-theme colour of the contour hair line? Answer #rrggbb lowercase.",
       "kind": "hex",
       "source": "spec",
       "pointer": "/palette/contour_hair/day"
     },
     {
       "id": "P34",
-      "q": "What is the minimum label gap on the desktop reference viewport? Answer in CSS px, rounded to the nearest integer.",
+      "q": "What minimum gap between placed names does the spec set for the phone_portrait profile (390x664, DPR 3)? Answer a whole number of CSS px.",
       "kind": "number",
+      "tolerance": 0,
       "source": "spec",
-      "pointer": "/spacing/desktop/min_gap_css_px",
-      "tolerance": 0
+      "pointer": "/spacing/phone_portrait/min_gap_px"
     },
     {
       "id": "P35",
-      "q": "What is the minimum label gap at phone_portrait (390x664, DPR 3)? Answer in CSS px, rounded to the nearest integer.",
+      "q": "What minimum gap between placed names does the spec set for the desktop_control profile (1366x768, DPR 1)? Answer a whole number of CSS px.",
       "kind": "number",
+      "tolerance": 0,
       "source": "spec",
-      "pointer": "/spacing/phone_portrait/min_gap_css_px",
-      "tolerance": 0
+      "pointer": "/spacing/desktop_control/min_gap_px"
     },
     {
       "id": "P36",
-      "q": "What is the desktop font size of a rank-3 landform (ridge) name on sheet one? Answer in CSS px, rounded to the nearest integer.",
+      "q": "At what absolute zoom do rank-3 names (window-run ridges and promoted tops, with their heights) arrive on the desktop? Answer a number rounded to 1 decimal place.",
       "kind": "number",
+      "tolerance": 0.01,
       "source": "spec",
-      "pointer": "/label_ranks/landform_name/size_css_px",
-      "tolerance": 0
+      "pointer": "/label_ranks/3/threshold"
     },
     {
       "id": "P37",
-      "q": "Give the overlay stack order from bottom to top. Answer with all six of these tokens, each once, in order: shut_ways, blazed_paths, old_survey, muster_days, caravan_halts, structures.",
-      "kind": "order",
+      "q": "What is the desktop type size of rank-3 landform names? Answer a whole number of CSS px.",
+      "kind": "number",
+      "tolerance": 0,
       "source": "spec",
-      "pointer": "/overlays/order",
-      "options": [
-        "shut_ways",
-        "blazed_paths",
-        "old_survey",
-        "muster_days",
-        "caravan_halts",
-        "structures"
-      ]
+      "pointer": "/label_ranks/3/size_px"
     },
     {
       "id": "P38",
-      "q": "At what fixed sim day (simDays) is the committed notices sample snapshot taken? Answer as an integer number of sim days.",
+      "q": "What opacity does the spec set for the baked hillshade laid over the print? Answer a number between 0 and 1 rounded to 2 decimal places.",
       "kind": "number",
+      "tolerance": 0.005,
       "source": "spec",
-      "pointer": "/notices/sample/simDays",
-      "tolerance": 0
+      "pointer": "/relief/hillshade/opacity"
     },
     {
       "id": "P39",
-      "q": "From what light azimuth is the relief shade lit? Answer in degrees clockwise from north, rounded to the nearest integer.",
+      "q": "What is the minimum height of the filigree toggle row in the table drawer's layers list on a coarse pointer? Answer a whole number of CSS px.",
       "kind": "number",
+      "tolerance": 0,
       "source": "spec",
-      "pointer": "/relief/light_azimuth_deg",
-      "tolerance": 0
-    },
-    {
-      "id": "P40",
-      "q": "At what absolute zoom do arterial and street names arrive on the city sheet? Answer as a zoom level rounded to two decimals.",
-      "kind": "number",
-      "source": "spec",
-      "pointer": "/city_rule/street_names_min_zoom",
-      "tolerance": 0.01
+      "pointer": "/toggle/coarse_row_min_height_px"
     }
   ]
 }

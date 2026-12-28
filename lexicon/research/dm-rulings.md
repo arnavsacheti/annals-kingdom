@@ -15,6 +15,7 @@ Answers from the campaign DM to the questions raised in `canon-etym.json` /
 4. **Mīth Mīrdak** was a mistake — canon is now **Mīth Mirdānak** "(town) of the artisans".
    Renamed in index.html (with etym 'the town of the artisans') and in
    maps-site/data/city-traits.json / city-anchors.json.
+   *Amended 2026-12-27* (owner answers `spellings` and `mith_gloss`, docs/research/roads-and-census.owner.json): the printed spelling **Mīth Mīrdak** wins again, everywhere (atlas markers, anchors, gazetteer, the sim's town list, renamed with the roads-and-census work in Anchor 3c and its sim line), and it keeps the gloss 'the town of the artisans' (lex *mīth*); `canon-etym.json`'s medium-confidence "town of toil's end" is not adopted.
 5. The "only 208 etymology links" finding was an extractor bug, not a data gap:
    tools/pgd2lexicon.js originally read only single-child internal relations and ignored
    external parents. Fixed — the save actually carries **1,848 internal pairs + 355

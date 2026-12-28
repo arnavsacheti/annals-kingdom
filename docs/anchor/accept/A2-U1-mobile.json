@@ -1,0 +1,269 @@
+{
+  "unit": "A2-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [
+    "UG1",
+    "UG2",
+    "UG3",
+    "UG4",
+    "UG5",
+    "UG6",
+    "UG7",
+    "UG8",
+    "UG9",
+    "UG10",
+    "UG11"
+  ],
+  "baseline": "A2-U1-before",
+  "allowed_declared": [
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.iphone13.first_load.by_cat.html_other.bytes",
+    "atlas.iphone13.repeat_visit.bytes",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes",
+    "atlas.pixel7.first_load.by_cat.html_other.bytes",
+    "atlas.pixel7.repeat_visit.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.landscape.first_load.by_cat.html_other.bytes",
+    "atlas.landscape.repeat_visit.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop.first_load.by_cat.html_other.bytes",
+    "atlas.desktop.repeat_visit.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+    "atlas.desktop2x.repeat_visit.bytes"
+  ],
+  "declared_change_keys": [
+    "atlas.desktop.first_load.by_cat.html_other.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.iphone13.first_load.by_cat.html_other.bytes",
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.landscape.first_load.by_cat.html_other.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.pixel7.first_load.by_cat.html_other.bytes",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes"
+  ],
+  "declared_first_view_growth": {
+    "bytes": 1605,
+    "requests": 0
+  },
+  "checks": [
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 765726; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        765726,
+        767331
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.max_asset.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 83021; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        83021,
+        84626
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 405778; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        405778,
+        407383
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.repeat_visit.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 4843; expected delta from the rehearsal capture +0 B)",
+      "value": [
+        4843,
+        5355
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 696821; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        696821,
+        698426
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.max_asset.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 83021; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        83021,
+        84626
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 405778; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        405778,
+        407383
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.repeat_visit.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 4843; expected delta from the rehearsal capture +0 B)",
+      "value": [
+        4843,
+        5355
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 632727; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        632727,
+        634332
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.max_asset.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 83021; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        83021,
+        84626
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 405778; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        405778,
+        407383
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.repeat_visit.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 4843; expected delta from the rehearsal capture +0 B)",
+      "value": [
+        4843,
+        5355
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 586417; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        586417,
+        588022
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.max_asset.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 83021; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        83021,
+        84626
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 359468; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        359468,
+        361073
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.repeat_visit.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 4843; expected delta from the rehearsal capture +0 B)",
+      "value": [
+        4843,
+        5355
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 1912494; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        1912494,
+        1914099
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.max_asset.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 83021; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        83021,
+        84626
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 360032; expected delta from the rehearsal capture +1459 B)",
+      "value": [
+        360032,
+        361637
+      ]
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.repeat_visit.bytes",
+      "op": "between",
+      "unit": "B (AN32 code unit: between [ref, ref + max(512 B, 1.10 x rehearsal delta)]; ref = captures/A2-U1-before.json 4843; expected delta from the rehearsal capture +0 B)",
+      "value": [
+        4843,
+        5355
+      ]
+    }
+  ]
+}

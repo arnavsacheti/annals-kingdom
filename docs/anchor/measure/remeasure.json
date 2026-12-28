@@ -1,0 +1,199 @@
+{
+ "floors": {
+  "atlas_px": 0.5,
+  "atlas_px2": 1,
+  "screen_px": 1,
+  "zoom": 0.05,
+  "deg": 1,
+  "deltaE": 1,
+  "ms": 50,
+  "count": 0,
+  "bool": 0,
+  "categorical": 0
+ },
+ "rows": [
+  {
+   "finding": "shift:hordon-maeges-duplicate",
+   "dossier_value": 2.33,
+   "measured": 2.3301,
+   "unit": "zoom",
+   "probe": "P5",
+   "delta": 0.0001,
+   "verdict": "confirmed",
+   "keys": [
+    "hordon.maeges.max_unrequested_dz"
+   ],
+   "note": "pull-out of #chart=Maeges on a slow cold load"
+  },
+  {
+   "finding": "shift:maxzoom-ease-down",
+   "dossier_value": 2.3,
+   "measured": 2.3301,
+   "unit": "zoom",
+   "probe": "P1",
+   "delta": 0.0301,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.ease_down.dz_max"
+   ],
+   "note": "Kanae from a descent's landing zoom, panned out of its catchment (dossier ~2.3)"
+  },
+  {
+   "finding": "shift:catchment-swap-pop",
+   "dossier_value": true,
+   "measured": true,
+   "unit": "bool",
+   "probe": "catchment",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.catchment_swaps_10_oscillations"
+   ],
+   "note": "an on-screen plan loses more than 0.25 opacity in one frame at the Sokundo/Kanae bisector"
+  },
+  {
+   "finding": "shift:ensurearrival-hijack",
+   "dossier_value": 4.7,
+   "measured": 5.2972,
+   "unit": "zoom",
+   "probe": "P8",
+   "delta": 0.5972,
+   "verdict": "revised",
+   "keys": [
+    "cam.jump_after_input"
+   ],
+   "note": "zoom jump by a timer after a drag 300 ms into a descent from the opening view"
+  },
+  {
+   "finding": "shift:hard-arrival-setview",
+   "dossier_value": [
+    6.4,
+    8.2
+   ],
+   "measured": 7.3345,
+   "unit": "zoom",
+   "probe": "P8",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.jump_after_input"
+   ],
+   "note": "zoom jump of the 1.7 s timer when no frame of the fly was drawn"
+  },
+  {
+   "finding": "shift:setminmax-zoom-race",
+   "dossier_value": 1113,
+   "measured": 1113.62,
+   "unit": "atlas_px",
+   "probe": "P6",
+   "delta": 0.62,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.exitchart.centre_err",
+    "cam.exitchart.zoom_err"
+   ],
+   "note": "centre error after Back from the whole Epēshu chart, saved view the opening one, on a 1200x800 map (the dossier's)"
+  },
+  {
+   "finding": "shift:view-hash-lossy",
+   "dossier_value": 8,
+   "measured": 8,
+   "unit": "zoom",
+   "probe": "P9",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.view_boot.zoom_err",
+    "cam.view_boot.centre_err"
+   ],
+   "note": "zoom landed by #view=1236,1415,9.5 at boot"
+  },
+  {
+   "finding": "shift:midfly-mask-callback",
+   "dossier_value": true,
+   "measured": true,
+   "unit": "bool",
+   "probe": "P7",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.midfly_no_overlay_frames"
+   ],
+   "note": "a mask landing mid-fly removes the plan until landing"
+  },
+  {
+   "finding": "shift:eager-overlay-swap-on-fly",
+   "dossier_value": true,
+   "measured": true,
+   "unit": "bool",
+   "probe": "P7",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.midfly_no_overlay_frames"
+   ],
+   "note": "a descent from Kanae removes its plan inside the call, before the fly starts (a mask already cached puts it back a task later)"
+  },
+  {
+   "finding": "shift:synthetic-to-melded-swap",
+   "dossier_value": 287,
+   "measured": 168.62,
+   "unit": "screen_px",
+   "probe": "P2",
+   "delta": -118.38,
+   "verdict": "revised",
+   "keys": [
+    "cam.poi_dest_drift"
+   ],
+   "note": "move of a side-less harbour's square (its plan centre) when the melded plan lands, screen px at the landed zoom; 287 is the geometric bound 0.14 of 2048"
+  },
+  {
+   "finding": "shift:flyto-unclamped-target",
+   "dossier_value": 3,
+   "measured": 3,
+   "unit": "zoom",
+   "probe": "flies",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "cam.fly_overshoot"
+   ],
+   "note": "largest second-stage zoom change after a fly lands"
+  },
+  {
+   "finding": "shift:ceiling-by-centre-not-cursor",
+   "dossier_value": 8,
+   "measured": 8,
+   "unit": "zoom",
+   "probe": "pinch-gen",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "zoom at which a wheel aimed at an off-centre village stops"
+  },
+  {
+   "finding": "shift:retina-base-dropout",
+   "dossier_value": 0,
+   "measured": 0,
+   "unit": "count",
+   "probe": "P12",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "base.tiles_visible_z10_5_11_11_5"
+   ],
+   "note": "base tiles on screen at z10.5 on iphone13, pixel7, desktop2x, three eras"
+  },
+  {
+   "finding": "refs:C1",
+   "dossier_value": 1,
+   "measured": 1.296,
+   "unit": "screen_px",
+   "probe": "P7",
+   "delta": 0.296,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "largest offset between the city image and a base tile over the frames of a descent"
+  }
+ ]
+}

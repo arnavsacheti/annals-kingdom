@@ -6,7 +6,7 @@ three.js r128 via CDN, no build step). Themed to the owner's D&D campaign
 `node server.js` → http://localhost:8544.
 
 ## Campaign canon (source of truth)
-- Wiki: https://princexizor.ddns.net — Quartz site; every page's raw content is in
+- Wiki: https://princexizor.ddns.net (now redirects to https://nimlad.xizor.org) — Quartz site; every page's raw content is in
   `/static/contentIndex.json`. The Leaflet world-map config (with marker pixel coords)
   is embedded in the `/Map-of-the-Wide-World` page HTML.
 - Atlas: `PatrinorModern.png` (4390×2188) in iCloud

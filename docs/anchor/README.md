@@ -63,7 +63,8 @@ Two answers in [`../mobile/owner-answers.json`](../mobile/owner-answers.json) al
 (the same zoom everywhere, so drawn-city zoom thresholds do not differ by device) and `notes.releases` (keep work on the
 feature branch; versioned cuts happen at merge).
 
-**Rulings.** [`rulings.json`](rulings.json) holds AN1-AN33, with `overrides: {}` and `confirmed: []`. Its `rulings`
+**Rulings.** [`rulings.json`](rulings.json) holds AN1-AN33, with one override, `AN5` (Ūmak-nūs-Ion deleted, not kept
+off-dot: the owner's census answer of 2026-12-27), and `confirmed: []`. Its `rulings`
 array equals [`plan/rulings.json`](plan/rulings.json) except AN15's evidence, which cites the mobile answer at its real
 path, `notes.q1_2026_10_07`; never copy `plan/rulings.json` over it. To rule, add an entry under
 `overrides` keyed by the ruling id with the new decision, before the first item that reads it (the list is in plan §1,
@@ -362,21 +363,49 @@ captures and shots use the unit id from `units.json` instead (`A4-U1.json`, `A3-
 means the item's units. Town sets are the exception (below, "Town counts").
 Expected outputs keep the path each unit's `expected_output` names.
 
-**Anchor 6 only: the "Anchor 6m" prediction** (central, plan §3). Once Filigree 4 is checked with no `Filigree 4 punch c`
-open and "Traced road network" is checked, and before `A6-U1`'s accept files and red record, run on the pre-unit tree
-(`<tmp>` is a `mktemp -d` directory):
+**Anchor 6 only: the "Anchor 6m" prediction** (central, plan §3; `docs/roads/plan.md` §6.1-§6.2). Once Filigree 4 is
+checked with no `Filigree 4 punch c` open and "Traced road network" is checked, and before `A6-U1`'s accept files and red
+record, first refresh the context lines of both `docs/roads/a6-reference.patch` and `docs/roads/a6-layer.patch` onto the
+pre-unit tree (below), then run, under `set -e`, on a copy of that tree with both A6 patches applied and the
+`roads-to-ways --plan` ways installed (`<tmp>` is a `mktemp -d` directory, `<copy>` a copy of `<repo>` in it, taken
+after the refresh):
 
 ```
+set -e
+cd <copy>
+patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -i docs/roads/a6-reference.patch
+patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -i docs/roads/a6-layer.patch
+node tools/roads-to-ways.js --plan > maps-site/data/named-ways.json
 node tools/anchor-rings.js --plan --include trio > <tmp>/trio.json
-node tools/anchor-measure.js --probe G0-3 --coords <tmp>/trio.json --out-dir docs/anchor/measure/pre-anchor6 --cdn-dir <D>
+node tools/anchor-measure.js --probe G0-3 --coords <tmp>/trio.json --out-dir <repo>/docs/anchor/measure/pre-anchor6 --cdn-dir <D>
 ```
 
 `--plan` prints the whole `maps-site/data/city-anchors.json` the write would produce under its `city_anchors` key, and
 `--coords` serves that object whole as the page's `data/city-anchors.json`.
 
 The probe writes `g0-3.json` and `plan-shas.json` there, and the red record locks both in its `pre_anchor6` field (step 4);
-`anchor-build` refuses `A6-U1` when either sha differs from the file on disk. If `atlas_fn_sha` or the road data
-changes afterwards, the prediction is stale: run it again, then re-author the accept files and the red record.
+`anchor-build` refuses `A6-U1` when either sha differs from the file on disk. `g0-3.json` records the **road-data sha**,
+`road_data_sha256` = sha256(`maps-site/data/traced-roads.json`) + ':' + sha256(stdout of
+`node tools/roads-to-ways.js --plan`); the first part is null when `maps-site/data/traced-roads.json` is absent, the
+second null when `node tools/roads-to-ways.js --plan` exits non-zero. Both parts are Anchor 6's inputs and read the
+same before and after the unit; the live `maps-site/data/named-ways.json` is never hashed (A6 rewrites it). `--probe pins`
+recomputes it by the same rule and scores `prediction_stale` (contract in `A1b-U2`; `probe_registry.extensions.pins`). If
+`atlas_fn_sha` or the road-data sha changes afterwards, the prediction is stale: run it again, then re-author the accept
+files and the red record.
+
+The refresh rewrites only the context lines of both patches onto the tree the step runs on (their +/− lines never
+change: Filigree 3 rewrites `maps-site/index.html` after R10 authored `a6-layer.patch`), and the step commits both.
+`a6-reference.patch` adds the road fetch as a pure insertion, the one line `    ,getJSON('data/traced-roads.json')`
+directly above `  ]).then(function(res){` with no − line and no leading context (the refresh keeps it so): it applies
+whether the gazetteer fetch or Anchor 4's `getJSON('data/city-registration.json')` (Windows A and B) ends the boot
+`Promise.all`, and `var TRACED=res[res.length-1]` binds it. A6's preflight, under `set -e`, applies
+`a6-reference.patch` with `patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -i` in a `mktemp -d` copy of HEAD, then
+dry-runs `a6-layer.patch` on that copy with `patch --dry-run -p1 --forward --fuzz=0 -i`; both exit 0. The patches are
+applied by `A6-U1`'s write command, `node tools/anchor-rings.js --write --include trio`, with
+`patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -i <file>` through `execFileSync` (which throws on a non-zero exit,
+as `set -e` would; a patch that already reverse-applies is skipped), never by the implementer, so
+`measure/expected/A6-U1.json` lists the patched `maps-site/index.html` and `maps-site/data/named-ways.json` among its
+`outputs`.
 
 1. Write the accept files. The linter is mobile-capture's, so each needs the full envelope, not only its checks:
 
@@ -409,7 +438,9 @@ changes afterwards, the prediction is stale: run it again, then re-author the ac
    `write_vs_expected_bytes_differ`. No figure marked disputed in the dossier is cited until
    `docs/anchor/measure/remeasure.json` holds it (AN2): a unit's `remeasure_first` list in `units.json` names those
    keys, and each one's target is authored only from the `remeasure.json` row whose `keys` names it with verdict
-   `"confirmed"` (row schema in the `A1a-U2` contract). No script checks this; the acceptance lens does. Lint each file:
+   `"confirmed"` (row schema in the `A1a-U2` contract), or, when no confirmed row names it, from a `"revised"` row's
+   `measured` value, never its `dossier_value` (central ruling 2026-12-28, Anchor 1a: the instrument has re-measured
+   the figure; first case `cam.poi_dest_drift`, 168.62 screen px against the dossier's 287 bound). No script checks this; the acceptance lens does. Lint each file:
    `node tools/anchor-drift.js --lint-accept docs/anchor/accept/<unit id>.json`.
 2. Take the two identity before-captures of the current tree, as the build takes them (the anchor one twice, which must
    compare equal on deterministic keys; `<tmp>` is a `mktemp -d` directory):
@@ -562,7 +593,11 @@ Except for 1a (above), the expected output is
 `{"outputs": {"<repo-relative path>": "<sha256>"}, ...}`, every path inside the unit's files. Every tool-creating unit but
 1a carries a `write_cmd` in `units.json` (`node tools/<tool>.js [args]`), fixed when its accept files are authored;
 `anchor-build` refuses such a unit without one. The command is run on a fresh copy with those outputs reset to the
-snapshot, and must write each of them in place at its sha (§12). Anchor 1b writes
+snapshot, and must write each of them in place at its sha (§12). A record under `docs/anchor/` whose bytes no central sha can
+predict (a measurement record, as in 1b and 7a) is listed as `"reproduce"` instead of a sha (central ruling 2026-12-28):
+T1 then requires the fresh-copy write to reproduce the record the unit committed, byte for byte, and the rehearsal
+applies nothing for it (the unit's `write_vs_expected_bytes_differ` is written as 0 by hand, as for every tool the unit
+creates). App bytes (`maps-site/**`, `index.html`) and every data unit's outputs always carry a central sha. Anchor 1b writes
 `docs/anchor/measure/anchor-3-rows.json` (the plan's `expected/anchor-3.json`; contract in `A1b-U2`); the central session
 derives `A3-U1`'s expected output `docs/anchor/measure/expected/A3-U1.json` from it before `A3-U1`'s red record.
 Anchor 4's expected record comes from the recorded pick plus `epeshu-fit-at-pick.json`. For Anchor 7t the central session
@@ -570,6 +605,17 @@ first authors and hand-reviews `docs/anchor/data/trace-masks.json` (the 28 badge
 city) and records its sha256 as `inputs["docs/anchor/data/trace-masks.json"]` in `measure/expected/A7t-U1.json`, before
 that expected output and the red record; the file is not in `A7t-U1`'s files, so the tool reads it and never writes it,
 and a mask change re-opens the review and re-authors both.
+
+**Road and census inputs** (`docs/roads/plan.md` §6.2, §7). `measure/expected/A1b-U2.json` (`anchor-3-rows.json` is derived
+from `docs/roads/census.json`), `A3-U1.json`, `A3c-U1.json` and `A6-U1.json` record the sha256 of
+`docs/roads/census.json`, `maps-site/data/traced-roads.json` and `tools/roads-to-ways.js` as `inputs`, the same way. Any
+later edit of one of them (an owner answer changing owner or act rows, a census fix, a tracer change) re-runs
+`trace-roads.py all --write`, re-authors the expected outputs and red records of every unbuilt anchor data unit, and after
+6m re-runs 6m. If Anchor 1b has already passed and Anchor 3 or Anchor 3c is unbuilt, the central session also inserts an
+A1b-U2 re-run entry (`anchor-build`'s `rerunEntry`, title `rerunTitle('Anchor 1b', <the changing line's title>)`) and
+adds that title to the `depends_on` of the next unbuilt one of Anchor 3 and Anchor 3c, in one commit. T1 copies
+`docs/roads` and `docs/research/roads-lab/plan` as read-only inputs (the write commands of `A1b-U2`, `A3-U1`, `A3c-U1`
+and `A6-U1` read them, and `tools/roads-to-ways.js` `plan()` reads `named-ways-pre-a6.json` there).
 
 **Byte leaves (AN32).** Any edit to `maps-site/index.html` or a boot-fetched data file moves first-load and repeat-visit
 byte counts on every profile, and mobile's scorer fails every undeclared leaf. So each unit that edits a served file
@@ -591,9 +637,9 @@ current tree and re-authors its mobile accept and red record before the unit run
 | `byte_leaves` class | units | leaves per profile (all five) | bound |
 |---|---|---|---|
 | `code` | 2, 7, 8 | `first_load.{bytes, max_asset.bytes, by_cat.html_other.bytes}`, `repeat_visit.bytes` | `between [ref, ref + max(512 B, 1.10 × rehearsal delta)]`; request counts unchanged |
-| `code+fetch` | 4 | the code leaves plus `first_load.by_cat.data.bytes`; `first_load.requests`, `first_load.by_cat.data.requests`, `repeat_visit.requests`, `repeat_visit.cache_hits` | bytes as `code`; the four counts exactly `ref + 1` |
+| `code+fetch` | 4, 6 | the code leaves plus `first_load.by_cat.data.bytes`; `first_load.requests`, `first_load.by_cat.data.requests`, `repeat_visit.requests`, `repeat_visit.cache_hits` | bytes as `code`; the four counts exactly `ref + 1` (Anchor 6: the boot fetch of `data/traced-roads.json`; data bytes also grow by the named-ways rewrite) |
 | `data-summarch` | 3 | `first_load.{bytes, by_cat.data.bytes, by_cat.html_other.bytes, max_asset.bytes}`, `repeat_visit.bytes`; its gazetteer search rows are declared beside them | `<= ref + max(256 B, 1.10 × rehearsal delta)`; request counts unchanged |
-| `data` | 3c, 6 | `first_load.{bytes, by_cat.data.bytes}`, `repeat_visit.bytes` (html_other and max_asset if the unit may write `maps-site/index.html`) | as `data-summarch` |
+| `data` | 3c | `first_load.{bytes, by_cat.data.bytes}`, `repeat_visit.bytes` (html_other and max_asset if the unit may write `maps-site/index.html`) | as `data-summarch` |
 | none | 0, 1a, 1b, 7t, 7a and docs-only steps | nothing | |
 
 `max_asset.bytes` is listed only when the unit writes the file it names or a written file could exceed it; the tool says
@@ -733,6 +779,8 @@ If any `genCityCanvas` edit lands after Anchor 7a and before Anchor 7's accept f
 | `handoff/living-refreeze.json` | Anchor 4, iff `anchor4_window` is C and Living 1 froze `docs/living/gates/views.json` first (checked or not); absent otherwise (`conditional_files`, §7) | the living re-freeze line |
 | `city-anchors.json` rows, the Summarch literal and twins, the Drāmūz and Paga markers | Anchors 3, 3c, 6 (`tools/anchor-rings.js`) | everything |
 | `maps-site/data/gazetteer.json` | `tools/build-gazetteer.js`, run by 3, 3c, 6 | maps-site, lexicon |
+| `maps-site/data/named-ways.json` | Anchor 6 (`tools/anchor-rings.js --write --include trio`: the bytes of `require('./roads-to-ways.js').plan(root)`) | maps-site (' ⌖ Named ways', `buildApprPolys`), `roads-to-ways --check` |
+| `docs/roads/a6-*.patch` | `a6-reference.patch`: RC0-U2b; `a6-layer.patch`: R10; central "Anchor 6m" refreshes the context lines of both (+/− lines never change, §7) | Anchor 6 (applied by `anchor-rings.js --write --include trio`, never by the implementer), A6's preflight |
 | `maps-site/data/offline-manifest.json` | `node tools/build-offline-manifest.js --atlas`, by every item that adds or changes a served file | Mobile |
 | camera code (`worldCityUpdate`, `flyIntoCity`, `exitChart`, `capAt`, the base tile cap and the rest of plan §2.7's list) | Anchor 2 (Anchor 7 extends `capAt`); the `function handleHash` declaration text stays byte-identical | Living 3z |
 | the five pinned functions | never this track | Anchor 7 calls `genCityCanvas` |
@@ -815,7 +863,7 @@ that adds each `anchor-measure.js` probe and flag.
 | 7a, `anchor-measure.js` | `--probe geom-live`: exit 0 and `geom_reproduction_mismatch`, the count of towns × LODs and DM chunks whose live geometry differs from `measure/geom-shas.json` and `docs/anchor/geom/dm.json` |
 | 1a, 1b, `deferred.json` | the schema of §9 |
 | 3, `anchor-rings.js` | `--plan [--include census\|trio]`: exit 0, writes nothing, one JSON whose written paths sit under keys named `file`, `path` or `files`; it also holds, under `city_anchors`, the complete `maps-site/data/city-anchors.json` object the matching `--write` would produce (keyed by town name in the file's row shape: moved rows, their deferred twins and every unmoved row), with no `file`, `path` or `files` key inside it |
-| 3, `anchor-rings.js` | `--write [--include census\|trio]`: regenerates the unit's output files in place (the `write_cmd` of Anchors 3, 3c and 6) |
+| 3, `anchor-rings.js` | `--write [--include census\|trio]`: regenerates the unit's output files in place (the `write_cmd` of Anchors 3, 3c and 6); `--include trio` also writes `maps-site/data/named-ways.json` with the bytes of `require('./roads-to-ways.js').plan(root)` and applies `docs/roads/a6-reference.patch` then `docs/roads/a6-layer.patch` (`patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -i <file>`, under `set -e`, skipped when it already reverse-applies); `--plan --include trio` writes nothing, lists both files under `files` and prints the ways under `named_ways` (contract in `A3-U1`) |
 | 3, `anchor-rings.js` | `--check [--include census\|trio]`: writes nothing in the repo (as `--self-test`); one JSON object whose keys are exactly the accept keys the bullets that cite it use (`anchor.*`, `alias.*`, `summarch.old_literal_pair_count`), dotted or nested; exit 0 iff they hold, which includes two byte-identical runs and every moved row at its convention point; the build records the exit code as `anchor-rings.check_exit` and fails the unit in code on a non-zero exit; `--include` comes from the unit's `rings_include` (§7). In every set (bare, `--include census`, `--include trio`) the baseline of each row is its value before Anchor 3 (the tool's frozen pre-move copy, from `measure/anchor-rings-table.json`); a row of a held group counts as unmoved only while it holds that value, and once it sits at its glyph's convention point it is scored as moved, never in `anchor.unmoved_changed` or `anchor.offring_unlisted`; so the bare check stays exit 0 after 3c and 6, `--include census` after 6, and `--include trio` after 3c |
 | 4, `anchor-register.js` | `--write`: regenerates the unit's output files in place; `--check`: writes nothing in the repo; one JSON object of the accept keys that cite it, exit 0 iff they hold and the record is current (a non-zero exit fails the unit, as for every `--check` the build runs) |
 | 7t, `anchor-trace.js` | `--write`: regenerates `docs/anchor/trace/**` and `docs/anchor/geom/dm.json`; `--check`: writes nothing in the repo; one JSON object of the accept keys that cite it (`decode.*` and the rest), exit 0 iff they hold and two runs are byte-identical |
@@ -851,7 +899,7 @@ mobile capture taken by the build, or it is a `report:` bullet and no accept key
 | `chain_ok:false` | read `cycles`, `unresolved`, `violations`. A dependency names an item id or an exact POLISH title of another track; check the title still matches. |
 | a unit is refused before building | its accept file or red record is missing, the red record's sha does not match, or the surplus of declared keys is not 0 (§7). Re-author centrally; never edit an accept file inside a run. |
 | mobile accept fails on a byte leaf | declare it from `--byte-leaves`; do not widen a bound after seeing the result without a new rehearsal and red record. |
-| Anchor 6: the prediction is stale | `atlas_fn_sha` or the road data changed since `measure/pre-anchor6/g0-3.json` was made. Run "Anchor 6m" again, then re-author the accept files and red record (§7). |
+| Anchor 6: the prediction is stale | `atlas_fn_sha` or the road-data sha (`road_data_sha256`, §7) changed since `measure/pre-anchor6/g0-3.json` was made. Run "Anchor 6m" again, then re-author the accept files and red record (§7). |
 | `--staged` exits 1 | `bad` lists files that differ from `DELIVERED.json`; `unlisted` lists files it does not name. Before Anchor 0, fix the file or re-stamp centrally. |
 | `--install-window` stays closed | read `why`: a tool is running, a mobile lane is closed, or the staged files are not all present. |
 | the next mobile run rebases after Anchor 0 | expected: `pipeline_sha` gained two keys. |

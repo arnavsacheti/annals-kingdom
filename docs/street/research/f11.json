@@ -1,0 +1,93 @@
+{
+  "qid": "f11",
+  "date": "2026-12-27",
+  "claims": [
+    {
+      "id": "f11-c01",
+      "text": "index.html contains 97 occurrences of Math.random, Date.now, performance.now, W.rng.amb and nowMs, matching the validator's scan of 97. Per-token counts: nowMs 58, performance.now 19, Math.random 18, W.rng.amb 2, Date.now 0.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "rg -n 'Math\\.random|Date\\.now|performance\\.now|W\\.rng\\.amb|nowMs' index.html | wc -l, then a position-aware brace-scan (python, mktemp dir) that names the nearest enclosing function per occurrence"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c02",
+      "text": "Under the literal naming rule there are 36 unique (fn :: token) pairs covering the 97 occurrences. Kinds: render 32, sim 3 (earthquake, sendComet, tickOmens :: performance.now), gen 1 (forgeWorld :: W.rng.amb). The render pairs include simDays, hold and step :: performance.now (the debug API) and forgeWorld :: performance.now (camera lastInput, a render write).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "position-aware scan (same run as f11-c01); kinds decided by the code that owns each call"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "f11-c03",
+      "text": "Line 4510 (W.fx.push with Math.random) belongs to updateFx, not <anon>@4502. Line 4502 is an if block with no function, so the validator's <anon>@4502 is a heuristic error. Literal attribution: updateFx :: Math.random, kind render.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: if(s.inf > 0.08 && !has && scene){"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c04",
+      "text": "The gate's <anon>@764 :: performance.now is the line 7723 call (let prevMs = performance.now(), frameN = 0), which sits in the top-level IIFE that starts at line 764. Its literal name is <anon>@764. The bible currently lists this pair as <top-level> :: performance.now, which is the only difference from the 36-pair set. This is the new pair that the bible does not yet carry under <anon>@764.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: (function(){"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c05",
+      "text": "No callback starts at line 8046. The gate's <anon>@8046 :: performance.now stands for the window.ANNALS object literal. The literal nearest functions for its performance.now calls are simDays (8076), hold (8083, two calls) and step (8119).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: window.ANNALS = {"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c06",
+      "text": "Callback starts confirmed by anchor: <anon>@6343 (pointerdown, lines 6346), <anon>@6356 (pointermove, lines 6360 and 6372), <anon>@6401 (wheel, 6403), <anon>@6422 (gesturechange, 6425), <anon>@6736 (btnReforge click, 6737), <anon>@6781 (btnClearDnd click, 6783). Lines 6343, 6356, 6401, 6422, 6736 and 6781 are the callback starts used for these names.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: el.addEventListener('pointerdown', e => {"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c07",
+      "text": "Parameter tokens in function signatures count as the named function: dragonFrame(nowMs) 4635, cometFrame(nowMs) 4699, ambientFrame(dt, nowMs) 4784, updateCamera(dt, nowMs) 6267, directorFrame(nowMs, dt) 7340, tick(dt, nowMs) 7760, frame(nowMs) 7828, drawMinimap(nowMs) 7972, updateMap(nowMs) 8013. The validator instead named these <anon>@764 or the wrapping IIFE.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: function tick(dt, nowMs){"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f11-c08",
+      "text": "The bible's determinism.debts holds 97 entries and 36 unique pairs. Against the recount it differs only in <top-level> :: performance.now (should be <anon>@764 :: performance.now). Its kinds are render 90, sim 5, gen 2. Against my kinds it differs on forgeWorld :: performance.now (gen in bible, render here), and simDays and step :: performance.now (sim in bible, render here, since the tick they pass performance.now into is render-side).",
+      "evidence": {
+        "kind": "data",
+        "ref": "docs/street/street-bible.json#determinism.debts"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "f11-c09",
+      "text": "Occurrence tallies by function (literal naming): tick 18, directorFrame 14, frame 10, updateCamera 7, ambientFrame 8, updateMap 4, dragonFrame 3, buildPrecip 3, drawMinimap 3, updateSkyAndLight 2, updateFx 2, hold 2, forgeWorld 2, cometFrame 2, and single occurrences in buildAmbient, earthquake, sendComet, tickOmens, flyTo, endPtr, setOverlay, simDays, step. Callback and IIFE groups: <anon>@6343 1, <anon>@6356 2, <anon>@6401 1, <anon>@6422 1, <anon>@6736 1, <anon>@6781 1, <anon>@764 1. These sum to 97.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "position-aware scan (same run as f11-c01)"
+      },
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    "The 42 debts_missing pairs from the gate output are not in the inputs I was given; only three (<anon>@4502 :: Math.random, <anon>@764 :: performance.now, <anon>@8046 :: performance.now) were quoted. I could reconcile those three (f11-c03, f11-c04, f11-c05) but not the full 42, and the 42 count was not checked against my 36 unique pairs.",
+    "docs/street/research/q04.json carries only qid, date, claims, gaps and summary; it has no debt list, so I could not establish which occurrences are new since q04 beyond the line 764 pair, which the bible already lists as <top-level>.",
+    "Kind assignments are by the owning code, not by a runtime probe; I did not run street-probe.js for this question. The sim-versus-render split for earthquake, sendComet, tickOmens and the debug API is a judgment call."
+  ],
+  "summary": "index.html has 97 occurrences of the five tokens, which fold to 36 unique (fn :: token) pairs under the literal nearest-function rule, the same 36 pairs the bible lists except that the line-764 pair should read <anon>@764 rather than <top-level>. The validator's <anon>@4502 is an if block, so updateFx owns line 4510, and the <anon>@8046 pair is the ANNALS object literal whose methods simDays, hold and step own the calls. I could not reconcile the full 42-pair gate list because its output was not provided."
+}

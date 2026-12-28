@@ -1,0 +1,888 @@
+{
+  "qid": "q04",
+  "date": "2026-12-27",
+  "claims": [
+    {
+      "id": "q04-c01",
+      "text": "performance.now at line 4490 in updateFx (render): const now = W.clock.day, ms = performance.now();",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4490 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c02",
+      "text": "Math.random at line 4510 in updateFx (render): W.fx.push({type: 'pyre', s, mesh, mat: sm, phase: Math.random()*6, baseY: hAt(s.x,s.z) + 5",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4510 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c03",
+      "text": "Math.random at line 4550 in buildPrecip (render): arr[i*3] = Math.random()*560 - 280;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4550 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c04",
+      "text": "Math.random at line 4551 in buildPrecip (render): arr[i*3+1] = Math.random()*260;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4551 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c05",
+      "text": "Math.random at line 4552 in buildPrecip (render): arr[i*3+2] = Math.random()*560 - 280;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4552 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c06",
+      "text": "nowMs at line 4635 in dragonFrame (render): function dragonFrame(nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4635 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c07",
+      "text": "nowMs at line 4648 in dragonFrame (render): const breathe = 1 + Math.sin(nowMs*0.0012)*0.025;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4648 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c08",
+      "text": "nowMs at line 4680 in dragonFrame (render): const flap = Math.sin(nowMs*0.0085)*0.55;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4680 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c09",
+      "text": "nowMs at line 4699 in cometFrame (render): function cometFrame(nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4699 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c10",
+      "text": "nowMs at line 4701 in cometFrame (render): const t = (nowMs - W.comet.startMs)/W.comet.dur;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4701 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c11",
+      "text": "W.rng.amb at line 4720 in buildAmbient (render): const R = W.rng.amb;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4720 :: W.rng.amb"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c12",
+      "text": "nowMs at line 4784 in ambientFrame (render): function ambientFrame(dt, nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4784 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c13",
+      "text": "Math.random at line 4790 in ambientFrame (render): if(sh.t <= 0){ sh.t = 4 + Math.random()*7; sh.a = Math.random()*6.28; }",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4790 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c14",
+      "text": "Math.random at line 4790 in ambientFrame (render): if(sh.t <= 0){ sh.t = 4 + Math.random()*7; sh.a = Math.random()*6.28; }",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4790 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c15",
+      "text": "nowMs at line 4809 in ambientFrame (render): const y = hAt(f.cx, f.cz) + b.h + Math.sin(nowMs*0.001 + b.ph*3)*6;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4809 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c16",
+      "text": "nowMs at line 4810 in ambientFrame (render): e2.set(0, -ang, Math.sin(nowMs*0.02 + b.ph*7)*0.5);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4810 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c17",
+      "text": "Math.random at line 4825 in ambientFrame (render): const b = s.buildings[(Math.random()*s.buildings.length)|0];",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4825 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c18",
+      "text": "Math.random at line 4833 in ambientFrame (render): W.fx.push({type: 'hearth', s, mesh, mat: sm, phase: Math.random()*6, baseY: hAt(b.x, b.z) ",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4833 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c19",
+      "text": "nowMs at line 4833 in ambientFrame (render): W.fx.push({type: 'hearth', s, mesh, mat: sm, phase: Math.random()*6, baseY: hAt(b.x, b.z) ",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:4833 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c20",
+      "text": "performance.now at line 5639 in earthquake (sim): CAM.shakeMag = 6; CAM.shakeUntil = performance.now() + 2600;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:5639 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c21",
+      "text": "performance.now at line 5644 in sendComet (sim): W.comet = { startMs: performance.now(), dur: 40000 };",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:5644 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c22",
+      "text": "performance.now at line 5662 in tickOmens (sim): W.eclipseUntil = performance.now() + 20000;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:5662 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c23",
+      "text": "performance.now at line 6253 in flyTo (render): CAM.lastInput = performance.now();",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6253 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c24",
+      "text": "nowMs at line 6267 in updateCamera (render): function updateCamera(dt, nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6267 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c25",
+      "text": "nowMs at line 6275 in updateCamera (render): if(nowMs - CAM.lastInput > 22000 && !CAM.follow && CAM.tT > 0.5) CAM.yawT += dt*0.012;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6275 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c26",
+      "text": "nowMs at line 6294 in updateCamera (render): if(CAM.shakeUntil && nowMs < CAM.shakeUntil){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6294 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c27",
+      "text": "nowMs at line 6295 in updateCamera (render): const m = (CAM.shakeMag||4) * (CAM.shakeUntil - nowMs)/2600;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6295 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c28",
+      "text": "Math.random at line 6296 in updateCamera (render): camera.position.x += (Math.random()-0.5)*m;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6296 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c29",
+      "text": "Math.random at line 6297 in updateCamera (render): camera.position.y += (Math.random()-0.5)*m*0.6;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6297 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c30",
+      "text": "Math.random at line 6298 in updateCamera (render): camera.position.z += (Math.random()-0.5)*m;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6298 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c31",
+      "text": "performance.now at line 6346 in <anon>@6343 (render): CAM.lastInput = performance.now(); CAM.intro = false;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6346 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c32",
+      "text": "performance.now at line 6360 in <anon>@6356 (render): CAM.lastInput = performance.now();",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6360 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c33",
+      "text": "performance.now at line 6372 in <anon>@6356 (render): CAM.lastInput = performance.now();",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6372 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c34",
+      "text": "performance.now at line 6386 in endPtr (render): const now = performance.now();",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6386 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c35",
+      "text": "performance.now at line 6403 in <anon>@6401 (render): CAM.lastInput = performance.now(); CAM.intro = false;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6403 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c36",
+      "text": "performance.now at line 6425 in <anon>@6422 (render): CAM.lastInput = performance.now(); CAM.intro = false;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6425 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c37",
+      "text": "Math.random at line 6550 in updateSkyAndLight (render): if(!W._flash && Math.random() < 0.006) W._flash = nowSec + 0.13;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6550 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c38",
+      "text": "performance.now at line 6553 in updateSkyAndLight (render): if(performance.now() < (W.eclipseUntil||0)) wMul *= 0.13;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6553 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c39",
+      "text": "Math.random at line 6737 in <anon>@6736 (render): const s = document.getElementById('seedIn').value.trim() || String(Math.floor(Math.random(",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6737 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c40",
+      "text": "Math.random at line 6783 in <anon>@6781 (render): const s = String(Math.floor(Math.random()*9000000)+1000000);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:6783 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c41",
+      "text": "performance.now at line 7197 in setOverlay (render): if(W.overlayMode){ paintOverlay(W.overlayMode); W.lastTerrMs = performance.now(); }",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7197 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c42",
+      "text": "nowMs at line 7340 in directorFrame (render): function directorFrame(nowMs, dt){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7340 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c43",
+      "text": "nowMs at line 7343 in directorFrame (render): const idleFor = nowMs - CAM.lastInput;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7343 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c44",
+      "text": "nowMs at line 7344 in directorFrame (render): const active = nowMs < (DIR.suppressUntil || 0) ? false",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7344 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c45",
+      "text": "nowMs at line 7355 in directorFrame (render): if(nowMs < (DIR.cool[b.cls]||0)) continue;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7355 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c46",
+      "text": "nowMs at line 7359 in directorFrame (render): if(best && (!cur || nowMs >= DIR.until || best.pri > (cur.pri||0))){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7359 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c47",
+      "text": "nowMs at line 7361 in directorFrame (render): DIR.cool[best.cls] = nowMs + 30000;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7361 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c48",
+      "text": "nowMs at line 7363 in directorFrame (render): DIR.until = nowMs + (best.pri >= 9 ? 20000 : best.pri >= 6 ? 15000 : 11000);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7363 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c49",
+      "text": "nowMs at line 7367 in directorFrame (render): } else if(!cur || nowMs >= DIR.until){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7367 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c50",
+      "text": "nowMs at line 7368 in directorFrame (render): DIR.until = nowMs + 15000;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7368 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c51",
+      "text": "Math.random at line 7370 in directorFrame (render): if(Math.random() < 0.3 && W.agents.length){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7370 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c52",
+      "text": "Math.random at line 7371 in directorFrame (render): const a = W.agents[(Math.random()*W.agents.length)|0];",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7371 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c53",
+      "text": "Math.random at line 7379 in directorFrame (render): const s = W.settlements[(Math.random()*W.settlements.length)|0];",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7379 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c54",
+      "text": "Math.random at line 7381 in directorFrame (render): flyToQuiet(s.x, s.z, 560 + Math.random()*320);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7381 :: Math.random"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c55",
+      "text": "nowMs at line 7387 in directorFrame (render): if(DIR.shot && !DIR.shot.idle && DIR.phase === 0 && nowMs > DIR.until - 8000){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7387 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c56",
+      "text": "W.rng.amb at line 7678 in forgeWorld (render): CAM.yaw = CAM.yawT = rr(W.rng.amb, 0, 6.28);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7678 :: W.rng.amb"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c57",
+      "text": "performance.now at line 7681 in forgeWorld (render): CAM.lastInput = performance.now();",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7681 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c58",
+      "text": "performance.now at line 7723 in <top-level> (render): let prevMs = performance.now(), frameN = 0;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7723 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c59",
+      "text": "nowMs at line 7760 in tick (render): function tick(dt, nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7760 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c60",
+      "text": "nowMs at line 7769 in tick (render): if(W.rebuildQueue && W.rebuildQueue.size && nowMs - (W.lastRebuildMs||0) > 700){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7769 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c61",
+      "text": "nowMs at line 7773 in tick (render): W.lastRebuildMs = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7773 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c62",
+      "text": "nowMs at line 7775 in tick (render): if(W.roadsDirty && nowMs - (W.lastRoadsMs||0) > 2500){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7775 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c63",
+      "text": "nowMs at line 7777 in tick (render): W.lastRoadsMs = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7777 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c64",
+      "text": "nowMs at line 7781 in tick (render): nowMs - (W.lastTerrMs||0) > (W.terrDirty ? 1200 : 4500)){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7781 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c65",
+      "text": "nowMs at line 7783 in tick (render): W.lastTerrMs = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7783 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c66",
+      "text": "nowMs at line 7786 in tick (render): if(W.riverDirty && nowMs - (W.lastRiverMs||0) > 1500){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7786 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c67",
+      "text": "nowMs at line 7788 in tick (render): W.lastRiverMs = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7788 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c68",
+      "text": "nowMs at line 7793 in tick (render): ambientFrame(dt, nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7793 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c69",
+      "text": "nowMs at line 7794 in tick (render): dragonFrame(nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7794 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c70",
+      "text": "nowMs at line 7795 in tick (render): cometFrame(nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7795 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c71",
+      "text": "nowMs at line 7796 in tick (render): directorFrame(nowMs, dt);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7796 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c72",
+      "text": "nowMs at line 7797 in tick (render): updateCamera(dt, nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7797 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c73",
+      "text": "nowMs at line 7798 in tick (render): updateSkyAndLight(nowMs/1000);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7798 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c74",
+      "text": "nowMs at line 7799 in tick (render): WATERU.uTime.value = (nowMs/1000) % 3600;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7799 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c75",
+      "text": "nowMs at line 7800 in tick (render): SH.uTimeG.value = (nowMs/1000) % 3600;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7800 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c76",
+      "text": "nowMs at line 7805 in tick (render): updateMap(nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7805 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c77",
+      "text": "nowMs at line 7828 in frame (render): function frame(nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7828 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c78",
+      "text": "nowMs at line 7831 in frame (render): if(GLX.fresh){ GLX.fresh = false; prevMs = nowMs - 1000/60; rafMs = 0; }",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7831 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c79",
+      "text": "nowMs at line 7832 in frame (render): const raw = rafMs ? nowMs - rafMs : 0;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7832 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c80",
+      "text": "nowMs at line 7833 in frame (render): rafMs = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7833 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c81",
+      "text": "nowMs at line 7849 in frame (render): const sec = Math.floor(nowMs/1000);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7849 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c82",
+      "text": "nowMs at line 7858 in frame (render): if(cap && nowMs - DEV.drawn < 1000/cap - 4) return;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7858 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c83",
+      "text": "nowMs at line 7859 in frame (render): DEV.drawn = nowMs; DEV.n++;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7859 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c84",
+      "text": "nowMs at line 7861 in frame (render): const ms = nowMs - prevMs, dt = Math.min(0.05, ms/1000);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7861 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c85",
+      "text": "nowMs at line 7862 in frame (render): prevMs = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7862 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c86",
+      "text": "nowMs at line 7865 in frame (render): tick(dt, nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7865 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c87",
+      "text": "nowMs at line 7972 in drawMinimap (render): function drawMinimap(nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7972 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c88",
+      "text": "nowMs at line 7975 in drawMinimap (render): if(nowMs - MAP.lastMini < 66) return; // ~15 Hz is plenty for a glance-map",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7975 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c89",
+      "text": "nowMs at line 7976 in drawMinimap (render): MAP.lastMini = nowMs;",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:7976 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c90",
+      "text": "nowMs at line 8013 in updateMap (render): function updateMap(nowMs){",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8013 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c91",
+      "text": "nowMs at line 8014 in updateMap (render): if(!uiHidden) drawMinimap(nowMs);",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8014 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c92",
+      "text": "nowMs at line 8017 in updateMap (render): DIR.suppressUntil = nowMs + 2000; // don't let the director fly off mid-look",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8017 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c93",
+      "text": "nowMs at line 8018 in updateMap (render): CAM.lastInput = nowMs; // …nor the idle drift",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8018 :: nowMs"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c94",
+      "text": "performance.now at line 8076 in simDays (sim): tick(0.0001, performance.now());",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8076 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c95",
+      "text": "performance.now at line 8083 in hold (render): hold(ms){ DIR.suppressUntil = performance.now() + (ms || 60000); CAM.lastInput = performan",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8083 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c96",
+      "text": "performance.now at line 8083 in hold (render): hold(ms){ DIR.suppressUntil = performance.now() + (ms || 60000); CAM.lastInput = performan",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8083 :: performance.now"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q04-c97",
+      "text": "performance.now at line 8119 in step (sim): for(let i=0;i<(n||1);i++) tick(1/60, performance.now());",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8119 :: performance.now"
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "Scanner is a heuristic brace/tail tracker, not a JS parser: regex literals and template expressions are approximated; a misattributed enclosing name would be a naming error, checked by spot reads of lines 6343-6422, 6736, 6781, 6386, 4550, 8076 and 8119.",
+    "Kind is judged from the owning function, not per call site; forgeWorld (7678, 7681) and earthquake/sendComet/tickOmens (5639, 5644, 5662) are classed by the enclosing statement, and the 7678 W.rng.amb read is a seeded stream (makeStream(seed+':amb'), index.html:7613) consumed at forge time, so it is deterministic per seed but still a listed debt.",
+    "Math.random at 6736 and 6781 is a UI seed picker (user-initiated re-roll), classed render; it is the only Math.random feeding a seed value.",
+    "Date.now and new Date are absent from index.html (computed: grep found zero occurrences); no alternate spellings of Math.random, performance.now or W.rng.amb were found by the broad regex.",
+    "Occurrences inside comments are counted as in the raw text; none were found to be comment-only in the scan output.",
+    "No probe or browser run was performed for q04; the claims are static anchors only."
+  ],
+  "summary": "index.html holds 97 debt occurrences: Math.random 18, performance.now 19, nowMs 58, W.rng.amb 2, Date.now 0. By kind: gen 0, sim 5, render 92; no gen-kind debt was found, and the sim-kind ones are the omens, the debug drivers simDays and step, and their wall-clock feeds."
+}

@@ -1,0 +1,177 @@
+{
+ "qid": "q02",
+ "claims": [
+  {
+   "id": "q02-c01",
+   "text": "tick(dt, nowMs) takes the sim step from dt alone: it calls simAdvance(SPEEDS[W.clock.speed]*dt) with SPEEDS = [0, 0.1, 1, 5, 30, 120] sim-days per real second. nowMs never reaches simAdvance; in tick it paces rebuilds and drives presentation (ambient, director, camera, sky filter, water and world time uniforms, map).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: simAdvance(sp*dt);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c02",
+   "text": "simAdvance(nd) returns at once when nd <= 0; otherwise it adds nd to the float W.clock.day and runs tickDay once for each integer day up to Math.floor(W.clock.day) (guard 100000 per call). frame(nowMs) clamps dt to 0.05 s.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: while(W.dayTicked < Math.floor(W.clock.day) && guard++ < 100000){"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c03",
+   "text": "At speed 0, simDays partitions of 400 days from the fresh start day 74.4 on epeshu (1x400, 400x1, 8x50, 256x25/16) gave an identical hash of clock, settlements, stores, agents, chronicle and treasury. 1000x0.4 ended at clock.day 474.39999999999014 instead of 474.4, with the same dayTicked 474 and the same hash once clock.day is rounded to 1e-6.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "temp Playwright script part.js (rAF stubbed, window.__fastForge, ANNALS.speed(0) then each partition of ANNALS.simDays); node part.js <tmp>"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c04",
+   "text": "Partition independence is not exact for arbitrary fractional chunks: from 74.4, one step of 0.6 reaches 75 (day 75 is ticked) but six steps of 0.1 reach 74.99999999999997 (it is not). Acceptance tests should use integer chunks or cumulative targets (simDays(target - world.clock.day), as the probe's --walk does).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node -e 'let b=74.4;for(let i=0;i<6;i++)b+=0.6/6;console.log(74.4+0.6, b)' (the same float additions as simAdvance)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c05",
+   "text": "The probe's chunked walk fingerprint (8 chunks, camera parked at SV1..SV8, 120 frames each) equals the plain simDays(400) fingerprint on both seeds: epeshu 3ef9f99c...15ef, tamar1374 4bf38ca4...17e2. No STREET block exists yet in this index.html, so this shows today's sim is independent of view and frames, not that street code will be.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node tools/street-probe.js --fingerprint --days 400 --seed <epeshu|tamar1374> [--walk docs/street/gates/views.json] --cdn-dir <tmp> (index_sha 46046ef0...ca00)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c06",
+   "text": "In the frozen baseline, fingerprint.<seed>.walk holds 153cb8f9...e330, which is the sha of views.json (the probe's 'walk' output field) and not a sim fingerprint; the probe's sim hash for a walk run is in fingerprint.sha256. A gate must compare the sha256 field, never baseline's walk value, as a sim hash.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/gates/baseline.json#fingerprint.epeshu.walk == baseline.json#views_sha; tools/street-probe.js :: return {seed, days, walk: walk ? sha(fs.readFileSync(walk)) : false"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c07",
+   "text": "simDays(n) runs simAdvance(n) and then one tick(0.0001, performance.now()), so at speed > 0 each call adds a further SPEEDS[speed]*0.0001 day (measured +0.0001 for simDays(0) at speed 2). Partition independence is therefore claimed only at speed 0, and the start day must also be fixed: a new forge sets day 74.4 at speed 2, so frames drawn before speed(0) move it.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "part.js: ANNALS.speed(2); ANNALS.simDays(0) -> clock delta 0.00010000000000331966; index.html :: clock: { day: 74.4, speed: 2 },"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c08",
+   "text": "renderTod is separate from W.clock.day: each tick adds (dt/300)*(2.9 if SH.uNightG > 0.45, else 1), mod 1, at every sim speed including 0. The night test uses the previous frame's value; a forge resets renderTod to 0.34 and ANNALS.tod(f) sets it.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: renderTod = (renderTod + (dt/300) * (nightNow ? 2.9 : 1)) % 1;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c09",
+   "text": "Because nights run 2.9x, one full light day is about 188 to 214 s of accumulated dt depending on season (213.8 s with the summer weights of day 120), not the 300 s the code comment's 'about 5 real minutes' suggests. At speed 2 (1 sim-day/s) about 200 sim days pass per light day.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "temp node script sky.js: integrates the tick rule at dt=1/60 over index.html's own maxElev..darkHour lines for days 0,45,90,120,135,225,270,315"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c10",
+   "text": "darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955)/0.03) * clamp01(sunElev*6), with _tamarDir = (-0.665, 0.244, -0.706). It is a local const inside updateSkyAndLight: a function of renderTod and the smoothed season weights W.sv, with no RNG and no sim state written.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c11",
+   "text": "sunElev depends on the season through maxElev and sunrise (rise 0.215..0.300, set = 1-rise), taken from W.sv. W.sv eases toward seasonWeights(W.clock.day) with a 5 s time constant of nowMs time, so the drawn dark window moves with the season and lags it in live play.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const kS = 1 - Math.exp(-Math.max(0, nowSec - (W.svLast||nowSec))/5);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c12",
+   "text": "probe --dark-scan at day 120 on epeshu gives the run renderTod 0.687..0.752 (formula >= 0.5), midpoint 0.7195, which is SV2's frozen tod. The scan steps by 0.001 and copies index.html's formula with unsmoothed seasonWeights(day); it does not read the page.",
+   "evidence": {
+    "kind": "probe",
+    "ref": "node tools/street-probe.js --dark-scan --seed epeshu; docs/street/gates/views.json#SV2.tod"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c13",
+   "text": "The drawn sun agrees with the formula: darkHour recomputed from the sky material's uSunDir after ANNALS.step(1) at tod 0.5, 0.687, 0.70, 0.7195, 0.74, 0.752, 0.78 matched the formula proxy at the same W.sv to 4 decimals (0, 1, 1, 0.7483, 0.0003, 0, 0; spring weights, day 75).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "part.js (read scene sky uniforms uSunDir) then sky.js evaluating the copied formula at the page's W.sv"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c14",
+   "text": "Over the days sampled, every season has a dark hour that peaks at 1. Drawn windows (darkHour > 0.001): spring (day 45) 0.646..0.740, summer 0.678..0.765, autumn 0.637..0.732, winter 0.601..0.696, lasting about 26 to 29 s of accumulated dt. The >= 0.5 windows last about 20 to 21 s.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "sky.js (scan renderTod at 0.0001 steps per seasonWeights(day))"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c15",
+   "text": "ANNALS.step(n) calls tick(1/60, performance.now()) n times in one synchronous loop. dt-driven state advances by n frames (renderTod; the sim at speed*dt: 60 steps at speed 2 = 1.0 day, at speed 0 = 0), but nowMs barely moves, so the nowMs throttles (700/1500/2500 ms rebuilds), the W.sv filter and the time uniforms hardly advance. Street presentation time accumulated from dt (ST.t) does advance under step, as ST4 requires.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: for(let i=0;i<(n||1);i++) tick(1/60, performance.now());"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c16",
+   "text": "A gate-leaf rule may read render state only: the drawn darkHour. Since it is not module-visible, the STREET block needs either a hook after updateSkyAndLight that passes darkHour in, or a recomputation from the module constants _sunDir and _tamarDir with sunElev = Math.asin(_sunDir.y) (exact, as _sunDir.y = sin(sunElev)). It must run after updateSkyAndLight in the tick, or it reads the previous frame's sun. It writes only leaf mesh transforms and never touches W.clock, departDay, route or speed (ST3, ST5).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: _sunDir.set(Math.cos(sunElev)*Math.cos(az), Math.sin(sunElev), Math.cos(sunElev)*Math.sin(az));"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c17",
+   "text": "A gate rule must not derive the dark hour from W.clock.day: the light day and sim day are decoupled. The research dossier's line that a sim-side gate schedule must derive it from W.clock.day applies to a sim-side schedule, which ST5 rules out (presentation only).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/street/research-dossier.md :: must derive the dark hour from `W.clock.day`"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q02-c18",
+   "text": "The omen eclipse is a different thing from the dark hour: it sets W.eclipseUntil from performance.now() for 20 s and dims wMul only, leaving darkHour unchanged. Under ST5 and ST4 the gate leaves follow darkHour alone and do not read W.eclipseUntil.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(performance.now() < (W.eclipseUntil||0)) wMul *= 0.13;"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "ST5 says 'while the drawn eclipse lasts' but fixes no threshold: darkHour > 0.001 (the sky tint's test) gives about 26-29 s shut, >= 0.5 (the probe's and SG1.11's test) about 20-21 s. The spec must pick one.",
+  "Whether the leaf rule could flicker when W.sv moves quickly at speeds 3-5 (the window shifts while renderTod is inside it) was not measured.",
+  "Drawn-versus-formula agreement was checked at one season state (spring weights, day 75) in headless Chromium, not at all seasons or mid-transition W.sv.",
+  "The 4000x0.1 browser partition did not finish (the page closed during the run, cause not established); the fractional-chunk case rests on the node arithmetic of q02-c04 and the 1000x0.4 run.",
+  "Partition hashes were run on epeshu only; tamar1374 was covered by the probe's 8-chunk walk fingerprint only.",
+  "Canon does not confirm that gates shut at the dark hour (ST5: an owner veto leaves them open)."
+ ],
+ "summary": "The sim day depends only on dt*speed or simDays amounts and the drawn dark hour only on renderTod and the smoothed season weights, so gate leaves can follow the drawn darkHour as pure presentation. simDays(400) is partition-independent at speed 0 for integer chunks from a fixed start, though not for arbitrary fractional ones. The probe's dark-scan proxy matched the drawn sun at the sampled points; baseline.json's fingerprint 'walk' values are the views-file sha, not sim hashes.",
+ "date": "2026-12-27"
+}

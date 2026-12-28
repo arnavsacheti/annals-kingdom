@@ -1,0 +1,519 @@
+{
+  "date": "2026-12-27",
+  "sid": "s10",
+  "fragment": {
+    "/checks": {
+      "S0": [
+        {
+          "id": "street.fingerprint",
+          "cmd": "node tools/street-probe.js --check fingerprint",
+          "expect": "equal"
+        },
+        {
+          "id": "street.off_identity",
+          "cmd": "node tools/street-probe.js --check off_identity",
+          "expect": "equal"
+        },
+        {
+          "id": "street.caps",
+          "cmd": "node tools/street-probe.js --check caps",
+          "expect": "within"
+        },
+        {
+          "id": "street.static_clock",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.static_rng",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.instance_color",
+          "cmd": "node tools/street-probe.js --check instance_color",
+          "expect": "==0"
+        },
+        {
+          "id": "street.fil_anchors",
+          "cmd": "node tools/street-probe.js --check fil_anchors",
+          "expect": "==0"
+        },
+        {
+          "id": "street.untouched",
+          "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+          "expect": "==0"
+        },
+        {
+          "id": "street.console",
+          "cmd": "node tools/street-probe.js --check console",
+          "expect": "==0"
+        },
+        {
+          "id": "street.hooks",
+          "cmd": "node tools/street-probe.js --check hooks",
+          "expect": "==0"
+        },
+        {
+          "id": "street.keydown",
+          "cmd": "node tools/street-probe.js --check keydown",
+          "expect": "equal"
+        },
+        {
+          "id": "street.stats_keys",
+          "cmd": "node tools/street-probe.js --check stats_keys",
+          "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+        },
+        {
+          "id": "street.hash_table",
+          "cmd": "node tools/street-probe.js --check hash_table",
+          "expect": "pass"
+        }
+      ],
+      "S1": [
+        {
+          "id": "street.fingerprint",
+          "cmd": "node tools/street-probe.js --check fingerprint",
+          "expect": "equal"
+        },
+        {
+          "id": "street.off_identity",
+          "cmd": "node tools/street-probe.js --check off_identity",
+          "expect": "equal"
+        },
+        {
+          "id": "street.caps",
+          "cmd": "node tools/street-probe.js --check caps",
+          "expect": "within"
+        },
+        {
+          "id": "street.static_clock",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.static_rng",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.instance_color",
+          "cmd": "node tools/street-probe.js --check instance_color",
+          "expect": "==0"
+        },
+        {
+          "id": "street.fil_anchors",
+          "cmd": "node tools/street-probe.js --check fil_anchors",
+          "expect": "==0"
+        },
+        {
+          "id": "street.untouched",
+          "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+          "expect": "==0"
+        },
+        {
+          "id": "street.console",
+          "cmd": "node tools/street-probe.js --check console",
+          "expect": "==0"
+        },
+        {
+          "id": "street.hooks",
+          "cmd": "node tools/street-probe.js --check hooks",
+          "expect": "==0"
+        },
+        {
+          "id": "street.keydown",
+          "cmd": "node tools/street-probe.js --check keydown",
+          "expect": "equal"
+        },
+        {
+          "id": "street.stats_keys",
+          "cmd": "node tools/street-probe.js --check stats_keys",
+          "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+        },
+        {
+          "id": "street.fade",
+          "cmd": "node tools/street-probe.js --check fade",
+          "expect": "pass"
+        },
+        {
+          "id": "street.swaps",
+          "cmd": "node tools/street-probe.js --check swaps",
+          "expect": "pass"
+        },
+        {
+          "id": "street.paths",
+          "cmd": "node tools/street-probe.js --check paths",
+          "expect": "pass"
+        }
+      ],
+      "S2": [
+        {
+          "id": "street.fingerprint",
+          "cmd": "node tools/street-probe.js --check fingerprint",
+          "expect": "equal"
+        },
+        {
+          "id": "street.off_identity",
+          "cmd": "node tools/street-probe.js --check off_identity",
+          "expect": "equal"
+        },
+        {
+          "id": "street.caps",
+          "cmd": "node tools/street-probe.js --check caps",
+          "expect": "within"
+        },
+        {
+          "id": "street.static_clock",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.static_rng",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.instance_color",
+          "cmd": "node tools/street-probe.js --check instance_color",
+          "expect": "==0"
+        },
+        {
+          "id": "street.fil_anchors",
+          "cmd": "node tools/street-probe.js --check fil_anchors",
+          "expect": "==0"
+        },
+        {
+          "id": "street.untouched",
+          "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+          "expect": "==0"
+        },
+        {
+          "id": "street.console",
+          "cmd": "node tools/street-probe.js --check console",
+          "expect": "==0"
+        },
+        {
+          "id": "street.hooks",
+          "cmd": "node tools/street-probe.js --check hooks",
+          "expect": "==0"
+        },
+        {
+          "id": "street.keydown",
+          "cmd": "node tools/street-probe.js --check keydown",
+          "expect": "equal"
+        },
+        {
+          "id": "street.stats_keys",
+          "cmd": "node tools/street-probe.js --check stats_keys",
+          "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+        }
+      ],
+      "S3": [
+        {
+          "id": "street.fingerprint",
+          "cmd": "node tools/street-probe.js --check fingerprint",
+          "expect": "equal"
+        },
+        {
+          "id": "street.off_identity",
+          "cmd": "node tools/street-probe.js --check off_identity",
+          "expect": "equal"
+        },
+        {
+          "id": "street.caps",
+          "cmd": "node tools/street-probe.js --check caps",
+          "expect": "within"
+        },
+        {
+          "id": "street.static_clock",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.static_rng",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.instance_color",
+          "cmd": "node tools/street-probe.js --check instance_color",
+          "expect": "==0"
+        },
+        {
+          "id": "street.fil_anchors",
+          "cmd": "node tools/street-probe.js --check fil_anchors",
+          "expect": "==0"
+        },
+        {
+          "id": "street.untouched",
+          "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+          "expect": "==0"
+        },
+        {
+          "id": "street.console",
+          "cmd": "node tools/street-probe.js --check console",
+          "expect": "==0"
+        },
+        {
+          "id": "street.hooks",
+          "cmd": "node tools/street-probe.js --check hooks",
+          "expect": "==0"
+        },
+        {
+          "id": "street.keydown",
+          "cmd": "node tools/street-probe.js --check keydown",
+          "expect": "equal"
+        },
+        {
+          "id": "street.stats_keys",
+          "cmd": "node tools/street-probe.js --check stats_keys",
+          "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+        },
+        {
+          "id": "street.vfps",
+          "cmd": "node tools/street-probe.js --check vfps",
+          "expect": "equal"
+        },
+        {
+          "id": "street.spacing",
+          "cmd": "node tools/street-probe.js --check spacing",
+          "expect": "pass"
+        },
+        {
+          "id": "street.caravan_tiers",
+          "cmd": "node tools/street-probe.js --check caravan_tiers",
+          "expect": "pass"
+        }
+      ],
+      "S4": [
+        {
+          "id": "street.fingerprint",
+          "cmd": "node tools/street-probe.js --check fingerprint",
+          "expect": "equal"
+        },
+        {
+          "id": "street.off_identity",
+          "cmd": "node tools/street-probe.js --check off_identity",
+          "expect": "equal"
+        },
+        {
+          "id": "street.caps",
+          "cmd": "node tools/street-probe.js --check caps",
+          "expect": "within"
+        },
+        {
+          "id": "street.static_clock",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&/Math[.]random|Date[.]now|new Date[(][)]|performance[.]now|now[M]s/{h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.static_rng",
+          "cmd": "awk 'index($0,\"/* STREET */\"){f=1;n++} f&&(/W[.]rng/||(/makeStream[(]/&&!/:st:/)){h++} index($0,\"/* /STREET */\"){f=0} END{print (n==1?h+0:\"noblock\")}' index.html",
+          "expect": "==0"
+        },
+        {
+          "id": "street.instance_color",
+          "cmd": "node tools/street-probe.js --check instance_color",
+          "expect": "==0"
+        },
+        {
+          "id": "street.fil_anchors",
+          "cmd": "node tools/street-probe.js --check fil_anchors",
+          "expect": "==0"
+        },
+        {
+          "id": "street.untouched",
+          "cmd": "{ grep -rlF -e \"/* STREET */\" -e \"ST-HOOK\" maps-site docs/filigree tools/filigree-* 2>/dev/null || true; } | wc -l",
+          "expect": "==0"
+        },
+        {
+          "id": "street.console",
+          "cmd": "node tools/street-probe.js --check console",
+          "expect": "==0"
+        },
+        {
+          "id": "street.hooks",
+          "cmd": "node tools/street-probe.js --check hooks",
+          "expect": "==0"
+        },
+        {
+          "id": "street.keydown",
+          "cmd": "node tools/street-probe.js --check keydown",
+          "expect": "equal"
+        },
+        {
+          "id": "street.stats_keys",
+          "cmd": "node tools/street-probe.js --check stats_keys",
+          "expect": "json:[\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"]"
+        },
+        {
+          "id": "street.clouds",
+          "cmd": "node tools/street-probe.js --check clouds",
+          "expect": "json:{\"deck_matches_weather\":true,\"next_day_differs\":true,\"same_day_equal\":true}"
+        },
+        {
+          "id": "street.shadows_row",
+          "cmd": "node tools/street-probe.js --check shadows_row",
+          "expect": "json:{\"default_on_equal\":true,\"disabled\":true,\"held_text\":true,\"off_kills_shadow\":true}"
+        },
+        {
+          "id": "street.weather_dial",
+          "cmd": "node tools/street-probe.js --check weather_dial",
+          "expect": "json:{\"counts\":[1500,1125,750,375],\"exact\":true}"
+        },
+        {
+          "id": "street.tidings",
+          "cmd": "node tools/street-probe.js --check tidings",
+          "expect": "json:{\"atlas_ok\":true,\"barriers\":1,\"musters\":1,\"off_zero\":true}"
+        },
+        {
+          "id": "street.folk_row",
+          "cmd": "node tools/street-probe.js --check folk_row",
+          "expect": "pass"
+        }
+      ]
+    },
+    "/fixtures": {
+      "views": "gates/views.json",
+      "baseline": "gates/baseline.json",
+      "tidings": "fixtures/tidings.json"
+    }
+  },
+  "rules": [
+    {
+      "id": "s10-01",
+      "text": "The measuring tool tools/street-probe.js gains one value flag, --check <name>, in slice S0: it takes the measurements that name calls for, prints exactly one line to stdout (progress goes to stderr), accepts --cdn-dir and --port beside it, and writes nothing inside the repository. A name whose subject arrives in a later slice is added by the work that adds the subject.",
+      "traces": [
+        "SB-38",
+        "SB-16"
+      ]
+    },
+    {
+      "id": "s10-02",
+      "text": "Every slice S0 to S4 runs the twelve shared checks; S0 adds the hash table, S1 the fade, swaps and paths checks, S3 the frame-rate, spacing and caravan-tier checks, S4 the cloud, shadows-row, weather-dial, tidings and folk-row checks. A check keeps the same command and expected output in every slice.",
+      "traces": [
+        "SB-15",
+        "SB-38"
+      ]
+    },
+    {
+      "id": "s10-03",
+      "text": "A check reads only counts, hashes, booleans and static text taken at speed 0 under the virtual clock, on integer or cumulative day targets. No check reads a wall clock, an unseeded number or a frame rate; device frame rates are recorded by the owner-run device pass alone.",
+      "traces": [
+        "SB-16",
+        "SB-38",
+        "SB-39"
+      ]
+    },
+    {
+      "id": "s10-04",
+      "text": "The reference record is docs/street/state/3-build/off-ref.json when that file exists, else docs/street/gates/baseline.json. Fingerprints compare with fingerprint.<seed>.plain through the sha256 field of each run, never with the walk field of the baseline.",
+      "traces": [
+        "SB-15",
+        "SB-16"
+      ]
+    },
+    {
+      "id": "s10-05",
+      "text": "The 400-day fingerprint of both seeds is equal with the street view never loaded, off, on, on during the camera walk, and on under the phone class.",
+      "traces": [
+        "SB-15",
+        "SB-42"
+      ]
+    },
+    {
+      "id": "s10-06",
+      "text": "With street=0 the nine views repeat the reference calls, tris, geoms, textures and objects exactly, under the phone class street=0 equals a load without the param, and at SV5 and SV9 street=1 equals street=0.",
+      "traces": [
+        "SB-04",
+        "SB-42",
+        "SB-43"
+      ]
+    },
+    {
+      "id": "s10-07",
+      "text": "With street=1 every view stays within /caps/<SVn>/on for every key listed there; a missing reading counts as over the cap.",
+      "traces": [
+        "SB-38",
+        "SB-04"
+      ]
+    },
+    {
+      "id": "s10-08",
+      "text": "The STREET block names no clock or unseeded random source and no sim generator, and every line that calls makeStream carries the :st: key on that same line. A missing or doubled block fails both static checks.",
+      "traces": [
+        "SB-13",
+        "SB-14"
+      ]
+    },
+    {
+      "id": "s10-09",
+      "text": "Every instanced mesh in the scene carries instanceColor, and every slot of a street-owned instanced mesh is written up to its capacity.",
+      "traces": [
+        "SB-11"
+      ]
+    },
+    {
+      "id": "s10-10",
+      "text": "Outside the STREET block only declared hook lines change, the keydown handler and the stats keys stay as they are, the filigree anchors resolve outside the block, and no street marker appears under maps-site, docs/filigree or tools/filigree-*.",
+      "traces": [
+        "SB-33",
+        "SB-41"
+      ]
+    },
+    {
+      "id": "s10-11",
+      "text": "Both seeds load and run with no console or page error, street off and on, desktop and phone; only the aborted font hosts are left out.",
+      "traces": [
+        "SB-28",
+        "SB-42"
+      ]
+    },
+    {
+      "id": "s10-12",
+      "text": "Both seed parse sites are anchored, every row of /hash/table parses as written, and a seed written through ANNALS.seed keeps street=1.",
+      "traces": [
+        "SB-34"
+      ]
+    },
+    {
+      "id": "s10-13",
+      "text": "No class pops in within one virtual step, every ease ends within /fade/ms (at most 250), each tier threshold swaps once in and once out, and the three camera paths hold the build, reuse, return and per-frame budgets, the phone budgets included.",
+      "traces": [
+        "SB-05",
+        "SB-06",
+        "SB-08",
+        "SB-09"
+      ]
+    },
+    {
+      "id": "s10-14",
+      "text": "Queue positions hash the same at 30 and 60 virtual frames a second, no drawn caravan stands closer than /traffic/s0 to the one ahead or passes its true place, and the far, mid and near caravan tiers each swap once in and once out.",
+      "traces": [
+        "SB-06",
+        "SB-20",
+        "SB-22"
+      ]
+    },
+    {
+      "id": "s10-15",
+      "text": "Clouds repeat within a sim day, differ the next and follow the weather; the shadows row kills the shadow pass when off and reads held off for speed at degradeStep 3; the weather dial draws 1500, 1125, 750 and 375 points; the fixture tidings draw one way barrier and one muster, and none when not loaded.",
+      "traces": [
+        "SB-29",
+        "SB-30",
+        "SB-32",
+        "SB-35"
+      ]
+    },
+    {
+      "id": "s10-16",
+      "text": "With the roads and folk row off the caravan, caravan_near, ship, army and crowd counts at SV1 and SV4 are 0; with it on those views are within their caps and show folk at SV1 and caravans at SV4; the fingerprint is the reference either way.",
+      "traces": [
+        "SB-15",
+        "SB-38",
+        "SB-43"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+diff -ru a/maps-site/data/offline-manifest.json b/maps-site/data/offline-manifest.json
+--- a/maps-site/data/offline-manifest.json
++++ b/maps-site/data/offline-manifest.json
+@@ -4003,7 +4003,7 @@
+    "path": "data/wiki-places.json"
+   },
+   {
+-   "bytes": 272194,
++   "bytes": 276255,
+    "path": "index.html"
+   },
+   {
+@@ -17025,7 +17025,7 @@
+  ],
+  "groups": {
+   ".": {
+-   "bytes": 290230,
++   "bytes": 294291,
+    "files": 2
+   },
+   "art": {
+@@ -17062,7 +17062,7 @@
+  "schema": 1,
+  "tileset": "1",
+  "total": {
+-  "bytes": 38493800,
++  "bytes": 38497861,
+   "files": 3414
+  }
+ }
+diff -ru a/maps-site/index.html b/maps-site/index.html
+--- a/maps-site/index.html
++++ b/maps-site/index.html
+@@ -1239,7 +1239,7 @@
+   var ATTR='Agrakh Nīmilkad Utheg · the Tale of the Allhammers';
+   function makeBase(path,deepZoom){
+     var o={
+-      minNativeZoom:0,maxNativeZoom:RETINA?deepZoom-1:deepZoom,maxZoom:Z_STREET,
++      minNativeZoom:0,maxNativeZoom:RETINA?deepZoom-1:deepZoom,maxZoom:Math.ceil(Z_STREET)+(RETINA?1:0),
+       tileSize:256,noWrap:true,bounds:tileBounds,detectRetina:true,keepBuffer:4,
+       attribution:ATTR};
+     // set only when asked: an undefined key would override Leaflet's own mobile default
+@@ -1788,7 +1788,7 @@
+     if(i<0||i>=ROUTE.length)return;
+     if(jrn.on&&JSTOPS.length){jStopTo(i);return;}   // journey mode: walk the traveller to that stop
+     var p=ROUTE[i],c=clampToFrame(p.x,p.y);
+-    map.flyTo(px(c.x,c.y),Math.max(map.getZoom(),flyZoom('c')),{duration:1.2,easeLinearity:.25});
++    flyCam(px(c.x,c.y),Math.max(map.getZoom(),flyZoom('c')),{duration:1.2,easeLinearity:.25});
+     openWaypoint(i);
+   }
+ 
+@@ -1873,7 +1873,7 @@
+     return Math.max(map.getZoom(),flyZoom(t));
+   }
+   function flyToMarker(m){
+-    map.flyTo(m._mk.getLatLng(),revealZoom(m.type),{duration:.9,easeLinearity:.25});
++    flyCam(m._mk.getLatLng(),revealZoom(m.type),{duration:.9,easeLinearity:.25});
+   }
+ 
+   function buildMarkers(data){
+@@ -2147,7 +2147,7 @@
+     return ((w[0]?w[0][0]:'?')+(w[1]?w[1][0]:'')).toUpperCase();}
+   function slugUrl(s){return WIKI_BASE+String(s).split('/').map(encodeURIComponent).join('/');}
+   function flyTo(x,y,t){var c=clampToFrame(x,y);
+-    map.flyTo(px(c.x,c.y),Math.max(map.getZoom(),flyZoom(t||'c')),
++    flyCam(px(c.x,c.y),Math.max(map.getZoom(),flyZoom(t||'c')),
+     {duration:.9,easeLinearity:.25});}
+   function alignColor(a){return a==='ally'?'#5a6b34':a==='foe'?'#8a3c28':
+     a==='tension'?'#8a6224':'#7a6a53';}
+@@ -2452,10 +2452,13 @@
+     map.getContainer().classList.remove('chart-mode');
+     curBase.addTo(map);                        // era was never touched → restores as saved
+     map.setMaxBounds(null);
+-    map.setMinZoom(s.minZoom); map.setMaxZoom(s.maxZoom);
++    // the saved clamps are set without setMinZoom/setMaxZoom: either would queue an animated setZoom
++    // from the chart's zoom, and setView does nothing while that animation runs
++    map.options.minZoom=s.minZoom; map.options.maxZoom=Math.max(s.maxZoom,s.zoom);
+     var sn=map.options.zoomSnap; map.options.zoomSnap=0;  // preserve an unsnapped fly zoom exactly
+     map.setView(s.center,s.zoom,{animate:false});
+     map.options.zoomSnap=sn;
++    map.fire('zoomlevelschange');
+     map.setMaxBounds(s.maxBounds);
+     // a touch screen may have turned while the chart was open: the saved floor is then stale
+     if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)refit();
+@@ -2507,12 +2510,55 @@
+ 
+   function nearestCity(cx,cy){
+     var best=null,bd=Infinity,ba=null;
+-    for(var k in CITY_ANCHORS){var a=CITY_ANCHORS[k];
++    for(var k in CITY_ANCHORS){var a=placedAnchor(k);
+       var dx=a.atlasX-cx,dy=a.atlasY-cy,d=Math.sqrt(dx*dx+dy*dy);
+       if(d<bd){bd=d;best=k;ba=a;}}
+     if(best&&bd<=3*footR(ba.kind))return {name:best,dist:bd,a:ba};   // ~3 footprint radii
+     return null;
+   }
++  // ---- Anchor 2: the camera stays where the reader leaves it ----
++  // placedAnchor: the one placement record every reader takes (pass-through until Anchor 4 fills it).
++  function placedAnchor(key){return CITY_ANCHORS[key];}
++  // capAt: the deepest zoom a place allows; Z_OPEN_MAX outside every catchment, the city's own inside one.
++  // An unplanned city is capped as the plan it will get (GEN_SIZE square); capAt never generates.
++  function capAt(x,y){
++    var near=nearestCity(x,y); if(!near)return Z_OPEN_MAX;
++    var reg=registryFor(near.name);
++    return reg?cityMaxZ(near.a,reg.w,reg.h):cityMaxZ(near.a,GEN_SIZE,GEN_SIZE);
++  }
++  // the active catchment: entered at 3 footR, kept until the centre is beyond 4 footR and the plan
++  // is off screen, and given up only for a city nearer by a whole footR
++  var CATCH=null;
++  function catchCity(cx,cy){
++    var near=nearestCity(cx,cy),a=CATCH&&placedAnchor(CATCH);
++    if(a){
++      var r=footR(a.kind),d=Math.hypot(a.atlasX-cx,a.atlasY-cy),reg=registryFor(CATCH),
++          b=reg?cityBox(a,reg.w,reg.h):cityBox(a,1,1),
++          seen=map.getBounds().intersects(L.latLngBounds(px(b.x0,b.y0),px(b.x1,b.y1)));
++      if(d<=4*r||seen){
++        if(near&&near.name!==CATCH&&near.dist<=d-r)CATCH=near.name;
++        return near&&near.name===CATCH?near:{name:CATCH,dist:d,a:a};
++      }
++    }
++    CATCH=near?near.name:null;
++    return near;
++  }
++  // a fly in progress: no plan swap and no worldCityUpdate until it lands (zoomend/moveend)
++  var FLY={on:false,tok:0,dest:null}, ARRIVE={n:0};
++  function flyDrop(tok){if(FLY.on&&FLY.tok===tok){FLY.on=false;worldCityUpdate();}}
++  // the reader's own hand ends every pending arrival
++  function arrivalCut(){ARRIVE.n++;}
++  ['pointerdown','mousedown','touchstart','wheel'].forEach(function(t){
++    map.getContainer().addEventListener(t,arrivalCut,{capture:true,passive:true});});
++  document.addEventListener('keydown',arrivalCut,true);
++  map.on('zoomend moveend',function(){FLY.on=false;});   // registered before worldCityUpdate's own pass
++  map.on('zoom',function(){                                 // the departing plan stays until the fly drops below 6.8
++    if(FLY.on&&FLY.dest&&CITYVIEW.name&&CITYVIEW.name!==FLY.dest&&map.getZoom()<6.8)ensureCityOverlay(FLY.dest);});
++  function flyCam(ll,z,o){                                  // every fly entry: never past its destination's cap
++    var p=map.project(ll,NZ);
++    FLY.on=true;FLY.tok=++ARRIVE.n;FLY.dest=null;
++    map.flyTo(ll,Math.min(z,capAt(p.x,p.y)),o);
++  }
+ 
+   // ---- provenance rendering (spec §C) ----
+   function provBlock(prov,annals){
+@@ -2537,7 +2583,7 @@
+   function poiByN(name,n){var reg=registryFor(name);if(!reg||!reg.pois)return null;
+     for(var i=0;i<reg.pois.length;i++)if(reg.pois[i].n===n)return reg.pois[i];return null;}
+   function worldPOICoord(name,n){
+-    var reg=registryFor(name),a=CITY_ANCHORS[cityAnchorKey(name)],p=poiByN(name,n);
++    var reg=registryFor(name),a=placedAnchor(cityAnchorKey(name)),p=poiByN(name,n);
+     if(!reg||!a||!p)return null;
+     var box=cityBox(a,reg.w,reg.h),pr=reg.poiRef||{w:reg.w,h:reg.h};
+     return px(box.x0+(p.x/pr.w)*box.fw, box.y0+(p.y/pr.h)*box.fh);
+@@ -2603,7 +2649,7 @@
+   function washRefresh(key){                 // sampled tone landed while on screen
+     if(CITYVIEW.name!==key||!CITYVIEW.wash)return;
+     map.removeLayer(CITYVIEW.wash);
+-    CITYVIEW.wash=washMake(key,CITYREG[key],CITY_ANCHORS[key]);
++    CITYVIEW.wash=washMake(key,CITYREG[key],placedAnchor(key));
+   }
+ 
+   // street-tier road stubs for a generated plan (route continuity §): subtle way-styled
+@@ -2643,16 +2689,16 @@
+   // ---- instantiate / GC the single active city overlay + its POIs ----
+   function ensureCityOverlay(name){
+     var key=name?cityAnchorKey(name):null;
+-    if(CITYVIEW.name===key)return;
++    if(CITYVIEW.name===key&&(!key||!CITYREG[key]||CITYVIEW.url===CITYREG[key].url))return;
+     if(CITYVIEW.overlay&&map.hasLayer(CITYVIEW.overlay))map.removeLayer(CITYVIEW.overlay);
+     if(CITYVIEW.poiLayer&&map.hasLayer(CITYVIEW.poiLayer))map.removeLayer(CITYVIEW.poiLayer);
+     if(CITYVIEW.wash&&map.hasLayer(CITYVIEW.wash))map.removeLayer(CITYVIEW.wash);
+     if(CITYVIEW.stubs&&map.hasLayer(CITYVIEW.stubs))map.removeLayer(CITYVIEW.stubs);
+     CITYVIEW.name=null;CITYVIEW.overlay=null;CITYVIEW.poiLayer=null;CITYVIEW.poiOn=false;
+-    CITYVIEW.wash=null;CITYVIEW.stubs=null;
++    CITYVIEW.wash=null;CITYVIEW.stubs=null;CITYVIEW.url=null;
+     if(!key)return;
+-    var reg=CITYREG[key],a=CITY_ANCHORS[key]; if(!reg||!a)return;
+-    CITYVIEW.name=key;
++    var reg=CITYREG[key],a=placedAnchor(key); if(!reg||!a)return;
++    CITYVIEW.name=key;CITYVIEW.url=reg.url;
+     var ov=overlayCache.get(key);
+     if(!ov){
+       var box=cityBox(a,reg.w,reg.h);
+@@ -2688,7 +2734,7 @@
+   // (b) nearest-city / instantiate / GC / dynamic maxZoom — zoomend+moveend ONLY.
+   var PREWARMED=new Set();
+   function worldCityUpdate(){
+-    if(CHART.on)return;
++    if(CHART.on||FLY.on)return;
+     var z=map.getZoom();
+     var cp=map.project(map.getCenter(),NZ);
+     var near=nearestCity(cp.x,cp.y);
+@@ -2701,11 +2747,11 @@
+         (window.requestIdleCallback||function(f){setTimeout(f,180);})(function(){ensureCityGen(near.name);});
+       }
+     }
+-    var reg=near&&registryFor(near.name);
+-    var allowed=reg?cityMaxZ(near.a,reg.w,reg.h):Z_OPEN_MAX;
++    var act=catchCity(cp.x,cp.y),reg=act&&registryFor(act.name);
++    var allowed=Math.max(capAt(cp.x,cp.y),z);       // owner answer 3: the cap never drops below the zoom
+     allowed=Math.min(Z_STREET,allowed);
+-    if(Math.abs(map.getMaxZoom()-allowed)>0.001)map.setMaxZoom(allowed); // Leaflet eases down
+-    ensureCityOverlay((reg&&z>6.5)?near.name:null);
++    if(Math.abs(map.getMaxZoom()-allowed)>0.001)map.setMaxZoom(allowed);
++    ensureCityOverlay((reg&&z>6.5)?act.name:null);
+     setCityPOIVisible(z>=8);
+   }
+ 
+@@ -2714,26 +2760,39 @@
+     var key=cityAnchorKey(name); if(!key)return false;
+     ensureCityGen(key);                            // kick the melded plan (async: tiles)
+     ensureCityGenNow(key);                         // deep links never wait: synthetic now
+-    var reg=CITYREG[key],a=CITY_ANCHORS[key]; if(!reg||!a)return false;
++    var reg=CITYREG[key],a=placedAnchor(key); if(!reg||!a)return false;
+     if(CHART.on)exitChart();
+     var cz=cityMaxZ(a,reg.w,reg.h);
+     if(map.getMaxZoom()<cz)map.setMaxZoom(cz);   // permit the deep zoom before flying
+-    ensureCityOverlay(key);                        // eager: fades in DURING the descent
+-    var target=Math.max(map.getZoom(),cz-0.5);
+-    var dest=px(a.atlasX,a.atlasY);
+-    if(poiN){var wc=worldPOICoord(key,poiN); if(wc)dest=wc;}
+-    else closePanel();
++    var tok=++ARRIVE.n; FLY.on=true; FLY.tok=tok; FLY.dest=key; CATCH=key;
++    // eager: fades in DURING the descent, unless another city's plan is on show (it stays until z < 6.8)
++    if(!(CITYVIEW.name&&CITYVIEW.name!==key&&map.getZoom()>=6.8))ensureCityOverlay(key);
++    if(!poiN)closePanel();
+     setHash('#chart='+encodeURIComponent(key)+(poiN?'&poi='+poiN:''));
+-    if(poiN)map.once('moveend',function(){var p=poiByN(key,poiN);if(p)openWorldPOI(key,p);});
+-    // Kick the fly one paint frame late so a just-generated 2048² plan's synchronous
+-    // draw/JPEG-encode doesn't share the animation's opening tick — a cheap smoothness
+-    // hedge. The GUARANTEE that a shared #chart=City link never strands the reader at
+-    // the world view is ensureArrival() below, armed UNCONDITIONALLY (never nested in
+-    // the rAF): flyTo is rAF-driven, so on a backgrounded/throttled tab the fly can
+-    // never step — a net inside rAF would never arm either. setView(animate:false)
+-    // needs no rAF, so an independent timer is what actually lands the view.
+-    requestAnimationFrame(function(){map.flyTo(dest,target,{duration:1.4,easeLinearity:.25});});
+-    ensureArrival(dest,target,0);
++    var go=function(){
++      if(go.done)return; go.done=true;
++      if(tok!==ARRIVE.n){flyDrop(tok);return;}
++      var dest=px(a.atlasX,a.atlasY);
++      if(poiN){var wc=worldPOICoord(key,poiN); if(wc)dest=wc;}
++      var dp=map.project(dest,NZ),target=Math.min(Math.max(map.getZoom(),cz-0.5),capAt(dp.x,dp.y));
++      if(poiN)map.once('moveend',function(){var p=poiByN(key,poiN);if(p)openWorldPOI(key,p);});
++      // Kick the fly one paint frame late so a just-generated 2048² plan's synchronous
++      // draw/JPEG-encode doesn't share the animation's opening tick — a cheap smoothness
++      // hedge. The GUARANTEE that a shared #chart=City link never strands the reader at
++      // the world view is ensureArrival() below, armed UNCONDITIONALLY (never nested in
++      // the rAF): flyTo is rAF-driven, so on a backgrounded/throttled tab the fly can
++      // never step — a net inside rAF would never arm either. setView(animate:false)
++      // needs no rAF, so an independent timer is what actually lands the view.
++      requestAnimationFrame(function(){
++        if(tok!==ARRIVE.n){flyDrop(tok);return;}
++        FLY.on=true;FLY.tok=tok;
++        map.flyTo(dest,target,{duration:1.4,easeLinearity:.25});});
++      ensureArrival(dest,target,0,tok);
++    };
++    // a POI is placed by the melded plan: while its mask is on the way, fly once it lands (or after 1.2 s)
++    var q=MASKQ[key];
++    if(poiN&&q&&!q.s&&reg.prov==='invented'){sampleCityMask(key,go);setTimeout(go,1200);}
++    else go();
+     return true;
+   }
+ 
+@@ -2741,15 +2800,16 @@
+   // stalls or leaves the map in a stranded zoom-animation state, hard-land the view so
+   // a #chart=City deep link is never a coin-flip between arriving and marooning the
+   // reader at the world view with no error.
+-  function ensureArrival(dest,target,tries){
++  function ensureArrival(dest,target,tries,tok){
+     setTimeout(function(){
++      if(tok!==ARRIVE.n){flyDrop(tok);return;}  // the reader took over, or another fly began: the view is theirs
+       if(CHART.on)return;                         // reader left for modal chart mode
+       if(map.getZoom()>=target-0.5){worldCityUpdate();return;} // arrived (allow easing slack)
+       map._animatingZoom=false;                   // clear a stranded zoom-anim flag, else _tryAnimatedZoom makes setView silently no-op
+       if(map._mapPane)map._mapPane.classList.remove('leaflet-zoom-anim'); // drop a lingering transition class before the hard transform
+       map.setView(dest,target,{animate:false});   // synchronous reset (no rAF) → fires moveend → the pending POI handler still catches it
+       worldCityUpdate();
+-      if(map.getZoom()<target-0.5&&tries<2)ensureArrival(dest,target,tries+1);
++      if(map.getZoom()<target-0.5&&tries<2)ensureArrival(dest,target,tries+1,tok);
+     },1700);
+   }
+ 
+@@ -2771,7 +2831,7 @@
+     CITYREG[key]={url:url,w:w,h:h,prov:opts.prov||'invented',provText:opts.provText||null,
+       poiRef:opts.poiRef||null,pois:opts.pois||null,stubs:opts.stubs||null};
+     overlayCache.delete(key);
+-    if(CITYVIEW.name===key){CITYVIEW.name=null;ensureCityOverlay(key);} // hot-swap if viewing
++    if(CITYVIEW.name===key&&!FLY.on){CITYVIEW.name=null;ensureCityOverlay(key);} // hot-swap if viewing; mid-fly at the landing
+     return true;
+   }
+ 
+@@ -4114,7 +4174,7 @@
+     if(m._t==='poi'){openPOI(m._chart,m._poi);
+       if(m._poi._pmk)map.panTo(m._poi._pmk.getLatLng(),{animate:false});return;}
+     if(CHART.on)exitChart();                 // any world result leaves the chart first
+-    if(m._t==='gaz'){map.flyTo(px(m.x,m.y),revealZoom('Settlements'),
++    if(m._t==='gaz'){flyCam(px(m.x,m.y),revealZoom('Settlements'),
+       {duration:.9,easeLinearity:.25});openPlace({name:m.name,type:m.type.replace(' · index','')});return;}
+     if(m._t==='company')openCompanyByName(m.name,true);
+     else if(m._t==='faction')openFactionByName(m.name,true);
+@@ -4317,19 +4377,22 @@
+       var mk=MREF[fold(name)];
+       if(mk){flyToMarker(mk);openPlace(mk);return;}
+       var g=GAZ[fold(name)];                  // index-only place: fly to its footprint
+-      if(g&&g.x!==undefined){map.flyTo(px(g.x,g.y),revealZoom('Settlements'),
++      if(g&&g.x!==undefined){flyCam(px(g.x,g.y),revealZoom('Settlements'),
+         {duration:.9,easeLinearity:.25});openPlace({name:g.name,type:g.kind||'place'});}
+       return;
+     }
+     // shareable raw view: #view=<atlas px x>,<y>,<zoom>
+     var v=(location.hash||'').match(/view=([-\d.]+),([-\d.]+),([-\d.]+)/);
+-    if(v)map.setView(px(+v[1],+v[2]),+v[3],{animate:false});
++    if(v){var vz=Math.min(+v[3],capAt(+v[1],+v[2]));   // the cap of the place asked for, not of the view before it
++      if(map.getMaxZoom()<vz)map.setMaxZoom(vz);
++      map.setView(px(+v[1],+v[2]),vz,{animate:false});}
+   }
+   // serialize the wandering view into the URL — but never clobber an entity link
+   map.on('moveend',function(){
+     if(location.hash&&!/^#view=/.test(location.hash))return;
+-    var c=map.project(map.getCenter(),NZ);
+-    setHash('#view='+c.x.toFixed(0)+','+c.y.toFixed(0)+','+map.getZoom().toFixed(2));
++    var c=map.project(map.getCenter(),NZ),z=map.getZoom(),
++        d=Math.min(3,Math.max(0,Math.ceil((z-NZ)*Math.LOG10E*Math.LN2)));   // decimals by zoom (AN8): at z <= NZ the old string
++    setHash('#view='+c.x.toFixed(d)+','+c.y.toFixed(d)+','+z.toFixed(2));
+   });
+ 
+   // ---- load everything ----

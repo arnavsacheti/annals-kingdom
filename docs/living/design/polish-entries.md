@@ -413,22 +413,15 @@ and the cut happens at merge.
   after an LC4 override names each creature, its place and its behaviour; every one carries the
   rumour mark (`prov:'invented'`). Absent the override: blocked, leave unchecked, take the next
   item.
-- [ ] **Living later · trace the rivers (data, tool)** — the sibling of "Traced road network":
-  trace the print's SOLID black lines (canon: rivers) sheet-wide with `tools/living-rivers.js`
-  into `maps-site/living/rivers.json`, reusing that item's committed lab (text-component mask
-  first, chain radius and direction coherence); its scratchpad groundwork is not reachable, so if
-  "Traced road network" lands without committing its lab under `tools/`, this item rebuilds the
-  tracer from the committed `traced-roads.json` and the atlas print. Never writes Filigree 3's
-  in-window `rivers.json` (B-13); where both exist the window stretch is cross-checked, never
-  overwritten. It feeds only "Living later · river flow and barges".
+- [ ] **Living later · trace the rivers (data, tool)** — the sibling of "Traced road network": trace the print's SOLID black lines (canon: rivers) sheet-wide with `tools/living-rivers.js` into `maps-site/living/rivers.json`. It reads the road graph's `edges[].pts` (`maps-site/data/traced-roads.json`) and reuses that item's committed tracer (`tools/trace-roads.py`: text-component mask first, chain radius and direction coherence) either by copy into the rivers item's own tool or by `importlib.util.spec_from_file_location('trace_roads', 'tools/trace-roads.py')` (the hyphen rules out a plain `import`); tools/trace-roads.py and tools/trace-roads.requirements.txt are never edited by another item, so its Done when holds sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged. Never writes Filigree 3's in-window `rivers.json` (B-13); where both exist the window stretch is cross-checked, never overwritten. It feeds only "Living later · river flow and barges".
   - Done when (scored by commands): two runs byte-identical; every polyline has ≥ 8 vertices in
     top-origin atlas px; inside the window each polyline lies within 3 px of Filigree's
     `rivers.json` over ≥ 90% of its length; each canon river named in `wiki-places.json` labels a
     polyline within 40 px or is listed as not found; no polyline runs within 6 px of a
-    `traced-roads.json` chain for more than 20% of its length; no vertex inside filigree fixture
+    `traced-roads.json` edge (`edges[].pts`) for more than 20% of its length; no vertex inside filigree fixture
     F08 (open sea); the way-traces that follow a solid line are listed in `_meta` (the East-West
     Road audit); `maps-site/index.html` sha unchanged; the manifest regenerated when present and
-    `--atlas --check` exits 0.
+    `--atlas --check` exits 0; sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged.
   - Blocked by: "Traced road network" checked; Filigree 4 passed; Mobile 9 and Mobile 14 checked.
   - Prerequisites: holds as the sea mask item. Delegated per `.claude/CLAUDE.md` (sonnet/high).
 - [ ] **Living later · river flow and barges** — the river devices the research found blocked:

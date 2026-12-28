@@ -1,0 +1,297 @@
+{
+  "qid": "q01",
+  "claims": [
+    {
+      "id": "q01-c01",
+      "text": "tools/street-probe.js (646 lines, stamped 2026-12-27, sha256 613f11a5e721084e834681dbdf00bef37f3ce4e6c0bdb5b177777fad88841b5f) is the probe; every run below used it on index.html sha256 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "sha256sum tools/street-probe.js index.html -> 613f11a5...1b5f, 46046ef0...ca00; wc -l -> 646"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c02",
+      "text": "--help lists all 20 PROBE_LIT flag literals (PROBE_LIT 7: flags_missing = []).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --help > help.txt (exit 0); node filter of the 20 literals over help.txt -> flags_missing []"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c03",
+      "text": "--fingerprint with --days and --seed gives a reproducible sha256 and writes fingerprint {seed, days, walk, perturb, sha256} (PROBE_LIT 1: sha_run1 = sha_run2).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --fingerprint --seed epeshu --days 30 --cdn-dir <tmp> --out f1.json / f2.json -> 558a56c989ea11c6fc4f163e28743079af8ab689957453344b53c2f180850470 twice; fingerprint {\"days\":30,\"perturb\":null,\"seed\":\"epeshu\",\"sha256\":...,\"walk\":false}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c04",
+      "text": "--perturb departDay changes the fingerprint (PROBE_LIT 2), at 30 and at 400 days.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --fingerprint --seed epeshu --days 30 --perturb departDay --cdn-dir <tmp> -> 6139967affa1e873d91a7c67202f8d8af0cc13697249eae34b7c7e2308b2f3f8 (differs from 558a56c9...); --days 400 -> 45eb100536a17a19c38adb5d7c2f7065e47b31656733d414d88bd9a4e91ccc28 (unperturbed 3ef9f99c...)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c05",
+      "text": "--walk <views.json> (8 chunks, camera parked at SV1..SV8) leaves the 400-day fingerprint equal to the unwalked one on both seeds; the walk field holds the sha256 of the walk file.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --fingerprint --seed {epeshu,tamar1374} --days 400 [--walk frozen/views.json] --cdn-dir <tmp>, two runs each, console_errors [] -> epeshu plain and walk 3ef9f99c112177133e0c4791a747b7655e4dc9ffd89ef7f1635d2102207815ef; tamar1374 plain and walk 4bf38ca44d17cf0e3e9da1d2bc38be3722fa54fea745421b61f2cfa39f6217e2; walk \"153cb8f9...\""
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c06",
+      "text": "--view <seed>:<day>:<focus>:<R>:<tod> with --metrics returns integers from the renderer hook (PROBE_LIT 3): calls 24, tris 930487, geoms 28, textures 1, objects 147, with objects_by_type.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --view 'epeshu:120:settlement=Epēshu:600:0.5' --metrics calls,tris,geoms,textures,objects --cdn-dir <tmp> -> views.view {calls 24, tris 930487, geoms 28, textures 1, objects 147, objects_by_type {DirectionalLight 2, Group 1, HemisphereLight 1, Mesh 139, Object3D 2, Points 1, Scene 1}}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c07",
+      "text": "--view also takes a literal x,z focus and the dark tod token.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --view 'epeshu:120:1200,1400:600:dark' --metrics calls --cdn-dir <tmp> -> x 1200, z 1400, tod 0.7195, calls 27, dark_drawn 0.4106382513113887, exit 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c08",
+      "text": "--metrics takes calls,tris,geoms,textures,objects,stats_keys; an unknown name is a usage error (exit 2). calls and tris are cross-checked against ANNALS.stats() and no mismatch was logged.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --metrics nope -> \"--metrics takes calls,tris,geoms,textures,objects,stats_keys\", exit 2; the nine-view run below has console_errors []"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c09",
+      "text": "--views <file> is byte-stable across runs (PROBE_LIT 6: views_equal true) on the one-view T1 file and on the nine frozen views with all metrics.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --views t1.json --cdn-dir <tmp> --out va.json / vb.json; cmp -> views_equal true. node tools/street-probe.js --views frozen/views.json --layers street=0 --metrics calls,tris,geoms,textures,objects,stats_keys --cdn-dir <tmp> --out m3.json / m4.json; cmp -> equal"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c10",
+      "text": "Under the nine frozen views at tool sha 613f11a5 the (calls, tris, geoms, textures, objects) readings are SV1 22/886726/28/1/150, SV2 25/981036/29/1/150, SV3 24/930487/29/1/147, SV4 31/1198896/29/1/147, SV5 38/1057823/27/0/147, SV6 22/886726/28/1/150, SV7 25/1301344/27/1/126, SV8 22/886726/28/1/150, SV9 112/1788719/48/0/147.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --views frozen/views.json --layers street=0 --metrics calls,tris,geoms,textures,objects,stats_keys --cdn-dir <tmp> --out m3.json -> those values"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c11",
+      "text": "--freeze-views <rules.json> --out <views.json> --shots <dir> writes {date, frozen: true, rules (verbatim), views[{id,seed,day,x,z,R,tod,yaw,focus,fallback?}]} byte-equal across two runs, plus nine JPEG stills between about 25 KB and 127 KB (all <= 300 KB); no view needed a fallback and every weather or queue day resolved to 120.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --freeze-views rules.json --out frozen/views.json --shots frozen/shots --cdn-dir <tmp> (rules.json built from the VIEW_RULES and RULES_TEXT blocks of street-1-research.js), twice; cmp -> equal; keys date,frozen,rules,views; rules verbatim true; ls -l shots -> 25456 or 25533 (SV6) up to 126750 bytes"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c12",
+      "text": "--out writes the one JSON result to the path (with --freeze-views it is the frozen views file and the envelope goes to stdout); without --out the JSON is printed.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --freeze-views ... > freeze1.json (stdout envelope) ; node tools/street-probe.js --dark-scan --seed tamar1374 --days 200 -> JSON on stdout"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c13",
+      "text": "--shots is the stills directory of --freeze-views (<dir>/<id>.jpg); UI chrome is hidden and place labels stay.",
+      "evidence": {
+        "kind": "crop",
+        "ref": "crop: <tmp>/frozen/shots/SV1.jpg and SV2.jpg at 1280x720 show scene and place labels, no panels or buttons"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c14",
+      "text": "--dark-scan --seed epeshu --days 120 prints dark {seed, day, tod 0.7195, run [0.687, 0.752]} (PROBE_LIT 8: dark_tod 0.7195; the script's day-120 formula is 1.000 there).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --dark-scan --seed epeshu --days 120 --out l8.json -> {\"day\":120,\"run\":[0.687,0.752],\"seed\":\"epeshu\",\"tod\":0.7195}; node over darkAt() copied from street-1-research.js -> darkAt(0.7195,120) = 1.000"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c15",
+      "text": "--seed and --days select the world seed and the sim days for --dark-scan and --fingerprint.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --dark-scan --seed tamar1374 --days 200 -> {\"day\":200,\"run\":[0.647,0.717],\"seed\":\"tamar1374\",\"tod\":0.682}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c16",
+      "text": "--stats-keys prints exactly [\"fps\",\"calls\",\"tris\",\"buildings\",\"trees\",\"seed\",\"realm\",\"treasury\",\"pop\",\"agents\",\"chron\"] (PROBE_LIT 4).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --stats-keys --cdn-dir <tmp> --out l4.json -> stats_keys = that array"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c17",
+      "text": "--layers street=0 asserts ANNALS.street is absent and passes on the current index.html; street=1 is refused until Street 3 adds it.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --layers street=0 --cdn-dir <tmp> -> console_errors [], infra_error \"\", exit 0; node tools/street-probe.js --layers street=1 -> exit 2 \"--layers supports street=0 (Street 3 adds street=1)\""
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c18",
+      "text": "--paths descent,oscillate,flyaway --vfps 30,60 writes per-frame {f,R,calls,tris,geoms} records under paths.<name>.<vfps>: descent 900 frames R 11000 to 9, oscillate 600 frames, flyaway 660 frames (twice out and back, reseed tamar1374 and back, 60 frames at SV1); degrade_step_max 0 throughout; two whole runs are byte-equal.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --paths descent,oscillate,flyaway --vfps 30,60 --cdn-dir <tmp> --out p1.json and p2.json -> both sha256 991a791f73fe9b13cea82986852b5a632f5841fcb67755f99bdb2e67f38e1d5d, console_errors []"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c19",
+      "text": "Path reading: calls run 22..112 in descent and flyaway and 22..38 in oscillate; flyaway geoms are 31 on the first and on the last frame at both rates.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node summary of p1.json -> descent calls 22..112; oscillate 22..38; flyaway 22..112, geoms first/last 31/31 at 30 and 60"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c20",
+      "text": "--vfps sets the virtual frame rate of --paths (30, 60 or 30,60); the 30 and 60 records are not equal to each other.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node compare of p1.json paths.<name>.30.records vs .60.records -> false for descent, oscillate and flyaway"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c21",
+      "text": "--port defaults to 0 (OS-assigned); an explicit free port works, 8544 is refused (exit 2) and a busy port is infra_error with exit 3.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --stats-keys --port 0 -> exit 0; --port 8677 -> exit 0; --port 8544 -> exit 2; --port on a port already listening -> exit 3, infra_error \"port: listen EADDRINUSE...\""
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c22",
+      "text": "--cdn-dir routes the two CDN globs to <dir>/three/build and <dir>/leaflet/dist; a directory without them is infra_error (exit 3). index.html now loads vendor/three.js/r128/three.min.js, which has the same sha256 as the npm three@0.128.0 build, so the sim also runs with no --cdn-dir.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --stats-keys --cdn-dir /nonexistent -> exit 3 \"cdn: missing /nonexistent/three/build/three.min.js\"; with no --cdn-dir -> exit 0; sha256sum vendor/three.js/r128/three.min.js <tmp>/three/build/three.min.js -> 9274bbce... both"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c23",
+      "text": "--device (real clock, SV1 descent for 60 s) requires --out with a YYYY-MM-DD name and writes date, seconds [{t, fps, degrade_step}], fps_min, fps_median and degrade_max at top level beside index_sha, the shape of docs/street/README.md 5.2; it was not run.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "docs/street/README.md :: The `--device` file shape is `{date, index_sha, seconds: [{t, fps, degrade_step}]}`"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q01-c24",
+      "text": "The output envelope has exactly the keys console_errors, console_errors_filter, dark, fingerprint, index_sha, infra_error, paths, tool_sha, views (sorted), plus stats_keys or the device keys when those flags are given.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --view ... --out l3.json; Object.keys -> console_errors,console_errors_filter,dark,fingerprint,index_sha,infra_error,paths,tool_sha,views"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c25",
+      "text": "tool_sha is the sha256 of the probe file and index_sha the sha256 of index.html.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "l3.json tool_sha 613f11a5...1b5f and index_sha 46046ef0...ca00 equal sha256sum of the two files"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c26",
+      "text": "views.<id> carries id, seed, day, x, z, R, tod, yaw, focus, fallback (only when one applies) and, with --metrics, the metrics plus clock_day, dark_drawn, degrade_step, rebuild_pending and settle_frames; simDays(120) lands on clock day 194.4.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js --view 'epeshu:120:settlement=Epēshu:600:0.5' ... -> clock_day 194.4, dark_drawn 0, degrade_step 0, rebuild_pending 3, settle_frames 600; index.html has clock: { day: 74.4, speed: 2 }"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c27",
+      "text": "console_errors is [] on every successful run above and console_errors_filter is [\"fonts.googleapis.com\",\"fonts.gstatic.com\"].",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node over f1,f2,fp,l3,l4,va,l8 .json -> errors 0 each, filter [\"fonts.googleapis.com\",\"fonts.gstatic.com\"]; m3.json and p1.json console_errors []"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c28",
+      "text": "infra_error is \"\" on success and carries port or cdn setup failures with exit 3.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node tools/street-probe.js busy port -> \"port: listen EADDRINUSE: address already in use 127.0.0.1:8678\"; bad --cdn-dir -> \"cdn: missing ...\"; successful runs -> \"\""
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c29",
+      "text": "No clock or random call syntax outside the fenced installer (PROBE_LIT 5: clock_hits 0).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "node: remove /* VCLOCK */ ... /* /VCLOCK */ then count lines matching Math[.]random|Date[.]now|new Date[(][)]|performance[.]now -> clock_hits 0 (fence at lines 118 and 136)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c30",
+      "text": "Under the virtual clock ANNALS.stats().fps reads 60 and degrade_step stays 0 on all nine views.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "throwaway copy of the probe that also returns stats().fps: --views frozen/views.json --metrics calls,tris -> SV1..SV9 fps 60, degrade 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q01-c31",
+      "text": "The probe writes only --out and --shots, spawns no process and never refers to server.js.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "touch marker; node tools/street-probe.js --views t1.json --out <tmp>/ro.json; find . -newer marker (excluding .git) -> 0 files; grep of write and mkdir calls -> lines 423, 435, 439, 440, 636, 637 only; grep -c child_process, server.js -> 0, 0"
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "CONFLICT needing a ruling: the spec scans the dark hour with seasonWeights(view day 120), but CAMERA_RULE draws with seasonWeights(W.clock.day) and simDays(120) lands on clock day 194.4 (the clock starts at 74.4). The frozen SV2 tod 0.7195 scores 1.000 in the day-120 formula (probe and workflow check agree) yet draws darkHour 0.411, below the 0.5 of SG1.11. The run at day 194.4 is [0.647,0.717] (midpoint 0.682, which fails the day-120 check); the two runs overlap on [0.687,0.717], so tod 0.702 would satisfy both. The probe follows the written formula; views.<id>.dark_drawn reports the drawn value.",
+    "--device was not run (owner-only, never inside a workflow): its real-clock path and file shape are untested.",
+    "The 600-frame settle ends with 3 settlement rebuilds still queued on the epeshu views (Rhup, Rēketis, Kardunash; one rebuild per 0.7 virtual s). Counts are repeatable but not those of a fully rebuilt world; SV7 ends with 0 pending.",
+    "The JPEG stills are not byte-stable (sizes of some ids differ by under 100 bytes between freeze runs) though views.json is; nothing should compare stills by hash.",
+    "Not exercised: the fallback branches (weather none, queue fallback, dark: none), the \"three.js did not load\" infra branch and the lost-browser infra branch (both added after an interrupted earlier run had logged a closed browser under console_errors with an empty infra_error).",
+    "--perturb departDay wraps W.agents.push, because a fresh world has no caravan before simDays: the +1 lands on the first caravan as it spawns, not on one already present.",
+    "The leaflet route of --cdn-dir is never exercised: index.html (the sim) does not load leaflet.",
+    "Sim fact for Street 1/2: Epēshu has one s.gates entry (0.421 rad from the Tamaron bearing) and its opening is a whole omitted wall edge with no leaves or gatehouse drawn (buildWalls is defined but never called), so the SV2 still shows open ground between towers.",
+    "docs/street/gates/views.json did not exist, so PROBE_LIT 6 used the T1 fallback view; the freeze runs here went to a temp dir."
+  ],
+  "summary": "tools/street-probe.js (left by an interrupted attempt, then patched: setup-failure classification, settled condition, --device file shape) meets all eight PROBE_LIT items at sha 613f11a5, and its view, fingerprint and path outputs repeat byte for byte. One conflict needs a ruling: the SV2 dark tod 0.7195 passes the written day-120 formula but draws darkHour 0.411 on the clock day the view is actually rendered at. --device was not run.",
+  "date": "2026-12-27"
+}

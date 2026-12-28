@@ -1,0 +1,213 @@
+{
+  "qid": "f32",
+  "date": "2026-12-28",
+  "claims": [
+    {
+      "id": "f32-c01",
+      "text": "Probe run first: tools/street-probe.js --views ran SV1..SV9 with exit 0, no console errors and no infra error (tool_sha 613f11a5e721, index_sha 46046ef0520f); all nine views were measured at clock day 194.4 (day 120).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-fil && NODE_PATH=/opt/node22/lib/node_modules node tools/street-probe.js --views docs/street/gates/views.json --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/cdn > /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/out/probe.json :: printed exit 0; probe.json console_errors [], infra_error '', clock_day {\"SV1\":194.4,\"SV2\":194.4,\"SV3\":194.4,\"SV4\":194.4,\"SV5\":194.4,\"SV6\":194.4,\"SV7\":194.4,\"SV8\":194.4,\"SV9\":194.4}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c02",
+      "text": "Facts run: a throwaway page.evaluate on the same served page (the probe loaded as a module, so serve, launch, cold load, camera rule and settle are its own) re-resolved every focus token to the frozen x,z (offset 0 in all nine) and read the sim without writing to it. Reach is 1.5 * view radius + 30 m, by horizontal x,z distance.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: printed SV1 reach 75 off 0 clock 194.4; SV2 reach 120 off 0 clock 194.4; SV3 reach 930 off 0 clock 194.4; SV4 reach 210 off 0 clock 194.4; SV5 reach 3480 off 0 clock 194.4; SV6 reach 43.5 off 0 clock 194.4; SV7 reach 75 off 0 clock 194.4; SV8 reach 330 off 0 clock 194.4; SV9 reach 16530 off 0 clock 194.4; console_errors []"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c03",
+      "text": "Halt-site method and totals. A site is an intersection of a W.routes segment with the circle of radius 0.86*s.R round any settlement (villages included); intersections of one settlement within 20 m are one site, named by its lowest-numbered route key i>j (settlement indices) and that key's point. epeshu: 19 settlements, 342 route keys, 2744 intersections, 27 sites. tamar1374: 16 settlements, 240 route keys, 1728 intersections, 27 sites. No site straddles any view's reach; a 5 m merge instead of 20 m changes only the counts at SV5 (14, not 13) and SV9 (28, not 27).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV1.halt total_hits 2744, total_sites 27; #SV7.halt total_hits 1728, total_sites 27; sites_in_at_tol5 {\"SV1\":0,\"SV2\":1,\"SV3\":1,\"SV4\":0,\"SV5\":14,\"SV6\":0,\"SV7\":0,\"SV8\":0,\"SV9\":28}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c04",
+      "text": "Epēshu has exactly one halt site, at x -2342.09, z -2382.53, although two roads (to Sokundo and to Rēketis) and two entries reach it and it has one gate; 180 route keys cross the ribbon edge there.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/check.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: printed for SV1 first 'Epēshu', roads_at_first ['Sokundo','Rēketis'], gates_at_first 1, entries_at_first 2; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9.halt.in_reach holds one Epēshu entry {\"settlement\":\"Epēshu\",\"si\":0,\"kind\":\"capital\",\"sR\":265,\"ribbon\":227.9,\"key\":\"0>1\",\"d\":227.9,\"d_min\":227.9,\"d_max\":227.9,\"x\":-2342.09,\"z\":-2382.53,\"keys\":180,\"spread\":1.51}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c05",
+      "text": "Ford sites: none exist, in any view or anywhere on either seed at clock day 194.4. Method: each W.routes polyline walked at 0.5 m steps over the nearest waterMask cell; a crossing is a wet run with dry ground at both ends, its crossing index counted from 0 along the route; it is carried when a W.bridges span is within 7 m (roadY's own lift rule). epeshu: 236 route crossings, 0 without a span, at 2 bridged places. tamar1374: 528 crossings, 0 without a span, at 5 bridged places. No crossing is of lake or sea cells, and no route starts or ends inside a wet run.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV1.water runs_total 236, end_runs 0, unbridged_sites_total 0, bridged_sites_total 2; #SV7.water runs_total 528, end_runs 0, unbridged_sites_total 0, bridged_sites_total 5"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c06",
+      "text": "Independent cross-check of 'no ford': sampled at 0.25 m, no wet route sample lies 7 m or more from every span (epeshu 10122 wet samples, farthest 0 m from a span; tamar1374 28891, farthest 1.32 m), all of them river cells. Every intersection of a route centreline with a drawn W.rivers centreline also lies on a span (2 places on epeshu, 5 on tamar1374), so the coarse mask hides no unbridged crossing of a river centreline.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/check.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: printed SV1 wet_samples 10122, types {'1':10122}, wet_samples_7m_or_more_from_every_span 0, max_wet_to_span 0; SV7 wet_samples 28891, types {'1':28891}, wet_samples_7m_or_more_from_every_span 0, max_wet_to_span 1.32; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV1.water.river_line_sites_total 2, #SV7 5; SV4/SV9 river_line_in span_max 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c07",
+      "text": "SV1 (seed epeshu, label:Epēshīn Forum, R 30, reach 75 m), day 120. (1) caravan_halt sites within reach: none (nearest: route 0>1, Epēshu (capital, ribbon 227.9 m), 237.8 m). (2) ford sites within reach: none. (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV1 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach []; halt.nearest_out [\"0>1\",\"Epēshu\",237.8]; water.unbridged_in []; water.bridged_in []; spans_in 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c08",
+      "text": "SV2 (seed epeshu, gate:Epēshu>Tamaron, R 60, reach 120 m), day 120. (1) caravan_halt sites within reach: 1 (route key, settlement, distance): 0>1 Epēshu 56.41 m (nearest site outside: 0>8 Mīth Mirdānak 1342.66 m). (2) ford sites within reach: none. (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV2 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach [[\"0>1\",\"Epēshu\",56.41]]; halt.nearest_out [\"0>8\",\"Mīth Mirdānak\",1342.66]; water.unbridged_in []; water.bridged_in []; spans_in 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c09",
+      "text": "SV3 (seed epeshu, label:Whitestreet, R 600, reach 930 m), day 120. (1) caravan_halt sites within reach: 1 (route key, settlement, distance): 0>1 Epēshu 310.64 m (nearest site outside: 0>8 Mīth Mirdānak 1283.1 m). (2) ford sites within reach: none. (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV3 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach [[\"0>1\",\"Epēshu\",310.64]]; halt.nearest_out [\"0>8\",\"Mīth Mirdānak\",1283.1]; water.unbridged_in []; water.bridged_in []; spans_in 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c10",
+      "text": "SV4 (seed epeshu, bridge:Epēshu, R 120, reach 210 m), day 120. (1) caravan_halt sites within reach: none (nearest: route 0>10, Sardil (town, ribbon 139.15 m), 337.39 m). (2) ford sites within reach: none. The water crossings in reach are all bridged: route 0>10 crossing 0 at 0 m (140 route keys). (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV4 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach []; halt.nearest_out [\"0>10\",\"Sardil\",337.39]; water.unbridged_in []; water.bridged_in [[\"0>10\",0,0]]; spans_in 1"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c11",
+      "text": "SV5 (seed epeshu, settlement:Epēshu, R 2300, reach 3480 m), day 120. (1) caravan_halt sites within reach: 13 (route key, settlement, distance): 0>1 Epēshu 227.9 m; 0>8 Mīth Mirdānak 1287.23 m; 0>7 Āglaz 1536.31 m; 0>6 Rēketis 1568.18 m; 0>7 Rēketis 1577.95 m; 0>9 Rēketis 1612.58 m; 0>9 Pharzeban 2426.38 m; 0>12 Pharzeban 2476.52 m; 0>1 Sokundo 2764.86 m; 0>5 Aldorūs 2765.72 m; 0>12 Tarap 2884.96 m; 0>13 Thalbaen 3222.24 m; 0>2 Kanae 3263.65 m (nearest site outside: 0>14 Sardil 3649.33 m). (2) ford sites within reach: none. (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV5 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach [[\"0>1\",\"Epēshu\",227.9],[\"0>8\",\"Mīth Mirdānak\",1287.23],[\"0>7\",\"Āglaz\",1536.31],[\"0>6\",\"Rēketis\",1568.18],[\"0>7\",\"Rēketis\",1577.95],[\"0>9\",\"Rēketis\",1612.58],[\"0>9\",\"Pharzeban\",2426.38],[\"0>12\",\"Pharzeban\",2476.52],[\"0>1\",\"Sokundo\",2764.86],[\"0>5\",\"Aldorūs\",2765.72],[\"0>12\",\"Tarap\",2884.96],[\"0>13\",\"Thalbaen\",3222.24],[\"0>2\",\"Kanae\",3263.65]]; halt.nearest_out [\"0>14\",\"Sardil\",3649.33]; water.unbridged_in []; water.bridged_in []; spans_in 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c12",
+      "text": "SV6 (seed epeshu, building-near-label:the Marble Quarter, R 9, reach 43.5 m), day 120. (1) caravan_halt sites within reach: none (nearest: route 0>1, Epēshu (capital, ribbon 227.9 m), 236.72 m). (2) ford sites within reach: none. (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV6 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach []; halt.nearest_out [\"0>1\",\"Epēshu\",236.72]; water.unbridged_in []; water.bridged_in []; spans_in 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c13",
+      "text": "SV7 (seed tamar1374, largest-settlement, R 30, reach 75 m), day 120. (1) caravan_halt sites within reach: none (nearest: route 0>1, Githeros (capital, ribbon 227.9 m), 227.9 m). (2) ford sites within reach: none. (W.bridges[0] is in reach at 72.3 m, but the route crossing it carries is not: the nearest route and river centreline intersection is 88.86 m away.) (3) W.weather: state storm, until 196, wind 0.18228982655331494.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV7 weather {\"state\":\"storm\",\"until\":196,\"wind\":0.18228982655331494}; halt.in_reach []; halt.nearest_out [\"0>1\",\"Githeros\",227.9]; water.unbridged_in []; water.bridged_in []; spans_in 1"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c14",
+      "text": "SV8 (seed epeshu, label:Wood Quay, R 200, reach 330 m), day 120. (1) caravan_halt sites within reach: none (nearest: route 0>1, Epēshu (capital, ribbon 227.9 m), 400.67 m). (2) ford sites within reach: none. (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV8 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach []; halt.nearest_out [\"0>1\",\"Epēshu\",400.67]; water.unbridged_in []; water.bridged_in []; spans_in 0"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c15",
+      "text": "SV9 (seed epeshu, settlement:Epēshu, R 11000, reach 16530 m), day 120. (1) caravan_halt sites within reach: 27 (route key, settlement, distance): 0>1 Epēshu 227.9 m; 0>8 Mīth Mirdānak 1287.23 m; 0>7 Āglaz 1536.31 m; 0>6 Rēketis 1568.18 m; 0>7 Rēketis 1577.95 m; 0>9 Rēketis 1612.58 m; 0>9 Pharzeban 2426.38 m; 0>12 Pharzeban 2476.52 m; 0>1 Sokundo 2764.86 m; 0>5 Aldorūs 2765.72 m; 0>12 Tarap 2884.96 m; 0>13 Thalbaen 3222.24 m; 0>2 Kanae 3263.65 m; 0>14 Sardil 3649.33 m; 0>10 Sardil 3675.91 m; 0>17 Sardil 3721.45 m; 0>14 Drāmūz 3732.82 m; 0>15 Medem 3746.9 m; 0>18 Rhup 3829.92 m; 0>16 Medem 3849.26 m; 0>16 Shengo 4531.32 m; 0>3 Tamaron 5002.27 m; 0>4 Tamaron 5036.54 m; 0>11 Perōna 5236.62 m; 0>4 Mago 5415.08 m; 0>11 Mago 5448.51 m; 0>17 Kardunash 5469.65 m (every site of the seed). (2) ford sites within reach: none. The water crossings in reach are all bridged: route 0>10 crossing 0 at 3504.29 m (140 route keys); route 0>3 crossing 0 at 5026.2 m (96 route keys). (3) W.weather: state overcast, until 198, wind 5.526523537123576.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; halt.in_reach [[\"0>1\",\"Epēshu\",227.9],[\"0>8\",\"Mīth Mirdānak\",1287.23],[\"0>7\",\"Āglaz\",1536.31],[\"0>6\",\"Rēketis\",1568.18],[\"0>7\",\"Rēketis\",1577.95],[\"0>9\",\"Rēketis\",1612.58],[\"0>9\",\"Pharzeban\",2426.38],[\"0>12\",\"Pharzeban\",2476.52],[\"0>1\",\"Sokundo\",2764.86],[\"0>5\",\"Aldorūs\",2765.72],[\"0>12\",\"Tarap\",2884.96],[\"0>13\",\"Thalbaen\",3222.24],[\"0>2\",\"Kanae\",3263.65],[\"0>14\",\"Sardil\",3649.33],[\"0>10\",\"Sardil\",3675.91],[\"0>17\",\"Sardil\",3721.45],[\"0>14\",\"Drāmūz\",3732.82],[\"0>15\",\"Medem\",3746.9],[\"0>18\",\"Rhup\",3829.92],[\"0>16\",\"Medem\",3849.26],[\"0>16\",\"Shengo\",4531.32],[\"0>3\",\"Tamaron\",5002.27],[\"0>4\",\"Tamaron\",5036.54],[\"0>11\",\"Perōna\",5236.62],[\"0>4\",\"Mago\",5415.08],[\"0>11\",\"Mago\",5448.51],[\"0>17\",\"Kardunash\",5469.65]]; halt.nearest_out null; water.unbridged_in []; water.bridged_in [[\"0>10\",0,3504.29],[\"0>3\",0,5026.2]]; spans_in 2"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c16",
+      "text": "Weather differs by seed: the eight epeshu views share overcast (until 198, wind 5.526523537123576), while SV7 on tamar1374 is in storm (until 196, wind 0.18228982655331494) at the same clock day. wind is the raw W.weather.wind angle in radians.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: printed SV1 weather {\"state\":\"overcast\",\"until\":198,\"wind\":5.526523537123576}; SV7 weather {\"state\":\"storm\",\"until\":196,\"wind\":0.18228982655331494}; index.html :: wt.wind = rr(R, 0, 6.28);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c17",
+      "text": "SV9 (seed epeshu, settlement:Epēshu, R 11000, reach 16530 m, wider than the 9000 m world): focus x=-2516.949152542373, z=-2528.683181225554; nearest settlement Epēshu (capital, pop 2619, s.R 265 m), 0 m from its centre against 0.30*s.R = 79.5 m, so INSIDE the crowd radius. cityLabels within reach: 9 of 9: Epēshīn Forum 15 m, Whitestreet 83.22 m, Necropolis of the Founders 153.05 m, the Marble Quarter 159.45 m, Wood Quay 177.55 m, Outwall 201.56 m, Kohabron 211.48 m, Eelwynd 242.07 m, Old Quarry Lot 251.05 m.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9.f21 focus {\"x\":-2516.949152542373,\"z\":-2528.683181225554}; settlement {\"name\":\"Epēshu\",\"idx\":0,\"kind\":\"capital\",\"pop\":2618.6626211894636,\"sR\":265,\"dist\":0,\"crowd_radius\":79.5,\"inside\":true}; labels {\"total\":9,\"in\":[{\"name\":\"Epēshīn Forum\",\"of\":\"Epēshu\",\"d\":15},{\"name\":\"Whitestreet\",\"of\":\"Epēshu\",\"d\":83.22},{\"name\":\"Necropolis of the Founders\",\"of\":\"Epēshu\",\"d\":153.05},{\"name\":\"the Marble Quarter\",\"of\":\"Epēshu\",\"d\":159.45},{\"name\":\"Wood Quay\",\"of\":\"Epēshu\",\"d\":177.55},{\"name\":\"Outwall\",\"of\":\"Epēshu\",\"d\":201.56},{\"name\":\"Kohabron\",\"of\":\"Epēshu\",\"d\":211.48},{\"name\":\"Eelwynd\",\"of\":\"Epēshu\",\"d\":242.07},{\"name\":\"Old Quarry Lot\",\"of\":\"Epēshu\",\"d\":251.05}]}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c18",
+      "text": "SV9 buildings: nearest capital wall piece is a tier-3 TOWER of Epēshu at 156.84 m (nearest WALL 159.96 m); 65 of 65 capital WALL/TOWER pieces are in reach (55 WALL, 10 TOWER). Tier-3 entries of s.buildings within reach: 152 of 152, of which 87 are not WALL or TOWER; 53 of those are Epēshu's (51 within s.R of its centre). Nearest such: SHOP at 9.14 m. Epēshu's temple: 106 m from the focus (6 TEMPLE pieces in the world, all in reach).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9.f21 wall {\"capitals\":[\"Epēshu\"],\"total\":65,\"in\":65,\"by_in\":{\"TOWER\":10,\"WALL\":55},\"nearest\":{\"of\":\"Epēshu\",\"kind\":\"capital\",\"arch\":\"TOWER\",\"tier\":3,\"uid\":\"0:9:-2447,-2669\",\"d\":156.84,\"inR\":true},\"nearest_wall\":{\"of\":\"Epēshu\",\"kind\":\"capital\",\"arch\":\"WALL\",\"tier\":3,\"uid\":\"0:10:-2440,-2669\",\"d\":159.96,\"inR\":true},\"nearest_tower\":{\"of\":\"Epēshu\",\"kind\":\"capital\",\"arch\":\"TOWER\",\"tier\":3,\"uid\":\"0:9:-2447,-2669\",\"d\":156.84,\"inR\":true}}; tier3 {\"all\":152,\"in\":152,\"in_not_wall_tower\":87,\"by_arch\":{\"TEMPLE\":1,\"HOUSE\":42,\"TAVERN\":6,\"SHOP\":18,\"GRANARY\":4,\"LONGHOUSE\":11,\"KEEP\":1,\"SMITHY\":2,\"WAREHOUSE\":2},\"by_settlement\":{\"Epēshu\":53,\"Sokundo\":4,\"Kanae\":2,\"Tamaron\":7,\"Aldorūs\":2,\"Pharzeban\":1,\"Sardil\":2,\"Drāmūz\":10,\"Medem\":1,\"Shengo\":1,\"Kardunash\":4},\"epeshu_in\":53,\"epeshu_in_within_sR\":51,\"nearest_not_wall\":{\"of\":\"Epēshu\",\"kind\":\"capital\",\"arch\":\"SHOP\",\"tier\":3,\"uid\":\"0:2:-2519.5,-2520\",\"d\":9.14,\"inR\":true}}; temple {\"epeshu\":[{\"of\":\"Epēshu\",\"kind\":\"capital\",\"arch\":\"TEMPLE\",\"tier\":3,\"uid\":\"0:7:-2413,-2508\",\"d\":106,\"inR\":true}],\"all\":6,\"in\":6}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c19",
+      "text": "SV9 gates and bridges: 10 of 10 gate sites within reach (Epēshu 1, Sokundo 2, Sardil 3, Drāmūz 1, Tamaron 2, Kardunash 1), nearest Epēshu's at 270.95 m. Bridge spans: 2 of 2, W.bridges[1] at 3494.08 m and W.bridges[0] at 5022.94 m.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9.f21 gates {\"total\":10,\"in\":10,\"by_settlement\":{\"Epēshu\":1,\"Sokundo\":2,\"Sardil\":3,\"Drāmūz\":1,\"Tamaron\":2,\"Kardunash\":1},\"nearest\":{\"of\":\"Epēshu\",\"gate\":0,\"d\":270.95}}; bridges {\"total\":2,\"in\":[{\"i\":0,\"d\":5022.94,\"x\":2068.32,\"z\":-466.23,\"len\":27.28},{\"i\":1,\"d\":3494.08,\"x\":347.81,\"z\":-500.35,\"len\":32.55}]}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c20",
+      "text": "SV9 water and streets: waterMask cells in reach are sea 291401 (nearest 108.18 m), river 508 (nearest 3122.07 m), lake 245 (nearest 3317.27 m), which is every wet cell of the world; all 9 W.rivers polylines are in reach. s.streets centrelines in reach: 155 of 155 (21 Epēshu's), nearest 0 m; inter-town W.roads polylines 19 of 19, nearest 8.71 m.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9.f21 water {\"cells\":{\"river\":{\"all\":508,\"in\":508,\"nearest\":3122.07},\"lake\":{\"all\":245,\"in\":245,\"nearest\":3317.27},\"sea\":{\"all\":291401,\"in\":291401,\"nearest\":108.18}},\"river_lines_total\":9,\"river_lines_in\":9,\"nearest_river_line\":{\"i\":1,\"d\":3122.07}}; streets {\"total\":155,\"in\":155,\"by_settlement\":{\"Epēshu\":21,\"Mīth Mirdānak\":6,\"Āglaz\":7,\"Rēketis\":7,\"Pharzeban\":7,\"Sokundo\":16,\"Aldorūs\":5,\"Tarap\":5,\"Thalbaen\":6,\"Kanae\":7,\"Sardil\":8,\"Drāmūz\":11,\"Medem\":6,\"Rhup\":4,\"Shengo\":6,\"Tamaron\":14,\"Perōna\":6,\"Mago\":6,\"Kardunash\":7},\"nearest\":{\"uid\":\"0:0\",\"of\":\"Epēshu\",\"w\":5.2,\"d\":0},\"roads_total\":19,\"roads_in\":19,\"roads_nearest\":8.71}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c21",
+      "text": "SV9 caravans at clock day 194.4: 33 within reach (all 33 the world holds), 0 within 300 m; nearest 564.09 m, farthest 4144.96 m.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj/scripts/facts.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f32.yrseTj :: facts.json#SV9.f21.caravans {\"world\":33,\"kinds\":{\"caravan\":33,\"cog\":8},\"in\":33,\"within_300\":0,\"nearest\":{\"d\":564.09,\"x\":-2406.22,\"z\":-1975.57,\"departDay\":192},\"list_300\":[],\"farthest\":{\"d\":4144.96,\"x\":1122.33,\"z\":-544.66,\"departDay\":189}}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f32-c22",
+      "text": "Neither run wrote to the repo: the probe was given no --out or --shots and the temp scripts write only under their own temp dir. A sha256 list of every file outside .git taken before and after differed by one added file, docs/street/research/f31.json, which neither run has a code path to write (another job's output).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-fil && find . -type f -not -path './.git/*' -print0 | sort -z | xargs -0 sha256sum (before, then after the probe, facts and check runs), then diff :: printed only '> 91b6b11794e32ca4e81bada2e0c4506b4929e0e627260dcedb4ae1d4b91129cc  ./docs/street/research/f31.json'"
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "A halt site is the geometric meeting of a route polyline with the 0.86*s.R circle. Where the drawn road ribbon actually stops (buildRoads drops whole W.roads vertices inside the circle, so the ribbon ends at or outside it) was not measured.",
+    "Neither the bible nor SB-23 says when two route keys share one halt site or one crossing; the 20 m (halt) and 30 m (crossing) merges are this run's choice. Per-key lists were not saved, only each merged site with its key count.",
+    "Ford measurement covers W.routes centrelines against waterMask cells and W.rivers centrelines only: a road running beside drawn water whose ribbon or channel overlaps without either test firing was not measured, and W.seaRoutes were not walked.",
+    "Every value holds at clock day 194.4 after one cold load with simDays(120); no other day was sampled, so weather and caravan positions may differ elsewhere.",
+    "Reach uses points and polylines, not footprints, and whether any counted subject is inside the camera frame was not measured.",
+    "The shut_way, muster_day and fog_wash facts are outside this question and were not measured."
+  ],
+  "summary": "At day 120, caravan_halt sites lie within reach only at SV2 (1, 56.41 m from the focus), SV3 (1), SV5 (13) and SV9 (all 27), and no ford site exists in any view or on either seed because every route crossing of waterMask cells is carried by a bridge span. Weather is overcast on the eight epeshu views and storm on SV7 (tamar1374). SV9's reach covers the whole world, so every f21 subject class is in it (33 caravans in reach, none within 300 m)."
+}

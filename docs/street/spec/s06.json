@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-27",
+ "sid": "s06",
+ "fragment": {
+  "/sky": {
+   "clouds": {
+    "key": "st:cloud_deck:cell.id:day",
+    "states": [
+     "clear",
+     "overcast",
+     "rain",
+     "storm",
+     "snow"
+    ]
+   },
+   "shadows": {
+    "row_default": "on"
+   }
+  },
+  "/fog": {
+   "source": "absent",
+   "helpers": []
+  },
+  "/weather": {
+   "steps": [
+    1,
+    0.75,
+    0.5,
+    0.25
+   ]
+  }
+ },
+ "rules": [
+  {
+   "id": "s06-01",
+   "text": "The cloud deck and its shadows are keyed render only: each cell draws from makeStream(W.seed+':st:cloud_deck:'+cell.id+':'+day) with day = floor(W.clock.day), cached per key; drift comes from ST.t and the sim wind angle.",
+   "traces": [
+    "SB-13",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "s06-02",
+   "text": "Cloud cover and shadow strength follow W.weather.state over clear, overcast, rain, storm and snow; STREET never writes W.weather, W.clock or any other sim field.",
+   "traces": [
+    "SB-29",
+    "SB-15"
+   ]
+  },
+  {
+   "id": "s06-03",
+   "text": "The deck and its shadows draw only with the street view on, the clouds row on and camera radius R < 700; nothing of them shows at R >= 2200.",
+   "traces": [
+    "SB-04",
+    "SB-43",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "s06-04",
+   "text": "The deck eases in over at most 0.25 s of ST.t on arrival, and a change of day or state crosses over within 0.25 s.",
+   "traces": [
+    "SB-05"
+   ]
+  },
+  {
+   "id": "s06-05",
+   "text": "Puffs are one instanced mesh on a street material, culled by setting visible; cloud shadows are a shader term installed on MAT.world and MAT.road from inside STREET, with its own program cache key and zero strength whenever the deck is not drawn.",
+   "traces": [
+    "SB-05",
+    "SB-10",
+    "SB-29"
+   ]
+  },
+  {
+   "id": "s06-06",
+   "text": "Device classes scale the grid by draw_dist_frac and the puffs per cell by instance_frac, and never remove the deck.",
+   "traces": [
+    "SB-42"
+   ]
+  },
+  {
+   "id": "s06-07",
+   "text": "The shadows row drives shadowsOn, defaults on, and leaves shadows as today while the street view is off.",
+   "traces": [
+    "SB-32",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "s06-08",
+   "text": "While degradeStep >= 3 the shadows row reads \"held off for speed\", re-read live, and keeps its stored choice.",
+   "traces": [
+    "SB-32"
+   ]
+  },
+  {
+   "id": "s06-09",
+   "text": "The weather row has the steps 1, 0.75, 0.5 and 0.25 and changes only the draw range of the 1500 precipitation points (1500, 1125, 750, 375), with no new random numbers; the default step follows the device class.",
+   "traces": [
+    "SB-30",
+    "SB-42",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "s06-10",
+   "text": "The full count is drawn when the street view is off or R >= 700.",
+   "traces": [
+    "SB-04",
+    "SB-30",
+    "SB-43"
+   ]
+  },
+  {
+   "id": "s06-11",
+   "text": "Roof masks are not built; this is a recorded gap.",
+   "traces": [
+    "SB-30"
+   ]
+  },
+  {
+   "id": "s06-12",
+   "text": "Fog source is absent: STREET draws no fog and adds no W.weather fog state until the atlas function exists, then copies it and its helpers byte for byte into the STREET namespace; the existing distance fog is untouched.",
+   "traces": [
+    "SB-31"
+   ]
+  }
+ ]
+}

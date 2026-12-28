@@ -1,0 +1,54 @@
+{
+  "unit": "A1b-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG2": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG3": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG4": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG5": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG6": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG7": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG8": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG9": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG10": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG11": "Anchor 1b extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)"
+  },
+  "checks": [
+    {
+      "key": "anchor-measure.self_test_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-measure.js --self-test, recorded by anchor-build into the tools capture)",
+      "finding": "AN3"
+    },
+    {
+      "key": "roads.missing_measures",
+      "op": "==",
+      "value": 0,
+      "unit": "count over {sun_road.offset_px with its remeasure row, chamfer rms/p95 art->print and print->art per footprint window, network-wide road-dot coverage, named-ways.json sha}; --probe roads",
+      "finding": "AN23"
+    },
+    {
+      "key": "G0-12_reproduction_rel_delta",
+      "op": "<=",
+      "value": 10,
+      "unit": "% (vs 91.9 / 74.4 px2 at 0.6x+3E, gap-G0:G0-12 [S]); --probe P13",
+      "finding": "AN11"
+    },
+    {
+      "key": "anchor-measure.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths of docs/anchor/measure/expected/A1b-U1.json \"outputs\" that node tools/anchor-measure.js --write A1b-U1, run on a fresh copy whose outputs are reset to the snapshot, does not leave equal to the committed records (\"reproduce\", README section 7, central ruling 2026-12-28) (T1)",
+      "finding": "AN3"
+    }
+  ]
+}

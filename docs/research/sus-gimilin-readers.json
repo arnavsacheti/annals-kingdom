@@ -1,0 +1,394 @@
+[
+ {
+  "k": "sim",
+  "r": {
+   "facts": [
+    {
+     "claim": "EPESHU_HF source is a base64 PNG data URI in index.html: 768x768, 8-bit, colour type 2 (RGB, no alpha), non-interlaced, chunks IHDR, IDAT x8, IEND only (no gAMA, sRGB or iCCP). 638,820 base64 chars, 479,114 PNG bytes. h = (R*256+G)/32 - 300 m and B is 0 everywhere. Raw range -46.03 to 328.19 m, so 1,200 m fits (ceiling about 1,748 m).",
+     "evidence": "index.html:8135 (encoding comment), 8136 (URI), 8148 (formula). `node /tmp/tmp.K58C3iV6QC/probe.js` printed 'w 768 h 768 depth 8 colourType 2 interlace 0', 'IHDR:13 IDAT:65536 ... IEND:0', 'raw min -46.03125 max 328.1875 at g 565 349'. `node enc.js` printed 'blue channel distinct values 1 [ 0 ]'."
+    },
+    {
+     "claim": "Decode path: decodeEpeshuHF draws the PNG to a 768 canvas once at boot and fills the Float32Array EPESHU_HF. buildEpeshuMapData passes it as CUSTOM_MAP_DATA.H for seed 'epeshu' only. genTerrain copies it into W.H, raising only the 'spike' landmark (Bangeph Rock, 2x2 cells). A failed decode falls back to a procedural realm.",
+     "evidence": "index.html:8139-8153, 8154-8157, 7601, 1184-1198."
+    },
+    {
+     "claim": "Grid to atlas: one cell is 800/768 = 1.0417 atlas px and the window origin is (1060,1240), window [1060,1860)x[1240,2040). Cell (gx,gz) covers [1060+gx*800/768, +800/768) x [1240+gz*800/768, +800/768), centre at +0.5. city-anchors.json uses the lower edge, 1060+gx*800/768. The sim puts vertex g at world (g/767-0.5)*9000. The conventions differ by under one cell, and one atlas px is about 11.26 sim metres.",
+     "evidence": "index.html:8132-8135, 1155-1156 (gridToWorld, worldToGrid), 789-791. tools/filigree-dem.js:6-7,17. docs/filigree/sheet-spec.md:1633-1634. docs/filigree/density-bible.md:537. docs/anchor/research-dossier.md:1006. maps-site/data/city-anchors.json Epeshu 1236.1,1415 = gridX 169, gridZ 168 at the lower edge."
+    },
+    {
+     "claim": "The summit (1600,1735) is grid (518.4,475.2), world about (1583,1076). Its raw height is 129.81 m, so about 1,070 m must be added. Aura-Hoth (328.19 m at 1649,1604) is 140 px away. No below-sea cell lies within 119 px. The point is inside the minor-regions polygon 'Sus Gimilin' (spelled that way) and outside 'Aura-Hoth Hanath'.",
+     "evidence": "`node tools/filigree-dem.js --at 1600,1735` -> {\"h\":129.81}; `--at 1649,1604` -> {\"h\":328.19}. an.js on the headless base run: 'summit grid 518.4 475.2', 'nearest below-sea cell 119.4 px'. Point-in-polygon run: 'Sūs Gimilīn ... contains(1600,1735) True', 'Aura-Hōth Hanath ... False'. maps-site/data/minor-regions.geojson:211."
+    },
+    {
+     "claim": "Cells covered by a circular massif centred on the summit: r=60 px is gx 461-575, gz 418-532. r=80 px is gx 442-594, gz 399-551. r=100 px is gx 422-614, gz 379-571. r=120 px is gx 403-633, gz 360-590, with 1 sea cell. r=140 px is gx 384-652, gz 341-609, with about 580 sea cells and reaching Aura-Hoth. The tested 81-cell radius (84 px, about 950 m) is gx 438-599, gz 395-556, atlas about 1516-1684 x 1651-1819.",
+     "evidence": "an.js output 'R 60 px: ... gx 461 575 gz 418 532' through 'R 140 px: ... below sea 580 ...'. The r=81 bounds are computed as 518.4±81 and 475.2±81."
+    },
+    {
+     "claim": "Within 120 atlas px there are only two settlements: Perona (village, grid 564,376, 113.7 px) and Kardunash (town, grid 446,557, 113.8 px). Next are Sardil 152, Mago 178, Shengo 186, Rhup 190.5 and Tamaron 195 px. No extraLandmark, ruin or pebrosCamp is near: the nearest is Fairy Arch at 445 px (Lepon ruin 552, pebrosCamp 550).",
+     "evidence": "index.html:8163-8170 (ruin, pebrosCamp, extraLandmarks), 8173-8200 (settlements). an.js output for the '--settlements' and '--landmarks' lists, distances at the lower-edge convention."
+    },
+    {
+     "claim": "Sim roads and water within 120 px in the current world: road Kardunash->Sardil (nearest 90 px, 51 of 102 points inside) and road Perona->Mago (111.6 px, 5 points). River source near (1539,1852) comes to 97.2 px, and the one near (1697.5,1685.8) to 109.2 px. One 49-cell mere is centred 97.2 px away. There are no bridges, mills or towers inside 120 px.",
+     "evidence": "Headless Chromium load of #s=epeshu from an own port-0 server, 0 console errors: `node run.js none base.json; node an.js base.json` in /tmp/tmp.K58C3iV6QC. Output: '4 Kardunash->Sardil min 90 ... pts<=120: 51 of 102', '12 Perōna->Mago min 111.6', rivers 3 and 5, 'bridges<=120 0 of 2', mills nearest 131.9, towers nearest 219."
+    },
+    {
+     "claim": "Hydrology consumes H directly. Custom-map river sources are the highest samples every 8 cells (h>=35, at least 90 cells apart, at most 9). Rivers then walk downhill drawing from W.rng.gen, carve channels into W.H, and cells below 0 become sea. W.peak is the highest cell, given a random NAME.peak name. Today it is 'Mount Haubi' on Aura-Hoth.",
+     "evidence": "index.html:1389-1406 (sources), 1308 (rr per neighbour), 1422-1455 (carving), 1465 (sea mask), 1468-1471 (peak), 952 (NAME.peak). base run peak: {h 328.1875, name 'Mount Haubi'} at atlas 1648.5,1603.5."
+    },
+    {
+     "claim": "Adding the mountain with no river guard re-rolls the realm. The summit becomes a river source at about 1,152 m, carved from 2.6 px off the top. The river name changes (The Coldflow -> The Deeprace), so does the peak name, 15 roads change, and building counts change across the realm.",
+     "evidence": "Variant C (r=91 cells, profile (1-t)^1.6, no source exclusion) injected in memory: `node cmp.js base.json C.json` -> 'rivers same false ... riverName The Deeprace peak Mārosh Ēgrōm'. an.js shows river 1 'min 2.6 ... src 1597.5 1735.8 1152.3'."
+    },
+    {
+     "claim": "With river-source candidates inside the massif skipped and an 81-cell radius, rivers, lakes, river name, the peak-name draw, all settlement y and building counts, all roads, towers and mills are identical to today. Only the massif's cells, their biomes, trees (48,568 -> about 48,020), rocks (62 -> 154) and the peak and lair position change. About 1,210 cells lie above 820 m and about 170 above 1,050 m. The steepest changed slope is about 1.8 (61 degrees), and there are no console errors. A real re-encoded PNG gave the same result.",
+     "evidence": "A2.json (runtime bump) and U.json (re-encoded URI served in memory): cmp.js -> 'rivers same true lakes same true riverName The Coldflow', 'settlements changed (y/buildings): []', 'roads changed: []', 'towers same true mills same true', '>820 1210 >1050 167'. The summit cell came out at 1190.6 m because the test centre was fractional (518.4,475.2)."
+    },
+    {
+     "claim": "A wider support disturbs more. At 91 cells (95 px) with source exclusion, road Kardunash->Sardil changes, and the shared RNG stream then changes building counts realm-wide. A 120 px ellipse along the lettering also changes rivers and river name.",
+     "evidence": "cmp.js A.json: 'rivers same true ... roads changed: [Kardunash->Sardil]' with nearly every settlement's buildings changed (y unchanged). B.json: 'rivers same false ... riverName The Stillrace', 15 roads changed."
+    },
+    {
+     "claim": "Biomes, flora and paint read H. h>620 or slope>0.85 is rock; h>350 and moist is pine; farm needs h<260. No trees above 780 m or on slope>0.75. Permanent snow starts at h>820 and reaches 0.9 white at 1,050 m. Cliff paint applies at slope>0.5. Winter snow in the shader scales with y/1400. Rocks and dormant seedlings read H and B.",
+     "evidence": "index.html:1496-1512, 2270-2277, 2283-2290, 2793-2799, around 2763 (cliffs), 1015, 6512."
+    },
+    {
+     "claim": "Other H readers: terrain mesh (576 grid) and baked hillshade; sea-foam aShore; road ribbons and bridge decks; building and wall meshes, labels, agents, armies, flocks, fires, dragon; chunk culling spheres; minimap (rock turns white from 720 m, not 820) and territory wash (faded above 600 m).",
+     "evidence": "index.html:2811-2845, 2874-2877, 2950-2976, 1744-1746, 3528-3530, 3631, 4589-4670, 5416, 7071, 7113, 7905-7913."
+    },
+    {
+     "claim": "Camera, picking, fog, weather and flood: the camera is lifted only so its own position is at least h+3.5, with no line-of-sight occlusion test; ground picking raymarches hAt. Fog depends on camera radius and weather, not on height. Precipitation sits at the focus ground height. Flood only raises and widens river meshes (floodF) and damages settlements near water; it does not read terrain height.",
+     "evidence": "index.html:6286-6292, 6305-6328, 6588-6589, 4567-4570, 2913, 2928, 5379-5392."
+    },
+    {
+     "claim": "Canon (custom-map) settlements are never rejected for height or slope. They are placed exactly, y = hAt, and flattenPad blends the ground towards that height (weight 0.9, fading near water). The capital's keep goes on the highest dry point at 0.42R. Only procedural siting rejects h>420 or slope>0.22.",
+     "evidence": "index.html:1527-1562, 1649-1665, 1571-1574."
+    },
+    {
+     "claim": "Roads are cost-routed, never rejected. A* on a 192 grid uses cost 1 + 46*slope^2 plus biome penalties (rock +5), so it goes around steep ground, with a straight-line fallback only after 90,000 iterations. Bridges are placed where road and river polylines cross.",
+     "evidence": "index.html:1668-1682, 1786-1822, 1730-1750."
+    },
+    {
+     "claim": "Local rejection or nudging elsewhere: lots are dropped if a corner differs by more than 4.2 m or h<0.9; wall vertices are pulled inward while slope>=0.28 (up to 7 tries, then accepted); mills need slope<0.5; towers h>=40 and slope<=0.45; founded villages h 3-380 (430 when ordered) and slope<=0.14 (0.19); windmill slope<0.25; monastery slope<=0.12 and not rock. No agent speed depends on slope (no slopeAt call in movement).",
+     "evidence": "index.html:1941-1944, 2012-2022, 2152-2157, 2221, 2237-2238, 4165-4167, 4278-4282, 5887, 5902. grep for slopeAt( lists only 1176, 1674, 2020, 2221, 2238, 2709, 4167, 4733, 5887, 5902."
+    },
+    {
+     "claim": "The dragon lair and its cave mesh sit at W.peak, so raising the mountain moves the lair from Aura-Hoth to the new summit. Aura-Hoth also loses its only peak label, the random 'Mount Haubi'.",
+     "evidence": "index.html:4589-4608, 3810, 3636 (peak label). A2.json lairPos moved from (2130,-405) to (1578,1074)."
+    },
+    {
+     "claim": "tools/filigree-dem.js is the only tool in tools/ that decodes EPESHU_HF itself. It regex-reads the URI from index.html and throws unless the PNG is 768x768, depth 8, colour type 2, non-interlaced. It reads the raw, uncarved field. Planned filigree relief work must read heights through it, so a runtime-only bump would be invisible to them.",
+     "evidence": "tools/filigree-dem.js:14, 21-24, 36. grep of tools/*.js and *.py for EPESHU matches only filigree-dem.js. docs/filigree/sheet-spec.md:2670 (S-s06-01)."
+    },
+    {
+     "claim": "Re-encoding with a plain Node zlib encoder (Paeth filter, IHDR/IDAT/IEND) keeps the format and grows the PNG from 479,114 to 494,055 bytes (about +19.9k base64 chars in index.html).",
+     "evidence": "`node enc.js`: 'orig bytes 479114 reencode unchanged 479627', 'with massif bytes 494055 b64 delta chars 19920'."
+    },
+    {
+     "claim": "Records that will move: offline-manifest.json lists index.html by bytes; the street baseline pins the current index_sha and a sim fingerprint; mobile UG3 compares epeshu fingerprints with B0; filigree documents quote window hmax 328.19 and Aura-Hoth as the only principal peak; the geojson spelling fix changes the atlas offline manifest.",
+     "evidence": "offline-manifest.json:4-5 (1246248). docs/street/gates/baseline.json:5 index_sha 46046ef0..., equal to `sha256sum index.html`; :73 fingerprint. docs/mobile/README.md:24. docs/filigree/density-bible.md:326. docs/filigree/sheet-spec.md:601, 1728. maps-site/data/offline-manifest.json:3971."
+    }
+   ],
+   "open": [
+    "Shape and radius are design choices. An 81-cell (about 84 px) radius leaves roads, rivers and settlements unchanged but is steep (about 61 degrees at most). A gentler, wider or elongated massif re-routes Kardunash->Sardil or rivers and re-rolls building counts. Is that acceptable?",
+    "The dragon's lair follows W.peak to the new summit. Should it move to Sus Gimilin, or stay on Aura-Hoth?",
+    "Should Aura-Hoth get its own label once W.peak becomes Sus Gimilin? Today it carries a random 'Mount Haubi'.",
+    "Should any sim river rise on the massif? Skipping sources inside it keeps today's rivers. Whether the print draws a solid black river line starting there was not checked.",
+    "Whether the simDays(400) history and fingerprint for epeshu stay identical was not measured. Founding searches draw from W.rng.hist and reject on height and slope, and the new lair position may also change events.",
+    "No visual check was done (screenshots): the smooth radial profile may look like an artificial cone, and ridge noise baked into the tool may be wanted. Camera occlusion near Kardunash, long low-sun shadows and dragon flight clipping the summit were also not checked visually.",
+    "The minimap whitens rock from 720 m while the 3D view snows from 820 m. Should they match?"
+   ],
+   "recommendation": "Bake the mountain into the PNG (re-encode EPESHU_HF_URI) rather than bumping after decode. Then the browser, tools/filigree-dem.js and every future reader of the URI see the same ground with no duplicated formula.\n\n1. Baking tool: add a committed, deterministic one-shot tool (for example tools/raise-peak.js, plain Node fs and zlib).\n- Check the sha256 of the current pristine URI and refuse anything else, so the bump cannot be applied twice.\n- Add to land cells only: (1200 - h(518,475)) * (1 - d/81)^1.6, with a short coast fade, centred on the integer vertex (518,475) so the summit reads exactly 1,200 m.\n- Write 8-bit RGB, non-interlaced, with no colour chunks. Offer a --check mode against the result sha.\n- If ridge noise is wanted, seed it with a constant inside the tool.\n\n2. Two small data-driven edits in index.html, because re-encoding alone is not enough. Add a massif record {name:'Sūs Gimīlīn', gridX:518, gridZ:475, r:81} to buildEpeshuMapData, then:\n- in genHydrology (line 1392), skip river-source candidates inside it (tested: today's rivers, roads, settlements and buildings stay identical);\n- at line 1471, keep the NAME.peak(R) draw and override the name afterwards.\nDecide the dragon-lair and Aura-Hōth label questions in the same plan.\n\n3. Then, in the same item:\n- fix the geojson spelling;\n- regenerate both offline manifests;\n- re-run filigree-dem and amend the bible and spec figures (B-06 summit, window hmax, principal peaks);\n- re-record the street baseline and the mobile epeshu references;\n- smoke #s=epeshu and a procedural seed with simDays(400), and take screenshots of the massif.\n\nA runtime bump in decodeEpeshuHF would keep the diff readable, but filigree-dem.js would then need its own copy of the formula or would report the old ground.\n\nScratch harness and results are in /tmp/tmp.K58C3iV6QC (run.js, an.js, cmp.js, enc.js). Nothing in the repository was written."
+  }
+ },
+ {
+  "k": "readers",
+  "r": {
+   "facts": [
+    {
+     "claim": "Method. To get measured values I used scratch copies of the repo (R = 0, 60, 90, 120 atlas px). Each adds a synthetic compact bump H += (1200 - 129.81)*(1-(d/R)^2)^2 at (1600,1735) to the decoded heightfield, quantised to 1/32 m. All 'R=' numbers below assume this profile. The real massif profile is not yet designed. The R=0 control reproduces the repo's recorded values.",
+     "evidence": "S = /tmp/claude-0/s/848456082722/scratchpad/massif.97EYwZ (build.py, measure.js, dem.js, roadh.js, f01.js). sha256sum S/tree0/index.html = sha256sum /home/user/annals-kingdom/index.html = 46046ef0520f.... At R=0: street-probe fingerprint = 3ef9f99c112177133e0c4791a747b7655e4dc9ffd89ef7f1635d2102207815ef; simDays(400) gives treasury 20431, pop 10405; road hash f264babf2249ebd8; 33 peaks / 31 ridges / 89 promoted."
+    },
+    {
+     "claim": "Only one tool outside the sim decodes the heights: tools/filigree-dem.js. It reads the raw PNG out of index.html and requires 768x768, 8-bit RGB, non-interlaced. I found no heightfield reader in maps-site/ or the other tools. street-probe, mobile-capture and the drift tools boot the sim or compare files. filigree-bake.js, living-sea-mask.js and the filigree data files are not built yet.",
+     "evidence": "tools/filigree-dem.js:19-33. Grep for 'EPESHU_HF|filigree-dem|heightfield|hillshade|sea.?mask' over tools/*.js, tools/*.py, maps-site/index.html and sw.js hits only filigree-dem.js and tools/living-drift.js:293 (a POLISH checkbox name). ls maps-site/data shows no filigree-*, rivers.json or sim-roads.json."
+    },
+    {
+     "claim": "The mountain must be re-encoded into EPESHU_HF_URI. A runtime bump in genTerrain, like the Bangeph spike, would be invisible to filigree-dem.js and to every bible DEM rule, which read only the raw PNG. The encoding holds up to about 1748 m, so 1200 m fits.",
+     "evidence": "index.html:8148 (h=(R*256+G)/32-300); index.html:1185-1192 (runtime spike); tools/filigree-dem.js:14 ('RAW decode'); docs/filigree/density-bible.json rule B-01 ('never the sim's carved W.H')."
+    },
+    {
+     "claim": "Distances from (1600,1735). Fixture boxes (nearest point): F01 107.9 px (centre 128.3); F06 201.6; F04 204.7; F02 234.7; F09 236.6; F03 324.2; F08 327.0; F05 345.5; F07 435.7; F10 459.3; F11 536.4; F12 1843. So only F01 is within 120 and none within 90. Peaks: the current 143 m Sus top 27.0; Aura-Hoth 139.8; Rhoshkhon 141.8; Aldorus 256.9. Nearest towns: Perona 113.5 and Kardunash 113.8 (about +12 m each at R=120, unchanged at R<=90). The sheet-one south edge (y=1664) is 71 px away.",
+     "evidence": "node S/geo.js over docs/filigree/gates/hexes.json and the settlement literals in index.html; sheet_one bbox 1216,1376,1760,1664 per docs/filigree/gates/2-probes.json P01."
+    },
+    {
+     "claim": "Filigree G1.11 literals. The summit 328.19, Aldorus 139.31 and F08 hmax -43.19 do not move at 60, 90 or 120. F01 hmax 328.19 does not move. F01 hmin 252.72 (cell 1632.40,1631.15, 108.8 px out) stays within the gate's ±1 m up to R of about 110 (253.23 at R=110). It fails from about 112 (256.14) and reads 267.63 at R=120. Re-record with a Job 1 amend run (the scratch copy with `amend` used on 2026-12-28), editing DEM_REF only if R is above 110.",
+     "evidence": "node S/f01.js and S/dem.js. Literals at .claude/workflows/filigree-1-research.js:204 (DEM_REF); docs/filigree/gates/1-research.json:81 (measured); docs/filigree/README.md:312,378; POLISH.md:1115-1124 (amend mode)."
+    },
+    {
+     "claim": "Fixture hex answers do not move. None of the 21 DEM refs in 1-hex-answers.json changes height at 60, 90 or 120. No fixture bbox probe result changes except F01 hmin at R=120. land_frac (0.5059) and the coastline are unchanged (0 cells change sign).",
+     "evidence": "node S/dem.js: 'hex-answer dem refs 21 with changed h []' for every R; 'fixtures changed []' at 60 and 90, F01 only at 120; 'coast sign flips 0'."
+    },
+    {
+     "claim": "Two text literals become false at every radius: 'window maximum 328.19' for F01, and B-06's last sentence that the window's highest summit takes the Aura-Hoth name. The frozen Job 2 probe P26 expects 'Aura-Hōth' for the same thing. The README also says the heightfield tops out at 328 m.",
+     "evidence": ".claude/workflows/filigree-1-research.js:146; docs/filigree/gates/1-research.json:172; density-bible.json:102 (B-06); docs/filigree/gates/2-probes.json:339-343 (P26); docs/filigree/README.md:745. The new window hmax is 1200.2 to 1200.9."
+    },
+    {
+     "claim": "B-06 principal peaks. Sus Gimilin moves from 143.13 m at (1580.31,1716.56), prominence 1.44, to about 1200 m at (1599-1600,1733-1734), prominence about 1246, at every radius. Aura-Hoth's prominence falls from 374.22 to 180 (R60), 143 (R90) and 45 (R120, below B-06's 100 m preference). Its point and height stay. Rhoshkhon's prominence falls from 42.34 to 34.6, 14.6 and 5.0, so at R>=90 it drops out of the 15 m window run and is picked only by the min-prom 1 fallback.",
+     "evidence": "node S/dem.js, which emulates B-06 with the maps-site/data/minor-regions.geojson polygons and filigree-dem's bbox()."
+    },
+    {
+     "claim": "B-07/B-60 published ridge data (window peaks / ridges / promoted tops). Recorded 33/31/89. R60: 34/31/88, with 4 promoted entries changed. R90: 33/31/89 (same counts by coincidence), with 10 changed. R120: 32/30/90, with 13 changed. window_run.hmax 328.19 changes at every R. B-60 requires the list to be regenerated and the rule re-dated when EPESHU_HF changes.",
+     "evidence": "node S/dem.js diff against density-bible.json#ridges (window_run at line 2335, hmax at line 2339); rule B-60 at density-bible.json:1015."
+    },
+    {
+     "claim": "Sheet one (39 heights: 1 principal, 15 ridges, 23 promoted) keeps its counts at every radius. At R=60 no sheet-one cell changes. At R=90 1301 cells change, and block 48,50 moves from 222.44 m at (1599.06,1601.98) to 284.28 m at y=1663.44 (row h20). At R=120 6059 cells change: block 48,50 reads 583.88 m, and block 46,50 moves from 165.38 to 279.41 m.",
+     "evidence": "node S/dem.js ('sheet-one cells changed', 'sheet-one top block'); docs/filigree/sheet-spec.md:474 (h20) and :330 (height grid row 1600)."
+    },
+    {
+     "claim": "B-50's sim-road record (19 roads, 1349 vertices, sha f264babf2249ebd8) changes at all three radii. Biome-derived cover and reserves (B-24, B-25) will bake differently, but no such files exist yet.",
+     "evidence": "node S/roadh.js: R0 f264babf2249ebd8; R60 ee25658520ce35a3; R90 96d2acb81ff26a5c; R120 5b0675b61acde5fe (vertex counts 1316, 1317, 1337 from S/measure.js). Rule at density-bible.json:846."
+    },
+    {
+     "claim": "sheet-spec literals. /relief/principal[2] (1580.31,1716.56,143.13) is stale at every radius. Counts '3 principal, 31 ridges, 89 promoted' (check A.relief_data and three unit acceptances) break at R60 and R120 but still match at R90. Prose naming 328 as the window's highest, and the 143 m Sus row, also go stale. Re-record with a Job 2 (filigree-2-plan) amend or re-run. Its G2.0 pins the bible sha, and its frozen probes go stale automatically when that sha changes.",
+     "evidence": "docs/filigree/sheet-spec.json:6421,6448,6480,11077,11406,12288; docs/filigree/sheet-spec.md:601,1730,2099,2548; .claude/workflows/filigree-2-plan.js:551."
+    },
+    {
+     "claim": "Fixing the geojson spelling to 'Sūs Gimīlīn' breaks exact-string references to 'Sūs Gimilīn': the sheet-spec range_polygon and a rule anchor pattern. This is independent of radius.",
+     "evidence": "maps-site/data/minor-regions.geojson:211; docs/filigree/sheet-spec.json:6444 (range_polygon), 9395 (anchor pattern)."
+    },
+    {
+     "claim": "A new density bible sha makes Street 2 refuse until Street 1 re-runs. That re-pin is already pending for the 2026-12-28 amendment, so one combined re-run can cover both. Street 3 is also held while any 'Filigree data —' line is open, including the Sus Gimilin one.",
+     "evidence": ".claude/workflows/street-2-plan.js:368; POLISH.md:1289; .claude/workflows/street-3-build.js:212 (HOLD_TASK_S3); POLISH.md:1108."
+    },
+    {
+     "claim": "Street fingerprint baseline (epeshu plain 3ef9f99c...) moves at every radius. tamar1374 is procedural and not touched by the patch. The baseline also pins index_sha 46046ef0, and 1-research.json pins the baseline.json and views.json shas.",
+     "evidence": "tools/street-probe.js --fingerprint --seed epeshu --days 400 on each tree: R60 95fc99fc6972..., R90 afd5c7561ecf..., R120 74f6c978c302.... docs/street/gates/baseline.json:5,75; docs/street/gates/1-research.json:121-122 (b0af6a81...)."
+    },
+    {
+     "claim": "Street view counts move for SV1-SV6, SV8 and SV9 at all three radii. SV7 (tamar1374) is identical.",
+     "evidence": "street-probe --views on each tree, compared with baseline.json. R0: all nine same. SV5 calls 38 becomes 41/40/42 (R60/90/120); SV1 tris 886726 becomes 824840/864458/862347."
+    },
+    {
+     "claim": "The frozen view fixtures themselves move. Re-resolving the rules moves the focus of SV2 (gate), SV4 (bridge) and SV6 (building) at all radii. SV3/SV8 weather day goes from 120 to 126 at R60, and the SV4 queue day goes from 120 to 139/181/144. So views.json and view/ must be deleted and re-frozen, then baseline.json re-measured through Street 1 (resume:true).",
+     "evidence": "street-probe --freeze-views S/rules.json on each tree (R0 showed no diff); docs/street/README.md:251-254 (a moved focus dies with 'fixtures changed (moved: SVn)')."
+    },
+    {
+     "claim": "Street caps in the bible and spec are literals derived from the baseline, and SV5/SV9 must equal it (38 calls / 1057823 tris; 112 / 1788719). The new values exceed them: SV5 calls 41/40/42; at R90 SV5 tris 1060837 and SV9 114 / 1795966. Street 3's GS.4 would fail unless Street 1 and Street 2 are re-run. Its auto re-baseline replaces only the off reference, not the caps.",
+     "evidence": "docs/street/street-bible.json:1103 (caps_ceiling); docs/street/street-spec.json:2237 (caps); .claude/workflows/street-3-build.js:606-616 and :888 (GS.4)."
+    },
+    {
+     "claim": "Mobile sim references record epeshu fingerprint 250ed457, stats_after treasury 20431 / pop 10405, rng_next, and load stats buildings 1245 / trees 48568, in B0 (baseline.json) and R1. All will differ. After 400 days: R60 19926/10402; R90 22248/10322; R120 22457/10192. Trees become 37859/48260/43431. I did not produce the new mobile-format shas, which need tools/mobile-capture.js.",
+     "evidence": "docs/mobile/baseline.json and captures/R1.json (sim.<profile>.seeds.epeshu); S/measure.js output m60/m90/m120.json."
+    },
+    {
+     "claim": "How mobile references get re-recorded. UG3 scores against accept.baseline, else R1. mobile-build re-takes the reference itself (rebase-N) when the index.html sha drifts. mobile-review also compares with B0 and R1, so a future review would flag the fingerprint unless given a new start_ref or bridge. docs/mobile/final.json is a historical record. state.json's index sha (c7c14279) is already behind the current file.",
+     "evidence": "tools/mobile-capture.js:1415,1424,1448-1452; .claude/workflows/mobile-build.js:89,282,344; .claude/workflows/mobile-review.js:32,199; docs/mobile/final.json:124; docs/mobile/state.json app_sha."
+    },
+    {
+     "claim": "Outside the mobile captures, the pop 10405 / treasury 20431 pair appears only in docs/mobile/baseline.json and final.json (notes and stats). A grep hit in roads-lab rings_feat.json was for the same digit pattern and I did not treat it as a fingerprint.",
+     "evidence": "grep -rlE '\\b(10405|10,405|20431|20,431)\\b' --exclude-dir=.git . | grep -v '^./docs/mobile/captures/' gives ./docs/mobile/final.json and ./docs/mobile/baseline.json."
+    },
+    {
+     "claim": "In anchor and living I found no stored value here that the massif moves. The DEM coast is unchanged, the Epeshu label DEM readings are about 480 px away, and the living sea-mask check uses land_frac and F08, both unchanged. The anchor sim-fingerprint gate is a before/after comparison, and docs/anchor/measure/ is empty in this checkout. The living design files only restate R20 and R22.",
+     "evidence": "S/dem.js (coast sign flips 0, F08 unchanged); docs/anchor/units.json:1132; ls docs/anchor/measure (empty); POLISH.md:1590-1593; grep of docs/living/design/workflows/*.js for EPESHU."
+    },
+    {
+     "claim": "offline-manifest.json records index.html's byte size (1246248), so it needs regenerating with tools/build-offline-manifest.js. Mobile first-load byte metrics can move with the new PNG.",
+     "evidence": "/home/user/annals-kingdom/offline-manifest.json files[0]; docs/anchor/plan/plan.md:351 describes the same byte-leaf effect for atlas edits."
+    },
+    {
+     "claim": "Side effects the plan must handle (not pinned gates). W.peak jumps to the massif with a random name ('Mount Haubi' at Aura-Hoth today becomes 'Mārosh Drāg', 'Mārosh Ēgrōm' or 'Old Path'), so the label is not Sus Gimilin. The dragon lair and chronicle locations follow W.peak, and Aura-Hoth loses its sim peak label. All sim rivers are re-routed, because sources are the highest points.",
+     "evidence": "index.html:1471 (NAME.peak), :1395-1396 (river sources), :3614, :3810, :4604, :7969; W.peak and W.rivers in S/measure.js output."
+    }
+   ],
+   "open": [
+    "Radius and profile are undecided. The owner fixed the summit and height only. Every count and hash here assumes a smooth compact bump, and a ridged or elongated massif will give different numbers (it must be re-measured on the real PNG).",
+    "Slope realism: with a 1070 m rise, the average slope is about 58 degrees at R=60 (675 m), 47 degrees at R=90 (1.0 km) and 38 degrees at R=120 (1.35 km). Is R=90 believable enough, or is a larger elongated shape wanted, accepting changes to F01 and Aura-Hoth's prominence?",
+    "Should the sim's peak label and dragon lair become 'Sūs Gimīlīn' (data-driven name), and should Aura-Hoth keep a sim label of its own?",
+    "B-06's 'window's highest summit takes the Aura-Hoth name' needs rewording. Is it enough that each range's summit takes its own polygon's name? (The 1200 m point falls inside the Sus Gimilin polygon, about 10 px from its south edge.)",
+    "Should mobile B0/R1 be re-taken, or left historical with later runs relying on rebase references?",
+    "Anchor 1a work is running in scratch copies outside this checkout (anchor-measure.js processes under the scratchpad and /tmp; I did not touch them). Whether any record it is about to commit holds a sim fingerprint should be checked before the massif lands.",
+    "I did not compute the new mobile-capture fingerprint shas. My page-level hash of the unpatched tree does not equal B0's 250ed457 (the capture procedure differs), so only the street-probe shas and the pop, treasury and road values are validated."
+   ],
+   "recommendation": "Design the massif with an effective footprint of about 90 atlas px (about 1 km) or less on the Aura-Hoth side, bake it into EPESHU_HF_URI, and pin the sim peak name to Sūs Gimīlīn.\n\nAt R=90, under the test profile:\n- the G1.11 literals, all fixture hexes and the 3/31/89 counts hold;\n- Aura-Hoth keeps a prominence of 143 m;\n- no town's ground moves;\n- one sheet-one top (h20) and 10 promoted entries still change.\n\nR<=71 would leave sheet one untouched but makes an implausibly steep mountain. Above about 110 px, G1.11 fails. The sim, street and mobile fingerprints move at any radius, so radius does not buy those back.\n\nRe-record in this order, landing the change while no mobile, anchor or street unit is running:\n1. Change the PNG, the geojson spelling and the peak name; regenerate offline-manifest.json; run the syntax check and browser smoke.\n2. Run one Job 1 amend (B-06 text and principal, the #ridges list, the B-50 road hash, the F01 note), plus the README literals.\n3. Amend Job 2's sheet-spec (principal[2], counts if changed, prose, the 'Sūs Gimilīn' strings, stale probes).\n4. Delete docs/street/gates/views.json and view/, then re-run Street 1 (resume) and Street 2. This also serves the pending street re-pin, so settle its naming-card rules first.\n5. Let mobile-build take its own rebase reference; give any later mobile-review a new start_ref or bridge.\n6. Check off 'Sūs Gimīlīn · raise the mountain' and then 'Filigree data — Sūs Gimīlīn summit', which releases that part of the Filigree 3 and Street 3 holds."
+  }
+ },
+ {
+  "k": "print",
+  "r": {
+   "facts": [
+    {
+     "claim": "Tile mapping: at z4 one tile pixel is one atlas pixel (tile x,y covers atlas [256x,256x+256) by [256y,256y+256), y down). At z5 each 256 px tile covers 128 atlas px. The atlas is 4390x2188.",
+     "evidence": "maps-site/index.html:1099 (NZ=4, IMG_W=4390, TILE_W=4608); maps-site/index.html px(x,y)=map.unproject([x,y],NZ); maps-site/index.html:1244-1250 (tiles/{z}/{x}/{y}.jpg, deepZoom 5). Crops built on that rule line up with known points (Perona ring at 1648,1632)."
+    },
+    {
+     "claim": "The print draws no hatching, hachures, contours or peak mark anywhere between x 1500-1760 and y 1580-1800. The mountain exists on the print only as lettering on flat land tint.",
+     "evidence": "Viewed /tmp/tmp.ul7wK9Y6fi/core.png (z5, x1500-1760, y1580-1800) and /tmp/tmp.ul7wK9Y6fi/wide.png (z4, x1400-1900, y1480-1900), made with `python3 -I code/crop.py`."
+    },
+    {
+     "claim": "The SUS GIMILIN lettering spans about x 1591-1713, y 1661-1739, rising to the north-east at about 31-32 degrees above east. The owner's baseline (1593,1737)-(1712,1663) has length 140 px and angle 31.9 degrees, unit vector (0.849,-0.529) with y down.",
+     "evidence": "core.png: glyph box about (455-1063, 405-795) at 5 crop px per atlas px; docs/research/sus-gimilin.owner.json, sus_gimilin_place; arithmetic on the vector (119,-74)."
+    },
+    {
+     "claim": "Printed rivers near the mountain: (a) a western river with two branches, ending at about (1588,1682) and about (1556,1659) by the large N; (b) a south-eastern river whose north tributary head is about (1675,1722), with a faint east head running to about (1723,1780). Their distances from (1600,1735) are about 54 px (western head) and 76 px (north tributary head).",
+     "evidence": "core.png; dark-pixel connected components of the z5 tiles (`python3 -I code/ink.py`, overlay /tmp/tmp.ul7wK9Y6fi/ink.png). The faint east head is lighter than the threshold and was hand-picked."
+    },
+    {
+     "claim": "Roads and settlements in the window: the only dotted road is the coast road, which passes just north-east of the lettering's end (about x 1705-1760, y 1645-1665 and up the coast to Mago). No dotted road crosses the massif area. Rings in the window are Perona (1647.5,1631.7) and Mago (about 1690,1583).",
+     "evidence": "core.png; maps-site/data/gazetteer.json (Perona x 1647.5, y 1631.7); `python3 -I code/more.py` printed 'road vertices inside footprint 0' for maps-site/data/traced-roads.json with semi-axes 120/80/75/75."
+    },
+    {
+     "claim": "Aura-Hoth appears on the print only as two-line diagonal lettering 'AURA-HOTH- / HANATH' (no macron) running south-east from about (1630,1570) to (1698,1628). No summit mark is printed. Its sim summit is 328.2 m at (1649.06,1604.06).",
+     "evidence": "core.png and wide.png; docs/filigree/spec/s06.md:111; `python3 -I` decode of EPESHU_HF returned 328.2 at that point."
+    },
+    {
+     "claim": "Wiki canon: 'The interior of the Leponnian peninsula is a dry plateau, though it is surrounded by rich farmland, and snow can be found at its highest points. Sus Gimilin (\"Mount Star\") is the greatest of its mountains.' The wiki also says the mountains of Rhoshkhon are in Leponnia's south. It has no Sus Gimilin page and no heights, and Aura-hoth-Hanath is listed only as a region.",
+     "evidence": "`curl -sL https://nimlad.xizor.org/static/contentIndex.json` (HTTP 200, 571432 bytes); key Locations/Regions/Patrinor/Leponnia; a term search for 'Sus', 'Gimilin' and 'Mount Star' (with macrons) matched only that page."
+    },
+    {
+     "claim": "The sim heightfield is 768x768 over atlas [1060,1860]x[1240,2040] on a 9000 m world. One cell is 11.72 m (1.042 atlas px) and one atlas px is 11.25 m. Atlas (1600,1735) is grid (518,475), world about (1578,1074).",
+     "evidence": "index.html:789-791, 1164, 8127-8150; tools/filigree-dem.js:4-8; gx=(x-1060)*0.96."
+    },
+    {
+     "claim": "The ground there is a flat plateau: 129.8 m at the proposed summit, 138 m at the western river head, 142 m at the north tributary head, 264.5 m at Perona and 146 m at the lettering's end.",
+     "evidence": "`python3 -I -c 'exec(open(\"dem.py\").read()) ...'` in /tmp/tmp.ul7wK9Y6fi/code, decoding EPESHU_HF_URI from index.html."
+    },
+    {
+     "claim": "Snow is painted by h>820 with sf = clamp01((h-820)/230)*0.9, so it reaches its 90% maximum at 1050 m. Rock biome applies at h>620 or slope>0.85.",
+     "evidence": "index.html:2794-2797; genBiomes `if(h > 620 || sl > 0.85)` (within index.html:1474-1523)."
+    },
+    {
+     "claim": "The proposed massif (below) adds nothing at Perona, Aura-Hoth, the printed coast or the lettering's end. The most it adds under a printed river is about 205 m (western head) and 188 m (north tributary head), and above 100 m only on the last few px of those heads (x 1552-1588, y 1681-1700 and x 1675-1681, y 1722-1731).",
+     "evidence": "`python3 -I code/last.py`, row (115,75,70,70,1.4,0.1): west 205, se 188, east 0, perona 0, aura 0, coast 0, plus the >100 m pixel extents."
+    },
+    {
+     "claim": "The same run gives a maximum of 1199.85 m at cell (518,474), one cell from the target. About 29 ha stands above 820 m and 7.3 ha above 1050 m, the steepest slope is 1.83 (about 61 degrees), and about 19,200 cells change.",
+     "evidence": "`python3 -I code/last.py`: hmax 1200, maxslope 1.83, snow_ha 29.0, white_ha 7.3, cells changed 19249."
+    },
+    {
+     "claim": "For comparison, procedural-seed spines are 760-1050 m Gaussian ridges with sigma 820 m (maximum slope about 0.8). A 1.2 km peak that spares the printed river heads is much steeper than that.",
+     "evidence": "index.html:1218 and 1231-1238; slope = 0.607*h/sigma."
+    },
+    {
+     "claim": "Raising the peak reshuffles the sim's rivers. Custom-map rivers start from the highest grid points, so the new summit becomes the first source (1191 m at sampled point 1598,1736) and a new source appears near (1689,1702). The drop rule also removes sources. riverWalk draws from W.rng.gen, so later generation changes too. It stays deterministic.",
+     "evidence": "index.html:1387-1401 and 1284-1335 (rr(R,...) inside riverWalk); `python3 -I code/more.py` printed the before and after source lists, computed with the 120/80/75/75 variant."
+    },
+    {
+     "claim": "W.peak is the global height maximum. It will move from Aura-Hoth to Sus Gimilin, taking a procedurally generated peak name label and the dragon's lair with it. README currently places the dragon in the Aura-Hoth heights.",
+     "evidence": "index.html:1468-1471 (NAME.peak(R)), index.html:952, 3614, 3810, 4603-4608; README.md:6."
+    },
+    {
+     "claim": "The geojson outline is spelled 'Sus Gimilin' with the macron missing on the first i of the last word. It contains the proposed summit, but the massif extends past its southern edge, the line from (1640,1740) to (1560,1750).",
+     "evidence": "maps-site/data/minor-regions.geojson feature 'Sūs Gimilīn' coordinates [[1480,1600],...,[1640,1740],[1560,1750],...]; POLISH.md:1111-1112."
+    }
+   ],
+   "open": [
+    "What counts as 'burying' a printed river? The proposal lets the two printed heads climb the lower flank (about 190-205 m added), as headwaters would. If they must stay under 150 m, use semi-axes 110/70/70/70 with p=1.6 (161 m and 126 m, but a sharper horn, max slope 2.03, about 23 ha of snow).",
+    "Is a slope of about 61 degrees near the summit acceptable in the 3D render and on the contour map? A gentler mountain needs a wider cross axis, which lifts the printed river heads higher.",
+    "Should the peak be named 'Sus Gimilin' (with macrons) in place of the generated NAME.peak? If NAME.peak(R) is no longer called, the RNG stream shifts, so the plan should decide whether to keep the draw and discard it.",
+    "Should the dragon's lair move to Sus Gimilin (W.peak) or stay in the Aura-Hoth heights as README.md:6 says? Keeping it needs a data-driven override.",
+    "Where should the mountain be applied? Options are a runtime add (in decodeEpeshuHF or genTerrain's custom branch) or a re-baked EPESHU_HF PNG. tools/filigree-dem.js reads the raw PNG, so a runtime add would not reach it or any other raw-PNG reader unless they apply the same function.",
+    "Do new sim rivers starting on the summit and on the flank near (1689,1702) look acceptable, given that the print draws none there? Sim rivers already do not follow the print (docs/filigree/research/q10.json:42).",
+    "Should maps-site's baked map art and EPESHU_ART stay unchanged? I assume so, since the print has no relief mark, but it was not checked against any owner ruling."
+   ],
+   "recommendation": "Raise a compact horn whose ridge runs north-east along the lettering, added to the existing heightfield with no RNG.\n\n**Summit and ridge**\n- Summit: atlas (1600,1735), grid (518,475), world about (1578,1074), target 1200 m.\n- Ridge unit vector u = (0.849,-0.529) in atlas x,y (y down), about 32 degrees north of east. The same vector applies in grid and world x,z.\n- Cross vector v = (-0.529,-0.849), pointing north-west.\n\n**Footprint semi-axes (atlas px / m)**\n- North-east along the ridge: 115 / 1294, ending about (1698,1674), short of the coast road.\n- South-west: 75 / 844, ending about (1536,1775).\n- North-west and south-east: 70 / 788 each, edges about (1563,1676) and (1637,1794).\n\n**Formula, per cell**\n- (dx,dy) = cell atlas position minus (1600,1735); s = dx*0.849 - dy*0.529; t = -dx*0.529 - dy*0.849.\n- q = sqrt((s/(s>0?115:75))^2 + (t/70)^2).\n- If q < 1: e = 0.1; rho = (sqrt(q*q+e*e)-e) / (sqrt(1+e*e)-e); h += A*(1-rho)^1.4.\n- A = 1200 - 129.8 = 1070.2 m. Outside q = 1 nothing changes, and the added height reaches zero smoothly at the edge.\n\n**Crest height by distance from the summit (atlas px)**\n\n| Distance | 0 | 15 | 30 | 45 | 60 | 90 | 120 |\n|---|---|---|---|---|---|---|---|\n| North-east | 1200 | 1098 | 919 | 737 | 573 | 301 | 163 |\n| South-west | 1200 | 1002 | 732 | 485 | 281 | 153 | 121 |\n\nThis gives a snow cap above 820 m reaching a little over 30 px north-east and about 20 px south-west. It leaves Perona, Aura-Hoth's summit and the coast untouched, and keeps a low saddle between the two mountains.\n\n**Plan alongside it**\n- Fix the geojson spelling.\n- Set the canon peak name explicitly.\n- Decide where the dragon's lair belongs.\n- Choose one shared place for the height function, so the sim and the DEM tools agree.\n- Expect rivers and later generated content to change, and re-record baselines once.\n\nOptional ridge roughness should come from a pure noise or analytic function, not from W.rng, and must be re-checked against the 1200 m summit and the river heads.\n\nCrops are in /tmp/tmp.ul7wK9Y6fi (core.png, wide.png, ink.png) and the measuring scripts in /tmp/tmp.ul7wK9Y6fi/code. Nothing was written in the repository."
+  }
+ },
+ {
+  "k": "encode",
+  "r": {
+   "facts": [
+    {
+     "claim": "EPESHU_HF_URI is one string literal, `const EPESHU_HF_URI = 'data:image/png;base64,...';`, on index.html line 8136. The line is 638,867 bytes. The URI is 638,842 characters (638,820 of them base64) and decodes to a 479,114-byte PNG with canonical base64. EPESHU_ART_URI is on line 8137.",
+     "evidence": "python3 split of index.html by \\n printed '8136 638867'. `node chunks.js` printed 'HF uriLen 638842 b64 638820 bin 479114 canonical b64 true sha256 4781e82eb1d9...'. index.html:8136-8137."
+    },
+    {
+     "claim": "The PNG is 768x768, 8-bit, colour type 2 (RGB), not interlaced. It has only IHDR, 8 IDAT chunks (65,536-byte pieces, 478,973 bytes in total) and IEND. Row filters are Sub 1, Up 2, Paeth 765. The zlib header is 78da. The B channel is zero in every pixel. There are no gamma or ICC chunks.",
+     "evidence": "`node chunks.js` printed 'IHDR w 768 h 768 depth 8 ct 2 comp 0 filt 0 il 0', 'chunk IDAT 8 x 65536,... total 478973', 'zlib header 78da', 'row filters {\"1\":1,\"2\":2,\"4\":765}'. A node one-liner over the decode printed 'nonzero B 0'."
+    },
+    {
+     "claim": "The format is h = (R*256+G)/32 - 300 m on an N=768 grid. That gives 1/32 m steps and a ceiling near 1,748 m, so 1,200 m fits. The sim loads it by drawing the PNG to a canvas.",
+     "evidence": "index.html:8135 (comment), index.html:8139-8153 (decodeEpeshuHF, `H[i] = (d[i*4]*256 + d[i*4+1])/32 - 300`), index.html:790."
+    },
+    {
+     "claim": "Heights of the raw decode: min -46.03 m (cell 511,135), max 328.1875 m (cell 565,349 = atlas 1649.1,1604.1, Aura-Hōth), mean 49.25 m. Land mean is 133.10 m and the land fraction is 0.506.",
+     "evidence": "`node stats.js`, using the load() of tools/filigree-dem.js, printed 'min -46.03125 ... max 328.1875 [565,349,\"1649.1\",\"1604.1\"] mean 49.25244564480252 landmean 133.0996 landfrac 0.5059'."
+    },
+    {
+     "claim": "Atlas (1600,1735) is grid cell (518,475), index 365318, with h = 129.8125 m. Within atlas box 1575..1625 x 1710..1760 the highest point is only 143.13 m at (1580.31,1716.56). The nearest below-sea cell is 1,342 m from the target.",
+     "evidence": "stats.js printed 'cell 518 475 i 365318 h 129.8125'. `node tools/filigree-dem.js --at 1600,1735` gave {\"h\":129.81}. `--bbox 1575,1710,1625,1760 --min-prom 1` gave hmax 143.13. compact.js printed 'nearest sea cell m 1342'. The cell transform is at tools/filigree-dem.js:6-7."
+    },
+    {
+     "claim": "Node built-ins alone re-encode deterministically. A 24-line proof decodes, re-filters (minimum sum of absolute values over None/Up/Sub/Paeth) and deflates at level 9, Z_FILTERED, memLevel 9. Decoded heights are identical and the filtered scanline stream is byte-identical to the original. Two encodes in one run gave identical bytes.",
+     "evidence": "`node /tmp/tmp.K58C3iV6QC/proof.js` printed 'heights identical; filtered stream identical: true' and '... second run identical: true'. `wc -l proof.js` gave 24."
+    },
+    {
+     "claim": "The re-encoded PNG bytes differ from the current URI: 479,684 bytes against 479,114 (URI +760 characters). The cause is the deflate compressor only, because filters and pixels match. The original was evidently written by a different compressor or build. No tried combination of Node zlib (levels 6-9, all strategies, memLevel 8/9), Python zlib 1.3 (levels 7-9, strategy 0/1) or Pillow 13 with zlib-ng 2.3.3 reproduces it. Pillow as the original writer is only a guess, from the 65,536-byte IDAT size and filter pattern.",
+     "evidence": "proof.js printed 'PNG bytes identical: false 479114 479684'. sweep.js gave 'exact hits []' (orig zlen 478973, best Node L9 479543). pysweep.py gave 'orig 478973 hits []' (closest 479818). pil.py gave False for default, optimize and level 9."
+    },
+    {
+     "claim": "Re-encoded bytes were identical across the three Node builds on this machine (v22.24.0, v22 stock, v24.24.0), which all report the same zlib. Reproducibility on a Node with a different zlib is not guaranteed. The decoded pixels are the stable thing to pin: their RGB sha256 is ecf9e7e6d3a122e425dcbce373f4f6b4da73f875b1b3eda4f8847f42adb21bb1. proof.js also needs zlib.crc32, a recent Node built-in.",
+     "evidence": "`$n sweep.js` for /opt/node22, /opt/node22-stock and /opt/node24 each printed versions.zlib '1.4-02826db' and 'reencoded sha efa2767f8a9fbce3'. final.js printed 'decoded RGB sha256 ecf9e7e6...'."
+    },
+    {
+     "claim": "EPESHU_ART_URI is a 1024x1024 3-component baseline JPEG (145,254 bytes; URI 193,695 characters) of the same atlas window. It draws flat parchment, coasts, rivers, dotted roads, settlement dots and lettering, with no relief or mountain symbols. It already letters SŪS GIMĪLĪN at the chosen place. A new mountain needs no painting there.",
+     "evidence": "`node chunks.js` printed 'JPEG SOF c0 h 1024 w 1024 comps 3'. Visual read of the extracted /tmp/tmp.K58C3iV6QC/art.jpg. index.html:8135 ('Art: same window, for the M-map')."
+    },
+    {
+     "claim": "The art is only an overlay on the M-map, faded in by the Chart button (artT starts at 0). Labels, including W.peak's name, are drawn over it. The default chart and minimap are built from W.H with slope hillshade and snow on rock above 720 m, so they will show the mountain automatically.",
+     "evidence": "index.html:7878 (artT:0), 7881-7933 (buildWorldMap), 7986-7992 (drawFullMap: art, then mapLabels), 8038-8041 (toggle), 7969 (peak label)."
+    },
+    {
+     "claim": "maps-site (the atlas) derives nothing from this heightfield: no hillshade, sea mask or relief layer. Its only 'EPESHU' is a hard-coded map centre, and no relief files exist in maps-site/data. The present readers are the sim itself and the read-only probe tools/filigree-dem.js.",
+     "evidence": "`grep -rn 'EPESHU_HF|hillshade|heightfield|relief' --include=*.js/html/json` outside docs found only index.html, tools/filigree-dem.js, .claude/workflows/*.js and lexicon text. grep on maps-site/index.html matched only lines 1282, 1286 and 1299 (`var EPESHU=[1222,1404]`). `ls maps-site/data`."
+    },
+    {
+     "claim": "Planned or recorded derivations do depend on it. The filigree sheet spec derives relief, contours and heights from the raw decode through filigree-dem.js, and gate G1.11 pins literals such as 328.19 at (1649,1604). The table map's relief bake is not yet built.",
+     "evidence": "docs/filigree/sheet-spec.json:9336; docs/filigree/README.md:269 (relief bake is Job 3 units) and :378 (G1.11); POLISH.md:1126-1131 lists what must be re-recorded."
+    },
+    {
+     "claim": "offline-manifest.json records index.html's byte size (1,246,248) and would need regenerating after the URI changes.",
+     "evidence": "`cat offline-manifest.json`; tools/build-offline-manifest.js:2-3 (--sim writes offline-manifest.json, --check exits 1 if stale)."
+    },
+    {
+     "claim": "Gaussian test with summit 1,200 m at cell (518,475), URI change from 638,842 characters: sigma 300 m gives +18,932; 500 m gives +35,716; 700 m gives +55,324. With deterministic value-noise roughness the figures are +20,960, +43,900 and +79,480. These include the +760 from re-compression.",
+     "evidence": "`node /tmp/tmp.K58C3iV6QC/gauss.js` output lines 'smooth sigma=300m ... delta=18932' through 'rough sigma=700m ... delta=79480'."
+    },
+    {
+     "claim": "A plain Gaussian wider than about 300 m leaks into neighbouring places. At sigma 500 m it raises Perōna by 40.6 m, Kardunash by 40.7 m and Aura-Hōth by 7.4 m, and turns 536 sea cells to land. At 700 m it raises Perōna by 201.5 m and Aura-Hōth by 84.9 m, and turns 5,770 sea cells to land. At 300 m none of that happens beyond +0.1 m, with 627 cells above 1,050 m.",
+     "evidence": "gauss.js output (Perona, Kardunash, Aura-Hoth summit deltas, seaToLand, >1050). Settlement cells are at index.html:8188-8196 and neighbouring lines."
+    },
+    {
+     "claim": "A finite-radius, land-only profile h + (1200 - 129.81)*(1-(r/R)^2)^3 changes nothing outside R and floods or raises no sea. R=1100, 1200 and 1500 m give URI deltas of +25,636, +27,780 and +36,124, with maximum added slope of about 59, 57 and 51 degrees. Nearest settlements are about 1.28 km away (Perōna, Kardunash), so R must be 1,200 m or less to leave their cells untouched.",
+     "evidence": "`node compact.js` output. Cell distances come from index.html settlement gridX/gridZ (Perōna 564,376; Kardunash 446,557) and CELL = 9000/768 (index.html:789-791)."
+    },
+    {
+     "claim": "With R=1200 the whole index.html grows from 1,246,248 to 1,274,028 bytes (+27,780), and gzip -9 size from 759,182 to 779,915 (+20,733). The maximum becomes 1,200.34 m at cell (517,474), and the Aura-Hōth cell stays 328.1875 m.",
+     "evidence": "`node final.js` printed 'uri 638842 -> 666622 index bytes 1246248 -> 1274028 gzip9 759182 -> 779915', 'max 1200.34375 517 474 Aura cell 328.1875'. Nothing in the repo was written."
+    },
+    {
+     "claim": "Raising the mountain moves the sim's single named peak and the dragon's lair from Aura-Hōth to the new summit. W.peak is the highest cell of W.H and gets a generated name from NAME.peak(R), not 'Sūs Gimīlīn'. Aura-Hōth is not named in the sim today except in a code comment.",
+     "evidence": "index.html:1469-1471 (W.peak = argmax, NAME.peak(R)), 3614 (label), 3810 (dragon lair), 4589-4608 (lair mesh), 8134 (only 'Aura-H' mention found by grep)."
+    },
+    {
+     "claim": "Height thresholds will also act on the massif: rock biome above 620 m or slope above 0.85, no trees above 780 m, snow tint from 820 m reaching 0.9 strength at 1,050 m, and a site filter excluding land above 420 m.",
+     "evidence": "index.html:1508, 2276, 2793-2797, 1572."
+    },
+    {
+     "claim": "Side note: the mktemp folder also holds files this research did not create (an.js, base.json, cmp.js, run.js, v115.json), so something else on the machine is writing there. None of the results above use them.",
+     "evidence": "`ls -la --time-style=full-iso /tmp/tmp.K58C3iV6QC` showed them with mtimes 06:50-06:51 UTC 2026-12-28."
+    }
+   ],
+   "open": [
+    "Footprint and shape: what radius, and a plain dome or a ridged massif stretched along the lettering (1593,1737)-(1712,1663)? Roughness and elongation were not fully explored, and elongation toward the north-east approaches Aura-Hōth and Perōna.",
+    "Should W.peak be named 'Sūs Gimīlīn' through CUSTOM_MAP_DATA (still consuming the NAME.peak draw so the random stream is unchanged), and is it acceptable that the dragon's lair moves there? Should Aura-Hōth then get its own label?",
+    "If W.peak is labelled Sūs Gimīlīn, it will sit over the painted lettering when the art overlay is on. Should the label be suppressed in that view?",
+    "Is 'about 1,200 m' meant as exactly 1,200 at cell (518,475), or may the local maximum sit a cell or so away, as measured (1,200.34 at 517,474)?",
+    "The sim-level effects (rivers, biomes, roads, settlement fingerprints) were not measured: no browser run was made in this research.",
+    "The original PNG encoder is unidentified, so the first regeneration will rewrite every IDAT byte of line 8136. Is that acceptable as a one-time churn?",
+    "Byte reproducibility was tested only on this Linux machine's Node builds, which share one zlib."
+   ],
+   "recommendation": "Bake the mountain into EPESHU_HF_URI rather than adding it at run time, so that the sim, tools/filigree-dem.js and the later table-map and street readings all see the same ground.\n\n1. Write a small committed Node tool, built from proof.js, that does the decode, edit and re-encode.\n2. Pin its input by the decoded-RGB sha256 so it cannot add the massif twice. Record the output's pixel sha256 and do not rely on PNG bytes matching across zlib builds.\n3. Use a finite-radius, land-only profile written in u² = d²/R² with (1-u²)³. It needs no exp, hypot or random calls, so the pixels are exact on any engine. Start at R of about 1,100-1,200 m (URI about +26 to +28 KB). Avoid a plain Gaussian with sigma of 500 m or more.\n4. If a more natural ridge is wanted, add seeded integer-hash roughness that fades to zero at the rim and summit, and re-measure.\n5. Leave EPESHU_ART_URI unchanged.\n6. In the same item, name W.peak 'Sūs Gimīlīn' for the Epēshu realm, fix the geojson spelling, regenerate offline-manifest.json, and re-record the dependent baselines and DEM readings listed at POLISH.md:1126-1131.\n7. Verify in the browser that the rivers, roads, dragon lair and snowcap look right."
+  }
+ }
+]

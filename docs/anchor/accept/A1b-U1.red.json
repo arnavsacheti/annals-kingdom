@@ -1,0 +1,26 @@
+{
+  "unit": "A1b-U1",
+  "accept_sha256": "d7f2d6b1dbf158bf7f43aa5620bffc02f261942e6a148994b1e538945e6a9581",
+  "mobile_accept_sha256": null,
+  "expected_output_sha256": "460f34b27256ce972f7777ac11658ff1692a6389daf853a84bdab55c9e81f95b",
+  "red": {
+    "pass": false,
+    "targets": [
+      "roads.missing_measures",
+      "G0-12_reproduction_rel_delta",
+      "anchor-measure.write_vs_expected_bytes_differ"
+    ],
+    "failing": [
+      "roads.missing_measures",
+      "G0-12_reproduction_rel_delta",
+      "anchor-measure.write_vs_expected_bytes_differ"
+    ],
+    "identity_failing": []
+  },
+  "rehearsal": {
+    "pass": true
+  },
+  "declared": [],
+  "surplus_keys": 0,
+  "notes": "Tool unit (serves nothing, no mobile file). Red: the accept file scored on one FULL anchor-measure capture of the current tree (tool sha 26a62219..., taken once 2026-12-28 09:14-09:34Z with --ref docs/anchor/captures/A1b-U1-before.anchor.json and reused for A1b-U1..U3; the three before-captures compare n = 0 with each other) plus the tools capture {anchor-measure.self_test_exit: 0 (the current tool --self-test exits 0, so that check holds before and is not a target), anchor-measure.write_vs_expected_bytes_differ: 3 (every \"reproduce\" output of the expected record counts as differing)}: it fails on exactly the targets; the accept file has no identity check. Rehearsal: a copy of the tree without .git; nothing applied (every output of the expected record is \"reproduce\", README section 7); one full capture from inside the copy with its own tool (10:08-10:31Z, compare n = 0 against the red capture, reused for the three units), the tools capture written by hand (self_test_exit 0, write_vs_expected_bytes_differ 0, T1) and the unit keys at passing values in <copy>/A1b-U1-rehearsal.probes.json (the probe_registry route); the three captures were disjoint and the score passed."
+}

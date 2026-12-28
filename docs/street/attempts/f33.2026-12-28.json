@@ -1,0 +1,141 @@
+{
+  "qid": "f33",
+  "claims": [
+    {
+      "id": "f33-c01",
+      "text": "Method: the probe's --views run exited 0 with no infra error and no console errors (index_sha 46046ef0520f, tool_sha 613f11a5e721) and reported SV1..SV8 at clock day 194.4. The temp facts script used the same server, camera rule, frozen x,z and settle, also at clock day 194.4 with no console errors. Reach is SB-02's r = 1.5*R + 30 m.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-fil && NODE_PATH=/opt/node22/lib/node_modules node tools/street-probe.js --views docs/street/gates/views.json --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr :: exit 0; printed infra_error \"\", console_errors [], index_sha 46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00, tool_sha 613f11a5e721084e834681dbdf00bef37f3ce4e6c0bdb5b177777fad88841b5f; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed clock_day 194.4 for SV1..SV8 and console_errors []"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c02",
+      "text": "Epēshu's drawn ring is not closed. The s.wall outline has 17 vertices; the 55 WALL pieces lie on 8 edges (0, 2, 3, 4, 5, 14, 15, 16); the 10 TOWER pieces stand on vertices 14..16 and 0..6; edge 1 is the gate gap; edges 6..13 (the side with water vertices 7..13) carry no wall. Vertex distances from the centre run from 156.84 to 283.03 m, so parts of the ring lie outside s.R = 265 m.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed for SV1 ring {vertices 17, towers 10, wall_pieces 55, water_vertices [7..13], edges_with_wall 8, edges_without_wall [1,6,7,8,9,10,11,12,13], vertex_radius_min 156.84, vertex_radius_max 283.03}; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33b.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (the same module; one cold load of SV1, then page.evaluate over s.wall and the eight frozen x,z) :: printed drawn_edges [0,2,3,4,5,14,15,16], towers_at [0,1,2,3,4,5,6,14,15,16]"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c03",
+      "text": "(a) Focus distance to Epēshu's centre (-2516.95, -2528.68) against s.R = 265 m: SV1 15.00 in; SV2 270.95 OUT (by 5.95); SV3 83.22 in; SV4 3510.12 out; SV5 0.00 in; SV6 131.40 in; SV7 not applicable (seed tamar1374 has no Epēshu); SV8 177.55 in.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed dist_centre/within_sR SV1 15/true, SV2 270.95/false, SV3 83.22/true, SV4 3510.12/false, SV5 0/true, SV6 131.4/true, SV7 a.epeshu null, SV8 177.55/true, sR 265"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c04",
+      "text": "(a) SV1, SV5 and SV6 are inside the ring on both readings of its open side (closed along the unbuilt s.wall vertices, or by the straight chord from tower vertex 6 to tower vertex 14). Distance to the full s.wall outline (inside): SV1 143.38 m, SV5 155.52 m, SV6 60.13 m; margin to the chord: SV1 9.46 m, SV5 17.61 m, SV6 61.84 m. For SV1 and SV5 the nearest outline edge is an unbuilt sea-side edge; the nearest edge carrying wall is 143.57 m and 156.84 m away.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33b.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (the same module; one cold load of SV1, then page.evaluate over s.wall and the eight frozen x,z) :: printed SV1 inside_arc_and_chord true, to_chord 9.46, line 143.384 (edge 13), drawn_edge_dist 143.567; SV5 true, 17.612, 155.523 (edge 9), 156.839; SV6 true, 61.842, 60.126 (edge 14), 60.126; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: inside_ring true for SV1, SV5, SV6"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c05",
+      "text": "(a) SV3 has no single answer: it is inside the full s.wall polygon (74.95 m from the outline, on an unbuilt edge) but outside the built arc closed by its chord (65.60 m beyond the chord). The nearest edge that carries wall is 169.34 m away.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33b.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (the same module; one cold load of SV1, then page.evaluate over s.wall and the eight frozen x,z) :: printed SV3 inside_arc_and_chord false, to_chord 65.604, line 74.951 (line_edge 9), drawn_edge_dist 169.338; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: SV3 inside_ring true, nearest_edge_has_wall false"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c06",
+      "text": "(a) SV4 and SV8 are outside the ring on both readings: SV4 by 3236.38 m; SV8 by 12.09 m from the s.wall outline (edge 11, unbuilt) and 165.19 m from the nearest edge carrying wall. SV7 has no Epēshu ring.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33b.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (the same module; one cold load of SV1, then page.evaluate over s.wall and the eight frozen x,z) :: printed SV4 inside_arc_and_chord false, line 3236.382; SV8 false, line 12.093 (line_edge 11), drawn_edge_dist 165.19; NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: SV8 inside_ring false, signed_dist_to_wall_line 12.09; SV7 a.epeshu null"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c07",
+      "text": "(a) SV2's signed distance to the wall line is 0.00 m: the focus is the midpoint of the 102.34 m gate edge (edge 1), where no wall is drawn, so it is on the line, neither inside nor outside (the script's ray test returned 'outside' on this boundary point and is not meaningful there). Its flanking tower vertices are 51.17 m away; the nearest drawn wall or tower mesh triangle is 47.60 m away, inside the 120 m reach. The two edge vertices are 283.03 and 268.25 m from the centre, so both ends of this gate edge and its midpoint lie beyond s.R.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed SV2 signed_dist_to_wall_line 0, gate_edge {i 1, len 102.34, a [-2253.03,-2426.44], b [-2318.71,-2347.97], tower_at_a true, tower_at_b true}, nearest_drawn_wall_tri 47.6, meshHi_visible true; vertex radii = hypot(a or b minus centre [-2516.95,-2528.68]) = 283.03, 268.25"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c08",
+      "text": "(b) SV7 river: the drawn river ribbon (W.riverMeshes[3], visible, floodF 0) comes to 74.67 m from the focus, INSIDE the 75 m reach by 0.33 m, while the nearest river waterMask cell is 82.97 m (outside). A downward ray at that nearest ribbon point hits the ribbon first (y 84.02), so it is not buried. The water vertex shader moves only y, so the horizontal extent is the mesh's.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed SV7 river {reach 75, floodF 0, meshes[0] {i 3, visible true, tri_dist 74.67, vertex_dist 74.67}, nearest_waterMask_river_cell 82.97, nearest_exposed_sample {dist 74.67, x -3171.16, z -1235.12, y 84.02}}; index.html :: wp.y += (w1*0.5 + w2*0.4 + w3*1.3) * uAmp;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c09",
+      "text": "The river margin depends on state: riverGeo widens the ribbon with the flood factor (wMul = 1 + floodF*0.55) and rebuildRivers rewrites the live mesh, so the 0.33 m figure holds for floodF 0 at this view only.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html :: const wMul = 1 + (floodF||0)*0.55;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c10",
+      "text": "(b) SV7 bridge (W.bridges[0], span 33.19 m): the drawn deck, parapets and piers in roadsMesh come to 69.15 m from the focus, INSIDE the 75 m reach (centreline 72.30 m, midpoint 88.86 m). The drawn stone runs 3 m past each end of the span and 3.1 m to each side.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed SV7 bridge {reach 75, i 0, span_len 33.19, centreline_dist 72.3, mid_dist 88.86, drawn_tri_dist 69.15, stone_tris 50, along [-3,36.19], half_width 3.1, roads_visible true} (triangles selected by PAL.bridge colour ratio within the span's box)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c11",
+      "text": "(b) SV3 crowd: there is no drawn crowd to measure (ANNALS.street is undefined and the only agent kinds are caravan and cog). The subject is a rule distance: focus 83.22 m from the centre against 0.30*s.R = 79.5 m, failing by 3.72 m. The ward disc, which is a rule area and not geometry, comes to 3.72 m from the focus. The nearest drawn market stall (one of 11, all reaching into the ward) is 58.33 m from the focus and 23.2 to 26.3 m from the centre, well inside the 930 m view reach.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed SV3 crowd {reach 930, ward_radius 79.5, focus_from_centre 83.22, focus_to_ward_disc 3.72, street_namespace undefined, agent_kinds [caravan,cog], stalls 11, nearest_stall {from_focus 58.33, from_centre_min 23.2, from_centre_max 26.3, tris 76}, stalls_touching_ward 11, meshHi_visible true}"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c12",
+      "text": "(b) SV2 Kohabron label: drawn in this frame (opacity 1, on screen at NDC -0.17, 0.66); its 47 x 14 px box, taken as a camera-facing card at the anchor's depth (0.1956 m per px at 1280x720), comes to 117.64 m horizontally from the focus, INSIDE the 120 m reach (anchor 118.37 m, also inside). The pixel box was measured with web fonts blocked by the probe.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "NODE_PATH=/opt/node22/lib/node_modules node /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr/run/f33.js /tmp/claude-0/s/848456082722/scratchpad/wt-fil /tmp/claude-0/s/848456082722/scratchpad/f33.6vRKqr (temp script: tools/street-probe.js loaded as a module with REPO pinned and main() removed, so serve/launch/open/aim are the probe's own; SV1..SV8 from docs/street/gates/views.json, one cold load each, aim + settle, then one page.evaluate) :: printed SV2 label {reach 120, anchor_dist 118.37, opacity 1, ndc [-0.17,0.66], depth 165.89, box_px [47,14], m_per_px 0.1956, billboard_min_horiz 117.64, viewport [1280,720]}"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "f33-c13",
+      "text": "Of the four margins, drawn extent changes only one verdict: the SV7 river moves from out (cell 82.97 m) to in (ribbon 74.67 m). The SV7 bridge (69.15 m) and SV2 Kohabron (117.64 m) stay in; the SV3 crowd cannot be decided by drawn geometry and stays out under the centre rule. SB-50 as written measures water at waterMask cells and excludes footprint extents, so using the drawn river would be a rule change, not a re-reading.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "docs/street/street-bible.md :: water at its nearest W.waterMask cell. Footprint extents and whether the subject is on screen are not used"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "f33-c14",
+      "text": "No run wrote to the repo: the probe was given no --out or --shots and the temp scripts print to the temp dir. A sha256 list of every file outside .git taken before and after all runs differs by one added file, docs/street/research/f31.json, which none of these runs has a code path to write (another job's output).",
+      "evidence": {
+        "kind": "computed",
+        "ref": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-fil && find . -type f -not -path './.git/*' -print0 | sort -z | xargs -0 sha256sum (before and after), then diff :: printed only \"> 91b6b11794e32ca4e81bada2e0c4506b4929e0e627260dcedb4ae1d4b91129cc  ./docs/street/research/f31.json\""
+      },
+      "confidence": "high"
+    }
+  ],
+  "gaps": [
+    "The open sea side of Epēshu's ring has no drawn wall, and no rule in the question or SB-50 says how to close it, so 'inside the ring' for SV3 is undetermined (inside the s.wall polygon, outside the arc plus chord); a ruling is needed if the ring is ever used as a subject test.",
+    "The SV3 crowd has no drawn extent today (no crowd geometry exists); where Street 3 will actually place figures, and whether any figure would be in frame, was not measured.",
+    "Whether the measured river, bridge and label points are inside the camera frame or unoccluded from the frozen camera was not measured, except that the Kohabron label is on screen; SB-02 counts a subject on screen or not.",
+    "The Kohabron box size uses the fallback font (web fonts are blocked by the probe) and the 1280x720 probe viewport; another font or viewport would change the 117.64 m figure slightly (the anchor itself is inside at 118.37 m).",
+    "Only the focus was tested against s.R and the ring; which individual Epēshu buildings' drawn footprints straddle s.R = 265 m (the 'within s.R' part of marble_facade's subject) was not measured.",
+    "All figures hold at clock day 194.4 after one cold load with simDays to view day 120; wall pieces can burn or be removed and the river widens in flood on other days."
+  ],
+  "date": "2026-12-28",
+  "summary": "SV2 is the only Epēshu town focus beyond s.R (270.95 m) and lies exactly on the wall line in the open gate gap; SV1, SV5 and SV6 are inside the ring, SV4 and SV8 outside, SV3 depends on how the unwalled sea side is closed, and SV7 has no Epēshu. By drawn geometry the SV7 river (74.67 of 75 m), SV7 bridge (69.15 of 75 m) and SV2 Kohabron label (117.64 of 120 m) are inside reach, so only the river verdict changes. The SV3 crowd has no drawn extent and still fails the 79.5 m centre rule by 3.72 m."
+}

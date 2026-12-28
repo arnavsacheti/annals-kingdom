@@ -1,0 +1,192 @@
+{
+ "qid": "f22",
+ "claims": [
+  {
+   "id": "f22-c01",
+   "text": "(a) Gate data: buildTownWall (index.html:2005) marks, for each road entry, the wall edge whose midpoint bearing is nearest, keeps that edge index in a local gateEdges set and pushes the entry bearing into s.gates (index.html:2027-2038).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(best>=0 && !gateEdges.has(best)){ gateEdges.add(best); s.gates.push(ea); }"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c02",
+   "text": "(a) Today a gate is drawn only as a gap: buildTownWall skips every gate edge when it chains the WALL pieces (index.html:2047-2048), and buildSettlementMeshes (index.html:3410-3420) draws the pieces that exist. The opening gets no arch, lintel, leaf, door or lamp.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: if(gateEdges.has(i)) continue;"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c03",
+   "text": "(a) TOWER pieces stand at every dry wall vertex (index.html:2043-2045), so a gate gap is flanked by towers only where its two end vertices are dry.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: for(let i=0;i<nV;i++){                         // towers stand at every dry vertex (flank the gates too)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c04",
+   "text": "(a) Each TOWER archetype does carry a door quad (index.html:3216) and three window slits, the top one with a night-glow phase (index.html:3217). These belong to the tower, not to the gate opening, and the tower's yaw is random (rr(R,0,6.2832), index.html:2045), so they do not reliably face the gate.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: for(let i=0;i<3;i++) gbWindow(gb, 0, 3+i*2.4, r, 0.35, 0.8, 0, 1, i===2?rr(rng,0.2,1):0);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c05",
+   "text": "(a) The only reader of s.gates is buildWalls (index.html:3270, read at 3278), which would draw two cylinder towers, cone roofs and a lintel box (3289-3295; no leaves). buildWalls has no caller, so none of that geometry is drawn.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -nE '\\.gates\\b|buildWalls' index.html -> 2028 (s.gates = []), 2038 (push), 3270 (definition only), 3278 (s.gates.forEach)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c06",
+   "text": "(a) The gate site is produced by generation or sim growth, not by rendering: genBuildings calls buildTownWall at the forge (index.html:2205, stream W.rng.gen) and tickLandmarks calls it in sim time (index.html:5850, stream W.rng.hist).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: buildTownWall(s, R, true);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c07",
+   "text": "(b) aGlow is a per-vertex attribute filled from gb.g by gbTri (index.html:1042) via gbWindow's glowPhase argument (index.html:1123-1133) and written as a BufferAttribute in gbToGeometry (index.html:1152). The terrain mesh writes zeros (index.html:2827).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: g.setAttribute('aGlow', new THREE.Float32BufferAttribute(gb.g, 1));"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c08",
+   "text": "(b) The scale is the uniform uNightG (SH.uNightG, index.html:994), not a define. patchWorldMaterial (index.html:996) adds emissive (1.0,0.70,0.38)*uNightG*flick*1.35 where vGlow>0.01 (index.html:1026-1028); aGlow gates the term and sets the flicker phase, not its brightness.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: '  totalEmissiveRadiance += vec3(1.0, 0.70, 0.38) * (uNightG * flick * 1.35);\\n'+"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c09",
+   "text": "(b) The literal that feeds the glow is night, not darkHour: in updateSkyAndLight (index.html:6501), line 6535 computes night and line 6536 writes it to SH.uNightG.value.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const night = clamp01(-sunElev/0.10);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c10",
+   "text": "(b) darkHour never reaches the glow and cannot overlap it: darkHour carries clamp01(sunElev*6), which is zero for sunElev<=0, while night = clamp01(-sunElev/0.10) is zero for sunElev>=0. No existing window is lit by the night term at any instant of the dark hour.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "index.html:6531 and 6535: for all sunElev, min(clamp01(sunElev*6), clamp01(-sunElev/0.10)) = 0"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c11",
+   "text": "(b) darkHour is a local const of updateSkyAndLight (index.html:6531); its only readers are the light dimming (6554) and the sky tint (6599-6600). Street code cannot read it without a declared hook or a recompute from _sunDir and _tamarDir (SB-19).",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c12",
+   "text": "(b) darkHour is render state: it is computed in updateSkyAndLight, called once per rendered tick (index.html:7798), from renderTod (advanced by dt at 7766; also reset at 7682 and set by ANNALS.tod at 8123). No generation or sim function names it.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: updateSkyAndLight(nowMs/1000);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c13",
+   "text": "(b) Its inputs include the eased season weights W.sv (index.html:6504-6513), which read W.clock.day and ease on the wall-clock nowSec, so darkHour is presentation only and seeded generation must not use it. W.sv is read nowhere outside updateSkyAndLight.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const kS = 1 - Math.exp(-Math.max(0, nowSec - (W.svLast||nowSec))/5);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c14",
+   "text": "(c) None: there is no PointLight, SpotLight, RectAreaLight or Sprite anywhere. The scene's lights are one HemisphereLight (index.html:7627) and two DirectionalLights (7629 sun, 7638 fill).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -cE 'PointLight|SpotLight|RectAreaLight|Sprite\\b|SpriteMaterial' index.html -> 0; grep -nE 'THREE\\.(HemisphereLight|DirectionalLight)' index.html -> 7627, 7629, 7638"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c15",
+   "text": "(c) The probed scene's object census agrees: DirectionalLight 2, HemisphereLight 1, Points 1 (the precipitation), Mesh 139, Group 1, Object3D 2, Scene 1, with no point light or sprite.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/research/q01.json#objects_by_type"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c16",
+   "text": "(c) No lamp object exists. The only emissive lamp-like thing is the window glow term in the shared world shader (index.html:1025-1029), lit at night only. Fire flames are unlit MeshBasicMaterial cones (index.html:5414), not lamps or light sources.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const fm = new THREE.MeshBasicMaterial({color: 0xff8c30, transparent: true, opacity: 0.9, depthWrite: false});"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c17",
+   "text": "(d) Recommendation: the dark-hour lamp class (gate lamps and near-facade lit windows, SB-18/SB-20) is state sim-read (a render read of darkHour), with sim_source = the darkHour literal at index.html:6531. The street reads it each frame on its own material and never writes uNightG.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f22-c18",
+   "text": "(d) sim-read fits and keyed-render does not supply a literal: the bible defines sim-read as sim or shipped render state that the street reads and never writes, with the sim_source literal as its source; a keyed-render class's source is its key st:<class>:<id>:day. Lamp geometry or lit-window choice that needs randomness should draw from the host class's keyed stream (town_gate or facade_detail), so the lamp class itself draws nothing.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/street-bible.md#'## Determinism (states, keys, debts)' and the source-column rule at lines 69-70"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "f22-c19",
+   "text": "(d) The town_gate leaf position (shut while darkHour > 0) is a render-state read (sim-read, per frame, after the updateSkyAndLight call at index.html:7798, eased per SB-19). It is distinct from the gate site, which is seeded-gen: s.gates, pushed at index.html:2038. The bible's single town_gate row (state seeded-gen, two literals) mixes the two and can be split along that line.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: s.gates = [];"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "f22-c20",
+   "text": "(d) The current town_gate class entry is state seeded-gen with sim_source holding both the s.gates push literal and the darkHour literal.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/street/street-bible.json#classes[id=town_gate]"
+   },
+   "confidence": "high"
+  }
+ ],
+ "gaps": [
+  "No rule yet says which near-facade windows light at the dark hour (all aGlow>0 quads, or a keyed subset) or where gate lamps mount. This is a Street 2 design choice, not readable from code.",
+  "No browser still was taken for this question; the gate findings are static reads of index.html (q01 records that the SV2 still shows open ground between towers).",
+  "Whether the Street 1/2 gate checks accept a sim-read class that adds new geometry was not tested against the workflow checkers."
+ ],
+ "summary": "A gate today is only an omitted wall edge (flanking towers carry their own door and one night slit; buildWalls is dead code), and there is no point light, sprite or lamp object. Window glow follows night = clamp01(-sunElev/0.10) through uNightG and is zero whenever darkHour is non-zero. A dark-hour lamp class should be sim-read citing the darkHour literal (index.html:6531), and town_gate's leaf state (sim-read) should be split from its seeded-gen s.gates site.",
+ "date": "2026-12-28"
+}

@@ -1,0 +1,263 @@
+{
+  "date": "2026-12-27",
+  "sid": "s08",
+  "fragment": {
+    "/caps": {
+      "SV1": {
+        "on": {
+          "calls": 52,
+          "tris": 1186726,
+          "objects": 214,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 600000
+        }
+      },
+      "SV2": {
+        "on": {
+          "calls": 55,
+          "tris": 1281036,
+          "objects": 214,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 600000
+        }
+      },
+      "SV3": {
+        "on": {
+          "calls": 40,
+          "tris": 1080487,
+          "objects": 179,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 300000
+        }
+      },
+      "SV4": {
+        "on": {
+          "calls": 61,
+          "tris": 1498896,
+          "objects": 211,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 600000
+        }
+      },
+      "SV5": {
+        "on": {
+          "calls": 38,
+          "tris": 1057823,
+          "objects": 147,
+          "quads_per_frame": 0,
+          "built_tris_per_frame": 0,
+          "resident_tris": 0
+        }
+      },
+      "SV6": {
+        "on": {
+          "calls": 52,
+          "tris": 1186726,
+          "objects": 214,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 600000
+        }
+      },
+      "SV7": {
+        "on": {
+          "calls": 55,
+          "tris": 1601344,
+          "objects": 190,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 600000
+        }
+      },
+      "SV8": {
+        "on": {
+          "calls": 38,
+          "tris": 1036726,
+          "objects": 182,
+          "quads_per_frame": 6,
+          "built_tris_per_frame": 150000,
+          "resident_tris": 300000
+        }
+      },
+      "SV9": {
+        "on": {
+          "calls": 112,
+          "tris": 1788719,
+          "objects": 147,
+          "quads_per_frame": 0,
+          "built_tris_per_frame": 0,
+          "resident_tris": 0
+        }
+      }
+    },
+    "/probe": {
+      "flags_added": [
+        "--hash-table",
+        "--queue-hash",
+        "--phone",
+        "--class",
+        "--cpu",
+        "--tidings",
+        "--sky",
+        "--fog-pairs"
+      ],
+      "api": [
+        "on",
+        "set",
+        "stats",
+        "settledHash",
+        "queueHash",
+        "parseHash",
+        "pinDegrade"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "s08-01",
+      "text": "With the street layer on, at the desktop class, every frozen view SV1 to SV9 reads at or under its /caps entry in calls, tris, objects, quads_per_frame, built_tris_per_frame and resident_tris. The figures are whole-number counts under the virtual clock, never wall-clock times.",
+      "traces": [
+        "SB-38"
+      ]
+    },
+    {
+      "id": "s08-02",
+      "text": "Far quiet: SV5 and SV9 with the layer on equal the street-off reading of the same build in calls, tris, geometries, textures and objects, and read 0 for quads_per_frame, built_tris_per_frame and resident_tris after a cold load. At R >= 2200 no street object is attached to the scene, and no street pool, geometry or material is made before a piece first needs it.",
+      "traces": [
+        "SB-04",
+        "SB-38"
+      ]
+    },
+    {
+      "id": "s08-03",
+      "text": "With the layer off, every view equals the street-off reference exactly, stats().objects is 0, nothing is queued or built, and the keys of ANNALS.stats() are unchanged. Street figures are reported only under ANNALS.street.",
+      "traces": [
+        "SB-02",
+        "SB-33",
+        "SB-38"
+      ]
+    },
+    {
+      "id": "s08-04",
+      "text": "quads_per_frame and built_tris_per_frame are the largest number of quad jobs started, and of street triangles built, in any one frame from camera placement to the end of the settle. resident_tris is the triangles held by all built street pieces, drawn or not, at the settled frame.",
+      "traces": [
+        "SB-08",
+        "SB-09",
+        "SB-38"
+      ]
+    },
+    {
+      "id": "s08-05",
+      "text": "The build queue obeys both the view figure in /caps and the device class budget, so the lower of the two binds. When a piece would pass the resident limit and nothing can be evicted, the coarse piece stays drawn and the refused job does not count as pending.",
+      "traces": [
+        "SB-08",
+        "SB-09"
+      ]
+    },
+    {
+      "id": "s08-06",
+      "text": "Every device class is measured. A class other than desktop adds no more than the view's tier allowance over its own street-off reading of the same view, stays within that class's calls_cap, tris_cap, max_jobs_frame, tri_cap_frame and resident_bytes, and leaves the far views identical to its street-off reading.",
+      "traces": [
+        "SB-38",
+        "SB-39",
+        "SB-42"
+      ]
+    },
+    {
+      "id": "s08-07",
+      "text": "Counts are the only sandbox evidence of cost. The desktop default flip waits for the owner's desktop device run and the phone flip for the owner's separate real-phone run; neither run stands in for the other.",
+      "traces": [
+        "SB-39"
+      ]
+    },
+    {
+      "id": "s08-08",
+      "text": "ANNALS.street exists as soon as the STREET block has loaded, on or off, and has the members on, set, stats, settledHash, queueHash, parseHash and pinDegrade.",
+      "traces": [
+        "SB-33"
+      ]
+    },
+    {
+      "id": "s08-09",
+      "text": "Reading on, stats, settledHash, queueHash or parseHash builds nothing, moves nothing, draws from no seeded stream, reads no wall clock and writes no sim field.",
+      "traces": [
+        "SB-14",
+        "SB-15"
+      ]
+    },
+    {
+      "id": "s08-10",
+      "text": "stats().pending counts quad jobs still to be started plus pieces whose ease is below 1; a settled view reads 0 within its settle frames.",
+      "traces": [
+        "SB-05",
+        "SB-08"
+      ]
+    },
+    {
+      "id": "s08-11",
+      "text": "settledHash() is a function of what the layer draws in the current frame only: two runs with the same seed, sim day, camera and device class give the same string, whatever pieces the cache holds out of sight.",
+      "traces": [
+        "SB-13",
+        "SB-14",
+        "SB-16"
+      ]
+    },
+    {
+      "id": "s08-12",
+      "text": "queueHash() is a function of the sim day and the caravans alone: after the same presentation time at 30 and at 60 virtual frames a second it gives the same non-empty string.",
+      "traces": [
+        "SB-20",
+        "SB-22"
+      ]
+    },
+    {
+      "id": "s08-13",
+      "text": "parseHash(hash) runs the same anchored expressions that boot and the hash-change listener run, on the string given, and changes neither the address nor the world.",
+      "traces": [
+        "SB-34"
+      ]
+    },
+    {
+      "id": "s08-14",
+      "text": "pinDegrade(n) holds the ladder rung, the last-seen rung and degradeStep together at n, through frames and through a forge, until pinDegrade(null) releases them.",
+      "traces": [
+        "SB-32",
+        "SB-42"
+      ]
+    },
+    {
+      "id": "s08-15",
+      "text": "Every measured view pumps its full 600 frames with the layer on as with it off, so that both readings are taken at the same virtual time.",
+      "traces": [
+        "SB-16",
+        "SB-38"
+      ]
+    },
+    {
+      "id": "s08-16",
+      "text": "The measuring tool is extended, never broken: each existing flag and output field keeps its meaning, the added flags are those in /probe/flags_added, and views, baseline and fingerprints stay as they are.",
+      "traces": [
+        "SB-38",
+        "SB-39"
+      ]
+    },
+    {
+      "id": "s08-17",
+      "text": "A forge releases every street geometry and instanced buffer, so the geometry count after a reseed round trip returns to what it was before.",
+      "traces": [
+        "SB-09"
+      ]
+    },
+    {
+      "id": "s08-18",
+      "text": "Street shadow casters are reported in stats().shadow_casters, apart from calls and tris, which leave out the shadow pass.",
+      "traces": [
+        "SB-38"
+      ]
+    }
+  ]
+}

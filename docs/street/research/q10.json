@@ -1,0 +1,179 @@
+{
+ "qid": "q10",
+ "date": "2026-12-27",
+ "claims": [
+  {
+   "id": "q10-c01",
+   "text": "No notices sample is committed. maps-site/data/ holds no notices file, maps-site/notices/ (the contracted path maps-site/notices/sample.json) does not exist, tools/filigree-notices.js does not exist, and neither index.html nor maps-site/index.html contains 'annals-notices' or 'notices'. The schema below is a written contract only, not a shipped format.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "ls maps-site/data maps-site/notices tools; grep -nE 'annals-notices|notices' index.html maps-site/index.html maps-site/sw.js (no match)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c02",
+   "text": "docs/filigree/sheet-spec.json has no /contracts key. The contract is under /notices and rules S-s04-12..14 and S-s04-24..33 (prose in docs/filigree/spec/s04.md section 7). Its gate record docs/filigree/gates/2-plan.json (2026-12-26) reads pass:false, so treat the contract as not yet ratified. Read at sha256 13246378708e87fe088d604a081b60cd1367f3256238853f875b73dad59290ed.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "python3 -c \"import json;print(list(json.load(open('docs/filigree/sheet-spec.json'))))\"; docs/filigree/gates/2-plan.json#pass; sha256sum docs/filigree/sheet-spec.json"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c03",
+   "text": "File object: {schema:'annals-notices/1', date (ISO day written, never shown), made:'snapshot'|'dm', seed:'epeshu'|null, sim_days:int|null, cried_ab:int (the file's own A.B. day), notices:[...]}. Limits: 256 KB (max_bytes 262144), JSON.parse only, at most 200 notices, each checked alone (a bad one is dropped), strings set only via textContent, nothing written to the console.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/file, /notices/checks"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c04",
+   "text": "Notice object: required id (^[a-z0-9_-]{1,40}$, unique), kind, voice, start_ab, end_ab (int >= start_ab, or null = until further word), geom; optional place (<=60), text (<=280), way (<=60), detour (LineString|null). geom is Point, LineString (2-200 vertices), Polygon (one closed ring, 4-200) or null, in atlas px (0..4390 x 0..2188, origin top left, y down). Voices: levy_master, innkeeper, old_local, gate_watch, herald.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/notice, /notices/voices"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c05",
+   "text": "Shut-ways kinds (layer shut_ways): flooded_ford, rockfall_pass, plague_gate, war_gate, hunger_gate, bandit_road. A shut way names the way, the shut stretch (geom) and the detour; a bandit_road with no detour reads 'no way round is known'.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/filigree/spec/s04.md :: | `shut_ways` | `flooded_ford` (flooded ford), `rockfall_pass` (rockfall on the pass)"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c06",
+   "text": "Muster-days kinds (layer muster_days): levy_muster, army_afield, bandit_hold, dragon_flight, dark_hour. There is no muster-day or shut-way type beyond the kind enum: the kind alone decides the layer.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/kinds"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c07",
+   "text": "Dates are integer A.B. days, (year-1)*360 + day of year, so sim day d = 494280 + d (year floor(ab/360)+1, season floor((ab mod 360)/90), day of season (ab mod 90)+1). The contracted sample is cried_ab 494680 = sim day 400; the frozen street views sit at day 120 or a weather/queue rule, so most of them precede the sample's cry day. The atlas draw rule (end_ab null or >= cried_ab) compares against the file's own day, not the sim's current day.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/dates, /notices/sample; docs/filigree/spec/s04.md S-s04-14; docs/street/gates/views.json"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c08",
+   "text": "The contracted sample is generated only from seed epeshu at 400 sim days, by a tool not yet built. Its sim sources give: the Pebros camp line -> army_afield; W.banditCamps -> bandit_hold polygon plus bandit_road per road stretch within the 260-unit reach; W.dragon -> dragon_flight; plagueFlag -> plague_gate; hungerFlag -> hunger_gate; a 'Muster Ground' plan -> levy_muster; canon -> dark_hour (geom null). flooded_ford, rockfall_pass and war_gate have no sim source in that table, so they can only come from a DM file.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/sample/map"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c09",
+   "text": "'The Muster Ground' is a random town-plan POI in maps-site/index.html (the atlas city chart); index.html has no 'muster' string. The sim state therefore does not hold the levy_muster source that the sample mapping names.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -n 'The Muster Ground' maps-site/index.html (line 3521); grep -ci muster index.html -> 0"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c10",
+   "text": "The sim state does hold the other sources in memory, readable with no fetch: W.banditCamps (objects {x,z,strength,ambushes,day,mesh,patrol}), W.dragon (name, state 'sleeping', sleepUntil 900, lair {x,z}), per-settlement plagueFlag and hungerFlag, and for the Epēshu map only the pebrosCamp grid point (88,170). These are sim facts, not notices: no sim field records a shut ford, pass or gate.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "index.html :: const camp = {x, z, strength: 60, ambushes: 0, day, mesh: campMesh(), patrol: null};"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c11",
+   "text": "At boot today the sim has no notices reader. Its contract (S-s04-31) gives it two loads, its own hash key notices=<url> (a fetch) and a 'Post tidings from a file' import (no fetch, but needs a user act), plus the device keep of the last snapshot that passed. The committed sample is the atlas's no-key default and is not listed among the sim's loads.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/sim_side; docs/filigree/sheet-spec.json#S-s04-31"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c12",
+   "text": "Without a network fetch the sim can read a notices file at boot only from its device keep: Cache API cache 'filigree-notices', key <sim directory>notices-kept.json (asynchronous), or localStorage 'filigree-notices-kept:<sim directory>' (synchronous; used with no Cache API or secure context). A kept snapshot is never current and reads 'last cried, <n> A.B.'. On a first visit the keep is empty, so there are no notices and the text is 'No tidings have been cried.'.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/keep, /notices/stale, /notices/empty"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c13",
+   "text": "The sim already boots without fetching data: its only fetch() calls are the deviceReport self-hash and the touch-screen 'kept for the table' rows (manifest fetched when the World tab is first drawn); localStorage is already used (annals.firstTouch, annals.ink).",
+   "evidence": {
+    "kind": "computed",
+    "ref": "grep -nE 'fetch\\(|localStorage' index.html"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q10-c14",
+   "text": "notices= cannot be read safely before ST18's parser fix: the sim's seed readers match /s=([^&]+)/ unanchored, so '#notices=kept&s=epeshu' yields seed 'kept'.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "node -e 'console.log(\"#notices=kept&s=epeshu\".match(/s=([^&]+)/)[1])' -> kept; index.html :: const m = location.hash.match(/s=([^&]+)/);"
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c15",
+   "text": "The two filigree documents disagree on the sim side: spec/s04.md 'Open' 1 says S-s04-31 is held (buildable false) until the owner rules, while sheet-spec.json S-s04-31 has buildable true and /notices/sim_side/status says built in slice D (unit U28). Under either reading the sim side is not built today.",
+   "evidence": {
+    "kind": "anchor",
+    "ref": "docs/filigree/spec/s04.md :: is held\n   (buildable false) until the owner rules."
+   },
+   "confidence": "high"
+  },
+  {
+   "id": "q10-c16",
+   "text": "Notice geometry is in atlas px and is mapped from the sim by B-50: atlas = (1060,1240) + (g+0.5)*800/768. Inverted to sim world metres with gridToWorld: x = (((ax-1060)*768/800 - 0.5)/767 - 0.5)*9000, z likewise from ay-1240; one atlas px is about 11.26 m. A notice Point therefore places a street prop only coarsely and must snap to a sim gate, bridge or road. The mapping exists for the Epēshu window only, so a procedural seed such as tamar1374 has no placement.",
+   "evidence": {
+    "kind": "computed",
+    "ref": "9000/767*768/800 = 11.26; index.html :: function gridToWorld(i){ return (i/(N-1) - 0.5) * W_SIZE; }; docs/filigree/spec/s04.md :: atlas = (1060,1240) + (g + 0.5)"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q10-c17",
+   "text": "Proposed street classes (design proposal, not contract). (1) Barred gate with gate-watch: plague_gate, war_gate, hunger_gate at a walled settlement's s.gates. (2) Way barrier with a waymark to the detour: flooded_ford (at a ford or one-lane bridge), rockfall_pass, bandit_road (at the ends of the shut stretch). (3) Levy banners: levy_muster, army_afield at their Point. (4) No street prop: bandit_hold (area wash), dragon_flight (sky line), dark_hour (no place; the sim's own dark hour already covers the gates, ST5). The dossier's earlier reading is barriers and closures plus dark-hour or levy lighting.",
+   "evidence": {
+    "kind": "data",
+    "ref": "docs/filigree/sheet-spec.json#/notices/kinds; docs/street/research-dossier.md lines 146-148; index.html :: s.gates = [];"
+   },
+   "confidence": "medium"
+  },
+  {
+   "id": "q10-c18",
+   "text": "Any such class must be presentation only: ST3 forbids touching departDay, route or speed, so a 'shut' way is drawn while caravans still pass. A barred gate or barrier therefore needs a drawn form that does not show caravans passing through it, such as a bar set aside with a watch beside it; this also holds for ST5 dark-hour leaves, which the ruling accepts as presentation only.",
+   "evidence": {
+    "kind": "data",
+    "ref": "ruling ST3, ST5 (task text); docs/research/streamed-streets.md lines 32 and 53"
+   },
+   "confidence": "medium"
+  }
+ ],
+ "gaps": [
+  "No committed notices sample and no generator exist, so which kinds and how many notices a seed epeshu day-400 snapshot holds is unmeasured. tools/street-probe.js has no flag that reads banditCamps, plagueFlag, hungerFlag or dragon state, and no other browser route was used.",
+  "Whether W.dragon, asleep until day 900 at start, yields any dragon_flight at day 400 is undecided in the contract and unmeasured.",
+  "The contract gives levy_muster a source ('The Muster Ground' plan) that lives only in the atlas; how tools/filigree-notices.js would read it from the sim is not specified.",
+  "Owner or spec decision needed on whether the sim tidings line and keep (S-s04-31) are in scope: s04.md and sheet-spec.json disagree. The sheet-spec.json text of S-s04-31 rules that nothing is drawn on the sim map, so whether a street view may draw notice props at all is not granted by the filigree contract and needs a street-spec decision.",
+  "No rule says which day filters notices in the sim or street view (the file's cried_ab or the sim's current day), including a snapshot dated after the sim day.",
+  "A DM file has seed null and is placed in atlas px; no rule says what a procedural seed does with it. Ignoring notices outside seed epeshu is an inference only.",
+  "Whether a plague_gate, war_gate or hunger_gate notice at an unwalled settlement (no s.gates) draws anything is unspecified.",
+  "docs/filigree/sheet-spec.json was last modified 2026-12-27 and may be under amendment; re-check its sha256 before the street spec cites it."
+ ],
+ "summary": "No notices sample is committed; the annals-notices/1 schema (eleven kinds in two layers, shut ways and muster days, atlas px, integer A.B. days) exists only as a contract in an ungated filigree spec. The sim reads no notices today, and without a fetch at boot the contract leaves it only its own device keep (or a later file import), empty on a first visit. A street view could draw barred gates, way barriers and levy banners, presentation only and with coarse Epēshu-only placement."
+}

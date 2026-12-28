@@ -1,0 +1,544 @@
+{
+ "version": 1,
+ "date": "2026-12-27",
+ "plan": "docs/roads/plan.md",
+ "conventions": {
+  "PY": "V=$(mktemp -d)/v; python3.13 -m venv $V && $V/bin/pip install -q -r tools/trace-roads.requirements.txt; PY=\"$V/bin/python -I -B\"",
+  "T": "T=$(mktemp -d)",
+  "D": "D = mktemp -d holding the npm packs of docs/anchor/README.md §7 step 2",
+  "R": "$R = /tmp/claude-0/s/848456082722/scratchpad/roads (RC0-U1 only)",
+  "ports": "never 8544; --server spawn or port 0; wait for /tmp/annals-mobile-capture.lock, never kill its holder",
+  "git": "no agent runs git; the central session lands and commits",
+  "release": "per landed feature (plan §7 Releases): integration checks (inline-script syntax OK; browser smoke #s=epeshu and a procedural seed, ANNALS.simDays(400), atlas ready, 0 page errors), then the Pages staging smoke under /annals-kingdom/ (a copy of the tree served below an annals-kingdom/ directory on a free port, never 8544, then the live Pages URL after the merge; once R9 has landed: the Roads card makes exactly one GET of traced-roads.json and 0 minor-regions.geojson requests at boot; before R9 (cut 1, and cut 3 if R9 slips to G4): 0 traced-roads.json requests after the Roads card and 1 minor-regions.geojson request at boot), cut 3 (C2 with the census check-off) held until Anchor 3c has landed so the C2 Mīth pin is never published under the rejected spelling, then VERSION and CHANGELOG.md bumped on the working branch, a squash-merged PR titled vX.Y.Z-alpha.N: <summary>, and master merged back with -s ours (.claude/CLAUDE.md)"
+ },
+ "items": [
+  {
+   "id": "RC0",
+   "title": "Roads 0 · anchor contracts and queue text (central)",
+   "blocked_by": [
+    "Anchor 1a (U2a lands in the commit that checks Anchor 1a, or the next commit, before any anchor-build launch; U2b after R1-R3; U3 with U2b, in one commit; U1 may land now)"
+   ],
+   "units": [
+    {
+     "id": "RC0-U1",
+     "does": "Copy the corrected-digest scripts and outputs byte for byte into docs/research/roads-lab/plan/: $R/plan/scripts/*.py → plan/scripts/, $R/plan/*.json → plan/, $R/verify-open.json → plan/verify-open.json, $R/plan/review-build/gs_cat1.py → plan/review-build/gs_cat1.py (the both-ways named-ways size measure behind R6's bound: 1-decimal pts, WITH_EW 11,435 B / 4,368 B gzip level 9), and today's maps-site/data/named-ways.json → plan/named-ways-pre-a6.json (sha 025079434272730d9bbd3f5c98409b617c2d944db4281ba8bea93e64c7b58a9d; the frozen pre-Anchor-6 input of east_west_audit and of roads-to-ways' names, slugs and notes). Add one line to docs/research/roads-lab/README.md naming them, so C31/C32 numbers (coast cut, graph size, stand-in Sun Road, approach counts, offset/recall) survive the scratchpad. Docs only; may land beside Anchor 1a.",
+     "files": [
+      "docs/research/roads-lab/plan/**",
+      "docs/research/roads-lab/README.md"
+     ],
+     "acceptance": [
+      "each cmp exits 0: for f in $R/plan/scripts/*.py: cmp $f docs/research/roads-lab/plan/scripts/$(basename $f); for f in $R/plan/*.json: cmp $f docs/research/roads-lab/plan/$(basename $f); cmp $R/verify-open.json docs/research/roads-lab/plan/verify-open.json; cmp $R/plan/review-build/gs_cat1.py docs/research/roads-lab/plan/review-build/gs_cat1.py; cmp maps-site/data/named-ways.json docs/research/roads-lab/plan/named-ways-pre-a6.json (6 + 1 scripts, 7 json incl. verify-open.json, 1 named-ways copy)",
+      "sha256sum of index.html, maps-site/**, tools/** unchanged by the unit (0 differing paths)",
+      "node -e parse of every copied .json exits 0"
+     ],
+     "model": "opus",
+     "effort": "low"
+    },
+    {
+     "id": "RC0-U2a",
+     "does": "The hold edges (plan §6.0), central, docs only, in the commit that checks Anchor 1a off or the next commit, before any anchor-build launch. (1) POLISH.md: insert two unchecked lines whose bold titles anchor-drift resolves by exact title: \"- [ ] **Roads 0 · anchor contracts and queue text (central)**\" directly above Anchor 1b (checked by the central session as soon as RC0-U2b and RC0-U3 have landed in their one commit, in the normal case and in the plan §6.0 fallback alike; in the fallback, Anchor 3 is held by the re-run title RC0-U2b adds to its depends_on, never by Roads 0), and \"- [ ] **Roads 1 · road data for Anchor 3 (central check)**\" directly above Anchor 3 (checked in the commit that lands the last of R3, R5 and R6, once node tools/roads-check.js --census-table, trace-roads all --check and roads-to-ways --self-test exit 0 on that tree). (2) docs/anchor/units.json: Anchor 1b depends_on += \"Roads 0 · anchor contracts and queue text (central)\" and \"Roads 1 · road data for Anchor 3 (central check)\" (A1b-U2 writes road_data_sha256 into g0-3.json, a T1 output, so A1b runs only once traced-roads.json and roads-to-ways.js exist); Anchor 3 depends_on += \"Roads 0 · anchor contracts and queue text (central)\" and \"Roads 1 · road data for Anchor 3 (central check)\" (Anchors 4o, 4, 3c, 5 and later inherit them transitively; Anchor 2 is not held). (3) Re-stamp docs/anchor/design/DELIVERED.json for docs/anchor/units.json. The lines and the edges land in one commit: an edge naming a missing POLISH title is unresolved and sets chain_ok false for every anchor item.",
+     "files": [
+      "POLISH.md",
+      "docs/anchor/units.json",
+      "docs/anchor/design/DELIVERED.json"
+     ],
+     "acceptance": [
+      "node tools/anchor-drift.js --staged exits 0; node tools/anchor-drift.js --self-test exits 0",
+      "node tools/anchor-drift.js --plan-preview: chain_ok true and unresolved [] in placements A, B and C; in every placement blocked_by['Anchor 1b'] contains \"Roads 0 · anchor contracts and queue text (central)\" and \"Roads 1 · road data for Anchor 3 (central check)\" and blocked_by['Anchor 3'] contains \"Roads 0 · anchor contracts and queue text (central)\" and \"Roads 1 · road data for Anchor 3 (central check)\"; blocked_by['Anchor 2'] contains neither",
+      "node tools/anchor-drift.js --hold --item 'Anchor 1b' prints one JSON line with a held field (readable)",
+      "grep -c of each of the two bold titles in POLISH.md = 1; neither title contains \"Traced road network\", \"Census second pass\" or \"river\"; grep -cE '^- \\[.\\] \\*\\*[^*]*Traced road network' POLISH.md = 1 and the same for \"Census second pass\" = 1; node tools/living-drift.js --self-test exits 0",
+      "node diff of the parsed docs/anchor/units.json before and after: exactly four added depends_on strings (two on Anchor 1b, two on Anchor 3), 0 other changed keys",
+      "at landing: the Anchor 1a line is checked in this commit or its parent, and 0 files match docs/anchor/accept/A1b-* or docs/anchor/measure/expected/A1b-* (if any exists, the plan §6.0 fallback applies to RC0-U2b)"
+     ],
+     "model": "opus",
+     "effort": "medium"
+    },
+    {
+     "id": "RC0-U2b",
+     "does": "Anchor contract amendments (plan §6), central. Window: after RC0-U2a and after R1-R3 have landed; the \"Roads 0 · anchor contracts and queue text (central)\" edge (RC0-U2a) holds Anchor 1b until this unit and RC0-U3 land and the central session checks that line; never while an anchor-build or anchor-review run is live (.claude/ and tools/ are in their snapshot). Lands in ONE commit with RC0-U3 (the Anchor 6 week edge below and its POLISH line must land together, plan fact 12); the central session checks the Roads 0 line in that commit. Fallback (plan §6.0): if Anchor 1b ran before RC0-U2a, this unit does not fail; in the same commit it inserts the re-run entry \"Anchor 1b re-run · after Roads 0 · anchor contracts and queue text (central)\" (anchor-build's rerunEntry text, title rerunTitle('Anchor 1b', Roads 0 title); runner anchor-build item \"Anchor 1b\", args.rerun [\"A1b-U2\"], plus any A1b unit whose output reads a changed contract) directly below the Roads 0 line, adds that exact title to Anchor 3's depends_on in docs/anchor/units.json (entryOf resolves it by exact title), re-authors expected/A1b-U2.json, its accept file and red record on the amended contract, and derives expected/A3-U1.json only from the re-run's anchor-3-rows.json. Roads 0 is still checked in this commit: that releases the re-run (anchor-build always runs depCheck; blocked_by['Anchor 1b'] is empty once Roads 1 is checked too, and the rerunEntry Prerequisites \"Roads 0 …\" checked hold), while Anchor 3 waits in code for the re-run title. No condition waits on itself. (1) AN5 override: Ūmak-nūs-Ion deleted, no exceptions keep row. (2) A1b-U2: the G0-3 contract writes road_data_sha256 into g0-3.json = sha256(maps-site/data/traced-roads.json) + ':' + sha256(stdout of node tools/roads-to-ways.js --plan) (a part is null while its file is absent; the live named-ways.json is never hashed, so the value is the same before and after Anchor 6); a new A1b contract bullet makes --probe pins recompute it by the same rule for prediction_stale, and probe_registry (which maps pins to A1a-U1) gains probe_registry.extensions.pins = {unit: \"A1b-U2\", keys: [\"road_data_sha256\", \"prediction_stale\"]} so the registry names the measuring unit that extends the probe; a census bullet: anchor-3-rows.json group 'census' = the census.json a3c set (points[] owner a3c, rings[] with marker_owner or anchor_owner a3c, which includes the 18 census-added towns, owner answer census_towns) plus its removals, with no exceptions row for a removal; a row for an anchor the census adds has from null and to = ring + convention['○']. (3) A3-U1 tool contract: preflight gate census.json rings_sha256 = sha256 of JSON.stringify(docs/roads/rings.json .rings); the census group reads docs/roads/census.json (the a3c set, renames, removals); --check maps the frozen baseline through renames/removals; rows with marker_owner census are never scored as unmoved or unlisted; a ring pair where one side is a census-owned row (marker_owner census, or an a3c-owned row whose move is not applied) is exempt from anchor.shared_ring until --include census has moved it; --write --include trio writes maps-site/data/named-ways.json with the bytes of require('./roads-to-ways.js').plan(root) AND applies docs/roads/a6-reference.patch then docs/roads/a6-layer.patch to maps-site/index.html (patch -p1 --forward via execFileSync; a patch that already reverse-applies is skipped, so a re-run is idempotent and T1's reset-and-rerun reproduces every A6 output); --plan --include trio writes nothing, lists both files under files and prints the named-ways content under named_ways; the bare set and --include census never touch it; --self-test adds a census+renames+removal tree and asserts a bare --check exits 0 on a C2-applied, 3c-unapplied tree; --include census creates the 18 added anchors (census.json rings[] marker_act add, anchor_owner a3c) as rows {atlasX, atlasY at the ○ anchor convention point of anchor-3-rows.json, kind 'village', harbor false, sea measured by the same rule Anchor 3 uses for moved rows, prov 'trace'}, keyed by the printed name exactly as the C2 marker. (3b) A4-U1 (Window C order): when getJSON('data/traced-roads.json') is already in the boot Promise.all (A6 ran first, placement C), A4 inserts getJSON('data/city-registration.json') before it, so var TRACED=res[res.length-1] still binds the road file; A4-U1 acceptance += (Window C, or whenever the road fetch is present): TRACED binds data/traced-roads.json (that getJSON is the last list member), node tools/roads-check.js --lazy-probe --phase a6 exits 0, and --probe plan-shas --ref <A4's before-capture> gives plan_shas.unexpected_changed = 0. (4) A3c-U1: files += maps-site/data/city-traits.json; the five census.json renames (Mīth Mirdānak → Mīth Mīrdak, Ilongazoro → Ilongazor, Phumkha → Phumkhar, Netho → Neth, Bēgroth Amar → Bēgrokh Amar; owner answers spellings and spellings_2, canon ruling canon_neth) applied together to marker, anchor, name and gazetteer, and for Mīth also to the trait key and every string value in city-traits.json (the other four have no traits row); A3c is the only unit that applies them (nothing renames them earlier); the deletion; the twin moves; the 18 added anchors (owner answer census_towns, plan §6.3); acceptance += roads-check --census --phase 3c and grep -o 'Mirdānak\\|Ilongazoro\\|Ūmak-nūs-Ion\\|Phumkha\\b\\|Netho\\|Bēgroth' maps-site/data/*.json | wc -l = 0 (the six old names; Phumkha\\b keeps Phumkhar out of the count); town-set@3c lists added (the 18 and the five renamed names), removed (Ūmak-nūs-Ion) and renamed {from,to} (the five pairs), N = 153 [17 town / 133 village / 3 ruin at today's kinds]; plan-shas@3c holds 153 rows per DPR class; town_set.added_without_plan_sha = 0 over the 23 added names (18 + 5 renamed; the five renamed towns re-seed their plans by name as listed rows, none is in the trio, so cityCanvasSha and the mobile city_canvas leaves do not move); the 18 new anchors each ≤ 0.5 px from their ring's ○ anchor convention point; 0 of the 18 inside an Epēshu tap-fixture view (measured when the accept file is authored); the mobile accept declares the city-anchors.json growth (18 rows) among the AN32 data-unit byte leaves; the central ref_stale step after A3c re-takes docs/mobile/controls.json (mobile-capture --controls) under the mobile rules (renamed buttons Ilongazoro, Bēgroth Amar, Netho and the deleted Ūmak-nūs-Ion; the reference's desktop2x Phumkha button and its whole-view tap records naming Ilongazoro and Phumkha and opening #place=Netho are rebased by the mobile rules, never by string replacement); no sim leaf and no epeshu or tamar1374 fingerprint moves at A3c (index.html untouched; only Mīth has a sim name, renamed later in S1). (5) A6-U1: files += maps-site/data/named-ways.json; maps-site/index.html scope = exactly docs/roads/a6-reference.patch plus docs/roads/a6-layer.patch (authored by R10 on the tree R9 landed on: the road layer drops its lazy getJSON and fills from TRACED on its first overlayadd), no res index named; both patches are applied by the write command (anchor-rings.js --write --include trio, item 3), never by the implementer, and expected/A6-U1.json outputs lists the patched maps-site/index.html sha; A6 preflight: patch --dry-run --forward -p1 exits 0 on HEAD for both patches, in order; acceptance += node tools/roads-check.js --lazy-probe --phase a6 = traced_roads_requests_cumulative [1,1,1,1,1] (one boot request, 0 more on whole chart, Roads card, row off/on, whole chart), path.road-traced = 75, minor-regions requests 0; grep -c \"getJSON('data/traced-roads.json')\" maps-site/index.html = 1 with its index before \"]).then(function(res){\"; patch --dry-run -R -p1 succeeds for both patches; these supersede R9's pre-A6 lazy-probe [0,0,1,1,1] and its 'count 1, after then()' check (plan §6.4); byte_leaves code+fetch; plan shas vs the 6m prediction; masks/declared regions along old ∪ new Sun Road and East-West Road pts (bbox buffered by the hit-line width, derived in code from named-ways.json and roads-to-ways --plan when the accept file is authored, under the 35 %-of-viewport lint) for every atlas view and profile whose shot shows them; the read-only Filigree re-score extended to every fixture the rewritten ways cross; acceptance += roads-to-ways --check, live --probe roads, patch --dry-run -R -p1 < docs/roads/a6-reference.patch exits 0 and the sha of the buildApprPolys source equals the patch's. (6) expected/A1b-U2.json (anchor-3-rows.json is derived from census.json), A3-U1.json, A3c-U1.json and A6-U1.json record sha256 of docs/roads/census.json, maps-site/data/traced-roads.json and tools/roads-to-ways.js as inputs; the staleness rule of plan §7 (any later edit re-runs trace-roads all --write, re-authors the expected outputs and red records of every unbuilt anchor data unit, raises an A1b-U2 re-run entry (rerunEntry, title rerunTitle('Anchor 1b', <the changing line's title>)) with that title added to the depends_on of the next unbuilt one of Anchor 3 and Anchor 3c when Anchor 1b has passed and either is unbuilt, and after 6m re-runs 6m). (7) Commit docs/roads/a6-reference.patch: a unified diff of maps-site/index.html that appends getJSON('data/traced-roads.json') last in the boot Promise.all, binds it once by name at the top of the then (var TRACED=res[res.length-1]), gives buildApprPolys a 4th parameter whose edges[].pts are pushed as {pts,cls:'land'} after the named ways and before the sea lanes, and changes the call site to buildApprPolys(route,res[13],res[12],TRACED). R10 refreshes its context lines onto the R10 tree before verifying a6-layer.patch (R9 rewrites the minor-regions line beside the insertion point; Anchor 4 may add the registration fetch); 6m refreshes the context lines of BOTH a6-reference.patch and a6-layer.patch onto the tree it runs on (their +/− lines never change; Filigree 3 rewrites maps-site/index.html after R10) and commits both. (8) README §7: Anchor 6m on a copy with both patches applied (a6-layer.patch once R10 has committed it) and the roads-to-ways --plan ways; 6m refreshes and commits the context lines of both patches; A6's preflight applies both forward on HEAD; the road-data sha rule; the byte-leaves table. (9) .claude/workflows/anchor-review.js:80 (NOT_DEFECTS_ALL, read by the Anchor 5 and Anchor 9 lenses): \"towns kept off-dot with written reasons (Penthelon, Kolens, Sjefenhold, Ūmak-nūs-Ion)\" becomes \"towns kept off-dot with written reasons (Penthelon, Kolens, Sjefenhold); the owner\\'s census answers of 2026-12-27 and 2026-12-28 (docs/research/roads-and-census.owner.json; the AN5 override): Ūmak-nūs-Ion deleted as a duplicate of Iimak-nūs-Ion (its marker, anchor, card and plan gone), Mīth Mirdānak renamed Mīth Mīrdak, Ilongazoro renamed Ilongazor, Phumkha renamed Phumkhar, Netho renamed Neth and Bēgroth Amar renamed Bēgrokh Amar to follow the printed atlas (their plans re-seeded by name), and the 18 census towns added as anchored towns\" (one string edit, no other byte; NOT_DEFECTS_ALL is a single-quoted literal that already escapes apostrophes as in Summarch\\'s, so the source carries owner\\'s with its backslash). (11) Anchor 6 depends_on += \"Roads · week card round trip with the road row (central check)\" in docs/anchor/units.json, in the same commit as RC0-U3's insertion of that line (anchor-build then blocks A6 until W1 passes). (10) Re-stamp docs/anchor/design/DELIVERED.json for rulings.json, units.json, README.md and docs/anchor/design/workflows/anchor-review.js (its installed copy's new sha).",
+     "files": [
+      "docs/anchor/rulings.json",
+      "docs/anchor/units.json",
+      "docs/anchor/README.md",
+      "docs/anchor/design/DELIVERED.json",
+      "docs/roads/a6-reference.patch",
+      ".claude/workflows/anchor-review.js",
+      "POLISH.md (fallback branch only: the re-run entry)"
+     ],
+     "acceptance": [
+      "node tools/anchor-drift.js --staged exits 0",
+      "node tools/anchor-drift.js --self-test exits 0",
+      "node tools/anchor-drift.js --plan-preview prints chain_ok:true (all three placements); same with --placement A, B, C; in every placement blocked_by['Anchor 6'] contains \"Roads · week card round trip with the road row (central check)\" until that line is checked",
+      "node -e \"JSON.parse(fs.readFileSync('docs/anchor/units.json'))\" exits 0; the A3c-U1 entry lists maps-site/data/city-traits.json (count 1) and the A6-U1 entry lists maps-site/data/named-ways.json (count 1) and byte_leaves \"code+fetch\"",
+      "node -e over docs/anchor/rulings.json finds exactly 1 override naming Ūmak-nūs-Ion with the 2026-12-27 owner answer",
+      "node tools/anchor-drift.js --lint-accept exits 0 on every accept file that exists under docs/anchor/accept/ (none may be invalidated)",
+      "no file outside the five listed changes (sha256 compare of docs/**, tools/**, maps-site/**, index.html: 0 other differing paths)",
+      "node -e over docs/anchor/units.json: the A1b-U2 entry names road_data_sha256 with the rule sha256(traced-roads.json) + sha256(roads-to-ways.js --plan output) and the --probe pins bullet recomputing it; 0 entries define a road-data sha over named-ways.json; probe_registry.extensions.pins equals {unit: \"A1b-U2\", keys: [\"road_data_sha256\", \"prediction_stale\"]} and probe_registry.probes.pins is still \"A1a-U1\"; a node diff of the parsed file shows depends_on changes of exactly: Anchor 6 += the week title (and, in the fallback branch only, Anchor 3 += the re-run title)",
+      "the A1b-U2 entry carries the census-group bullet (group 'census' = the census.json a3c set plus its removals; no exceptions row for a removal)",
+      "the A6-U1 entry names no res[N] index for the road file (0 matches of res\\[16\\]) and names docs/roads/a6-reference.patch; patch --dry-run -p1 < docs/roads/a6-reference.patch exits 0 on the tree it was authored on and touches only maps-site/index.html",
+      "the A3-U1 entry: --plan still writes nothing; --plan --include trio prints named_ways and lists maps-site/index.html and named-ways.json under files; --write --include trio applies a6-reference.patch then a6-layer.patch (patch -p1 --forward, skipped when already applied); the anchor.shared_ring census exemption and the rings_sha256 preflight are present",
+      "the A6-U1 entry names docs/roads/a6-layer.patch, the --lazy-probe --phase a6 value [1,1,1,1,1] with path.road-traced = 75, and states that it supersedes R9's [0,0,1,1,1] and R9's 'after then()' index check; it states that the write command applies both patches and that expected/A6-U1.json outputs lists the patched maps-site/index.html; its preflight applies both patches forward on HEAD; the README §7 6m step refreshes and commits both patches. The A4-U1 entry states the Window C order (registration fetch before getJSON('data/traced-roads.json')) and its three Window C acceptance lines (TRACED binds traced-roads.json, --lazy-probe --phase a6 exits 0, plan_shas.unexpected_changed = 0 vs A4's before-capture)",
+      "the A1b-U2 census bullet includes the 18 add rows (from null); the A3-U1 entry states the added-anchor row rule (kind 'village', harbor false, sea by the moved-row rule, prov 'trace'); the A3c-U1 entry states N(town-set@3c) = 153, 23 added names (18 + 5 renamed), 1 removed, renamed = the five pairs (Mīth Mirdānak → Mīth Mīrdak, Ilongazoro → Ilongazor, Phumkha → Phumkhar, Netho → Neth, Bēgroth Amar → Bēgrokh Amar), 153 plan-shas@3c rows per DPR class, and the six-old-name grep (grep -o 'Mirdānak\\|Ilongazoro\\|Ūmak-nūs-Ion\\|Phumkha\\b\\|Netho\\|Bēgroth' maps-site/data/*.json | wc -l = 0)",
+      "grep -c 'Sjefenhold, Ūmak-nūs-Ion' .claude/workflows/anchor-review.js = 0; grep -c 'Ūmak-nūs-Ion deleted as a duplicate of Iimak-nūs-Ion' .claude/workflows/anchor-review.js = 1; grep -c of each of 'Mīth Mirdānak renamed Mīth Mīrdak', 'Ilongazoro renamed Ilongazor', 'Phumkha renamed Phumkhar', 'Netho renamed Neth' and 'Bēgroth Amar renamed Bēgrokh Amar' in .claude/workflows/anchor-review.js = 1; grep -cF \"the owner\\'s census answers of 2026-12-27\" .claude/workflows/anchor-review.js = 1 (the apostrophe escaped inside the single-quoted literal); the file parses in the workflow format (its body, with `export const meta` read as `const meta`, compiles as an AsyncFunction body; node --check cannot, workflow scripts use top-level return); the file differs from before only inside the NOT_DEFECTS_ALL string (a line diff of 1 line)",
+      "node tools/anchor-drift.js --staged lists docs/anchor/design/workflows/anchor-review.js as ok (where 'installed') with the new sha",
+      "no anchor-build or anchor-review run is live at landing (.claude/workflows/ is in their snapshot); the commit lands after RC0-U2a and R1-R3, and lands in one commit with RC0-U3; the central session checks the Roads 0 line in that commit (also in the fallback branch: the re-run entry never holds Roads 0)",
+      "fallback branch only: when an A1b accept or expected file existed at landing, POLISH.md holds exactly one line starting \"- [ ] **Anchor 1b re-run · after Roads 0 · anchor contracts and queue text (central)**\" directly below the Roads 0 line; Anchor 3's depends_on in docs/anchor/units.json contains \"Anchor 1b re-run · after Roads 0 · anchor contracts and queue text (central)\" (resolved by entryOf: --plan-preview unresolved []); after the commit node tools/anchor-drift.js --plan-preview shows blocked_by['Anchor 1b'] not listing \"Roads 0 · anchor contracts and queue text (central)\" and blocked_by['Anchor 3'] listing \"Anchor 1b re-run · after Roads 0 · anchor contracts and queue text (central)\"; docs/anchor/measure/expected/A3-U1.json is absent or derived after that entry is checked"
+     ],
+     "model": "opus",
+     "effort": "high"
+    },
+    {
+     "id": "RC0-U3",
+     "does": "POLISH and record text: the road item body (scope = tracer, data, scoring, the lazy layer, District retirement; ways rewrite and bearings in Anchor 6; answer to sheet-spec §16 open item 5: maps-site/data/traced-roads.json, routes.find(r=>r.id==='coast_road').pts); the census item body (Paril, Krot, Ilongazor, Phumkhar, Neth, Bēgrokh Amar; census adds markers, Anchor 3c moves, applies the five renames and deletes); Anchor 3 drops \"(and Ūmak-nūs-Ion by default)\"; Anchor 3c, Anchor 6 and Mobile rebase texts per plan §6; insert \"Census · the sim says Mīth Mīrdak (sim surface)\" and \"Roads and census · closeout (central)\" directly below Anchor 5; Anchor 3's Prerequisites gain \"docs/roads/census.json, maps-site/data/traced-roads.json and tools/roads-to-ways.js landed (Traced road network R3, R5, R6)\"; \"Living later · trace the rivers\" reads edges[].pts and reuses the tracer by copy into the rivers item's own tool or by importlib.util.spec_from_file_location('trace_roads', 'tools/trace-roads.py') (the hyphen rules out a plain import) (tools/trace-roads.py and tools/trace-roads.requirements.txt are never edited by another item), and its Done-when gains \"sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged\"; \"Mobile later · WebP rasters\" keeps the z4 JPEG pyramid (maps-site/tiles/4/*.jpg) as the tracer's input and gains the same sha-unchanged Done-when line (a change to the z4 JPEGs themselves re-runs tools/trace-roads.py, and Anchor 6m after it ran); the same rivers-line text in the staged copy docs/living/design/polish-entries.md, with docs/living/design/DELIVERED.json re-stamped for that file (the two copies stay equal); one amending line in lexicon/research/dm-rulings.md recording the 2026-12-27 answers (the printed spelling Mīth Mīrdak, keeping the gloss 'the town of the artisans', owner answer mith_gloss; canon-etym.json's medium-confidence 'town of toil's end' is not adopted); the census item body gains the 18 towns' anchors in Anchor 3c (owner answer census_towns) and defers its \"◉ majors reveal a tier earlier\" question to the new line \"Census later · ◉ majors reveal a tier before lesser towns\" (inserted directly below \"Anchor 9r\", an atlas served change with its own mobile accept, owner-gated: the owner decides the tier when it reaches the head); insert \"Roads · week card round trip with the road row (central check)\" directly below \"Filigree 3 · Implementation → the table map\" (runs when Filigree 3's slice D has passed, before \"Mobile · Filigree 4\"; the check is node tools/roads-check.js --week-roundtrip, plan §3 R2); the Filigree 4 item gains a 'Known, deferred' sub-bullet: the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the printed road until Anchor 6 rewrites it (owner answers approach_bearings and trio_recut), so it is not a Filigree 4 finding; a second 'Known, deferred' sub-bullet on Filigree 4: the week question turns on ' ⋯ Roads of the chart' by owner answer roads_card (docs/research/roads-and-census.owner.json, 2026-12-27); W1 re-checks it; it is not a Filigree 4 finding; the Filigree 3 entry body gains the sentence \"overridePrereqs must not be used before \\\"Anchor 5 · Registration review\\\" is checked: once slice A writes its ledger, anchor-drift --hold holds Anchors 3, 3c and 5, and the road and census check-offs slices B-D need depend on them\" (POLISH only; docs/filigree/** untouched); the Anchor 6 item notes the Sun Road deferral and that it waits for the week line; the Anchor 3c item drops Ūmak-nūs-Ion from its six trace records (deleted) and gains the five renames, each named old → new (Mīth Mirdānak → Mīth Mīrdak, Ilongazoro → Ilongazor, Phumkha → Phumkhar, Netho → Neth, Bēgroth Amar → Bēgrokh Amar), and the 18 added anchors; Anchor 7a and Anchor 7 bodies note N = 153 from town-set@3c. Lands in one commit with RC0-U2b (the week line and Anchor 6's week edge together).",
+     "files": [
+      "POLISH.md",
+      "lexicon/research/dm-rulings.md",
+      "docs/living/design/polish-entries.md",
+      "docs/living/design/DELIVERED.json"
+     ],
+     "acceptance": [
+      "grep -c '^- \\[.\\] \\*\\*Traced road network (USER FLAG)\\*\\*' POLISH.md = 1 and grep -c 'Traced road network' over bold titles (^- \\[.\\] \\*\\*[^*]*Traced road network) = 1",
+      "same for \"Census second pass — orphan ○ dots & unmarkered towns\" = 1; no new bold title contains \"Traced road network\", \"Census second pass\" or \"river\" (grep -cE over the two inserted lines = 0)",
+      "node tools/living-drift.js --self-test exits 0",
+      "node tools/anchor-drift.js --plan-preview prints chain_ok:true",
+      "node tools/anchor-drift.js --hold --item 'Anchor 3c' exits 0 (readable; verdict field present)",
+      "grep -c 'Ūmak-nūs-Ion by default' POLISH.md = 0",
+      "the Anchor 3c item body in POLISH.md contains each of 'Mīth Mirdānak → Mīth Mīrdak', 'Ilongazoro → Ilongazor', 'Phumkha → Phumkhar', 'Netho → Neth' and 'Bēgroth Amar → Bēgrokh Amar' (grep -c ≥ 1 each)",
+      "docs/filigree/** sha unchanged (0 differing paths)",
+      "grep -c 'tools/roads-to-ways.js landed (Traced road network R3, R5, R6)' POLISH.md = 1 (Anchor 3's Prerequisites)",
+      "the rivers line and the WebP line each contain 'sha256 of tools/trace-roads.py and maps-site/data/traced-roads.json unchanged'; the rivers line contains 'never edited by another item'",
+      "the rivers line in POLISH.md and in docs/living/design/polish-entries.md are byte-identical, and docs/living/design/DELIVERED.json's sha for polish-entries.md equals sha256sum of the file; both contain 'spec_from_file_location'",
+      "grep -c \"Census later · ◉ majors reveal a tier before lesser towns\" POLISH.md = 1 and grep -c \"Roads · week card round trip with the road row (central check)\" POLISH.md = 1, each a bold unchecked title; the census item body names \"Census later · ◉ majors reveal a tier before lesser towns\"",
+      "the Filigree 4 item body contains 'about 31 px off the printed road until Anchor 6' and 'the week question turns on' with 'roads_card' (the second Known, deferred sub-bullet); the Filigree 3 item body contains 'overridePrereqs must not be used before \"Anchor 5 · Registration review\" is checked'; docs/filigree/** sha unchanged",
+      "grep -c \"the town of the artisans\" lexicon/research/dm-rulings.md ≥ 2 (the old ruling and the 2026-12-27 line)",
+      "lands with RC0-U2b in one commit; the central session checks the Roads 0 line in that commit; node tools/anchor-drift.js --plan-preview after it: chain_ok true, unresolved [], blocked_by['Anchor 6'] contains the week title"
+     ],
+     "model": "opus",
+     "effort": "medium"
+    }
+   ]
+  },
+  {
+   "id": "ROADS",
+   "title": "Traced road network (USER FLAG)",
+   "blocked_by": [
+    "RC0 (R1-R3 before RC0-U2b; R4-R6 after it)",
+    "Anchor 1b (R7 only)",
+    "SIM and Z (R10, the check-off: plan §7 \"S1 and Z1 before Filigree 3\")"
+   ],
+   "units": [
+    {
+     "id": "R1",
+     "does": "tools/trace-roads.py (one file; subcommands rings|chains|graph|eval|all; --write, --check, --out FILE, --root DIR (default .; a repo-shaped root: tiles from DIR/maps-site/tiles/4, the committed records docs/roads/rings.json and docs/roads/census.json from the same root), --lab-out DIR, --versions, --self-test; exit 0 pass, 1 differs/fails, 2 usage/error, 3 versions differ from the pins). This unit: in-memory stitch of maps-site/tiles/4 (stitch.py rule, crop 4390x2188), the census ring detector (census_common.py + census_detect.py, plus census_match.py lines 6-9 and 27-28 only: the ring filter ink_std<0.06, ink_frac≥0.9, gap_frac≥0.7, the (y,x) sort, ids f'r{i+1:03d}' and the row mapping kind 'double'|'ring', score=ncc, fit, ink_std; its marker and anchor matching, lines 11-25, is never ported) with the calibration.json radii/blur frozen as literals, never re-calibrated, never reading markers or anchors; docs/roads/rings.json {_meta:{frame, tiles_sha256 (sorted \"path\\0sha256\\n\" over the 162 z4 jpgs), raster_sha256, requirements_sha256, versions, calibration} (no tool_sha256: tool provenance lives only in traced-roads.json, so tool edits never stale the ring record), rings:[{id,x,y,kind,score,fit,ink_std}]}. Pins: numpy==2.5.5, opencv-python-headless==5.1.0.95, scipy==1.18.1, pillow==13.0.0 (Python 3.13). Grey via PNG re-encode + cv2.imdecode (plan fact 10). --check compares tiles_sha256 first and exits 1 with key tiles_sha256 on a tile change. Venv outside the repo; run with -I -B.",
+     "files": [
+      "tools/trace-roads.py",
+      "tools/trace-roads.requirements.txt",
+      "docs/roads/rings.json"
+     ],
+     "acceptance": [
+      "V=$(mktemp -d)/v; python3.13 -m venv $V && $V/bin/pip install -q -r tools/trace-roads.requirements.txt; PY=\"$V/bin/python -I -B\"; $PY tools/trace-roads.py --versions exits 0",
+      "python3 -I -B tools/trace-roads.py --versions (system python, no cv2) exits 3",
+      "$PY tools/trace-roads.py rings --write exits 0; rings = 162, double = 16, plain = 146 [F17]",
+      "every ring id, x, y, kind of docs/roads/rings.json equals docs/research/roads-lab/census/census.json .rings (162/162 equal)",
+      "$PY tools/trace-roads.py rings --out $T/a.json && $PY tools/trace-roads.py rings --out $T/b.json && cmp $T/a.json $T/b.json exits 0",
+      "$PY tools/trace-roads.py rings --check exits 0; M=$(mktemp -d); copy only maps-site/tiles/4 to $M/maps-site/tiles/4 and docs/roads/rings.json to $M/docs/roads/rings.json, and append one byte after the EOI of one tile (sha changes, decoding does not): --check --root $M exits 1 with key tiles_sha256",
+      "_meta has no tool_sha256; _meta.tiles_sha256 equals the same rule recomputed by node from the tiles",
+      "grep -cE 'scratchpad|/tmp/|sys\\.path|maps_markers|city-anchors|random|time\\.time|datetime' tools/trace-roads.py = 0",
+      "no __pycache__ or venv under the repo after the unit (find . -name __pycache__ -path ./tools/* | wc -l = 0)",
+      "sha256 of index.html and every maps-site/** file unchanged (0 differing paths)"
+     ],
+     "model": "sonnet",
+     "effort": "high"
+    },
+    {
+     "id": "R2",
+     "does": "tools/roads-check.js, the independent checker (node built-ins only; written from plan §3-§5, never from the tracer or census-rows code; a different implementer from R1/R4/R5/C1). Modes: --roads [--eval-file F] (C31 geometry; the 72 §6.5 vertices read from docs/filigree/sheet-spec.json /sheet_one/draft/road/points; reads unlisted_raw_steps_over6 from the eval file; every bridge [i, len, cause] has 0 ≤ i < pts.length−1, len ≤ 60, cause ∈ label|ring|gap), --sunroad --ways FILE (candidate Sun Road in a named-ways file vs the committed lab matched/morph chains; ports sunroad_indep.py), --census-table, --census --phase census|3c [--before-root DIR] (C32 over census.json rings[] and points[], exceptions derived from marker_owner/anchor_owner, never typed; keys include orphans, mag and convention_point: [dx, dy], printed whatever the exit code; names by phase: in phase census every census.json name is mapped through the inverse of renames before markers and anchors are looked up (r113 as \"Mīth Mirdānak\", r037 as \"Ilongazoro\", r019 as \"Phumkha\", r065 as \"Netho\", r067 as \"Bēgroth Amar\"), in phase 3c names are used as written; points[] names are today's data keys and are never inverse-renamed (r067's points[] anchor row is \"Bēgroth Amar\" until A3c); a row's marker = the nearest type:'Settlements' marker within 3 px of the ring, else the marker whose fold(name) equals fold of the row's name mapped through the inverse of renames (plan §1, the same definition C1 uses); --before-root DIR holds the pre-unit maps-site/data/maps_markers.json and maps-site/data/gazetteer.json, and \"every unwritten row byte-identical\" and the gazetteer diff are scored against it (without it those keys report not_scored and the run exits 1); the marker convention point is derived by this tool's own rule, never read from census-rows.js: the per-axis median of (marker − ring) over the rings[] rows with marker_act 'matched' and kind 'ring' whose marker lies ≤ 3 px from the ring, rows C2 never writes; C2's ≤ 0.5 px per axis check scores against it), --lazy-probe --phase pre-a6|a6 --cdn-dir D [--profiles P,…] (mobile-capture exported server on a free port, the shared lock; default the five profiles: key traced_roads_requests_cumulative = the cumulative count of data/traced-roads.json requests after each step [fresh load, ATLAS.contents.theme('whole'), ATLAS.contents.theme('roads'), the ' ⋯ Roads of the chart' row off then on, ATLAS.contents.theme('whole')]; the row toggle: add the class leaflet-control-layers-expanded to .leaflet-control-layers, click the input inside the label whose textContent.trim() is '⋯ Roads of the chart', and after each click assert that ATLAS.hasOverlay(' ⋯ Roads of the chart') flipped (key row_toggle; no new ATLAS method); road_row_on after each step via ATLAS.hasOverlay; minor_regions_requests; road_polylines = document.querySelectorAll('.leaflet-pWay-pane path.road-traced').length after the Roads card (R9 gives every edge polyline className 'road-traced' and nothing else carries it; bridged stretches drawn fainter carry 'road-traced-bridge' and are not counted; the Named ways polylines in the same pane carry neither); page_errors; pass pre-a6 = [0,0,1,1,1], road_row_on [false,false,true,true,false], 75, 0, 0; pass a6 = [1,1,1,1,1], the same row states, 75, 0, 0), --census-resolve --names census|3c --cdn-dir D (in a booted atlas: for each census-written marker (16 marker-for-anchor rows; with 3c also the 18 adds) ATLAS.find(name) is a marker, exactly one key of ATLAS.cityAnchors folds equal to it, ATLAS.fly(name) returns true, and the card then holds #panel .chart-btn[data-descend=\"<k>\"] with k the folded anchor key (openPlace emits it whenever cityAnchorKey resolves, maps-site/index.html:1714); names follow the --census phase rule (inverse-renamed in census); page_errors 0), --week-roundtrip --cdn-dir D (dormant until Filigree 3's U31 exists; exits 2 'no week card' before: on the five profiles with the filigree toggle on, records the OVERLAYS row states, runs ATLAS.contents.theme('week') then ATLAS.contents.theme('whole'); pass: the six filigree layer rows equal their pre-question states afterwards (S-s08-06), the road row is on during the question and off after 'whole' as THEMES.whole says, sea lanes and named ways follow THEMES.roads, at most 1 cumulative traced-roads request, 0 page errors; toggle-on only, the toggle-off byte rule is Filigree's own gate), --name-proof --before-root DIR --after-root DIR --from S --to S --cdn-dir D [--captures B,A] (boots the sim itself with mobile-capture's exported startServer, launch, openPage and simStart, in the exact sequence of tools/mobile-capture.js:1088-1098: per tree, profile and seed (epeshu, tamar1374) a page of its own, P = await openPage(env, key, 'sim', {...o, vclock: 'manual'}), P.vc = false, await simStart(P, base, seed, o), ANNALS.simDays(400), fp = window.__mc.fingerprint(), record sha256(JSON.stringify(fp)) and rng_next = window.__mc.rngNext(), close the page, before any UI probe; writes both records to a temp dir, substitutes the old name back into the after record and compares shas; with --captures cross-checks the record shas against the captures' fingerprint fields), --self-test. One JSON object out; exit 0 iff every key holds; writes nothing in the repo.",
+     "files": [
+      "tools/roads-check.js"
+     ],
+     "acceptance": [
+      "node tools/roads-check.js --self-test exits 0 with 18 mutants (coast_road x-clipped from sp001 0-67+125-296; pieces joined; vertex in legend box x 30-915 y 1730-2160; vertex out of frame; duplicate edge id; 70 px bridge; bridge missing from the list; file pretty-printed; marker renamed without its anchor; phase census looking r113 up under its new name \"Mīth Mīrdak\"; an unwritten marker row edited against --before-root; a written row one pixel off its convention point; phase 3c with the old name Phumkha left in prose beside Phumkhar (old_names); phase 3c with the old word Bēgroth left in prose (old_names); phase 3c with a gazetteer row still named Netho (new_names); phase 3c with the city-traits.json key left as Mīth Mirdānak (mith_traits_key); phase 3c with the Neth gazetteer row given a wiki key (renamed_rows_unglossed); the r067 points[] anchor row inverse-renamed to Bēgrokh Amar (--census-table key points_rename_keys)), each failing on its named key",
+      "node -e \"new Function(require('fs').readFileSync('tools/roads-check.js','utf8').replace(/^#!.*/,''))\" exits 0",
+      "grep -cE 'Math\\.random|Date\\.now|8544' tools/roads-check.js = 0; grep -cE \"require\\(('|\\\")[^.'\\\"/]\" lists only node built-ins and ./mobile-capture.js",
+      "red record on HEAD: node tools/roads-check.js --roads exits 1 (the old 46-polyline file fails its keys); on HEAD plus the R1 and R3 files (docs/roads/rings.json, docs/roads/census.json, in a scratch copy) --census --phase census exits 1 reporting orphans = 24 and mag = 15 [F17, F18]",
+      "sha256 of every repo file unchanged after --self-test (0 differing paths)",
+      "red record for the new modes: --lazy-probe --phase pre-a6 exits 1 on HEAD (no road row); --census-resolve --names census exits 1 on HEAD (the 16 markers are absent); --week-roundtrip exits 2 on HEAD (no week card)",
+      "on HEAD: node tools/roads-check.js --name-proof --before-root . --after-root . --from 'Mīth Mirdānak' --to 'Mīth Mirdānak' --cdn-dir $D: its epeshu/desktop record sha equals docs/mobile/baseline.json /sim/desktop/seeds/epeshu/fingerprint (the mobile-capture sequence is reproduced)",
+      "on HEAD plus the R1 and R3 files (scratch copy): --census --phase census prints convention_point as a 2-number array even though it exits 1"
+     ],
+     "model": "sonnet",
+     "effort": "high"
+    },
+    {
+     "id": "R3",
+     "does": "docs/roads/census.json, hand data from digest F17-F23 and the owner answers (labels never from label_reads_by_eye alone), two record lists. rings[]: one row per ring {ring, x, y, kind, printed, name, source, marker_act ∈ add|marker-for-anchor|matched|alias|none, marker_owner ∈ census|a3|a3c, anchor_owner ∈ none|a3|a3c, set_mag, minor} with x, y and kind copied from docs/roads/rings.json (criterion 32's 'id, x, y, kind, printed label and source'): add (18, F19; marker_owner census, anchor_owner a3c by owner answer census_towns, minor true: no traits row and no wiki page, so the lesser glyph and the 'traced from the atlas' card stay while the anchor gives the fly-in and the plan); marker-for-anchor (16, F20; marker_owner census; Mīth written under its current key; Shengo r157 is marker-for-anchor with anchor_owner a3c; minor false iff the anchor has a city-traits.json row or a wiki-places.json page, the rule 130 of 131 Settlements markers follow today, which gives minor false on all 16); the five trace moves Pish r042, Paril r039, Ītor Hāspira r026, Pomos r038, Ishin r030 (marker_act none, marker_owner a3c, anchor_owner a3c); Drāmūz r152 (marker_owner a3, set_mag true); Paga r049 (marker_owner a3); r104 alias; the rest matched. points[]: the 46 unfound data points {src marker|anchor, name, owner ∈ a3|a3c|keep|removal, ring|null}, each under its data key today (the lab unfound names; Anchor 3 acts on them before A3c), never inverse-renamed (F23: 31 a3; 9 a3c; Ūmak-nūs-Ion marker and anchor as removal; Sjefenhold and Kolens marker and anchor as keep, ring null). Top level: renames {\"Mīth Mirdānak\":\"Mīth Mīrdak\",\"Ilongazoro\":\"Ilongazor\",\"Phumkha\":\"Phumkhar\",\"Netho\":\"Neth\",\"Bēgroth Amar\":\"Bēgrokh Amar\"} (owner answers spellings and spellings_2, canon ruling canon_neth; rows carry the printed spelling in name and printed: r113 Mīth Mīrdak, r037 Ilongazor, r019 Phumkhar, r065 Neth, r067 Bēgrokh Amar; the r067 points[] anchor row stays \"Bēgroth Amar\" until A3c and is not inverse-renamed); removals [\"Ūmak-nūs-Ion\"]; keeps [Sjefenhold, Kolens]; badges_excluded 0 with method; recall note (146/146 plain, 15/16 double, Men-Nehet); rings_sha256 = sha256 of JSON.stringify(docs/roads/rings.json .rings) (the canonical array, not the file). 2026-12-28 re-cut (central, plan §3 R3): the file first written carries the two spellings pairs and the old name on r019, r065 and r067; it is re-cut to the five pairs and the printed names, changing only names, sources and renames (rings_sha256 and every act/owner count unchanged), before R5 and RC0-U2b; if later, the plan §7 staleness rule applies.",
+     "files": [
+      "docs/roads/census.json"
+     ],
+     "acceptance": [
+      "node tools/roads-check.js --census-table exits 0, scoring: 162 rings[] rows whose ring ids, x, y and kinds equal docs/roads/rings.json .rings (id, x, y, kind); 0 empty printed; marker_act counts add 18, marker-for-anchor 16, alias 1, none 5 [F19-F22]; marker_owner a3c on exactly r042, r039, r026, r038, r030; anchor_owner a3c on those five, r157 (Shengo, marker-for-anchor) and the 18 add rows (24 rows); set_mag true on exactly r152 (marker_owner a3); r049 marker_owner a3; minor true on the 18 adds and false on the 16 marker-for-anchor rows; the 18 add names exactly F19 as printed (Nīs, Krot, Mūmakon included); points[] = 46 rows with owner split 31 a3 / 9 a3c / 2 removal / 4 keep (F23's 31/11/4 with Ūmak-nūs-Ion's two points deleted, not moved); names fold-unique, Nhandar ≠ Nhandar Khezīn; 0 rows whose name equals a renames key or a removal; renames has exactly the five pairs (Mīth Mirdānak → Mīth Mīrdak, Ilongazoro → Ilongazor, Phumkha → Phumkhar, Netho → Neth, Bēgroth Amar → Bēgrokh Amar); r019, r065, r067 have name = printed = Phumkhar, Neth, Bēgrokh Amar; the only points[] name equal to a renames key or value is the r067 anchor row \"Bēgroth Amar\" (points_rename_keys; points[] keep today's data keys, matching the lab unfound list by src:name); every renames key exists today in maps-site/data/city-anchors.json; rings_sha256 equals sha256 of JSON.stringify(rings.json .rings)",
+      "grep -c 'label_reads_by_eye' docs/roads/census.json = 0 (labels sourced to the digest)"
+     ],
+     "model": "sonnet",
+     "effort": "medium"
+    },
+    {
+     "id": "R4",
+     "does": "tools/trace-roads.py stage chains and eval: ports rings.py, sp_detect.py (the handdots.json block at :56-62 dropped), sp_chain.py, sp_link.py, sp_solid.py and the two sp_eval.py counters (its traced_roads and named_ways comparison blocks are never ported); grey and colour reads through the in-memory PNG round trip so the lab bytes reproduce.",
+     "files": [
+      "tools/trace-roads.py"
+     ],
+     "acceptance": [
+      "$PY tools/trace-roads.py chains --lab-out $T exits 0 in ≤ 120 s [11.9 s]; sha256sum $T/chains.json = 4491e9c3b9fe89969a3384a2e671bae69867780c174050b38b850fe1a6e5d535 and $T/rings.json = 4033d935c2153e3a605b2ceab638fc35c08bd82911ded0ce7ef3ec2e1d6ff2c0 (the committed lab files) [F8]; 7 chains, 2381 dots, 10755.9 ± 0.1 px",
+      "two runs: cmp exits 0",
+      "the internal ring set pairs 162/162 with docs/roads/rings.json within 0.5 px, kinds equal [max 0.42, F3]",
+      "$PY tools/trace-roads.py eval prints one JSON object {unchained_runs_ge4, reversals_over_130deg, solid_share, solid_longest_px, unlisted_raw_steps_over6 (added by R5)} on stdout, which R5 and R10 pipe into $T/eval.json: unchained_runs_ge4 = 0, reversals_over_130deg = 0 [F7], solid_share ≤ 0.020 and solid_longest_px ≤ 10 [0.009, 7.1 px]",
+      "grep -cE 'handdots|scratchpad|/tmp/' tools/trace-roads.py = 0",
+      "R1 acceptance still holds (rings --check exits 0)",
+      "if the sha match fails, the unit stops and reports; it never relaxes this line (central records any delta before R5)"
+     ],
+     "model": "sonnet",
+     "effort": "high"
+    },
+    {
+     "id": "R5",
+     "does": "tools/trace-roads.py stage graph and all: port graph_size.py and coast_cut.py (docs/research/roads-lab/plan/scripts); write maps-site/data/traced-roads.json in the F11 format: _meta {frame, source {tiles, tiles_sha256, raster_sha256}, tool, tool_sha256, requirements_sha256, versions, rings {file, sha256 = sha256 of JSON.stringify(rings.json .rings)}, names {file docs/roads/census.json, sha256}, params (dp_px 0.5, via_ring_px 6, bridge_list_min_px 6 …), counts, eval, crosscheck {matched_within3, morph_within3, matched_sha256, morph_sha256}, east_west_audit {solid_within3_share, median_to_network_px, nearest_route} computed from the East-West pts of the committed docs/research/roads-lab/plan/named-ways-pre-a6.json (never the live named-ways.json, which Anchor 6 rewrites), supersedes {sha256: the literal 7c2d9474a5986e3e1d77b84dea869b4fe20e63fd61452ad736bb412f330ba766 of today's 46-polyline file, written into the tool, never hashed at run time}}; nodes (census ring ids, names from census.json rings[].name, j/e nodes at 5 px; x,y at 2 decimals), edges (folded-name ids, cls, prov, conf, DP 0.5 pts at 1 decimal exactly as graph_size.py rounds them, bridges [vertexIndex, length_px, cause] where vertexIndex i is the index of the written segment [pts[i], pts[i+1]] that contains the raw bridge and cause ∈ label|ring|gap), routes coast_road (sp001 cut at the projections of (1216,1453.5) and (1760,1659); pts at 1 decimal), sun_road (44 sp001 edges, stretches original Drāmūz→Cyrikon and imperial Cyrikon→Nub-Nefer), east_west_road (sp005). eval exports unlisted_raw_steps_over6 (every raw-chain step > 6 px missing from the bridge lists, scored on the raw chain). Then node tools/build-offline-manifest.js --atlas. Compact JSON (ensure_ascii False, fixed key order, nodes and edges sorted by id) plus newline. Central step in the landing commit: docs/mobile/state.json ref_stale:true and, when docs/anchor/state.json exists, its mobile_ref_stale note (a data-only change fires no app_sha rebase).",
+     "files": [
+      "tools/trace-roads.py",
+      "maps-site/data/traced-roads.json",
+      "maps-site/data/offline-manifest.json",
+      "docs/mobile/state.json (central)",
+      "docs/anchor/state.json (central, if it exists)"
+     ],
+     "acceptance": [
+      "$PY tools/trace-roads.py all --write twice: sha256 of traced-roads.json equal across runs and docs/roads/rings.json byte-identical to its committed copy; $PY tools/trace-roads.py all --check exits 0",
+      "$PY tools/trace-roads.py eval > $T/eval.json && node tools/roads-check.js --roads --eval-file $T/eval.json exits 0, scoring: nodes 81, edges 75, sun_road edges 44, 0 duplicate edge ids [graph_size.json]; 0 vertices outside 0..4390 x 0..2188 and 0 in the legend box [F9]; coast_road ≥ 10 vertices, U09 probes each ≤ 6 px [0.88, 0.71, 0.46, 0.35], ≥ 70/72 §6.5 vertices ≤ 6 px [72, max 4.94], first/last vertex ≤ 2 px from the §6.5 endpoints [0.75, 1.22], every route point at 0.5 px steps ≤ 6 px from the §6.5 polyline [5.27], no route bridge > 30 px [25.0]; observed share ≥ 0.80 [0.844], eval unlisted_raw_steps_over6 = 0, every bridge [i, len, cause] with 0 ≤ i < pts.length−1, len ≤ 60 [53] and cause ∈ label|ring|gap; dots ≥ 2300 [2381]; ring nodes ≥ 75 [79]; crosscheck matched ≥ 0.95 [0.978], morph ≥ 0.98 [0.998]; east_west_audit present",
+      "size (pts at 1 decimal, graph_size.py's rule): the file with its _meta member removed ≤ 38,500 B [37,473 − 805 B of the lab _meta = 36,668, +5 %]; JSON.stringify(_meta) ≤ 2,560 B; whole file gzip (zlib.gzipSync(buf, {level: 9})) ≤ 13,000 B [11,575 with the smaller lab _meta, +5 %, plus 850 B for the R5 _meta's shas]",
+      "_meta.tool_sha256 = sha256sum tools/trace-roads.py; _meta.names.sha256 = sha256sum docs/roads/census.json; _meta.rings.sha256 = sha256 of JSON.stringify(rings.json .rings); _meta.supersedes.sha256 = 7c2d9474a5986e3e1d77b84dea869b4fe20e63fd61452ad736bb412f330ba766",
+      "node tools/build-offline-manifest.js --check --atlas exits 0",
+      "grep -c \"traced-roads\" maps-site/index.html = 0 (not boot-fetched); sha256 of maps-site/data/named-ways.json, maps-site/data/minor-regions.geojson, maps-site/index.html, index.html and maps-site/data/{maps_markers,city-anchors,city-traits,gazetteer}.json unchanged",
+      "docs/anchor/measure/roads.json absent or sha-unchanged",
+      "grep -c 'named-ways.json\\|traced-roads.json' tools/trace-roads.py = 1 (the output path only)",
+      "landing commit: node -e over docs/mobile/state.json shows ref_stale true (central)"
+     ],
+     "model": "sonnet",
+     "effort": "high"
+    },
+    {
+     "id": "R6",
+     "does": "tools/roads-to-ways.js (node, no deps): --plan prints the whole named-ways.json Anchor 6 installs (Sun Road pts = oriented concatenation of routes.sun_road edges; East-West Road pts = routes.east_west_road; pts at 1 decimal as in traced-roads.json; names, wikiSlugs and the note texts read from the committed docs/research/roads-lab/plan/named-ways-pre-a6.json, never from the live named-ways.json, so the output is the same before and after Anchor 6; the Sun Road note names the original course ending at Cyrikon and the imperial extension to Nub-Nefer in the chronicle voice; \"Trace approximate\" dropped from both notes); output bytes: JSON.stringify(ways) with no indentation and no trailing newline (UTF-8, non-ASCII kept), each way's keys in the order name, prov, wikiSlug, note, pts (the compact form gs_cat1.py measured with separators=(',',':'), ensure_ascii=False and no newline; JS writes 1234 where Python writes 1234.0, so the bytes are never larger), never today's indent=1 shipped format; module.exports.plan(root) is pure and returns the exact bytes --plan prints (require.main guard; anchor-rings.js calls it in Anchor 6); --check exits 1 while maps-site/data/named-ways.json differs from --plan; --self-test asserts plan(root) equals the --plan stdout. No write mode (anchor-rings.js writes the file in Anchor 6). Central step in the commit that lands the last of R3, R5 and R6 (normally this one): check the line \"- [x] **Roads 1 · road data for Anchor 3 (central check)**\" once node tools/roads-check.js --census-table, $PY tools/trace-roads.py all --check and node tools/roads-to-ways.js --self-test all exit 0 on that tree (the Anchor 3 edge of RC0-U2a).",
+     "files": [
+      "tools/roads-to-ways.js",
+      "POLISH.md (central: the Roads 1 check)"
+     ],
+     "acceptance": [
+      "node tools/roads-to-ways.js --self-test exits 0",
+      "node tools/roads-to-ways.js --plan > $T/a.json and again > $T/b.json; cmp exits 0; JSON parses with 2 ways whose name and wikiSlug equal the shipped file",
+      "node tools/roads-to-ways.js --check exits 1 today (the rewrite is pending)",
+      "node tools/roads-check.js --sunroad --ways $T/a.json exits 0: art→print median ≤ 2.0 px [1.45 / 1.44], p95 ≤ 8.0 px [7.30 / 7.02], ≥ 80 % within 3 px [86.7 / 86.3 %]; 72/72 §6.5 vertices ≤ 6 px [72; today 17]; Lepon, Epēshu, Tamaron, Cyrikon ring centres ≤ 3 px [0.16, 0.17, 0.29, 0.15], Drāmūz ≤ 10 px [7.8]; stretches split at Cyrikon's ring",
+      "$T/a.json ≤ 12,010 B and gzip (zlib.gzipSync(buf, {level: 9})) ≤ 4,590 B [both ways rewritten, 1-decimal pts: 11,435 / 4,368 from docs/research/roads-lab/plan/review-build/gs_cat1.py, +5 %]",
+      "the two notes: 0 matches of the VOCAB regex from .claude/workflows/filigree-1-research.js:97 and 0 of /traced|network|Trace approximate/i",
+      "sha256 of maps-site/data/named-ways.json unchanged by the unit",
+      "node -e \"process.stdout.write(require('./tools/roads-to-ways.js').plan('.'))\" | cmp - $T/a.json exits 0",
+      "grep -c 'named-ways-pre-a6.json' tools/roads-to-ways.js ≥ 1 and --plan output is unchanged when maps-site/data/named-ways.json is replaced by $T/a.json in a scratch copy",
+      "landing commit (central): grep -c \"^- \\[x\\] \\*\\*Roads 1 · road data for Anchor 3 (central check)\\*\\*\" POLISH.md = 1; node tools/anchor-drift.js --plan-preview no longer lists it in blocked_by['Anchor 3']",
+      "$T/a.json equals JSON.stringify(JSON.parse($T/a.json)) byte for byte (compact, no trailing newline) and every way's keys are exactly name, prov, wikiSlug, note, pts in that order",
+      "the sun_road answer: the Sun Road note contains \"Cyrikon\" and \"Nub-Nefer\" and matches /original course[^.]*Cyrikon/i; the Sun Road pts start ≤ 10 px from Drāmūz's ring (r152) and end ≤ 10 px from Nub-Nefer (its marker at 4354,1113, or its census.json ring when one lies ≤ 3 px from that marker); every pts vertex of each of the 44 traced-roads.json routes.sun_road edges occurs in the Sun Road pts (the way covers the whole chain)"
+     ],
+     "model": "sonnet",
+     "effort": "medium"
+    },
+    {
+     "id": "R7",
+     "does": "Anchor 1b's road metric on a scratch copy (plan.md:1547 hand-off). C=$(mktemp -d); copy the repo without .git; node tools/roads-to-ways.js --plan > $C/maps-site/data/named-ways.json; inside $C run its own node tools/anchor-measure.js --probe roads --cdn-dir $D (wait for the capture lock; never port 8544). Baseline = the committed docs/anchor/measure/roads.json (read, never re-run in the repo). Record both, with the two named-ways shas, in docs/roads/roads-rescore.json. If the copy's tool cannot run this way, stop blocked with its usage line; never edit anchor-measure.js.",
+     "files": [
+      "docs/roads/roads-rescore.json"
+     ],
+     "acceptance": [
+      "the probe in $C exits 0",
+      "candidate Sun Road offset median ≤ 3 px [baseline 31.3, F31]",
+      "candidate art→print p95 ≤ 10 px",
+      "candidate no worse than the baseline in either direction, per footprint window and network-wide (0 windows worse)",
+      "sha256 of docs/anchor/measure/roads.json and maps-site/data/named-ways.json in the repo unchanged",
+      "$PY tools/trace-roads.py all --check exits 0"
+     ],
+     "model": "sonnet",
+     "effort": "medium"
+    },
+    {
+     "id": "R8",
+     "does": "Central, in the same session as R9 and immediately before it, on the tree R9 lands on (never cut earlier: a G1 capture is stale by G4): author docs/roads/accept/R9-mobile.json in the anchor envelope (docs/anchor/README.md §7 step 1: five profiles, waive every UG not listed, baseline R9-before) declaring the A-U8 layers rows (+' ⋯ Roads of the chart', −' ◌ District borders'), first_load.requests and by_cat.data.requests −1, by_cat.data.bytes = −(the size of the data/minor-regions.geojson request read from R9-before.json, never typed; 4,312 B today), and first_load.bytes, by_cat.html_other.bytes, max_asset.bytes and repeat_visit.bytes each within [ref + Δreh − max(512 B, 0.10·|Δreh|), ref + Δreh + max(512 B, 0.10·|Δreh|)] where Δreh is that leaf's delta measured on the rehearsal copy, on all five profiles; take docs/roads/captures/R9-before.json (mobile-capture --atlas --server spawn --cdn-dir $D, shots outside docs/mobile) and docs/roads/captures/R9-before.anchor.json (node tools/anchor-measure.js --capture docs/roads/captures/R9-before.anchor.json --cdn-dir $D, for R9's pins and plan-shas probes); record sha256 of maps-site/data/** beside them; red on the tree, green on a rehearsal copy; add the label to docs/mobile/README.md §3 \"Player-visible strings\" (mobile-owned, central); the UG9 model voice read (the step UG9 keeps for a model, docs/mobile/README.md) of the label and of the two named-ways notes printed by node tools/roads-to-ways.js --plan (the Sun Road note Anchor 6 installs), recorded in docs/roads/voice.json [{string, sha256 of the --plan output for the notes, verdict pass|fail, reason, model, date}]; a fail re-words the string before R9 (label) or re-opens R6 (notes). The R9-mobile accept also declares the Roads card: no capture taps it (mobile-capture taps only .tcard[data-theme=whole]), so no first-load leaf moves; the lazy probe scores it.",
+     "files": [
+      "docs/roads/accept/R9-mobile.json",
+      "docs/roads/captures/R9-before.json",
+      "docs/roads/captures/R9-before.anchor.json",
+      "docs/mobile/README.md",
+      "docs/roads/voice.json"
+     ],
+     "acceptance": [
+      "node tools/anchor-drift.js --lint-accept docs/roads/accept/R9-mobile.json exits 0",
+      "node tools/anchor-drift.js --score docs/roads/accept/R9-mobile.json --capture docs/roads/captures/R9-before.json --ref R9-before=docs/roads/captures/R9-before.json exits non-zero, failing exactly the declared target keys (identity_failing empty)",
+      "the same score on a rehearsal copy capture (copy's own mobile-capture, --server spawn) exits 0",
+      "grep -c \"Roads of the chart\" docs/mobile/README.md = 1",
+      "R9-before.json meta.atlas_sha = sha256 of the current maps-site/index.html; node tools/anchor-measure.js --capture docs/roads/captures/R9-before.anchor.json exits 0 on the same tree",
+      "0 accept leaves carry a typed 4312: the data-bytes delta is read from the reference capture",
+      "docs/roads/voice.json has 3 rows (the label, the Sun Road note, the East-West Road note), each verdict pass, and its notes sha equals sha256 of the current node tools/roads-to-ways.js --plan output"
+     ],
+     "model": "opus",
+     "effort": "medium"
+    },
+    {
+     "id": "R9",
+     "does": "maps-site/index.html: the lazy road layer (empty L.layerGroup filled on its first overlayadd by one getJSON('data/traced-roads.json'); plain L.polyline per edge with className 'road-traced', pane 'pWay', interactive:false, no crSpline; bridged stretches, if drawn fainter, as extra polylines with className 'road-traced-bridge'; no createPane) registered as ' ⋯ Roads of the chart' in District borders' WW_LABELS slot (1802), absent from DEFAULT_ON; THEMES.whole layerOff of the new label in place of the District one (1809); THEMES.roads gains exactly one statement, layerOn(' ⋯ Roads of the chart'), after its Named ways call (owner answer roads_card; the Roads card's fetch is reader-initiated, so the lazy rule holds; the card text at the .tcard[data-theme=roads] button is unchanged); THEMES.realms turns it off through WW_LABELS; coordWW _wwRoadsWasOn in place of _wwDistrictWasOn (4452-4466). Retire District borders: openDistrict/buildDistricts (2111-2142), buildDistricts(res[14]) (4405), the registration (4414), every districtBorders branch, the DEFAULT_ON comment naming it; getJSON('data/minor-regions.geojson') (4354) → Promise.resolve(null) so gazetteer stays res[15]. Keep the pDistrict pane and CSS, '◆ Minor Regions', minor-regions.geojson and its manifest row. Then node tools/build-offline-manifest.js --atlas. Preflight: R9-before.json meta.atlas_sha equals sha256 of the current maps-site/index.html and maps-site/data/** matches the shas R8 recorded, else R8 is re-taken. Lands before the first of A2's and A3's before-captures or after Anchor 5, never between, checked in code at preflight: either (no docs/anchor/accept/A2-U1*.json or docs/anchor/accept/A3-U1*.json exists, and docs/anchor/state.json is absent or has no units row for A2-U1 or A3-U1) or POLISH has \"- [x] **Anchor 5 ·\", else R9 stops held; never while a mobile-build, mobile-review, Street 3/4/punch, Filigree 2/3 or Living 3 run is live; never while another track's served unit (the living 'Atlas reduced motion for its own animations' LRM unit, a mobile atlas unit such as 'Mobile 9 follow-ups') holds an authored before-capture of an older tree (otherwise that capture is re-taken under its own track's rule and listed in plan §8).",
+     "files": [
+      "maps-site/index.html",
+      "maps-site/data/offline-manifest.json"
+     ],
+     "acceptance": [
+      "the CLAUDE.md inline-script new Function check pointed at maps-site/index.html prints OK",
+      "grep -cE \"District borders|buildDistricts|openDistrict|_wwDistrictWasOn|getJSON\\('data/minor-regions\" maps-site/index.html = 0",
+      "grep -c \"var THEMES=\" = 1, grep -c \"var DEFAULT_ON=\" = 1, grep -c \"getJSON('data/gazetteer.json')\" = 1 (filigree literals); grep -c \"getJSON('data/traced-roads.json')\" = 1 and its index > the index of \"]).then(function(res){\" (until Anchor 6: A6-U1's a6 phase supersedes this line, plan §6.4); createPane count equal to before; grep -c \"buildApprPolys(route,res\\[13\\],res\\[12\\]);\" = 1; THEMES.roads: a node diff of the function source shows exactly one added statement layerOn(' ⋯ Roads of the chart'); and 0 removed; the .tcard[data-theme=roads] button's text sha equal to before",
+      "preflight: R9-before.json meta.atlas_sha = sha256 of maps-site/index.html before the write; then node tools/anchor-measure.js --probe pins --ref docs/roads/captures/R9-before.anchor.json --cdn-dir $D: static.atlas_fn_sha_changed = 0 and static.clock_tokens_multiset_changed = 0",
+      "node tools/roads-check.js --lazy-probe --phase pre-a6 --cdn-dir $D exits 0 on the five profiles: traced_roads_requests_cumulative [fresh load, whole chart, Roads card, road row off/on, whole chart] = [0, 0, 1, 1, 1], road_row_on = [false, false, true, true, false], minor_regions_requests 0, road_polylines (path.road-traced in the pWay pane) = 75 [edges], page_errors 0 (until Anchor 6: superseded by A6-U1's --phase a6 [1,1,1,1,1], plan §6.4)",
+      "node tools/mobile-capture.js --atlas --unit R9 --out $T/R9.json --shots-dir $T/shots --server spawn --cdn-dir $D, then node tools/anchor-drift.js --score docs/roads/accept/R9-mobile.json --capture $T/R9.json --ref R9-before=docs/roads/captures/R9-before.json exits 0 (0 page errors, requests −1 and data bytes −(the minor-regions.geojson request size in R9-before.json) on five profiles)",
+      "node tools/anchor-measure.js --probe plan-shas --ref docs/roads/captures/R9-before.anchor.json --cdn-dir $D: plan_shas.unexpected_changed = 0 (the unit's own before-capture; never 1a's plan-shas.json)",
+      "node tools/street-drift.js exits 0; node tools/build-offline-manifest.js --check --atlas exits 0",
+      "sha256 of minor-regions.geojson, named-ways.json, traced-roads.json and index.html unchanged",
+      "preflight (lane window): either 0 files match docs/anchor/accept/A2-U1*.json and docs/anchor/accept/A3-U1*.json and docs/anchor/state.json is absent or has neither units[\"A2-U1\"] nor units[\"A3-U1\"], or grep -c \"^- \\[x\\] \\*\\*Anchor 5 ·\" POLISH.md = 1"
+     ],
+     "model": "opus",
+     "effort": "high"
+    },
+    {
+     "id": "R10",
+     "does": "Central check-off of \"Traced road network (USER FLAG)\", in G4 after S1, S2 and Z1 have landed and the SIM and Z lines are checked (the named mechanism of plan §7 \"S1 and Z1 before Filigree 3\": filigree-3-build refuses slices B-D in code until this title is checked, so Filigree 3 cannot pass slice A before Z1 and S1; only the owner's overridePrereqs, slice A only, bypasses it, and then S1 lands between Filigree 3 runs, never during one; overridePrereqs must not be used before \"Anchor 5 · Registration review\" is checked, because slice A's ledger makes anchor-drift --hold hold Anchors 3, 3c and 5 (f3_started && !below_filigree4), which C2, S1, SIM and this check-off depend on), once R1-R9 passed and Anchor 1b is checked. Also, on the tree R9 landed on, author docs/roads/a6-layer.patch: a unified diff of maps-site/index.html that removes the road layer's lazy getJSON('data/traced-roads.json') and fills the layer from TRACED (the name a6-reference.patch binds) on its first overlayadd; verified on a scratch copy with both A6 patches applied. Before verifying, refresh the context lines of docs/roads/a6-reference.patch onto the R10 tree (its +/− lines unchanged, as 6m does: R9 rewrote the minor-regions line beside its insertion point, and Anchor 4 may have added the registration fetch) and commit the refreshed patch with a6-layer.patch. The verification starts with $PY tools/trace-roads.py eval > $T/eval.json in its own fresh $T. Result note: the path answer (maps-site/data/traced-roads.json, routes.find(r=>r.id==='coast_road').pts), the bearings/ways move to Anchor 6, the old deep links (plan §1: no served alias), and the freeze note: the road-data sha is sha256(traced-roads.json) + sha256(roads-to-ways.js --plan output), so any later change to traced-roads.json, tools/trace-roads.py (tool sha in _meta), docs/roads/census.json (names sha in _meta) or tools/roads-to-ways.js after Anchor 6m sets prediction_stale and re-runs 6m; freeze the tool once 6m has run. Confirms the ref_stale R5's own landing commit set.",
+     "files": [
+      "POLISH.md",
+      "docs/roads/a6-layer.patch",
+      "docs/roads/a6-reference.patch"
+     ],
+     "acceptance": [
+      "grep -c \"^- \\[x\\] \\*\\*Traced road network (USER FLAG)\\*\\*\" POLISH.md = 1",
+      "node tools/living-drift.js --hold | node -e \"let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.exit(JSON.parse(s).polish.traced_roads_checked===true?0:1))\" exits 0, and node tools/living-drift.js --self-test exits 0",
+      "node tools/anchor-drift.js --plan-preview prints chain_ok:true",
+      "$PY tools/trace-roads.py all --check exits 0; $PY tools/trace-roads.py eval > $T/eval.json && node tools/roads-check.js --roads --eval-file $T/eval.json exits 0 on the committed tree",
+      "docs/mobile/state.json shows ref_stale true or a reference re-take recorded after R5's commit (confirm only)",
+      "grep -c \"^- \\[x\\] \\*\\*Census · the sim says Mīth Mīrdak (sim surface)\\*\\*\" POLISH.md = 1 and grep -c \"^- \\[x\\] \\*\\*Roads and census · closeout (central)\\*\\*\" POLISH.md = 1 before this check-off (S1, S2, Z1 landed)",
+      "patch --dry-run -p1 < docs/roads/a6-layer.patch exits 0 on HEAD and touches only maps-site/index.html; docs/roads/a6-reference.patch (refreshed onto this tree, +/− lines byte-identical to the RC0-U2b commit's) also applies with patch --dry-run -p1 on HEAD; on a scratch copy with docs/roads/a6-reference.patch then a6-layer.patch applied: the inline-script syntax check prints OK, grep -c \"getJSON('data/traced-roads.json')\" = 1 inside the boot Promise.all, and node tools/roads-check.js --lazy-probe --phase a6 --cdn-dir $D exits 0 ([1,1,1,1,1], 75 path.road-traced, 0 page errors)",
+      "no Filigree 3 ledger exists (docs/filigree/state/3-build.json absent and no file under docs/filigree/state/3-build/), or \"- [x] **Anchor 5 ·\" was checked before the ledger's first file was written (the git log time of the Anchor 5 check-off commit precedes the first commit that adds a file under docs/filigree/state/3-build/; recorded in the result note)"
+     ],
+     "model": "opus",
+     "effort": "medium"
+    }
+   ]
+  },
+  {
+   "id": "CENSUS",
+   "title": "Census second pass — orphan ○ dots & unmarkered towns",
+   "blocked_by": [
+    "RC0",
+    "ROADS:R3",
+    "Anchor 1b",
+    "Anchor 3",
+    "Anchor 4 (Window A only)",
+    "Filigree data — Aldorūs sea note"
+   ],
+   "units": [
+    {
+     "id": "C1",
+     "does": "tools/census-rows.js (node): --plan writes exactly the would-be maps_markers.json bytes to stdout and nothing else there, and the convention fields as one JSON line {convention_source, convention_offset, convention_vs_a3_markers} to stderr (writes no file); --write applies only census.json rings[] rows with marker_owner census (add 18, minor:true, printed spelling; marker-for-anchor 16, under the anchor's current key, so Mīth as \"Mīth Mirdānak\", minor from the row: false on all 16, so no minor key) and the set_mag row (Drāmūz mag:true), at the marker convention point, measured by this tool from the tree it runs on (after Anchor 3): the per-axis median of (marker − ring) over the census.json rings[] rows with marker_act 'matched' and kind 'ring' whose marker lies ≤ 3 px from the ring, a row's marker being the nearest type:'Settlements' marker within 3 px of the ring, else the marker whose fold(name) equals fold of the row's name mapped through the inverse of renames (plan §1; the same definition R2 uses) (Anchor 1b's anchor-rings-table.json covers anchors only and has no marker column, so it is never read), each written row = ring + that offset rounded to whole px as 198 of 212 rows are [F1; today ≈ (−0.98, +0.01)]; prints (stderr) convention_source and convention_offset, and convention_vs_a3_markers = the per-axis offset of the Drāmūz and Paga markers Anchor 3 wrote from that point (C2 stops if either exceeds 0.5 px, and the central session records which convention wins as an AN4 note); no ◉ row is written except set_mag; never writes city-anchors.json, never touches a row whose marker_owner is a3 or a3c beyond set_mag, never applies renames/removals; --self-test. May be built after R3; lands with C2.",
+     "files": [
+      "tools/census-rows.js"
+     ],
+     "acceptance": [
+      "node tools/census-rows.js --self-test exits 0",
+      "node tools/census-rows.js --plan > $T/a.json 2> $T/a.err and > $T/b.json 2> $T/b.err; cmp exits 0 on both streams; $T/a.json parses as the markers file (nothing else on stdout); $T/a.err is one JSON line with convention_source, convention_offset and convention_vs_a3_markers",
+      "the --plan output differs from maps-site/data/maps_markers.json only by 34 added Settlements rows (18 with minor:true, 16 with no minor key) and the Drāmūz mag flag (node diff: 0 other changed rows; Paga rows and Drāmūz x,y identical)",
+      "grep -cE 'Math\\.random|Date\\.now' tools/census-rows.js = 0; grep -c \"writeFileSync\" tools/census-rows.js = 1 and --self-test asserts that --write changes no file but maps-site/data/maps_markers.json",
+      "the convention_offset on --plan's stderr line equals, to 0.01 px per axis, the convention_point key printed by node tools/roads-check.js --census --phase census on the same tree (read from its JSON whatever its exit code)"
+     ],
+     "model": "sonnet",
+     "effort": "medium"
+    },
+    {
+     "id": "C2",
+     "does": "In the census gap (after Anchor 3, and Anchor 4 in Window A; after \"Filigree data — Aldorūs sea note\"; before Anchor 3c's accept files; no anchor, mobile-build, mobile-review, Street 3/4/punch, Filigree 2/3 or Living 3 run live). Preflight in code: POLISH has \"- [x] **Anchor 3 ·\"; if docs/anchor/state.json anchor4_window is 'A', units[\"A4-U1\"].status is \"passed\"; docs/anchor/accept/A3c-U1*.json and docs/anchor/measure/expected/A3c-U1.json are absent; else C2 stops held. Then: central before-capture node tools/anchor-measure.js --capture $T/C2-before.anchor.json --only plan-shas --cdn-dir $D on the pre-unit tree, and copy maps-site/data/maps_markers.json and maps-site/data/gazetteer.json to $T/before/maps-site/data/; then node tools/census-rows.js --write && node tools/build-gazetteer.js && node tools/build-offline-manifest.js --atlas; add the ETYM key 'mith mirdak' beside the old one in tools/build-gazetteer.js with { etym: 'the town of the artisans', lex: 'mīth' } (owner answer mith_gloss, final). Central before the unit: author docs/roads/accept/C2-mobile.json in the anchor envelope (docs/anchor/README.md §7 step 1: five profiles, baseline C2-before; declared: the gazetteer/search rows, the A-U8 controls rows for the 34 new marker buttons, the AN32 data-unit byte leaves for maps_markers.json and gazetteer.json within ref + max(256 B, 1.10 x rehearsal delta), request counts unchanged; tap fixture wrong_card = 0 on the Epēshu tap-fixture views, which hold 10 of the new markers) and take docs/roads/captures/C2-before.json (mobile-capture --atlas --server spawn --cdn-dir $D); red on the pre-unit tree, green on a rehearsal copy. Central step in the landing commit: docs/mobile/state.json ref_stale:true and, when docs/anchor/state.json exists, its mobile_ref_stale note.",
+     "files": [
+      "maps-site/data/maps_markers.json",
+      "maps-site/data/gazetteer.json",
+      "maps-site/data/offline-manifest.json",
+      "tools/build-gazetteer.js",
+      "docs/mobile/state.json (central)",
+      "docs/anchor/state.json (central, if it exists)",
+      "docs/roads/accept/C2-mobile.json (central)",
+      "docs/roads/captures/C2-before.json (central)"
+     ],
+     "acceptance": [
+      "node tools/roads-check.js --census --phase census --before-root $T/before exits 0, scoring (names inverse-renamed, so r113 is looked up as \"Mīth Mirdānak\", r037 as \"Ilongazoro\", r019 as \"Phumkha\", r065 as \"Netho\" and r067 as \"Bēgroth Amar\"): Settlements markers = 165 [131 + 18 + 16]; mag = 16, each ≤ 3 px from a double ring, 16/16 double rings claimed [15 today, F18]; the 18 adds minor:true, fold-unique, each ≤ 3 px from its ring [F19]; the 16 marker-for-anchor rows with no minor key (16 non-minor, 0 minor, as census.json minor says); every written row ≤ 0.5 px per axis from its convention point [C32]; every ring claimed by exactly one Settlements marker within 3 px except the owner-derived set {r104 alias; r042, r039, r026, r038, r030 unclaimed until 3c; r040 claimed twice until 3c}; markers with no ring ≤ 3 px = {Sjefenhold, Kolens} ∪ {Pish, Ītor Hāspira, Pomos, Ishin, Ūmak-nūs-Ion} (derived: census.json points[] markers owned a3c, removal or keep whose nearest ring is > 3 px; Paril sits 1.03 px from r040 and is not in the set); Paga ≤ 3 px from r049 and Drāmūz ≤ 3 px from r152; every unwritten row byte-identical to $T/before/maps-site/data/maps_markers.json",
+      "node tools/census-rows.js --plan output equals maps-site/data/maps_markers.json byte for byte",
+      "gazetteer rows 176 → 194; a node diff of $T/before/maps-site/data/gazetteer.json and gazetteer.json (scored by the same --census --before-root run): 18 added rows (the F19 names), the 16 marker-for-anchor rows changed in exactly {kind ('village' etc. → 'Settlements'), x, y (anchor → marker point)} because build-gazetteer adds markers before anchors, and every other row byte-identical; node tools/build-gazetteer.js run again leaves gazetteer.json sha unchanged",
+      "node tools/build-offline-manifest.js --check --atlas exits 0",
+      "$PY tools/trace-roads.py rings --check exits 0 (the detector reads tiles only)",
+      "sha256 of city-anchors.json, city-traits.json, traced-roads.json, named-ways.json, index.html and maps-site/index.html unchanged",
+      "C2 applies no rename: grep -o 'Phumkha\\b\\|Netho\\|Bēgroth' maps-site/data/{maps_markers,city-anchors,gazetteer}.json | wc -l = 9 before and after (one each per file), and grep -o 'Phumkhar\\|Neth\\b\\|Bēgrokh' over the same three files | wc -l = 0 (the 2026-12-28 renames wait for Anchor 3c)",
+      "node tools/anchor-measure.js --census-set equals the newest docs/anchor/measure/town-set@*.json, and --probe plan-shas --ref $T/C2-before.anchor.json --cdn-dir $D gives plan_shas.unexpected_changed = 0 (markers feed no plan, fact 2; never scored against 1a's plan-shas.json once Anchor 3 has landed)",
+      "grep -c \"'mith mirdak'\" tools/build-gazetteer.js = 1 with etym 'the town of the artisans' and lex 'mīth'; grep -c \"'mith mirdanak'\" = 1",
+      "landing commit: node -e over docs/mobile/state.json shows ref_stale true (central)",
+      "node tools/mobile-capture.js --atlas --unit C2 --out $T/C2.json --shots-dir $T/shots --server spawn --cdn-dir $D, then node tools/anchor-drift.js --score docs/roads/accept/C2-mobile.json --capture $T/C2.json --ref C2-before=docs/roads/captures/C2-before.json exits 0: 0 page errors (UG2), tap fixture wrong_card 0 on the Epēshu views, only the declared leaves moved",
+      "node tools/roads-check.js --census-resolve --names census --cdn-dir $D exits 0: all 16 marker-for-anchor rows resolve to their anchor (one folded key each) and open an anchor-enriched card; 0 page errors",
+      "inline-script syntax check of maps-site/index.html prints OK (unchanged file) and the CLAUDE.md browser smoke on the atlas (ready, 0 console errors) passes",
+      "preflight: grep -c \"^- \\[x\\] \\*\\*Anchor 3 ·\" POLISH.md = 1; when docs/anchor/state.json anchor4_window = \"A\", units[\"A4-U1\"].status = \"passed\"; 0 files match docs/anchor/accept/A3c-U1*.json and docs/anchor/measure/expected/A3c-U1.json is absent"
+     ],
+     "model": "sonnet",
+     "effort": "medium"
+    },
+    {
+     "id": "C3",
+     "does": "Central check-off: the item checked with the convention_source, convention_offset and the a3c-owned exceptions in its result note (an AN4 note), and the deferral of the ◉ reveal-tier question to \"Census later · ◉ majors reveal a tier before lesser towns\"; .claude/CLAUDE.md \"15 on the map\" → 16; confirms the ref_stale C2's own landing commit set in docs/mobile/state.json and docs/anchor/state.json; never while an anchor, mobile-build, mobile-review, Street 3/4/punch, Filigree 2/3 or Living 3 run is live (.claude/ is in their snapshot trees).",
+     "files": [
+      "POLISH.md",
+      ".claude/CLAUDE.md"
+     ],
+     "acceptance": [
+      "grep -c \"^- \\[x\\] \\*\\*Census second pass — orphan ○ dots & unmarkered towns\\*\\*\" POLISH.md = 1",
+      "grep -c \"16 on the map\" .claude/CLAUDE.md = 1 and grep -c \"15 on the map\" = 0",
+      "node -e parse of docs/mobile/state.json shows ref_stale true or a reference re-take recorded after C2's commit (confirm only)",
+      "node tools/anchor-drift.js --hold --item 'Anchor 3c' exits 0 and lists no census-related why",
+      "node tools/anchor-drift.js --plan-preview prints chain_ok:true"
+     ],
+     "model": "opus",
+     "effort": "medium"
+    }
+   ]
+  },
+  {
+   "id": "SIM",
+   "title": "Census · the sim says Mīth Mīrdak (sim surface)",
+   "blocked_by": [
+    "Anchor 3c",
+    "Anchor 5",
+    "before Filigree 3 slice B by the R10 deferral (plan §7)"
+   ],
+   "units": [
+    {
+     "id": "S1",
+     "does": "index.html:8194 name:'Mīth Mirdānak' → name:'Mīth Mīrdak' (etym stays 'the town of the artisans', owner answer mith_gloss, final); node tools/build-offline-manifest.js --sim. After Anchor 5 (preflight in code: POLISH has \"- [x] **Anchor 5 · Registration review**\", else S1 stops held; A5 re-scores the A2/A3/A3c accept files against pre-S1 UG3 references), before Filigree 3's first run; never during an anchor, mobile-build, mobile-review, Street 3/4/punch, Filigree 2/3 or Living 3 run; never while another track's served unit (a mobile sim unit, a street unit) holds an authored before-capture of an older index.html (otherwise that capture is re-taken under its own track's rule and listed in plan §8).",
+     "files": [
+      "index.html",
+      "offline-manifest.json"
+     ],
+     "acceptance": [
+      "the CLAUDE.md inline-script syntax one-liner prints OK",
+      "grep -c \"Mirdānak\" index.html = 0; grep -c \"name:'Mīth Mīrdak'\" index.html = 1 and that line carries etym:'the town of the artisans'; grep -c \"name:'Aldorūs'\" index.html = 1 (filigree literal)",
+      "node tools/mobile-capture.js --sim --unit S1-before (before the edit) and --unit S1 (after), each --out $T/… --server spawn --cdn-dir $D; with B = a scratch copy of the pre-S1 tree, node tools/roads-check.js --name-proof --before-root $B --after-root . --from 'Mīth Mirdānak' --to 'Mīth Mīrdak' --cdn-dir $D --captures $T/S1-before.json,$T/S1.json exits 0: on all five profiles the epeshu record booted from the after tree, with the old name substituted back, has the before record's sha; tamar1374 record and rng_next byte-identical for both seeds; the record shas equal the captures' fingerprint fields",
+      "node tools/build-offline-manifest.js --check --sim exits 0",
+      "node tools/street-drift.js exits 0",
+      "sha256 of every maps-site/** file unchanged; 0 console errors on #s=epeshu and #s=tamar1374 (the capture's page errors = 0)",
+      "preflight: grep -c \"^- \\[x\\] \\*\\*Anchor 5 · Registration review\\*\\*\" POLISH.md = 1"
+     ],
+     "model": "sonnet",
+     "effort": "low"
+    },
+    {
+     "id": "S2",
+     "does": "Central, mobile rules, same session as S1's commit: re-pin B0's epeshu fingerprint in docs/mobile/baseline.json and docs/mobile/final.json (the live pins; history captures under docs/mobile/captures/** are never rewritten), with the --name-proof JSON as the written reason; set docs/mobile/state.json ref_stale:true (S2 does not re-take the reference: the current reference after-M9-F2.json is history under docs/mobile/captures/**, and the next mobile-build run sees the app_sha drift and ref_stale, mobile-build.js:596-598, and rebases both surfaces under its own rule); author docs/roads/accept/S2-sim.json centrally (UG3 only, five profiles) and score it; note the Street 3 re-baseline debt (gates/baseline.json index_sha).",
+     "files": [
+      "docs/mobile/baseline.json",
+      "docs/mobile/final.json",
+      "docs/mobile/state.json",
+      "docs/roads/accept/S2-sim.json (central)"
+     ],
+     "acceptance": [
+      "node -e over the two pins, per file: docs/mobile/baseline.json /sim/<profile>/seeds/epeshu/fingerprint and docs/mobile/final.json /sim/profiles/<profile>/seeds/epeshu/fingerprint equal the new sha on all five profiles (iphone13, pixel7, landscape, desktop, desktop2x); /sim/<profile>/seeds/tamar1374/fingerprint (baseline.json) and /sim/profiles/<profile>/seeds/tamar1374/fingerprint (final.json) unchanged",
+      "0 occurrences of the pre-S1 epeshu sha (read from $T/S1-before.json) in docs/mobile/baseline.json, docs/mobile/final.json, any docs/mobile/accept/*.json and any docs/anchor/** file outside docs/anchor/captures/** and docs/anchor/shots/**; docs/mobile/captures/** (the current reference after-M9-F2.json included), docs/mobile/shots/**, docs/anchor/captures/** and docs/anchor/shots/** are history and excluded (a capture there is re-taken under its own track's rule if a later unit needs it, never rewritten); node -e over docs/mobile/state.json shows ref_stale true",
+      "no file under docs/anchor/**, docs/street/** or docs/filigree/** is edited (sha compare: 0 differing paths); a file there that later carries the old sha is re-taken under its own track's rule, never by string replacement",
+      "node tools/mobile-capture.js --sim --accept docs/roads/accept/S2-sim.json (UG3 only, five profiles, authored centrally in S2) exits 0",
+      "node tools/street-drift.js exits 0"
+     ],
+     "model": "opus",
+     "effort": "medium"
+    }
+   ]
+  },
+  {
+   "id": "Z",
+   "title": "Roads and census · closeout (central)",
+   "blocked_by": [
+    "Anchor 3c",
+    "SIM",
+    "before Filigree 3 slice B by the R10 deferral (plan §7)"
+   ],
+   "units": [
+    {
+     "id": "Z1",
+     "does": "Remove the dead 'mith mirdanak' ETYM key from tools/build-gazetteer.js; re-run the gazetteer; score phase 3c. Before Filigree 3 (its U10 edits the same tool). The result note tells the owner that old #chart=/#place= links naming Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth Amar now open the plain chart (plan §1: no served alias), and the release CHANGELOG line says so.",
+     "files": [
+      "tools/build-gazetteer.js"
+     ],
+     "acceptance": [
+      "grep -c \"'mith mirdanak'\" tools/build-gazetteer.js = 0 and grep -c \"'mith mirdak'\" = 1",
+      "node tools/build-gazetteer.js leaves maps-site/data/gazetteer.json sha unchanged",
+      "node tools/roads-check.js --census --phase 3c exits 0: Settlements markers = 164; every ring claimed by exactly one Settlements marker ≤ 3 px except r104; markers with no ring ≤ 3 px = {Sjefenhold, Kolens}; grep -o 'Mirdānak\\|Ilongazoro\\|Ūmak-nūs-Ion\\|Phumkha\\b\\|Netho\\|Bēgroth' maps-site/data/*.json | wc -l = 0 [20 today: 11 for Mirdānak, Ilongazoro, Ūmak-nūs-Ion, 3 of them in city-traits.json prose, and 9 for Phumkha, Netho, Bēgroth; Phumkha\\b keeps Phumkhar out]; Mīth Mīrdak, Ilongazor, Phumkhar, Neth and Bēgrokh Amar exactly once each in markers, anchors, gazetteer as whole names (name or key equality, never substring) (new_names), and Mīth Mīrdak exactly once as the city-traits.json key (mith_traits_key); the Ilongazor, Phumkhar, Neth and Bēgrokh Amar gazetteer rows carry no etym, lex or wiki key (renamed_rows_unglossed); Iimak-nūs-Ion ≤ 3 px from r010; Pish, Paril, Ītor Hāspira, Pomos, Ishin ≤ 3 px from r042, r039, r026, r038, r030; the Mīth Mīrdak gazetteer row has etym 'the town of the artisans' and lex 'mīth'; 153 anchors; gazetteer rows 193",
+      "node tools/build-offline-manifest.js --check --atlas exits 0",
+      "node tools/roads-check.js --census-resolve --names 3c --cdn-dir $D exits 0 (the 16 and the 18 resolve, 34 rows)",
+      "in a booted atlas (roads-check or mobile-capture's exported browser), #chart=Mīth%20Mirdānak, #place=Ilongazoro, #chart=Phumkha, #place=Netho and #chart=Bēgroth%20Amar each land on the plain chart with 0 page errors (the benign miss plan §1 relies on)"
+     ],
+     "model": "sonnet",
+     "effort": "low"
+    }
+   ]
+  },
+  {
+   "id": "WEEK",
+   "title": "Roads · week card round trip with the road row (central check)",
+   "blocked_by": [
+    "Filigree 3 · Implementation → the table map (its slice D gate passed, so U31 exists)",
+    "Traced road network (USER FLAG) (R9 landed)",
+    "holds Anchor 6 in code: Anchor 6 depends_on names this title (RC0-U2b)"
+   ],
+   "units": [
+    {
+     "id": "W1",
+     "does": "Central check, docs only: the S-s08-06 re-check for the road row the Roads card now turns on (owner answer roads_card). Between Filigree 3's slice D gate and \"Mobile · Filigree 4 phone gate and bytes\"; never during a Filigree, mobile, street or anchor run. Run node tools/roads-check.js --week-roundtrip --cdn-dir $D on the five profiles; record the JSON in docs/roads/week-roundtrip.json; check the line. Preflight: record whether any docs/filigree/gates/4-review-c*.json exists. A fail is queued as a punch line naming U31's wrapping, directly above \"Filigree 4 · Review → punch list\", or directly above \"Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)\" when a Filigree 4 gate file already exists (docs/filigree/** is never edited here). Anchor 6's depends_on names this line (RC0-U2b), so A6 stays blocked in code until W1 passes.",
+     "files": [
+      "docs/roads/week-roundtrip.json",
+      "POLISH.md"
+     ],
+     "acceptance": [
+      "node tools/roads-check.js --week-roundtrip --cdn-dir $D exits 0 on iphone13, pixel7, landscape, desktop, desktop2x: after ATLAS.contents.theme('week') then ATLAS.contents.theme('whole') the six filigree layer rows equal their pre-question states (S-s08-06); ' ⋯ Roads of the chart' is on during the question and off after 'whole'; sea lanes and named ways are on during the question; cumulative data/traced-roads.json requests ≤ 1; 0 page errors (toggle-on run only)",
+      "docs/roads/week-roundtrip.json parses and records the five profiles with pass true",
+      "docs/filigree/** and maps-site/** sha unchanged by the check (0 differing paths)",
+      "docs/roads/week-roundtrip.json records f4_gate_present (true iff a docs/filigree/gates/4-review-c*.json existed at preflight); on a fail, the punch line sits directly above Filigree 4 when it is false and directly above Anchor 6 when it is true; node tools/anchor-drift.js --plan-preview lists the week title in blocked_by['Anchor 6'] until the line is checked"
+     ],
+     "model": "opus",
+     "effort": "low"
+    }
+   ]
+  },
+  {
+   "id": "MAJORS",
+   "title": "Census later · ◉ majors reveal a tier before lesser towns",
+   "blocked_by": [
+    "Anchor 9r (atlas served change after the drawn lane)",
+    "owner: the tier is decided when the line reaches the head"
+   ],
+   "status": "deferred (named home of the census item's \"Consider whether ◉ majors should reveal a tier earlier than lesser towns\"; no unit planned here)",
+   "units": []
+  }
+ ],
+ "owner_answers": {
+  "file": "docs/research/roads-and-census.owner.json (answered_2: 2026-12-27, plan questions; answered_3: 2026-12-28, after the full label read)",
+  "mith_gloss": "final: Mīth Mīrdak keeps the old DM gloss 'the town of the artisans' (lex mīth) under the printed spelling, in the sim's etym and the gazetteer",
+  "census_towns": "full towns: the 18 census-added printed towns get anchors in Anchor 3c (fly-in towns with seeded plans, in the town set, 136 -> 153 after the deletion; drawn cities in Anchor 7 with the rest)",
+  "roads_card": "THEMES.roads turns on ' ⋯ Roads of the chart' (lands in R9); Filigree's week-card wrapping (S-s08-06) is re-checked for the new row by the line \"Roads · week card round trip with the road row (central check)\"",
+  "spellings_2": "Follow the print (answered_3, 2026-12-28): Phumkha → Phumkhar (r019) and Bēgroth Amar → Bēgrokh Amar (r067); with the canon ruling canon_neth, Netho → Neth (r065). They join the two spellings renames in census.json renames (five pairs) and are applied only by Anchor 3c, with marker, anchor and gazetteer together; none has a traits row, ETYM key, wiki page or sim name (0 hits in index.html), so S1, S2 and the Mīth gloss stay Mīth-only",
+  "canon_neth": "not an owner question: the print reads 'Neth' with the ring after it (transcribed as 'o', as with Ilongazoro) and the wiki names the seaport Neth; Netho → Neth rides the same Anchor 3c rename"
+ },
+ "titles": {
+  "RC0": "Roads 0 · anchor contracts and queue text (central)",
+  "ROADS_DATA": "Roads 1 · road data for Anchor 3 (central check)",
+  "WEEK_CHECK": "Roads · week card round trip with the road row (central check)",
+  "MAJORS_TIER": "Census later · ◉ majors reveal a tier before lesser towns",
+  "rule": "every new POLISH title: no \"Traced road network\", \"Census second pass\" or \"river\" (prereq finders, plan fact 7); an anchor depends_on entry names the exact title (anchor-drift entryOf), and the POLISH line lands in the same commit as the edge (an unresolved edge sets chain_ok false)"
+ }
+}

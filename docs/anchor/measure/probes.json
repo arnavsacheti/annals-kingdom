@@ -1,0 +1,242 @@
+{
+ "tool": "tools/anchor-measure.js",
+ "probes": {
+  "P1": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.ease_down.dz_max",
+    "cam.ease_down.dz_max_at_head"
+   ]
+  },
+  "P12": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "base.tiles_visible_at_z10_5_dpr_gt1",
+    "base.tiles_visible_z10_5_11_11_5"
+   ]
+  },
+  "P2": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.poi_dest_drift"
+   ]
+  },
+  "P5": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "p5.maeges_selects_hordon_plan_at_head",
+    "hordon.maeges.max_unrequested_dz"
+   ]
+  },
+  "P6": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.exitchart.centre_err",
+    "cam.exitchart.zoom_err"
+   ]
+  },
+  "P7": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.midfly_no_overlay_frames",
+    "cam.melded_swap_pending_after_settle"
+   ]
+  },
+  "P8": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.jump_after_input"
+   ]
+  },
+  "P9": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.view_boot.zoom_err",
+    "cam.view_boot.centre_err",
+    "view_hash.roundtrip_screen_err",
+    "record_ready_before_first_worldCityUpdate",
+    "fly.dm_landing_zoom_err"
+   ]
+  },
+  "bands": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "overlay_wash_opacity_vs_overlayOpacity",
+    "dm.overlay_wash_opacity_vs_overlayOpacity",
+    "cityMaxZ.epeshu_err"
+   ]
+  },
+  "capAt": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "capAt.town_catchment",
+    "capAt.dm_catchment"
+   ]
+  },
+  "catchment": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.catchment_swaps_10_oscillations"
+   ]
+  },
+  "consumers": {
+   "status": "implemented",
+   "unit": "A1a-U1",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "placedAnchor_vs_CITY_ANCHORS_mismatch",
+    "reg.consumer_spread",
+    "reg.halo_to_badge"
+   ]
+  },
+  "deeplinks": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "deeplink.poi_err"
+   ]
+  },
+  "errors": {
+   "status": "implemented",
+   "unit": "A1a-U1",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "page_errors",
+    "errors.count"
+   ]
+  },
+  "flies": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.fly_overshoot"
+   ]
+  },
+  "footprint-shots": {
+   "status": "implemented",
+   "unit": "A1a-U1",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "overlay_below_z_native_diff"
+   ]
+  },
+  "identity": {
+   "status": "implemented",
+   "unit": "A1a-U1",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "identity_outside_footprints_failing"
+   ]
+  },
+  "pinch-gen": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "gen.pinch_descent_registered"
+   ]
+  },
+  "pins": {
+   "status": "implemented",
+   "unit": "A1a-U1",
+   "browser": false,
+   "cdn_required": false,
+   "keys": [
+    "prediction_stale",
+    "static.atlas_fn_sha_changed",
+    "static.clock_tokens_multiset_changed",
+    "opacity_fn_source_sha_changed"
+   ]
+  },
+  "plan-shas": {
+   "status": "implemented",
+   "unit": "A1a-U3",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "town_set.static_vs_live_mismatch",
+    "town_set.added_without_plan_sha",
+    "plan_shas_rows",
+    "plan_shas.rows_minus_town_set_n",
+    "plan_shas.ungenerated",
+    "plan_shas.twin_duplicate",
+    "plan_shas_unequal_within_dpr_class",
+    "plan_shas.trio_changed",
+    "plan_shas.unexpected_changed",
+    "plan_shas_vs_before",
+    "gen.setview_probe_complete",
+    "samples_frozen"
+   ]
+  },
+  "sim-fingerprint": {
+   "status": "implemented",
+   "unit": "A1a-U1",
+   "browser": true,
+   "cdn_required": true,
+   "keys": [
+    "static.sim_fingerprint_changed"
+   ]
+  },
+  "sweep": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "cam.cap_below_zoom",
+    "cam.unrequested_zoom_changes"
+   ]
+  },
+  "view-hash": {
+   "status": "implemented",
+   "unit": "A1a-U2",
+   "browser": true,
+   "cdn_required": false,
+   "keys": [
+    "view_hash.reference_strings_changed"
+   ]
+  }
+ }
+}

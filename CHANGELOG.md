@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.8] — 2026-12-28
+- Sūs Gimīlīn, Leponnia's greatest mountain, now stands in the Epēshu realm where the
+  atlas letters it: a 1,200 m massif with snow on its heights, south of the Aura-Hōth
+  hills. Rivers, roads and towns stay where they were, and the dragon still keeps its lair
+  on Aura-Hōth. The sim's own peak label gives way to the chart's lettering while the
+  painted chart is shown. Procedural seeds are unchanged.
+- The atlas spells the mountain Sūs Gimīlīn, as the wiki does.
+- New tool `tools/raise-massif.js` bakes the mountain into the heightfield and checks the
+  result against pinned pixel hashes (`--check`, `--self-test`).
+
 ## [0.12.0-alpha.7] — 2026-12-27
 - Desktop and phone fixes from the sim lane review (Mobile 14 fix 1): dragging a desktop
   window refits the scene at once again (the short delay now applies only to phones and

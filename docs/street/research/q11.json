@@ -1,0 +1,214 @@
+{
+  "qid": "q11",
+  "claims": [
+    {
+      "id": "q11-c01",
+      "text": "Canon setting: Epēshu, the Marble City, is a city-state on the north-western shore of Leponnia with the White Sea to its west, forest and farmland south and east and a line of hills north. 'A crumbling inner wall rings a portion of the city in', dividing the older, richer districts from the newer, poorer ones. The page names marble-work, marble blocks, a marble statue and a stripped marble quarry, but no marble walls and no marble house fronts.",
+      "evidence": {
+        "kind": "data",
+        "ref": "maps-site/data/wiki-places.json#Locations/Settlements/Patrinor/Epēshu"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c02",
+      "text": "Canon Blue Temple: it 'rests on the northern edge of Wood Quay', is dedicated to Thobrauk Tegendes, and the docks about it are kept in comparatively good repair. Wood Quay is the original port with wooden, often rotted docks; Whitestreet is the southern, newer port named for spilled marble blocks; the Necropolis of the Founders (a tomb city over catacombs) divides the two. The wiki gives the temple no colour scheme, plan or height beyond its name.",
+      "evidence": {
+        "kind": "data",
+        "ref": "maps-site/data/wiki-places.json#Locations/Settlements/Patrinor/Epēshu"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c03",
+      "text": "Canon district list. Forum: heart of the city, overlooked by Gimīlahar Restored (marble statue), with the Curia, Relkhonak, Māmban, Temple of the Ekromatkar and Thūkīn Amphitheater near it. Marble Quarter: masonry and sculpting workshops, shops, markets and plazas, in the inner city's north-east. Outer city: Outwall (slum of pigsties and stables), Eelwynd (coastal fish markets), Kohabron (absorbed town), Old Quarry Lot (bare, Black Barghest inn at its north). Beyond: Mount Mastery, Fairy Arch; Bangeph Rock stands in the bay.",
+      "evidence": {
+        "kind": "data",
+        "ref": "maps-site/data/wiki-places.json#Locations/Settlements/Patrinor/Epēshu"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c04",
+      "text": "chart-pois.json holds 19 numbered Epēshu points {n,name,x,y,d} and no district outlines. Key pixels on the 3914x4200 city chart: Wood Quay (1009,1787), Whitestreet (706,2574), Marble Quarter (1451,1464), Temple of Thobrauk Tegendes (1053,1341; d calls it the Blue Temple, seat of the Lektān priesthood), Epēshīn Forum (1191,2147), Necropolis (788,2095), Outwall (2047,1386), Eelwynd (1408,468), Old Quarry Lot (1417,3835).",
+      "evidence": {
+        "kind": "data",
+        "ref": "maps-site/data/chart-pois.json#Epēshu"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c05",
+      "text": "detail-charts.json gives Epēshu as {kind tiles, path charts/epeshu, w 3914, h 4200, maxz 3, label CITY CHART}; it carries no scale, north direction or ground bounds, so chart pixels cannot be turned into metres from the data.",
+      "evidence": {
+        "kind": "data",
+        "ref": "maps-site/data/detail-charts.json#Epēshu"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c06",
+      "text": "Marble Quarter crop: a dense mat of small tan-roofed blocks, narrow irregular lanes and many small open plazas, nearly treeless inside the wall line; a grey wall with round towers and square gate blocks runs down the east side of the crop. No marble tone, workshop sign or other landmark is drawn for the quarter (roofs look the same as elsewhere on the overview), so the chart gives street grain, not material.",
+      "evidence": {
+        "kind": "crop",
+        "ref": "maps-site/charts/epeshu/3 (stitched at 3914x4200, origin top-left) x1051..1851 y1114..1814"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c07",
+      "text": "The chart draws the Blue Temple as its own pale-green precinct on the shore (about x1138..1206, y1327..1395) holding an L-shaped dark hall (about x1165..1199, y1335..1387) with a round dot in the angle of the L; houses press it on the north and south. It lies about 430 px north of the Wood Quay badge, which agrees with the wiki's northern edge. The number-5 badge (1053,1341) sits in the water beside it, not on the building.",
+      "evidence": {
+        "kind": "crop",
+        "ref": "maps-site/charts/epeshu/3 (stitched at 3914x4200, origin top-left) x1100..1260 y1290..1430"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c08",
+      "text": "The chart draws an inner wall as a grey line with towers that leaves the coast north of the Marble Quarter and runs south then south-west around the inner city, with built-up outer districts (Outwall, Kohabron, Eelwynd) beyond it.",
+      "evidence": {
+        "kind": "crop",
+        "ref": "stitched z1 overview (979x1050 = chart/4); detail x1371..1821 y1114..1814 at z3"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c09",
+      "text": "The sim's temple name is the string 'the Blue Temple of Thobrauk' on the Epēshu map record; it is copied to s.templeName and shown only as the temple's inspector name.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8175 :: templeName:'the Blue Temple of Thobrauk'"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c10",
+      "text": "The sim does not put that temple at Wood Quay: the TEMPLE piece takes the highest placeable ground at 0.20, 0.30 or 0.40 of s.R from the centre and rejects spots within 10 m of water. With the capital's s.R = 265 that is 53..106 m out, while the Wood Quay label is 177.6 m out, so the sim temple is at least 71 m from the label and is not a shore building.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:2119 :: if(hh>th){ th=hh; tx=px; tz=pz; got=true; } (loop at 2107-2116; index.html:1533 :: s.kind==='capital' ? 265)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c11",
+      "text": "There is no Blue Temple facade today: ARCH.TEMPLE is the generic nave and tower with stone walls, a gilt finial and, at the capital's tier 3, the slate roof (#74808f / #687484) that every tier-3 building also gets; nothing keys on Thobrauk or Epēshu. ST12's 'one landmark facade' is wholly new geometry.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:3174 :: case ARCH.TEMPLE: { (roofColFor at 3041-3045)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c12",
+      "text": "The sim carries nine Epēshu cityLabels (dx,dz metres, north = -z): Epēshīn Forum 0,-15; the Marble Quarter 120,-105; Wood Quay -95,-150; Whitestreet -70,-45; Necropolis of the Founders -120,-95; Outwall 25,200; Eelwynd -190,150; Kohabron 210,25; Old Quarry Lot 180,-175. Mount Mastery, Fairy Arch, the Thūkīn Amphitheater and Bangeph Rock are separate extraLandmarks. No temple, Māmban or Relkhonak label exists.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:8176 :: cityLabels:["
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c13",
+      "text": "cityLabels are text only: the one consumer besides the record copy is buildLabels, which adds a 'dist' label 10 m above ground (shown when camera R < 950, click flies to R 300). Generation builds no district geometry, street class or material from them.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:3601 :: s.cityLabels.forEach(c => addLabelRaw"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c14",
+      "text": "Several label points do not stand on the ground canon implies. Raw heightfield at the label: Wood Quay -5.4 m (open sea), Eelwynd -2.6 m, Mount Mastery (a hill in canon) -7.0 m, Bangeph Rock -5.8 m (rightly in the bay); Whitestreet, a port district, is 51.8 m up and the Forum 70.4 m. The frozen SV8 still, aimed at Wood Quay, shows open water at its centre.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "python3 -I: decode index.html EPESHU_HF_URI (768x768), h=(R*256+G)/32-300, bilinear at (s.x+dx, s.z+dz), s=gridToWorld(169),gridToWorld(168); raw field, before the gen's pads and river cuts; docs/street/gates/view/SV8.jpg px (640,360)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c15",
+      "text": "Distance from each label to the nearest s.buildings entry at day 0 (wall and tower pieces are entries too, so a hit may be rampart): Kohabron 5.1 m, Outwall 6.2 m, Old Quarry Lot 14.6 m, Forum 23.1 m, Marble Quarter 29.6 m, Whitestreet 32.7 m, Eelwynd 45.4 m, Necropolis 55.8 m, Wood Quay 109.8 m. Wood Quay and the Necropolis resolve to the same entry at (-2623.7,-2569.5), so nothing is built near the Wood Quay label.",
+      "evidence": {
+        "kind": "probe",
+        "ref": "node tools/street-probe.js --views <tmp>/labels.json --cdn-dir <tmp> --out <tmp>/labels-out.json (nine views {seed epeshu, day 0, focus building-near-label:<name>, R 9, tod 0.5}); distance = returned x,z minus label point; exit 0, console_errors [] (index.html sha256 46046ef0...ca00)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c16",
+      "text": "Label bearings from the Forum disagree with the city chart, taking chart north as up (sim / chart): Wood Quay 325/333, Marble Quarter 53/21, Kohabron 101/68, Necropolis 304/277, Whitestreet 293/229, Outwall 173/48, Old Quarry Lot 48/172, Eelwynd 229/7, Thūkīn Amphitheater 135/210. Outwall, Old Quarry Lot and Eelwynd are more than 120 degrees off, so the sim labels cannot be read as a tracing of the chart.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "python3 -I: atan2(east,north) of label minus Forum label (dx, -(dz+15)) against chart-pois (x-1191, 2147-y), over index.html cityLabels/extraLandmarks and maps-site/data/chart-pois.json#Epēshu"
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "q11-c17",
+      "text": "The capital's 'marble walls' are a sim tint, not canon: only ARCH.WALL runs at tier 3 are shaded 1.18x from PAL.wallStone #8f887c (about #a9a092, then jittered 2%). ARCH.TOWER pieces take plain wallStone at every tier, and the older buildWalls function that also uses plain wallStone has no caller.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:3203 :: const base = tier>=3 ? shade(hexRGB(PAL.wallStone), 1.18) (towers 3213; grep -n buildWalls index.html -> line 3270 definition only)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c18",
+      "text": "The 'marble-pale' wall (#a9a092) sits between the two ordinary tier-3 house stones (darker than PAL.stoneWall #b5ab99, about level with stoneWall2 #a79e90), and PAL has no marble entry, so ST12's marble-pale palette has no existing colour to reuse.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "143,136,124 x 1.18 = 169,160,146 = #a9a092; index.html:978-981 PAL stoneWall, stoneWall2, wallStone; grep -i marble index.html (no PAL key)"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c19",
+      "text": "The sim has one stone circuit around the whole capital (12-18 sides, radius = farthest building + 18 m clamped to 0.5..1.08 s.R, with vertices pulled in off water or steep ground), not canon's crumbling inner wall; it is sized to enclose the whole built area, outer districts such as Outwall included.",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:2009 :: const wallR = clamp(maxD + 18, s.R*0.5, s.R*1.08);"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c20",
+      "text": "Under ST12's stone tier only a minority of Epēshu would turn marble-pale. First-generation capital lots roll tier 3 with probability 0.50 inside 0.32 R, about 0.21 from 0.32 to 0.66 R and 0 beyond; the Marble Quarter label sits at 0.60 R, in the 0.21 band. Later growth lots take their tier from prosperity instead.",
+      "evidence": {
+        "kind": "computed",
+        "ref": "index.html:2166-2169 with tierBase 2 (line 2087): P(round(2+U(-0.2,1.2))>=3)=0.7/1.4; P(round(2+U(-0.6,0.8))>=3)=0.3/1.4; 159.5/265=0.60; growth tier at 4257, 4290"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c21",
+      "text": "Archetype variants are cached by type and tier only (t*10+tier), shared by every settlement and drawn from the mesh stream W.rng.det. A marble palette written into wallColFor or that cache would recolour other cities, against ST12, so it needs a separate Epēshu key or a separate near mesh with its own keyed stream (ST4).",
+      "evidence": {
+        "kind": "anchor",
+        "ref": "index.html:3257 :: const key = t*10+tier;"
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "q11-c22",
+      "text": "The building SV6 is aimed at (by the Marble Quarter label, -2412.6,-2608.5) already shows a blue-grey slate roof over grey stone, which reads as tier 3, so SV6 can show a marble-pale wall; its tier was read from the still, not from the building record.",
+      "evidence": {
+        "kind": "crop",
+        "ref": "docs/street/gates/view/SV6.jpg full frame 1280x720 (roof x0..1075 y145..720, wall x530..1040)"
+      },
+      "confidence": "medium"
+    }
+  ],
+  "gaps": [
+    "The sim temple's exact x,z and bearing were not measured: street-probe.js has no token or output that reads a building's type, so only the code bound (53..106 m from the centre) is established.",
+    "Owner or planner decision needed: ST12 puts the landmark facade on Wood Quay's northern edge, but the sim's TEMPLE piece stands inland and the Wood Quay label is over the sea. Options (dress the existing piece where it stands, place a render-only facade on the nearest shore, or move world generation, which changes the seeded world) are not settled by any source read.",
+    "No source read gives the Blue Temple's appearance (what is blue, its plan in metres, height or ornament) beyond the chart's L-shaped hall in its own precinct.",
+    "No source read says Epēshu's walls or houses are marble-faced; marble-pale is ruling ST12 and a sim tint, not canon, and no target colour value is defined.",
+    "The city chart has no stated scale, compass or ground bounds; chart distances in metres are unknown and the bearing comparison assumes north is up (consistent with the sea to the west and the Sun Road leaving east).",
+    "No district boundary polygons exist in chart-pois.json, detail-charts.json or the sim, so the extent of the Marble Quarter or Wood Quay as an area cannot be established.",
+    "Label heights come from the raw embedded heightfield; the sim's post-generation ground height at each label was not read in the page."
+  ],
+  "summary": "Canon puts the Blue Temple on the shore at Wood Quay's northern edge and speaks of a crumbling inner wall and marble-work, not marble walls. The sim has only the temple's name (its generic tier-3 temple stands inland), nine text-only cityLabels that often disagree with the city chart (Wood Quay is over open sea), and a faint tint on wall runs as its only 'marble'. ST12 therefore needs a new marble palette kept out of the shared archetype cache and a decision on where the landmark facade stands.",
+  "date": "2026-12-27"
+}
