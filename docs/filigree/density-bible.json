@@ -100,7 +100,7 @@
   },
   {
    "id": "B-06",
-   "text": "Principal peaks (R1): the highest summit of each canon range (its minor-regions.geojson polygon) in the window, prominence >= 100 m where one exists (window run at --min-prom 15, else --min-prom 1), carries a filled triangle and that range's canon name (Aura-Hōth, Rhoshkhon, Sūs Gimīlīn) from the country sheet down; its height joins it from the region sheet. A high summit no canon range claims ranks as a ridge (B-07); it is never promoted on an invented name. The window's highest summit stands inside the printed AURA-HOTH-/HANATH region lettering and takes the Aura-Hōth name.",
+   "text": "Principal peaks (R1): the highest summit of each canon range (its minor-regions.geojson polygon) in the window, prominence >= 100 m where one exists (window run at --min-prom 15, else --min-prom 1), carries a filled triangle and that range's canon name (Aura-Hōth, Rhoshkhon, Sūs Gimīlīn) from the country sheet down; its height joins it from the region sheet. A high summit no canon range claims ranks as a ridge (B-07); it is never promoted on an invented name. Each range's principal is the highest summit inside its own polygon; the window's highest, Sūs Gimīlīn (1200 m at 1600.10,1735.31, baked by tools/raise-massif.js), takes that name, and Aura-Hōth keeps 328.19 m at 1649.06,1604.06.",
    "kind": "must",
    "sheets": [
     "country",
@@ -1019,7 +1019,7 @@
     "valley",
     "city"
    ],
-   "text": "Ridge data (B-07): the one window ridge run (node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15, 33 peaks) and the promoted top of every aligned 2x2-hex block (even cx, even cy) that holds no window-run peak (first peaks entry of --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1, kept when h >= 0: 89 tops) are published in density-bible.json#ridges, each with x, y, h (and prominence for the run), cell and block; 22 blocks hold a window-run peak, 55 all-sea blocks (highest cell below 0 m) and 3 blocks with no peaks entry promote nothing. Rank is a lookup there: a hex top is rank 3 when its x,y is a listed window-run peak or a listed promoted top, else rank 5. Rank is not part of the blank-hex answer: it decides only when a name or height arrives (R2), never the instance, its source, its name, its citation or the six, so an applier neither computes rank nor runs the window or block probes to read a hex. DEM probe output is read from stdout only and never written to a file, in the repository or in any scratch or temp folder, except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json; a value needed again is re-run or read from this list. The list is regenerated (and this rule re-dated) only when the probe or EPESHU_HF changes.",
+   "text": "Ridge data (B-07): the one window ridge run (node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15, 34 peaks) and the promoted top of every aligned 2x2-hex block (even cx, even cy) that holds no window-run peak (first peaks entry of --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1, kept when h >= 0: 88 tops) are published in density-bible.json#ridges, each with x, y, h (and prominence for the run), cell and block; 23 blocks hold a window-run peak, 55 all-sea blocks (highest cell below 0 m) and 3 blocks with no peaks entry promote nothing. Rank is a lookup there: a hex top is rank 3 when its x,y is a listed window-run peak or a listed promoted top, else rank 5. Rank is not part of the blank-hex answer: it decides only when a name or height arrives (R2), never the instance, its source, its name, its citation or the six, so an applier neither computes rank nor runs the window or block probes to read a hex. DEM probe output is read from stdout only and never written to a file, in the repository or in any scratch or temp folder, except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json; a value needed again is re-run or read from this list. The list is regenerated (and this rule re-dated) only when the probe or EPESHU_HF changes.",
    "cites": [
     "f11-c01",
     "f11-c02",
@@ -2309,7 +2309,7 @@
   }
  },
  "ridges": {
-  "date": "2026-12-26",
+  "date": "2026-12-28",
   "rule": "B-60",
   "note": "Rank lookup for B-07 (placement only; rank is not part of the blank-hex answer). cell = floor(x/32),floor(y/32); block = even cx,cy of the block's north-west hex; band = sheet-one coast band box holding the point (W x1216-1400, M x1400-1580, E x1580-1760, y1376-1664, half-open), \"\" outside the bands.",
   "bands": {
@@ -2336,30 +2336,40 @@
    "cmd": "node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15",
    "land_frac": 0.5059,
    "hmin": -46.03,
-   "hmax": 328.19,
+   "hmax": 1200,
    "peaks": [
     {
      "n": 1,
+     "x": 1600.1,
+     "y": 1735.31,
+     "h": 1200,
+     "prom": 1246.03,
+     "cell": "50,54",
+     "block": "50,54",
+     "band": ""
+    },
+    {
+     "n": 2,
      "x": 1649.06,
      "y": 1604.06,
      "h": 328.19,
-     "prom": 374.22,
+     "prom": 146.75,
      "cell": "51,50",
      "block": "50,50",
      "band": "E"
     },
     {
-     "n": 2,
+     "n": 3,
      "x": 1460.52,
      "y": 1709.27,
      "h": 190.5,
-     "prom": 42.34,
+     "prom": 26.16,
      "cell": "45,53",
      "block": "44,52",
      "band": ""
     },
     {
-     "n": 3,
+     "n": 4,
      "x": 1094.9,
      "y": 1760.31,
      "h": 175.94,
@@ -2369,17 +2379,17 @@
      "band": ""
     },
     {
-     "n": 4,
+     "n": 5,
      "x": 1539.69,
      "y": 1850.94,
      "h": 172.28,
-     "prom": 18.63,
+     "prom": 17,
      "cell": "48,57",
      "block": "48,56",
      "band": ""
     },
     {
-     "n": 5,
+     "n": 6,
      "x": 1846.98,
      "y": 1712.4,
      "h": 170.69,
@@ -2389,7 +2399,7 @@
      "band": ""
     },
     {
-     "n": 6,
+     "n": 7,
      "x": 1844.9,
      "y": 1884.27,
      "h": 166.72,
@@ -2399,7 +2409,7 @@
      "band": ""
     },
     {
-     "n": 7,
+     "n": 8,
      "x": 1724.06,
      "y": 1606.15,
      "h": 63.69,
@@ -2409,7 +2419,7 @@
      "band": "E"
     },
     {
-     "n": 8,
+     "n": 9,
      "x": 1111.56,
      "y": 1467.6,
      "h": 59.81,
@@ -2419,7 +2429,7 @@
      "band": ""
     },
     {
-     "n": 9,
+     "n": 10,
      "x": 1133.44,
      "y": 1820.73,
      "h": 49.88,
@@ -2429,7 +2439,7 @@
      "band": ""
     },
     {
-     "n": 10,
+     "n": 11,
      "x": 1321.98,
      "y": 1441.56,
      "h": 46.44,
@@ -2439,7 +2449,7 @@
      "band": "W"
     },
     {
-     "n": 11,
+     "n": 12,
      "x": 1418.85,
      "y": 1436.35,
      "h": 45.88,
@@ -2449,7 +2459,7 @@
      "band": "M"
     },
     {
-     "n": 12,
+     "n": 13,
      "x": 1329.27,
      "y": 1399.9,
      "h": 43.47,
@@ -2459,7 +2469,7 @@
      "band": "W"
     },
     {
-     "n": 13,
+     "n": 14,
      "x": 1301.15,
      "y": 1423.85,
      "h": 41.78,
@@ -2469,7 +2479,7 @@
      "band": "W"
     },
     {
-     "n": 14,
+     "n": 15,
      "x": 1378.23,
      "y": 1871.77,
      "h": 39.38,
@@ -2479,7 +2489,7 @@
      "band": ""
     },
     {
-     "n": 15,
+     "n": 16,
      "x": 1314.69,
      "y": 1420.73,
      "h": 35.81,
@@ -2489,7 +2499,7 @@
      "band": "W"
     },
     {
-     "n": 16,
+     "n": 17,
      "x": 1341.77,
      "y": 1426.98,
      "h": 34.91,
@@ -2499,7 +2509,7 @@
      "band": "W"
     },
     {
-     "n": 17,
+     "n": 18,
      "x": 1267.81,
      "y": 1733.23,
      "h": 33.16,
@@ -2509,7 +2519,7 @@
      "band": ""
     },
     {
-     "n": 18,
+     "n": 19,
      "x": 1306.35,
      "y": 1430.1,
      "h": 31.16,
@@ -2519,7 +2529,7 @@
      "band": "W"
     },
     {
-     "n": 19,
+     "n": 20,
      "x": 1307.4,
      "y": 1764.48,
      "h": 30.63,
@@ -2529,7 +2539,7 @@
      "band": ""
     },
     {
-     "n": 20,
+     "n": 21,
      "x": 1278.23,
      "y": 1399.9,
      "h": 28.75,
@@ -2539,7 +2549,7 @@
      "band": "W"
     },
     {
-     "n": 21,
+     "n": 22,
      "x": 1348.02,
      "y": 1418.65,
      "h": 28.63,
@@ -2549,7 +2559,7 @@
      "band": "W"
     },
     {
-     "n": 22,
+     "n": 23,
      "x": 1324.06,
      "y": 1775.94,
      "h": 28.31,
@@ -2559,7 +2569,7 @@
      "band": ""
     },
     {
-     "n": 23,
+     "n": 24,
      "x": 1335.52,
      "y": 1431.15,
      "h": 25.44,
@@ -2569,7 +2579,7 @@
      "band": "W"
     },
     {
-     "n": 24,
+     "n": 25,
      "x": 1369.9,
      "y": 1414.48,
      "h": 24.63,
@@ -2579,7 +2589,7 @@
      "band": "W"
     },
     {
-     "n": 25,
+     "n": 26,
      "x": 1295.94,
      "y": 1397.81,
      "h": 24.41,
@@ -2589,7 +2599,7 @@
      "band": "W"
     },
     {
-     "n": 26,
+     "n": 27,
      "x": 1308.44,
      "y": 1407.19,
      "h": 23.03,
@@ -2599,7 +2609,7 @@
      "band": "W"
     },
     {
-     "n": 27,
+     "n": 28,
      "x": 1060.52,
      "y": 1817.6,
      "h": 23,
@@ -2609,7 +2619,7 @@
      "band": ""
     },
     {
-     "n": 28,
+     "n": 29,
      "x": 1333.44,
      "y": 1771.77,
      "h": 19.47,
@@ -2619,7 +2629,7 @@
      "band": ""
     },
     {
-     "n": 29,
+     "n": 30,
      "x": 1357.4,
      "y": 1407.19,
      "h": 19,
@@ -2629,7 +2639,7 @@
      "band": "W"
     },
     {
-     "n": 30,
+     "n": 31,
      "x": 1121.98,
      "y": 1595.73,
      "h": 18.22,
@@ -2639,7 +2649,7 @@
      "band": ""
     },
     {
-     "n": 31,
+     "n": 32,
      "x": 1288.65,
      "y": 1368.65,
      "h": 16.72,
@@ -2649,7 +2659,7 @@
      "band": ""
     },
     {
-     "n": 32,
+     "n": 33,
      "x": 1077.19,
      "y": 1468.65,
      "h": 13.91,
@@ -2659,7 +2669,7 @@
      "band": ""
     },
     {
-     "n": 33,
+     "n": 34,
      "x": 1396.98,
      "y": 1295.73,
      "h": 3.16,
@@ -2987,26 +2997,26 @@
     },
     {
      "block": "48,52",
-     "x": 1536.56,
-     "y": 1690.52,
-     "h": 162.28,
-     "cell": "48,52",
+     "x": 1599.06,
+     "y": 1726.98,
+     "h": 1077.84,
+     "cell": "49,53",
      "band": ""
     },
     {
      "block": "50,52",
-     "x": 1662.6,
-     "y": 1664.48,
-     "h": 179.5,
-     "cell": "51,52",
+     "x": 1601.15,
+     "y": 1726.98,
+     "h": 1080.28,
+     "cell": "50,53",
      "band": ""
     },
     {
      "block": "52,52",
-     "x": 1671.98,
-     "y": 1664.48,
-     "h": 179.94,
-     "cell": "52,52",
+     "x": 1664.69,
+     "y": 1726.98,
+     "h": 311.88,
+     "cell": "52,53",
      "band": ""
     },
     {
@@ -3051,34 +3061,26 @@
     },
     {
      "block": "46,54",
-     "x": 1473.02,
+     "x": 1535.52,
      "y": 1728.02,
-     "h": 184.75,
-     "cell": "46,54",
+     "h": 185.81,
+     "cell": "47,54",
      "band": ""
     },
     {
      "block": "48,54",
-     "x": 1536.56,
-     "y": 1749.9,
-     "h": 156.53,
-     "cell": "48,54",
-     "band": ""
-    },
-    {
-     "block": "50,54",
-     "x": 1649.06,
-     "y": 1767.6,
-     "h": 140.09,
-     "cell": "51,55",
+     "x": 1599.06,
+     "y": 1735.31,
+     "h": 1182.34,
+     "cell": "49,54",
      "band": ""
     },
     {
      "block": "52,54",
-     "x": 1702.19,
-     "y": 1728.02,
-     "h": 150.16,
-     "cell": "53,54",
+     "x": 1664.69,
+     "y": 1736.35,
+     "h": 324.5,
+     "cell": "52,54",
      "band": ""
     },
     {
@@ -3147,18 +3149,18 @@
     },
     {
      "block": "50,56",
-     "x": 1600.1,
-     "y": 1855.1,
-     "h": 154.09,
-     "cell": "50,57",
+     "x": 1613.65,
+     "y": 1792.6,
+     "h": 349.31,
+     "cell": "50,56",
      "band": ""
     },
     {
      "block": "52,56",
-     "x": 1719.9,
-     "y": 1819.69,
-     "h": 149.09,
-     "cell": "53,56",
+     "x": 1664.69,
+     "y": 1792.6,
+     "h": 150.94,
+     "cell": "52,56",
      "band": ""
     },
     {
@@ -3405,6 +3407,7 @@
    "34,54",
    "38,54",
    "40,54",
+   "50,54",
    "32,56",
    "34,56",
    "48,56",
