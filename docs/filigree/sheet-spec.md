@@ -446,13 +446,13 @@ Kind, ring and footprint of each place (kind and anchor point from `maps-site/da
 | Rēketis | village | 9 | 1279.25, 1550.5 | 1279.8, 1551.5 |
 | Tamaron | town | 14 | 1656.25, 1553.75 | 1657.9, 1548.3 |
 
-**Heights.** Every window ridge (a heightfield summit with prominence of at least 15 m) in the sheet and every promoted top (the highest hex top of each aligned 2 x 2 hex block that holds no ridge) is a landform block of rank 3: its spot dot, its name (italic) and below it its height as a bare whole-metre numeral with no unit. Sheet one holds **39** of them, every one drawn at z 5.1: the principal peak, 15 ridges and 23 promoted tops, counted by point. Band W (the western coast band) holds 20 of them (13 ridges, 7 tops), band M 12 and band E 7, as `density-bible.json#ridges` lists them. Points that lie only a few atlas px apart (h17 beside the principal, h19 and h20, h29, h30 and h31) are separate blocks, each with its own dot and numeral. The principal peak (prominence of at least 100 m inside a canon range) is the window's highest summit and takes the canon range name **Aura-Hōth**, with its triangle and its height 328. The other two canon ranges' summits, Rhoshkhon (1460.52, 1709.27) and Sūs Gimīlīn (1580.31, 1716.56), lie south of sheet one.
+**Heights.** Every window ridge (a heightfield summit with prominence of at least 15 m) in the sheet and every promoted top (the highest hex top of each aligned 2 x 2 hex block that holds no ridge) is a landform block of rank 3: its spot dot, its name (italic) and below it its height as a bare whole-metre numeral with no unit. Sheet one holds **39** of them, every one drawn at z 5.1: the principal peak, 15 ridges and 23 promoted tops, counted by point. Band W (the western coast band) holds 20 of them (13 ridges, 7 tops), band M 12 and band E 7, as `density-bible.json#ridges` lists them. Points that lie only a few atlas px apart (h17 beside the principal, h19 and h20, h29, h30 and h31) are separate blocks, each with its own dot and numeral. The principal peak (prominence of at least 100 m inside a canon range) is the sheet's highest summit and takes the canon range name **Aura-Hōth**, with its triangle and its height 328. The other two canon ranges' summits, Rhoshkhon (1460.52, 1709.27) and Sūs Gimīlīn (1600.1, 1735.31), lie south of sheet one.
 
 Minted names are not yet made (`tools/mint-names.js` is not built), so each ridge and top is recorded with the empty name "" (never a hand-made name). On the live map a block with an empty name is not drawn and the label bake refuses one, so the build mints before it letters. This drawing is a proof made before minting: it draws each block's spot dot with `data-name=""`, writes no name text, and writes its numeral (class `spot_height`) beside the empty name record. B-08 (a height never stands alone) binds the map, and this proof is not the map: it is a planning drawing that never ships, and its numerals stand beside the reserved boxes of names the mint will fill. This pre-mint proof exemption covers this drawing alone and the Job 2 gate's reading of it (`/sheet_one/draft/b08_exemption`); every rendering of the map, the label bake and every capture keep B-08 whole, and the matching bible amendment is owed (section 20, "Owed to the bible"). "Name box (reserved)" is the start of the box the reference placement kept for the minted name, above the numeral; "-" means the label bake places that name. "Aura-Hōth" is written as class `principal_peak`.
 
 | # | id | kind | cell | band | point x, y | height (m) | prominence (m) | numeral anchor | numeral start | name box (reserved) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | h1 | principal | 51,50 | E | 1649.06, 1604.06 | 328 | 374.22 | SW | 1616.6, 1620.2 | Aura-Hōth at 1616.6, 1613.3 |
+| 1 | h1 | principal | 51,50 | E | 1649.06, 1604.06 | 328 | 146.75 | SW | 1616.6, 1620.2 | Aura-Hōth at 1616.6, 1613.3 |
 | 2 | h2 | ridge | 41,43 | W | 1329.27, 1399.9 | 43 | 49.41 | N | 1324.8, 1396.4 | 1324.8, 1389.7 |
 | 3 | h3 | ridge | 41,45 | W | 1321.98, 1441.56 | 46 | 48.38 | SW | 1311, 1455.7 | 1311, 1449 |
 | 4 | h4 | ridge | 44,44 | M | 1418.85, 1436.35 | 46 | 47.88 | NW | 1407.8, 1432.8 | 1407.8, 1426.1 |
@@ -862,7 +862,7 @@ The print letters every ring town at z0-5 and is accepted as it is (R5): its let
 moved, masked, recoloured or knocked out, and no de-lettered raster is made. "Nothing smaller than the one
 town" binds the filigree overlay only.
 
-Where an overlay name would sit on printed ink (the window's highest summit 2.5 atlas px from the printed
+Where an overlay name would sit on printed ink (Aura-Hōth's summit 2.5 atlas px from the printed
 HANATH lettering; a knoll inside spaced region lettering; a town name beside the print's own lettering of that
 town), the name moves along its anchors to the cleanest one while its mark stays on its own cell (B-56). The
 ink mask behind the cost is baked once by `tools/filigree-labels.js` from the modern z5 base tiles over the
@@ -1725,21 +1725,21 @@ prominence 1 m.
 
 | range | x, y | height | prominence | numeral |
 |---|---|---|---|---|
-| Aura-Hōth | 1649.06, 1604.06 | 328.19 m | 374 m | 328 |
-| Rhoshkhon | 1460.52, 1709.27 | 190.5 m | 42 m | 191 |
-| Sūs Gimīlīn | 1580.31, 1716.56 | 143.13 m | 1.4 m | 143 |
+| Aura-Hōth | 1649.06, 1604.06 | 328.19 m | 147 m | 328 |
+| Rhoshkhon | 1460.52, 1709.27 | 190.5 m | 26 m | 191 |
+| Sūs Gimīlīn | 1600.1, 1735.31 | 1200 m | 1246 m | 1200 |
 
 Each takes a filled triangle and the range's name from the country sheet down, and its height from the region sheet.
-The geojson spells the third outline "Sūs Gimilīn"; the letters on the map are "Sūs Gimīlīn". The outline of Sūs
-Gimīlīn also takes in a flank of the Aura-Hōth mass at 316 m, which is not a summit and gets nothing. Only Aura-Hōth
+Sūs Gimīlīn's summit is the 1,200 m massif that `tools/raise-massif.js` bakes into the heightfield, the window's highest;
+its outline also takes in a flank of the Aura-Hōth mass at 316 m, which is not a summit and gets nothing. Only Aura-Hōth
 stands on sheet one. The 176 m summit at 1094.9, 1760.31 is claimed by no canon range and ranks as a ridge. No summit
 is promoted on an invented name.
 
-**Ridges.** The window run at prominence 15 m or more gives 33 peaks. Two of them are principal peaks; the other 31
+**Ridges.** The window run at prominence 15 m or more gives 34 peaks. Three of them are principal peaks; the other 31
 are ridges. Each gets a name and a height from the region sheet down.
 
 **Promoted tops.** In every aligned block of 2 by 2 hexes (even cx, even cy) that holds none of those peaks, the highest
-hex top at 0 m or above is raised to region rank. The bible lists 89 of them, 23 on sheet one. Sheet one therefore
+hex top at 0 m or above is raised to region rank. The bible lists 88 of them, 23 on sheet one. Sheet one therefore
 carries 39 heights: 20 in the west coast band, 12 in the middle and 7 in the east.
 
 **Knolls.** From the valley sheet every land hex also names its own highest cell (`--bbox` on the hex, least
@@ -1811,7 +1811,7 @@ nothing leaves the window.
   `{nw_mean, se_mean, n_nw, n_se}` and passes when both counts are above 0 and the north-west mean is the greater. A
   trial bake on 2026-12-26 gave 109 (57 cells) and -129 (542 cells).
 - **Data.** `node tools/filigree-bake.js --check` passes when no stroke or height lies outside the window, every `h` in
-  the heights file equals the raw decode at its cell, and the file holds 3 principal peaks, 31 ridges and 89 promoted
+  the heights file equals the raw decode at its cell, and the file holds 3 principal peaks, 31 ridges and 88 promoted
   tops.
 
 Rules of this part: S-s06-01, S-s06-02, S-s06-03, S-s06-04, S-s06-05, S-s06-06, S-s06-07, S-s06-08, S-s06-09, S-s06-10, S-s06-11, S-s06-12, S-s06-13, S-s06-14, S-s06-15, S-s06-16, S-s06-17, S-s06-18, S-s06-19 (section 21).
@@ -2096,15 +2096,15 @@ Some printed rings still have no marker, and at least one marker may carry a wro
 | Aldorūs and the sea | the anchor says sea to the north-east at 77 atlas px; the town note says "out of sight of the sea entirely" and the biome note says it lies well inland | POLISH "Filigree data — Aldorūs sea note" |
 | Drāmūz marker | marker at (1344, 1769); anchor and printed dot near (1335, 1733.8), about 35 px north | POLISH "Anchor 3 · Rings, not labels" |
 | Hordon and Maeges | both anchors at (1139, 1730); Hordon's marker at (1124, 1690), Maeges' at (1139, 1731) | POLISH "Anchor 3 · Rings, not labels" |
-| Sūs Gimīlīn summit and outline | `minor-regions.geojson` spells the range "Sūs Gimilīn"; its highest summit is 143 m with a prominence of 1.4 m (1580.31, 1716.56), against canon's "Leponnia's greatest mountains", and its outline takes in a 316 m flank of the Aura-Hōth mass | POLISH "Filigree data — Sūs Gimīlīn summit" (to be queued) |
+| Sūs Gimīlīn summit and outline | until 2026-12-28 `minor-regions.geojson` spelled the range "Sūs Gimilīn" and its highest summit was 143 m with a prominence of 1.4 m (1580.31, 1716.56), against canon's "Leponnia's greatest mountains"; its outline takes in a 316 m flank of the Aura-Hōth mass | done 2026-12-28: POLISH "Filigree data — Sūs Gimīlīn summit", by "Sūs Gimīlīn · raise the mountain" (summit 1,200 m at 1600.1, 1735.31; geojson spelling Sūs Gimīlīn) |
 
 **Aldorūs.** The note is marked `invented`, not canon. The height grid also reads below sea level 77 px to the north-east, which speaks for the anchor, but the data item decides. No filigree unit edits the note or the anchor.
 
 **Drāmūz, Hordon and Maeges.** They lie south of sheet one but inside the height window. Each also has its own "Filigree data —" line in POLISH, closed when Anchor 3 is checked, so nothing new is queued for them.
 
-**Sūs Gimīlīn.** It lies south of sheet one but inside the height window. Until the data item is checked, slice B draws the spec's reading (section 12, S-s06-12): the triangle on the 143 m summit, the canon spelling on the label, nothing on the Aura-Hōth flank. The item blocks slice B's principal-peak names. No filigree unit edits the geojson.
+**Sūs Gimīlīn.** It lies south of sheet one but inside the height window. The data item is done (2026-12-28): the heightfield carries the 1,200 m summit at (1600.1, 1735.31), the window's highest, and the geojson spells the range as the map letters it, so slice B draws the triangle on that summit (section 12, S-s06-12) and nothing on the Aura-Hōth flank. The item no longer blocks slice B's principal-peak names. No filigree unit edits the geojson.
 
-All four data lines are queued directly above Filigree 3 and are meant to block slice B (the Sūs Gimīlīn line is not yet in POLISH; the central session inserts it as "Filigree data — Sūs Gimīlīn summit", R21). The build script does not check them; queue order keeps them. While any "Filigree data —" line stands unchecked, the street-view build is also held.
+All four data lines are queued directly above Filigree 3 and are meant to block slice B (R21); "Filigree data — Sūs Gimīlīn summit" is done (2026-12-28) and no longer blocks it. The build script does not check them; queue order keeps them. While any "Filigree data —" line stands unchecked, the street-view build is also held.
 
 ### Other queued work
 Five more items sit above the build for slices C and D: grain softening and region-chart zoom-through (C), and data cache-busting, tier-hidden clicks and sim-to-atlas links (D). These are not faults in the data, and the build script does not check them.
@@ -2298,7 +2298,7 @@ Each check is a command that prints JSON and a condition on that JSON. The river
 | A | A.rivers_coverage | JSON ok true: excluded_frac <= 0.12, length_px >= 1100, systems 4, forks 4, sheet_one_forks 0, sheet_one_east_points 0, outside_window 0 |
 | A | A.imhof_F01 | n_nw > 0 and n_se > 0 and nw_mean > se_mean |
 | A | A.coast_edge_V4 | interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null |
-| A | A.relief_data | JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 89 |
+| A | A.relief_data | JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 88 |
 | A | A.toggle_off | every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty |
 | A | phone | phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0 |
 | A | A.phone_parity | in portrait and in landscape: for every view V in the run and every class C with views.<V>.dense.counts.C > 0 whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2) |
@@ -2350,7 +2350,7 @@ Where two parts disagreed, this spec decided once, and the JSON carries the deci
 7. **Tidings and fog.** The fog's day is the tidings snapshot in force, else `FOG_DAY_DEFAULT` = 400; the fog never triggers a tidings fetch. Each app keeps its own last snapshot under its own key: Cache API `<page directory>notices-kept.json`, else `localStorage` `filigree-notices-kept:<page directory>` (atlas `filigree-notices-kept:/maps-site/`, sim `filigree-notices-kept:/`; `/notices/keep`, `/notices/sim_side/keep`). The sim keeps its own and shows a kept one as last cried in its tidings line (S-s04-31, slice D).
 8. **The address.** `era` is read and written only with the toggle on, and `setEra` itself writes no hash; `net.toggle_off_requests` has one definition, the one in `/capture`.
 9. **Italic floor and class parity.** Every name is drawn at 12 or 13 CSS px and never shrinks, so on a coarse pointer the drawn floor is 12 px for italic names too, and every phone check gates upright and italic names at 12 (R18, FM3). Class parity on the phone (FM2) is gated by each slice's `<S>.phone_parity` check through `phone.counts`, on both phone profiles (section 18).
-10. **Checks and tools.** The river overlap and light checks run in `tools/filigree-check.js`; the river coverage check in `tools/filigree-rivers.js --check`; the relief data check in `tools/filigree-bake.js --check`, which is also the relief generator (`/checks/A`, `/generators`). The relief counts are exact: 3 principal peaks, 31 ridges, 89 promoted tops.
+10. **Checks and tools.** The river overlap and light checks run in `tools/filigree-check.js`; the river coverage check in `tools/filigree-rivers.js --check`; the relief data check in `tools/filigree-bake.js --check`, which is also the relief generator (`/checks/A`, `/generators`). The relief counts are exact: 3 principal peaks, 31 ridges, 88 promoted tops.
 11. **Heights on sheet one.** All 39 region-rank blocks are drawn as separate blocks at z 5.1, counted by point (band W 20, M 12, E 7). Seven numerals the reference placement had not placed (h6, h8, h17, h19, h20, h30, h31) were placed here as numerals only; their names are left to the label bake.
 12. **Unminted names.** On the live map an empty name is never drawn; the drawing of sheet one is a proof made before minting and shows dots and numerals beside empty name records, under the pre-mint proof exemption to B-08 stated in section 6.7 (`/sheet_one/draft/b08_exemption`).
 13. **Conditional must classes** (the Elder Chart and the tidings) are listed under `/sheets/*/must_when`, so `/sheets/*/must` holds only what each sheet always draws.
@@ -2419,7 +2419,7 @@ Items each part left for the owner, for Job 3 or for Job 4, with what this spec 
 2. s12's prose for imhof_F01 says 'slope 5 degrees or more'. A degree has no meaning without a ground scale, so this section defines the threshold as 0.3 m per atlas px. The check command and pass condition match s12's. The integrator should keep one wording. Settled: the slope threshold of 0.3 m per atlas px is the one wording (`/relief/imhof_check_def`).
 3. s11 (S-s11-14) asks for a one-sample and a two-sample file for each baked wash. The heightfield is 1.04 atlas px per cell, so relief ships as one 768 px weight image, and the land and ink mask is applied in the browser. (Open.)
 4. The day fill relief_shadow (#a8966c) is only slightly cooler than the land (#c2ad7b), so by day the valley shadow reads mostly as darkening. s11 may want a cooler hex that still passes delta E <= 10. (Open.)
-5. B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of prominence 1.4 m, hardly a visible top, although the wiki calls these Leponnia's greatest mountains. Its outline also takes in a 316 m flank of the Aura-Hōth mass. minor-regions.geojson spells it 'Sūs Gimilīn'. Settled: recorded as a data fault (section 16, `/prerequisites`) and queued as "Filigree data — Sūs Gimīlīn summit" directly above Filigree 3 (R21), blocking slice B's principal-peak names; until it is checked the spec's reading of section 12 stands.
+5. B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of prominence 1.4 m, hardly a visible top, although the wiki calls these Leponnia's greatest mountains. Its outline also takes in a 316 m flank of the Aura-Hōth mass. minor-regions.geojson spells it 'Sūs Gimilīn'. Settled: recorded as a data fault (section 16, `/prerequisites`) and queued as "Filigree data — Sūs Gimīlīn summit" directly above Filigree 3 (R21), blocking slice B's principal-peak names; until it is checked the spec's reading of section 12 stands. Closed 2026-12-28 as done: `tools/raise-massif.js` bakes Sūs Gimīlīn into the heightfield (1,200 m at 1600.1, 1735.31, prominence 1246.03, the window's highest summit; Aura-Hōth keeps 328.19 m), minor-regions.geojson spells it 'Sūs Gimīlīn', and section 12 and `/relief/principal` name that summit.
 6. River R1 breaks for 36.5 atlas px where a capital L is printed. The section bridges it and draws through the letter. The print does not prove it is one river. Settled for the drawing: R1 is drawn through the letter as one line.
 7. B-38 clips city contour hills to the chart's own coast. README section 7, row 'city placement', says slice C clips relief to the print mask, never the chart coast. Settled: city contour hills clip to the intersection of the print land mask and the chart's land (section 9.2, section 12, S-s03-06, S-s06-11), as s03 item 1 keeps; window relief clips to the print mask. B-38 is owed the print mask ("Owed to the bible" below).
 8. B-44 puts contours under city grain and names under city grain and fog, while the city rule draws contour hills last inside the city_grain step, multiplied, and names ride `pFilName` above the fog. Kept: `/paint_order` holds the gate's B-44 id sequence and the drawn stack follows the pane table (section 4); the bible's B-44 keeps its id sequence and is owed a pane note ("Owed to the bible" below). (Open until the bible is amended.)
@@ -2545,7 +2545,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s01-16** Sheets exist only inside the DEM window x 1060 to 1860, y 1240 to 2040. Outside it no filigree sheet is drawn and no relief is derived or shaded, at any zoom and under any lock; the print and canon markers still show. (B-03, B-46) [from B-03, B-46; buildable]
 - **S-s01-17** Sheet one is the region sheet over the Pēshunor north coast, bbox x 1216 to 1760, y 1376 to 1664. The whole bbox is on screen at `#view=1488,1520,5.10` in a 1280x800 window. (B-55, B-46) [from B-55, B-46; buildable]
 - **S-s01-18** Sheet one is painted in this order, bottom first: `relief` (shading only), `water` (pooled shore and traced river), `rust_road`, `reserves`, `names_heights`. The Aldorūs shield is drawn with `names_heights` (`pFilMark` 475); caravan halt marks ride `pFilHalt` 474 in the over group just under it; only the sheet-one drawing keeps the halt diamonds in `layer-names_heights`. It carries no `contours`, `homesteads`, `city_grain` or `fog`. (B-44, B-55, B-12, B-13, B-15, B-16, B-18, B-20, B-24, B-22, B-48) [from B-44, B-55, B-12, B-13, B-15, B-16, B-18, B-20, B-24, B-22, B-48; buildable]
-- **S-s01-19** Sheet one letters Aura-Hōth at the window's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 5.5 at the latest on a coarse pointer; every sheet-one town is print-lettered, so its filigree name is absent below z 5, where the print's lettering is its one name (owner-answers.json `region_town_names`), and Aura-Hōth stands from the whole chart. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56) [from B-06, B-19, B-29, B-55, B-56; buildable]
+- **S-s01-19** Sheet one letters Aura-Hōth at the sheet's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 5.5 at the latest on a coarse pointer; every sheet-one town is print-lettered, so its filigree name is absent below z 5, where the print's lettering is its one name (owner-answers.json `region_town_names`), and Aura-Hōth stands from the whole chart. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56) [from B-06, B-19, B-29, B-55, B-56; buildable]
 - **S-s01-20** The DM holds a sheet with the hash pair `sheet=<country|region|valley|city>&at=<place>`, acted on only with the toggle on. `at=` is resolved as a city anchor, else a map marker, else a gazetteer place, with diacritics folded. An unknown sheet sets no lock. An absent or unknown `at=` locks without moving the view, except that a city lock needs a painted city as its place and is otherwise not set. No case raises an error. (B-46) [from B-46; buildable]
 - **S-s01-21** A lock keeps the zoom inside the held sheet's band: country from the map floor to 4.2, region 4.2 to 6, valley 6 to 8, city 7.5 to the plate's depth (8 while the view is far from the city). It is re-applied after every place where the atlas resets its zoom limits (`worldCityUpdate`, `refit`, `flyIntoCity`, leaving chart mode). While held, every point follows the held sheet's rules, so a held valley sheet does not turn into the city sheet over Epēshu; a held city sheet still keeps city rules to the footprint, with valley rules around it. Panning stays free. (B-46) [from B-46; buildable]
 - **S-s01-22** A locked link opens on its `view=` centre if it has one, with the zoom clamped to the band; else, with no entity key, on the `at=` place at the middle of the band (country 3.375, region 5.1, valley 7, city 8.69). The lock itself opens no card. Removing `sheet=` restores the atlas's own zoom limits. (B-46) [from B-46; buildable]
