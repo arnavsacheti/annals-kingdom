@@ -1,0 +1,81 @@
+{
+  "wt": "/tmp/claude-0/s/848456082722/scratchpad/wt-mtn",
+  "groups": [
+    [
+      "M1"
+    ],
+    [
+      "M2"
+    ],
+    [
+      "M3"
+    ]
+  ],
+  "units": {
+    "items": [
+      {
+        "id": "Sūs Gimīlīn · raise the mountain",
+        "units": [
+          {
+            "id": "M1",
+            "model": "opus",
+            "effort": "high",
+            "does": "New tools/raise-massif.js (plain Node: fs, zlib, crypto only; no clock, no random) that bakes Sūs Gimīlīn into the EPESHU_HF_URI literal of index.html, exactly per docs/research/sus-gimilin-brief.json brief.design §2 (massif parameters) and §4 (tool contract). The prototype is docs/research/sus-gimilin-lab/proto.js and mk.js (port them; the pixel result must match). Format: h = (R*256+G)/32 - 300 (index.html:8135, 8148); U = R*256+G; centre cell (518,475); ridge u = (119,-74)/L, v = (-74,-119)/L, L = Math.sqrt(119*119+74*74); semi-axes NE(s>0) 91, SW(s<0) 69, NW(t>0) 77, SE(t<0) 91 cells; q2 = (s/a)^2 + (t/b)^2, only q2 < 1 changes; q = Math.sqrt(q2); w = (1-q)*(1-q2) + 0.04*n*8*q*(1-q)^2 with n = 0.65*vn(ix,iz,32,0x5a5) + 0.35*vn(ix,iz,13,0x6b6) (value noise as proto.js); A = 48000 - U(518,475); land cells only (U >= 9600) get U += Math.round(A*w). Only + - * /, Math.sqrt, Math.floor, Math.round, Math.imul. Modes: write (default), --check, --self-test, as brief §4. Then run the tool once to write index.html. Pins: PRISTINE_RGB_SHA ecf9e7e6d3a122e425dcbce373f4f6b4da73f875b1b3eda4f8847f42adb21bb1, OUT_RGB_SHA 8a56028c3b4c4e2f6b093f6c2e7cefc87039a60abcb32bc4c425594e4564d1ed (decoded-RGB sha256 of the 768x768x3 pixel bytes). The massif/lair record checks of --check apply once M2 has added the records: before M2 they print 'records: pending' and do not fail; the self-test's settlement list is parsed from buildEpeshuMapData.",
+            "files": [
+              "tools/raise-massif.js",
+              "index.html"
+            ],
+            "acceptance": [
+              "node tools/raise-massif.js --self-test exits 0 (summit exactly 48000 units and the unique argmax; delta >= 0 everywhere, 0 outside the footprint and on sea cells; Aura-Hōth (565,349), Perōna (564,376), Kardunash (446,557), the F01 hmin cell and every buildEpeshuMapData settlement cell unchanged; max U < 65536 and B = 0; max slope <= 1.9; > 1500 cells above 820 m and > 200 above 1050 m; two runs identical; encode->decode round trip identical)",
+              "on the pristine index.html (sha256 46046ef0520fce73...): one write run changes only the EPESHU_HF_URI literal line (diff of the two files outside that line is empty) and prints the pixel sha, PNG sha, URI delta and index.html bytes; a second run prints 'already applied' and leaves the file byte-identical",
+              "node tools/raise-massif.js --check exits 0; the decoded RGB sha256 of the new URI = 8a56028c3b4c4e2f6b093f6c2e7cefc87039a60abcb32bc4c425594e4564d1ed; subtracting the recomputed delta gives ecf9e7e6d3a122e425dcbce373f4f6b4da73f875b1b3eda4f8847f42adb21bb1",
+              "node tools/filigree-dem.js --at 1600,1735 gives 1200 (±0.01); --at 1649,1604 gives 328.19; --bbox 1632,1600,1664,1632 gives hmin 252.72 and hmax 328.19; cells > 820 m = 1735 and > 1050 m = 273 (the tool's self-test or a one-off count)",
+              "the CLAUDE.md syntax check (every inline <script> of index.html compiles with new Function) prints OK",
+              "grep -cE 'Math\\.random|Date\\.now|performance\\.now' tools/raise-massif.js = 0; the tool reads no path outside the repo and writes only index.html (write mode)"
+            ]
+          },
+          {
+            "id": "M2",
+            "model": "opus",
+            "effort": "high",
+            "does": "index.html sim edits so the new mountain changes nothing it should not (brief.design §3, plus the critic's fix: index.html:5724 too). (a) buildEpeshuMapData (index.html:8154+): add massif: {name:'Sūs Gimīlīn', gridX:518, gridZ:475, r:94} and lair: {gridX:565, gridZ:349} (the Aura-Hōth summit cell; gridToWorld gives today's lair 2129.73,-404.82). (b) genHydrology custom branch (index.html:1389-1395): a candidate within r cells of the massif (Math.hypot(ix-gridX, iz-gridZ) < r) is skipped before it is pushed, so it never counts toward the source count or the spacing rule. (c) index.html:1471: keep name: NAME.peak(R) (the draw stays consumed); then, when the argmax cell lies within r of the massif, W.peak.name = the massif name. (d) a world record W.lairSite = custom lair record ? {x: gridToWorld(gx), z: gridToWorld(gz)} : {x: W.peak.x, z: W.peak.z}, set right after W.peak, and every dragon/lair use of W.peak.x/z reads W.lairSite instead: 3810 (dragon.lair), 4589-4608 (buildLair guard, ry, position, W.lairPos), 5724 (wake chronicle), 5749, 5751, 5758 (slaying, death, tribute chronicles), 7421, 7422 (flavor). 3614 (the 3D peak label) and 7969 (the map label) stay on W.peak. (e) mapLabels (7969): skip the W.peak label while the map art is shown (MAP.artF >= 0.5) and the name came from the massif record (the art letters SŪS GIMĪLĪN there). (f) extend the Aura-Hōth comment at index.html:8134 by one clause naming Sūs Gimīlīn (1,200 m) baked by tools/raise-massif.js. Procedural seeds must stay byte-identical: every new path is gated on the custom records. Chronicle text is unchanged.",
+            "files": [
+              "index.html"
+            ],
+            "acceptance": [
+              "the CLAUDE.md syntax check prints OK; node tools/raise-massif.js --check exits 0 (records now present: massif 518,475 'Sūs Gimīlīn' r >= footprint radius + 2; lair 565,349)",
+              "a headless capture (own harness on port 0; never port 8544, never server.js) of #s=epeshu on this tree against the same capture of the pre-M1 tree (git is off-limits: the pre-M1 index.html is /home/user/annals-kingdom/index.html at sha256 46046ef0520fce73…, copied into a temp root), both at a FIXED sim state (no wall-clock-dependent growth: capture immediately after ANNALS.ready with the clock stopped, or after the same ANNALS.step count): rivers (points), lakes, W.riverName ('The Coldflow'), all roads (x, z, bridge flags), every settlement's position, y and building count, towers, mills and bridges are identical; trees and rocks may differ (record both counts)",
+              "W.peak = {name 'Sūs Gimīlīn', h 1200 (±0.5)} at grid (518,475); W.lairPos (x, z, ry) and W.dragon.lair identical to the pre-M1 tree (2129.73, -404.82 and its ry)",
+              "the procedural seed tamar1374: two captures (pre-M1 tree and this tree) are identical, including ANNALS.stats() after ANNALS.simDays(400) (pre-M1 reference: Githeros pop 9108, treasury 3176)",
+              "#s=epeshu: ANNALS.simDays(400) runs with 0 console errors; record ANNALS.stats() pop and treasury (pre-M1: pop 10405, treasury 20431) and the fingerprint in the unit's notes (expected to move through trees and biomes); two loads of this tree give identical stats (determinism)",
+              "a screenshot of the epeshu 3D view looking at the massif from Kardunash's side and one of the 2D map (art on) are saved under the unit's scratch dir and described: snow cap present above ~820 m, no camera clipping or black faces, no duplicate SŪS GIMĪLĪN label over the art",
+              "grep -c 'W.lairSite' index.html >= 10; the W.peak.x / W.peak.z uses left are exactly 1471 (definition), 3614 (label) and 7969 (map label)"
+            ]
+          },
+          {
+            "id": "M3",
+            "model": "sonnet",
+            "effort": "medium",
+            "does": "Data: correct the spelling in maps-site/data/minor-regions.geojson (the feature at line ~211 named 'Sūs Gimilīn' becomes 'Sūs Gimīlīn'; geometry untouched), then regenerate both offline manifests through their tools only: node tools/build-offline-manifest.js --sim (index.html grew in M1) and --atlas (the geojson grew by 1 byte).",
+            "files": [
+              "maps-site/data/minor-regions.geojson",
+              "offline-manifest.json",
+              "maps-site/data/offline-manifest.json"
+            ],
+            "acceptance": [
+              "grep -rn 'Gimilīn' maps-site index.html tools = empty; grep -c 'Sūs Gimīlīn' maps-site/data/minor-regions.geojson = 1; the geojson parses and every coordinate is unchanged (node compare of the parsed geometry before/after)",
+              "node tools/build-offline-manifest.js --check --sim exits 0 and node tools/build-offline-manifest.js --check --atlas exits 0",
+              "the atlas page (maps-site/index.html, served by the capture tools' own server on port 0, never 8544) loads with 0 console errors and the district layer shows 'Sūs Gimīlīn'",
+              "no other file changed (sha256 compare of maps-site/**, tools/**, docs/** against the pre-unit tree, minus the three unit files)"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "notes": {
+    "M1": "Read docs/research/sus-gimilin-brief.json (brief.design) and docs/research/sus-gimilin-lab/*.js first; they are the measured prototype. If the pixel sha does not match after a faithful port, stop and report the delta; never relax a pinned sha. PNG bytes may differ from the lab's (zlib build); only pixel shas are pinned.",
+    "M2": "The invariance comparison must be at a fixed sim state (settlement building counts grow with wall-clock time during a capture). Never edit POLISH.md, docs/**, or other tracks' files. Player-facing text unchanged; if any is added it must be bronze-age Nīmlad chronicle voice. Acceptance line 6's screenshots are judged by the runner from its own description; save them under a mktemp folder.",
+    "M3": "POLISH.md and docs/mobile/** are central: never edit them."
+  }
+}
