@@ -440,7 +440,7 @@ as `set -e` would; a patch that already reverse-applies is skipped), never by th
    keys, and each one's target is authored only from the `remeasure.json` row whose `keys` names it with verdict
    `"confirmed"` (row schema in the `A1a-U2` contract), or, when no confirmed row names it, from a `"revised"` row's
    `measured` value, never its `dossier_value` (central ruling 2026-12-28, Anchor 1a: the instrument has re-measured
-   the figure; first case `cam.poi_dest_drift`, 168.62 screen px against the dossier's 287 bound). No script checks this; the acceptance lens does. Lint each file:
+   the figure; first case `cam.poi_dest_drift`, 168.62 screen px against the dossier's 287 bound). Central ruling 2026-12-28, Anchor 7t: the trace figures (`dm-chart-vector-budget.json`) are re-measured by a central trial tracer on the budget's own scripts with the `trace-masks.json` in-fill (scripts and results in `docs/anchor/evidence/a7t-trial/`), not by `anchor-measure.js`; their rows use the floor units `iou` (0.005) and `pct_pt` (0.1); the decode bullets are read before the in-fill, both water bullets at DP 1 and the raw-class bullet against the in-filled chart. No script checks this; the acceptance lens does. Lint each file:
    `node tools/anchor-drift.js --lint-accept docs/anchor/accept/<unit id>.json`.
 2. Take the two identity before-captures of the current tree, as the build takes them (the anchor one twice, which must
    compare equal on deterministic keys; `<tmp>` is a `mktemp -d` directory):
@@ -503,6 +503,8 @@ as `set -e` would; a patch that already reverse-applies is skipped), never by th
    the central reference patch there, and run the copy's own tools **from inside `<copy>`**: `mobile-capture.js` hashes
    and checks the tree it lives in, even under `--root`, so the real repo's tool would record the unpatched tree.
    `<repo>` is the real repo's absolute path.
+   The before-capture's shots (`docs/anchor/shots/<unit id>-before.anchor/`) are git-ignored: copy them into `<copy>`
+   too, or `--ref` fails with "missing shot".
    - Mobile (app and data units):
      `node tools/mobile-capture.js --atlas --unit <unit id>-rehearsal --shots-dir <copy>/shots --out <copy>/<unit id>-rehearsal.json --cdn-dir <D>`,
      adding `--server spawn` when the build will (`docs/mobile/state.json` records `units.D1.status` `"passed"`, or the

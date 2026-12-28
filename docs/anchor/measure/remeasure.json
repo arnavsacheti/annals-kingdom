@@ -9,7 +9,9 @@
   "ms": 50,
   "count": 0,
   "bool": 0,
-  "categorical": 0
+  "categorical": 0,
+  "iou": 0.005,
+  "pct_pt": 0.1
  },
  "rows": [
   {
@@ -194,6 +196,136 @@
    "verdict": "confirmed",
    "keys": [],
    "note": "largest offset between the city image and a base tile over the frames of a descent"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json buildingCount.Epēshu.conn4.6",
+   "dossier_value": 25371,
+   "measured": 25371,
+   "unit": "count",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "decode.building_count_rel_delta"
+   ],
+   "note": "roof components >= 6 px, decoded mosaic before the in-fill"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json buildingCount.Summarch.conn4.6",
+   "dossier_value": 3772,
+   "measured": 3772,
+   "unit": "count",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "decode.building_count_rel_delta"
+   ],
+   "note": "roof components >= 6 px, decoded mosaic before the in-fill"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json semanticClasses.pixelFractionPct",
+   "dossier_value": 0,
+   "measured": 0.0004,
+   "unit": "pct_pt",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0004,
+   "verdict": "confirmed",
+   "keys": [
+    "decode.class_fraction_delta"
+   ],
+   "note": "worst |delta| over every class of both cities vs the budget fractions (the dossier value is the reference itself, so 0), decoded mosaic before the in-fill"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Epēshu.building.0.5.iouVsTracedMask",
+   "dossier_value": 0.9661,
+   "measured": 0.9662,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0001,
+   "verdict": "confirmed",
+   "keys": [
+    "epeshu.building_iouVsTracedMask_dp0_5"
+   ],
+   "note": "trial2: rings within 3 px of a badge disc kept at DP 0"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Epēshu.building.1.iouVsTracedMask",
+   "dossier_value": 0.8833,
+   "measured": 0.8839,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0006,
+   "verdict": "confirmed",
+   "keys": [
+    "epeshu.building_iouVsTracedMask_dp1"
+   ],
+   "note": "trial2; 0.0039 over the 0.88 target"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Summarch.building.1.iouVsTracedMask",
+   "dossier_value": 0.9594,
+   "measured": 0.9607,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0013,
+   "verdict": "confirmed",
+   "keys": [
+    "summarch.building_iouVsTracedMask_dp1"
+   ],
+   "note": "trial2"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Summarch.water.1.iouVsTracedMask",
+   "dossier_value": 0.9857,
+   "measured": 0.9857,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0,
+   "verdict": "confirmed",
+   "keys": [
+    "water_coast_iouVsTracedMask"
+   ],
+   "note": "the lower city at DP 1 (Epēshu 0.9994 / trial 0.9996); at DP 2 Summarch is 0.9748, below the target, hence the DP 1 ruling"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Summarch.wall.1.iouVsTracedMask",
+   "dossier_value": 0.967,
+   "measured": 0.9714,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0044,
+   "verdict": "confirmed",
+   "keys": [
+    "summarch.wall_iouVsTracedMask"
+   ],
+   "note": "trial, DP 1"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Epēshu.building.0.5.iouVsRawClassMask",
+   "dossier_value": 0.9561,
+   "measured": 0.9562,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0001,
+   "verdict": "confirmed",
+   "keys": [
+    "epeshu.building_iouVsRawClassMask_dp0_5"
+   ],
+   "note": "trial2, raw class of the in-filled chart"
+  },
+  {
+   "finding": "budget:dm-chart-vector-budget.json perClass.Epēshu.water.1.iouVsRawClassMask",
+   "dossier_value": 0.9082,
+   "measured": 0.9111,
+   "unit": "iou",
+   "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
+   "delta": 0.0029,
+   "verdict": "confirmed",
+   "keys": [
+    "epeshu.water_iouVsRawClassMask"
+   ],
+   "note": "trial, DP 1, raw class of the in-filled chart (0.8998 against the unmasked raw class, hence the ruling)"
   }
  ]
 }

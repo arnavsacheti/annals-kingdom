@@ -12,7 +12,7 @@ const TOOL_VERSION = 1
 const PROFILE_KEYS = Object.keys(M.PROFILES)
 const CONSUMER_PROFILES = ['desktop', 'desktop2x', 'iphone13']
 const SEEDS = ['epeshu', 'tamar1374']
-const FLOORS = {atlas_px: 0.5, atlas_px2: 1, screen_px: 1, zoom: 0.05, deg: 1, deltaE: 1, ms: 50, count: 0, bool: 0, categorical: 0}
+const FLOORS = {atlas_px: 0.5, atlas_px2: 1, screen_px: 1, zoom: 0.05, deg: 1, deltaE: 1, ms: 50, count: 0, bool: 0, categorical: 0, iou: 0.005, pct_pt: 0.1}
 const PIN_FNS = ['xmur3', 'mulberry32', 'genCityCanvas', 'washMake', 'sampleCityMask']
 const OPACITY_FNS = ['worldOpacityUpdate', 'overlayOpacity']
 const NZ = 4, ATLAS_W = 4390, ATLAS_H = 2188, FOOT_Z = 7.3, WASH_F = 1.7
