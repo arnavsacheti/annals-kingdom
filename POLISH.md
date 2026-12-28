@@ -1093,10 +1093,14 @@ Agents never run git.
     `mode:'plan'` preview passes; an adversarial review leaves no blocker or major (≤2 cycles).
   - Blocked by: Filigree 2. Must be checked before the first Filigree 3 run.
 
-- [ ] **Filigree data — Aldorūs sea note** — the city trait says Aldorūs stands "out of sight of the sea",
+- [x] **Filigree data — Aldorūs sea note** — the city trait says Aldorūs stands "out of sight of the sea",
   but its anchor record puts the sea 77 atlas px to the north-east. Settle which is right (trait or anchor) in
   the data files; no filigree unit edits city-traits.json, city-anchors.json or maps_markers.json, and none
   prints the note on a sheet (sheet spec S-s10-09, S-s10-10). Blocks Filigree 3 slice B.
+  Done 2026-12-28 (no data change): both are true. The sea lies 77 atlas px NE (about 64-70 mi; nearest below-sea
+  cell 73.8 px N), and from 139 m on a flat shelf the shelf edge hides it at map and sim scale; the town chart draws
+  no water at distPx > 25. Evidence in docs/research/sus-gimilin.owner.json (aldorus_sea_note). The sheet spec's §16
+  'Known faults' and bible B-32 still call it a contradiction: fold that wording into the next spec/bible amendment.
 - [ ] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
   anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [ ] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
@@ -1104,6 +1108,10 @@ Agents never run git.
 - [ ] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
   prominence 1.4 m, while the wiki calls these Leponnia's greatest mountains, and minor-regions.geojson spells
   the name differently (sheet-spec §16 and §20 s06 item 5). Data item per R21; blocks slice B's print checks.
+  Owner answers 2026-12-28 (docs/research/sus-gimilin.owner.json): canon spelling Sūs Gimīlīn (fix
+  minor-regions.geojson's 'Sūs Gimilīn'); RAISE A REAL MOUNTAIN in the sim heightfield, about 1,200 m and snow-capped,
+  summit near atlas px (1600,1735) at the south-west end of the lettering; its own item, soon. Closed when "Sūs Gimīlīn ·
+  raise the mountain" is checked and the bible/spec name its real summit.
 - [x] **Filigree bible — apply the owed items (central)** — the 25 items (22 bible, 3 workflow text; the POLISH count of 21 predates Job 2's later fix rounds) sheet-spec §20 records as owed to the
   density bible and to Job 2's fixed /hook and /capture text (owner answer "spec leads, bible follows"): one
   Filigree 1 amendment run (scratch copy with `amend`) that re-runs the blank-hex gate, then the /hook and
@@ -1115,6 +1123,12 @@ Agents never run git.
   gate is in gates/history/. W1-W3 plus W4 (owner answer italic_floor: 12 px for every phone name) edit
   filigree-2-plan.js text only (README §8 (a)-(d) and street-drift pass). Next: Street 1 resume and Street 2
   re-check, then Street 3 waits only for its own filigree hold.
+- [ ] **Sūs Gimīlīn · raise the mountain (sim heightfield, USER REQUEST)** — owner answers 2026-12-28
+  (docs/research/sus-gimilin.owner.json): add Leponnia's greatest mountain where the atlas letters SŪS GIMĪLĪN, about
+  1,200 m and snow-capped (the sim's snowcap starts at 820 m), summit near atlas px (1600,1735), in the heightfield
+  every reader shares, deterministically; fix the geojson spelling; then re-record what it moves (sim fingerprints,
+  mobile sim references, street baseline before the street re-pin, filigree DEM readings and the B-06 summit). Runs as
+  research → plan → build → review workflows before Filigree 3 and the street re-pin take terrain readings.
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then

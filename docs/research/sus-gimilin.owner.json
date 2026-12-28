@@ -1,0 +1,20 @@
+{
+  "answered": "2026-12-28",
+  "note": "Owner answers on the two filigree data items (research: wiki contentIndex.json, lexicon, the z4/z5 print, the raw EPESHU_HF decode).",
+  "sus_gimilin_spelling": {
+    "answer": "canon, not asked",
+    "detail": "Sūs Gimīlīn ('Mount Star'): the wiki Locations/Regions/Patrinor/Leponnia ('Sūs Gimīlīn (“Mount Star”) is the greatest of its mountains'), the print ('SŪS GIMĪLĪN') and the lexicon (Sūs 1370, Gimīlīn 668) agree; maps-site/data/minor-regions.geojson spells it 'Sūs Gimilīn' and is the one data file to correct."
+  },
+  "sus_gimilin_mark": {
+    "question": "The sim's terrain has no real peak where the atlas letters Sūs Gimīlīn; how should the table map show it?",
+    "answer": "Raise a real mountain",
+    "detail": "Add a mountain to the sim's heightfield, changing the generated world and every relief figure derived from it."
+  },
+  "sus_gimilin_height": {"answer": "About 1,200 m, snow-capped", "detail": "Above the sim's 820 m snowcap line (fully white by ~1,050 m), matching the wiki's snow on its highest points."},
+  "sus_gimilin_place": {"answer": "South-west end", "detail": "Summit near atlas px (1600,1735), at the start of the printed lettering (1593,1737)-(1712,1663), standing apart from Aura-Hōth (328 m at 1649,1604)."},
+  "sus_gimilin_when": {"answer": "Soon, its own item", "detail": "Plan and build it as a separate step before the table-map and street builds take their terrain readings, so dependent baselines re-record once."},
+  "aldorus_sea_note": {
+    "answer": "settled from the data, not asked",
+    "detail": "Both true: the sea lies 77 atlas px (about 64-70 mi) NE of Aldorūs (city-anchors sea:{side:'NE',distPx:77}; nearest below-sea cell 73.8 px N), and it is out of sight (139 m on a flat shelf; the shelf edge blocks every ray to a sea cell at map and sim scale; the town chart draws no water at distPx > 25). The trait 'out of sight of the sea' (city-traits.json, prov invented) and the anchor agree; no data change. The wiki is silent on Aldorūs; lexicon Aldor sense 6 'situated on higher ground or away from the sea' supports the trait."
+  }
+}
