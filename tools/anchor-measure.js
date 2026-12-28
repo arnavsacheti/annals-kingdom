@@ -1,0 +1,2285 @@
+#!/usr/bin/env node
+// Anchor track instrument (docs/anchor/plan/plan.md §2.4, Anchor 1a). It measures; scoring is tools/anchor-drift.js --score.
+'use strict'
+const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), cp = require('child_process')
+// installed before anything that can throw at load: node's own crash code, 1, means "--check differs" here
+const die = e => { process.stderr.write('anchor-measure: ' + (e && e.message || e) + '\n'); process.exit(2) }
+if (require.main === module) for (const k of ['uncaughtException', 'unhandledRejection']) process.on(k, die)
+const M = require('./mobile-capture.js')
+
+const REPO = path.resolve(__dirname, '..')
+const TOOL_VERSION = 1
+const PROFILE_KEYS = Object.keys(M.PROFILES)
+const CONSUMER_PROFILES = ['desktop', 'desktop2x', 'iphone13']
+const SEEDS = ['epeshu', 'tamar1374']
+const FLOORS = {atlas_px: 0.5, atlas_px2: 1, screen_px: 1, zoom: 0.05, deg: 1, deltaE: 1, ms: 50, count: 0, bool: 0, categorical: 0}
+const PIN_FNS = ['xmur3', 'mulberry32', 'genCityCanvas', 'washMake', 'sampleCityMask']
+const OPACITY_FNS = ['worldOpacityUpdate', 'overlayOpacity']
+const NZ = 4, ATLAS_W = 4390, ATLAS_H = 2188, FOOT_Z = 7.3, WASH_F = 1.7
+const HOOK_AT = 'window.ATLAS={map:map'
+const HOOKS = ['placedAnchor', 'capAt', 'worldPOICoord', 'cityBox', 'cityMaxZ', 'footR', 'nearestCity', 'washRefresh', 'overlayOpacity']
+const TRIO = ['Tamaron', 'Sokundo', 'Kanae']   // the towns Anchor 6 moves; every other unit must leave their plans alone
+const CLASS_REF = {'1x': 'desktop', hidpi: 'iphone13'}   // per DPR class the profile that generates every town; the others a sample
+const GEN_RUNS = 2, GEN_LIMIT_MS = 60000, SETVIEW_Z = 7
+const DROP = ['timing', 'shots', 'meta']
+const MOBILE_DROP = DROP.concat('reach_vs_controls', 'extra_errors')
+
+// ---------------------------------------------------------------- small things
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const sha = b => crypto.createHash('sha256').update(b).digest('hex')
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v)
+const log = (...a) => process.stderr.write(a.join(' ') + '\n')
+const fail = m => { throw new Error(m) }
+const read = f => fs.readFileSync(f, 'utf8')
+const readJson = f => { try { return JSON.parse(read(f)) } catch (e) { return fail('cannot read ' + f + ': ' + e.message) } }
+const text = v => JSON.stringify(v, null, 1) + '\n'
+const writeFile = (f, s) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, s) }
+const inside = (dir, p) => { const r = path.relative(dir, p); return r !== '..' && !r.startsWith('..' + path.sep) && !path.isAbsolute(r) }
+const rel = p => inside(REPO, p) ? path.relative(REPO, p).split(path.sep).join('/') : p
+const canon = v => JSON.stringify(v, (k, x) => isObj(x) ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x)
+const r4 = v => v === null ? null : Math.round(v * 1e4) / 1e4
+function merge(a, b) { for (const [k, v] of Object.entries(b)) { if (isObj(v) && isObj(a[k])) merge(a[k], v); else a[k] = v } return a }
+async function pool(items, jobs, fn) {
+  let i = 0
+  await Promise.all(Array.from({length: Math.max(1, Math.min(jobs, items.length))}, async () => { while (i < items.length) await fn(items[i++]) }))
+}
+
+// ---------------------------------------------------------------- compare, declare, city canvas
+function strip(v, drop, skip, pre = '') {
+  if (!isObj(v)) return v
+  const o = {}
+  for (const [k, x] of Object.entries(v)) { const p = pre ? pre + '.' + k : k; if (!drop.includes(k) && !(skip && skip.has(p))) o[k] = strip(x, drop, skip, p) }
+  return o
+}
+function diffKeys(a, b, pre = '', out = []) {
+  if (isObj(a) && isObj(b)) for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) diffKeys(a[k], b[k], pre ? pre + '.' + k : k, out)
+  else if (canon(a) !== canon(b)) out.push(pre)
+  return out
+}
+function leafKeys(a, b, pre = '', out = []) {   // diffKeys, but a subtree on one side only names each of its leaves
+  const oa = isObj(a), ob = isObj(b)
+  if ((oa || ob) && (oa || a == null) && (ob || b == null)) for (const k of new Set([...(oa ? Object.keys(a) : []), ...(ob ? Object.keys(b) : [])])) leafKeys(oa ? a[k] : undefined, ob ? b[k] : undefined, pre ? pre + '.' + k : k, out)
+  else if (canon(a) !== canon(b)) out.push(pre)
+  return out
+}
+function compare(a, b) {
+  const skip = new Set([a, b].flatMap(c => (c.meta && c.meta.ref_keys) || []))
+  const keys = diffKeys(strip(a, DROP, skip), strip(b, DROP, skip)).sort()
+  return {n: keys.length, keys, equal: !keys.length}
+}
+function declare(before, after, accept) {
+  if (!isObj(before.atlas) || !isObj(after.atlas)) fail('--declare needs two mobile captures with an atlas section')
+  const a = strip(before.atlas, MOBILE_DROP), b = strip(after.atlas, MOBILE_DROP)
+  const keys = leafKeys(a, b, 'atlas').sort()
+  const allowed = accept.allowed_declared || []
+  return {keys, surplus_keys: keys.filter(k => !allowed.includes(k)).length}
+}
+function cityCanvas(before, after, after2) {
+  const caps = [before, after, after2]
+  if (caps.some(c => !isObj(c.atlas))) fail('--compare-city-canvas needs three mobile captures with an atlas section')
+  const profiles = Object.keys(after.atlas).sort()
+  if (caps.some(c => canon(Object.keys(c.atlas).sort()) !== canon(profiles))) fail('the three captures hold different profiles')
+  const get = (c, p) => { const v = c.atlas[p].city_canvas; if (!isObj(v) || !Object.keys(v).length) fail('no city_canvas for ' + p); return v }
+  const differing = new Set(), keyset = new Set(), classes = new Set(); let unstable = 0
+  for (const p of profiles) {
+    const [b, a, a2] = caps.map(c => get(c, p))
+    for (const t of new Set([...Object.keys(b), ...Object.keys(a)])) { if (!(t in a) || !(t in b)) keyset.add(t); else if (a[t] !== b[t]) differing.add(t) }
+    for (const t of new Set([...Object.keys(a), ...Object.keys(a2)])) if (a[t] !== a2[t]) unstable++
+    if (!M.PROFILES[p]) fail('unknown profile ' + p)
+    if (M.PROFILES[p].dpr > 1) classes.add(canon(a))
+  }
+  return {city_canvas: {differing: differing.size, keyset_changed: keyset.size, dpr_gt1_classes: classes.size, unstable}, differing_towns: [...differing].sort(), keyset_towns: [...keyset].sort(), profiles}
+}
+
+// ---------------------------------------------------------------- the capture lock (tools/mobile-capture.js holds the same file; it exports no helper)
+const LOCK_FILE = path.join(os.tmpdir(), 'annals-mobile-capture.lock')
+const BOOT_ID = (() => { try { return read('/proc/sys/kernel/random/boot_id').trim() } catch (e) { return '' } })()
+let held = false
+const pidAlive = pid => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
+function unlock() {
+  if (!held) return
+  held = false
+  try { if (JSON.parse(read(LOCK_FILE)).pid === process.pid) fs.unlinkSync(LOCK_FILE) } catch (e) { /* already gone */ }
+}
+async function lock() {
+  if (held) return
+  const t0 = Date.now(); let told = false
+  for (;;) {
+    try {
+      fs.writeFileSync(LOCK_FILE, JSON.stringify({pid: process.pid, boot: BOOT_ID, started: new Date().toISOString(), argv: process.argv.slice(2)}), {flag: 'wx'})
+      held = true; process.on('exit', unlock); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(2))
+      return
+    } catch (e) { if (e.code !== 'EEXIST') throw e }
+    let raw = null, cur = null; try { raw = read(LOCK_FILE); cur = JSON.parse(raw) } catch (e) { /* being written, or gone */ }
+    if (raw !== null && !cur && Date.now() - t0 < 1000) { await sleep(50); continue }
+    if (!cur || !Number.isInteger(cur.pid) || cur.pid === process.pid || !pidAlive(cur.pid) || (cur.boot && BOOT_ID && cur.boot !== BOOT_ID)) {
+      try { if (read(LOCK_FILE) === raw) fs.unlinkSync(LOCK_FILE) } catch (e) { /* lost the race: look again */ }
+      continue
+    }
+    if (Date.now() - t0 > 3 * 3600e3) fail('another capture still holds the lock (pid ' + cur.pid + ')')
+    if (!told) { log('waiting for the capture lock (pid ' + cur.pid + ', since ' + cur.started + ')'); told = true }
+    await sleep(15000)
+  }
+}
+
+// ---------------------------------------------------------------- browser plumbing
+async function withBrowser(ctx, fn) {
+  await lock()
+  const env = {cdn: M.resolveCdn(ctx.cdnDir), pw: M.loadPlaywright(), server: await M.startServer(ctx.root, 0)}
+  if (env.server.port === 8544) { await env.server.close(); env.server = await M.startServer(ctx.root, 0) }
+  try { env.browser = await M.launch(env.pw); ctx.env = env; return await fn() } finally { if (env.browser) await env.browser.close(); await env.server.close() }
+}
+async function withServers(ctxs, jobs, fn) {   // one browser, one server per tree (the self-test's replayed apps)
+  await lock()
+  const pw = M.loadPlaywright(), browser = await M.launch(pw)
+  try {
+    await pool(ctxs, jobs, async c => {
+      let server = await M.startServer(c.root, 0)
+      if (server.port === 8544) { await server.close(); server = await M.startServer(c.root, 0) }
+      try { c.env = {cdn: null, pw, server, browser}; c.result = await fn(c) } finally { await server.close() }
+    })
+  } finally { await browser.close() }
+}
+function errorCount(P) {   // mobile-capture's errorsOf: a "Failed to load resource" line is explained only when its own URL is on a host this run aborted
+  const hostOf = u => { try { return new URL(u).host } catch (e) { return null } }
+  const own = hostOf(P.net.origin), gone = new Set(P.aborted.map(a => hostOf(a.url)).concat(P.rec.failed.filter(u => !u.startsWith(P.net.origin)).map(hostOf)).filter(h => h && h !== own))
+  const explained = P.rec.console.filter((t, i) => /Failed to load resource/.test(t) && gone.has(hostOf(P.rec.consoleUrl[i] || ''))).length
+  const fixed = t => own ? t.split(own).join('localhost:PORT') : t   // the server port is new every run; a stack quoting it is still the same message
+  return {console: P.rec.console.length, page: P.rec.page.length, unexplained: P.rec.console.length - explained + P.rec.page.length, messages: P.rec.console.concat(P.rec.page).slice(0, 6).map(fixed)}
+}
+async function settle(P, quietMs = 600, max = 90000) {   // no map image loading, the app origin idle, and the same image set and map box from poll to poll
+  const t0 = Date.now(); let quiet = 0, last = null
+  while (Date.now() - t0 < max) {
+    const s = await P.page.evaluate(() => {
+      const m = document.getElementById('map'), imgs = [...document.querySelectorAll('#map img')]
+      return {busy: document.querySelectorAll('#map .leaflet-tile-loading').length + imgs.filter(i => !i.complete).length + (document.fonts.status === 'loaded' ? 0 : 1),
+        sig: (m ? m.clientWidth + 'x' + m.clientHeight : '') + imgs.map(i => i.src.length + ':' + i.src.slice(-48)).join('|')}
+    })
+    quiet = !s.busy && P.net.pending <= 0 && s.sig === last ? quiet + 100 : 0
+    last = s.sig
+    if (quiet >= quietMs) return
+    await sleep(100)
+  }
+  fail('the page never settled')
+}
+async function readyOrFault(P) {   // the errors tour counts an app that throws during boot: it stops waiting 5 s after a page error
+  const t0 = Date.now(); let fault = 0
+  while (Date.now() - t0 < 120000) {
+    if (await P.page.evaluate(() => !!(window.ATLAS && window.ATLAS.ready))) return true
+    if (P.rec.page.length && !fault) fault = Date.now()
+    if (fault && Date.now() - fault > 5000) break
+    await sleep(250)
+  }
+  P.rec.page.push('ATLAS.ready was never set')
+  return false
+}
+// tolerant: a page that never becomes ready is returned with P.unready set. opt: prof (a viewport in place of the profile's own),
+// hash (a deep link at boot), boot (record what the first worldCityUpdate and handleHash saw), before (routes, added before the load)
+async function openAtlas(ctx, profile, hook, tolerant, opt = {}) {
+  const env = ctx.env, P = await M.openPage(env, profile, 'atlas', {profile: opt.prof || M.PROFILES[profile], hw: 8, mem: 8, sw: 'block', vclock: 'auto'})
+  try {
+    if (hook) {   // the page's closure-local readers are published in the served bytes only; the file on disk and its sha are untouched
+      const src = read(path.join(ctx.root, 'maps-site/index.html')), i = src.indexOf(HOOK_AT)
+      if (i < 0) fail('maps-site/index.html lost the literal ' + HOOK_AT)
+      const mask = "window.__am.maskApplied=function(k){return typeof MASKQ==='undefined'?null:!!(MASKQ[k]&&MASKQ[k].applied);};"   // the melded plan has replaced the synthetic one
+      let body = src.slice(0, i) + 'window.__am={' + HOOKS.map(n => n + ':typeof ' + n + "==='function'?" + n + ':null').join(',') + '};' + mask + src.slice(i)
+      if (opt.boot) for (const fn of ['worldCityUpdate', 'handleHash']) {
+        const head = 'function ' + fn + '(){'
+        if (body.split(head).length !== 2) fail('maps-site/index.html lost the literal ' + head)
+        body = body.replace(head, () => head + "(function(F){if(F." + fn + ")return;var a=CITY_ANCHORS['Epēshu'],p=typeof placedAnchor==='function'?placedAnchor('Epēshu'):null;F." + fn + "=JSON.parse(JSON.stringify({raw:a||null,placed:p||null}));})(window.__amFirst=window.__amFirst||{});")
+      }
+      await P.page.route(u => u.origin === env.server.origin && /\/maps-site\/(index\.html)?$/.test(u.pathname), r => r.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body}).catch(() => {}))
+    }
+    if (opt.before) await opt.before(P)
+    await P.page.goto(env.server.origin + '/maps-site/?v=am' + (opt.hash || ''), {waitUntil: 'load'})
+    if (tolerant) { if (!await readyOrFault(P)) { P.unready = true; return P } }
+    else await P.page.waitForFunction(() => window.ATLAS && window.ATLAS.ready, null, {timeout: 120000})
+    await P.page.evaluate(() => { const c = window.ATLAS.contents; if (c && c.close) c.close() })
+    await settle(P)
+    return P
+  } catch (e) { await P.close(); throw e }
+}
+async function view(P, x, y, z) {   // z 'fit' = the whole chart; the zoom cap rises on moveend, so a capped first setView is repeated
+  for (let i = 0; i < 3; i++) {
+    const short = await P.page.evaluate(([x, y, z, nz, w, h]) => {
+      const m = window.ATLAS.map, to = z === 'fit' ? m.getBoundsZoom(window.L.latLngBounds(m.unproject([0, 0], nz), m.unproject([w, h], nz))) : z
+      m.setView(m.unproject([x, y], nz), to, {animate: false})
+      return m.getZoom() < to - 0.01
+    }, [x, y, z, NZ, ATLAS_W, ATLAS_H])
+    await settle(P, 400)
+    if (!short) break
+  }
+  await P.page.evaluate(() => window.__vc.pump(90))
+  await settle(P, 300)
+}
+async function shoot(P) {
+  await P.page.emulateMedia({reducedMotion: 'reduce'})
+  await P.page.evaluate(() => { window.__vc.auto = false })
+  await sleep(150)
+  try { return await P.page.screenshot({animations: 'disabled', caret: 'hide', scale: 'css'}) } finally { await P.page.emulateMedia({reducedMotion: null}); await P.page.evaluate(() => { window.__vc.auto = true }) }
+}
+function viewState(P) {   // screen = origin + scale * atlas px (CRS.Simple is linear)
+  return P.page.evaluate(nz => {
+    const L = window.L, map = window.ATLAS.map, mc = map.getContainer(), off = mc.getBoundingClientRect(), R = Math.round
+    const at = ll => { const p = map.latLngToContainerPoint(ll); return [p.x + off.left, p.y + off.top] }
+    const shown = el => { if (!el || !el.isConnected) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return null; const r = el.getBoundingClientRect(); return r.width && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight ? r : null }
+    const markers = []; let overlay = null
+    map.eachLayer(l => {
+      if (l instanceof L.ImageOverlay && l.options.pane === 'pCity') { const b = l.getBounds(), p = map.project(b.getNorthWest(), nz), q = map.project(b.getSouthEast(), nz); overlay = [p.x, p.y, q.x, q.y].map(v => +v.toFixed(3)) }
+      if (!(l instanceof L.Marker)) return
+      const a = at(l.getLatLng()), name = String(l.options.title || (l._icon && l._icon.textContent) || '').trim().slice(0, 60), tip = l.getTooltip && l.getTooltip()
+      for (const [kind, el] of [['icon', l._icon], ['tip', tip && tip._container]]) { const r = shown(el); if (r) markers.push([kind, l.options.pane, name, R(r.x), R(r.y), R(r.width), R(r.height), R(a[0]), R(a[1])]) }
+    })
+    markers.sort((p, q) => JSON.stringify(p) < JSON.stringify(q) ? -1 : 1)
+    return {zoom: +map.getZoom().toFixed(4), origin: at(map.unproject([0, 0], nz)).map(R), scale: +Math.pow(2, map.getZoom() - nz).toFixed(6), overlay, panes: Object.keys(map.getPanes()).sort(), tiers: [...mc.classList].filter(c => /tier|uncharted/.test(c)).sort(), markers}
+  }, NZ)
+}
+async function cityFacts(P) {   // every raw anchor, and the registered footprint of each canon chart
+  const f = await P.page.evaluate(() => {
+    const A = window.ATLAS, H = window.__am, anchors = {}, canonBox = {}
+    if (!H.cityBox) return null
+    for (const k of Object.keys(A.cityAnchors).sort()) {
+      const a = A.cityAnchors[k], reg = A.cityReg[k]
+      anchors[k] = [a.atlasX, a.atlasY]
+      if (reg && reg.prov === 'canon') { const p = H.placedAnchor ? H.placedAnchor(k) : a, b = H.cityBox(p, reg.w, reg.h); canonBox[k] = {x: p.atlasX, y: p.atlasY, hw: b.hw, hh: b.hh} }
+    }
+    return {anchors, canon: canonBox}
+  })
+  if (!f || !Object.keys(f.canon).length) fail('the atlas exposes no cityBox or no canon chart')
+  return f
+}
+function nearestOther(facts) {   // the generated town nearest the first canon chart: a derived name, never a typed one
+  const skip = Object.keys(facts.canon), [x, y] = facts.anchors[skip.sort()[0]]
+  const d = k => Math.hypot(facts.anchors[k][0] - x, facts.anchors[k][1] - y)
+  return Object.keys(facts.anchors).filter(k => !skip.includes(k)).sort((a, b) => d(a) - d(b) || (a < b ? -1 : 1))[0]
+}
+function viewDefs(facts) {
+  const charts = Object.keys(facts.canon).sort(), at = (k, z) => ({x: facts.anchors[k][0], y: facts.anchors[k][1], z})
+  const defs = {whole: {x: ATLAS_W / 2, y: ATLAS_H / 2, z: 'fit'}, region: at(charts[0], 5)}
+  for (const k of charts) defs['city_' + k] = at(k, FOOT_Z)
+  const other = nearestOther(facts)
+  if (other) defs.census = at(other, FOOT_Z)
+  return defs
+}
+
+// ---------------------------------------------------------------- footprint shots, identity, the below-z_native diff
+async function footprintViews(ctx, refFoot) {
+  const views = {}, shots = {}, at = {}, atShots = {}; let facts = null
+  await pool(PROFILE_KEYS, ctx.jobs, async p => {
+    const P = await openAtlas(ctx, p, true)
+    try {
+      const f = await cityFacts(P)
+      if (p === PROFILE_KEYS[0]) facts = f
+      const take = async (def, name) => {
+        await view(P, def.x, def.y, def.z)
+        const state = await viewState(P), buf = await shoot(P), file = path.join(ctx.shotsDir, p + '-' + name + '.png')
+        writeFile(file, buf)
+        return [{x: def.x, y: def.y, z: def.z, ...state}, {path: rel(file), sha: sha(buf)}]
+      }
+      views[p] = {}; shots[p] = {}; at[p] = {}; atShots[p] = {}
+      for (const [name, def] of Object.entries(viewDefs(f))) [views[p][name], shots[p][name]] = await take(def, name)
+      for (const [name, r] of Object.entries((refFoot && refFoot.views[p]) || {})) {   // identity looks where the reference looked, even if an anchor has since moved
+        const own = views[p][name]
+        if (own && own.x === r.x && own.y === r.y && own.z === r.z) { at[p][name] = own; atShots[p][name] = shots[p][name] }
+        else [at[p][name], atShots[p][name]] = await take(r, name + '.ref')
+      }
+    } finally { await P.close() }
+  })
+  const ordered = o => Object.fromEntries(PROFILE_KEYS.map(p => [p, o[p]]))
+  return {anchors: facts.anchors, canon: facts.canon, views: ordered(views), shots: ordered(shots), at: ordered(at), atShots: ordered(atShots)}
+}
+function readShot(ctx, s) {
+  const f = [path.resolve(REPO, s.path), path.resolve(ctx.root, s.path)].find(x => fs.existsSync(x))
+  if (!f) fail('missing shot ' + s.path)
+  const buf = fs.readFileSync(f)
+  if (sha(buf) !== s.sha) fail('shot changed since its capture: ' + s.path)
+  return M.pngDecode(buf)
+}
+const screenRect = (v, x0, y0, x1, y1, pad) => [Math.floor(v.origin[0] + x0 * v.scale) - pad, Math.floor(v.origin[1] + y0 * v.scale) - pad, Math.ceil(v.origin[0] + x1 * v.scale) + pad, Math.ceil(v.origin[1] + y1 * v.scale) + pad]
+const inRect = (x, y, r) => x >= r[0] && x < r[2] && y >= r[1] && y < r[3]
+const washRects = (v, canonBoxes) => {   // every registered footprint x WASH_F: the canon charts, and whichever generated plan the view draws
+  const boxes = Object.values(canonBoxes), o = v.overlay
+  if (o) boxes.push({x: (o[0] + o[2]) / 2, y: (o[1] + o[3]) / 2, hw: (o[2] - o[0]) / 2, hh: (o[3] - o[1]) / 2})
+  return boxes.map(c => screenRect(v, c.x - c.hw * WASH_F, c.y - c.hh * WASH_F, c.x + c.hw * WASH_F, c.y + c.hh * WASH_F, 2))
+}
+function diffPixels(a, b, include, exclude) {   // mobile-capture's threshold: a pixel differs when a channel moves by more than 8
+  if (a.w !== b.w || a.h !== b.h) return a.w * a.h
+  const box = include || [0, 0, a.w, a.h]; let n = 0
+  for (let y = Math.max(0, box[1]); y < Math.min(a.h, box[3]); y++) for (let x = Math.max(0, box[0]); x < Math.min(a.w, box[2]); x++) {
+    const i = (y * a.w + x) * 4
+    if (Math.max(Math.abs(a.data[i] - b.data[i]), Math.abs(a.data[i + 1] - b.data[i + 1]), Math.abs(a.data[i + 2] - b.data[i + 2])) > 8 && !(exclude || []).some(r => inRect(x, y, r))) n++
+  }
+  return n
+}
+function movedPoints(ctx, ref, cur) {   // old and new places of every moved anchor and alias-table twin
+  const old = [], neu = []
+  for (const k of new Set([...Object.keys(ref.anchors), ...Object.keys(cur.anchors)])) {
+    const a = ref.anchors[k], b = cur.anchors[k]
+    if (canon(a) !== canon(b)) { if (a) old.push(a); if (b) neu.push(b) }
+  }
+  const file = path.join(ctx.root, 'docs/anchor/data/aliases.json')
+  if (fs.existsSync(file)) {
+    const pt = v => Array.isArray(v) && v.length === 2 ? v : v && typeof v.x === 'number' ? [v.x, v.y] : v && typeof v.atlasX === 'number' ? [v.atlasX, v.atlasY] : null
+    const walk = v => { if (!v || typeof v !== 'object') return; const a = pt(v.from || v.old), b = pt(v.to || v.new); if (a) old.push(a); if (b) neu.push(b); Object.values(v).forEach(walk) }
+    walk(readJson(file))
+  }
+  return {old, neu}
+}
+const glyphRects = (v, points) => points.flatMap(([x, y]) => {
+  const sx = v.origin[0] + x * v.scale, sy = v.origin[1] + y * v.scale
+  return [[Math.floor(sx) - 12, Math.floor(sy) - 12, Math.ceil(sx) + 12, Math.ceil(sy) + 12]]
+    .concat(v.markers.filter(m => Math.abs(m[7] - sx) <= 3 && Math.abs(m[8] - sy) <= 3).map(m => [m[3] - 2, m[4] - 2, m[3] + m[5] + 2, m[4] + m[6] + 2]))
+})
+function identity(ctx, refCap, cur) {
+  const ref = refCap.footprint, refShots = refCap.shots.footprint, moved = movedPoints(ctx, ref, cur), failing = []
+  for (const p of PROFILE_KEYS) {
+    if (!ref.views[p] || !Object.keys(ref.views[p]).length) { failing.push({profile: p, view: '*', what: 'missing'}); continue }
+    for (const name of Object.keys(ref.views[p])) {
+      const a = ref.views[p][name], b = cur.at[p][name], add = (what, n) => failing.push({profile: p, view: name, what, n})
+      const mask = [...washRects(a, ref.canon), ...washRects(b, cur.canon), ...glyphRects(a, moved.old), ...glyphRects(b, moved.neu)]
+      const px = diffPixels(readShot(ctx, refShots[p][name]), readShot(ctx, cur.atShots[p][name]), null, mask)
+      if (px) add('pixels', px)
+      const outside = v => v.markers.filter(m => !mask.some(r => inRect(m[7], m[8], r))).map(m => canon(m))
+      const x = outside(a), y = outside(b)
+      if (canon(x) !== canon(y)) add('markers', x.filter(m => !y.includes(m)).length + y.filter(m => !x.includes(m)).length)
+      for (const what of ['zoom', 'panes', 'tiers']) if (canon(a[what]) !== canon(b[what])) add(what, 1)
+    }
+  }
+  return {identity_outside_footprints_failing: failing.length, identity: {failing, moved_points: moved.old.length + moved.neu.length}}
+}
+function overlayDiff(ctx, refCap, cur) {
+  const per = {}; let total = 0, compared = 0
+  for (const p of PROFILE_KEYS) for (const [name, a] of Object.entries(refCap.footprint.views[p] || {})) {
+    if (a.z !== FOOT_Z || !a.overlay) continue
+    const n = diffPixels(readShot(ctx, refCap.shots.footprint[p][name]), readShot(ctx, cur.atShots[p][name]), screenRect(a, a.overlay[0], a.overlay[1], a.overlay[2], a.overlay[3], -1))
+    compared++; total += n; if (n) per[p + ' ' + name] = n
+  }
+  return {overlay_below_z_native_diff: compared ? total : null, overlay_below_z_native: {compared, per}}
+}
+async function footprints(ctx) {   // one walk serves footprint-shots and identity
+  if (!ctx.foot) ctx.foot = await footprintViews(ctx, ctx.ref && ctx.ref.footprint)
+  return ctx.foot
+}
+const hasFoot = c => !!(c && c.footprint && c.footprint.views && c.shots && c.shots.footprint)
+function needFootRef(ctx, id) {
+  if (!ctx.ref) fail('--probe ' + id + ' needs --ref <capture>')
+  if (!hasFoot(ctx.ref)) fail(ctx.refPath + ' holds no footprint shots')
+}
+async function probeFootprints(ctx) {
+  if (ctx.probeMode && ctx.ref) needFootRef(ctx, 'footprint-shots')
+  const cur = await footprints(ctx)
+  const out = {footprint: {anchors: cur.anchors, canon: cur.canon, views: cur.views}, shots: {footprint: cur.shots}}
+  if (!hasFoot(ctx.ref)) return {out}
+  return {out: merge(out, overlayDiff(ctx, ctx.ref, cur)), refKeys: ['overlay_below_z_native_diff', 'overlay_below_z_native']}
+}
+async function probeIdentity(ctx) {
+  if (ctx.probeMode) needFootRef(ctx, 'identity')
+  if (!hasFoot(ctx.ref)) return {out: {}}
+  return {out: identity(ctx, ctx.ref, await footprints(ctx)), refKeys: ['identity_outside_footprints_failing', 'identity']}
+}
+
+// ---------------------------------------------------------------- consumers: does every reader of a DM chart's place agree
+// Every value is atlas px. A zoom is scored as the footprint side it implies (mx / 2^(z - NZ)), so a cap or fly zoom off by
+// one scale step reads like a footprint drawn at the wrong size. full = also the pure readers (one reading per chart is enough)
+function pageCity([key, nz, full]) {
+  const L = window.L, A = window.ATLAS, H = window.__am, map = A.map, reg = A.cityReg[key], a = H.placedAnchor ? H.placedAnchor(key) : A.cityAnchors[key]
+  const box = H.cityBox(a, reg.w, reg.h), ref = reg.poiRef || {w: reg.w, h: reg.h}, pois = reg.pois || []
+  const proj = (ll, z) => map.project(ll, z === undefined ? nz : z)
+  const poiAt = p => [box.x0 + p.x / ref.w * box.fw, box.y0 + p.y / ref.h * box.fh]
+  const layers = []; map.eachLayer(l => layers.push(l))
+  const images = pane => layers.filter(l => l instanceof L.ImageOverlay && l.options.pane === pane)
+  const edgeDev = (b, want) => Math.max(Math.abs(b[0] - want[0]), Math.abs(b[1] - want[1]), Math.abs(b[2] - want[2]), Math.abs(b[3] - want[3]))
+  const boxDev = (o, want) => {
+    if (!o.length) return null
+    return Math.max(...o.map(l => { const b = l.getBounds(), p = proj(b.getNorthWest()), q = proj(b.getSouthEast()); return edgeDev([p.x, p.y, q.x, q.y], want) }))
+  }
+  // washMake's overlay only: another image in pCityWash (Anchor 4's sea fill, zIndex 2, an svg) is placed by its own polygon
+  const washes = images('pCityWash').filter(l => (l.options.zIndex == null || l.options.zIndex === 1) && !/^data:image\/svg/i.test(String(l._url)))
+  const marks = layers.filter(l => l instanceof L.Marker && l.options.pane === 'pCityPOI').map(m => ({m, p: pois.find(q => String(q.n) === m._icon.textContent.trim())}))
+  const whole = pois.length > 0 && marks.length === pois.length && marks.every(k => k.p)
+  const mx = Math.max(reg.w, reg.h), side = Math.max(box.fw, box.fh), cmz = H.cityMaxZ(a, reg.w, reg.h)
+  const sizeDev = z => nz + Math.log2(mx / side) >= 11.5 ? (Math.abs(z - 11.5) < 1e-3 ? 0 : side) : Math.abs(mx / Math.pow(2, z - nz) - side)
+  const zDev = (z, w) => Math.abs(mx / Math.pow(2, z - nz) - mx / Math.pow(2, w - nz))
+  // the cap this chart may have at its centre: Z_STREET only where cityRecord reports the drawn band (Anchors 7, 8) or cityMaxZ is
+  // itself clamped there; otherwise cityMaxZ of the placed record, or the record's own z_native
+  let rec = null
+  if (typeof A.cityRecord === 'function') try { rec = A.cityRecord(key) } catch (e) { rec = null }
+  const allowed = [cmz].concat(rec && typeof rec.z_native === 'number' ? [rec.z_native] : [], rec && rec.hasDrawn !== false && (rec.top === 11.5 || rec.hasDrawn === true) ? [11.5] : [])
+  const capDev = (z, f) => Math.min(...allowed.map(v => Math.abs(z - v) < 1e-6 ? 0 : f(v)))
+  // the map's applied cap: capAt at the centre, or max(capAt, zoom) under Anchor 2's ratchet; before capAt, cityMaxZ. Scored
+  // against the allowed cap, not capAt's own answer, so a wrong capAt shows here as well
+  const cap = map.getMaxZoom(), zoom = map.getZoom(), c = H.capAt ? H.capAt(a.atlasX, a.atlasY) : null
+  const r = {
+    overlay: boxDev(images('pCity'), [box.x0, box.y0, box.x1, box.y1]),
+    wash: boxDev(washes, [a.atlasX - box.hw * 1.7, a.atlasY - box.hh * 1.7, a.atlasX + box.hw * 1.7, a.atlasY + box.hh * 1.7]),
+    halos: whole ? Math.max(...marks.map(k => { const g = proj(k.m.getLatLng()), w = poiAt(k.p); return Math.hypot(g.x - w[0], g.y - w[1]) })) : null,
+    mapCap: c === null ? zDev(cap, cmz) : capDev(cap, v => Math.min(zDev(cap, v), zDev(cap, Math.min(11.5, Math.max(v, zoom))))),
+    pois: pois.length, markers: marks.length, halo_to_badge: null, anchor_to_badge: null}
+  if (full) {
+    r.worldPOICoord = H.worldPOICoord && pois.length ? Math.max(...pois.map(p => { const ll = H.worldPOICoord(key, p.n), w = poiAt(p); if (!ll) return 1e9; const g = proj(ll); return Math.hypot(g.x - w[0], g.y - w[1]) })) : null
+    r.cityMaxZ = sizeDev(cmz)
+    // a catchment's edge names its own centre. Walk 72 rays out from the placed anchor until the predicate fails. An edge that a
+    // neighbour may have cut (another anchor, placed or raw, within edge + max(2, edge/4) of it) is a bisector, not the catchment:
+    // only the other edges are fitted, whatever radius the catchment has
+    const others = Object.keys(A.cityAnchors).filter(k => k !== key).flatMap(k => [A.cityAnchors[k], H.placedAnchor ? H.placedAnchor(k) : null]).filter(Boolean)
+    const walk = inside => {
+      const edge = (dx, dy) => {
+        const is = t => inside(a.atlasX + dx * t, a.atlasY + dy * t)
+        let lo = 0, hi = 1
+        while (is(hi)) { lo = hi; hi += 1; if (hi > 20 * side) return null }
+        for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (is(m)) lo = m; else hi = m }
+        return lo
+      }
+      const pts = []
+      for (let i = 0; i < 72; i++) {
+        const x = Math.cos(i * Math.PI / 36), y = Math.sin(i * Math.PI / 36), t = edge(x, y)
+        if (t === null) continue
+        const ex = a.atlasX + x * t, ey = a.atlasY + y * t
+        if (others.some(o => Math.hypot(ex - o.atlasX, ey - o.atlasY) <= t + Math.max(2, t / 4))) continue
+        pts.push([x * t, y * t])
+      }
+      if (pts.length < 3) return null
+      // least-squares circle, exact for points on one circle; a catchment of another shape counts its worst point off it
+      const mean = i => pts.reduce((s, p) => s + p[i], 0) / pts.length, gx = mean(0), gy = mean(1)
+      let uu = 0, uv = 0, vv = 0, bu = 0, bv = 0
+      for (const p of pts) { const u = p[0] - gx, v = p[1] - gy, q = u * u + v * v; uu += u * u; uv += u * v; vv += v * v; bu += u * q / 2; bv += v * q / 2 }
+      const det = uu * vv - uv * uv, cu = (bu * vv - bv * uv) / det, cv = (bv * uu - bu * uv) / det, rad = Math.sqrt(cu * cu + cv * cv + (uu + vv) / pts.length)
+      return Math.max(Math.hypot(gx + cu, gy + cv), ...pts.map(p => Math.abs(Math.hypot(p[0] - gx - cu, p[1] - gy - cv) - rad)))
+    }
+    // capAt and placedAnchor arrive together, so one without the other is unmeasured, never skipped. Its value is a cap, not a size:
+    // one of the allowed caps above, else off by the footprint side the nearest of them implies
+    r.capAt = H.placedAnchor ? null : 'absent'
+    if (H.capAt) {
+      const fit = walk((x, y) => Math.abs(H.capAt(x, y) - c) < 1e-9)
+      r.capAt = fit === null ? null : Math.max(fit, capDev(c, v => zDev(c, v)))
+    }
+    r.nearestCity = 'absent'
+    if (H.nearestCity) {   // the overlay-selection catchment: the record at the placed centre, centred on it
+      const n = H.nearestCity(a.atlasX, a.atlasY)
+      if (!n || n.name !== key || !n.a) r.nearestCity = 1e9
+      else {
+        let at = Math.hypot(n.a.atlasX - a.atlasX, n.a.atlasY - a.atlasY)
+        if (!at && JSON.stringify(n.a) !== JSON.stringify(a)) { const b = H.cityBox(n.a, reg.w, reg.h); at = edgeDev([b.x0, b.y0, b.x1, b.y1], [box.x0, box.y0, box.x1, box.y1]) }
+        const fit = walk((x, y) => { const m = H.nearestCity(x, y); return !!m && m.name === key })
+        r.nearestCity = fit === null ? null : Math.max(at, fit)
+      }
+    }
+    r.record = 'absent'
+    if (typeof A.cityRecord === 'function') {   // Anchor 4's hand-off: its box and z_native are the placed chart's
+      const b = !rec || !rec.box ? null : Array.isArray(rec.box) && rec.box.length === 4 ? rec.box
+        : typeof rec.box.x0 === 'number' ? [rec.box.x0, rec.box.y0, rec.box.x1, rec.box.y1]
+        : typeof rec.box.hw === 'number' ? ((x, y) => typeof x === 'number' ? [x - rec.box.hw, y - rec.box.hh, x + rec.box.hw, y + rec.box.hh] : null)(rec.box.x === undefined ? rec.box.atlasX : rec.box.x, rec.box.y === undefined ? rec.box.atlasY : rec.box.y) : null
+      r.record = !b || b.some(v => typeof v !== 'number') || typeof rec.z_native !== 'number' ? 1e9 : Math.max(edgeDev(b, [box.x0, box.y0, box.x1, box.y1]), zDev(rec.z_native, cmz))
+    }
+  }
+  const chart = images('pCity')[0]
+  if (whole && chart) {   // exact projections: Leaflet's whole-pixel rounding of each layer is not a registration error
+    const z = map.getZoom(), b = chart.getBounds(), p = proj(b.getNorthWest(), z), q = proj(b.getSouthEast(), z)
+    let halo = 0, anchor = 0
+    for (const k of marks) {
+      const icon = k.m._icon, ring = icon.querySelector('.poi-mk') || icon, i = icon.getBoundingClientRect(), h = ring.getBoundingClientRect(), ia = L.point(k.m.options.icon.options.iconAnchor || [0, 0])
+      const g = proj(k.m.getLatLng(), z), bx = p.x + k.p.x / ref.w * (q.x - p.x), by = p.y + k.p.y / ref.h * (q.y - p.y)
+      halo = Math.max(halo, Math.hypot(g.x + h.left + h.width / 2 - i.left - ia.x - bx, g.y + h.top + h.height / 2 - i.top - ia.y - by))
+      anchor = Math.max(anchor, Math.hypot(g.x - bx, g.y - by))
+    }
+    r.halo_to_badge = halo; r.anchor_to_badge = anchor
+  }
+  return r
+}
+async function pageFly([key, nz]) {   // the destination, and the target zoom flyIntoCity asks for from below it (z_native - 0.5)
+  const A = window.ATLAS, H = window.__am, map = A.map, reg = A.cityReg[key], a = H.placedAnchor ? H.placedAnchor(key) : A.cityAnchors[key]
+  const box = H.cityBox(a, reg.w, reg.h), ref = reg.poiRef || {w: reg.w, h: reg.h}, poi = (reg.pois || [])[0]
+  const mx = Math.max(reg.w, reg.h), cmz = H.cityMaxZ(a, reg.w, reg.h), zDev = (z, w) => Math.abs(mx / Math.pow(2, z - nz) - mx / Math.pow(2, w - nz))
+  const goals = [[0, [a.atlasX, a.atlasY]]].concat(poi ? [[poi.n, [box.x0 + poi.x / ref.w * box.fw, box.y0 + poi.y / ref.h * box.fh]]] : [])
+  const real = map.flyTo, got = []; let dev = 0
+  map.flyTo = (d, z) => { got.push([d, z]); return map }
+  try {
+    for (const [n, want] of goals) {
+      got.length = 0
+      map.setView(map.unproject([a.atlasX, a.atlasY], nz), 6, {animate: false})
+      const z0 = map.getZoom()
+      A.descend(key, n || undefined)
+      for (let i = 0; i < 200 && !got.length; i++) await new Promise(r => setTimeout(r, 25))
+      if (!got.length || typeof got[0][1] !== 'number') return null
+      const g = map.project(got[0][0], nz), z = got[0][1], wz = Math.max(z0, cmz - 0.5), clamp = H.capAt ? Math.min(wz, H.capAt(g.x, g.y)) : wz   // Anchor 2: min(request, capAt(dest))
+      dev = Math.max(dev, Math.hypot(g.x - want[0], g.y - want[1]), Math.min(zDev(z + 0.5, wz + 0.5), zDev(z + 0.5, clamp + 0.5)))
+    }
+  } finally { map.flyTo = real }
+  return dev
+}
+const CONSUMERS = ['overlay', 'wash', 'halos', 'worldPOICoord', 'cityMaxZ', 'mapCap', 'capAt', 'nearestCity', 'record', 'fly']
+function foldReadings(rs) {   // the worst of several readings of one chart; an unmeasured (null) reading stays unmeasured
+  const out = {...rs[0]}
+  for (const r of rs.slice(1)) for (const [n, v] of Object.entries(r)) {
+    if (n === 'pois' || n === 'markers') continue
+    const u = out[n]
+    out[n] = !(n in out) ? v : typeof u === 'number' && typeof v === 'number' ? Math.max(u, v) : u === null || v === null ? null : u
+  }
+  return out
+}
+function pageSea([w, h]) {   // the atlas point farthest from every anchor, raw or placed: a view there drops the city overlay
+  const A = window.ATLAS, H = window.__am, pts = Object.keys(A.cityAnchors).flatMap(k => [A.cityAnchors[k], H.placedAnchor ? H.placedAnchor(k) : null]).filter(Boolean)
+  let best = null
+  for (let y = 100; y <= h - 100; y += 50) for (let x = 100; x <= w - 100; x += 50) {
+    const d = Math.min(...pts.map(p => Math.hypot(p.atlasX - x, p.atlasY - y)))
+    if (!best || d > best.d) best = {x, y, d}
+  }
+  return best
+}
+// The per-city records Anchor 4 writes (plan.md Anchor 4, AN10): name -> {dx, dy, s}, at the top level or under charts, cities or
+// records. Read from the tree, never from the app: the app must not decide which keys may move. No file (Anchor 2) = no records
+function registration(root) {
+  const f = path.join(root, 'maps-site/data/city-registration.json')
+  if (!fs.existsSync(f)) return {}
+  const d = readJson(f), box = ['charts', 'cities', 'records'].map(k => d[k]).find(isObj) || d, out = {}
+  for (const [k, r] of Object.entries(isObj(box) ? box : {})) if (k[0] !== '_' && isObj(r)) out[k] = r
+  return out
+}
+function placedWant(raw, r) {   // the raw anchor shifted by the record's (dx, dy), with its s; an unreadable shift is no shift (then a moved key fails)
+  const num = v => typeof v === 'number' && Number.isFinite(v)
+  const pair = v => Array.isArray(v) && v.length === 2 && v.every(num) ? v : isObj(v) ? [[v.dx, v.dy], [v.x, v.y]].find(q => q.every(num)) || null : null
+  const d = num(r.dx) || num(r.dy) ? [num(r.dx) ? r.dx : 0, num(r.dy) ? r.dy : 0] : pair(r.shift) || pair(r.translate) || pair(r.offset) || pair(r.d)
+  const at = d ? [raw.atlasX + d[0], raw.atlasY + d[1]] : num(r.atlasX) && num(r.atlasY) ? [r.atlasX, r.atlasY] : [raw.atlasX, raw.atlasY]
+  return {...raw, atlasX: at[0], atlasY: at[1], s: num(r.s) ? r.s : num(r.scale) ? r.scale : 1}
+}
+function placedOk(raw, placed, r) {   // unrecorded: deep-equal the raw anchor. Recorded: every field placedAnchor returns is the record's
+  if (!r) return canon(placed) === canon(raw)
+  if (!isObj(placed)) return false
+  const want = placedWant(raw, r), same = (u, v) => typeof u === 'number' && typeof v === 'number' ? Math.abs(u - v) < 1e-9 : canon(u) === canon(v)
+  return Object.keys(placed).every(n => n in want && same(placed[n], want[n])) && same(placed.s === undefined ? 1 : placed.s, want.s)
+    && ['atlasX', 'atlasY', 'kind', 'harbor', 'sea'].every(n => !(n in raw) || n in placed)
+}
+async function probeConsumers(ctx) {
+  const profiles = ctx.profiles || CONSUMER_PROFILES, got = {}, records = registration(ctx.root); let anchors = null, placed = null
+  await pool(profiles, ctx.jobs, async p => {
+    const P = await openAtlas(ctx, p, true)
+    try {
+      const facts = await cityFacts(P), charts = Object.keys(facts.canon).sort(), sea = await P.page.evaluate(pageSea, [ATLAS_W, ATLAS_H])
+      got[p] = {}
+      for (const k of charts) {
+        // both washMake call sites: ensureCityOverlay builds the wash on entry, and washRefresh replaces it once the mask sample
+        // lands. Read on arrival, again after leaving the catchment and coming back (ensureCityOverlay's), and after washRefresh
+        const at = () => view(P, facts.canon[k].x, facts.canon[k].y, 9), rs = []
+        await at(); rs.push(await P.page.evaluate(pageCity, [k, NZ, true]))
+        await view(P, sea.x, sea.y, 7); await at(); rs.push(await P.page.evaluate(pageCity, [k, NZ, false]))
+        if (await P.page.evaluate(k => { const H = window.__am; if (!H.washRefresh) return false; H.washRefresh(k); return true }, k)) { await settle(P, 300); rs.push(await P.page.evaluate(pageCity, [k, NZ, false])) }
+        got[p][k] = foldReadings(rs)
+      }
+      if (p === profiles[0]) {
+        const s = await P.page.evaluate(() => {
+          const A = window.ATLAS, H = window.__am; if (!H.placedAnchor) return {anchors: A.cityAnchors, placed: null}
+          return {anchors: A.cityAnchors, placed: Object.fromEntries(Object.keys(A.cityAnchors).map(k => [k, H.placedAnchor(k)]))}
+        })
+        anchors = s.anchors; placed = s.placed
+      }
+      for (const k of charts) got[p][k].fly = await P.page.evaluate(pageFly, [k, NZ])   // last: a stubbed fly leaves the app's arrival timers running
+    } finally { await P.close() }
+  })
+  const detail = {}, spread = [], halo = [], anchor = []
+  for (const p of profiles) {
+    detail[p] = {}
+    for (const [k, r] of Object.entries(got[p])) {
+      detail[p][k] = Object.fromEntries(Object.entries(r).map(([n, v]) => [n, typeof v === 'number' ? r4(v) : v]))
+      for (const c of CONSUMERS) if (r[c] !== 'absent') spread.push(r[c])
+      halo.push(r.halo_to_badge); anchor.push(r.anchor_to_badge)
+    }
+  }
+  const worst = l => !l.length || l.some(v => v === null || v === undefined) ? null : r4(Math.max(...l))
+  const own = k => Object.prototype.hasOwnProperty.call(records, k) ? records[k] : null
+  const moved = placed ? Object.keys(anchors).sort().filter(k => !placedOk(anchors[k], placed[k], own(k))) : null
+  return {out: {placedAnchor_vs_CITY_ANCHORS_mismatch: moved ? moved.length : null, placedAnchor_mismatch_keys: moved ? moved.slice(0, 20) : null,
+    reg: {consumer_spread: worst(spread), halo_to_badge: worst(halo), anchor_to_badge: worst(anchor), by_profile: detail}}}
+}
+
+// ---------------------------------------------------------------- errors: a tour of the atlas on every profile
+async function tour(ctx, p) {   // an app that throws, at boot or in an ATLAS call, is counted as page errors, never a tool error
+  const P = await openAtlas(ctx, p, false, true)
+  try {
+    if (P.unready) return errorCount(P)
+    const facts = await P.page.evaluate(() => {
+      const A = window.ATLAS, anchors = {}, canonBox = {}
+      for (const k of Object.keys(A.cityAnchors).sort()) { anchors[k] = [A.cityAnchors[k].atlasX, A.cityAnchors[k].atlasY]; if (A.cityReg[k] && A.cityReg[k].prov === 'canon') canonBox[k] = 1 }
+      return {anchors, canon: canonBox}
+    })
+    const charts = Object.keys(facts.canon).sort(), other = charts.length ? nearestOther(facts) : null
+    const act = async (name, arg, ms) => {
+      const thrown = await P.page.evaluate(([n, a]) => {
+        const A = window.ATLAS; if (typeof A[n] !== 'function') return null
+        try { A[n](...a); return null } catch (e) { return String(e && e.name && e.message ? e.name + ': ' + e.message : e).slice(0, 200) }
+      }, [name, arg])
+      if (thrown) P.rec.page.push(thrown)
+      await sleep(ms); await settle(P)
+    }
+    await view(P, ATLAS_W / 2, ATLAS_H / 2, 'fit')
+    for (const k of charts) {
+      await act('descend', [k], 2500)
+      await view(P, facts.anchors[k][0], facts.anchors[k][1], 9)
+      await act('chart', [k], 800)
+      await act('exitChart', [], 800)
+    }
+    if (other) await act('descend', [other], 2500)
+    for (const era of ['war', 'imperial', 'modern']) await act('era', [era], 200)
+    if (charts.length) await act('fly', [charts[0]], 2500)
+    return errorCount(P)
+  } finally { await P.close() }
+}
+async function probeErrors(ctx) {
+  const got = {}
+  await pool(PROFILE_KEYS, ctx.jobs, async p => { got[p] = await tour(ctx, p) })
+  const by = Object.fromEntries(PROFILE_KEYS.map(p => [p, got[p]])), count = PROFILE_KEYS.reduce((n, p) => n + got[p].unexplained, 0)
+  return {out: {page_errors: count, errors: {count, by_profile: by}}}
+}
+
+// ---------------------------------------------------------------- pins (node only)
+function fnSource(t, name) {   // as tools/mobile-capture.js reads atlas_fn_sha
+  const i = t.indexOf('function ' + name + '('); if (i < 0) return null
+  let j = t.indexOf('{', i), d = 0
+  for (; j < t.length; j++) { if (t[j] === '{') d++; else if (t[j] === '}') { d--; if (d === 0) break } }
+  return t.slice(i, j + 1)
+}
+function pinSha(t, name) {   // a second declaration or an assignment anywhere else replaces the pinned body at run time (hoisting): a distinct marker
+  const s = fnSource(t, name); if (s === null) return null
+  const i = t.indexOf(s), rest = t.slice(0, i) + ' ' + t.slice(i + s.length)
+  const again = new RegExp('\\bfunction\\s+' + name + '\\s*\\(').test(rest) || new RegExp('(?<![\\w$.])' + name + '\\s*=(?!=)').test(rest)
+  return again ? 'shadowed:' + sha(s) : sha(s)
+}
+function pinState(root) {
+  const atlas = read(path.join(root, 'maps-site/index.html')), road = path.join(root, 'maps-site/data/named-ways.json')
+  const shas = names => Object.fromEntries(names.map(n => [n, pinSha(atlas, n)]))
+  return {atlas_fn_sha: shas(PIN_FNS), opacity_fn_sha: shas(OPACITY_FNS), clock_tokens: M.clockTokens(atlas).W, create_pane: (atlas.match(/createPane\(/g) || []).length,
+    road_data_sha: fs.existsSync(road) ? sha(fs.readFileSync(road)) : null}
+}
+const changedShas = (a, b) => Object.keys(b).filter(k => b[k] === null || a[k] !== b[k]).length   // a pinned function that is gone counts
+function multisetChanged(a, b) {
+  const n = new Map(), add = (m, d) => { const k = m.sha + canon(m.tokens); n.set(k, (n.get(k) || 0) + d) }
+  a.forEach(m => add(m, 1)); b.forEach(m => add(m, -1))
+  return [...n.values()].reduce((s, v) => s + Math.abs(v), 0)
+}
+function probePins(ctx) {
+  let ref = ctx.ref
+  if (!ref && ctx.probeMode && ctx.unit) { const f = path.join(REPO, 'docs/anchor/captures', ctx.unit + '-before.anchor.json'); if (fs.existsSync(f)) ref = readJson(f) }
+  const s = pinState(ctx.root), out = {static: s, prediction_stale: null}, refKeys = []
+  const pred = path.join(ctx.root, 'docs/anchor/measure/pre-anchor6/g0-3.json')
+  if (fs.existsSync(pred)) {
+    const p = readJson(pred), rec = isObj(p.atlas_fn_sha) ? p.atlas_fn_sha : {}
+    out.prediction_stale = !Object.keys(rec).length || Object.entries(rec).some(([k, v]) => s.atlas_fn_sha[k] !== v) || p.road_data_sha !== s.road_data_sha ? 1 : 0
+  }
+  const r = ref && ref.static
+  if (r && r.atlas_fn_sha) {
+    out.static = {...s, atlas_fn_sha_changed: changedShas(r.atlas_fn_sha, s.atlas_fn_sha), clock_tokens_multiset_changed: multisetChanged(r.clock_tokens.multiset, s.clock_tokens.multiset)}
+    out.opacity_fn_source_sha_changed = changedShas(r.opacity_fn_sha, s.opacity_fn_sha)
+    refKeys.push('static.atlas_fn_sha_changed', 'static.clock_tokens_multiset_changed', 'opacity_fn_source_sha_changed')
+  } else if (ctx.ref && ctx.probeMode) fail(ctx.refPath + ' holds no static pins')
+  else if (ctx.probeMode) { out.static = {...s, atlas_fn_sha_changed: null, clock_tokens_multiset_changed: null}; out.opacity_fn_source_sha_changed = null }   // no before state: never a silent 0
+  return {out, refKeys}
+}
+
+// ---------------------------------------------------------------- sim fingerprint
+const simTasks = () => PROFILE_KEYS.flatMap(p => SEEDS.map(s => [p, s]))
+async function probeSim(ctx) {
+  const got = {}; let errors = 0
+  await pool(simTasks(), ctx.jobs, async ([p, seed]) => {
+    const P = await M.openPage(ctx.env, p, 'sim', {profile: M.PROFILES[p], hw: 8, mem: 8, sw: 'block', vclock: 'manual'})
+    try {
+      await M.simStart(P, ctx.env.server.origin, seed, {})
+      await P.page.evaluate(() => { window.ANNALS.simDays(400) })
+      const [fp, rng] = await P.page.evaluate(() => [window.__mc.fingerprint(), window.__mc.rngNext()])
+      got[p + ' ' + seed] = {fingerprint: sha(JSON.stringify(fp)), rng_next: rng}
+      errors += errorCount(P).unexplained
+    } finally { await P.close() }
+  })
+  const sim = {}
+  for (const [p, s] of simTasks()) (sim[p] = sim[p] || {})[s] = got[p + ' ' + s]
+  const out = {static: {sim}, sim_page_errors: errors}
+  const r = ctx.ref && ctx.ref.static && ctx.ref.static.sim
+  if (!r) { if (ctx.ref && ctx.probeMode) fail(ctx.refPath + ' holds no sim fingerprints'); return {out} }
+  out.static.sim_fingerprint_changed = simTasks().reduce((n, [p, s]) => n + ['fingerprint', 'rng_next'].filter(k => canon(((r[p] || {})[s] || {})[k]) !== canon(sim[p][s][k])).length, 0)
+  return {out, refKeys: ['static.sim_fingerprint_changed']}
+}
+
+// ---------------------------------------------------------------- town set (AN33)
+function staticTownSet(root) {
+  const html = read(path.join(root, 'maps-site/index.html')), data = readJson(path.join(root, 'maps-site/data/city-anchors.json')), kinds = {}
+  for (const [k, a] of Object.entries(data)) if (k[0] !== '_') kinds[k] = a.kind
+  for (const m of html.matchAll(/CITY_ANCHORS\['([^']+)'\]\s*=\s*\{([^}]*)\}/g)) kinds[m[1]] = (/kind:\s*'([^']+)'/.exec(m[2]) || [])[1] || null
+  const charts = [...html.matchAll(/registerCityOverlay\('([^']+)','art\/[^']*',\{prov:'canon'/g)].map(m => m[1])
+  charts.forEach(k => delete kinds[k])
+  return {kinds, canon: charts.sort()}
+}
+async function townSet(ctx, suffix) {
+  const s = staticTownSet(ctx.root), P = await openAtlas(ctx, 'desktop', false)
+  let live
+  try {
+    live = await P.page.evaluate(() => Object.fromEntries(Object.entries(window.ATLAS.cityAnchors).filter(([k]) => { const r = window.ATLAS.cityReg[k]; return !r || r.prov === 'invented' }).map(([k, a]) => [k, a.kind])))
+  } finally { await P.close() }
+  const names = Object.keys(s.kinds).sort(), split = {}
+  for (const k of names) split[s.kinds[k]] = (split[s.kinds[k]] || 0) + 1
+  const mismatched = [...new Set([...names, ...Object.keys(live)])].filter(k => !(k in live) || !(k in s.kinds)).sort()
+  return {unit: suffix, town_set: {N: names.length, split, static_vs_live_mismatch: mismatched.length, mismatched, kind_mismatch: names.filter(k => k in live && live[k] !== s.kinds[k]), canon: s.canon, sha: sha(JSON.stringify(names))},
+    names, kinds: Object.fromEntries(names.map(k => [k, s.kinds[k]]))}
+}
+const unitSuffix = unit => unit.replace(/-.*$/, '').replace(/^A/, '')
+
+// ---------------------------------------------------------------- camera probes (A1a-U2): the app runs on a clock the probe steps
+// After boot the page's rAF, timers and idle callback are virtual, and a frame is stepped only once every image it asked for has
+// landed, so a load takes no virtual time; the one delayed load is chosen by a probe (the plan's mask tiles, held and released).
+// Every distance is atlas px unless its key says screen_px; a zoom change counts from 0.01.
+const CAM_PROFILES = ['desktop', 'iphone13']
+const DZ = 0.01
+const DOSSIER_MAP = {w: 1200, h: 800}   // shift:setminmax-zoom-race was stated on a map of this size; the atlas header sits above it
+const MASK_PATH = /\/tiles\/5\/\d+\/\d+\.jpg$/   // sampleCityMask asks without a query; a base tile carries ?t=
+const r2 = v => v === null || v === undefined ? null : Math.round(v * 100) / 100 + 0
+const worstOf = l => l.length && l.every(v => typeof v === 'number') ? r4(Math.max(...l)) : null
+const xmur = s => { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19 } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0 }
+
+function camPage(nz) {
+  const vc = window.__vc, map = window.ATLAS.map, L = window.L
+  const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window)
+  const C = window.__cam = {timers: [], seq: 0, imgs: new Set(), held: null, log: [], frames: [], keys: new Map()}
+  vc.auto = false; vc.t = 1e6
+  const st = document.createElement('style'); st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}'; document.head.appendChild(st)
+  window.requestIdleCallback = undefined
+  window.setTimeout = (f, ms, ...a) => { const id = 1e9 + (++C.seq); C.timers.push({id, due: vc.t + Math.max(0, +ms || 0), f, a}); return id }
+  window.clearTimeout = id => { const i = C.timers.findIndex(t => t.id === id); if (i >= 0) C.timers.splice(i, 1); else realCT(id) }
+  const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')
+  const landed = e => { e.target.__amWait = false }
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {configurable: true, enumerable: true, get() { return d.get.call(this) },
+    set(v) { d.set.call(this, v); this.__amWait = true; this.addEventListener('load', landed); this.addEventListener('error', landed); C.imgs.add(this) }})
+  document.querySelectorAll('img').forEach(i => C.imgs.add(i))
+  C.idle = async () => {
+    for (let n = 0, quiet = 0; n < 6000; n++) {
+      let busy = 0
+      // complete turns true before the load event runs, and Leaflet acts on the event; a load nobody will ever report times out
+      for (const im of C.imgs) { if (im.complete && (!im.__amWait || n > 200)) C.imgs.delete(im); else if (!(C.held && C.held.test(im.getAttribute('src') || ''))) busy++ }
+      quiet = busy ? 0 : quiet + 1
+      if (quiet >= 2) return
+      await new Promise(r => realST(r, busy ? 3 : 0))
+    }
+    throw new Error('an image never loaded')
+  }
+  const keyOf = src => {
+    if (C.keys.has(src)) return C.keys.get(src)
+    const reg = window.ATLAS.cityReg, plain = src.replace('-720', '')
+    let key = '?'
+    for (const k in reg) { const u = reg[k].url; if (u && (u === src || (!u.startsWith('data:') && new URL(u, location.href).href === plain))) { key = k; break } }
+    if (key !== '?') C.keys.set(src, key)
+    return key
+  }
+  const opacity = i => i.style.opacity === '' ? 1 : +(+i.style.opacity).toFixed(4)
+  C.overlays = () => {
+    const m = map.getContainer().getBoundingClientRect()
+    return [...document.querySelectorAll('.leaflet-pCity-pane img')].map(i => {
+      const r = i.getBoundingClientRect(), w = Math.min(r.right, m.right) - Math.max(r.left, m.left), h = Math.min(r.bottom, m.bottom) - Math.max(r.top, m.top)
+      return {k: keyOf(i.src), op: opacity(i), on: r.width && r.height && w > 0 && h > 0 ? +(w * h / (r.width * r.height)).toFixed(3) : 0}
+    })
+  }
+  C.view = () => { const c = map.project(map.getCenter(), nz); return {z: +map.getZoom().toFixed(4), max: +map.getMaxZoom().toFixed(4), x: +c.x.toFixed(3), y: +c.y.toFixed(3)} }
+  // the screen offset of each city image and base tile from the exact projection of the corner it stands for (refs:C1)
+  C.offsets = () => {
+    const m = map.getContainer().getBoundingClientRect(), off = (el, ll) => { const r = el.getBoundingClientRect(), p = map.latLngToContainerPoint(ll); return [r.left - m.left - p.x, r.top - m.top - p.y] }
+    const over = []; map.eachLayer(l => { if (l instanceof L.ImageOverlay && l.options.pane === 'pCity' && l._image) over.push(off(l._image, l.getBounds().getNorthWest())) })
+    if (!over.length) return null
+    let worst = null
+    for (const t of document.querySelectorAll('.leaflet-tile-pane img.leaflet-tile-loaded')) {
+      const q = /\/(\d+)\/(\d+)\/(\d+)\.jpg/.exec(t.src); if (!q) continue
+      const s = 256 * Math.pow(2, nz - q[1]), b = off(t, map.unproject([q[2] * s, q[3] * s], nz))
+      for (const a of over) worst = Math.max(worst || 0, Math.hypot(a[0] - b[0], a[1] - b[1]))
+    }
+    return worst === null ? null : +worst.toFixed(3)
+  }
+  C.sample = () => C.frames.push({t: vc.t, ...C.view(), ov: C.overlays()})
+  C.step = async (n, opt) => {
+    for (let i = 0; i < n; i++) {
+      if (opt && opt.stall) vc.t += vc.dt; else vc.pump(1)   // stall: timers run, no frame is drawn (a hidden tab, a long task)
+      for (let j = 0; j < 500; j++) {
+        const due = C.timers.filter(t => t.due <= vc.t).sort((a, b) => a.due - b.due || a.id - b.id)[0]
+        if (!due) break
+        C.timers.splice(C.timers.indexOf(due), 1)
+        try { due.f(...due.a) } catch (e) { console.error(e) }
+      }
+      await C.idle()
+      C.sample()
+      if (opt && opt.offsets) { const o = C.offsets(); if (o !== null) C.c1 = Math.max(C.c1 || 0, o) }
+    }
+  }
+  // every view call and every settle, with the zoom and cap the app left behind (this listener runs after the app's own)
+  for (const fn of ['setView', 'setMaxZoom', 'setMinZoom', 'flyTo', 'panTo', 'panBy', 'setZoom', 'setZoomAround']) {
+    const real = map[fn]
+    map[fn] = function (...a) {
+      const e = {fn, t: vc.t, z: map.getZoom()}
+      if (a[0] && typeof a[0].lat === 'number') { const p = map.project(a[0], nz); e.x = p.x; e.y = p.y }
+      if (typeof a[1] === 'number') e.to = a[1]; else if (typeof a[0] === 'number') e.to = a[0]
+      C.log.push(e)
+      return real.apply(this, a)
+    }
+  }
+  map.on('zoomend moveend', e => C.log.push({ev: e.type, t: vc.t, z: map.getZoom(), max: map.getMaxZoom()}))
+}
+
+async function camOpen(ctx, profile, o = {}) {
+  const hold = {on: !!o.hold, waiting: []}
+  const P = await openAtlas(ctx, profile, true, false, {prof: o.viewport, hash: o.hash, boot: o.boot, before: async P => {
+    await P.page.route(u => u.origin === ctx.env.server.origin && MASK_PATH.test(u.pathname) && !u.search, r => { if (hold.on) hold.waiting.push(r); else r.continue().catch(() => {}) })
+  }})
+  await P.page.evaluate(camPage, NZ)
+  const ev = (f, a) => P.page.evaluate(f, a)
+  const C = {P, ev, hold}
+  C.step = (ms, opt) => ev(([n, opt]) => window.__cam.step(n, opt), [Math.max(1, Math.round(ms * 60 / 1000)), opt || null])
+  C.holdMask = async () => { hold.on = true; await ev(s => { window.__cam.held = new RegExp(s) }, '(^|/)tiles/5/\\d+/\\d+\\.jpg$') }
+  C.release = async () => {
+    hold.on = false
+    await ev(() => { window.__cam.held = null })
+    for (const r of hold.waiting.splice(0)) await r.continue().catch(() => {})
+  }
+  C.view = () => ev(() => window.__cam.view())
+  C.mark = () => ev(() => window.__cam.frames.length)
+  C.frames = from => ev(n => window.__cam.frames.slice(n), from || 0)
+  C.logMark = () => ev(() => window.__cam.log.length)
+  C.logs = from => ev(n => window.__cam.log.slice(n), from || 0)
+  C.overlays = () => ev(() => window.__cam.overlays())
+  C.anchors = () => ev(() => Object.fromEntries(Object.entries(window.ATLAS.cityAnchors).map(([k, a]) => [k, {x: a.atlasX, y: a.atlasY, kind: a.kind, r: window.__am.footR(a.kind)}])))
+  C.set = (x, y, z) => ev(([x, y, z, nz]) => { const m = window.ATLAS.map; m.setView(m.unproject([x, y], nz), z, {animate: false}) }, [x, y, z, NZ])
+  // the reader's own view: the cap rises only after a move that lands near a city, so a capped request is made again
+  C.go = async (x, y, z, ms) => {
+    for (let i = 0; i < 3; i++) {
+      await C.set(x, y, z)
+      await C.step(ms || 600)
+      if ((await C.view()).z >= z - DZ) break
+    }
+    return C.view()
+  }
+  C.call = (name, ...a) => ev(([n, a]) => window.ATLAS[n](...a), [name, a])
+  C.close = () => P.close()
+  // whether the boot's own refit (web fonts, a resize) ran before the clock was taken is a race: run it and its bounds clamp now,
+  // so every run starts from the same opening view
+  await ev(() => window.dispatchEvent(new Event('resize')))
+  await C.step(600)
+  for (let i = 0; i < 2; i++) { await ev(() => window.ATLAS.map.fire('moveend')); await C.step(300) }
+  await ev(() => { const c = window.__cam; c.log.length = 0; c.frames.length = 0 })
+  return C
+}
+// figures read off an app that threw (on a stepped timer or frame, or natively) measure the throw: the probe has not run
+async function withCam(ctx, profile, o, fn) {
+  const C = await camOpen(ctx, profile, o)
+  try {
+    const r = await fn(C), e = errorCount(C.P)
+    if (e.unexplained) fail('the app raised errors during a camera probe (' + profile + '): ' + e.messages.join(' | '))
+    return r
+  } finally { await C.close() }
+}
+// one fresh page per case, --jobs at once; results keyed [profile][case name]
+async function camCases(ctx, profiles, cases, opt) {
+  const got = Object.fromEntries(profiles.map(p => [p, {}]))
+  await pool(profiles.flatMap(p => cases.map(c => [p, c])), ctx.jobs, async ([p, c]) => { got[p][c.name] = await withCam(ctx, p, {...opt, ...c.open}, C => c.run(C, p)) })
+  return Object.fromEntries(profiles.map(p => [p, Object.fromEntries(cases.map(c => [c.name, got[p][c.name]]))]))
+}
+const flat = by => Object.values(by).flatMap(o => Object.values(o))
+
+// the sites a probe stands on, read from the tree: the generated-town set (newest town-set@ file, else derived) and the sample
+function townSample(root) {
+  const s = staticTownSet(root), samples = path.join(root, 'docs/anchor/measure/samples.json'), newest = newestSet(root)
+  const names = newest ? newest.names : Object.keys(s.kinds).sort()
+  const frozen = fs.existsSync(samples) ? readJson(samples) : null
+  const sample = (frozen && (frozen.profiles || frozen.profile_sample)) || hashOrder('profiles', names).slice(0, 12)
+  return {names, kinds: s.kinds, canon: s.canon, sample: [...sample].sort()}
+}
+const distTo = (a, x, y) => Math.hypot(a.x - x, a.y - y)
+const nearestName = (anchors, x, y) => Object.keys(anchors).reduce((b, k) => b === null || distTo(anchors[k], x, y) < distTo(anchors[b], x, y) ? k : b, null)
+const nearestOfKind = (A, from, kind, skip) => Object.keys(A).filter(k => A[k].kind === kind && !skip.includes(k) && nearestName(A, A[k].x, A[k].y) === k)
+  .sort((a, b) => distTo(A[a], A[from].x, A[from].y) - distTo(A[b], A[from].x, A[from].y) || (a < b ? -1 : 1))[0]
+const capital = A => Object.keys(A).filter(k => A[k].kind === 'capital').sort()[0]
+function camSites(A) {
+  const cap = capital(A)
+  return {capital: cap, village: nearestOfKind(A, cap, 'village', ['Kanae']), ruin: nearestOfKind(A, cap, 'ruin', []), town: nearestOfKind(A, cap, 'town', [])}
+}
+const openPoint = P => P.ev(pageSea, [ATLAS_W, ATLAS_H])
+// zoom changes nobody asked for: the largest fall below the zoom the run had already reached
+const fall = (frames, z0) => { let peak = z0, worst = 0; for (const f of frames) { peak = Math.max(peak, f.z); worst = Math.max(worst, peak - f.z) } return r4(worst) }
+
+// P1 -- the cap drops after a pan and the map eases out. The reader pans 1800 screen px at a time until the centre has left the
+// city's catchment (3 footR), then touches nothing for 3 s. Two starts: where a descent lands, and the deepest zoom allowed there
+async function probeP1(ctx) {
+  const leave = async (C, A, name, from) => {
+    const a = A[name], z0 = (await C.view()).z, m = await C.mark()
+    let pans = 0
+    while (pans < 8 && distTo(a, (await C.view()).x, (await C.view()).y) <= 3 * a.r) { await C.ev(() => window.ATLAS.map.panBy([1800, 0], {animate: false})); pans++; await C.step(200) }
+    await C.step(3000)
+    const f = await C.frames(m)
+    return {from, zoom: r2(z0), pans, dz: r4(z0 - Math.min(...f.map(q => q.z)))}
+  }
+  const names = async C => { const A = await C.anchors(), s = camSites(A); return {A, list: {Kanae: 'Kanae', capital: s.capital, village: s.village, ruin: s.ruin}} }
+  const cases = ['Kanae', 'capital', 'village', 'ruin'].flatMap(site => ['landing', 'cap'].map(from => ({name: site + '.' + from, run: async C => {
+    const {A, list} = await names(C), n = list[site]
+    if (from === 'landing') { await C.call('descend', n); await C.step(4000) } else await C.go(A[n].x, A[n].y, 11.5, 1200)
+    return {site: n, ...await leave(C, A, n, from)}
+  }})))
+  cases.push({name: 'open_drag', run: async C => {   // the drag of plan.md: at z9 from the capital into open country
+    const {A, list} = await names(C), a = A[list.capital], sea = await openPoint(C)
+    await C.go(a.x, a.y, 9, 1200)
+    const z0 = (await C.view()).z, m = await C.mark()
+    await C.ev(([dx, dy]) => window.ATLAS.map.panBy([dx, dy], {animate: false}), [(sea.x - a.x) * Math.pow(2, z0 - NZ), (sea.y - a.y) * Math.pow(2, z0 - NZ)])
+    await C.step(3000)
+    return {site: list.capital, from: 'drag', zoom: r2(z0), dz: r4(z0 - Math.min(...(await C.frames(m)).map(q => q.z)))}
+  }})
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, cases)
+  const at = Object.values(by).map(o => o['Kanae.landing'].dz)
+  return {out: {cam: {ease_down: {dz_max: worstOf(flat(by).map(v => v.dz)), dz_max_at_head: worstOf(at)}}, detail: {P1: by}}}
+}
+
+// P2 -- a POI flight whose plan changes under it: the destination frozen at take-off against the POI of the plan that landed
+const POI_SITES = ['Hordon', 'Ion Ephel', 'Penthelon', 'Sokundo', 'Kanae']
+async function probeP2(ctx) {
+  const run = name => async C => {
+    const A = await C.anchors(), site = name || capital(A), m = await C.logMark()
+    await C.holdMask()
+    await C.call('descend', site, 1)
+    const points = () => C.ev(([k, nz]) => { const H = window.__am, A = window.ATLAS; return Object.fromEntries((A.cityReg[k].pois || []).map(p => { const q = A.map.project(H.worldPOICoord(k, p.n), nz); return [p.n, [q.x, q.y]] })) }, [site, NZ])
+    const was = await points()
+    await C.step(300)
+    await C.release()
+    await C.step(5000)
+    const fly = (await C.logs(m)).find(e => e.fn === 'flyTo'), now = await points(), v = await C.view()
+    const drift = fly && now[1] ? Math.hypot(fly.x - now[1][0], fly.y - now[1][1]) : null, px = d => d === null ? null : r2(d * Math.pow(2, v.z - NZ))
+    const shift = worstOf(Object.keys(was).filter(n => now[n]).map(n => Math.hypot(was[n][0] - now[n][0], was[n][1] - now[n][1])))
+    return {site, side_less_harbour: await C.ev(k => { const a = window.ATLAS.cityAnchors[k]; return !!a.harbor && !a.sea }, site), drift: r2(drift), drift_screen_px: px(drift), plan_shift: r2(shift), plan_shift_screen_px: px(shift)}
+  }
+  const cases = [{name: 'capital', run: run(null)}].concat(POI_SITES.map(n => ({name: n, run: run(n)})))
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, cases)
+  const flown = flat(by).filter(v => v.drift !== null)
+  return {out: {cam: {poi_dest_drift: worstOf(flown.map(v => v.drift)), poi_dest_drift_screen_px: worstOf(flown.map(v => v.drift_screen_px)),
+    poi_dest_drift_side_less_screen_px: worstOf(flown.filter(v => v.side_less_harbour).map(v => v.drift_screen_px)),
+    poi_plan_shift_screen_px_max: worstOf(flown.filter(v => v.plan_shift_screen_px !== null).map(v => v.plan_shift_screen_px)), poi_flights_unmeasured: flat(by).length - flown.length}, detail: {P2: by}}}
+}
+
+// P5 -- #chart=Maeges on a cold, slow load: the mask tiles arrive 250 ms after the descent has landed and before its 1.7 s timer.
+// Whose plan is on screen at the end, and how far the map pulled out on the way
+async function probeP5(ctx) {
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, [{name: 'Maeges', run: async C => {
+    const z0 = (await C.view()).z, m = await C.mark()
+    await C.holdMask()
+    await C.ev(() => { location.hash = '#chart=Maeges' })
+    await C.step(1650)
+    await C.release()
+    await C.step(5000)
+    const shown = (await C.overlays()).map(o => o.k), v = await C.view()
+    return {shown, zoom: r2(v.z), dz: fall(await C.frames(m), z0)}
+  }}])
+  const all = flat(by)
+  return {out: {p5: {maeges_selects_hordon_plan_at_head: all.every(v => v.shown.length === 1 && v.shown[0] === 'Hordon')}, hordon: {maeges: {max_unrequested_dz: worstOf(all.map(v => v.dz))}}, detail: {P5: by}}}
+}
+
+// P6 -- Back from a full chart: does the world view return, and does the next fly still arrive. The view saved is the opening one
+// or a z6 one over the capital; the reader presses Back as the chart came, or after zooming out to see all of it
+async function probeP6(ctx) {
+  const run = (chart, zoom, whole) => async C => {
+    const A = await C.anchors(), a = A[capital(A)]
+    if (zoom) await C.go(a.x, a.y, zoom, 1000)
+    const was = await C.view()
+    if (!await C.call('chart', chart)) fail('no chart ' + chart)
+    await C.step(2000)
+    if (whole) { await C.ev(() => window.ATLAS.map.setZoom(window.ATLAS.map.getMinZoom(), {animate: false})); await C.step(1000) }
+    await C.call('exitChart')
+    await C.step(3000)
+    const got = await C.view(), m = await C.logMark()
+    // ATLAS.fly knows marker names only; an anchor-only city is flown the way its card does it
+    let via = 'fly'
+    if (!await C.call('fly', 'Kanae')) { via = 'descend'; await C.call('descend', 'Kanae') }
+    await C.step(5000)
+    const req = (await C.logs(m)).filter(e => e.fn === 'flyTo').pop(), end = await C.view()
+    return {centre_err: r2(Math.hypot(got.x - was.x, got.y - was.y)), zoom_err: r4(Math.abs(got.z - was.z)), saved: {x: r2(was.x), y: r2(was.y), z: r2(was.z)}, restored: {x: r2(got.x), y: r2(got.y), z: r2(got.z)},
+      next: {via, zoom_err: req ? r4(Math.abs(end.z - req.to)) : null}}
+  }
+  const cases = ['Epēshu', 'Seat'].flatMap(n => [null, 6].flatMap(z => [false, true].map(w => ({name: n + (z ? '.z' + z : '') + (w ? '.whole' : ''), run: run(n, z, w)}))))
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, cases)
+  const bare = {...DOSSIER_MAP, dpr: 1, touch: false}
+  const header = await withCam(ctx, 'desktop', {viewport: bare}, C => C.ev(() => innerHeight - window.ATLAS.map.getContainer().clientHeight))
+  const old = await camCases(ctx, ['desktop'], [{name: 'Epēshu', open: {viewport: {...bare, h: DOSSIER_MAP.h + header}}, run: async C => {
+    const map = await C.ev(() => { const s = window.ATLAS.map.getSize(); return [s.x, s.y] })
+    if (map[0] !== DOSSIER_MAP.w || map[1] !== DOSSIER_MAP.h) fail('P6: the map is ' + map.join('x') + ', not the dossier\'s ' + DOSSIER_MAP.w + 'x' + DOSSIER_MAP.h)
+    return {map, ...await run('Epēshu', null, true)(C)}
+  }}])
+  return {out: {cam: {exitchart: {centre_err: worstOf(flat(by).map(v => v.centre_err)), zoom_err: worstOf(flat(by).map(v => v.zoom_err)), fly_after_zoom_err: worstOf(flat(by).map(v => v.next.zoom_err)),
+    centre_err_1200x800: old.desktop['Epēshu'].centre_err}}, detail: {P6: {...by, viewport_1200x800: old.desktop}}}}
+}
+
+// P7 -- a cold descent with the plan's mask landing 300 ms into the fly: frames with no city art, and what the reader sees swap
+async function probeP7(ctx) {
+  const fly = async (C, departing) => {
+    const m = await C.mark()
+    await C.holdMask()
+    // read in the task of the call itself: a mask already in the image cache lands right after it
+    const eager = await C.ev(() => { window.ATLAS.descend('Sokundo'); return window.__cam.overlays().map(o => o.k) })
+    await C.step(300, {offsets: true})
+    await C.release()
+    await C.step(5000, {offsets: true})
+    const f = await C.frames(m), up = f.filter(q => q.z >= 6.8), shown = (await C.overlays()).map(o => o.k)
+    const landed = f.findIndex(q => q.z >= f[f.length - 1].z - DZ)
+    return {bare_frames: up.filter(q => !q.ov.length).length, dropped_in_flight: f.slice(0, landed).filter(q => !q.ov.length).length, eager, shown, c1: await C.ev(() => window.__cam.c1 || null),
+      pending: shown.length === 1 && shown[0] === 'Sokundo' ? 0 : 1,
+      departing_removed_before_the_fly: departing ? !eager.includes(departing) : null}
+  }
+  const cases = [
+    {name: 'from_start', run: C => fly(C, null)},
+    {name: 'from_Kanae', run: async C => {
+      const A = await C.anchors(), a = A.Kanae
+      await C.go(a.x, a.y, 9, 1500)
+      const before = await C.overlays(), r = await fly(C, 'Kanae')
+      r.before = before.map(o => o.k)
+      return r
+    }}]
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, cases)
+  const all = flat(by)
+  return {out: {cam: {midfly_no_overlay_frames: all.reduce((n, v) => n + v.bare_frames, 0), midfly_overlay_dropped_frames: all.reduce((n, v) => n + v.dropped_in_flight, 0),
+    midfly_overlay_dropped: all.some(v => v.dropped_in_flight > 0), eager_swap_removes_art: Object.values(by).every(o => o.from_Kanae.before.includes('Kanae') && o.from_Kanae.departing_removed_before_the_fly),
+    melded_swap_pending_after_settle: all.reduce((n, v) => n + v.pending, 0), leaflet_offset_screen_px: worstOf(all.map(v => v.c1))}, detail: {P7: by}}}
+}
+
+// P8 -- ensureArrival: a reader who takes over 300 ms into a descent onto the capital, and a fly that never drew a frame.
+// The timer re-arms up to twice (1.7, 3.4, 5.1 s), so both cases are watched past the third
+// gestures are dispatched in the page: CDP input is delivered on the browser's own frames, which the stepped clock cannot order.
+// pts: viewport points of each finger (a mouse is one). Leaflet reads native touch events on a touch browser, mouse events otherwise
+function pageGesture([type, pts, touch]) {
+  const el = window.__camTarget = type === 'down' ? document.elementFromPoint(pts[0].x, pts[0].y) : window.__camTarget
+  const at = p => ({clientX: p.x, clientY: p.y, screenX: p.x, screenY: p.y})
+  if (!touch) {
+    el.dispatchEvent(new MouseEvent('mouse' + type, {bubbles: true, cancelable: true, view: window, ...at(pts[0]), button: 0, buttons: type === 'up' ? 0 : 1}))
+    return
+  }
+  const fingers = pts.map((p, i) => new Touch({identifier: i + 1, target: el, ...at(p)})), down = type === 'up' ? [] : fingers
+  el.dispatchEvent(new TouchEvent({down: 'touchstart', move: 'touchmove', up: 'touchend'}[type], {bubbles: true, cancelable: true, view: window, touches: down, targetTouches: down, changedTouches: fingers}))
+}
+const gesture = (C, profile, type, pts) => C.ev(pageGesture, [type, pts, !!M.PROFILES[profile].touch])
+async function drag(C, profile) {   // held still before release, so no inertia: every later move is the app's own
+  const p = await mapPoint(C, 0), finger = i => [{x: p.x + 20 * i, y: p.y}]
+  await gesture(C, profile, 'down', finger(0))
+  for (let i = 1; i <= 6; i++) { await gesture(C, profile, 'move', finger(i)); await C.step(17) }
+  await C.step(200)
+  await gesture(C, profile, 'up', finger(6))
+  await C.step(50)
+}
+function jumps(frames, v0) {   // runs of frames in which the view moved
+  let prev = v0, n = 0, moving = false, dz = 0, first = 0
+  for (const f of frames) {
+    const moved = Math.abs(f.z - prev.z) > DZ || Math.hypot(f.x - prev.x, f.y - prev.y) * Math.pow(2, f.z - NZ) > 2
+    if (moved && !moving) n++
+    if (n === 1 && moved) first = Math.max(first, Math.abs(f.z - v0.z))
+    moving = moved; prev = f; dz = Math.max(dz, Math.abs(f.z - v0.z))
+  }
+  return {n, dz: r4(dz), first_dz: r4(first)}
+}
+async function probeP8(ctx) {
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, [
+    {name: 'takeover', run: async (C, profile) => {
+      await C.call('descend', capital(await C.anchors()))
+      await C.step(300)
+      const seen = await C.view()
+      await drag(C, profile)
+      const v0 = await C.view(), m = await C.mark()
+      await C.step(5500)
+      return {took_over_at_zoom: r2(seen.z), released_at_zoom: r2(v0.z), ...jumps(await C.frames(m), v0)}
+    }},
+    {name: 'stalled', run: async C => {
+      await C.call('descend', capital(await C.anchors()))
+      await C.step(17)
+      const v0 = await C.view(), m = await C.mark()
+      await C.step(5500, {stall: true})
+      const j = jumps(await C.frames(m), v0)
+      return {stalled_at_zoom: r2(v0.z), ...j}
+    }}])
+  const all = Object.values(by)
+  return {out: {cam: {jump_after_input: all.reduce((n, o) => n + o.takeover.n, 0), jump_after_input_dz: worstOf(all.map(o => o.takeover.dz)), hard_arrival_jump_dz: worstOf(all.map(o => o.stalled.dz))}, detail: {P8: by}}}
+}
+
+// the cap the app means for a place: capAt once it exists, else the cap it applies on a view there (the plan generated first).
+// null where the chart's bounds keep the centre off the point, so no view can be asked
+async function capThere(C, x, y) {
+  await C.go(x, y, 7, 900)
+  const cap = await C.ev(([x, y]) => window.__am.capAt ? window.__am.capAt(x, y) : null, [x, y])
+  if (cap !== null) return cap
+  const v = await C.view()
+  return Math.hypot(v.x - x, v.y - y) > 1 ? null : v.max
+}
+
+// P9 -- #view links at boot, the hash a settled view writes, the placement record at the first pass, a fly onto a DM chart
+const ROUND_Z = [6.15, 9.5, 10.5, 11.5]
+function hashView(h) { const m = /view=([-\d.]+),([-\d.]+),([-\d.]+)/.exec(h || ''); return m ? {x: +m[1], y: +m[2], z: +m[3]} : null }
+async function probeP9(ctx) {
+  const profiles = ctx.profiles || CAM_PROFILES, records = registration(ctx.root), ruin = {}
+  await withCam(ctx, profiles[0], {}, async C => { const A = await C.anchors(), r = A[camSites(A).ruin]; ruin.x = Math.round(r.x); ruin.y = Math.round(r.y) })
+  const firstOk = (s, record) => !!(record && s && s.placed && placedOk(s.raw, s.placed, record))
+  const links = {epeshu: {x: 1236, y: 1415, z: 9.5}, summarch: {x: 542, y: 50, z: 10.5}, ruin: {...ruin, z: 11}}
+  const boots = Object.entries(links).map(([name, v]) => ({name, open: {hash: '#view=' + v.x + ',' + v.y + ',' + v.z, boot: true}, run: async C => {
+    await C.step(3000)
+    const got = await C.view(), first = await C.ev(() => window.__amFirst || null), A = await C.anchors(), k = nearestName(A, v.x, v.y)
+    let cap = 8
+    if (distTo(A[k], v.x, v.y) <= 3 * A[k].r) { await C.call('descend', k); await C.step(5000); cap = await C.ev(([k, x, y]) => {
+      const H = window.__am, reg = window.ATLAS.cityReg[k], a = H.placedAnchor ? H.placedAnchor(k) : window.ATLAS.cityAnchors[k]
+      return H.capAt ? H.capAt(x, y) : H.cityMaxZ(a, reg.w, reg.h)
+    }, [k, v.x, v.y]) }
+    const want = Math.min(v.z, cap)
+    return {landed: {z: r4(got.z), x: r2(got.x), y: r2(got.y)}, want_zoom: r4(want), zoom_err: r4(Math.abs(got.z - want)), centre_err: r4(Math.hypot(got.x - v.x, got.y - v.y)), first}
+  }}))
+  boots.push({name: 'chart', open: {hash: '#chart=Ep%C4%93shu', boot: true}, run: async C => ({first: await C.ev(() => window.__amFirst || null)})})
+  const by = await camCases(ctx, profiles, boots)
+  const trip = await camCases(ctx, profiles, [{name: 'roundtrip', run: async C => {
+    const rows = []
+    await C.ev(() => { const m = window.ATLAS.map; m.setMaxZoom(11.5); m.setMaxZoom = () => m })   // the writer is read at zooms no cap allows today
+    for (const z of ROUND_Z) {
+      await C.ev(() => history.replaceState(null, '', location.pathname + location.search))
+      await C.set(1236.37, 1415.41, z); await C.step(600)
+      const v = await C.view(), back = hashView(await C.ev(() => location.hash))
+      rows.push({z, screen_px: back ? r2(Math.hypot(back.x - v.x, back.y - v.y) * Math.pow(2, v.z - NZ)) : null, zoom_err: back ? r4(Math.abs(back.z - v.z)) : null})
+    }
+    return rows
+  }}])
+  const dm = await camCases(ctx, profiles, ['Epēshu', 'Summarch'].map(k => ({name: k, run: async C => {
+    await C.call('descend', k); await C.step(5000)
+    const want = await C.ev(k => { const H = window.__am, A = window.ATLAS, reg = A.cityReg[k], a = H.placedAnchor ? H.placedAnchor(k) : A.cityAnchors[k], rec = A.cityRecord && A.cityRecord(k); return (rec && rec.z_native || H.cityMaxZ(a, reg.w, reg.h)) - 0.5 }, k)
+    return {zoom_err: r4(Math.abs((await C.view()).z - want))}
+  }})))
+  const views = profiles.flatMap(p => Object.keys(links).map(k => by[p][k]))
+  const ready = profiles.every(p => Object.values(by[p]).every(v => v.first && ['worldCityUpdate', 'handleHash'].every(n => firstOk(v.first[n], records['Epēshu']))))
+  const rows = profiles.flatMap(p => trip[p].roundtrip)
+  return {out: {cam: {view_boot: {zoom_err: worstOf(views.map(v => v.zoom_err)), centre_err: worstOf(views.map(v => v.centre_err)), landed_zoom_epeshu: worstOf(profiles.map(p => by[p].epeshu.landed.z))}},
+    view_hash: {roundtrip_screen_err: worstOf(rows.map(r => r.screen_px)), roundtrip_zoom_err: worstOf(rows.map(r => r.zoom_err))},
+    record_ready_before_first_worldCityUpdate: ready, fly: {dm_landing_zoom_err: worstOf(flat(dm).map(v => v.zoom_err))},
+    detail: {P9: {boot: Object.fromEntries(profiles.map(p => [p, Object.fromEntries(Object.keys(links).map(k => { const {first, ...v} = by[p][k]; return [k, v] }))])), roundtrip: trip, dm}}}}
+}
+
+// view-hash -- every '#view=' string the mobile reference holds, rewritten by the current writer on the same profile. The strings
+// are those of --ref and of the newest rebase capture that holds any (the app's taps write '#place=' since the mobile lane)
+function viewStrings(v, pre, out) {
+  if (typeof v === 'string') { if (v.startsWith('#view=')) out.push({leaf: pre, hash: v}) } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) viewStrings(x, pre + '.' + k, out)
+  return out
+}
+const atlasStrings = cap => viewStrings(cap.atlas || {}, 'atlas', []).filter(s => hashView(s.hash))
+function mobileReference(ctx) {
+  const dir = path.join(ctx.root, 'docs/mobile/captures'), got = []
+  if (ctx.ref && isObj(ctx.ref.atlas)) got.push({file: ctx.refPath, strings: atlasStrings(ctx.ref)})
+  const rebases = fs.existsSync(dir) ? fs.readdirSync(dir).map(f => /^rebase-(\d+)\.json$/.exec(f)).filter(Boolean).sort((a, b) => b[1] - a[1]) : []
+  for (const f of rebases) {
+    const strings = atlasStrings(readJson(path.join(dir, f[0])))
+    if (strings.length) { got.push({file: rel(path.join(dir, f[0])), strings}); break }
+  }
+  const seen = new Set()
+  return {files: got.map(g => g.file), strings: got.flatMap(g => g.strings).filter(s => !seen.has(s.leaf + s.hash) && seen.add(s.leaf + s.hash))}
+}
+async function probeViewHash(ctx) {
+  const {files, strings} = mobileReference(ctx), rows = []
+  if (!strings.length) fail('--probe view-hash: no mobile capture holds a #view= string; pass --ref')
+  for (const p of PROFILE_KEYS) {
+    const own = strings.filter(s => s.leaf.startsWith('atlas.' + p + '.'))
+    if (!own.length) continue
+    await withCam(ctx, p, {}, async C => {
+      for (const s of own) {
+        const v = hashView(s.hash)
+        await C.ev(() => history.replaceState(null, '', location.pathname + location.search))
+        await C.go(v.x, v.y, v.z)
+        const now = await C.ev(() => location.hash), b = hashView(now)
+        const same = v.z > NZ ? !!b && Math.abs(b.x - v.x) < 0.5 && Math.abs(b.y - v.y) < 0.5 && Math.abs(b.z - v.z) < 0.005 : now === s.hash
+        rows.push({leaf: s.leaf, reference: s.hash, now, same})
+      }
+    })
+  }
+  return {out: {view_hash: {reference_strings: rows.length, reference_strings_changed: rows.filter(r => !r.same).length}, detail: {view_hash: {references: files, rows}}}, refKeys: ctx.ref && isObj(ctx.ref.atlas) ? ['view_hash.reference_strings', 'view_hash.reference_strings_changed', 'detail.view_hash'] : []}
+}
+
+// P12 -- what the base layer draws past z10: a layer freshly added at the view (no tile left over from a lower zoom)
+const TILE_Z = [10.5, 11, 11.5], ERAS = ['modern', 'war', 'imperial']
+function pageTiles() {
+  const m = window.ATLAS.map.getContainer().getBoundingClientRect()
+  return [...document.querySelectorAll('.leaflet-tile-pane img.leaflet-tile-loaded')].filter(t => { const r = t.getBoundingClientRect(); return t.naturalWidth && r.right > m.left && r.bottom > m.top && r.left < m.right && r.top < m.bottom && +getComputedStyle(t.closest('.leaflet-layer')).opacity > 0 }).length
+}
+async function probeP12(ctx) {
+  const by = await camCases(ctx, ctx.profiles || PROFILE_KEYS, [{name: 'tiles', run: async C => {
+    const A = await C.anchors(), a = A[capital(A)], out = {}
+    await C.ev(() => { const m = window.ATLAS.map; m.setMaxZoom(11.5); m.setMaxZoom = () => m })   // the tile cap is read apart from the camera's
+    for (const z of TILE_Z) {
+      await C.set(a.x, a.y, z); await C.step(300)
+      for (const era of ERAS) {
+        await C.call('era', ERAS.find(e => e !== era)); await C.step(100)
+        await C.call('era', era); await C.step(600)
+        out[era + '_z' + String(z).replace('.', '_')] = await C.ev(pageTiles)
+      }
+    }
+    return out
+  }}])
+  const pick = (ps, zs) => ps.filter(p => by[p]).flatMap(p => zs.flatMap(z => ERAS.map(e => by[p].tiles[e + '_z' + String(z).replace('.', '_')])))
+  const retina = pick(['iphone13', 'pixel7', 'desktop2x'], [10.5]), gate = pick(['iphone13', 'pixel7', 'desktop2x', 'desktop'], TILE_Z)
+  return {out: {base: {tiles_visible_at_z10_5_dpr_gt1: retina.length ? retina.reduce((n, v) => n + v, 0) : null, tiles_visible_z10_5_11_11_5: gate.length ? Math.min(...gate) : null}, detail: {P12: by}}}
+}
+
+// sweep -- twelve pans from a settled deep view to every kind of city, open country and the frame edge
+async function probeSweep(ctx) {
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, [{name: 'pans', run: async C => {
+    const A = await C.anchors(), s = camSites(A), sea = await openPoint(C), at = n => n === 'open' ? sea : n === 'edge' ? {x: ATLAS_W - 2, y: ATLAS_H / 2} : n === 'edge_w' ? {x: 2, y: A[s.capital].y} : A[n]
+    const pans = [[s.capital, 'open'], [s.town, 'open'], [s.village, 'open'], [s.ruin, 'open'], [s.capital, s.village], [s.village, s.town], [s.town, s.ruin], [s.ruin, s.capital], [s.town, 'edge'], [s.village, 'edge_w'], ['Summarch', 'open'], ['Kanae', 'Sokundo']]
+    const rows = []
+    for (const [from, to] of pans) {
+      await C.go(at(from).x, at(from).y, 9.5, 1200)
+      const v0 = await C.view(), m = await C.mark(), l = await C.logMark()
+      await C.ev(([x, y, nz]) => { const map = window.ATLAS.map; map.panTo(map.unproject([x, y], nz), {animate: false}) }, [at(to).x, at(to).y, NZ])
+      await C.step(1500)
+      rows.push({from, to, start_zoom: r2(v0.z), dz: r4(Math.max(...(await C.frames(m)).map(q => Math.abs(q.z - v0.z)))), cap_below_zoom: (await C.logs(l)).filter(e => e.ev && e.max < e.z - 1e-3).length})
+    }
+    return rows
+  }}])
+  const rows = Object.values(by).flatMap(o => o.pans)
+  return {out: {cam: {unrequested_zoom_changes: rows.filter(r => r.dz > DZ).length, cap_below_zoom: rows.reduce((n, r) => n + r.cap_below_zoom, 0)}, detail: {sweep: by}}}
+}
+
+// catchment -- ten swings of a quarter footR across the Sokundo/Kanae bisector
+async function probeCatchment(ctx) {
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, [{name: 'bisector', run: async C => {
+    const A = await C.anchors(), a = A.Sokundo, b = A.Kanae, d = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / d, uy = (b.y - a.y) / d
+    const side = k => ({x: (a.x + b.x) / 2 + k * 0.25 * a.r * ux, y: (a.y + b.y) / 2 + k * 0.25 * a.r * uy})
+    for (const p of [a, b]) await C.go(p.x, p.y, 7.6, 1200)   // both plans exist before the swinging starts
+    await C.go(side(-1).x, side(-1).y, 7.6, 1200)
+    const seen = [(await C.overlays()).map(o => o.k).join()], m = await C.mark()
+    let prev = await C.overlays()
+    for (let i = 0; i < 20; i++) { const s = side(i % 2 ? -1 : 1); await C.set(s.x, s.y, 7.6); await C.step(250) }
+    let drop = 0
+    for (const q of await C.frames(m)) {
+      for (const o of prev) if (o.on >= 0.25) { const n = q.ov.find(n => n.k === o.k); drop = Math.max(drop, o.op - (n ? n.op : 0)) }
+      const key = q.ov.map(o => o.k).join(); if (key !== seen[seen.length - 1]) seen.push(key)
+      prev = q.ov
+    }
+    return {swaps: seen.length - 1, opacity_drop: r4(drop)}
+  }}])
+  const all = flat(by)
+  return {out: {cam: {catchment_swaps_10_oscillations: Math.max(...all.map(v => v.swaps)), catchment_opacity_drop_max: worstOf(all.map(v => v.opacity_drop))}, detail: {catchment: by}}}
+}
+
+// flies -- every fly entry, from the whole-chart start and from deep inside a ruin
+const FLIES = [
+  ['descend', C => C.call('descend', 'Sokundo')],
+  ['marker', C => C.call('fly', 'Tamaron')],
+  ['company', C => C.call('company', 'Leon Mallister')],
+  ['faction', C => C.call('faction', 'The Orondēs')],
+  ['gazetteer', C => C.ev(() => { location.hash = '#place=Kanae' })],
+  ['search_gaz', C => C.ev(() => {
+    const q = document.getElementById('search'); q.value = 'Kanae'; q.dispatchEvent(new Event('input', {bubbles: true}))
+    const row = [...document.querySelectorAll('#suggest .sug')].find(e => e.querySelector('span').textContent === 'Kanae' && /· index/.test(e.textContent))
+    if (!row) throw new Error('no index row for Kanae in the search list')
+    row.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}))
+  })],
+  ['hash_place', C => C.ev(() => { location.hash = '#place=Tamaron' })],
+  ['hash_chart', C => C.ev(() => { location.hash = '#chart=Kanae' })],
+  ['waypoint', async C => {
+    await C.ev(() => { let m = null; window.ATLAS.map.eachLayer(l => { if (!m && l.options && l.options.pane === 'pRouteWp' && l._icon) m = l }); if (!m) throw new Error('no route waypoint'); m.fire('click') })
+    await C.ev(() => { const b = document.querySelector('[data-j="next"]:not([disabled])'); if (!b) throw new Error('no next waypoint'); b.click() })
+  }]]
+// one entry: what it asked for against the cap of its destination. The map's own cap after landing says nothing once the cap
+// ratchets to the zoom (Anchor 2)
+async function flyCase(C, act) {
+  const z0 = (await C.view()).z, l = await C.logMark(), m = await C.mark()
+  await act(C)
+  await C.step(5000)
+  const log = await C.logs(l), at = log.findIndex(e => e.fn === 'flyTo')
+  if (at < 0) return {from_zoom: r2(z0), flown: false}
+  const fly = log[at], landed = log.slice(at).find(e => e.ev === 'moveend' && e.t > fly.t), end = await C.view()
+  const second = landed ? Math.max(Math.abs(end.z - landed.z), ...(await C.frames(m)).filter(q => q.t > landed.t).map(q => Math.abs(q.z - landed.z))) : null
+  const cap = await capThere(C, fly.x, fly.y)   // moves the view: last
+  return {from_zoom: r2(z0), flown: true, target: r4(fly.to), end: r4(end.z), second_stage_dz: r4(second), dest_cap: cap === null ? null : r4(cap), over_cap: cap === null ? null : r4(Math.max(0, fly.to - cap))}
+}
+async function probeFlies(ctx) {
+  const run = (act, deep) => async C => {
+    if (deep) { const A = await C.anchors(), r = A[camSites(A).ruin]; await C.go(r.x, r.y, 11.5, 1500) }
+    return flyCase(C, act)
+  }
+  const cases = FLIES.flatMap(([name, act]) => [false, true].map(deep => ({name: name + (deep ? '.deep' : ''), run: run(act, deep)})))
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, cases)
+  const all = flat(by), flown = all.filter(v => v.flown)
+  return {out: {cam: {fly_overshoot: flown.filter(v => v.second_stage_dz === null || v.second_stage_dz > DZ || v.over_cap === null || v.over_cap > DZ).length, fly_second_stage_dz_max: worstOf(flown.map(v => v.second_stage_dz)), fly_entries_not_flown: all.length - flown.length}, detail: {flies: by}}}
+}
+
+// pinch-gen -- a wheel (desktop) or two-finger (phone) descent onto a town nobody has visited, with no fly
+async function zoomIn(C, profile, at, goal) {
+  const prof = M.PROFILES[profile]
+  for (let i = 0; i < 24 && (await C.view()).z < goal; i++) {
+    const before = (await C.view()).z
+    if (prof.touch) {
+      const two = d => [{x: at.x - d, y: at.y}, {x: at.x + d, y: at.y}]
+      await gesture(C, profile, 'down', two(40))
+      for (const d of [55, 70, 85, 100, 120]) { await gesture(C, profile, 'move', two(d)); await C.step(34) }
+      await gesture(C, profile, 'up', two(120))
+    } else await C.ev(p => { const mc = window.ATLAS.map.getContainer(); mc.dispatchEvent(new WheelEvent('wheel', {deltaY: -120, clientX: p.x, clientY: p.y, bubbles: true, cancelable: true})) }, at)
+    await C.step(700)
+    if ((await C.view()).z <= before + 1e-3) break
+  }
+  return (await C.view()).z
+}
+const mapPoint = (C, dx) => C.ev(dx => { const r = window.ATLAS.map.getContainer().getBoundingClientRect(); return {x: Math.round(r.left + r.width / 2 + dx), y: Math.round(r.top + r.height / 2)} }, dx)
+async function probePinchGen(ctx) {
+  const cases = ['village', 'ruin', 'town'].map(kind => ({name: kind, run: async (C, profile) => {
+    const A = await C.anchors(), name = camSites(A)[kind], a = A[name]
+    await C.go(a.x, a.y, 3.5, 600)
+    const had = await C.ev(k => !!window.ATLAS.cityReg[k], name)
+    const z = await zoomIn(C, profile, await mapPoint(C, 0), 7.2)
+    await C.step(3000)
+    return {site: name, registered_before: had, zoom: r2(z), registered: await C.ev(k => !!window.ATLAS.cityReg[k], name) ? 1 : 0}
+  }}))
+  const profiles = ctx.profiles || CAM_PROFILES, by = await camCases(ctx, profiles, cases)
+  // the wheel aims 150 atlas px (600 screen px at z6) from an open centre at the most isolated village: where does the zoom stop.
+  // At z8 such a centre is still 37 px from it, outside 3 footR; a phone's half width cannot hold that, so desktop only
+  const aim = await camCases(ctx, profiles.filter(p => !M.PROFILES[p].touch), [{name: 'cursor', run: async (C, profile) => {
+    const A = await C.anchors(), alone = k => Math.min(...Object.keys(A).filter(n => n !== k).map(n => distTo(A[n], A[k].x, A[k].y)))
+    const name = Object.keys(A).filter(k => A[k].kind === 'village').sort((a, b) => alone(b) - alone(a) || (a < b ? -1 : 1))[0]
+    await C.go(A[name].x - 150, A[name].y, 6, 900)
+    return {site: name, zoom: r2(await zoomIn(C, profile, await mapPoint(C, 150 * Math.pow(2, 6 - NZ)), 9.5))}
+  }}])
+  const got = Object.values(by).flatMap(o => ['village', 'ruin', 'town'].map(k => o[k]))
+  return {out: {gen: {pinch_descent_registered: Math.min(...got.map(v => v.registered_before ? 0 : v.registered))}, cam: {cursor_wall_zoom: worstOf(flat(aim).map(o => o.zoom))}, detail: {pinch_gen: by, cursor_aim: aim}}}
+}
+
+// bands -- the city art's opacity against overlayOpacity(z), over sampled generated towns and, apart, the two DM catchments
+const BAND_Z = [6.6, 6.8, 7, 7.2, 7.4, 7.6, 7.8, 8.2, 9, 9.8, 10.6, 11.5]
+async function bandSweep(C, k, x, y) {   // the zooms at this place where the shown art or wash is not at overlayOpacity(z)
+  const bad = []; let last = -1
+  for (const z of BAND_Z) {
+    const v = await C.go(x, y, z, 500)
+    if (v.z <= last + DZ) break
+    last = v.z
+    const r = await C.ev(() => {
+      const H = window.__am, map = window.ATLAS.map, want = H.overlayOpacity(map.getZoom()), art = window.__cam.overlays(), c = map.project(map.getCenter(), 4)
+      const wash = [...document.querySelectorAll('.leaflet-pCityWash-pane img')].map(i => i.style.opacity === '' ? 1 : +i.style.opacity)
+      return {want, art, wash}
+    })
+    const off = o => Math.abs(o - r.want) > 0.001
+    if (r.art.some(a => off(a.op)) || r.wash.some(off) || (r.want > 0 && !r.art.some(a => a.k === k))) bad.push(r2(v.z))
+  }
+  return bad
+}
+async function probeBands(ctx) {
+  const set = townSample(ctx.root), profiles = ctx.profiles || CAM_PROFILES
+  const towns = set.sample.map(name => ({name, run: async C => {
+    const A = await C.anchors(), a = A[name]
+    if (nearestName(A, a.x, a.y) !== name) return {skipped: 'another anchor on the same point'}
+    return {off: await bandSweep(C, name, a.x, a.y)}
+  }}))
+  const gen = await camCases(ctx, profiles, towns)
+  const dm = await camCases(ctx, profiles, set.canon.map(name => ({name, run: async C => {
+    const A = await C.ev(pagePlaced), p = A[name], R = 1.5 * p.r, off = {}
+    for (const [at, dx, dy] of [['centre', 0, 0], ['east', R, 0], ['north', 0, -R], ['west', -R, 0], ['south', 0, R]])
+      if (nearestName(A, p.x + dx, p.y + dy) === name) off[at] = await bandSweep(C, name, p.x + dx, p.y + dy)
+    const epeshu = name === 'Epēshu' ? await C.ev(([k, nz]) => { const H = window.__am, A = window.ATLAS, reg = A.cityReg[k], a = H.placedAnchor ? H.placedAnchor(k) : A.cityAnchors[k]; return Math.abs(H.cityMaxZ(a, reg.w, reg.h) - (nz + Math.log2(3072 / (52 * (a.s || 1))))) }, [name, NZ]) : null
+    return {off, cap_err: epeshu === null ? null : r4(epeshu)}
+  }})))
+  const count = l => l.reduce((n, v) => n + v, 0)
+  return {out: {overlay_wash_opacity_vs_overlayOpacity: count(flat(gen).map(v => v.off ? v.off.length : 0)), dm: {overlay_wash_opacity_vs_overlayOpacity: count(flat(dm).map(v => count(Object.values(v.off).map(a => a.length))))},
+    cityMaxZ: {epeshu_err: worstOf(profiles.map(p => dm[p]['Epēshu'] && dm[p]['Epēshu'].cap_err).filter(v => v !== undefined))}, detail: {bands: {sample: set.sample, generated: gen, dm}}}}
+}
+
+// every anchor where its chart is placed (placedAnchor, Anchors 2 and 4; the raw entry before), r = footR·s
+function pagePlaced() {
+  const H = window.__am
+  return Object.fromEntries(Object.entries(window.ATLAS.cityAnchors).map(([k, raw]) => { const a = H.placedAnchor ? H.placedAnchor(k) : raw; return [k, {x: a.atlasX, y: a.atlasY, kind: raw.kind, r: H.footR(raw.kind) * (a.s || 1)}] }))
+}
+// capAt -- the cap inside sampled catchments and just outside every one
+async function capSweep(C, A, name, R) {
+  const a = A[name], inside = [], outside = []
+  const covered = (x, y) => Object.values(A).some(o => distTo(o, x, y) <= 3 * o.r)
+  for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    const x = a.x + dx * 0.8 * R, y = a.y + dy * 0.8 * R
+    if (nearestName(A, x, y) === name) inside.push(await capThere(C, x, y))
+  }
+  for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    const x = a.x + dx * 1.15 * R, y = a.y + dy * 1.15 * R
+    if (x > 0 && y > 0 && x < ATLAS_W && y < ATLAS_H && !covered(x, y)) outside.push(await capThere(C, x, y))
+  }
+  return {inside: inside.filter(v => v !== null).map(r4), outside: outside.filter(v => v !== null).map(r4)}
+}
+async function probeCapAt(ctx) {
+  const set = townSample(ctx.root), profiles = ctx.profiles || CAM_PROFILES
+  const run = name => ({name, run: async C => {
+    const A = await C.ev(pagePlaced)
+    if (nearestName(A, A[name].x, A[name].y) !== name) return {inside: [], outside: []}
+    return capSweep(C, A, name, 3 * A[name].r)
+  }})
+  const gen = await camCases(ctx, profiles, set.sample.map(run)), dm = await camCases(ctx, profiles, set.canon.map(run))
+  return {out: {capAt: {town_catchment: capValue(flat(gen)), dm_catchment: capValue(flat(dm)), outside_not_open: flat(gen).concat(flat(dm)).flatMap(v => v.outside).filter(notOpen).length}, detail: {capAt: {sample: set.sample, generated: gen, dm}}}}
+}
+const notOpen = v => Math.abs(v - 8) > DZ
+// the lowest cap inside, and only while every point outside is at Z_OPEN_MAX: a wrong or unread outside is null, so that a
+// catchment drawn too wide cannot score as the inside cap
+function capValue(rows) {
+  const inside = rows.flatMap(v => v.inside), outside = rows.flatMap(v => v.outside)
+  return inside.length && outside.length && !outside.some(notOpen) ? Math.min(...inside) : null
+}
+
+// deeplinks -- #chart=Epēshu&poi=n for every point of the chart: where the view lands against the point on the placed chart
+async function probeDeeplinks(ctx) {
+  const by = await camCases(ctx, ctx.profiles || CAM_PROFILES, ['Epēshu', 'Summarch'].map(k => ({name: k, run: async C => {
+    const ns = await C.ev(k => (window.ATLAS.cityReg[k].pois || []).map(p => p.n), k), errs = []
+    for (const n of ns) {
+      await C.ev(([k, n]) => { location.hash = '#chart=' + encodeURIComponent(k) + '&poi=' + n }, [k, n])
+      await C.step(3000)
+      errs.push(await C.ev(([k, n, nz]) => {
+        const H = window.__am, A = window.ATLAS, map = A.map, reg = A.cityReg[k], a = H.placedAnchor ? H.placedAnchor(k) : A.cityAnchors[k], box = H.cityBox(a, reg.w, reg.h), ref = reg.poiRef || {w: reg.w, h: reg.h}, p = reg.pois.find(p => p.n === n), c = map.project(map.getCenter(), nz)
+        return Math.hypot(c.x - (box.x0 + p.x / ref.w * box.fw), c.y - (box.y0 + p.y / ref.h * box.fh))
+      }, [k, n, NZ]))
+    }
+    return {points: ns.length, err: worstOf(errs)}
+  }})))
+  const all = k => Object.values(by).map(o => o[k].err)
+  return {out: {deeplink: {poi_err: worstOf(all('Epēshu')), poi_err_summarch: worstOf(all('Summarch'))}, detail: {deeplinks: by}}}
+}
+
+// ---------------------------------------------------------------- plan hashes by name (A1a-U3, AN33): each town in a fresh page
+const newestSet = root => {
+  const dir = path.join(root, 'docs/anchor/measure')
+  const sets = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^town-set@\d+\w?\.json$/.test(f)).sort((a, b) => parseInt(a.slice(9), 10) - parseInt(b.slice(9), 10) || (a < b ? -1 : 1)) : []
+  return sets.length ? {suffix: sets[sets.length - 1].slice(9, -5), ...readJson(path.join(dir, sets[sets.length - 1]))} : null
+}
+const dprClass = p => M.PROFILES[p].dpr > 1 ? 'hidpi' : '1x'
+async function genPlan(ctx, profile, name, how) {   // the sha of the plan the reader is left with, or null when none settles
+  const P = await openAtlas(ctx, profile, true)
+  try {
+    const got = await P.page.evaluate(async ([name, how, nz, z]) => {
+      await Promise.all([...document.fonts].map(f => f.load().catch(() => {})))   // the plan's canvas text must not race a face
+      const A = window.ATLAS, a = A.cityAnchors[name]
+      if (!a) return null
+      const out = {anchor: [a.atlasX, a.atlasY]}
+      try {
+        if (how === 'descend') A.descend(name)
+        else A.map.setView(A.map.unproject([a.atlasX, a.atlasY], nz), z, {animate: false})
+      } catch (e) { out.threw = true }
+      return out
+    }, [name, how, NZ, SETVIEW_Z])
+    if (!got || got.threw) return {anchor: got && got.anchor, sha: null}
+    const read = () => P.page.evaluate(n => { const r = window.ATLAS.cityReg[n]; return {applied: window.__am.maskApplied(n), url: r && r.prov === 'invented' ? r.url : null} }, name)
+    const t0 = Date.now()
+    for (;;) {
+      const s = await read()
+      if (s.applied === null) fail('maps-site/index.html has no MASKQ: the applied mask cannot be read')
+      if (s.applied && s.url && P.net.pending <= 0) break
+      if (Date.now() - t0 > (ctx.genLimit || GEN_LIMIT_MS)) return {anchor: got.anchor, sha: null}
+      await sleep(100)
+    }
+    const a = await read()
+    await sleep(500)
+    const b = await read()
+    return {anchor: got.anchor, sha: a.url && a.url === b.url ? sha(a.url) : null}
+  } finally { await P.close() }
+}
+function resumeStore(ctx) {   // --resume: finished generations by town, only for the same served bytes and tool
+  if (!ctx.resume) return {get: () => undefined, put: () => {}}
+  const file = path.resolve(ctx.resume)
+  if (inside(REPO, file) && !inside(path.join(REPO, 'docs/anchor/shots'), file)) fail('--resume must be under docs/anchor/shots/ or outside the repo: ' + file)
+  const h = crypto.createHash('sha256').update(read(__filename))
+  const walk = d => fs.readdirSync(d, {withFileTypes: true}).sort((a, b) => a.name < b.name ? -1 : 1).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else h.update(path.relative(ctx.root, f)).update(fs.readFileSync(f)) })
+  h.update(read(path.join(ctx.root, 'maps-site/index.html')))
+  for (const d of ['maps-site/data', 'maps-site/tiles/5']) if (fs.existsSync(path.join(ctx.root, d))) walk(path.join(ctx.root, d))
+  const key = h.digest('hex'), done = new Map()
+  if (fs.existsSync(file)) for (const l of read(file).split('\n')) { let r = null; try { r = JSON.parse(l) } catch (e) { continue } if (r && r.key === key) done.set(r.id, r.got) }
+  return {get: id => done.get(id), put: (id, got) => { fs.mkdirSync(path.dirname(file), {recursive: true}); fs.appendFileSync(file, JSON.stringify({key, id, got}) + '\n') }}
+}
+async function generate(ctx, tasks, how) {   // tasks [run, profile, name]; a town with no settled plan is not stored, so --resume retries it
+  const store = resumeStore(ctx), got = new Map(), t0 = Date.now(); let n = 0
+  await pool(tasks, ctx.jobs, async t => {
+    const id = how + ' ' + t.join(' ')
+    let r = store.get(id)
+    if (!r) { r = await genPlan(ctx, t[1], t[2], how); if (r.sha) store.put(id, r) }
+    got.set(t.join(' '), r)
+    if (++n % 25 === 0 || n === tasks.length) log('plans ' + how + ' ' + n + '/' + tasks.length + ' ' + Math.round((Date.now() - t0) / 1000) + ' s')
+  })
+  return got
+}
+const planTasks = (names, sample, runs) => Array.from({length: runs}, (_, i) => i + 1).flatMap(run => PROFILE_KEYS.flatMap(p => (p === CLASS_REF[dprClass(p)] ? names : sample).map(n => [run, p, n])))
+// rows keyed by town; a sha is the first run's. unequal: a (town, profile) cell that differs between runs or from its class reference
+function planRows(names, sample, kinds, got, runs, how, added) {
+  const rows = {}, unequal = [], ungenerated = []
+  for (const name of names) {
+    const row = {anchor: null, kind: kinds[name], path: how, sha: {}}
+    let missing = false
+    for (const p of PROFILE_KEYS) {
+      if (p !== CLASS_REF[dprClass(p)] && !sample.includes(name)) continue
+      const cells = Array.from({length: runs}, (_, i) => got.get([i + 1, p, name].join(' ')))
+      row.anchor = row.anchor || cells[0].anchor || null
+      row.sha[p] = cells[0].sha
+      if (cells.some(c => !c.sha)) missing = true
+      else if (cells.some(c => c.sha !== cells[0].sha) || cells[0].sha !== got.get([1, CLASS_REF[dprClass(p)], name].join(' ')).sha) unequal.push([name, p])
+    }
+    if (added.includes(name)) row.added = true
+    if (missing) ungenerated.push(name)
+    rows[name] = row
+  }
+  return {rows, unequal, ungenerated}
+}
+const samePlace = (a, b) => !!a && !!b && a[0] === b[0] && a[1] === b[1]
+function twinDuplicates(rows) {
+  const names = Object.keys(rows).sort(); let n = 0
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const a = rows[names[i]], b = rows[names[j]]
+    if (samePlace(a.anchor, b.anchor) && Object.values(CLASS_REF).some(p => a.sha[p] && a.sha[p] === b.sha[p])) n++
+  }
+  return n
+}
+// against a before-state: moved = a town whose anchor or kind differs, any town on one of those points (a twin), or on a point the
+// alias table moves. Only cells both sides hold are compared (a sample frozen later adds cells, not changes)
+function planDiff(before, after, aliases) {
+  const names = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
+  const changed = names.filter(k => !before[k] || !after[k] || Object.keys(before[k].sha).some(p => p in after[k].sha && before[k].sha[p] !== after[k].sha[p]))
+  const own = names.filter(k => !before[k] || !after[k] || !samePlace(before[k].anchor, after[k].anchor) || before[k].kind !== after[k].kind)
+  const points = [...aliases, ...own.flatMap(k => [before[k] && before[k].anchor, after[k] && after[k].anchor])].filter(Boolean)
+  const moved = new Set(own.concat(names.filter(k => [before[k], after[k]].some(r => r && points.some(p => samePlace(r.anchor, p))))))
+  return {changed, trio_changed: TRIO.filter(k => changed.includes(k)).length, unexpected_changed: changed.filter(k => !moved.has(k)).length}
+}
+const aliasPoints = ctx => { const m = movedPoints(ctx, {anchors: {}}, {anchors: {}}); return m.old.concat(m.neu) }
+async function setViewProbe(ctx, names, ref, twins) {   // the pan-and-zoom path must leave the plan a descent left before
+  const want = names.filter(n => !twins.includes(n)), profiles = Object.values(CLASS_REF)
+  const got = await generate(ctx, profiles.flatMap(p => want.map(n => [1, p, n])), 'setView')
+  const off = want.filter(n => !profiles.every(p => { const r = ref[n] && ref[n].sha[p]; return r && got.get([1, p, n].join(' ')).sha === r }))
+  return {setview_probe_complete: want.length - off.length, setview_probe_expected: want.length, setview: {twins, differing: off}}
+}
+async function probePlanShas(ctx) {
+  const census = await townSet(ctx, null), names = census.names, kinds = census.kinds
+  const newest = newestSet(ctx.root), first = path.join(ctx.root, 'docs/anchor/measure/town-set@1a.json')
+  const added = fs.existsSync(first) ? (base => names.filter(n => !base.includes(n)))(readJson(first).names) : null
+  const before = ctx.ref && ctx.ref.plan_shas && ctx.ref.plan_shas.rows
+  if (ctx.ref && ctx.probeMode && !before) fail(ctx.refPath + ' holds no plan shas')
+  if (ctx.onlyAdded && !added) fail('--only-added needs docs/anchor/measure/town-set@1a.json')
+  const unknown = (ctx.towns || []).filter(n => !names.includes(n))
+  if (unknown.length) fail('--only names no town: ' + unknown.join(', '))
+  const list = ctx.onlyAdded ? added : ctx.towns || names, partial = list.length !== names.length
+  const sample = townSample(ctx.root).sample.filter(n => list.includes(n))
+  const twins = before && list.length ? await withPlacedTwins(ctx, list) : []
+  if (ctx.path === 'setView') {
+    if (!before) fail('--path setView needs --ref <capture>')
+    return {out: {gen: await setViewProbe(ctx, list, before, twins)}, refKeys: ['gen.setview_probe_complete', 'gen.setview_probe_expected', 'gen.setview']}
+  }
+  const r = planRows(list, sample, kinds, await generate(ctx, planTasks(list, sample, GEN_RUNS), 'descend'), GEN_RUNS, 'descend', added || [])
+  const rowsN = Object.keys(r.rows).length, suffix = newest && newest.suffix
+  const out = {
+    town_set: {...census.town_set, added_without_plan_sha: added && added.filter(n => !r.rows[n] || r.ungenerated.includes(n)).length},
+    plan_shas: {rows_minus_town_set_n: newest && !partial ? rowsN - newest.town_set.N : null, ungenerated: r.ungenerated.length, twin_duplicate: twinDuplicates(r.rows), ungenerated_towns: r.ungenerated, unequal: r.unequal, runs: GEN_RUNS,
+      sample: [...sample].sort(), classes: Object.fromEntries(Object.keys(CLASS_REF).map(c => [c, PROFILE_KEYS.filter(p => dprClass(p) === c)])), rows: r.rows, partial},
+    plan_shas_rows: rowsN,
+    plan_shas_unequal_within_dpr_class: r.unequal.length
+  }
+  if (suffix && !partial) out['plan_shas_at_' + suffix + '_rows'] = rowsN
+  const frozen = path.join(ctx.root, 'docs/anchor/measure/samples.json')
+  if (fs.existsSync(frozen)) out.samples_frozen = samplesFrozen(readJson(frozen), newest)
+  const refKeys = []
+  if (before) {
+    const d = planDiff(before, partial ? Object.fromEntries(Object.entries(before).map(([k, v]) => [k, r.rows[k] || v])) : r.rows, aliasPoints(ctx))
+    Object.assign(out.plan_shas, d)
+    out.plan_shas_vs_before = d.changed.length
+    out.gen = await setViewProbe(ctx, list, before, twins)
+    refKeys.push('plan_shas.changed', 'plan_shas.trio_changed', 'plan_shas.unexpected_changed', 'plan_shas_vs_before', 'gen.setview_probe_complete', 'gen.setview_probe_expected', 'gen.setview')
+  }
+  return {out, refKeys}
+}
+async function withPlacedTwins(ctx, names) {   // towns a pan cannot select: another anchor on the same point wins nearestCity
+  const P = await openAtlas(ctx, CLASS_REF['1x'], true)
+  try {
+    return await P.page.evaluate(names => names.filter(n => { const a = window.ATLAS.cityAnchors[n], near = window.__am.nearestCity && window.__am.nearestCity(a.atlasX, a.atlasY); return near && near.name !== n }), names)
+  } finally { await P.close() }
+}
+// samples.json (AN33): frozen once from the newest town set; hash order of xmur3('anchor|<use>|' + name)
+const hashOrder = (use, names) => [...names].sort((a, b) => xmur('anchor|' + use + '|' + a) - xmur('anchor|' + use + '|' + b) || (a < b ? -1 : 1))
+const TAPS = {town: 5, village: 4, ruin: null}   // null = every one
+function drawSamples(set) {
+  if (!set) fail('no town-set file under docs/anchor/measure/')
+  const taps = {}
+  for (const [kind, want] of Object.entries(TAPS)) {
+    const of = set.names.filter(n => set.kinds[n] === kind)
+    if (of.length < (want || 1)) fail('the town set holds ' + of.length + ' of kind ' + kind + ', the taps sample needs ' + (want || 1))
+    taps[kind] = hashOrder('taps', of).slice(0, want || of.length).sort()
+  }
+  if (set.names.length < 12) fail('the town set holds fewer than 12 towns')
+  return {town_set: set.suffix, town_set_sha: set.town_set.sha, profiles: hashOrder('profiles', set.names).slice(0, 12).sort(), taps}
+}
+const samplesFrozen = (s, set) => set && s.town_set_sha === set.town_set.sha ? ['profiles', 'taps'].filter(k => s[k]).length : 0
+function freezeSamples(root, out) {
+  const file = path.resolve(out || path.join(root, 'docs/anchor/measure/samples.json')), body = text(drawSamples(newestSet(root)))
+  if (!inside(path.join(root, 'docs/anchor'), file) && !inside(os.tmpdir(), file)) fail('--freeze-samples writes under docs/anchor/ only')
+  if (fs.existsSync(file) && read(file) !== body) fail(rel(file) + ' already holds other samples: they are frozen once')
+  writeFile(file, body)
+  return {samples_frozen: samplesFrozen(JSON.parse(body), newestSet(root)), file: rel(file)}
+}
+async function calibrate(ctx) {   // wall-time estimate from 5 towns on both class references; times are advisory, not reproducible
+  const names = Object.keys(staticTownSet(ctx.root).kinds), sample = townSample(ctx.root).sample.slice(0, 5)
+  const tasks = Object.values(CLASS_REF).flatMap(p => sample.map(n => [p, n])), ms = {}, t0 = Date.now()
+  await pool(tasks, ctx.jobs, async ([p, n]) => {
+    const t = Date.now(), r = await genPlan(ctx, p, n, 'descend')
+    if (!r.sha) fail('no plan for ' + n + ' on ' + p)
+    ms[p + ' ' + n] = Date.now() - t
+  })
+  const wall = Date.now() - t0, per = wall / tasks.length
+  const full = planTasks(names, names.slice(0, 12), GEN_RUNS).length, withRef = full + names.length * Object.keys(CLASS_REF).length
+  const est = n => ({generations: n, wall_s: Math.round(n * per / 1000)})
+  return {tool: 'anchor-measure', towns: sample, jobs: ctx.jobs, cpus: os.cpus().length, calibration_generations: tasks.length, calibration_wall_ms: wall,
+    ms_per_generation: Object.fromEntries(Object.keys(ms).sort().map(k => [k, ms[k]])), wall_ms_per_generation_at_jobs: Math.round(per),
+    estimate: {plan_shas: est(full), plan_shas_with_ref: est(withRef), note: 'N = ' + names.length + ' towns, ' + GEN_RUNS + ' runs; --ref adds one setView pass per DPR class'}}
+}
+
+// ---------------------------------------------------------------- probes (a later unit adds its own here), capture, write
+const camera = (run, keys) => ({unit: 'A1a-U2', browser: true, camera: true, run, keys})
+const PROBES = {   // in capture order
+  pins: {unit: 'A1a-U1', run: probePins, keys: ['prediction_stale', 'static.atlas_fn_sha_changed', 'static.clock_tokens_multiset_changed', 'opacity_fn_source_sha_changed']},
+  consumers: {unit: 'A1a-U1', browser: true, run: probeConsumers, keys: ['placedAnchor_vs_CITY_ANCHORS_mismatch', 'reg.consumer_spread', 'reg.halo_to_badge']},
+  errors: {unit: 'A1a-U1', browser: true, run: probeErrors, keys: ['page_errors', 'errors.count'], print: o => ({count: o.errors.count, ...o})},
+  'footprint-shots': {unit: 'A1a-U1', browser: true, run: probeFootprints, keys: ['overlay_below_z_native_diff']},
+  identity: {unit: 'A1a-U1', browser: true, run: probeIdentity, keys: ['identity_outside_footprints_failing']},
+  'sim-fingerprint': {unit: 'A1a-U1', browser: true, cdn: true, run: probeSim, keys: ['static.sim_fingerprint_changed']},
+  'plan-shas': {unit: 'A1a-U3', browser: true, run: probePlanShas, keys: ['town_set.static_vs_live_mismatch', 'town_set.added_without_plan_sha', 'plan_shas_rows', 'plan_shas.rows_minus_town_set_n', 'plan_shas.ungenerated', 'plan_shas.twin_duplicate',
+    'plan_shas_unequal_within_dpr_class', 'plan_shas.trio_changed', 'plan_shas.unexpected_changed', 'plan_shas_vs_before', 'gen.setview_probe_complete', 'samples_frozen']},
+  P1: camera(probeP1, ['cam.ease_down.dz_max', 'cam.ease_down.dz_max_at_head']),
+  P2: camera(probeP2, ['cam.poi_dest_drift']),
+  P5: camera(probeP5, ['p5.maeges_selects_hordon_plan_at_head', 'hordon.maeges.max_unrequested_dz']),
+  P6: camera(probeP6, ['cam.exitchart.centre_err', 'cam.exitchart.zoom_err']),
+  P7: camera(probeP7, ['cam.midfly_no_overlay_frames', 'cam.melded_swap_pending_after_settle']),
+  P8: camera(probeP8, ['cam.jump_after_input']),
+  P9: camera(probeP9, ['cam.view_boot.zoom_err', 'cam.view_boot.centre_err', 'view_hash.roundtrip_screen_err', 'record_ready_before_first_worldCityUpdate', 'fly.dm_landing_zoom_err']),
+  P12: camera(probeP12, ['base.tiles_visible_at_z10_5_dpr_gt1', 'base.tiles_visible_z10_5_11_11_5']),
+  bands: camera(probeBands, ['overlay_wash_opacity_vs_overlayOpacity', 'dm.overlay_wash_opacity_vs_overlayOpacity', 'cityMaxZ.epeshu_err']),
+  capAt: camera(probeCapAt, ['capAt.town_catchment', 'capAt.dm_catchment']),
+  catchment: camera(probeCatchment, ['cam.catchment_swaps_10_oscillations']),
+  deeplinks: camera(probeDeeplinks, ['deeplink.poi_err']),
+  flies: camera(probeFlies, ['cam.fly_overshoot']),
+  'pinch-gen': camera(probePinchGen, ['gen.pinch_descent_registered']),
+  sweep: camera(probeSweep, ['cam.cap_below_zoom', 'cam.unrequested_zoom_changes']),
+  'view-hash': camera(probeViewHash, ['view_hash.reference_strings_changed'])
+}
+const BEFORE_STATE = ['pins', 'sim-fingerprint']   // every capture holds these: an --only before-capture is still the state a later --ref is compared with
+async function capture(ctx, ids) {
+  const out = {}, refKeys = [], timing = {}
+  for (const id of Object.keys(PROBES).filter(k => ids.includes(k))) {
+    const t0 = Date.now(), r = await PROBES[id].run(ctx)
+    merge(out, r.out); refKeys.push(...(r.refKeys || [])); timing[id] = Date.now() - t0
+    log(id + ' ' + timing[id] + ' ms')
+  }
+  const shaOf = f => { const p = path.join(ctx.root, f); return fs.existsSync(p) ? sha(read(p)) : null }
+  const meta = {tool: 'anchor-measure', tool_version: TOOL_VERSION, tool_sha: sha(read(__filename)), unit: ctx.unit, index_sha: shaOf('index.html'), atlas_sha: shaOf('maps-site/index.html'),
+    profiles: PROFILE_KEYS, ran: Object.keys(PROBES).filter(k => ids.includes(k)), ref_keys: [...new Set(refKeys)].sort()}
+  if (ctx.refPath) meta.ref = ctx.refPath
+  const runs = againstBaseline(ctx, ids, meta, out)
+  if (runs !== null) { out.camera_baseline_runs_differing_keys = runs; meta.ref_keys = [...meta.ref_keys, 'camera_baseline_runs_differing_keys'].sort() }
+  return {meta, ...out, timing}
+}
+// ---------------------------------------------------------------- the camera baseline, the remeasure rows (AN2), the deferred rows
+const CAMERA_PARTS = ['cam', 'p5', 'hordon', 'view_hash', 'record_ready_before_first_worldCityUpdate', 'fly', 'base', 'gen', 'overlay_wash_opacity_vs_overlayOpacity', 'dm', 'cityMaxZ', 'capAt', 'deeplink']
+const CAMERA_DETAIL = ['P1', 'P2', 'P5', 'P6', 'P7', 'P8', 'P9', 'P12', 'bands', 'capAt', 'catchment', 'deeplinks', 'flies', 'pinch_gen', 'cursor_aim', 'sweep', 'view_hash']
+const pickKeys = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]))
+const cameraPart = c => ({...pickKeys(c, CAMERA_PARTS), ...(c.gen ? {gen: pickKeys(c.gen, ['pinch_descent_registered'])} : {}), detail: pickKeys(c.detail || {}, CAMERA_DETAIL)})
+const cameraIds = () => Object.keys(PROBES).filter(k => PROBES[k].camera)
+function againstBaseline(ctx, ids, meta, out) {   // a full camera run is the baseline's second run; null = nothing comparable
+  const file = path.join(ctx.root, 'docs/anchor/measure/baseline-camera.json')
+  if (!cameraIds().every(k => ids.includes(k)) || !fs.existsSync(file)) return null
+  const base = readJson(file)
+  if (!base.meta || base.meta.atlas_sha !== meta.atlas_sha) return null
+  return compare(cameraPart(base), cameraPart(JSON.parse(JSON.stringify(out)))).n
+}
+// verdict (plan.md §2.4): confirmed iff |delta| <= max(10 % of |dossier value|, floor[unit]); a dossier range [lo, hi] is met inside it
+function judge(dossier, measured, unit) {
+  if (!(unit in FLOORS)) fail('no floor for ' + unit)
+  if (measured === null || measured === undefined) return {delta: null, verdict: 'revised'}
+  if (unit === 'bool' || unit === 'categorical') return {delta: measured === dossier ? 0 : 1, verdict: measured === dossier ? 'confirmed' : 'revised'}
+  const near = Array.isArray(dossier) ? Math.min(Math.max(measured, dossier[0]), dossier[1]) : dossier, delta = r4(measured - near)
+  return {delta, verdict: Math.abs(delta) <= Math.max(0.1 * Math.abs(near), FLOORS[unit]) + 1e-9 ? 'confirmed' : 'revised'}
+}
+const at = (o, k) => k.split('.').reduce((v, n) => v === null || v === undefined ? v : v[n], o)
+const worstAt = (by, f) => worstOf(Object.values(by || {}).map(f))
+// [finding, dossier value, unit, probe, accept keys whose targets this row authors, reader of the baseline, what was read]
+const ROWS = [
+  ['shift:hordon-maeges-duplicate', 2.33, 'zoom', 'P5', ['hordon.maeges.max_unrequested_dz'], c => at(c, 'hordon.maeges.max_unrequested_dz'), 'pull-out of #chart=Maeges on a slow cold load'],
+  ['shift:maxzoom-ease-down', 2.3, 'zoom', 'P1', ['cam.ease_down.dz_max'], c => at(c, 'cam.ease_down.dz_max_at_head'), 'Kanae from a descent\'s landing zoom, panned out of its catchment (dossier ~2.3)'],
+  ['shift:catchment-swap-pop', true, 'bool', 'catchment', ['cam.catchment_swaps_10_oscillations'], c => { const d = worstAt(at(c, 'detail.catchment'), o => o.bisector.opacity_drop); return d === null ? null : d > 0.25 }, 'an on-screen plan loses more than 0.25 opacity in one frame at the Sokundo/Kanae bisector'],
+  ['shift:ensurearrival-hijack', 4.7, 'zoom', 'P8', ['cam.jump_after_input'], c => at(c, 'cam.jump_after_input_dz'), 'zoom jump by a timer after a drag 300 ms into a descent from the opening view'],
+  ['shift:hard-arrival-setview', [6.4, 8.2], 'zoom', 'P8', ['cam.jump_after_input'], c => at(c, 'cam.hard_arrival_jump_dz'), 'zoom jump of the 1.7 s timer when no frame of the fly was drawn'],
+  ['shift:setminmax-zoom-race', 1113, 'atlas_px', 'P6', ['cam.exitchart.centre_err', 'cam.exitchart.zoom_err'], c => at(c, 'cam.exitchart.centre_err_1200x800'), 'centre error after Back from the whole Epēshu chart, saved view the opening one, on a 1200x800 map (the dossier\'s)'],
+  ['shift:view-hash-lossy', 8, 'zoom', 'P9', ['cam.view_boot.zoom_err', 'cam.view_boot.centre_err'], c => at(c, 'cam.view_boot.landed_zoom_epeshu'), 'zoom landed by #view=1236,1415,9.5 at boot'],
+  ['shift:midfly-mask-callback', true, 'bool', 'P7', ['cam.midfly_no_overlay_frames'], c => at(c, 'cam.midfly_overlay_dropped'), 'a mask landing mid-fly removes the plan until landing'],
+  ['shift:eager-overlay-swap-on-fly', true, 'bool', 'P7', ['cam.midfly_no_overlay_frames'], c => at(c, 'cam.eager_swap_removes_art'), 'a descent from Kanae removes its plan inside the call, before the fly starts (a mask already cached puts it back a task later)'],
+  ['shift:synthetic-to-melded-swap', 287, 'screen_px', 'P2', ['cam.poi_dest_drift'], c => at(c, 'cam.poi_dest_drift_side_less_screen_px'), 'move of a side-less harbour\'s square (its plan centre) when the melded plan lands, screen px at the landed zoom; 287 is the geometric bound 0.14 of 2048'],
+  ['shift:flyto-unclamped-target', 3, 'zoom', 'flies', ['cam.fly_overshoot'], c => at(c, 'cam.fly_second_stage_dz_max'), 'largest second-stage zoom change after a fly lands'],
+  ['shift:ceiling-by-centre-not-cursor', 8, 'zoom', 'pinch-gen', [], c => at(c, 'cam.cursor_wall_zoom'), 'zoom at which a wheel aimed at an off-centre village stops'],
+  ['shift:retina-base-dropout', 0, 'count', 'P12', ['base.tiles_visible_z10_5_11_11_5'], c => at(c, 'base.tiles_visible_at_z10_5_dpr_gt1'), 'base tiles on screen at z10.5 on iphone13, pixel7, desktop2x, three eras'],
+  ['refs:C1', 1, 'screen_px', 'P7', [], c => at(c, 'cam.leaflet_offset_screen_px'), 'largest offset between the city image and a base tile over the frames of a descent']
+]
+function remeasureRows(cam) {
+  return ROWS.map(([finding, dossier_value, unit, probe, keys, read, note]) => {
+    const measured = read(cam), m = measured === undefined ? null : measured
+    return {finding, dossier_value, measured: m, unit, probe, ...judge(dossier_value, m, unit), keys, note}
+  })
+}
+const DEFERRED = [{probe: 'R3', reason: 'the H2z camera mapping needs street=1 (Street 3 and 4)', verdict: 'handed_off', tripped: false, trips_when: 'never: a report for the living track',
+  action: 'handed to Living 3z as a defined probe', to: 'Living 3z'}]
+function upsert(file, rows, key, head) {   // rows are only added or updated, never dropped
+  const old = fs.existsSync(file) ? readJson(file).rows || [] : [], next = new Map(rows.map(r => [r[key], r]))
+  const merged = old.map(r => next.get(r[key]) || r).concat(rows.filter(r => !old.some(o => o[key] === r[key])))
+  writeFile(file, text({...head, rows: merged}))
+}
+function baseline(root, a, b) {
+  const runs = compare(a, b)
+  if (runs.n) fail('the two camera runs differ in ' + runs.n + ' keys: ' + runs.keys.slice(0, 8).join(', '))
+  if (!cameraIds().every(k => (a.meta.ran || []).includes(k) && (b.meta.ran || []).includes(k))) fail('--baseline needs two captures that ran every camera probe')
+  const dir = path.join(root, 'docs/anchor/measure'), cam = JSON.parse(JSON.stringify(cameraPart(a)))
+  const meta = {tool: a.meta.tool, tool_version: a.meta.tool_version, index_sha: a.meta.index_sha, atlas_sha: a.meta.atlas_sha, ran: cameraIds(), ref_keys: []}
+  writeFile(path.join(dir, 'baseline-camera.json'), text({meta, camera_baseline_runs_differing_keys: runs.n, ...cam}))
+  upsert(path.join(dir, 'remeasure.json'), remeasureRows(cam), 'finding', {floors: FLOORS})
+  upsert(path.join(dir, 'deferred.json'), DEFERRED, 'probe', {})
+  return {camera_baseline_runs_differing_keys: runs.n, written: ['baseline-camera.json', 'remeasure.json', 'deferred.json'].map(f => 'docs/anchor/measure/' + f)}
+}
+
+function probesDoc() {
+  return {tool: 'tools/anchor-measure.js', probes: Object.fromEntries(Object.keys(PROBES).sort().map(id => [id, {status: 'implemented', unit: PROBES[id].unit, browser: !!PROBES[id].browser, cdn_required: !!PROBES[id].cdn, keys: PROBES[id].keys}]))}
+}
+const WRITERS = [
+  {re: /^docs\/anchor\/measure\/probes\.json$/, make: () => text(probesDoc())},
+  {re: /^docs\/anchor\/measure\/town-set@(\w+)\.json$/, page: true, make: async (ctx, m) => text(await townSet(ctx, m[1]))}
+]
+async function write(ctx, unit) {
+  if (!/^[\w-]+$/.test(unit)) fail('not a unit id: ' + unit)
+  const expected = readJson(path.join(REPO, 'docs/anchor/measure/expected', unit + '.json')), outputs = Object.keys(expected.outputs || {}).sort()
+  const units = readJson(path.join(REPO, 'docs/anchor/units.json'))
+  const find = o => { if (!o || typeof o !== 'object') return null; if (o.id === unit && o.files) return o; for (const v of Object.values(o)) { const r = find(v); if (r) return r } return null }
+  const own = (find(units) || {}).files || []
+  const jobs = outputs.map(o => {
+    if (!own.includes(o) || !inside(ctx.out, path.resolve(ctx.out, o))) fail(o + ' is not one of the files of ' + unit)
+    const w = WRITERS.find(x => x.re.test(o))
+    if (!w) fail('this tool has no writer for ' + o)
+    if (w.page && !ctx.cdnDir) fail('--write ' + unit + ' needs a page: pass --cdn-dir')
+    return {o, w, m: w.re.exec(o)}
+  })
+  const made = []
+  const run = async () => { for (const j of jobs) made.push([j.o, await j.w.make(ctx, j.m)]) }
+  if (jobs.some(j => j.w.page)) await withBrowser(ctx, run); else await run()
+  for (const [o, body] of made) writeFile(path.join(ctx.out, o), body)
+  return {unit, written: made.map(x => x[0])}
+}
+
+// ---------------------------------------------------------------- command line
+const USAGE = `node tools/anchor-measure.js <command> [options]
+
+commands
+  --capture FILE                 write one anchor capture (all probes; --only narrows)
+  --probe ID                     run one probe and print one JSON object
+  --compare A B                  count the deterministic keys two captures differ in
+  --compare-city-canvas BEFORE AFTER AFTER2
+                                 city_canvas verdict over three mobile captures
+  --declare UNIT --before FILE --after FILE --accept FILE
+                                 list the mobile leaves that differ, and those the accept file does not allow
+  --census-set                   write the generated-town set (docs/anchor/measure/town-set@<item of --unit>.json, or --out;
+                                 an existing set of other names is replaced only through --out); with --probe plan-shas
+                                 it is that probe
+  --freeze-samples               write docs/anchor/measure/samples.json from the newest town set (once; under --root)
+  --calibrate                    time 5 towns and write the wall-time estimate (docs/anchor/measure/run-time.json, or --out)
+  --write UNIT                   regenerate the unit's output files (under --root)
+  --baseline RUN1 RUN2           two camera captures that agree: write baseline-camera.json, remeasure.json and deferred.json
+                                 (under --root)
+  --self-test                    check the tool on synthetic pages in temporary directories; --root names the tree whose
+                                 atlas the replays rewrite (n/a when it is not the atlas they were written against)
+  --help                         this text
+
+options
+  --ref FILE        the reference capture (the unit's before-capture)
+  --only A,B        capture: run only these probes; ${BEFORE_STATE.join(' and ')} always run
+                    --probe plan-shas: generate only these towns
+  --only-added      plan-shas: generate only the towns absent from town-set@1a.json
+  --path P          plan-shas: descend (default) or setView (with --ref: towns a pan leaves with the plan of before)
+  --resume FILE     plan-shas: keep finished towns here and skip them on a rerun over the same bytes
+  --check FILE      probe: exit 0 when the result equals the record, 1 when it differs
+  --out FILE        probe, census-set: also write the result here
+  --s NUM           probe: the chart scale
+  --root DIR        the tree to serve and hash (default: this repo)
+  --cdn-dir D       npm pack tarballs that answer every CDN request
+  --shots-dir DIR   screenshots go here (default docs/anchor/shots/<unit>)
+  --unit ID         the unit (default: the capture file name up to its first ".")
+  --jobs N          pages at once (default 1)
+
+probes: ${Object.keys(PROBES).join(', ')}
+exit: 0 done; 1 only for --check "differs" and --self-test "failed"; 2 any error
+`
+const VALUE = ['capture', 'ref', 'only', 'declare', 'before', 'after', 'accept', 'root', 'jobs', 'probe', 's', 'check', 'out', 'cdn-dir', 'shots-dir', 'unit', 'write', 'path', 'resume']
+const ARITY = {compare: 2, 'compare-city-canvas': 3, baseline: 2}
+const BOOL = ['census-set', 'freeze-samples', 'calibrate', 'only-added', 'self-test', 'help']
+const COMMANDS = ['capture', 'probe', 'compare', 'compare-city-canvas', 'declare', 'census-set', 'freeze-samples', 'calibrate', 'write', 'baseline', 'self-test', 'help']
+function parse(argv) {
+  const o = {}
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i].startsWith('--') ? argv[i].slice(2) : null, n = k && (VALUE.includes(k) ? 1 : ARITY[k] || (BOOL.includes(k) ? 0 : null))
+    if (n === null || n === undefined) fail('unknown argument ' + argv[i])
+    const v = argv.slice(i + 1, i + 1 + n)
+    if (v.length !== n || v.some(x => x.startsWith('--'))) fail('--' + k + ' needs ' + n + ' value' + (n > 1 ? 's' : ''))
+    o[k] = n === 0 ? true : n === 1 ? v[0] : v
+    i += n
+  }
+  if (o.probe === 'plan-shas') delete o['census-set']   // the probe runs the census itself
+  const cmd = COMMANDS.filter(c => c in o)
+  if (cmd.length !== 1 && !o.help) fail(cmd.length ? 'one command at a time: ' + cmd.join(', ') : 'no command (--help)')
+  return {o, cmd: o.help ? 'help' : cmd[0]}
+}
+function shotsDir(o, root, unit) {
+  const dir = path.resolve(o['shots-dir'] || path.join(REPO, 'docs/anchor/shots', unit))
+  if (!inside(path.join(REPO, 'docs/anchor/shots'), dir) && !(root !== REPO && inside(root, dir))) fail('--shots-dir must be under docs/anchor/shots/ (or the --root tree): ' + dir)
+  return dir
+}
+function context(o, unit) {
+  const root = path.resolve(o.root || REPO)
+  if (!fs.existsSync(path.join(root, 'maps-site/index.html'))) fail('--root has no maps-site/index.html: ' + root)
+  const jobs = o.jobs === undefined ? 1 : Number(o.jobs)
+  if (!Number.isInteger(jobs) || jobs < 1) fail('--jobs needs a positive integer')
+  const s = o.s === undefined ? null : Number(o.s)
+  if (Number.isNaN(s)) fail('--s needs a number')
+  if (o.path !== undefined && !['descend', 'setView'].includes(o.path)) fail('--path is descend or setView')
+  return {root, jobs, s, unit, cdnDir: o['cdn-dir'] || null, refPath: o.ref || null, ref: o.ref ? readJson(path.resolve(o.ref)) : null,
+    path: o.path || null, resume: o.resume || null, onlyAdded: !!o['only-added'], towns: null}
+}
+const emit = v => process.stdout.write(text(v))
+
+async function main(argv) {
+  const {o, cmd} = parse(argv)
+  if (o.check && cmd !== 'probe') fail('--check goes with --probe')
+  if (cmd === 'help') { process.stdout.write(USAGE); return 0 }
+  if (cmd === 'compare') { const [a, b] = o.compare.map(readJson); emit(compare(a, b)); return 0 }
+  if (cmd === 'compare-city-canvas') { emit(cityCanvas(...o['compare-city-canvas'].map(readJson))); return 0 }
+  if (cmd === 'baseline') { emit(baseline(path.resolve(o.root || REPO), ...o.baseline.map(readJson))); return 0 }
+  if (cmd === 'declare') {
+    for (const k of ['before', 'after', 'accept']) if (!o[k]) fail('--declare needs --' + k)
+    emit(declare(readJson(o.before), readJson(o.after), readJson(o.accept))); return 0
+  }
+  if (cmd === 'self-test') {
+    const root = path.resolve(o.root || REPO)
+    if (!fs.existsSync(path.join(root, 'maps-site/index.html'))) fail('--root has no maps-site/index.html: ' + root)
+    return selfTest(root)
+  }
+  if (cmd === 'write') {
+    const ctx = context(o, o.write)
+    ctx.out = ctx.root
+    emit(await write(ctx, o.write)); return 0
+  }
+  if (cmd === 'census-set') {   // no default item: town-set@1a.json is the frozen set every later set is measured against (AN33)
+    if (!o.unit && !o.out) fail('--census-set needs --unit <unit id> or --out FILE')
+    const ctx = context(o, o.unit || null), named = o.out && /town-set@(\w+)\.json$/.exec(o.out)
+    const suffix = ctx.unit ? unitSuffix(ctx.unit) : named ? named[1] : null
+    const file = path.resolve(o.out || path.join(ctx.root, 'docs/anchor/measure/town-set@' + suffix + '.json'))
+    const r = await withBrowser(ctx, () => townSet(ctx, suffix))
+    if (!o.out && fs.existsSync(file)) {
+      let old = null; try { old = JSON.parse(read(file)) } catch (e) { /* unreadable: refused below */ }
+      if (!old || !old.town_set || old.town_set.sha !== r.town_set.sha) fail(rel(file) + ' already holds another town set: name it with --out to replace it')
+    }
+    writeFile(file, text(r))
+    emit(r); return 0
+  }
+  if (cmd === 'freeze-samples') { emit(freezeSamples(path.resolve(o.root || REPO), o.out)); return 0 }
+  if (cmd === 'calibrate') {
+    const ctx = context(o, o.unit || null), file = path.resolve(o.out || path.join(ctx.root, 'docs/anchor/measure/run-time.json'))
+    const r = await withBrowser(ctx, () => calibrate(ctx))
+    writeFile(file, text(r))
+    emit(r); return 0
+  }
+  if (cmd === 'probe') {
+    const id = o.probe
+    if (!Object.prototype.hasOwnProperty.call(PROBES, id)) fail('unknown probe ' + id + ' (' + Object.keys(PROBES).join(', ') + ')')
+    const probe = PROBES[id], ctx = context(o, o.unit || null)
+    ctx.probeMode = true
+    if (o.only && id !== 'plan-shas') fail('--only goes with --capture or --probe plan-shas')
+    ctx.towns = o.only ? o.only.split(',').filter(Boolean) : null
+    if (probe.cdn && !ctx.cdnDir) fail('--probe ' + id + ' boots the sim: pass --cdn-dir')
+    ctx.shotsDir = shotsDir(o, ctx.root, o.unit || 'probe')
+    // every argument error before the capture lock: the --ref a probe needs, and the --check record as it is before this run
+    if (id === 'identity' || (id === 'footprint-shots' && ctx.ref)) needFootRef(ctx, id)
+    if (id === 'plan-shas' && ctx.ref && !(ctx.ref.plan_shas && ctx.ref.plan_shas.rows)) fail(ctx.refPath + ' holds no plan shas')
+    if (id === 'plan-shas' && ctx.path === 'setView' && !ctx.ref) fail('--path setView needs --ref <capture>')
+    if (id === 'pins' && ctx.ref && !(ctx.ref.static && ctx.ref.static.atlas_fn_sha)) fail(ctx.refPath + ' holds no static pins')
+    if (id === 'sim-fingerprint' && ctx.ref && !(ctx.ref.static && ctx.ref.static.sim)) fail(ctx.refPath + ' holds no sim fingerprints')
+    const want = o.check ? readJson(path.resolve(o.check)) : null
+    const r = probe.browser ? await withBrowser(ctx, () => probe.run(ctx)) : await probe.run(ctx)
+    const out = probe.print ? probe.print(r.out) : r.out
+    if (o.out) writeFile(path.resolve(o.out), text(out))
+    emit(out)
+    if (!o.check) return 0
+    return canon(strip(JSON.parse(JSON.stringify(out)), DROP)) === canon(strip(want, DROP)) ? 0 : 1
+  }
+  const file = path.resolve(o.capture), ctx = context(o, o.unit || path.basename(o.capture).split('.')[0])
+  ctx.shotsDir = shotsDir(o, ctx.root, ctx.unit)
+  const named = o.only ? o.only.split(',').filter(Boolean) : Object.keys(PROBES)
+  const unknown = named.filter(k => !Object.prototype.hasOwnProperty.call(PROBES, k))
+  if (unknown.length) fail('--only names no probe: ' + unknown.join(', '))
+  if (ctx.path || ctx.onlyAdded) fail('--path and --only-added go with --probe plan-shas')
+  const ids = [...new Set(named.concat(BEFORE_STATE))]
+  if (ids.some(k => PROBES[k].cdn) && !ctx.cdnDir) fail('--capture fingerprints the sim: pass --cdn-dir')
+  const cap = await withBrowser(ctx, () => capture(ctx, ids))
+  writeFile(file, text(cap))
+  log('wrote ' + rel(file))
+  return 0
+}
+
+// ---------------------------------------------------------------- self-test: synthetic pages, temporary directories only
+// the camera harness on the synthetic page: an ease-down after a pan, a fly on the stepped clock, a timer that waits for its step
+function cameraSynth(ctx) {
+  return withCam(ctx, 'desktop', {}, async C => {
+    await C.go(1236, 1415, 11, 900)
+    const z0 = (await C.view()).z, m = await C.mark()
+    await C.ev(() => { window.__t = 0; setTimeout(() => { window.__t = 1 }, 1000); window.ATLAS.map.panBy([7200, 0], {animate: false}) })
+    await C.step(500)
+    const early = await C.ev(() => window.__t)
+    await C.step(600)
+    const late = await C.ev(() => window.__t), dz = r4(z0 - Math.min(...(await C.frames(m)).map(q => q.z)))
+    await C.call('descend', 'Epēshu')
+    await C.step(3000)
+    return {z0, dz, early, late, landed: (await C.view()).z, frames: await C.frames()}
+  })
+}
+function synthPage(v) {
+  return `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="leaflet.css">
+<style>html,body,#map{margin:0;height:100%}.poi-mk{width:22px;height:22px;box-sizing:border-box;border:2px solid #222;border-radius:50%}</style>
+<div id="map"></div><script src="leaflet.js"></script><script>
+(function(){
+var NZ=4,map=L.map('map',{crs:L.CRS.Simple,zoomSnap:0,minZoom:-4,maxZoom:11.5,fadeAnimation:false,zoomAnimation:false,markerZoomAnimation:false,attributionControl:false});
+['pCityWash','pCity','pCityPOI'].forEach(function(n,i){map.createPane(n).style.zIndex=450+i;});
+function px(x,y){return map.unproject([x,y],NZ);}
+function art(c){var e=document.createElement('canvas');e.width=e.height=64;var g=e.getContext('2d');g.fillStyle=c;g.fillRect(0,0,64,64);return e.toDataURL();}
+var CITY_ANCHORS={'Epēshu':{atlasX:1236,atlasY:1415,kind:'capital'},'Summarch':{atlasX:523,atlasY:58,kind:'town'},'Testby':{atlasX:${1300 + (v.move || 0)},atlasY:1444,kind:'town'}};
+var CITYREG={'Epēshu':{url:art('${v.art || '#a33'}'),w:3072,h:3072,prov:'canon',pois:[{n:1,name:'Gate',x:768,y:768},{n:2,name:'Quay',x:2304,y:1920}]},
+'Summarch':{url:art('#3a3'),w:3072,h:3072,prov:'canon',pois:[{n:1,name:'Hall',x:1536,y:1536}]}};
+function footR(k){return k==='capital'?26:14;}
+var S=${v.s || 1};
+function cityBox(a,w,h){var r=S*footR(a.kind),m=Math.max(w,h),hw=r*w/m,hh=r*h/m;return{hw:hw,hh:hh,x0:a.atlasX-hw,y0:a.atlasY-hh,x1:a.atlasX+hw,y1:a.atlasY+hh,fw:2*hw,fh:2*hh};}
+function cityMaxZ(a,w,h){return Math.min(11.5,NZ+Math.log2(Math.max(w,h)/(2*S*footR(a.kind))));}
+function worldPOICoord(k,n){var a=CITY_ANCHORS[k],r=CITYREG[k],p=r.pois.filter(function(q){return q.n===n;})[0],b=cityBox(a,r.w,r.h);return px(b.x0+p.x/r.w*b.fw,b.y0+p.y/r.h*b.fh);}
+function box(a,b,f,o){return L.latLngBounds(px(a.atlasX-b.hw*f+o,a.atlasY-b.hh*f),px(a.atlasX+b.hw*f+o,a.atlasY+b.hh*f));}
+function pin(ll,title,pane,html,size){var m=L.marker(ll,{pane:pane||'markerPane',title:title,icon:L.divIcon({className:'',iconSize:[size,size],iconAnchor:[size/2,size/2],html:html})});m.addTo(map);return m;}
+var curName=null,cur=[],pois=[],SWAPPED={};
+function clear(){cur.concat(pois).forEach(function(l){map.removeLayer(l);});cur=[];pois=[];curName=null;}
+function update(){var c=map.project(map.getCenter(),NZ),z=map.getZoom(),near=null;
+for(var k in CITYREG){var p=CITY_ANCHORS[k];if(Math.hypot(c.x-p.atlasX,c.y-p.atlasY)<=3*footR(p.kind))near=k;}
+var a=near&&CITY_ANCHORS[near],r=near&&CITYREG[near],cap=r?cityMaxZ(a,r.w,r.h):8;${v.ratchet ? 'cap=Math.max(cap,z);' : ''}
+if(Math.abs(map.getMaxZoom()-cap)>0.001)map.setMaxZoom(cap);
+var want=(r&&z>6.5)?near:null;
+if(want!==curName){clear();if(want){curName=want;var b=cityBox(a,r.w,r.h),wash=L.imageOverlay(art('#cc8'),box(a,b,1.7,${v.washOff || 0}),{pane:'pCityWash'}).addTo(map);cur.push(wash);
+${v.washSwap ? `if(!SWAPPED[want]){SWAPPED[want]=1;setTimeout(function(){if(curName!==want)return;map.removeLayer(wash);cur.push(L.imageOverlay(art('#cc9'),box(a,b,1.7,0),{pane:'pCityWash'}).addTo(map));},300);}` : ''}
+cur.push(L.imageOverlay(r.url,box(a,b,1,0),{pane:'pCity'}).addTo(map));}}
+if(curName&&z>=8&&!pois.length)CITYREG[curName].pois.forEach(function(q){pois.push(pin(worldPOICoord(curName,q.n),q.name,'pCityPOI','<div class="poi-mk">'+q.n+'</div>',22));});
+if((!curName||z<8)&&pois.length){pois.forEach(function(l){map.removeLayer(l);});pois=[];}}
+map.on('moveend zoomend',update);
+map.setView(px(1236,1415),5,{animate:false});
+pin(px(1236,1415),'Epēshu',null,'<b>o</b>',10);
+pin(px(CITY_ANCHORS.Testby.atlasX,1444),'Testby',null,'<b>t</b>',10);
+${v.extra ? "pin(px(2400,900),'Elsewhere',null,'<b>x</b>',10);" : ''}
+${v.error ? "console.error(new Error('synthetic fault'));" : ''}
+${v.cap ? `CITY_ANCHORS.Ruinby={atlasX:1146,atlasY:1420,kind:'ruin'};CITY_ANCHORS.Southby={atlasX:1165,atlasY:1510,kind:'village'};
+function placedAnchor(k){var a=CITY_ANCHORS[k];return ${v.placed ? '{atlasX:a.atlasX-6,atlasY:a.atlasY+4,kind:a.kind,s:0.6}' : 'a'};}
+function capAt(x,y){x-=${v.capOff || 0};var best,bd=1e9;for(var k in CITY_ANCHORS){var d=Math.hypot(CITY_ANCHORS[k].atlasX-x,CITY_ANCHORS[k].atlasY-y);if(d<bd){bd=d;best=k;}}
+var a=CITY_ANCHORS[best],r=CITYREG[best];return r&&bd<=3*footR(a.kind)?cityMaxZ(a,r.w,r.h):8;}` : ''}
+var MASKQ={};
+function grow(k){var g=${JSON.stringify(v.gen || {})};if(!${!!v.gen}||CITYREG[k]||MASKQ[k])return;MASKQ[k]={applied:false};
+setTimeout(function(){if(g.stuck===k)return;var u=art('#'+(10+k.length)+'8')+'|'+(g.twin&&g.twin.indexOf(k)>=0?'twin':k);
+if(g.flaky===k)u+=crypto.getRandomValues(new Uint32Array(1))[0];if(g.dpr===k&&devicePixelRatio>2.5&&devicePixelRatio<2.7)u+='dpr';
+CITYREG[k]={url:u,w:64,h:64,prov:'invented'};MASKQ[k].applied=true;},100);}
+map.on('moveend',function(){if(map.getZoom()<=6.5)return;var c=map.project(map.getCenter(),NZ),best,bd=1e9;for(var k in CITY_ANCHORS){var p=CITY_ANCHORS[k],d=Math.hypot(c.x-p.atlasX,c.y-p.atlasY);if(d<bd){bd=d;best=k;}}grow(best);});
+for(var t of ${JSON.stringify(v.towns || [])})CITY_ANCHORS[t[0]]={atlasX:t[1],atlasY:t[2],kind:t[3]};
+${v.gen ? "function nearestCity(x,y){var best,bd=1e9;for(var k in CITY_ANCHORS){var p=CITY_ANCHORS[k],d=Math.hypot(x-p.atlasX,y-p.atlasY);if(d<bd){bd=d;best=k;}}return {name:best};}" : ''}
+function flyIntoCity(k,n){if(CITY_ANCHORS[k]&&!CITYREG[k]&&${!!v.gen}){grow(k);return true;}var a=CITY_ANCHORS[k],r=CITYREG[k];if(!r)return false;${v.lateThrow ? 'setTimeout(function(){null.boom();},500);' : ''}var d=n?worldPOICoord(k,n):px(a.atlasX,a.atlasY),t=Math.max(map.getZoom(),cityMaxZ(a,r.w,r.h)-0.5);requestAnimationFrame(function(){map.flyTo(d,t${v.ratchet ? ',{duration:1.4}' : ''});});return true;}
+${v.bootThrow ? "throw new Error('boot fault');" : ''}
+window.ATLAS={map:map,ready:true,cityAnchors:CITY_ANCHORS,cityReg:CITYREG,descend:${v.throwDescend ? "function(){throw new TypeError('app regression');}" : 'flyIntoCity'},contents:{close:function(){}}};
+})();
+</script>
+`
+}
+// The consumers findings replayed on the real atlas (a copy of maps-site with exact replacements, each asserted to apply once).
+// BASE plays Anchors 2 and 4 as the plan words them: Epēshu placed (-6,+4) at s 0.6, every reader through placedAnchor, capAt
+// (3 footR around the placed record) and worldCityUpdate's ratchet max(capAt, z). The strings are those of the pre-Anchor-2 atlas:
+// a unit that rewrites these lines updates them here with it. REPLAY_ATLAS_SHA is that atlas (HEAD at Anchor 1a): on any other
+// maps-site/index.html the replays are reported n/a, never failed, and every other check still runs.
+const REPLAY_ATLAS_SHA = '5bff0bb1dd9de1562bb634670c38a6f613c277d281749342378044113117bad9'
+const REPLAY_BASE = [
+  ['function cityBox(a,w,h){var r=footR(a.kind),mx', 'function cityBox(a,w,h){var r=footR(a.kind)*(a.s||1),mx'],
+  ['function cityMaxZ(a,w,h){var r=footR(a.kind),mx', 'function cityMaxZ(a,w,h){var r=footR(a.kind)*(a.s||1),mx'],
+  ['    return Math.min(Z_STREET,NZ+log2(mx/(2*r)));}\n', `    return Math.min(Z_STREET,NZ+log2(mx/(2*r)));}
+  function placedAnchor(k){var a=CITY_ANCHORS[k];if(k!=='Epēshu'||!a)return a;
+    return {atlasX:a.atlasX-6,atlasY:a.atlasY+4,kind:a.kind,harbor:a.harbor,sea:a.sea,s:0.6};}
+  function capAt(x,y){var best=null,bd=Infinity,ba=null;
+    for(var j in CITY_ANCHORS){var q=placedAnchor(j),d=Math.hypot(q.atlasX-x,q.atlasY-y);if(d<bd){bd=d;best=j;ba=q;}}
+    var reg=best&&bd<=3*footR(ba.kind)&&registryFor(best);
+    return reg?Math.min(Z_STREET,cityMaxZ(ba,reg.w,reg.h)):Z_OPEN_MAX;}
+`],
+  ['    for(var k in CITY_ANCHORS){var a=CITY_ANCHORS[k];', '    for(var k in CITY_ANCHORS){var a=placedAnchor(k);'],
+  ['a=CITY_ANCHORS[cityAnchorKey(name)],p=poiByN(name,n);', 'a=placedAnchor(cityAnchorKey(name)),p=poiByN(name,n);'],
+  ['    var reg=CITYREG[key],a=CITY_ANCHORS[key]; if(!reg||!a)return;\n', '    var reg=CITYREG[key],a=placedAnchor(key); if(!reg||!a)return;\n'],
+  ['CITYVIEW.wash=washMake(key,CITYREG[key],CITY_ANCHORS[key]);', 'CITYVIEW.wash=washMake(key,CITYREG[key],placedAnchor(key));'],
+  ['    var reg=CITYREG[key],a=CITY_ANCHORS[key]; if(!reg||!a)return false;', '    var reg=CITYREG[key],a=placedAnchor(key); if(!reg||!a)return false;'],
+  ['    var allowed=reg?cityMaxZ(near.a,reg.w,reg.h):Z_OPEN_MAX;', '    var allowed=Math.max(capAt(cp.x,cp.y),z);']
+]
+const REPLAY_FILES = {'data/city-registration.json': text({_readme: 'per-city placement records', charts: {'Epēshu': {dx: -6, dy: 4, s: 0.6}}})}   // BASE's record; null = no file
+const PLACED_AT = "if(k!=='Epēshu'||!a)return a;"
+const RECORD_AT = '      descend:function(n,poi){return flyIntoCity(n,poi||0);},\n'
+const recordFn = (a, drawn) => RECORD_AT + `      cityRecord:function(n){var k=cityAnchorKey(n),a=CITY_ANCHORS[k],p=placedAnchor(k),r=CITYREG[k];return {box:cityBox(${a},r.w,r.h),s:p.s||1,z_native:cityMaxZ(p,r.w,r.h),${drawn ? 'top:11.5,hasDrawn:true' : 'hasDrawn:false'}};},\n`
+const CANON_STREET = ['    var reg=best&&bd<=3*footR(ba.kind)&&registryFor(best);\n    return reg?Math.min(Z_STREET,cityMaxZ(ba,reg.w,reg.h)):Z_OPEN_MAX;}',
+  "    var reg=best&&bd<=3*footR(ba.kind)*(ba.s||1)&&registryFor(best);\n    return reg?(reg.prov==='canon'?Z_STREET:Math.min(Z_STREET,cityMaxZ(ba,reg.w,reg.h))):Z_OPEN_MAX;}"]
+// zero: the spread a correct app must score; key: the consumer the mutation breaks, and the value the finding measured for Epēshu;
+// shows: consumers that must read above 0 for Epēshu (with a spread), whatever the size;
+// unplaced: placedAnchor_vs_CITY_ANCHORS_mismatch the mutation must score, as every key of the town set less this many
+const REPLAYS = [
+  {name: 'a4-full', zero: true, what: 'a full Anchor 4 app (sea fill in pCityWash, cityRecord, a {charts:...} registration file)', muts: [
+    ['    CITYVIEW.wash=washMake(key,reg,a);\n', `    CITYVIEW.wash=washMake(key,reg,a);
+    if(key==='Epēshu'){var sb=cityBox(a,reg.w,reg.h);CITYVIEW.sea=L.imageOverlay('data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#9f9875"/></svg>'),L.latLngBounds(px(a.atlasX-sb.hw*1.7,a.atlasY),px(a.atlasX,a.atlasY+sb.hh*1.7)),{pane:'pCityWash',zIndex:2,interactive:false,opacity:overlayOpacity(map.getZoom())}).addTo(map);}
+`],
+    ['    if(CITYVIEW.wash&&map.hasLayer(CITYVIEW.wash))map.removeLayer(CITYVIEW.wash);\n', '    if(CITYVIEW.wash&&map.hasLayer(CITYVIEW.wash))map.removeLayer(CITYVIEW.wash);\n    if(CITYVIEW.sea&&map.hasLayer(CITYVIEW.sea))map.removeLayer(CITYVIEW.sea);CITYVIEW.sea=null;\n'],
+    [RECORD_AT, recordFn('p')]]},
+  {name: 'a2-pass', zero: true, what: 'Anchor 2\'s pass-through placedAnchor with no record file', muts: [[PLACED_AT, 'return a;']], files: {'data/city-registration.json': null}},
+  {name: 'fp1-anchor8', zero: true, what: 'capAt returning Z_STREET in the canon catchments of a drawn band (Anchor 8: hasDrawn, top 11.5)', muts: [CANON_STREET, [RECORD_AT, recordFn('p', true)]]},
+  {name: 'reg1-street', shows: ['capAt', 'mapCap'], what: 'an Anchor 4 app (hasDrawn:false) whose capAt returns Z_STREET in the canon catchments', muts: [CANON_STREET, [RECORD_AT, recordFn('p')]]},
+  {name: 'fp3-wide', zero: true, what: 'a 4 footR catchment at s 0.6', muts: [
+    ['    var reg=best&&bd<=3*footR(ba.kind)&&registryFor(best);', '    var reg=best&&bd<=4*footR(ba.kind)&&registryFor(best);'],
+    ['if(best&&bd<=3*footR(ba.kind))', 'if(best&&bd<=4*footR(ba.kind))']]},
+  {name: 'fn1-ensure', key: 'wash', want: 22.4772, what: 'a raw anchor at ensureCityOverlay\'s washMake', muts: [['    CITYVIEW.wash=washMake(key,reg,a);', '    CITYVIEW.wash=washMake(key,reg,CITY_ANCHORS[key]);']]},
+  {name: 'fn1-refresh', key: 'wash', want: 22.4772, what: 'a raw anchor at washRefresh\'s washMake', muts: [['CITYVIEW.wash=washMake(key,CITYREG[key],placedAnchor(key));', 'CITYVIEW.wash=washMake(key,CITYREG[key],CITY_ANCHORS[key]);']]},
+  {name: 'fn2-fly', key: 'fly', want: 20.8, what: 'flyIntoCity\'s cz from the raw anchor', muts: [['    var cz=cityMaxZ(a,reg.w,reg.h);', '    var cz=cityMaxZ(CITY_ANCHORS[key],reg.w,reg.h);']]},
+  {name: 'fn3-nearest', key: 'nearestCity', want: 7.2111, what: 'nearestCity over the raw anchors', muts: [['    for(var k in CITY_ANCHORS){var a=placedAnchor(k);', '    for(var k in CITY_ANCHORS){var a=CITY_ANCHORS[k];']]},
+  {name: 'fn4-record', key: 'record', want: 15.6924, what: 'cityRecord\'s box from the raw anchor', muts: [[RECORD_AT, recordFn('a')]]},
+  {name: 'reg1-shifted', unplaced: 0, what: 'a pass-through that returns every anchor shifted 5 px with s:1, no record file', files: {'data/city-registration.json': null}, muts: [
+    ['  function placedAnchor(k){var a=CITY_ANCHORS[k];' + PLACED_AT + '\n    return {atlasX:a.atlasX-6,atlasY:a.atlasY+4,kind:a.kind,harbor:a.harbor,sea:a.sea,s:0.6};}',
+      '  function placedAnchor(k){var a=CITY_ANCHORS[k];return a&&{atlasX:a.atlasX+5,atlasY:a.atlasY,kind:a.kind,harbor:a.harbor,sea:a.sea,prov:a.prov,s:1};}']]},
+  {name: 'reg1-leaked', unplaced: 1, what: 'Epēshu\'s record right and every other key 5 px off with s:1', muts: [
+    [PLACED_AT, "if(!a)return a;if(k!=='Epēshu')return {atlasX:a.atlasX+5,atlasY:a.atlasY,kind:a.kind,harbor:a.harbor,sea:a.sea,prov:a.prov,s:1};"]]},
+  {name: 'reg1-spread', unplaced: 1, what: 'Epēshu\'s record applied to every generated town', muts: [[PLACED_AT, 'if(!a)return a;']]}
+]
+function replaySite(tmp, c, root) {   // a copy of the tree's maps-site: the html rewritten, data/ a real directory, everything else linked
+  const src = path.join(root, 'maps-site'), dir = path.join(tmp, c.name, 'maps-site'), missed = []
+  fs.mkdirSync(path.join(dir, 'data'), {recursive: true})
+  for (const e of fs.readdirSync(src)) if (e !== 'index.html' && e !== 'data') fs.symlinkSync(path.join(src, e), path.join(dir, e))
+  for (const e of fs.readdirSync(path.join(src, 'data'))) fs.symlinkSync(path.join(src, 'data', e), path.join(dir, 'data', e))
+  let t = read(path.join(src, 'index.html'))
+  for (const [from, to] of REPLAY_BASE.concat(c.muts)) { const n = t.split(from).length - 1; if (n !== 1) missed.push({times: n, text: from.slice(0, 70)}); else t = t.split(from).join(to) }
+  fs.writeFileSync(path.join(dir, 'index.html'), t)
+  for (const [f, body] of Object.entries({...REPLAY_FILES, ...c.files})) { fs.rmSync(path.join(dir, f), {force: true}); if (body !== null) writeFile(path.join(dir, f), body) }
+  return {root: path.join(tmp, c.name), missed}
+}
+async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-site the replays rewrite (--root)
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'anchor-self-')), checks = [], replays = {}
+  const ok = (name, pass, got) => { checks.push({name, pass: !!pass, ...(pass ? {} : {got})}); log((pass ? 'ok   ' : 'FAIL ') + name + (pass ? '' : ' ' + JSON.stringify(got))) }
+  const put = (f, s) => { writeFile(path.join(tmp, f), s); return path.join(tmp, f) }
+  const same = (name, got, want) => ok(name, canon(got) === canon(want), got)
+  try {
+    const remeasure = path.join(REPO, 'docs/anchor/measure/remeasure.json')
+    const units = ['atlas_px', 'atlas_px2', 'screen_px', 'zoom', 'deg', 'deltaE', 'ms', 'count', 'bool', 'categorical']
+    same('every plan §2.4 unit has its floor', units.map(u => FLOORS[u]), [0.5, 1, 1, 0.05, 1, 1, 50, 0, 0, 0])
+    same('every remeasure row of this unit has a floor', ROWS.map(r => r[2]).filter(u => !(u in FLOORS)), [])
+    same('verdict: confirmed within max(10 %, floor) of the figure or inside its range, else revised',
+      [[2.3, 2.33, 'zoom'], [1113, 754.92, 'atlas_px'], [1, 1.27, 'screen_px'], [0, 0, 'count'], [0, 1, 'count'], [[6.4, 8.2], 7.33, 'zoom'], [[6.4, 8.2], 5.65, 'zoom'], [true, true, 'bool'], [true, false, 'bool'], [3, null, 'zoom']]
+        .map(a => judge(...a).verdict === 'confirmed' ? 1 : 0), [1, 0, 1, 1, 0, 1, 0, 1, 0, 0])
+    same('deferred rows follow the README §9 schema', DEFERRED.filter(r => !(typeof r.probe === 'string' && ['reason', 'trips_when', 'action'].every(k => typeof r[k] === 'string') &&
+      ['pending', 'clear', 'tripped', 'handed_off'].includes(r.verdict) && r.tripped === (r.verdict === 'tripped') && (r.verdict !== 'handed_off' || (r.to && !r.title && !r.above && !r.class)))), [])
+    const unitsFile = path.join(REPO, 'docs/anchor/units.json')
+    if (fs.existsSync(unitsFile)) {
+      const doc = readJson(unitsFile), wanted = {}
+      const walk = o => { if (o && typeof o === 'object') { if (['A2-U1', 'A3-U1'].includes(o.unit || o.id) && o.remeasure_first) wanted[o.unit || o.id] = o.remeasure_first; Object.values(o).forEach(walk) } }
+      walk(doc.items)
+      same('every camera probe units.json gives this unit is registered', Object.keys(doc.probe_registry.probes).filter(k => doc.probe_registry.probes[k] === 'A1a-U2' && !(PROBES[k] && PROBES[k].camera)), [])
+      same('every camera figure A2 and A3 wait for has a remeasure row', (wanted['A2-U1'] || []).concat((wanted['A3-U1'] || []).filter(k => k.startsWith('hordon.'))).filter(k => !ROWS.some(r => r[4].includes(k))), [])
+    }
+    const baseFile = path.join(REPO, 'docs/anchor/measure/baseline-camera.json')
+    if (fs.existsSync(baseFile)) same('the retina gate of the camera baseline ran all five profiles', Object.keys(readJson(baseFile).detail.P12), Object.keys(M.PROFILES))
+
+    const shot = t => ({meta: {tool: 'anchor-measure', atlas_sha: 'x', ran: cameraIds()}, cam: {ease_down: {dz_max_at_head: 2.33}}, detail: {}, timing: {t}})
+    const measure = f => path.join(tmp, 'two', 'docs/anchor/measure', f), written = () => ['baseline-camera.json', 'remeasure.json', 'deferred.json'].map(f => read(measure(f)))
+    put('two/docs/anchor/measure/deferred.json', text({rows: [{probe: 'P15', kept: true}]}))
+    baseline(path.join(tmp, 'two'), shot(1), shot(2))
+    const first = written()
+    baseline(path.join(tmp, 'two'), shot(3), shot(4))
+    same('--baseline writes the same bytes twice, whatever the times', written(), first)
+    same('--baseline keeps a deferred row another unit added', readJson(measure('deferred.json')).rows.map(r => r.probe), ['P15', 'R3'])
+    const unlike = shot(5); unlike.cam.ease_down.dz_max_at_head = 1
+    let refused = false
+    try { baseline(path.join(tmp, 'two'), shot(1), unlike) } catch (e) { refused = true }
+    same('--baseline refuses two runs that differ', refused, true)
+    if (fs.existsSync(remeasure)) { const r = readJson(remeasure); same('every remeasure unit has a floor', (r.rows || []).map(x => x.unit).filter(u => !(u in FLOORS)), []); same('remeasure floors are the tool floors', r.floors, FLOORS) }
+    ok('the capture lock is the mobile tool\'s', read(path.join(REPO, 'tools/mobile-capture.js')).includes("path.join(os.tmpdir(), '" + path.basename(LOCK_FILE) + "')"), LOCK_FILE)
+    same('the sim fingerprints all five profiles by both seeds', simTasks(), Object.keys(M.PROFILES).flatMap(p => [[p, 'epeshu'], [p, 'tamar1374']]))
+
+    same('compare drops timing, shots, meta and both captures\' ref_keys', compare(
+      {meta: {ref_keys: ['s.changed']}, s: {a: 1, changed: 0}, timing: 1, shots: 2, deep: {timing: 3}},
+      {meta: {ref_keys: ['gone']}, s: {a: 1}, timing: 9, shots: 8, deep: {timing: 7}, gone: {x: 1}}), {n: 0, keys: [], equal: true})
+    same('compare counts differing keys', compare({a: {b: 1, c: [1]}, d: 1}, {a: {b: 2, c: [1]}}).keys, ['a.b', 'd'])
+    same('declare lists leaves and the undeclared', declare(
+      {atlas: {desktop: {first_load: {bytes: 1, requests: 2}, timing: 1}}}, {atlas: {desktop: {first_load: {bytes: 3, requests: 4}, timing: 2, reach_vs_controls: {}}}},
+      {allowed_declared: ['atlas.desktop.first_load.bytes']}), {keys: ['atlas.desktop.first_load.bytes', 'atlas.desktop.first_load.requests'], surplus_keys: 1})
+    same('declare names each leaf of a subtree on one side only', declare(
+      {atlas: {desktop: {first_load: {bytes: 1, by_cat: {data: {requests: 1, bytes: 1}}}}}},
+      {atlas: {desktop: {first_load: {bytes: 2, by_cat: {data: {requests: 1, bytes: 1}, images: {requests: 1, bytes: 500}}}}, pixel7: {first_load: {bytes: 3}}}},
+      {allowed_declared: ['atlas.desktop.first_load.bytes', 'atlas.desktop.first_load.by_cat.images.bytes', 'atlas.desktop.first_load.by_cat.images.requests']}),
+    {keys: ['atlas.desktop.first_load.by_cat.images.bytes', 'atlas.desktop.first_load.by_cat.images.requests', 'atlas.desktop.first_load.bytes', 'atlas.pixel7.first_load.bytes'], surplus_keys: 1})
+    const canvas = (a, b) => ({atlas: Object.fromEntries(PROFILE_KEYS.map(p => [p, {city_canvas: M.PROFILES[p].dpr > 1 ? a : b}]))})
+    same('city canvas verdict', cityCanvas(canvas({A: '1', B: '2'}, {A: '1', B: '2'}), canvas({A: '3', B: '2'}, {A: '4', B: '2'}), canvas({A: '3', B: '2'}, {A: '4', B: '2'})).city_canvas,
+      {differing: 1, keyset_changed: 0, dpr_gt1_classes: 1, unstable: 0})
+
+    const fns = PIN_FNS.concat(OPACITY_FNS).map(n => 'function ' + n + '(x){return x}').join('\n')
+    put('pins/maps-site/index.html', fns)
+    const root = path.join(tmp, 'pins'), before = probePins({root}).out
+    put('pins/maps-site/index.html', fns.replace('function washMake(x){return x}', 'function washMake(x){return Math.random()}').replace('function overlayOpacity(x){return x}', 'function overlayOpacity(x){return 1}'))
+    const after = probePins({root, ref: before}).out
+    same('pins count a changed function, clock line and fade', [after.static.atlas_fn_sha_changed, after.static.clock_tokens_multiset_changed, after.opacity_fn_source_sha_changed], [1, 1, 1])
+    put('pins/maps-site/index.html', fns + '\nfunction washMake(k,r,a){a=CITY_ANCHORS[k];return a}')
+    const twice = probePins({root, ref: before}).out
+    put('pins/maps-site/index.html', fns + '\nvar f=1;mulberry32=function(x){return 0};overlayOpacity = function(z){return 1};ATLAS.xmur3=1;if(genCityCanvas==null)f=2')
+    const assigned = probePins({root, ref: before}).out
+    same('a second declaration or an assignment of a pinned name counts as changed', [twice.static.atlas_fn_sha_changed, assigned.static.atlas_fn_sha_changed, assigned.opacity_fn_source_sha_changed], [1, 1, 1])
+    put('pins/maps-site/index.html', fns)
+    put('pins/docs/anchor/measure/pre-anchor6/g0-3.json', text({atlas_fn_sha: before.static.atlas_fn_sha, road_data_sha: null}))
+    put('pins/maps-site/index.html', fns.replace('function washMake(x){return x}', 'function washMake(x){var _am=1;return x}'))
+    same('a moved pin makes the prediction stale', probePins({root}).out.prediction_stale, 1)
+
+    put('set/maps-site/index.html', "CITY_ANCHORS['Summarch']={atlasX:1,kind:'town'};CITY_ANCHORS['Extra']={atlasX:2,kind:'village'};registerCityOverlay('Summarch','art/a.jpg',{prov:'canon'})")
+    put('set/maps-site/data/city-anchors.json', text({_readme: 'x', One: {kind: 'ruin'}}))
+    same('town set: data plus literals minus canon', staticTownSet(path.join(tmp, 'set')), {kinds: {One: 'ruin', Extra: 'village'}, canon: ['Summarch']})
+
+    const run = (...a) => cp.spawnSync(process.execPath, [__filename, ...a], {encoding: 'utf8', timeout: 60000}).status
+    const bad = put('bad.json', '{'), rec = path.join(tmp, 'pins.json')
+    same('--help exits 0', run('--help'), 0)
+    same('an unknown probe exits 2', run('--probe', 'no-such'), 2)
+    same('an unreadable capture exits 2', run('--compare', bad, bad), 2)
+    same('the sim probe without --cdn-dir exits 2', run('--probe', 'sim-fingerprint'), 2)
+    same('an unknown --only name exits 2', run('--capture', path.join(tmp, 'x.json'), '--only', 'no-such', '--root', root, '--shots-dir', path.join(root, 'shots')), 2)
+    same('shots outside docs/anchor/shots and --root exit 2', run('--capture', path.join(tmp, 'x.json'), '--root', root, '--shots-dir', path.join(tmp, 'elsewhere')), 2)
+    same('--census-set without --unit or --out exits 2', run('--census-set', '--root', root), 2)
+    same('--probe writes --out', [run('--probe', 'pins', '--root', root, '--out', rec), fs.existsSync(rec)], [0, true])
+    same('--check equal exits 0', run('--probe', 'pins', '--root', root, '--check', rec), 0)
+    put('pins.json', text({...readJson(rec), prediction_stale: 7}))
+    same('--check differing exits 1', run('--probe', 'pins', '--root', root, '--check', rec), 1)
+    same('--check against the --out file compares the record as it was', run('--probe', 'pins', '--root', root, '--check', rec, '--out', rec), 1)
+    same('--check unreadable exits 2', run('--probe', 'pins', '--root', root, '--check', bad), 2)
+    const lone = put('lone/anchor-measure.js', read(__filename)), crash = () => cp.spawnSync(process.execPath, [lone, '--help'], {encoding: 'utf8', timeout: 60000}).status
+    const missing = crash()
+    put('lone/mobile-capture.js', '{')
+    same('a crash while loading exits 2', [missing, crash()], [2, 2])
+
+    const leaflet = path.join(REPO, 'maps-site/vendor/leaflet@1.9.4/dist')
+    const site = (name, v) => {
+      put(name + '/maps-site/index.html', synthPage(v))
+      for (const f of ['leaflet.js', 'leaflet.css']) fs.copyFileSync(path.join(leaflet, f), path.join(tmp, name, 'maps-site', f))
+      return path.join(tmp, name)
+    }
+    const on = (name, v, fn, more) => { const root = site(name, v), ctx = {root, jobs: Math.min(4, os.cpus().length), shotsDir: path.join(root, 'shots'), ...more}; return withBrowser(ctx, () => fn(ctx)) }
+    const good = (await on('good', {}, probeConsumers)).out
+    same('consumers agree on a true page', [good.reg.consumer_spread, good.reg.halo_to_badge, good.placedAnchor_vs_CITY_ANCHORS_mismatch], [0, 0, null])
+    same('a shifted wash shows as spread', (await on('shifted', {washOff: 5}, probeConsumers)).out.reg.consumer_spread, 5)
+    same('a first-built wash replaced later by a true one shows as spread', (await on('swapped', {washOff: 5, washSwap: true}, probeConsumers)).out.reg.consumer_spread, 5)
+    const capped = (await on('capped', {cap: true}, probeConsumers)).out
+    same('a true capAt cut short by nearer neighbours is no spread', [capped.reg.consumer_spread, capped.placedAnchor_vs_CITY_ANCHORS_mismatch], [0, 0])
+    same('a mis-centred capAt shows as spread', (await on('cap-off', {cap: true, capOff: 5}, probeConsumers)).out.reg.consumer_spread, 5)
+    same('a chart scaled below its catchment is no spread either', (await on('cap-small', {cap: true, s: 0.6}, probeConsumers)).out.reg.consumer_spread, 0)
+
+    const run1 = await on('cam', {}, cameraSynth), run2 = await on('cam', {}, cameraSynth)
+    same('camera harness: two runs give the same frames', sha(canon(run2)), sha(canon(run1)))
+    same('camera harness: a pan out of the catchment eases the cap down, a fly lands on the stepped clock, a timer waits for its step',
+      [run1.z0, run1.dz, run1.landed, run1.early, run1.late], [9.8845, 1.8845, 9.3845, 0, 1])
+    const thrownLate = await on('cam-late', {lateThrow: true}, cameraSynth).then(() => 'the probe ran', e => e.message)
+    ok('camera harness: an app that throws on a stepped timer fails the probe', /boom/.test(thrownLate), thrownLate)
+
+    same('capAt: a cap wrong or unread outside the catchment never scores as the inside cap',
+      [[[11.5], [8, 8]], [[11.5], [8, 11.5]], [[11.5], []], [[10.5, 11.5], [8]]].map(([inside, outside]) => capValue([{inside, outside}])), [11.5, null, null, 10.5])
+    const led = await on('ratchet', {cap: true, ratchet: true, placed: true}, ctx => withCam(ctx, 'desktop', {}, async C => {
+      const A = await C.ev(pagePlaced), sweep = await capSweep(C, A, 'Epēshu', 3 * A['Epēshu'].r)
+      await C.go(523, 58, 11.5, 900)
+      return {a: A['Epēshu'], sweep, fly: await flyCase(C, c => c.call('descend', 'Epēshu'))}
+    }))
+    same('capAt: the sweep stands on the placed record, footR·s, and an unscaled catchment fails its outside points',
+      [led.a.x, led.a.y, r4(led.a.r), led.sweep.outside.length, capValue([led.sweep])], [1230, 1419, 15.6, 4, null])
+    same('flies: an unclamped target under a ratcheted cap is over the destination cap', [led.fly.target, led.fly.end, led.fly.second_stage_dz, led.fly.dest_cap, led.fly.over_cap], [10.7776, 10.7776, 0, 9.8845, 0.8931])
+
+    // the replayed findings: one browser, one page per app (desktop: the probe reads every profile the same way)
+    const atlasSha = sha(fs.readFileSync(path.join(atlasRoot, 'maps-site/index.html'))), past = atlasSha !== REPLAY_ATLAS_SHA
+    if (past) for (const c of REPLAYS) { replays[c.name] = 'n/a: tree past A1a'; log('n/a  replay ' + c.name + ': tree past A1a (atlas ' + atlasSha.slice(0, 12) + ')') }
+    const cases = past ? [] : REPLAYS.map(c => ({...c, ...replaySite(tmp, c, atlasRoot)}))
+    for (const c of cases) { replays[c.name] = 'run'; same('replay ' + c.name + ': every replacement applies once', c.missed, []) }
+    const live = cases.filter(c => !c.missed.length).map(c => ({...c, jobs: 1, profiles: ['desktop'], shotsDir: path.join(c.root, 'shots')}))
+    await withServers(live, Math.min(4, os.cpus().length), c => probeConsumers(c))
+    for (const c of live) {
+      const o = c.result.out, e = o.reg.by_profile.desktop['Epēshu']
+      log('     ' + c.name + ': spread ' + o.reg.consumer_spread + ' ' + JSON.stringify(e))
+      if (c.zero) same('replay ' + c.name + ': ' + c.what + ' is no spread', [o.reg.consumer_spread, o.placedAnchor_vs_CITY_ANCHORS_mismatch], [0, 0])
+      else if ('unplaced' in c) {   // the town set as the tree declares it (data plus literals), so a later census does not move the number
+        const t = staticTownSet(c.root), want = Object.keys(t.kinds).length + t.canon.length - c.unplaced
+        same('replay ' + c.name + ': ' + c.what + ' is ' + want + ' unplaced keys', o.placedAnchor_vs_CITY_ANCHORS_mismatch, want)
+      } else if (c.shows) ok('replay ' + c.name + ': ' + c.what + ' shows as ' + c.shows.join(' and ') + ' spread', o.reg.consumer_spread > 0 && c.shows.every(k => e[k] > 0), {spread: o.reg.consumer_spread, ...Object.fromEntries(c.shows.map(k => [k, e[k]]))})
+      else ok('replay ' + c.name + ': ' + c.what + ' shows as ' + c.key + ' ' + c.want, o.reg.consumer_spread > 0 && Math.abs(e[c.key] - c.want) < 0.01, {spread: o.reg.consumer_spread, [c.key]: e[c.key]})
+    }
+    const full = live.find(c => c.name === 'a4-full')
+    if (full) same('replay a4-full: the record and the selection catchment are measured', ['record', 'nearestCity', 'capAt', 'mapCap'].map(k => typeof full.result.out.reg.by_profile.desktop['Epēshu'][k]), ['number', 'number', 'number', 'number'])
+
+    const shots = async (name, v, ref) => {
+      const r = await on(name, v, async ctx => {
+        const a = await probeFootprints(ctx), b = await probeIdentity(ctx)
+        return merge(merge({}, a.out), b.out)
+      }, ref ? {ref, refPath: 'ref'} : {})
+      return JSON.parse(JSON.stringify(r))
+    }
+    const ref = await shots('foot-ref', {})
+    same('footprint views ran on all five profiles', Object.keys(ref.footprint.views), Object.keys(M.PROFILES))
+    const again = await shots('foot-same', {}, ref)
+    same('two runs of one tree give the same views', compare({footprint: ref.footprint}, {footprint: again.footprint}).keys, [])
+    same('an unchanged tree passes identity', [again.identity_outside_footprints_failing, again.overlay_below_z_native_diff], [0, 0])
+    const far = await shots('foot-far', {extra: true}, ref)
+    ok('a change outside the footprints fails identity on every profile', new Set(far.identity.failing.map(f => f.profile)).size === PROFILE_KEYS.length, far.identity.failing.slice(0, 4))
+    const moved = await shots('foot-moved', {move: 20}, ref)
+    same('a moved anchor\'s old and new glyphs are masked', [moved.identity_outside_footprints_failing, moved.identity.moved_points], [0, 2])
+    const art = await shots('foot-art', {art: '#33a'}, ref)
+    same('a change inside a footprint keeps identity', art.identity_outside_footprints_failing, 0)
+    ok('a change inside a footprint shows in the below-z_native diff', art.overlay_below_z_native_diff > 0, art.overlay_below_z_native_diff)
+
+    const err = (await on('errors', {error: true}, probeErrors)).out
+    same('errors count all five profiles', [err.page_errors, Object.keys(err.errors.by_profile)], [Object.keys(M.PROFILES).length, Object.keys(M.PROFILES)])
+    const said = JSON.stringify(err.errors.by_profile)
+    ok('error messages hold no server port', said.includes('localhost:PORT') && !/localhost:\d/.test(said), err.errors.by_profile.desktop.messages)
+    const thrown = (await on('errors-act', {throwDescend: true}, probeErrors)).out
+    ok('an ATLAS call that throws counts as a page error on every profile', PROFILE_KEYS.every(p => thrown.errors.by_profile[p].page >= 1) && thrown.page_errors >= PROFILE_KEYS.length, thrown.errors.by_profile.desktop)
+    const boot = (await on('errors-boot', {bootThrow: true}, probeErrors)).out
+    ok('an app that throws at boot counts as page errors on every profile', PROFILE_KEYS.every(p => boot.errors.by_profile[p].page >= 1) && boot.page_errors >= PROFILE_KEYS.length, boot.errors.by_profile.desktop)
+
+    // plan hashes on synthetic towns: two twins share a point, one town never settles, one differs run to run, one on a single profile
+    const towns = [['Twina', 1100, 1300, 'village'], ['Twinb', 1100, 1300, 'ruin'], ['Kanae', 1500, 1300, 'town'], ['Stuckby', 1700, 1300, 'village']]
+    const kindsOf = [...towns, ['Testby', 1300, 1444, 'town']], rows = Object.fromEntries(kindsOf.map(t => [t[0], {kind: t[3]}]))   // Testby is synthPage's own
+    const planSite = async (name, gen, extra) => {
+      const root = site(name, {towns, gen})
+      put(name + '/maps-site/data/city-anchors.json', text(rows))
+      put(name + '/docs/anchor/measure/town-set@1a.json', text({town_set: {N: kindsOf.length, sha: 'x'}, names: kindsOf.map(t => t[0]).sort(), kinds: Object.fromEntries(kindsOf.map(t => [t[0], t[3]]))}))
+      const ctx = {root, jobs: Math.min(4, os.cpus().length), shotsDir: path.join(root, 'shots'), genLimit: 5000, ...extra}
+      return JSON.parse(JSON.stringify((await withBrowser(ctx, () => probePlanShas(ctx))).out))
+    }
+    const planned = await planSite('plans', {}, {})
+    same('plan shas: a true page scores zero everywhere',
+      [planned.town_set.static_vs_live_mismatch, planned.plan_shas_rows, planned.plan_shas.rows_minus_town_set_n, planned.plan_shas.ungenerated, planned.plan_shas.twin_duplicate, planned.plan_shas_unequal_within_dpr_class, planned.town_set.added_without_plan_sha], [0, 5, 0, 0, 0, 0, 0])
+    same('plan shas ran all five profiles', [...new Set(Object.values(planned.plan_shas.rows).flatMap(r => Object.keys(r.sha)))].sort(), Object.keys(M.PROFILES).sort())
+    const bad2 = await planSite('plans-bad', {stuck: 'Stuckby', twin: ['Twina', 'Twinb'], flaky: 'Kanae', dpr: 'Twina'}, {})
+    same('plan shas: a town that never settles, a twin pair, a run-to-run change and a one-profile change each count',
+      [bad2.plan_shas.ungenerated_towns, bad2.plan_shas.twin_duplicate, [...new Set(bad2.plan_shas.unequal.map(u => u[0]))].sort(), bad2.plan_shas.unequal.filter(u => u[0] === 'Twina')], [['Stuckby'], 1, ['Kanae', 'Twina'], [['Twina', 'pixel7']]])
+    const againstRef = await planSite('plans-ref', {}, {ref: planned, refPath: 'ref'})
+    same('plan shas against its own before-state: nothing changed, and every town a pan can select keeps its plan (a twin it cannot is listed)',
+      [againstRef.plan_shas_vs_before, againstRef.plan_shas.trio_changed, againstRef.plan_shas.unexpected_changed, againstRef.gen.setview_probe_complete, againstRef.gen.setview_probe_expected, againstRef.gen.setview.twins], [0, 0, 0, 4, 4, ['Twinb']])
+    const was = {A: {anchor: [1, 1], kind: 'town', sha: {desktop: 'a'}}, B: {anchor: [1, 1], kind: 'ruin', sha: {desktop: 'b'}}, C: {anchor: [5, 5], kind: 'village', sha: {desktop: 'c'}}, Kanae: {anchor: [9, 9], kind: 'village', sha: {desktop: 'k'}}}
+    const now = {...was, A: {...was.A, anchor: [2, 2], sha: {desktop: 'a2'}}, B: {...was.B, sha: {desktop: 'b2', iphone13: 'new'}}, C: {...was.C, sha: {desktop: 'c2'}}, Kanae: {...was.Kanae, sha: {desktop: 'k2'}}}
+    same('plan diff: a moved town and its twin are expected, others are not', planDiff(was, now, []), {changed: ['A', 'B', 'C', 'Kanae'], trio_changed: 1, unexpected_changed: 2})
+    same('plan diff: an alias point excuses its town', planDiff(was, now, [[5, 5]]).unexpected_changed, 1)
+    const set = {suffix: '3c', town_set: {sha: 's'}, names: [], kinds: {}}
+    for (const [kind, n] of [['town', 7], ['village', 8], ['ruin', 3]]) for (let i = 0; i < n; i++) { set.names.push(kind + i); set.kinds[kind + i] = kind }
+    const drawn = drawSamples(set)
+    same('samples: 12 profile towns; 5 towns, 4 villages and every ruin to tap; twice the same', [drawn.profiles.length, drawn.taps.town.length, drawn.taps.village.length, drawn.taps.ruin.length, samplesFrozen(drawn, set), canon(drawSamples(set)) === canon(drawn)], [12, 5, 4, 3, 2, true])
+    let short = false
+    try { drawSamples({...set, names: set.names.filter(n => n !== 'town0' && !/town[1-3]/.test(n))}) } catch (e) { short = true }
+    same('samples: a kind short of the taps sample fails', short, true)
+    const resumed = path.join(tmp, 'resume.jsonl'), rctx = {root: path.join(tmp, 'plans'), resume: resumed}
+    resumeStore(rctx).put('a', {sha: 'x'})
+    same('--resume gives back a finished town, and nothing once the served bytes change', [resumeStore(rctx).get('a'), (fs.appendFileSync(path.join(tmp, 'plans/maps-site/index.html'), ' '), resumeStore(rctx).get('a'))], [{sha: 'x'}, undefined])
+    const unitsDoc = fs.existsSync(unitsFile) ? readJson(unitsFile) : null
+    if (unitsDoc) same('every flag units.json gives A1a-U3 is known', Object.entries(unitsDoc.probe_registry.flags).filter(([, u]) => u === 'A1a-U3').map(([f]) => f.slice(2)).filter(f => !VALUE.includes(f) && !BOOL.includes(f)), [])
+
+    // this process now holds the capture lock: an argument error that reached lock() would wait out the timeout instead of exiting 2
+    const quick = (...a) => cp.spawnSync(process.execPath, [__filename, ...a], {encoding: 'utf8', timeout: 30000}).status
+    const noShots = put('noshots.json', text({static: {}}))
+    same('argument errors exit 2 before the capture lock', [quick('--probe', 'identity', '--root', root), quick('--probe', 'footprint-shots', '--root', root, '--ref', noShots),
+      quick('--probe', 'consumers', '--root', root, '--check', path.join(tmp, 'missing.json')), quick('--probe', 'sim-fingerprint', '--root', root, '--cdn-dir', tmp, '--ref', noShots)], [2, 2, 2, 2])
+  } catch (e) {
+    ok('the self-test ran to its end', false, String(e && e.stack || e).slice(0, 600))
+  } finally { fs.rmSync(tmp, {recursive: true, force: true}) }
+  const pass = checks.every(c => c.pass)
+  const tally = s => Object.keys(replays).filter(k => s ? replays[k] === 'run' : replays[k] !== 'run')
+  log('replays run ' + tally(true).length + ' [' + tally(true).join(', ') + '], n/a ' + tally(false).length + ' [' + tally(false).join(', ') + ']')
+  emit({pass, failed: checks.filter(c => !c.pass), checks: checks.length, replays: {run: tally(true).length, na: tally(false).length, cases: replays}})
+  return pass ? 0 : 1
+}
+
+if (require.main === module) main(process.argv.slice(2)).then(code => { process.exitCode = code }, die)
+module.exports = {compare, declare, cityCanvas, judge, FLOORS, PROBES, probesDoc, planDiff}

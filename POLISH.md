@@ -724,7 +724,7 @@ Agents never run git.
     the helper's nested values as JSON strings, so the len/sum relay check failed twice on every build preflight;
     both workflows' crit() now decodes such a relay and keeps the decoded form only when it re-checks len and sum
     exactly (DELIVERED.json re-stamped for both). Next: Anchor 1a's accept files (central), then Anchor 1a.
-- [ ] **Anchor 1a · The harness, the camera baseline and the plan hashes (tool)** —
+- [x] **Anchor 1a · The harness, the camera baseline and the plan hashes (tool)** —
   `tools/anchor-measure.js`: the harness (`--capture`, `--ref`, `--compare`, `--declare`,
   `--compare-city-canvas`, `--root`, `--jobs`; all five `PROFILES` read from mobile-capture's
   export; shared lock; never port 8544; mobile-capture only as a subprocess with
@@ -737,6 +737,14 @@ Agents never run git.
   (P1 dz ≥ 1.0 at Kanae; 0 base tiles at z10.5 on DPR > 1; `#chart=Maeges` gets Hordon's plan);
   static and live town sets equal; plan-shas N rows, 0 ungenerated, 0 twin duplicates, equal per DPR
   class and across runs; app tree and `docs/mobile/**` sha-unchanged. **Prerequisites** Anchor 0.
+  Done 2026-12-28 (anchor-build run wf_b1023b08-b08: A1a-U1, A1a-U2, A1a-U3 passed): `--self-test` exits 0;
+  baseline-camera.json, remeasure.json (12 confirmed, 2 revised: cam.poi_dest_drift 168.62 screen px against the
+  dossier's 287 bound, and shift:ensurearrival-hijack 5.30 against 4.7, whose key also has a confirmed row),
+  deferred.json (R3 handed to Living 3z), town-set@1a.json and plan-shas.json for every generated town;
+  probes.json regenerated centrally from the tool's registry (adds plan-shas). Plan hashes depend on the
+  browser's fonts: compare them only within one environment. Captures run 616 plan generations, so later
+  anchor-build runs pass jobs 4. Central ruling (README, AN2): a key whose only remeasure row is "revised" takes
+  its target from the measured value, never the dossier figure.
 - [ ] **Anchor 2 · The camera stays where the reader leaves it** — `maps-site/index.html` lifecycle
   code: the zoom cap never drops below the current zoom (owner answer 3); catchment hysteresis; a
   per-descent arrival token; exitChart and `#view` fixes (cap from the request; the writer's
@@ -752,6 +760,10 @@ Agents never run git.
   up to z11.5 and every reference `#view=` string unchanged; mobile identity with only the AN32
   code-unit byte leaves declared (each within [ref, ref + bound] on all five profiles, request
   counts unchanged). **Prerequisites** Anchor 1a.
+- [ ] **Roads 0 · anchor contracts and queue text (central)** — central, docs only: checked as soon as
+  RC0-U2b and RC0-U3 of `docs/roads/units.json` have landed in their one commit (`docs/roads/plan.md` §6.0), in
+  the normal case and in the §6.0 fallback alike. Holds Anchor 1b and Anchor 3 in code (`depends_on`). **Done
+  when** that commit is on the tree.
 - [ ] **Anchor 1b · The registration instrument and the Epēshu sheet (tool)** — extends
   `tools/anchor-measure.js`: print and art models; registration probes (P4, the road chamfer metric
   and the Sun Road offset written to `docs/anchor/measure/roads.json` for "Traced road network",
@@ -777,6 +789,14 @@ Agents never run git.
   **Prerequisites** Anchor 1b with its sheet gates green. Answer before Filigree 3 starts (Window
   A); else before Anchor 6 reaches the head (Window B: Anchor 4 above Anchor 6); else Anchor 4 and
   4f park above Anchor 8 (Window C).
+- [ ] **Roads 1 · road data for Anchor 3 (central check)** — central: checked in the commit that lands the
+  last of R3, R5 and R6 (`docs/roads/plan.md` §3 R6, §6.0), or, when all three are already on the tree when
+  this line lands (as at 900b141: R3, R5 and R6 landed before RC0-U2a, the reverse of plan §7's order), by
+  the central session in the first commit after the one that adds this line (at the latest the RC0-U2b/U3
+  commit, and always before any Anchor 1b launch), once `node tools/roads-check.js --census-table`,
+  trace-roads `all --check` and roads-to-ways `--self-test` exit 0 on that tree. Holds Anchor 1b (A1b-U2
+  writes `road_data_sha256` into `g0-3.json`) and Anchor 3 in code (`depends_on`). **Done when** those three
+  exit 0 on the checking tree.
 - [ ] **Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)**
   — `tools/anchor-rings.js` moves the verdict-"move" anchors onto their printed rings at the
   measured per-glyph convention point: Summarch with every exact twin (factions seat, party rows,
