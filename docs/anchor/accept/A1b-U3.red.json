@@ -1,0 +1,36 @@
+{
+  "unit": "A1b-U3",
+  "accept_sha256": "e3a988e6f3097270503b3ce521ce68a93d046fc53f54853d9bd9cc9e460291f6",
+  "mobile_accept_sha256": null,
+  "expected_output_sha256": "eacce4d68a6ae01a173130b5f2b83e990d9cafa2ae339131ffa3a39ee2c3d770",
+  "red": {
+    "pass": false,
+    "targets": [
+      "baseline_runs_differing_keys",
+      "tc4_reproduction_abs_delta",
+      "scale_sheet.columns",
+      "scale_sheet.missing_measures",
+      "scale_sheet.highlighted",
+      "scale_sheet.edge_hit_columns",
+      "scale_sheet.preference_words",
+      "anchor-measure.write_vs_expected_bytes_differ"
+    ],
+    "failing": [
+      "baseline_runs_differing_keys",
+      "tc4_reproduction_abs_delta",
+      "scale_sheet.columns",
+      "scale_sheet.missing_measures",
+      "scale_sheet.highlighted",
+      "scale_sheet.edge_hit_columns",
+      "scale_sheet.preference_words",
+      "anchor-measure.write_vs_expected_bytes_differ"
+    ],
+    "identity_failing": []
+  },
+  "rehearsal": {
+    "pass": true
+  },
+  "declared": [],
+  "surplus_keys": 0,
+  "notes": "Tool unit (serves nothing, no mobile file). Red: the accept file scored on one FULL anchor-measure capture of the current tree (tool sha 26a62219..., taken once 2026-12-28 09:14-09:34Z with --ref docs/anchor/captures/A1b-U1-before.anchor.json and reused for A1b-U1..U3; the three before-captures compare n = 0 with each other) plus the tools capture {anchor-measure.self_test_exit: 0 (the current tool --self-test exits 0, so that check holds before and is not a target), anchor-measure.write_vs_expected_bytes_differ: 7 (every \"reproduce\" output of the expected record counts as differing)}: it fails on exactly the targets; the accept file has no identity check. Rehearsal: a copy of the tree without .git; nothing applied (every output of the expected record is \"reproduce\", README section 7); one full capture from inside the copy with its own tool (10:08-10:31Z, compare n = 0 against the red capture, reused for the three units), the tools capture written by hand (self_test_exit 0, write_vs_expected_bytes_differ 0, T1) and the unit keys at passing values in <copy>/A1b-U3-rehearsal.probes.json (the probe_registry route); the three captures were disjoint and the score passed."
+}
