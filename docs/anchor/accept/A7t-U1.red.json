@@ -1,0 +1,56 @@
+{
+  "unit": "A7t-U1",
+  "accept_sha256": "6aa799a30cd6ee8a1dbb9264500daf10a2f19a30663c7dabd239d49e56bf19ef",
+  "mobile_accept_sha256": null,
+  "expected_output_sha256": "25a4be224f9ac5d9d395886a6d87163e1482630dee280447c17ce6e8e00c6c27",
+  "red": {
+    "pass": false,
+    "targets": [
+      "trace_check_two_runs_differ",
+      "decode.mosaic_sha_mismatch",
+      "decode.building_count_rel_delta",
+      "decode.class_fraction_delta",
+      "epeshu.building_iouVsTracedMask_dp0_5",
+      "epeshu.building_iouVsTracedMask_dp1",
+      "summarch.building_iouVsTracedMask_dp1",
+      "water_coast_iouVsTracedMask",
+      "summarch.wall_iouVsTracedMask",
+      "epeshu.building_iouVsRawClassMask_dp0_5",
+      "epeshu.water_iouVsRawClassMask",
+      "zero_area_polygons",
+      "building_px_in_badge_discs",
+      "pois_with_footprint",
+      "chunk_px",
+      "anchor-trace.write_vs_expected_bytes_differ",
+      "anchor-trace.self_test_exit",
+      "anchor-trace.check_exit"
+    ],
+    "failing": [
+      "trace_check_two_runs_differ",
+      "decode.mosaic_sha_mismatch",
+      "decode.building_count_rel_delta",
+      "decode.class_fraction_delta",
+      "epeshu.building_iouVsTracedMask_dp0_5",
+      "epeshu.building_iouVsTracedMask_dp1",
+      "summarch.building_iouVsTracedMask_dp1",
+      "water_coast_iouVsTracedMask",
+      "summarch.wall_iouVsTracedMask",
+      "epeshu.building_iouVsRawClassMask_dp0_5",
+      "epeshu.water_iouVsRawClassMask",
+      "zero_area_polygons",
+      "building_px_in_badge_discs",
+      "pois_with_footprint",
+      "chunk_px",
+      "anchor-trace.write_vs_expected_bytes_differ",
+      "anchor-trace.self_test_exit",
+      "anchor-trace.check_exit"
+    ],
+    "identity_failing": []
+  },
+  "rehearsal": {
+    "pass": true
+  },
+  "declared": [],
+  "surplus_keys": 0,
+  "notes": "Tool unit (serves nothing, no mobile file; byte_leaves null). Red: the accept file scored on one FULL anchor-measure capture of the current tree (tool sha 26a62219..., index_sha 1da69cd7..., atlas_sha 5bff0bb1..., taken 2026-12-28 with --jobs 2 and --ref docs/anchor/captures/A7t-U1-before.anchor.json; the before-capture was taken twice with --only plan-shas,footprint-shots and the two compare n = 0) plus the tools capture {anchor-trace.self_test_exit: 1, anchor-trace.check_exit: 1 (tools/anchor-trace.js does not exist; --check printed no keys), anchor-trace.write_vs_expected_bytes_differ: 3 (every \"reproduce\" output of the expected record is absent)}: it fails on exactly its 18 check keys, all targets (the 15 --check keys absent, the three tool keys non-zero); the accept file has no identity check. Rehearsal: a copy of the tree without .git (the before-capture's shots copied in for --ref); nothing applied (every output of the expected record is \"reproduce\", README section 7); one full capture from inside the copy with its own tool (--jobs 2; compare n = 0 against the red capture) and the tools capture written by hand (T1: self_test_exit 0, check_exit 0, write_vs_expected_bytes_differ 0, and the 15 --check keys at their target bounds); the two captures were disjoint and the score passed. Achievability (scratchpad only, not scored): a throwaway trial tracer on the budget's own method (scripts mosaic/cls/trace of dm-chart-vector-budget.json) with the trace-masks.json discs and legend in-filled by the nearest unmasked pixel before classing, roof forced off inside discs, and rings within 3 px of a disc kept at DP 0, measured: mosaic sha equal to inputs.<city>.mosaicPixelSha256 under both PIL and Playwright Chromium canvas decode (both cities); unmasked decode anchors building count delta 0 % and class fraction delta 0.0004 pt (after the in-fill: 0.16 % and Epeshu 7.11 pt, Summarch 0.78 pt); Epeshu building iouVsTracedMask 0.9662 at DP 0.5 and 0.8839 at DP 1, iouVsRawClassMask 0.9562 at DP 0.5; Summarch building 0.9607 at DP 1; water/coast min 0.9857 at DP 1 (Summarch; 0.9748 at DP 2); Summarch wall 0.9714 at DP 1; Epeshu water vs the in-filled raw class 0.9111 (vs the unmasked raw class 0.8998 at DP 1); zero-area polygons 0; building px in badge discs 0 at DP 0/0.5/1/2; 28 of 28 badges with a nearest-building footprint. AN2: remeasure.json has no row naming the nine remeasure_first keys of A7t-U1 (central to add before this record is relied on). Re-locked centrally 2026-12-28 after the accept file's two water readings were pinned at DP 1 (unit text only; keys, operators and values unchanged; previous accept sha 231cc2d1def76958...): the red capture and the rehearsal capture were scored again with the edited file, red failing = the same 18 targets with identity_failing [], rehearsal pass."
+}

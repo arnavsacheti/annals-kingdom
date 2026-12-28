@@ -1,0 +1,152 @@
+{
+  "unit": "A7t-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG2": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG3": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG4": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG5": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG6": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG7": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG8": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG9": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG10": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")",
+    "UG11": "Anchor 7t creates tools/anchor-trace.js and unserved docs/anchor/ records only; it serves nothing and edits no app file (anchor file; the acceptance lens checks the gate \"writes no app file\")"
+  },
+  "checks": [
+    {
+      "key": "trace_check_two_runs_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "bytes: output files differing between two full runs of the tracer (the second in a mktemp -d directory); node tools/anchor-trace.js --check",
+      "finding": "AN3"
+    },
+    {
+      "key": "decode.mosaic_sha_mismatch",
+      "op": "==",
+      "value": 0,
+      "unit": "cities whose decoded z3 mosaic pixel sha256 differs from inputs.<city>.mosaicPixelSha256 of docs/anchor/dm-chart-vector-budget.json (or a centrally recorded per-decoder value, with the PIL pixel delta reported); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "decode.building_count_rel_delta",
+      "op": "<=",
+      "value": 2,
+      "unit": "% (worst city): conn4 roof components at minimum area 6 px of the decoded, classed mosaic before the badge/legend in-fill (the state the budget measured) vs buildingCount.<city>.conn4[\"6\"] of docs/anchor/dm-chart-vector-budget.json (Epēshu 25,371; Summarch 3,772); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "decode.class_fraction_delta",
+      "op": "<=",
+      "value": 1,
+      "unit": "pt (worst class, worst city): class pixel fraction of the decoded, classed mosaic before the badge/legend in-fill (the state the budget measured) vs semanticClasses.<city>.pixelFractionPct of docs/anchor/dm-chart-vector-budget.json; node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "epeshu.building_iouVsTracedMask_dp0_5",
+      "op": ">=",
+      "value": 0.95,
+      "unit": "IoU, Epēshu building at DP 0.5 chart px, re-rasterised trace vs the cleaned mask traced (budget perClass 0.9661); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "epeshu.building_iouVsTracedMask_dp1",
+      "op": ">=",
+      "value": 0.88,
+      "unit": "IoU, Epēshu building at DP 1 chart px, re-rasterised trace vs the cleaned mask traced (budget perClass 0.8833); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "summarch.building_iouVsTracedMask_dp1",
+      "op": ">=",
+      "value": 0.95,
+      "unit": "IoU, Summarch building at DP 1 chart px, re-rasterised trace vs the cleaned mask traced (budget perClass 0.9594); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "water_coast_iouVsTracedMask",
+      "op": ">=",
+      "value": 0.98,
+      "unit": "IoU, water/coast, the lower of both cities, re-rasterised trace at DP 1 vs the cleaned mask traced (central ruling 2026-12-28: DP 1, the wall bullet's basis; budget perClass Epēshu 0.9998 / 0.9994 / 0.9987, Summarch 0.9963 / 0.9857 / 0.9748 at DP 0.5 / 1 / 2); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "summarch.wall_iouVsTracedMask",
+      "op": ">=",
+      "value": 0.96,
+      "unit": "IoU, Summarch wall, re-rasterised trace vs the cleaned mask traced (budget perClass 0.967 at DP 1); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "epeshu.building_iouVsRawClassMask_dp0_5",
+      "op": ">=",
+      "value": 0.95,
+      "unit": "IoU floor, Epēshu building at DP 0.5 chart px, re-rasterised trace vs the raw per-pixel class of the in-filled chart before cleaning (budget perClass 0.9561, unmasked); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "epeshu.water_iouVsRawClassMask",
+      "op": ">=",
+      "value": 0.9,
+      "unit": "IoU floor, Epēshu water, re-rasterised trace at DP 1 vs the raw per-pixel class of the in-filled chart before cleaning (central ruling 2026-12-28; budget perClass 0.9082 at DP 1, unmasked; trial 0.9111 in-filled); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "zero_area_polygons",
+      "op": "==",
+      "value": 0,
+      "unit": "count of written polygons or rings with zero area, both cities, every LOD; node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "building_px_in_badge_discs",
+      "op": "==",
+      "value": 0,
+      "unit": "px: re-rasterised traced building pixels, every LOD, inside a badge disc of docs/anchor/data/trace-masks.json (pixel centre within r of (cx, cy)); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "pois_with_footprint",
+      "op": "==",
+      "value": 28,
+      "unit": "of 28 badges in docs/anchor/data/trace-masks.json (19 Epēshu + 9 Summarch) with a footprint id; node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "chunk_px",
+      "op": "==",
+      "value": 512,
+      "unit": "chart px, as recorded in docs/anchor/geom/dm.json (and the manifest); node tools/anchor-trace.js --check",
+      "finding": "AN19"
+    },
+    {
+      "key": "anchor-trace.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths of docs/anchor/measure/expected/A7t-U1.json \"outputs\" that node tools/anchor-trace.js --write, run on a fresh copy whose outputs are reset to the snapshot, does not leave equal to the committed records (\"reproduce\", README section 7, central ruling 2026-12-28) (T1)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-trace.self_test_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-trace.js --self-test, recorded by anchor-build into the tools capture)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-trace.check_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-trace.js --check: 0 iff every key it prints holds and two runs are byte-identical; recorded by anchor-build into the tools capture)",
+      "finding": "AN3"
+    }
+  ]
+}
