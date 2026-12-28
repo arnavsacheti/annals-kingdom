@@ -1208,6 +1208,10 @@ Agents never run git.
   every reader shares, deterministically; fix the geojson spelling; then re-record what it moves (sim fingerprints,
   mobile sim references, street baseline before the street re-pin, filigree DEM readings and the B-06 summit). Runs as
   research → plan → build → review workflows before Filigree 3 and the street re-pin take terrain readings.
+  Built 2026-12-28 (M1-M3 passed, 42b0fce): tools/raise-massif.js bakes the massif (summit 1,200 m at grid 518,475;
+  1,735 cells above the 820 m snow line); rivers, roads and towns unchanged; the dragon keeps Aura-Hōth (W.lairSite);
+  geojson spelling fixed; epeshu simDays(400) now pop 10319, treasury 20851; tamar1374 unchanged. Open: U4-U7 in
+  docs/research/sus-gimilin-units.json (bible and spec name the real summit, street re-pin, mobile references).
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then
