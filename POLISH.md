@@ -789,7 +789,7 @@ Agents never run git.
   **Prerequisites** Anchor 1b with its sheet gates green. Answer before Filigree 3 starts (Window
   A); else before Anchor 6 reaches the head (Window B: Anchor 4 above Anchor 6); else Anchor 4 and
   4f park above Anchor 8 (Window C).
-- [ ] **Roads 1 · road data for Anchor 3 (central check)** — central: checked in the commit that lands the
+- [x] **Roads 1 · road data for Anchor 3 (central check)** — central: checked in the commit that lands the
   last of R3, R5 and R6 (`docs/roads/plan.md` §3 R6, §6.0), or, when all three are already on the tree when
   this line lands (as at 900b141: R3, R5 and R6 landed before RC0-U2a, the reverse of plan §7's order), by
   the central session in the first commit after the one that adds this line (at the latest the RC0-U2b/U3
@@ -797,6 +797,8 @@ Agents never run git.
   trace-roads `all --check` and roads-to-ways `--self-test` exit 0 on that tree. Holds Anchor 1b (A1b-U2
   writes `road_data_sha256` into `g0-3.json`) and Anchor 3 in code (`depends_on`). **Done when** those three
   exit 0 on the checking tree.
+  Done 2026-12-28 on the tree after e1eb72d (R3, R5 and R6 already on it): `node tools/roads-check.js
+  --census-table`, `tools/trace-roads.py all --check` and `node tools/roads-to-ways.js --self-test` exit 0.
 - [ ] **Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)**
   — `tools/anchor-rings.js` moves the verdict-"move" anchors onto their printed rings at the
   measured per-glyph convention point: Summarch with every exact twin (factions seat, party rows,
