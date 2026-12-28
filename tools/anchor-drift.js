@@ -193,7 +193,8 @@ function holdRead(repo, busy, o) {
   const fil_open = open.filter(e => /^(Filigree 3 stuck unit|Filigree 4 punch c)/.test(e.title)).map(e => e.title)
   const data_open = open.filter(e => e.title.startsWith('Filigree data —')).map(e => {   // filigree-2-plan writes title-only lines: a line naming no file counts as writing all three
     const hit = ANCHOR_DATA.filter(f => e.body.includes(f.endsWith('index.html') ? f : path.basename(f))), r21 = R21_RE.test(e.body)
-    return {title: e.title, files: hit.length || r21 ? hit : ANCHOR_DATA, named: hit.length > 0, r21}
+    const none = !hit.length && /Anchor data: none\b/.test(e.body)   // a central line that states it writes none of the three; naming one still wins
+    return {title: e.title, files: hit.length || r21 || none ? hit : ANCHOR_DATA, named: hit.length > 0, r21, none}
   })
   let item = null
   if (o.item !== undefined) {
@@ -952,6 +953,8 @@ function selfTest(REPO) {
       const PT = P + '- [ ] **Filigree data — traced roads**\n', TT = 'Filigree data — traced roads'
       put(d, 'POLISH.md', PT); const t3 = H('Anchor 3'), t7t = H('Anchor 7t'); put(d, 'POLISH.md', P)
       add('--hold: a title-only Filigree data line (filigree-2-plan format) holds every anchor-data item, never a tool-only one', t3.held && t3.why.some(x => x.includes(TT) && /names no file/.test(x)) && !t7t.held && same(t3.filigree.data_open[0].files, ANCHOR_DATA) && t3.filigree.data_open[0].named === false, t3.why.join('; ') + ' | ' + t7t.why.join('; '))
+      put(d, 'POLISH.md', P + '- [ ] **Filigree data — a sim-only fix** — Anchor data: none.\n- [ ] **Filigree data — a stated anchor write** — Anchor data: none, but writes city-anchors.json\n'); const z3 = H('Anchor 3'), z2 = H(); put(d, 'POLISH.md', P)
+      add('--hold: "Anchor data: none" frees a data line naming no file; a line naming one still holds', !z2.filigree.data_open[0].files.length && z2.filigree.data_open[0].none && !z2.why.some(x => /a sim-only fix/.test(x)) && z3.why.some(x => /a stated anchor write/.test(x)) && !z3.why.some(x => /a sim-only fix/.test(x)), z2.why.join('; ') + ' | ' + z3.why.join('; '))
       put(d, 'POLISH.md', ''); const e0 = H(); put(d, 'POLISH.md', '# POLISH\n\nnothing here\n'); const e1 = H(); put(d, 'POLISH.md', P)
       add('--hold: an empty or entry-less POLISH.md holds', e0.held && e1.held && e0.why.some(x => /no checklist entries/.test(x)), e0.why.join('; '))
       put(d, 'POLISH.md', P.replace('- [ ] **Anchor 3 · Rings (anchor data)** — x\n', '')); const mi = H('Anchor 3'), mo = H('Anchor 7'); put(d, 'POLISH.md', P)

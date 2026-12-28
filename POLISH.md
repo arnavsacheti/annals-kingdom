@@ -1188,7 +1188,9 @@ Agents never run git.
   Owner answers 2026-12-28 (docs/research/sus-gimilin.owner.json): canon spelling Sūs Gimīlīn (fix
   minor-regions.geojson's 'Sūs Gimilīn'); RAISE A REAL MOUNTAIN in the sim heightfield, about 1,200 m and snow-capped,
   summit near atlas px (1600,1735) at the south-west end of the lettering; its own item, soon. Closed when "Sūs Gimīlīn ·
-  raise the mountain" is checked and the bible/spec name its real summit.
+  raise the mountain" is checked and the bible/spec name its real summit. Anchor data: none (the work is the sim
+  heightfield and index.html, minor-regions.geojson, the offline manifests and the filigree bible/spec; central note
+  2026-12-28).
 - [x] **Filigree bible — apply the owed items (central)** — the 25 items (22 bible, 3 workflow text; the POLISH count of 21 predates Job 2's later fix rounds) sheet-spec §20 records as owed to the
   density bible and to Job 2's fixed /hook and /capture text (owner answer "spec leads, bible follows"): one
   Filigree 1 amendment run (scratch copy with `amend`) that re-runs the blank-hex gate, then the /hook and
