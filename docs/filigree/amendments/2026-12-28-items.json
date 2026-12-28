@@ -1,0 +1,1467 @@
+{
+  "about": "Owed density-bible amendments (sheet-spec.md section 20 \"Owed to the bible\" 1-22 plus mirrors and bookkeeping), for the filigree-1 amend copy. ops apply in order; md/json replace ops need exactly one hit of old at application time; {{DATE}} is args.date.",
+  "base": {
+    "md": "c28d83c7648d58e193463f9e7f53bd0e535936a48bd6b0ad00649d85dff3124d",
+    "json": "87df9f4a3a1f8be2a3790332032409f0151df1662c7e50d97ceb81906a531cee"
+  },
+  "json_format": "JSON.stringify(obj, null, 1), no trailing newline",
+  "items": [
+    {
+      "id": "B00",
+      "source": "filigree-1 RULE (stamp the date into every artifact)",
+      "kind": "bookkeeping",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "md line 3 \"Date: 2026-12-26.\"; json /date",
+      "change": "re-stamp the run date",
+      "new_text": "Date: {{DATE}}.",
+      "ops": [
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Date: 2026-12-26. Job 1",
+          "new": "Date: {{DATE}}. Job 1"
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "date"
+          ],
+          "expect": "2026-12-26",
+          "value": "{{DATE}}"
+        }
+      ]
+    },
+    {
+      "id": "B01",
+      "source": "sheet-spec.md §20 Owed to the bible 1 (also §10.2 l.1163 cache-first note, §10.7 l.1491, §20 s04 items 7)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "md ## Phone table row FM12 (l.606); json /phone/criteria[id=FM12]/text",
+      "change": "FM12 gains the Elder Chart tile and tidings exceptions; table-pack membership only while the toggle is on",
+      "new_text": "The atlas worker can then keep it cache-first, except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14). Filigree JSON follows the atlas data rule (no-cache with ETag revalidation), except the herald's tidings (notices/*.json), which sit outside data/, are kept by the R12 per-app keep and never in the table pack, except the committed sample notices/sample.json, which the table pack keeps while the toggle is on so the sample still shows offline (owner-answers.json `tidings_default`); filigree JSON joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included whether or not the Elder Chart is on, because the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the Elder Chart's tiles.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "phone",
+            "criteria",
+            {
+              "id": "FM12"
+            },
+            "text"
+          ],
+          "old": "The atlas worker can then keep it cache-first. Filigree JSON follows the atlas data rule (no-cache with ETag revalidation) and joins the chart kept for the table.",
+          "new": "The atlas worker can then keep it cache-first, except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14). Filigree JSON follows the atlas data rule (no-cache with ETag revalidation), except the herald's tidings (notices/*.json), which sit outside data/, are kept by the R12 per-app keep and never in the table pack, except the committed sample notices/sample.json, which the table pack keeps while the toggle is on so the sample still shows offline (owner-answers.json `tidings_default`); filigree JSON joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included whether or not the Elder Chart is on, because the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the Elder Chart's tiles."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "The atlas worker can then keep it cache-first. Filigree JSON follows the atlas data rule (no-cache with ETag revalidation) and joins the chart kept for the table.",
+          "new": "The atlas worker can then keep it cache-first, except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14). Filigree JSON follows the atlas data rule (no-cache with ETag revalidation), except the herald's tidings (notices/*.json), which sit outside data/, are kept by the R12 per-app keep and never in the table pack, except the committed sample notices/sample.json, which the table pack keeps while the toggle is on so the sample still shows offline (owner-answers.json `tidings_default`); filigree JSON joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included whether or not the Elder Chart is on, because the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the Elder Chart's tiles."
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "source": "sheet-spec.md §20 Owed to the bible 2 (S-s02-02, S-s02-22)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-47 (md l.529, json rules[id=B-47].text); B-42 sheets (md l.524, json rules[id=B-42].sheets); ## Per class rows old_survey/muster_day/shut_way (md l.129-131, json classes[id].rank/sheets/forbidden_on) and the rank intro (md l.108); ## Per sheet Country lines (md l.72-73)",
+      "change": "drop the Elder Chart exemption; old_survey 2/3/5, muster_day 2/3, shut_way 3 and forbidden on country",
+      "new_text": " The Elder Chart and the herald's tidings have no exemption: the Elder Chart's tiles and the tidings' bandit-held hatch keep rank 2, and the Elder Chart's names and ink and every tidings sign or stretch are rank 3, so nothing smaller than the one town stands on the country sheet.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-47"
+            },
+            "text"
+          ],
+          "old": " The Elder Chart's old names, while the reader has it on, are outside this rule (an opt-in overlay; its tiles and dead-road ink keep rank 2).",
+          "new": " The Elder Chart and the herald's tidings have no exemption: the Elder Chart's tiles and the tidings' bandit-held hatch keep rank 2, and the Elder Chart's names and ink and every tidings sign or stretch are rank 3, so nothing smaller than the one town stands on the country sheet."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": " The Elder Chart's old names, while the reader has it on, are outside this rule (an opt-in overlay; its tiles and dead-road ink keep rank 2).",
+          "new": " The Elder Chart and the herald's tidings have no exemption: the Elder Chart's tiles and the tidings' bandit-held hatch keep rank 2, and the Elder Chart's names and ink and every tidings sign or stretch are rank 3, so nothing smaller than the one town stands on the country sheet."
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "rules",
+            {
+              "id": "B-42"
+            },
+            "sheets"
+          ],
+          "expect": [
+            "country",
+            "region",
+            "valley",
+            "city"
+          ],
+          "value": [
+            "region",
+            "valley",
+            "city"
+          ]
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| B-42 | shut ways on top | must | country, region, valley, city |",
+          "new": "| B-42 | shut ways on top | must | region, valley, city |"
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "old_survey"
+            },
+            "rank"
+          ],
+          "expect": 2,
+          "value": [
+            2,
+            3,
+            5
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "muster_day"
+            },
+            "rank"
+          ],
+          "expect": 2,
+          "value": [
+            2,
+            3
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "shut_way"
+            },
+            "rank"
+          ],
+          "expect": 2,
+          "value": 3
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "shut_way"
+            },
+            "sheets"
+          ],
+          "expect": [
+            "country",
+            "region",
+            "valley",
+            "city"
+          ],
+          "value": [
+            "region",
+            "valley",
+            "city"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "shut_way"
+            },
+            "forbidden_on"
+          ],
+          "expect": [],
+          "value": [
+            "country"
+          ]
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `old_survey` | The Elder Chart | the Elder Chart (the chart of the elder days): names before the sack of Lepon (745 A.B.), dead roads, wood that grew back | 2 | B-40 | country, region, valley, city | (none) | data, print, mint |",
+          "new": "| `old_survey` | The Elder Chart | the Elder Chart (the chart of the elder days): names before the sack of Lepon (745 A.B.), dead roads, wood that grew back | 2/3/5 | B-40 | country, region, valley, city | (none) | data, print, mint |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `muster_day` | Muster day notice | muster days (cried among the herald's tidings) | 2 | B-41 | country, region, valley, city | (none) | sim, data |",
+          "new": "| `muster_day` | Muster day notice | muster days (cried among the herald's tidings) | 2/3 | B-41 | country, region, valley, city | (none) | sim, data |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `shut_way` | Shut way notice | shut ways (cried among the herald's tidings) | 2 | B-42 | country, region, valley, city | (none) | sim, data |",
+          "new": "| `shut_way` | Shut way notice | shut ways (cried among the herald's tidings) | 3 | B-42 | region, valley, city | country | sim, data |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Rank is the arrival order (B-27): 1-2 country, 3-4 region, 5-6 valley, 7 city texture (7.5), 8 city names (8.5), 9 never.",
+          "new": "Rank is the arrival order (B-27): 1-2 country, 3-4 region, 5-6 valley, 7 city texture (7.5), 8 city names (8.5), 9 never. A toggled stack class lists one rank per element: the Elder Chart's tiles 2, its old names and ink 3, a ruin hex's old name with the Elder Chart off 5; the tidings' bandit-held hatch 2, their signs and stretches 3 (B-47)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "`fog_wash`, `block_label`, `rest_pin`\n- Classes present: `principal_peak`, `relief_shade`, `coast_edge`, `river_line`, `road_rust`, `town_shield`, `old_survey`, `muster_day`, `shut_way`\n",
+          "new": "`fog_wash`, `block_label`, `rest_pin`, `shut_way`\n- Classes present: `principal_peak`, `relief_shade`, `coast_edge`, `river_line`, `road_rust`, `town_shield`, `old_survey`, `muster_day`\n"
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "source": "sheet-spec.md §20 Owed to the bible 3 (§4 l.87; §20 s11 item 8)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-44 (md l.526, json rules[id=B-44].text)",
+      "change": "keep the id sequence, add the pane note",
+      "new_text": "notices above everything; structure marks under halts and over ways. Pane note (this id sequence stays the order the Job 2 gate reads; the drawn stack follows the panes): names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-44"
+            },
+            "text"
+          ],
+          "old": "notices above everything; structure marks under halts and over ways.",
+          "new": "notices above everything; structure marks under halts and over ways. Pane note (this id sequence stays the order the Job 2 gate reads; the drawn stack follows the panes): names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "notices above everything; structure marks under halts and over ways. |",
+          "new": "notices above everything; structure marks under halts and over ways. Pane note (this id sequence stays the order the Job 2 gate reads; the drawn stack follows the panes): names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups. |"
+        }
+      ]
+    },
+    {
+      "id": "B03m",
+      "source": "mirror of B03 (not listed in §20)",
+      "kind": "mirror",
+      "target_file": "docs/filigree/density-bible.md",
+      "target_anchor": "## Fiction stack paragraph \"Paint and stack order (B-44): …\" (md l.184)",
+      "change": "the restatement of B-44 carries the same pane note",
+      "new_text": "notices above everything; structure marks under halts and over ways. Pane note (this id sequence stays the order the Job 2 gate reads; the drawn stack follows the panes): names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups.",
+      "ops": [
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "notices above everything; structure marks under halts and over ways. Notices load outside the release (B-43)",
+          "new": "notices above everything; structure marks under halts and over ways. Pane note (this id sequence stays the order the Job 2 gate reads; the drawn stack follows the panes): names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups. Notices load outside the release (B-43)"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "source": "sheet-spec.md §20 Owed to the bible 4 (§20 s01 item 2, l.2367)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-33 (md l.515, json rules[id=B-33].text); ## City grain closing paragraph (md l.226)",
+      "change": "the registered Epēshu plate numbers",
+      "new_text": "The grid becomes a textile between about z8.75 and z9.75 on the registered plate (59.1 chart px per atlas px; cityMaxZ 9.88; re-measured in slice C), so grain, arterial and void tests are read at fixed zooms (8, 9, 9.88), never once.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-33"
+            },
+            "text"
+          ],
+          "old": "(the grid becomes a textile between about z8.3 and z9.3)",
+          "new": "(on the registered plate, 59.1 chart px per atlas px, cityMaxZ 9.88, the grid becomes a textile between about z8.75 and z9.75, re-measured in slice C)"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "(the grid becomes a textile between about z8.3 and z9.3)",
+          "new": "(on the registered plate, 59.1 chart px per atlas px, cityMaxZ 9.88, the grid becomes a textile between about z8.75 and z9.75, re-measured in slice C)"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "The grid becomes a textile between about z8.3 and z9.3 on the shipped chart (80.77 chart px per atlas px; cityMaxZ 10.34), so grain, arterial and void tests are read at fixed zooms (8, 9, 10, 10.34), never once.",
+          "new": "The grid becomes a textile between about z8.75 and z9.75 on the registered plate (59.1 chart px per atlas px; cityMaxZ 9.88; re-measured in slice C), so grain, arterial and void tests are read at fixed zooms (8, 9, 9.88), never once."
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "source": "sheet-spec.md §20 Owed to the bible 5 (§16; §20 s06 item 5)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "## Prerequisites table rows + closing sentence (md l.469-477); json /prerequisites",
+      "change": "three data items queued (open); a fourth, Sūs Gimīlīn summit",
+      "new_text": "The four \"Filigree data\" items are queued directly above Filigree 3 (R21); Drāmūz and Hordon/Maeges close when Anchor 3 is checked, and no filigree job edits canon notes.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "prerequisites",
+            {
+              "item": "Filigree data — Aldorūs sea note (trait \"out of sight of the sea\" vs sea 77 px NE)"
+            },
+            "status"
+          ],
+          "expect": "missing",
+          "value": "open"
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "prerequisites",
+            {
+              "item": "Filigree data — Drāmūz marker 35 px off its anchor"
+            },
+            "status"
+          ],
+          "expect": "missing",
+          "value": "open"
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "prerequisites",
+            {
+              "item": "Filigree data — Hordon/Maeges anchor"
+            },
+            "status"
+          ],
+          "expect": "missing",
+          "value": "open"
+        },
+        {
+          "file": "json",
+          "op": "insert_after",
+          "path": [
+            "prerequisites"
+          ],
+          "after": {
+            "item": "Filigree data — Hordon/Maeges anchor"
+          },
+          "value": {
+            "item": "Filigree data — Sūs Gimīlīn summit (geojson spelling 'Sūs Gimilīn', 143 m summit of prominence 1.4 m against canon's greatest mountains, outline over a 316 m Aura-Hōth flank)",
+            "blocks": "F3-B",
+            "status": "open"
+          }
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| Filigree data — Aldorūs sea note (trait \"out of sight of the sea\" vs sea 77 px NE) | F3-B | missing |",
+          "new": "| Filigree data — Aldorūs sea note (trait \"out of sight of the sea\" vs sea 77 px NE) | F3-B | queued (open) |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| Filigree data — Drāmūz marker 35 px off its anchor | F3-B | missing |",
+          "new": "| Filigree data — Drāmūz marker 35 px off its anchor | F3-B | queued (open) |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| Filigree data — Hordon/Maeges anchor | F3-B | missing |",
+          "new": "| Filigree data — Hordon/Maeges anchor | F3-B | queued (open) |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| Filigree data — Hordon/Maeges anchor | F3-B | queued (open) |\n",
+          "new": "| Filigree data — Hordon/Maeges anchor | F3-B | queued (open) |\n| Filigree data — Sūs Gimīlīn summit (geojson spelling 'Sūs Gimilīn', 143 m summit of prominence 1.4 m against canon's greatest mountains, outline over a 316 m Aura-Hōth flank) | F3-B | queued (open) |\n"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "The three \"Filigree data\" items are not yet queued: they go directly above the filigree job they block, and no filigree job edits canon notes.",
+          "new": "The four \"Filigree data\" items are queued directly above Filigree 3 (R21); Drāmūz and Hordon/Maeges close when Anchor 3 is checked, and no filigree job edits canon notes."
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "source": "sheet-spec.md §20 Owed to the bible 6 (§6.7 l.451; sheet-spec.json /sheet_one/draft/b08_exemption)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-08 (md l.490, json rules[id=B-08].text)",
+      "change": "pre-mint proof exemption for the sheet-one drawing alone",
+      "new_text": "A height always sits beside a landform name or a triangle, never alone on a pin. One exemption, before the mint: the sheet spec's sheet-one drawing (its section 6.7, `/sheet_one/draft/b08_exemption`) is a planning proof that never ships, and draws each ridge and top's spot dot and bare numeral beside the reserved box of the name the mint will fill; the exemption covers that drawing and the Job 2 gate's reading of it only, and the map, the label bake and every capture keep this rule whole.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-08"
+            },
+            "text"
+          ],
+          "old": "A height always sits beside a landform name or a triangle, never alone on a pin.",
+          "new": "A height always sits beside a landform name or a triangle, never alone on a pin. One exemption, before the mint: the sheet spec's sheet-one drawing (its section 6.7, `/sheet_one/draft/b08_exemption`) is a planning proof that never ships, and draws each ridge and top's spot dot and bare numeral beside the reserved box of the name the mint will fill; the exemption covers that drawing and the Job 2 gate's reading of it only, and the map, the label bake and every capture keep this rule whole."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "A height always sits beside a landform name or a triangle, never alone on a pin.",
+          "new": "A height always sits beside a landform name or a triangle, never alone on a pin. One exemption, before the mint: the sheet spec's sheet-one drawing (its section 6.7, `/sheet_one/draft/b08_exemption`) is a planning proof that never ships, and draws each ridge and top's spot dot and bare numeral beside the reserved box of the name the mint will fill; the exemption covers that drawing and the Job 2 gate's reading of it only, and the map, the label bake and every capture keep this rule whole."
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "source": "sheet-spec.md §20 Owed to the bible 7 (§10.7; owner-answers.json tidings_default)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-43 (md l.525, json rules[id=B-43].text)",
+      "change": "the loading parenthesis",
+      "new_text": "(the hash param notices=<url>, or a local file import; with neither, the device keep, shown as last cried; with none of these and no device keep, the one committed fixed-seed sample)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-43"
+            },
+            "text"
+          ],
+          "old": "(a hash or URL param, a local file import, or a separately cached notices URL)",
+          "new": "(the hash param notices=<url>, or a local file import; with neither, the device keep, shown as last cried; with none of these and no device keep, the one committed fixed-seed sample)"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "(a hash or URL param, a local file import, or a separately cached notices URL)",
+          "new": "(the hash param notices=<url>, or a local file import; with neither, the device keep, shown as last cried; with none of these and no device keep, the one committed fixed-seed sample)"
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "source": "sheet-spec.md §20 Owed to the bible 8 (§9.5)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-37 (md l.519, json rules[id=B-37].text); ## City grain paragraph fog sentence (md l.226); fog_wash instance rule (md l.166, json classes[id=fog_wash].instance_rule)",
+      "change": "fog lies over paint only",
+      "new_text": "on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-37"
+            },
+            "text"
+          ],
+          "old": "on the city sheet it lies over built grain only, never over a name.",
+          "new": "on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "on the city sheet it lies over built grain only, never over a name.",
+          "new": "on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Fog lies over built grain only and never over a name.",
+          "new": "On the city sheet fog lies over paint only (built grain, park voids and water), never over a name or a printed badge."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "fog_wash"
+            },
+            "instance_rule"
+          ],
+          "old": "thinning on the city sheet; over built grain only, never over a name.",
+          "new": "thinning on the city sheet; on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "thinning on the city sheet; over built grain only, never over a name.",
+          "new": "thinning on the city sheet; on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge."
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "source": "sheet-spec.md §20 Owed to the bible 9 (§9.2, §12; §20 s03 item 1, s11 item 7)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-38 (md l.520, json rules[id=B-38].text); ## City grain table contour_hill gap cell (md l.224, json /city_grain/contour_hill/gap)",
+      "change": "clip city contour hills to the print land mask AND the chart coast",
+      "new_text": "smoothed, and clipped to land on both counts: the print's land/water mask and the chart's own coast (their intersection)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-38"
+            },
+            "text"
+          ],
+          "old": "smoothed, and clipped to the chart's own coast where the DEM shore disagrees with it.",
+          "new": "smoothed, and clipped to land on both counts: the print's land/water mask and the chart's own coast (their intersection)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "smoothed, and clipped to the chart's own coast where the DEM shore disagrees with it.",
+          "new": "smoothed, and clipped to land on both counts: the print's land/water mask and the chart's own coast (their intersection)."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "city_grain",
+            "contour_hill",
+            "gap"
+          ],
+          "old": "and a clip to the chart coast (",
+          "new": "and a clip to land on both counts: the print's land/water mask and the chart's own coast (their intersection; "
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "and a clip to the chart coast (",
+          "new": "and a clip to land on both counts: the print's land/water mask and the chart's own coast (their intersection; "
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "source": "sheet-spec.md §20 Owed to the bible 10 (§14; owner-answers.json week_plate)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-30 (md l.512, json rules[id=B-30].text)",
+      "change": "the week plate keeps its orientation ink",
+      "new_text": "which extends the shipped Roads & Waters plate with halts, shut ways and muster days, keeping the rust coast road, the traced river, the pooled shore and the Aldorūs shield for orientation.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-30"
+            },
+            "text"
+          ],
+          "old": "which extends the shipped Roads & Waters plate with halts, shut ways and muster days only.",
+          "new": "which extends the shipped Roads & Waters plate with halts, shut ways and muster days, keeping the rust coast road, the traced river, the pooled shore and the Aldorūs shield for orientation."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "which extends the shipped Roads & Waters plate with halts, shut ways and muster days only.",
+          "new": "which extends the shipped Roads & Waters plate with halts, shut ways and muster days, keeping the rust coast road, the traced river, the pooled shore and the Aldorūs shield for orientation."
+        }
+      ]
+    },
+    {
+      "id": "B11",
+      "source": "sheet-spec.md §20 Owed to the bible 11 (§10.2; §20 s04 item 5)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "## Phone row FM8 (md l.602); json /phone/criteria[id=FM8]/text",
+      "change": "the one on-map control",
+      "new_text": "Chrome: the filigree adds no floating control, except the Elder Chart's side-by-side handle (R14), drawn only while side by side is on.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "phone",
+            "criteria",
+            {
+              "id": "FM8"
+            },
+            "text"
+          ],
+          "old": "Chrome: the filigree adds no floating control.",
+          "new": "Chrome: the filigree adds no floating control, except the Elder Chart's side-by-side handle (R14), drawn only while side by side is on."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Chrome: the filigree adds no floating control.",
+          "new": "Chrome: the filigree adds no floating control, except the Elder Chart's side-by-side handle (R14), drawn only while side by side is on."
+        }
+      ]
+    },
+    {
+      "id": "B12",
+      "source": "sheet-spec.md §20 Owed to the bible 12 (§13; §20 s07 item 3)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-09 (md l.491, json rules[id=B-09].text), after the cellId definition",
+      "change": "the |pN key for further window-run peaks in one hex",
+      "new_text": "a further window-run peak in the same hex is keyed class|cellId|pN (p2, p3, …) in probe order, and the hex's highest cell keeps class|cellId",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-09"
+            },
+            "text"
+          ],
+          "old": "cellId = \"cx,cy\"; reserved words",
+          "new": "cellId = \"cx,cy\"; a further window-run peak in the same hex is keyed class|cellId|pN (p2, p3, …) in probe order, and the hex's highest cell keeps class|cellId; reserved words"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "cellId = \"cx,cy\"; reserved words",
+          "new": "cellId = \"cx,cy\"; a further window-run peak in the same hex is keyed class\\|cellId\\|pN (p2, p3, …) in probe order, and the hex's highest cell keeps class\\|cellId; reserved words"
+        }
+      ]
+    },
+    {
+      "id": "B21",
+      "source": "sheet-spec.md §20 Owed to the bible 21 (§13, sheet-spec.json /names/classes)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-09 (after B12), B-40 (md l.522), old_survey instance rule (md l.161, json classes[id=old_survey].instance_rule)",
+      "change": "the mint-only dead_road and regrown_wood keys",
+      "new_text": "dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-09"
+            },
+            "text"
+          ],
+          "old": "keeps class|cellId; reserved words",
+          "new": "keeps class|cellId; dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key; reserved words"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "keeps class\\|cellId; reserved words",
+          "new": "keeps class\\|cellId; dead roads and regrown wood are minted under the mint-only keys `dead_road\\|cx,cy` and `regrown_wood\\|cx,cy` (drawn as old_survey), beside the old name's `old_survey\\|cellId` key; reserved words"
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-40"
+            },
+            "text"
+          ],
+          "old": "build-gazetteer, prov invented).",
+          "new": "build-gazetteer, prov invented); dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "build-gazetteer, prov invented).",
+          "new": "build-gazetteer, prov invented); dead roads and regrown wood are minted under the mint-only keys `dead_road\\|cx,cy` and `regrown_wood\\|cx,cy` (drawn as old_survey), beside the old name's `old_survey\\|cellId` key."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "old_survey"
+            },
+            "instance_rule"
+          ],
+          "old": "over older lexicon forms, prov invented.",
+          "new": "over older lexicon forms, prov invented; dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "over older lexicon forms, prov invented.",
+          "new": "over older lexicon forms, prov invented; dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key."
+        }
+      ]
+    },
+    {
+      "id": "B13",
+      "source": "sheet-spec.md §20 Owed to the bible 13 (S-s01-09, R1)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "## Targets table row caravan_halt (md l.309) and Basis (md l.316); json /targets/per_view/region/caravan_halt",
+      "change": "band W caravan_halt target 0",
+      "new_text": "the Epēshu harbour (two sea-lane ends, both inside the capital's 26 atlas px footprint, where the town is the waystation, so band W's caravan_halt target is 0)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "targets",
+            "per_view",
+            "region",
+            "caravan_halt"
+          ],
+          "expect": 1,
+          "value": 0
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `caravan_halt` | 1 | - |",
+          "new": "| `caravan_halt` | 0 | - |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "and the Epēshu harbour (two sea-lane ends).",
+          "new": "and the Epēshu harbour (two sea-lane ends, both inside the capital's 26 atlas px footprint, where the town is the waystation, so band W's caravan_halt target is 0)."
+        }
+      ]
+    },
+    {
+      "id": "B14",
+      "source": "sheet-spec.md §20 Owed to the bible 14 (§5, S-s02-20, S-s02-21)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "## Per sheet Valley/City \"Classes forbidden here\" (md l.92, l.102); ## Per class rows (md l.121-135); json classes[id].forbidden_on; B-25 (md l.507, json rules[id=B-25].text)",
+      "change": "city refuses blazed_path, caravan_halt, town_shield, cover_wash, reserve_wash; valley refuses built_grain, park_void, arterial outside a painted footprint; B-25 narrowed",
+      "new_text": "elsewhere on the valley sheet it may still be drawn.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "blazed_path"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country",
+            "region"
+          ],
+          "value": [
+            "country",
+            "region",
+            "city"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "caravan_halt"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country"
+          ],
+          "value": [
+            "country",
+            "city"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "town_shield"
+            },
+            "forbidden_on"
+          ],
+          "expect": [],
+          "value": [
+            "city"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "cover_wash"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country",
+            "region"
+          ],
+          "value": [
+            "country",
+            "region",
+            "city"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "reserve_wash"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country"
+          ],
+          "value": [
+            "country",
+            "city"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "built_grain"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country",
+            "region"
+          ],
+          "value": [
+            "country",
+            "region",
+            "valley"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "park_void"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country",
+            "region"
+          ],
+          "value": [
+            "country",
+            "region",
+            "valley"
+          ]
+        },
+        {
+          "file": "json",
+          "op": "set",
+          "path": [
+            "classes",
+            {
+              "id": "arterial"
+            },
+            "forbidden_on"
+          ],
+          "expect": [
+            "country",
+            "region"
+          ],
+          "value": [
+            "country",
+            "region",
+            "valley"
+          ]
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `blazed_path` | Blazed path | blazed paths: cairned ways, drove-tracks, shrine-paths | 5 | B-17 | valley | country, region | sim, mint |",
+          "new": "| `blazed_path` | Blazed path | blazed paths: cairned ways, drove-tracks, shrine-paths | 5 | B-17 | valley | country, region, city | sim, mint |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `caravan_halt` | Caravan halt / waystation | caravan halts and waystations: fords, ferry stairs, cog landings, beacon posts | 4 | B-18 | region, valley | country | data, sim, mint |",
+          "new": "| `caravan_halt` | Caravan halt / waystation | caravan halts and waystations: fords, ferry stairs, cog landings, beacon posts | 4 | B-18 | region, valley | country, city | data, sim, mint |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `town_shield` | River-town shield | the shield of the river town, its waystation's sign | 1 | B-20 | country, region, valley | (none) | data |",
+          "new": "| `town_shield` | River-town shield | the shield of the river town, its waystation's sign | 1 | B-20 | country, region, valley | city | data |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `cover_wash` | Cover wash | the cover: wood, tilth, meadow, marsh, sand, rock | 5 | B-25 | valley | country, region | sim |",
+          "new": "| `cover_wash` | Cover wash | the cover: wood, tilth, meadow, marsh, sand, rock | 5 | B-25 | valley | country, region, city | sim |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `reserve_wash` | Reserve wash and name | reserves: a Kembar's grove, the crown's chase, the commons | 4 | B-24 | region, valley | country | sim, mint |",
+          "new": "| `reserve_wash` | Reserve wash and name | reserves: a Kembar's grove, the crown's chase, the commons | 4 | B-24 | region, valley | country, city | sim, mint |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `built_grain` | Built grain | built grain, rose-brown | 7 | B-33 | city | country, region | data |",
+          "new": "| `built_grain` | Built grain | built grain, rose-brown | 7 | B-33 | city | country, region, valley | data |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `park_void` | Park void | gardens and groves (green voids) | 7 | B-35 | city | country, region | data |",
+          "new": "| `park_void` | Park void | gardens and groves (green voids) | 7 | B-35 | city | country, region, valley | data |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "| `arterial` | Arterial (ocher) | the great streets, in ocher | 7 | B-36 | city | country, region | data |",
+          "new": "| `arterial` | Arterial (ocher) | the great streets, in ocher | 7 | B-36 | city | country, region, valley | data |"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "- Classes forbidden here: `block_label`, `rest_pin`\n",
+          "new": "- Classes forbidden here: `built_grain`, `park_void`, `arterial` (outside a painted footprint, B-54), `block_label`, `rest_pin`\n"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "- Classes forbidden here: `homestead`, `structure`, `block_label`, `rest_pin`\n",
+          "new": "- Classes forbidden here: `blazed_path`, `caravan_halt`, `town_shield`, `homestead`, `structure`, `cover_wash`, `reserve_wash`, `block_label`, `rest_pin`\n"
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-25"
+            },
+            "text"
+          ],
+          "old": "elsewhere it may still be drawn.",
+          "new": "elsewhere on the valley sheet it may still be drawn."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "elsewhere it may still be drawn.",
+          "new": "elsewhere on the valley sheet it may still be drawn."
+        }
+      ]
+    },
+    {
+      "id": "B14m",
+      "source": "mirror of B14 (not listed in §20; critic F6)",
+      "kind": "mirror",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-20 (md l.502, json rules[id=B-20].text); town_shield instance rule (md l.154, json classes[id=town_shield].instance_rule)",
+      "change": "B-20 and the town_shield instance rule stop at the valley sheet, matching town_shield.forbidden_on [city] and B-20.sheets",
+      "new_text": "from the country sheet down to the valley sheet (refused on the city sheet): its waystation's sign.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-20"
+            },
+            "text"
+          ],
+          "old": "from the country sheet down: its waystation's sign.",
+          "new": "from the country sheet down to the valley sheet (refused on the city sheet): its waystation's sign."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "from the country sheet down: its waystation's sign.",
+          "new": "from the country sheet down to the valley sheet (refused on the city sheet): its waystation's sign."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "town_shield"
+            },
+            "instance_rule"
+          ],
+          "old": "exactly one on every filigree sheet from the country sheet down; no",
+          "new": "exactly one on every filigree sheet from the country sheet down to the valley sheet (refused on the city sheet); no"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "exactly one on every filigree sheet from the country sheet down; no",
+          "new": "exactly one on every filigree sheet from the country sheet down to the valley sheet (refused on the city sheet); no"
+        }
+      ]
+    },
+    {
+      "id": "B15",
+      "source": "sheet-spec.md §20 Owed to the bible 15 (§8.4-8.5)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-29 (md l.511, json rules[id=B-29].text)",
+      "change": "the label pass is an offline bake per pointer profile",
+      "new_text": "one ranked, greedy pass in CSS px, baked offline by tools/filigree-labels.js over every lettered instance in the DEM window, once for the fine and once for the coarse profile, highest rank first, with a minimum gap per profile (sheet spec sections 8.4-8.5)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-29"
+            },
+            "text"
+          ],
+          "old": "one ranked, greedy pass in CSS px over the live map container, highest rank first, with a minimum gap per viewport (a Job 2 setting in CSS px for each viewport profile)",
+          "new": "one ranked, greedy pass in CSS px, baked offline by tools/filigree-labels.js over every lettered instance in the DEM window, once for the fine and once for the coarse profile, highest rank first, with a minimum gap per profile (sheet spec sections 8.4-8.5)"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "one ranked, greedy pass in CSS px over the live map container, highest rank first, with a minimum gap per viewport (a Job 2 setting in CSS px for each viewport profile)",
+          "new": "one ranked, greedy pass in CSS px, baked offline by tools/filigree-labels.js over every lettered instance in the DEM window, once for the fine and once for the coarse profile, highest rank first, with a minimum gap per profile (sheet spec sections 8.4-8.5)"
+        }
+      ]
+    },
+    {
+      "id": "B16",
+      "source": "sheet-spec.md §20 Owed to the bible 16 (§10.7)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-41 (md l.523, json rules[id=B-41].text); ## Fiction stack notices sentence (md l.184)",
+      "change": "the notice fields",
+      "new_text": "a start in A.B. days, an end in A.B. days or null (until further word), a place or none (geom null: Tamar's dark hour), and an in-fiction voice",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-41"
+            },
+            "text"
+          ],
+          "old": "Each notice carries a place, a start and an end in A.B. days and an in-fiction voice",
+          "new": "Each notice carries a start in A.B. days, an end in A.B. days or null (until further word), a place or none (geom null: Tamar's dark hour), and an in-fiction voice"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Each notice carries a place, a start and an end in A.B. days and an in-fiction voice",
+          "new": "Each notice carries a start in A.B. days, an end in A.B. days or null (until further word), a place or none (geom null: Tamar's dark hour), and an in-fiction voice"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "with a place, a start and an end in A.B. days and an in-fiction voice (the levy-master's board",
+          "new": "with a start in A.B. days, an end in A.B. days or null (until further word), a place or none (geom null: Tamar's dark hour), and an in-fiction voice (the levy-master's board"
+        }
+      ]
+    },
+    {
+      "id": "B16m",
+      "source": "mirror of B16 (not listed in §20)",
+      "kind": "mirror",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "muster_day instance rule (md l.162, json classes[id=muster_day].instance_rule)",
+      "change": "the instance rule's field list follows B-41",
+      "new_text": "{start in A.B. days, end in A.B. days or null, place or none, voice}",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "muster_day"
+            },
+            "instance_rule"
+          ],
+          "old": "{place, start, end in A.B. days, voice}",
+          "new": "{start in A.B. days, end in A.B. days or null, place or none, voice}"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "{place, start, end in A.B. days, voice}",
+          "new": "{start in A.B. days, end in A.B. days or null, place or none, voice}"
+        }
+      ]
+    },
+    {
+      "id": "B17",
+      "source": "sheet-spec.md §20 Owed to the bible 17 (§8.6)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-56 (md l.538, json rules[id=B-56].text)",
+      "change": "two knockout exceptions",
+      "new_text": "overlay lines are knocked out under overlay labels only, except the rust coast road (B-16, unbroken) and the tidings marks, which steer names by crossing cost instead.",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-56"
+            },
+            "text"
+          ],
+          "old": "overlay lines are knocked out under overlay labels only.",
+          "new": "overlay lines are knocked out under overlay labels only, except the rust coast road (B-16, unbroken) and the tidings marks, which steer names by crossing cost instead."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "overlay lines are knocked out under overlay labels only.",
+          "new": "overlay lines are knocked out under overlay labels only, except the rust coast road (B-16, unbroken) and the tidings marks, which steer names by crossing cost instead."
+        }
+      ]
+    },
+    {
+      "id": "B18",
+      "source": "sheet-spec.md §20 Owed to the bible 18 (§12; §20 s06 item 10, s11 item 10)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-60 (md l.542, json rules[id=B-60].text)",
+      "change": "the one writer of derived heights",
+      "new_text": "in the repository or in any scratch or temp folder, except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json; a value needed again",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-60"
+            },
+            "text"
+          ],
+          "old": "in the repository or in any scratch or temp folder; a value needed again",
+          "new": "in the repository or in any scratch or temp folder, except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json; a value needed again"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "in the repository or in any scratch or temp folder; a value needed again",
+          "new": "in the repository or in any scratch or temp folder, except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json; a value needed again"
+        }
+      ]
+    },
+    {
+      "id": "B18m",
+      "source": "mirror of B18 (not listed in §20; critic F5)",
+      "kind": "mirror",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "### Ridge data (B-60) paragraph (md l.320); landform_name instance rule (md l.144, json classes[id=landform_name].instance_rule)",
+      "change": "the restatements of B-60 name its one writer",
+      "new_text": "DEM probe output is read from stdout only, never written to a file, except the derived heights tools/filigree-bake.js writes (B-60).",
+      "ops": [
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "and DEM probe output is read from stdout only, never written to a file. cell =",
+          "new": "and DEM probe output is read from stdout only, never written to a file, except the derived heights tools/filigree-bake.js writes (B-60). cell ="
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "landform_name"
+            },
+            "instance_rule"
+          ],
+          "old": "DEM probe output is read from stdout only and never written to a file (B-60).",
+          "new": "DEM probe output is read from stdout only and never written to a file, except the derived heights tools/filigree-bake.js writes (B-60)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "DEM probe output is read from stdout only and never written to a file (B-60).",
+          "new": "DEM probe output is read from stdout only and never written to a file, except the derived heights tools/filigree-bake.js writes (B-60)."
+        }
+      ]
+    },
+    {
+      "id": "B19",
+      "source": "sheet-spec.md §20 Owed to the bible 19 (§19 item 3)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-33, B-35, B-36 (md l.515, 517, 518; json rules[id].text)",
+      "change": "seeded-plan clauses marked held for the owner",
+      "new_text": "held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-33"
+            },
+            "text"
+          ],
+          "old": "Grain comes from the painted chart or the seeded plan, never from labels.",
+          "new": "Grain comes from the painted chart, never from labels; grain from the seeded plan is held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Grain comes from the painted chart or the seeded plan, never from labels.",
+          "new": "Grain comes from the painted chart, never from labels; grain from the seeded plan is held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-35"
+            },
+            "text"
+          ],
+          "old": "Generated plans have no park primitive, so one is new machinery.",
+          "new": "Generated plans have no park primitive; one would be new machinery, held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "Generated plans have no park primitive, so one is new machinery.",
+          "new": "Generated plans have no park primitive; one would be new machinery, held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-36"
+            },
+            "text"
+          ],
+          "old": "The chart's arterial is slate and the seeded plans' roads are all cream, so ocher is a new colour channel, not a recolour.",
+          "new": "The chart's arterial is slate, so ocher is a new colour channel, not a recolour; the ocher channel over the seeded plans' cream roads is held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "The chart's arterial is slate and the seeded plans' roads are all cream, so ocher is a new colour channel, not a recolour.",
+          "new": "The chart's arterial is slate, so ocher is a new colour channel, not a recolour; the ocher channel over the seeded plans' cream roads is held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`)."
+        }
+      ]
+    },
+    {
+      "id": "B19m",
+      "source": "mirror of B19 (not listed in §20)",
+      "kind": "mirror",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "built_grain and park_void instance rules (md l.170-171; json classes[id].instance_rule)",
+      "change": "the instance rules mark the seeded-plan branch held",
+      "new_text": "(held for the owner, B-46)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "built_grain"
+            },
+            "instance_rule"
+          ],
+          "old": "or the seeded plan's buildings",
+          "new": "or the seeded plan's buildings (held for the owner, B-46)"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "or the seeded plan's buildings",
+          "new": "or the seeded plan's buildings (held for the owner, B-46)"
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "classes",
+            {
+              "id": "park_void"
+            },
+            "instance_rule"
+          ],
+          "old": "or a new park primitive in seeded plans;",
+          "new": "or a new park primitive in seeded plans (held for the owner, B-46);"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "or a new park primitive in seeded plans;",
+          "new": "or a new park primitive in seeded plans (held for the owner, B-46);"
+        }
+      ]
+    },
+    {
+      "id": "B20",
+      "source": "sheet-spec.md §20 Owed to the bible 20 (§9.2 item 3, §17 item 1, §19 item 4)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-35 (md l.517, json rules[id=B-35].text)",
+      "change": "one temple lawn",
+      "new_text": "the temple lawn (chart point 5; point 6 has no lawn)",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-35"
+            },
+            "text"
+          ],
+          "old": "the temple lawns)",
+          "new": "the temple lawn (chart point 5; point 6 has no lawn))"
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "the temple lawns)",
+          "new": "the temple lawn (chart point 5; point 6 has no lawn))"
+        }
+      ]
+    },
+    {
+      "id": "B22",
+      "source": "sheet-spec.md §20 Owed to the bible 22 (§8.7; owner-answers.json region_town_names)",
+      "kind": "bible",
+      "target_file": "docs/filigree/density-bible.md + density-bible.json",
+      "target_anchor": "B-19 (md l.501) and B-47 (md l.529, after B02); json rules[id].text",
+      "change": "print-lettered towns on the region sheet",
+      "new_text": "on the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5",
+      "ops": [
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-19"
+            },
+            "text"
+          ],
+          "old": "A ruin is named as a settlement.",
+          "new": "A ruin is named as a settlement. On the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5 (owner-answers.json `region_town_names`)."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "A ruin is named as a settlement.",
+          "new": "A ruin is named as a settlement. On the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5 (owner-answers.json `region_town_names`)."
+        },
+        {
+          "file": "json",
+          "op": "replace",
+          "path": [
+            "rules",
+            {
+              "id": "B-47"
+            },
+            "text"
+          ],
+          "old": "so nothing smaller than the one town stands on the country sheet.",
+          "new": "so nothing smaller than the one town stands on the country sheet. Beyond this sheet the print keeps its towns: on the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5."
+        },
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "so nothing smaller than the one town stands on the country sheet.",
+          "new": "so nothing smaller than the one town stands on the country sheet. Beyond this sheet the print keeps its towns: on the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5."
+        }
+      ]
+    },
+    {
+      "id": "B23",
+      "source": "precedent: the 2026-12-26 amendment bullet under ## Provenance",
+      "kind": "bookkeeping",
+      "target_file": "docs/filigree/density-bible.md",
+      "target_anchor": "## Provenance, new first bullet (before \"- Amended 2026-12-26\")",
+      "change": "record the amendment",
+      "new_text": "- Amended {{DATE}} (central amendment run after Filigree 2 passed and Street 2 finished; no re-integration and no new research: the research files q01-q18 re-hash to the ledger; the blank-hex test re-run on the amended bible; a follow-up round, if any, patched wording only): the twenty-two items the sheet spec's section 20 records as owed to the bible, applied as worded there (owner-answers.json `spec_vs_bible`: the spec leads, the bible follows). Rule ids, class ids, ground classes, the ten ground tests, every six and every governing rule are unchanged, and every fixture hex keeps its agreed ground class (the gate's G1.12, checked after every round). (1) FM12: Elder Chart tiles (`?e=`) kept only through keepPack while the Elder Chart is on; the tidings outside data/ under the R12 per-app keep, the committed sample kept by the table pack while the toggle is on; filigree JSON joins the table pack only while the toggle is on, `filigree-elder.json` included. (2) B-47: amendment (12) of 2026-12-26 withdrawn; the Elder Chart's names and ink and every tidings sign or stretch are rank 3, its tiles and the bandit-held hatch rank 2; `old_survey` 2/3/5, `muster_day` 2/3, `shut_way` 3 and refused on the country sheet (B-42). (3) B-44 and ## Fiction stack: a pane note beside the unchanged id sequence. (4) B-33 and ## City grain: the registered plate (59.1 chart px per atlas px, cityMaxZ 9.88, tests at z 8, 9 and 9.88, textile about z 8.75 to 9.75). (5) ## Prerequisites: the Filigree data items queued, a fourth added (Sūs Gimīlīn summit). (6) B-08: the pre-mint proof exemption for the sheet-one drawing alone. (7) B-43: the loading order (hash, file, device keep, committed sample). (8) B-37, ## City grain and `fog_wash`: fog over paint only, never over a name or a printed badge. (9) B-38 and the contour_hill gap: clipped to land on both counts. (10) B-30: the week plate keeps the rust coast road, the traced river, the pooled shore and the Aldorūs shield. (11) FM8: the Elder Chart's side-by-side handle. (12) B-09: the class|cellId|pN key. (13) ## Targets: band W caravan_halt 0. (14) The city and valley forbidden lists; B-25 narrowed to the valley sheet; B-20 and `town_shield` stop at the valley sheet. (15) B-29: the label pass baked offline per pointer profile. (16) B-41, ## Fiction stack and `muster_day`: the notice fields. (17) B-56: the rust coast road and the tidings marks are not knocked out. (18) B-60: tools/filigree-bake.js writes the derived heights; ### Ridge data and `landform_name` point to it. (19) B-33, B-35, B-36, `built_grain` and `park_void`: seeded-plan clauses held for the owner. (20) B-35: one temple lawn. (21) B-09, B-40 and `old_survey`: the dead_road and regrown_wood mint keys. (22) B-19 and B-47: a print-lettered town takes its overlay name from z 5.",
+      "ops": [
+        {
+          "file": "md",
+          "op": "replace",
+          "old": "## Provenance\n\n- Amended 2026-12-26 (",
+          "new": "## Provenance\n\n- Amended {{DATE}} (central amendment run after Filigree 2 passed and Street 2 finished; no re-integration and no new research: the research files q01-q18 re-hash to the ledger; the blank-hex test re-run on the amended bible; a follow-up round, if any, patched wording only): the twenty-two items the sheet spec's section 20 records as owed to the bible, applied as worded there (owner-answers.json `spec_vs_bible`: the spec leads, the bible follows). Rule ids, class ids, ground classes, the ten ground tests, every six and every governing rule are unchanged, and every fixture hex keeps its agreed ground class (the gate's G1.12, checked after every round). (1) FM12: Elder Chart tiles (`?e=`) kept only through keepPack while the Elder Chart is on; the tidings outside data/ under the R12 per-app keep, the committed sample kept by the table pack while the toggle is on; filigree JSON joins the table pack only while the toggle is on, `filigree-elder.json` included. (2) B-47: amendment (12) of 2026-12-26 withdrawn; the Elder Chart's names and ink and every tidings sign or stretch are rank 3, its tiles and the bandit-held hatch rank 2; `old_survey` 2/3/5, `muster_day` 2/3, `shut_way` 3 and refused on the country sheet (B-42). (3) B-44 and ## Fiction stack: a pane note beside the unchanged id sequence. (4) B-33 and ## City grain: the registered plate (59.1 chart px per atlas px, cityMaxZ 9.88, tests at z 8, 9 and 9.88, textile about z 8.75 to 9.75). (5) ## Prerequisites: the Filigree data items queued, a fourth added (Sūs Gimīlīn summit). (6) B-08: the pre-mint proof exemption for the sheet-one drawing alone. (7) B-43: the loading order (hash, file, device keep, committed sample). (8) B-37, ## City grain and `fog_wash`: fog over paint only, never over a name or a printed badge. (9) B-38 and the contour_hill gap: clipped to land on both counts. (10) B-30: the week plate keeps the rust coast road, the traced river, the pooled shore and the Aldorūs shield. (11) FM8: the Elder Chart's side-by-side handle. (12) B-09: the class|cellId|pN key. (13) ## Targets: band W caravan_halt 0. (14) The city and valley forbidden lists; B-25 narrowed to the valley sheet; B-20 and `town_shield` stop at the valley sheet. (15) B-29: the label pass baked offline per pointer profile. (16) B-41, ## Fiction stack and `muster_day`: the notice fields. (17) B-56: the rust coast road and the tidings marks are not knocked out. (18) B-60: tools/filigree-bake.js writes the derived heights; ### Ridge data and `landform_name` point to it. (19) B-33, B-35, B-36, `built_grain` and `park_void`: seeded-plan clauses held for the owner. (20) B-35: one temple lawn. (21) B-09, B-40 and `old_survey`: the dead_road and regrown_wood mint keys. (22) B-19 and B-47: a print-lettered town takes its overlay name from z 5.\n- Amended 2026-12-26 ("
+        }
+      ]
+    }
+  ]
+}

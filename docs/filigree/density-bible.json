@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-28",
  "ground": {
   "window": [
    1060,
@@ -17,7 +17,7 @@
  "rules": [
   {
    "id": "B-01",
-   "text": "One hex is one z7 tile of 32 atlas px: cell (cx,cy) covers [32cx,32cx+32) x [32cy,32cy+32) and its centre is (32cx+16, 32cy+16) (R17). A hex is read at the valley sheet. Every DEM reading uses the committed read-only probe tools/filigree-dem.js on the raw EPESHU_HF decode (h = (R*256+G)/32 - 300 m), never the sim's carved W.H: --at x,y gives the containing cell (null outside the window), --bbox x0,y0,x1,y1 gives land_frac, hmin, hmax and peaks over the cells whose centre lies in the half-open box. A print ref names a pixel of the hex crop (gates/hexes.json: atlas x = crop.x0 + px/scale, atlas y = crop.y0 + py/scale).",
+   "text": "One hex is one z7 tile of 32 atlas px: cell (cx,cy) covers [32cx,32cx+32) x [32cy,32cy+32) and its centre is (32cx+16, 32cy+16) (R17). A hex is read at the valley sheet. Every DEM reading uses the committed read-only probe tools/filigree-dem.js on the raw EPESHU_HF decode (h = (R*256+G)/32 - 300 m), never the sim's carved W.H: --at x,y gives the containing cell (null outside the window), --bbox x0,y0,x1,y1 gives land_frac, hmin, hmax and peaks over the cells whose centre lies in the half-open box. A print ref print:<hex>@px,py names a pixel of the delivered hex crop gates/hex/<id>.jpg as delivered (384 x 384 px at crop.scale 4, origin top left, so one crop px is a quarter of an atlas px): atlas x = crop.x0 + px/scale, atlas y = crop.y0 + py/scale (gates/hexes.json). That file is the only surface a print ref is read from: never an enlarged, resampled, sharpened, annotated or re-saved copy of it and never another cut of the print, and no image derived from it is written anywhere. Ink the delivered crop cannot place to within 2 atlas px (8 crop px), because it is faint, broken by lettering or lost in the JPEG, is not a print source: the print branch is dropped (B-05).",
    "kind": "source",
    "sheets": [
     "country",
@@ -84,7 +84,7 @@
   },
   {
    "id": "B-05",
-   "text": "The blank-hex rule: before a land hex inside the window may be empty, each of the six classes its ground class names (ground_classes.<id>.six) stands on it as an instance whose source sits where the instance does, inside the hex (bbox +-16 px): dem at the instance's own cell, data whose own coordinates lie in the hex (chart POIs count at their city's anchor), print ink at the instance, a mint keyed to the hex (mint:<class>:<hex>), or a named sim hook (sim:<literal>). The six are the classes plates two and three delete: omission is the crime. B-05 is the umbrella of every six and is implied by the ground class: it is never cited on an item, and neither are the six (ground_classes.<id>.six) or the ground test; each item cites only its class's one governing rule (B-58). The six is exactly six items; lines and marks placed by their own rules are drawn in addition and never join or replace a member (B-59).",
+   "text": "The blank-hex rule: before a land hex inside the window may be empty, each of the six classes its ground class names (ground_classes.<id>.six) stands on it as an instance whose source sits where the instance does, inside the hex (bbox +-16 px): dem at the instance's own cell, data whose own coordinates lie in the hex (chart POIs count at their city's anchor), print ink at the instance (read off the delivered crop alone, B-01), a mint keyed to the hex (mint:<class>:<hex>), or a named sim hook (sim:<literal>). The six are the classes plates two and three delete: omission is the crime. B-05 is the umbrella of every six and is implied by the ground class: it is never cited on an item, and neither are the six (ground_classes.<id>.six) or the ground test; each item cites only its class's one governing rule (B-58). The six is exactly six items; lines and marks placed by their own rules are drawn in addition and never join or replace a member (B-59). A mint:<class>:<hex> ref is checked by its class alone (B-09): the class lists source kind mint and its instance_rule states the mint key; no per-hex key is listed anywhere, and none is needed. Source order: a class that lists both dem and print takes dem first, because the probe (--at, --bbox) decides it mechanically; a print ref stands only when no DEM cell in the hex meets the class's instance test. Ink the delivered crop cannot place to within 2 atlas px drops the print branch (B-01): the item takes the class's next listed kind that holds on the hex, and when none holds it is named all the same and recorded as unresolvable ink, ref print:<hex>@unresolved, which resolves nowhere; it is never given a guessed pixel. The printed dotted road (road_rust, B-16) is never read to fill blazed_path or any other member of a six.",
    "kind": "must",
    "sheets": [
     "valley"
@@ -139,7 +139,7 @@
   },
   {
    "id": "B-08",
-   "text": "Heights are bare numerals with no unit, whole metres of the raw decode at the named cell, with one legend line \"height above the sea\" (R20); prov derived from EPESHU_HF. A height always sits beside a landform name or a triangle, never alone on a pin.",
+   "text": "Heights are bare numerals with no unit, whole metres of the raw decode at the named cell, with one legend line \"height above the sea\" (R20); prov derived from EPESHU_HF. A height always sits beside a landform name or a triangle, never alone on a pin. One exemption, before the mint: the sheet spec's sheet-one drawing (its section 6.7, `/sheet_one/draft/b08_exemption`) is a planning proof that never ships, and draws each ridge and top's spot dot and bare numeral beside the reserved box of the name the mint will fill; the exemption covers that drawing and the Job 2 gate's reading of it only, and the map, the label bake and every capture keep this rule whole.",
    "kind": "source",
    "sheets": [
     "region",
@@ -154,7 +154,7 @@
   },
   {
    "id": "B-09",
-   "text": "Names (R9): canon first (gazetteer, markers, chart POIs, the canon ranges, etymologies such as Aldorūs \"the height\"); where the land is unnamed a name is minted deterministically: xmur3(class + \"|\" + cellId) -> mulberry32 over the Patrinaic roots tool (PATRINAIC_ROOTS / PATRINAIC_SUFS with the patJoin seam rules), cellId = \"cx,cy\"; reserved words and a fold-diacritics canon blocklist excluded; a sayability filter (no 4-consonant or 3-vowel runs, no doubled digraphs, 4-10 letters); rerolls salt the key (\"|a\"+k) and never consume another cell's stream; one used set, separate from the sim's, filled in ascending cellId order. Minting runs offline in tools/ and is emitted as data; every invented name carries prov invented and is listed in docs/filigree/names-for-owner.md; an owner veto goes on the tool's veto list and the cell is re-minted. No numeric cap. Printed lettering is print ink, not a data point: a range, region or sea name lettered across a hex never names a landform in that hex. A landform name is canon only when a canon point lies inside the hex's half-open bbox: a maps_markers.json \"Mountains and Hills\" marker, a chart landform POI (one that passes the name-head test of B-61, counted at its city's anchor; it supplies the name only, and the instance stands at the hex's highest cell), or the principal summit cell of B-06 itself, which takes its range's name; every other hex top, one under a principal range's lettering included, is a knoll or ridge (B-07) named by the mint, and never a principal_peak. When more than one canon point counts inside one hex, exactly one names the hex top, in this order: the B-06 principal summit cell; then a maps_markers.json \"Mountains and Hills\" marker, nearest the hex's highest cell first; then the chart landform POIs in ascending chart n. Every other canon landform point counted there is drawn as an additional landform label by B-61, in addition to the six (B-59), never a seventh item. When the mint cannot yet be computed (tools/mint-names.js not yet built), the instance is still recorded: source mint:<class>:<hex>, name \"\" (never a hand-made name, never prose), standing where its class's instance_rule puts it (a minted position stands at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1)). That record satisfies the blank-hex rule (B-05); the name is filled when the tool emits its data.",
+   "text": "Names (R9): canon first (gazetteer, markers, chart POIs, the canon ranges, etymologies such as Aldorūs \"the height\"); where the land is unnamed a name is minted deterministically: xmur3(class + \"|\" + cellId) -> mulberry32 over the Patrinaic roots tool (PATRINAIC_ROOTS / PATRINAIC_SUFS with the patJoin seam rules), cellId = \"cx,cy\"; a further window-run peak in the same hex is keyed class|cellId|pN (p2, p3, …) in probe order, and the hex's highest cell keeps class|cellId; dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key; reserved words and a fold-diacritics canon blocklist excluded; a sayability filter (no 4-consonant or 3-vowel runs, no doubled digraphs, 4-10 letters); rerolls salt the key (\"|a\"+k) and never consume another cell's stream; one used set, separate from the sim's, filled in ascending cellId order. Minting runs offline in tools/ and is emitted as data; every invented name carries prov invented and is listed in docs/filigree/names-for-owner.md; an owner veto goes on the tool's veto list and the cell is re-minted. No numeric cap. Printed lettering is print ink, not a data point: a range, region or sea name lettered across a hex never names a landform in that hex. A landform name is canon only when a canon point lies inside the hex's half-open bbox: a maps_markers.json \"Mountains and Hills\" marker, a chart landform POI (one that passes the name-head test of B-61, counted at its city's anchor; it supplies the name only, and the instance stands at the hex's highest cell), or the principal summit cell of B-06 itself, which takes its range's name; every other hex top, one under a principal range's lettering included, is a knoll or ridge (B-07) named by the mint, and never a principal_peak. When more than one canon point counts inside one hex, exactly one names the hex top, in this order: the B-06 principal summit cell; then a maps_markers.json \"Mountains and Hills\" marker, nearest the hex's highest cell first; then the chart landform POIs in ascending chart n. Every other canon landform point counted there is drawn as an additional landform label by B-61, in addition to the six (B-59), never a seventh item. When the mint cannot yet be computed (tools/mint-names.js not yet built), the instance is still recorded: source mint:<class>:<hex>, name \"\" (never a hand-made name, never prose), standing where its class's instance_rule puts it (a minted position stands at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1)). That record satisfies the blank-hex rule (B-05); the name is filled when the tool emits its data. A mint ref resolves by its form and its class alone: mint:<class>:<hex> (the hex by its id or its cellId \"cx,cy\") is valid on any hex whenever the class lists source kind mint and its instance_rule states its mint key; the key is computed from the class and the cell when the tool mints, never looked up, so the bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in the bible never fails a mint ref.",
    "kind": "source",
    "sheets": [
     "country",
@@ -356,7 +356,7 @@
   },
   {
    "id": "B-19",
-   "text": "Settlement names on the region sheet come from city-anchors.json and the gazetteer, ranked in the rank pass (most sheet-one places have no marker today); the print's own ring glyphs and lettering stay untouched. A ruin is named as a settlement.",
+   "text": "Settlement names on the region sheet come from city-anchors.json and the gazetteer, ranked in the rank pass (most sheet-one places have no marker today); the print's own ring glyphs and lettering stay untouched. A ruin is named as a settlement. On the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5 (owner-answers.json `region_town_names`).",
    "kind": "must",
    "sheets": [
     "region",
@@ -374,7 +374,7 @@
   },
   {
    "id": "B-20",
-   "text": "Exactly one overlay shield on the filigree sheets, at the river town Aldorūs (R8, R19), from the country sheet down: its waystation's sign. Kanae, Sokundo and every other ring get none on any filigree sheet; the print's own double-ring and ring glyphs are untouched.",
+   "text": "Exactly one overlay shield on the filigree sheets, at the river town Aldorūs (R8, R19), from the country sheet down to the valley sheet (refused on the city sheet): its waystation's sign. Kanae, Sokundo and every other ring get none on any filigree sheet; the print's own double-ring and ring glyphs are untouched.",
    "kind": "must",
    "sheets": [
     "country",
@@ -448,7 +448,7 @@
   },
   {
    "id": "B-25",
-   "text": "Cover wash from the valley sheet: the hex's ground cover (wood, tilth, meadow, marsh, sand, rock) read from the sim's seeded biome grid (genBiomes) through the transform, baked as data for seed epeshu, tinted as a step of the sampled print hue. Required where the ground class names it; elsewhere it may still be drawn.",
+   "text": "Cover wash from the valley sheet: the hex's ground cover (wood, tilth, meadow, marsh, sand, rock) read from the sim's seeded biome grid (genBiomes) through the transform, baked as data for seed epeshu, tinted as a step of the sampled print hue. Required where the ground class names it; elsewhere on the valley sheet it may still be drawn.",
    "kind": "must",
    "sheets": [
     "valley"
@@ -512,7 +512,7 @@
   },
   {
    "id": "B-29",
-   "text": "Cramped (R2): placement is one ranked, greedy pass in CSS px over the live map container, highest rank first, with a minimum gap per viewport (a Job 2 setting in CSS px for each viewport profile); a name tries each of its anchors in its placement order (B-56) before it is held back. A smaller viewport, or a coarse pointer whose type is larger, may hold a lower-ranked name back to a closer zoom, but it never drops a class the desktop shows on that sheet, and every held-back name appears by its desktop threshold + 0.5 zoom or by the end of its sheet's band (B-46), whichever comes first. Type never shrinks to fit: no name is drawn smaller than on the desktop, and on a coarse-pointer viewport none is drawn below 12 CSS px (italic too, R18). A phone budget never removes, delays or shrinks anything on the desktop. Today nothing enforces label spacing and the label switch fires at a viewport-dependent zoom (a phone turns labels on at about 0.6x the desktop scale), so neither the gap nor a threshold is ever inferred from the tier class. The spacing test pair is the closest one on sheet one, Rēketis and Āglaz (45.9 atlas px apart): with estimated boxes and an 8 px clearance it still collides at z4.2-4.5 and fits from z5.0; the real boxes are a browser measure.",
+   "text": "Cramped (R2): placement is one ranked, greedy pass in CSS px, baked offline by tools/filigree-labels.js over every lettered instance in the DEM window, once for the fine and once for the coarse profile, highest rank first, with a minimum gap per profile (sheet spec sections 8.4-8.5); a name tries each of its anchors in its placement order (B-56) before it is held back. A smaller viewport, or a coarse pointer whose type is larger, may hold a lower-ranked name back to a closer zoom, but it never drops a class the desktop shows on that sheet, and every held-back name appears by its desktop threshold + 0.5 zoom or by the end of its sheet's band (B-46), whichever comes first. Type never shrinks to fit: no name is drawn smaller than on the desktop, and on a coarse-pointer viewport none is drawn below 12 CSS px (italic too, R18). A phone budget never removes, delays or shrinks anything on the desktop. Today nothing enforces label spacing and the label switch fires at a viewport-dependent zoom (a phone turns labels on at about 0.6x the desktop scale), so neither the gap nor a threshold is ever inferred from the tier class. The spacing test pair is the closest one on sheet one, Rēketis and Āglaz (45.9 atlas px apart): with estimated boxes and an 8 px clearance it still collides at z4.2-4.5 and fits from z5.0; the real boxes are a browser measure.",
    "kind": "threshold",
    "sheets": [
     "region",
@@ -527,7 +527,7 @@
   },
   {
    "id": "B-30",
-   "text": "One question per sheet, through the Contents plates: country \"where is the coast, the river, the one town?\"; region \"which valley do we commit to?\"; valley \"what is around us?\" (the valley sheet at the party's place); city \"where are the park, the arterial and the fog?\"; overlays \"where can we go this week?\", which extends the shipped Roads & Waters plate with halts, shut ways and muster days only. Navigators keep search, #place and #journey without filigree.",
+   "text": "One question per sheet, through the Contents plates: country \"where is the coast, the river, the one town?\"; region \"which valley do we commit to?\"; valley \"what is around us?\" (the valley sheet at the party's place); city \"where are the park, the arterial and the fog?\"; overlays \"where can we go this week?\", which extends the shipped Roads & Waters plate with halts, shut ways and muster days, keeping the rust coast road, the traced river, the pooled shore and the Aldorūs shield for orientation. Navigators keep search, #place and #journey without filigree.",
    "kind": "must",
    "sheets": [
     "country",
@@ -579,7 +579,7 @@
   },
   {
    "id": "B-33",
-   "text": "Texture before type: the painted city carries built grain in rose-brown, fine and aperiodic (on the Epēshu chart it decorrelates in 3-4 chart px), sub-pixel tone at the valley band that resolves into structure as the city sheet is entered (the grid becomes a textile between about z8.3 and z9.3). Grain comes from the painted chart or the seeded plan, never from labels.",
+   "text": "Texture before type: the painted city carries built grain in rose-brown, fine and aperiodic (on the Epēshu chart it decorrelates in 3-4 chart px), sub-pixel tone at the valley band that resolves into structure as the city sheet is entered (on the registered plate, 59.1 chart px per atlas px, cityMaxZ 9.88, the grid becomes a textile between about z8.75 and z9.75, re-measured in slice C). Grain comes from the painted chart, never from labels; grain from the seeded plan is held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`).",
    "kind": "must",
    "sheets": [
     "city"
@@ -607,7 +607,7 @@
   },
   {
    "id": "B-35",
-   "text": "Park voids: green voids with no built grain inside (on the Epēshu chart the Māmban garden, the Necropolis grove, the temple lawns), edged by pooled paint rather than an outline; cream open ground, fields and the wood at the city edge do not count. Generated plans have no park primitive, so one is new machinery.",
+   "text": "Park voids: green voids with no built grain inside (on the Epēshu chart the Māmban garden, the Necropolis grove, the temple lawn (chart point 5; point 6 has no lawn)), edged by pooled paint rather than an outline; cream open ground, fields and the wood at the city edge do not count. Generated plans have no park primitive; one would be new machinery, held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`).",
    "kind": "must",
    "sheets": [
     "city"
@@ -620,7 +620,7 @@
   },
   {
    "id": "B-36",
-   "text": "Arterials in ocher: the top road class through the painted city (the great road through the forum) is drawn in ocher on top of the width ranking. The chart's arterial is slate and the seeded plans' roads are all cream, so ocher is a new colour channel, not a recolour.",
+   "text": "Arterials in ocher: the top road class through the painted city (the great road through the forum) is drawn in ocher on top of the width ranking. The chart's arterial is slate, so ocher is a new colour channel, not a recolour; the ocher channel over the seeded plans' cream roads is held for the owner, because B-46 gives the city sheet to painted cities only (sheet spec `/city_rule/seeded_plans`).",
    "kind": "must",
    "sheets": [
     "city"
@@ -634,7 +634,7 @@
   },
   {
    "id": "B-37",
-   "text": "Fog as weather, not art: a fog wash around a painted city is a seeded function of place and the snapshot sim day (mint key xmur3(\"fog_wash|\" + cellId + \"|\" + snapshotDay) -> mulberry32; snapshotDay = cried_ab - 494280 of the tidings snapshot in force; when none is in force (none loaded or kept), the constant FOG_DAY_DEFAULT = 400, the committed sample sim_days; the fog never triggers a tidings fetch), never wall-clock and never a sim state (W.weather has no fog); denser over water and far shores than over the built core, present at the zoomed-out valley band and thinning as the city sheet is entered; on the city sheet it lies over built grain only, never over a name.",
+   "text": "Fog as weather, not art: a fog wash around a painted city is a seeded function of place and the snapshot sim day (mint key xmur3(\"fog_wash|\" + cellId + \"|\" + snapshotDay) -> mulberry32; snapshotDay = cried_ab - 494280 of the tidings snapshot in force; when none is in force (none loaded or kept), the constant FOG_DAY_DEFAULT = 400, the committed sample sim_days; the fog never triggers a tidings fetch), never wall-clock and never a sim state (W.weather has no fog); denser over water and far shores than over the built core, present at the zoomed-out valley band and thinning as the city sheet is entered; on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge.",
    "kind": "must",
    "sheets": [
     "valley",
@@ -649,7 +649,7 @@
   },
   {
    "id": "B-38",
-   "text": "Contour hills on the city sheet come from the DEM where the DEM puts them (Epēshu's high ground lies south-east, not on a compass-side rule), smoothed, and clipped to the chart's own coast where the DEM shore disagrees with it.",
+   "text": "Contour hills on the city sheet come from the DEM where the DEM puts them (Epēshu's high ground lies south-east, not on a compass-side rule), smoothed, and clipped to land on both counts: the print's land/water mask and the chart's own coast (their intersection).",
    "kind": "must",
    "sheets": [
     "city"
@@ -674,7 +674,7 @@
   },
   {
    "id": "B-40",
-   "text": "The old survey lies under the live sheet at any scale. The Imperial and War era rasters are a land-hue recolour of the modern print (the same roads, rivers, coast and lettering), so under the live base they give tint only; old names, dead roads and wood that grew back come from a new authored layer (canon old names first, else older forms minted from the lexicon etymology through the roots tool and build-gazetteer, prov invented). Era and layer state round-trip in the hash, and pulling the old survey needs no redraw. Its player-facing label is the Elder Chart (the chart of the elder days); \"old survey\" is the brief's word and the layer id, never a label at the table.",
+   "text": "The old survey lies under the live sheet at any scale. The Imperial and War era rasters are a land-hue recolour of the modern print (the same roads, rivers, coast and lettering), so under the live base they give tint only; old names, dead roads and wood that grew back come from a new authored layer (canon old names first, else older forms minted from the lexicon etymology through the roots tool and build-gazetteer, prov invented); dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key. Era and layer state round-trip in the hash, and pulling the old survey needs no redraw. Its player-facing label is the Elder Chart (the chart of the elder days); \"old survey\" is the brief's word and the layer id, never a label at the table.",
    "kind": "must",
    "sheets": [
     "country",
@@ -695,7 +695,7 @@
   },
   {
    "id": "B-41",
-   "text": "Muster days ride on top and swap between sessions: levy musters on the sling-fields (at the shipped \"The Muster Ground\" POI where a plan rolls it), the army in the field (Pebros encamped by Lepon until Yuleday), bandit-held stretches, dragon flights, Tamar's dark hour. Each notice carries a place, a start and an end in A.B. days and an in-fiction voice (the levy-master's board), taken from a fixed-seed, fixed-day sim snapshot or the DM's per-session file, never from wall-clock or a live fate call.",
+   "text": "Muster days ride on top and swap between sessions: levy musters on the sling-fields (at the shipped \"The Muster Ground\" POI where a plan rolls it), the army in the field (Pebros encamped by Lepon until Yuleday), bandit-held stretches, dragon flights, Tamar's dark hour. Each notice carries a start in A.B. days, an end in A.B. days or null (until further word), a place or none (geom null: Tamar's dark hour), and an in-fiction voice (the levy-master's board), taken from a fixed-seed, fixed-day sim snapshot or the DM's per-session file, never from wall-clock or a live fate call.",
    "kind": "must",
    "sheets": [
     "country",
@@ -717,7 +717,6 @@
    "text": "Shut ways ride on top and swap between sessions: flooded fords, rockfall passes, plague-watched and war-shut gates, a bandit-held road with the innkeeper's detour. Roads carry no status today, so each notice names the way, the shut stretch and the detour; sources are the snapshot's plague and hunger flags, the ambush chronicle lines, the Pebros camp, or the DM's slip.",
    "kind": "must",
    "sheets": [
-    "country",
     "region",
     "valley",
     "city"
@@ -731,7 +730,7 @@
   },
   {
    "id": "B-43",
-   "text": "Notices load outside the release cycle (a hash or URL param, a local file import, or a separately cached notices URL), never drawn into the base; the atlas has no live feed from the sim, so sim notices are a committed fixed-seed snapshot. Their player-facing label is the herald's tidings; \"notices\" stays the file, param and schema name. A snapshot that is no longer current reads \"last cried, <n> A.B.\" with its own A.B. date, never one read from the device clock.",
+   "text": "Notices load outside the release cycle (the hash param notices=<url>, or a local file import; with neither, the device keep, shown as last cried; with none of these and no device keep, the one committed fixed-seed sample), never drawn into the base; the atlas has no live feed from the sim, so sim notices are a committed fixed-seed snapshot. Their player-facing label is the herald's tidings; \"notices\" stays the file, param and schema name. A snapshot that is no longer current reads \"last cried, <n> A.B.\" with its own A.B. date, never one read from the device clock.",
    "kind": "source",
    "sheets": [
     "country",
@@ -747,7 +746,7 @@
   },
   {
    "id": "B-44",
-   "text": "Paint and stack order: relief, contours, water, rust road, reserves, homestead dots, names and heights, city grain, fog; the old survey as a second tile layer under the live base (opacity or swipe); notices above everything; structure marks under halts and over ways.",
+   "text": "Paint and stack order: relief, contours, water, rust road, reserves, homestead dots, names and heights, city grain, fog; the old survey as a second tile layer under the live base (opacity or swipe); notices above everything; structure marks under halts and over ways. Pane note (this id sequence stays the order the Job 2 gate reads; the drawn stack follows the panes): names and heights ride `pFilName` above city grain and fog; on the city sheet the contour hills are multiplied over the grain inside the city grain step; notices above every inked pane (648-649), under `pCityPOI` 650, tooltips and popups.",
    "kind": "source",
    "sheets": [
     "country",
@@ -798,7 +797,7 @@
   },
   {
    "id": "B-47",
-   "text": "Country sheet, nothing smaller than the one town (in the filigree overlay; the print's own ring lettering stays, R5): no homestead, no ridge or knoll name below the principal peaks, no height, no contour hair, no blazed path, no structure, no cover wash, no overlay settlement label (the print letters the towns; the river town carries only its shield), no built grain. The Elder Chart's old names, while the reader has it on, are outside this rule (an opt-in overlay; its tiles and dead-road ink keep rank 2).",
+   "text": "Country sheet, nothing smaller than the one town (in the filigree overlay; the print's own ring lettering stays, R5): no homestead, no ridge or knoll name below the principal peaks, no height, no contour hair, no blazed path, no structure, no cover wash, no overlay settlement label (the print letters the towns; the river town carries only its shield), no built grain. The Elder Chart and the herald's tidings have no exemption: the Elder Chart's tiles and the tidings' bandit-held hatch keep rank 2, and the Elder Chart's names and ink and every tidings sign or stretch are rank 3, so nothing smaller than the one town stands on the country sheet. Beyond this sheet the print keeps its towns: on the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5.",
    "kind": "forbidden",
    "sheets": [
     "country"
@@ -954,7 +953,7 @@
   },
   {
    "id": "B-56",
-   "text": "Labels against the print: the print's lettering and rings are never moved or knocked out (R5). Where an overlay label's point sits on printed ink (a summit beside a region name, a knoll inside spaced lettering), the label offsets along its placement order while the point (triangle, dot, height) stays on its DEM cell; overlay lines are knocked out under overlay labels only.",
+   "text": "Labels against the print: the print's lettering and rings are never moved or knocked out (R5). Where an overlay label's point sits on printed ink (a summit beside a region name, a knoll inside spaced lettering), the label offsets along its placement order while the point (triangle, dot, height) stays on its DEM cell; overlay lines are knocked out under overlay labels only, except the rust coast road (B-16, unbroken) and the tidings marks, which steer names by crossing cost instead.",
    "kind": "must",
    "sheets": [
     "region",
@@ -1020,7 +1019,7 @@
     "valley",
     "city"
    ],
-   "text": "Ridge data (B-07): the one window ridge run (node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15, 33 peaks) and the promoted top of every aligned 2x2-hex block (even cx, even cy) that holds no window-run peak (first peaks entry of --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1, kept when h >= 0: 89 tops) are published in density-bible.json#ridges, each with x, y, h (and prominence for the run), cell and block; 22 blocks hold a window-run peak, 55 all-sea blocks (highest cell below 0 m) and 3 blocks with no peaks entry promote nothing. Rank is a lookup there: a hex top is rank 3 when its x,y is a listed window-run peak or a listed promoted top, else rank 5. Rank is not part of the blank-hex answer: it decides only when a name or height arrives (R2), never the instance, its source, its name, its citation or the six, so an applier neither computes rank nor runs the window or block probes to read a hex. DEM probe output is read from stdout only and never written to a file, in the repository or in any scratch or temp folder; a value needed again is re-run or read from this list. The list is regenerated (and this rule re-dated) only when the probe or EPESHU_HF changes.",
+   "text": "Ridge data (B-07): the one window ridge run (node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15, 33 peaks) and the promoted top of every aligned 2x2-hex block (even cx, even cy) that holds no window-run peak (first peaks entry of --bbox <32bx,32by,32bx+64,32by+64> --min-prom 1, kept when h >= 0: 89 tops) are published in density-bible.json#ridges, each with x, y, h (and prominence for the run), cell and block; 22 blocks hold a window-run peak, 55 all-sea blocks (highest cell below 0 m) and 3 blocks with no peaks entry promote nothing. Rank is a lookup there: a hex top is rank 3 when its x,y is a listed window-run peak or a listed promoted top, else rank 5. Rank is not part of the blank-hex answer: it decides only when a name or height arrives (R2), never the instance, its source, its name, its citation or the six, so an applier neither computes rank nor runs the window or block probes to read a hex. DEM probe output is read from stdout only and never written to a file, in the repository or in any scratch or temp folder, except tools/filigree-bake.js, which calls the probe's functions in-process and writes the derived heights (principal, ridge, promoted, knoll) to maps-site/data/filigree-heights.json; a value needed again is re-run or read from this list. The list is regenerated (and this rule re-dated) only when the probe or EPESHU_HF changes.",
    "cites": [
     "f11-c01",
     "f11-c02",
@@ -1235,7 +1234,7 @@
     "data",
     "mint"
    ],
-   "instance_rule": "Names the hex's highest cell (the first peaks entry of --bbox <hex bbox> --min-prom 1; same x,y as its spot_height); the instance stands there whatever the name source, except a maps_markers.json marker, which stands at the marker. Rank is not part of the blank-hex answer: it never changes the instance, its source, its name or its citation, and the six is the same at rank 3 or rank 5, so an applier neither computes nor records rank (B-60). For placement only, rank is a lookup in density-bible.json#ridges (B-60): rank 3 when the hex's highest cell is a listed window-run peak (ridges.window_run.peaks, the one run node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15) or a listed promoted top of its aligned 2x2-hex block (ridges.promoted_tops), else rank 5 (a knoll, valley); the hex-local --min-prom 1 prominence never sets rank (B-07). DEM probe output is read from stdout only and never written to a file (B-60). Name and source (B-09): canon only when a canon point lies inside the hex's half-open bbox: a maps_markers.json \"Mountains and Hills\" marker (ref data:maps_markers.json#<name>, instance at the marker), a chart landform POI of B-61 counted at its city's anchor (ref data:chart-pois.json#<name>; the POI supplies the name only, the instance stands at the hex's highest cell, never at the anchor and never at the POI's display position), or the principal summit cell of B-06 (ref dem:<summit x,y>, name = its canon range name). When more than one canon point counts inside the hex, exactly one names it, in this order: the B-06 principal summit cell; a Mountains and Hills marker, nearest the hex's highest cell first; the chart landform POIs in ascending chart n (B-61). Every other one is drawn as an additional landform label by B-61, in addition to the six (B-59), never a seventh item. Printed range or region lettering crossing the hex is print ink, not a canon point, and never names the hex top; a hex top under a principal range's lettering is a knoll or ridge, never a principal_peak (principal_peak is in no six and never stands in for this class). Otherwise minted, mint key: xmur3(\"landform_name|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:landform_name:<hex>), instance at the highest cell, terrain head as NAME.peak, prov invented, listed in names-for-owner.md; until tools/mint-names.js emits its data the name is \"\" (B-09). Governing rule B-07 (B-58).",
+   "instance_rule": "Names the hex's highest cell (the first peaks entry of --bbox <hex bbox> --min-prom 1; same x,y as its spot_height); the instance stands there whatever the name source, except a maps_markers.json marker, which stands at the marker. Rank is not part of the blank-hex answer: it never changes the instance, its source, its name or its citation, and the six is the same at rank 3 or rank 5, so an applier neither computes nor records rank (B-60). For placement only, rank is a lookup in density-bible.json#ridges (B-60): rank 3 when the hex's highest cell is a listed window-run peak (ridges.window_run.peaks, the one run node tools/filigree-dem.js --bbox 1060,1240,1860,2040 --min-prom 15) or a listed promoted top of its aligned 2x2-hex block (ridges.promoted_tops), else rank 5 (a knoll, valley); the hex-local --min-prom 1 prominence never sets rank (B-07). DEM probe output is read from stdout only and never written to a file, except the derived heights tools/filigree-bake.js writes (B-60). Name and source (B-09): canon only when a canon point lies inside the hex's half-open bbox: a maps_markers.json \"Mountains and Hills\" marker (ref data:maps_markers.json#<name>, instance at the marker), a chart landform POI of B-61 counted at its city's anchor (ref data:chart-pois.json#<name>; the POI supplies the name only, the instance stands at the hex's highest cell, never at the anchor and never at the POI's display position), or the principal summit cell of B-06 (ref dem:<summit x,y>, name = its canon range name). When more than one canon point counts inside the hex, exactly one names it, in this order: the B-06 principal summit cell; a Mountains and Hills marker, nearest the hex's highest cell first; the chart landform POIs in ascending chart n (B-61). Every other one is drawn as an additional landform label by B-61, in addition to the six (B-59), never a seventh item. Printed range or region lettering crossing the hex is print ink, not a canon point, and never names the hex top; a hex top under a principal range's lettering is a knoll or ridge, never a principal_peak (principal_peak is in no six and never stands in for this class). Otherwise minted, mint key: xmur3(\"landform_name|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:landform_name:<hex>), instance at the highest cell, terrain head as NAME.peak, prov invented, listed in names-for-owner.md; until tools/mint-names.js emits its data the name is \"\" (B-09). Governing rule B-07 (B-58). Mint ref: mint:landform_name:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1330,7 +1329,7 @@
     "print",
     "dem"
    ],
-   "instance_rule": "Instance on the shoreline inside the hex: a crop pixel on the print's coast stroke (print:<hex>@px,py) or a land cell beside the sea (dem:x,y, h >= 0 within one cell of h < 0). Required on every hex with 0 < land_frac < 1 (B-15, the pooled_edge checklist key).",
+   "instance_rule": "Instance on the shoreline inside the hex, dem first (B-05): a land cell beside the sea (dem:x,y, h >= 0 within one cell of h < 0), found with node tools/filigree-dem.js --at stepping along a row or column of the hex one cell (800/768 atlas px) at a time and taking the land cell next to the first change of sign; the instance is that cell's x,y. Only when no cell in the hex meets that test, a pixel on the print's coast stroke (print:<hex>@px,py), read off the delivered crop gates/hex/<id>.jpg as delivered (B-01), never off an enlarged or re-saved copy; stroke that crop cannot place to within 2 atlas px is recorded as unresolvable ink (B-05), never guessed. The printed dotted road (road_rust, B-16) is never the coast_edge instance and is never read to fill blazed_path or any other member of the six, even where it runs along the shore. Required on every hex with 0 < land_frac < 1 (B-15, the pooled_edge checklist key).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1453,13 +1452,14 @@
    ],
    "forbidden_on": [
     "country",
-    "region"
+    "region",
+    "city"
    ],
    "source_kinds": [
     "sim",
     "mint"
    ],
-   "instance_rule": "Instance where the path crosses the hex. Branch (B-17): sim when a vertex of a road in maps-site/data/sim-roads.json (B-50: the epeshu W.roads at generation, pts in atlas px) lies inside the hex's half-open bbox, the same vertex test B-16 uses (no 16 px margin; a corner clip with no vertex inside does not cross); the instance is the first such vertex of the first crossing road in W.roads array order, ref sim:W.roads.push. Otherwise minted, mint key: xmur3(\"blazed_path|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:blazed_path:<hex>) choosing entry and exit edges, waypoints on land off print ink, and the path's name; until tools/mint-names.js emits its data the instance stands at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1) with name \"\" (B-09). Interim: until maps-site/data/sim-roads.json is committed, every hex takes the mint branch (never a live W.roads dump, never a guess); the bake later changes only the ref and position on a crossed hex, never the six or the citation B-17. The print's dotted road and road_rust (B-16) never choose the branch; they are drawn in addition to the six (B-59). Never dotted.",
+   "instance_rule": "Instance where the path crosses the hex. Branch (B-17): sim when a vertex of a road in maps-site/data/sim-roads.json (B-50: the epeshu W.roads at generation, pts in atlas px) lies inside the hex's half-open bbox, the same vertex test B-16 uses (no 16 px margin; a corner clip with no vertex inside does not cross); the instance is the first such vertex of the first crossing road in W.roads array order, ref sim:W.roads.push. Otherwise minted, mint key: xmur3(\"blazed_path|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:blazed_path:<hex>) choosing entry and exit edges, waypoints on land off print ink, and the path's name; until tools/mint-names.js emits its data the instance stands at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1) with name \"\" (B-09). Interim: until maps-site/data/sim-roads.json is committed, every hex takes the mint branch (never a live W.roads dump, never a guess); the bake later changes only the ref and position on a crossed hex, never the six or the citation B-17. The print's dotted road and road_rust (B-16) never choose the branch; they are drawn in addition to the six (B-59). Never dotted. Mint ref: mint:blazed_path:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1485,14 +1485,15 @@
     "valley"
    ],
    "forbidden_on": [
-    "country"
+    "country",
+    "city"
    ],
    "source_kinds": [
     "data",
     "sim",
     "mint"
    ],
-   "instance_rule": "At a route end or crossing whose own coordinates lie in the hex: a sea-lanes.json end vertex, a party-route stop, a sim caravan route end, or a ford where a traced river meets a way (data ref). Name canon, else mint key: xmur3(\"caravan_halt|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:caravan_halt:<hex>). Never placed per hex.",
+   "instance_rule": "At a route end or crossing whose own coordinates lie in the hex: a sea-lanes.json end vertex, a party-route stop, a sim caravan route end, or a ford where a traced river meets a way (data ref). Name canon, else mint key: xmur3(\"caravan_halt|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:caravan_halt:<hex>). Never placed per hex. Mint ref: mint:caravan_halt:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1550,11 +1551,13 @@
     "region",
     "valley"
    ],
-   "forbidden_on": [],
+   "forbidden_on": [
+    "city"
+   ],
    "source_kinds": [
     "data"
    ],
-   "instance_rule": "Only at the R8 river town's anchor (data:city-anchors.json#Aldorūs); exactly one on every filigree sheet from the country sheet down; no other anchor carries one.",
+   "instance_rule": "Only at the R8 river town's anchor (data:city-anchors.json#Aldorūs); exactly one on every filigree sheet from the country sheet down to the valley sheet (refused on the city sheet); no other anchor carries one.",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1586,7 +1589,7 @@
    "source_kinds": [
     "mint"
    ],
-   "instance_rule": "One dot and name per hex where the ground class names it, on a land cell (h >= 0) off print ink and at least 4 atlas px from any ring glyph; position and name from mint key: xmur3(\"homestead|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:homestead:<hex>) (steading pool: stem + -ban / -ila, compounds when it runs short); prov invented; never a ring or town glyph. Until tools/mint-names.js emits its data the instance stands at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1) with name \"\" (B-09).",
+   "instance_rule": "One dot and name per hex where the ground class names it, on a land cell (h >= 0) off print ink and at least 4 atlas px from any ring glyph; position and name from mint key: xmur3(\"homestead|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:homestead:<hex>) (steading pool: stem + -ban / -ila, compounds when it runs short); prov invented; never a ring or town glyph. Until tools/mint-names.js emits its data the instance stands at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1) with name \"\" (B-09). Mint ref: mint:homestead:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1619,7 +1622,7 @@
     "mint",
     "sim"
    ],
-   "instance_rule": "Small marks on land: the sim's cairns and bridges through the transform (ref sim:W.cairns = []), else mint key: xmur3(\"structure|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:structure:<hex>) picking kind and land cell. Not required per hex; counted per valley view.",
+   "instance_rule": "Small marks on land: the sim's cairns and bridges through the transform (ref sim:W.cairns = []), else mint key: xmur3(\"structure|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:structure:<hex>) picking kind and land cell. Not required per hex; counted per valley view. Mint ref: mint:structure:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1645,7 +1648,8 @@
    ],
    "forbidden_on": [
     "country",
-    "region"
+    "region",
+    "city"
    ],
    "source_kinds": [
     "sim"
@@ -1676,13 +1680,14 @@
     "valley"
    ],
    "forbidden_on": [
-    "country"
+    "country",
+    "city"
    ],
    "source_kinds": [
     "sim",
     "mint"
    ],
-   "instance_rule": "A named wash over a contiguous forest or pine cluster of the sim's biome grid (ref sim:function genBiomes) or a canon reserve; name canon, else mint key: xmur3(\"reserve_wash|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:reserve_wash:<hex>) keyed by the cell holding the cluster's centroid; green step of the print hue; no stroke, no pin.",
+   "instance_rule": "A named wash over a contiguous forest or pine cluster of the sim's biome grid (ref sim:function genBiomes) or a canon reserve; name canon, else mint key: xmur3(\"reserve_wash|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:reserve_wash:<hex>) keyed by the cell holding the cluster's centroid; green step of the print hue; no stroke, no pin. Mint ref: mint:reserve_wash:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1701,7 +1706,11 @@
    "id": "old_survey",
    "label": "The Elder Chart",
    "fiction_name": "the Elder Chart (the chart of the elder days): names before the sack of Lepon (745 A.B.), dead roads, wood that grew back",
-   "rank": 2,
+   "rank": [
+    2,
+    3,
+    5
+   ],
    "rule": "B-40",
    "sheets": [
     "country",
@@ -1715,7 +1724,7 @@
     "print",
     "mint"
    ],
-   "instance_rule": "At a canon anchor or marker inside the hex that the old survey remembers (data:city-anchors.json#<ruin> or data:maps_markers.json#<name>): its old name, its dead roads, the wood that grew back. Old names canon, else mint key: xmur3(\"old_survey|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:old_survey:<hex>) over older lexicon forms, prov invented. The era rasters give only the under-tint. On a ruin hex this item cites B-40; B-19 governs only the ruin's town_name.",
+   "instance_rule": "At a canon anchor or marker inside the hex that the old survey remembers (data:city-anchors.json#<ruin> or data:maps_markers.json#<name>): its old name, its dead roads, the wood that grew back. Old names canon, else mint key: xmur3(\"old_survey|\" + cellId) -> mulberry32 (R9; cellId = \"cx,cy\"; ref mint:old_survey:<hex>) over older lexicon forms, prov invented; dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey), beside the old name's `old_survey|cellId` key. The era rasters give only the under-tint. On a ruin hex this item cites B-40; B-19 governs only the ruin's town_name. Mint ref: mint:old_survey:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1734,7 +1743,10 @@
    "id": "muster_day",
    "label": "Muster day notice",
    "fiction_name": "muster days (cried among the herald's tidings)",
-   "rank": 2,
+   "rank": [
+    2,
+    3
+   ],
    "rule": "B-41",
    "sheets": [
     "country",
@@ -1747,7 +1759,7 @@
     "sim",
     "data"
    ],
-   "instance_rule": "A notice on top at a snapshot position through the transform (the Pebros camp, ref sim:pebrosCamp; bandit camps; the dragon's lair) or a shipped The Muster Ground POI; {place, start, end in A.B. days, voice}. Not required per hex.",
+   "instance_rule": "A notice on top at a snapshot position through the transform (the Pebros camp, ref sim:pebrosCamp; bandit camps; the dragon's lair) or a shipped The Muster Ground POI; {start in A.B. days, end in A.B. days or null, place or none, voice}. Not required per hex.",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1766,15 +1778,16 @@
    "id": "shut_way",
    "label": "Shut way notice",
    "fiction_name": "shut ways (cried among the herald's tidings)",
-   "rank": 2,
+   "rank": 3,
    "rule": "B-42",
    "sheets": [
-    "country",
     "region",
     "valley",
     "city"
    ],
-   "forbidden_on": [],
+   "forbidden_on": [
+    "country"
+   ],
    "source_kinds": [
     "sim",
     "data"
@@ -1837,12 +1850,13 @@
    ],
    "forbidden_on": [
     "country",
-    "region"
+    "region",
+    "valley"
    ],
    "source_kinds": [
     "data"
    ],
-   "instance_rule": "Inside the painted footprint on the city sheet: the chart's built fill or the seeded plan's buildings (data:chart-pois.json#<quarter>, counted at the city's anchor); drawn grain, never labelled per house.",
+   "instance_rule": "Inside the painted footprint on the city sheet: the chart's built fill or the seeded plan's buildings (held for the owner, B-46) (data:chart-pois.json#<quarter>, counted at the city's anchor); drawn grain, never labelled per house.",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1868,12 +1882,13 @@
    ],
    "forbidden_on": [
     "country",
-    "region"
+    "region",
+    "valley"
    ],
    "source_kinds": [
     "data"
    ],
-   "instance_rule": "A green void with no built grain inside the footprint: a canon garden, grove or burial ground (data:chart-pois.json#<garden>, counted at the city's anchor) or a new park primitive in seeded plans; pooled edge, no outline.",
+   "instance_rule": "A green void with no built grain inside the footprint: a canon garden, grove or burial ground (data:chart-pois.json#<garden>, counted at the city's anchor) or a new park primitive in seeded plans (held for the owner, B-46); pooled edge, no outline.",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -1899,7 +1914,8 @@
    ],
    "forbidden_on": [
     "country",
-    "region"
+    "region",
+    "valley"
    ],
    "source_kinds": [
     "data"
@@ -1936,7 +1952,7 @@
    "source_kinds": [
     "mint"
    ],
-   "instance_rule": "Seeded fog field around a painted city: mint:fog_wash:<hex>, mint key xmur3(\"fog_wash|\" + cellId + \"|\" + snapshotDay) -> mulberry32 (place and snapshot sim day, never wall-clock); snapshotDay = cried_ab - 494280 of the tidings snapshot in force; when none is in force (none loaded or kept), the constant FOG_DAY_DEFAULT = 400, the committed sample sim_days; the fog never triggers a tidings fetch; it is the same for every hex, and presence on a painted-city hex does not depend on it (the day shapes density only), so the blank-hex record is mint:fog_wash:<hex>, name \"\", at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1); denser over water and far shores than over the built core; present at the valley band, thinning on the city sheet; over built grain only, never over a name.",
+   "instance_rule": "Seeded fog field around a painted city: mint:fog_wash:<hex>, mint key xmur3(\"fog_wash|\" + cellId + \"|\" + snapshotDay) -> mulberry32 (place and snapshot sim day, never wall-clock); snapshotDay = cried_ab - 494280 of the tidings snapshot in force; when none is in force (none loaded or kept), the constant FOG_DAY_DEFAULT = 400, the committed sample sim_days; the fog never triggers a tidings fetch; it is the same for every hex, and presence on a painted-city hex does not depend on it (the day shapes density only), so the blank-hex record is mint:fog_wash:<hex>, name \"\", at the hex's sample point (the hex centre when node tools/filigree-dem.js --at <centre> gives h >= 0, else the hex's highest cell, the first peaks entry of --bbox <hex bbox> --min-prom 1); denser over water and far shores than over the built core; present at the valley band, thinning on the city sheet; on the city sheet it lies over paint only (built grain, park voids and water), never over a name or a printed badge. Mint ref: mint:fog_wash:<hex> (<hex> names the hex, by its id or its cellId \"cx,cy\") resolves on any hex whenever this class lists source kind mint, because the mint key stated here is that ref's key: it is computed from the class and the cell when tools/mint-names.js mints, never looked up, so this bible lists no per-hex key, cell or minted value, and a hex whose id appears nowhere in this file still resolves (B-09).",
    "min_per_cell": {
     "no_dem": 0,
     "open_sea": 0,
@@ -2261,7 +2277,7 @@
   "contour_hill": {
    "rule": "B-38",
    "data_today": "the chart draws no relief; the DEM over Q1 spans -20 to 85 m as one rise from the west shore to the south-east",
-   "gap": "a smoothing rule (one DEM cell is about 84 screen px at the deepest chart zoom) and a clip to the chart coast (the DEM shore runs up to 10 atlas px off in the south)"
+   "gap": "a smoothing rule (one DEM cell is about 84 screen px at the deepest chart zoom) and a clip to land on both counts: the print's land/water mask and the chart's own coast (their intersection; the DEM shore runs up to 10 atlas px off in the south)"
   }
  },
  "targets": {
@@ -2275,7 +2291,7 @@
     "coast_edge": 1,
     "relief_shade": 1,
     "reserve_wash": 1,
-    "caravan_halt": 1
+    "caravan_halt": 0
    },
    "valley": {
     "contour_hair": 16,
@@ -3494,17 +3510,22 @@
   {
    "item": "Filigree data — Aldorūs sea note (trait \"out of sight of the sea\" vs sea 77 px NE)",
    "blocks": "F3-B",
-   "status": "missing"
+   "status": "open"
   },
   {
    "item": "Filigree data — Drāmūz marker 35 px off its anchor",
    "blocks": "F3-B",
-   "status": "missing"
+   "status": "open"
   },
   {
    "item": "Filigree data — Hordon/Maeges anchor",
    "blocks": "F3-B",
-   "status": "missing"
+   "status": "open"
+  },
+  {
+   "item": "Filigree data — Sūs Gimīlīn summit (geojson spelling 'Sūs Gimilīn', 143 m summit of prominence 1.4 m against canon's greatest mountains, outline over a 316 m Aura-Hōth flank)",
+   "blocks": "F3-B",
+   "status": "open"
   },
   {
    "item": "Data fetch cache-busting",
@@ -3654,7 +3675,7 @@
    {
     "id": "FM8",
     "carrier": "R18 + this block",
-    "text": "Chrome: the filigree adds no floating control. Its rows live in the layers list, which is the table drawer on a coarse pointer. On a phone, the chrome cover of the map at the whole chart stays at or below the value in docs/mobile/final.json (target 12%)."
+    "text": "Chrome: the filigree adds no floating control, except the Elder Chart's side-by-side handle (R14), drawn only while side by side is on. Its rows live in the layers list, which is the table drawer on a coarse pointer. On a phone, the chrome cover of the map at the whole chart stays at or below the value in docs/mobile/final.json (target 12%)."
    },
    {
     "id": "FM9",
@@ -3674,7 +3695,7 @@
    {
     "id": "FM12",
     "carrier": "this block",
-    "text": "Offline: every filigree raster (baked relief, any tile) is fetched as <path>?t=<TILES_V>, never from a renamed tile directory: Filigree 1's inputs and the hex crops name tiles/, tiles-war/ and tiles-imperial/. The atlas worker can then keep it cache-first. Filigree JSON follows the atlas data rule (no-cache with ETag revalidation) and joins the chart kept for the table."
+    "text": "Offline: every filigree raster (baked relief, any tile) is fetched as <path>?t=<TILES_V>, never from a renamed tile directory: Filigree 1's inputs and the hex crops name tiles/, tiles-war/ and tiles-imperial/. The atlas worker can then keep it cache-first, except Elder Chart tiles, which carry `?e=` and are kept only through keepPack while the Elder Chart is on (R14). Filigree JSON follows the atlas data rule (no-cache with ETag revalidation), except the herald's tidings (notices/*.json), which sit outside data/, are kept by the R12 per-app keep and never in the table pack, except the committed sample notices/sample.json, which the table pack keeps while the toggle is on so the sample still shows offline (owner-answers.json `tidings_default`); filigree JSON joins the chart kept for the table only while the toggle is on (R18), `filigree-elder.json` included whether or not the Elder Chart is on, because the valley sheet draws each ruin hex's old name from it with the Elder Chart off; R14 gates only the Elder Chart's tiles."
    }
   ]
  }
