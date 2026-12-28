@@ -309,7 +309,7 @@ is the range over the DEM cells whose centre lies in the hex, rounded to whole m
 
 | id | cell | DEM h (m) | role |
 |---|---|---|---|
-| F01 | 51,50 | 252.72..328.19 | summit: window maximum 328.19 m in DEM cell 565,349 (centre 1649.06, 1604.06) |
+| F01 | 51,50 | 252.72..328.19 | summit: Aura-Hōth summit 328.19 m in DEM cell 565,349 (centre 1649.06, 1604.06); the window maximum is Sūs Gimīlīn, 1200 m in DEM cell 518,475 (centre 1600.1, 1735.31) |
 | F02 | 43,49 | 136..151 | open plateau, blank on the print |
 | F03 | 41,47 | 126..135 | open, inside printed PĒSHUNOR lettering |
 | F04 | 43,51 | 151..162 | open, DRANIMOS lettering, solid river at the edge |
@@ -742,7 +742,7 @@ Size caps:
 - **`record-mismatch`.** The recorder's read-back disagreed. Where the return carries the computed object (Jobs 1, 3
   and 4), write it by hand; Job 2 returns none (per-job recovery in §1.6).
 - **`forced_by` is set.** That gate can never pass. Re-run unforced once the previous job passes.
-- **No DEM outside the window.** The heightfield is the sim's invention (max 328 m). Heights are `prov:'derived'`, and
+- **No DEM outside the window.** The heightfield is the sim's invention (max 1200 m, the Sūs Gimīlīn massif; Aura-Hōth 328 m). Heights are `prov:'derived'`, and
   the resolution is about 1.04 atlas px per cell, so it is soft at the valley zoom. Vector contours carry the
   fingerprint.
 - **Circular gate.** The hand-test questions come from the same baked data the build wrote. So Job 3 proves

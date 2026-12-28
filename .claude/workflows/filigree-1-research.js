@@ -143,7 +143,7 @@ async function recordD(rel, obj, label) {
 
 // ---- fixtures and fixed ground (R8, R17, R22) ----
 const HEXES = [
-  {id: 'F01', cell: [51, 50], bbox: [1632, 1600, 1664, 1632], note: 'summit cell: window maximum 328.19 in DEM cell 565,349 (centre 1649.06,1604.06), edge of AURA-HŌTH lettering'},
+  {id: 'F01', cell: [51, 50], bbox: [1632, 1600, 1664, 1632], note: 'summit cell: Aura-Hōth summit 328.19 in DEM cell 565,349 (centre 1649.06,1604.06), edge of AURA-HŌTH lettering; the window maximum is Sūs Gimīlīn, 1200 in DEM cell 518,475 (centre 1600.1,1735.31)'},
   {id: 'F02', cell: [43, 49], bbox: [1376, 1568, 1408, 1600], note: 'open plateau, blank on the print'},
   {id: 'F03', cell: [41, 47], bbox: [1312, 1504, 1344, 1536], note: 'open, inside printed PĒSHUNOR lettering (collision test)'},
   {id: 'F04', cell: [43, 51], bbox: [1376, 1632, 1408, 1664], note: 'open, DRANIMOS lettering, solid river at the edge'},
