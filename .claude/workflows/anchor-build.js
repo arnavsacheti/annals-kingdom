@@ -304,8 +304,15 @@ const lenOk = r => { if (!r || r.ok !== true || !Number.isInteger(r.len)) return
 const HFNV = fnv(HELPER.replace(/\n+$/, ''))
 const helperOk = r => !!r && r.ok === true && r.helper === HFNV && lenOk(omit(r, ['dir']))
 const unstr = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }   // "63666e69" stays a string
-// a relay agent may retype the tool's numbers and objects as strings; the typed form is taken only when the tool's own len and sum then hold
-const relayFix = r => { if (!isObj(r) || r.ok !== true || lenOk(omit(r, ['dir']))) return r; const c = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, ['ok', 'len', 'sum', 'dir', 'error'].includes(k) ? v : unstr(v)])); return lenOk(omit(c, ['dir'])) ? c : r }
+// a relay agent may retype the tool's numbers and objects as strings; a retyped form is taken only when the tool's own len and sum then hold
+// (each subset of the retypable keys is tried, since a hex sum like "27883215" is a string that also reads as a number)
+const relayFix = r => {
+  if (!isObj(r) || r.ok !== true || lenOk(omit(r, ['dir']))) return r
+  const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum', 'dir', 'error'].includes(k) && unstr(r[k]) !== r[k])
+  if (!ks.length || ks.length > 10) return r
+  for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstr(r[k]) }); if (lenOk(omit(c, ['dir']))) return c }
+  return r
+}
 const diffKeys = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => (a || {})[k] !== (b || {})[k])
 const setEq = (a, b) => Array.isArray(a) && Array.isArray(b) && same([...new Set(a)].sort(), [...new Set(b)].sort())
 const strArr = v => Array.isArray(v) && v.every(x => typeof x === 'string')
