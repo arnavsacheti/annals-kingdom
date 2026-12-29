@@ -743,7 +743,7 @@ async function main() {
       const mode = o.modes.includes('dense') ? 'dense' : o.modes[0]
       const ph = {min_label_gap_px: null, overlaps: 0, hscroll: false, min_name_px: null, min_italic_px: null, wrong_taps: hexes ? 0 : null, chrome_cover: 0, dom_nodes: 0}
       const minN = (a, b) => a == null ? b : b == null ? a : Math.min(a, b)
-      const counts = {}
+      const counts = {}, frames = {}
       for (const v of views) {
         const label = v.id + ' ' + mode + ' phone ' + prof.w + 'x' + prof.h + '@' + prof.dpr
         log(label)
@@ -754,14 +754,31 @@ async function main() {
           ph.overlaps += r.overlaps; ph.hscroll = ph.hscroll || r.hscroll
           ph.min_label_gap_px = minN(ph.min_label_gap_px, r.min_label_gap_px); ph.min_name_px = minN(ph.min_name_px, r.min_name_px); ph.min_italic_px = minN(ph.min_italic_px, r.min_italic_px)
           ph.chrome_cover = Math.max(ph.chrome_cover, r.chrome_cover); ph.dom_nodes = Math.max(ph.dom_nodes, r.dom_nodes)
-          if (want('counts')) counts[v.id] = await P.page.evaluate(() => window.ATLAS.filigree.count())
+          if (want('counts')) {
+            counts[v.id] = await P.page.evaluate(() => window.ATLAS.filigree.count())
+            frames[v.id] = await P.page.evaluate(nz => { const M = window.ATLAS.map, b = M.getBounds(), tl = M.project(b.getNorthWest(), nz), br = M.project(b.getSouthEast(), nz); return [tl.x, tl.y, br.x, br.y].map(x => Math.round(x * 100) / 100) }, NZ)
+          }
           const discs = await maskDiscs(P, v, o)
           await withMask(P, discs, () => shot(P, path.join(o.out, v.id + '-' + mode + '-phone-' + prof.w + 'x' + prof.h + '.jpg')))
           if (hexes && v === views[0]) { const t = await tapCells(P, hexes); ph.wrong_taps = t.wrong; ph.taps = t.taps }
         } finally { await P.ctx.close() }
       }
       ph.min_label_gap_px = rnd(ph.min_label_gap_px); ph.chrome_cover = rnd(ph.chrome_cover, 4)
-      if (want('counts')) ph.counts = counts   // /fixtures/capture_phone_counts: per view, not the worst case
+      if (want('counts')) {
+        ph.counts = counts   // /fixtures/capture_phone_counts: per view, not the worst case
+        // parity reference: the desktop page's count inside the phone page's frame, so a feature the phone's narrower frame leaves out is not a dropped class
+        const ref = {}
+        for (const v of views) {
+          if (!frames[v.id]) continue
+          const label = v.id + ' ' + mode + ' parity ref ' + o.viewport.w + 'x' + o.viewport.h
+          const P = await openPage(env, desk(o.dprs[0]), o.themes[0], rec, label)
+          try {
+            if (!(await load(P, env, v, mode))) { rec.push('[' + label + '] ATLAS.ready or ATLAS.filigree never came'); continue }
+            ref[v.id] = await P.page.evaluate(b => window.ATLAS.filigree.count(b), frames[v.id])
+          } finally { await P.ctx.close() }
+        }
+        ph.frames = frames; ph.parity_ref = ref
+      }
       M.phone = ph
     }
 

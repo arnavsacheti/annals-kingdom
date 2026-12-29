@@ -1,0 +1,209 @@
+{
+  "job": "filigree-3-build",
+  "date": "2026-12-29",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 1,
+  "criteria": [
+    {
+      "id": "G3.A1",
+      "desc": "every slice-A unit done, its acceptance all ok",
+      "measured": "all done",
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.A2",
+      "desc": "determinism + syntax",
+      "measured": {
+        "unequal": [],
+        "generators_run": 9,
+        "generators_spec": 9,
+        "random_hits": 0,
+        "syntax_ok": true
+      },
+      "threshold": "generators equal, random_hits = 0, syntax_ok",
+      "pass": true
+    },
+    {
+      "id": "G3.A3",
+      "desc": "ground on fixtures F01-F11: cellOK(F, slice_classes.A)",
+      "measured": {
+        "ok": 11,
+        "of": 11,
+        "failing": [],
+        "classes": [
+          "relief_shade",
+          "contour_hair",
+          "coast_edge",
+          "river_line",
+          "river_fork",
+          "cover_wash"
+        ]
+      },
+      "threshold": "11/11",
+      "pass": true
+    },
+    {
+      "id": "G3.A4",
+      "desc": "spec checks A (rivers.json print overlap, Imhof NW-lit > SE-shaded on F01, pooled coast edge on V4)",
+      "measured": {
+        "ok": 6,
+        "of": 8,
+        "failing": [
+          "A:A.toggle_off = filigree_counts_when_off all 0 and console_errors empty, but /hook/pre_filigree_panes returns 'not found' so panes_when_off (20 panes) could not be compared to the hook set",
+          "A:A.phone_parity = infra_error null in both orientations; fails on V5 river_line: dense count 1 (threshold 0, bound 0.5 <= zoom 7) but phone.counts.V5.river_line is 0 in portrait and landscape"
+        ]
+      },
+      "threshold": "all ok",
+      "pass": false
+    },
+    {
+      "id": "G3.A5",
+      "desc": "toggle off: zero filigree features and the pre-filigree pane set",
+      "measured": {
+        "nonzero_counts": [],
+        "panes_when_off": [
+          "pCity",
+          "pCityPOI",
+          "pCityWash",
+          "pDistrict",
+          "pFaction",
+          "pJTrail",
+          "pJTrav",
+          "pLane",
+          "pLesser",
+          "pMajor",
+          "pMinor",
+          "pMtn",
+          "pOrigin",
+          "pRealm",
+          "pRouteLine",
+          "pRouteWp",
+          "pSettle",
+          "pTrail",
+          "pWater",
+          "pWay"
+        ],
+        "pre_filigree_panes": []
+      },
+      "threshold": "true",
+      "pass": false
+    },
+    {
+      "id": "G3.A6",
+      "desc": "smoke + capture: 0 console errors, no infra error",
+      "measured": {
+        "smoke": {
+          "console_errors": [],
+          "infra_error": "",
+          "block_random_hits": 0
+        },
+        "capture": {
+          "console_errors": [],
+          "infra_error": ""
+        }
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.A7",
+      "desc": "pane z-order is a subsequence of the paint order (old survey under, notices on top)",
+      "measured": {
+        "panes": [
+          "relief",
+          "contours",
+          "water"
+        ],
+        "paint_order": [
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "names_heights",
+          "city_grain",
+          "fog"
+        ],
+        "violations": []
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.A8",
+      "desc": "phone 390x664@3: 0 overlaps, no horizontal scroll, every name >= 12 px, 0 wrong-card taps, 0 filigree requests with the toggle off; viewports recorded",
+      "measured": {
+        "phone": {
+          "overlaps": 0,
+          "hscroll": false,
+          "min_name_px": null,
+          "min_italic_px": null,
+          "wrong_taps": 0
+        },
+        "toggle_off_requests": 0,
+        "viewports": {
+          "viewport": {
+            "w": 1280,
+            "h": 800,
+            "dpr": 1
+          },
+          "phone_viewport": {
+            "w": 390,
+            "h": 664,
+            "dpr": 3
+          }
+        },
+        "failing": []
+      },
+      "threshold": "all",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/sheet-spec.json",
+      "sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8"
+    },
+    {
+      "path": "docs/filigree/shots/gate-A-2026-12-29/metrics.json",
+      "sha256": "8de0a84694fef386e1704f329624e8c64fa95bc16f20977576600bb3eb1c284b"
+    },
+    {
+      "path": "docs/filigree/shots/gate-A-2026-12-29-phone/metrics.json",
+      "sha256": "9a936484fea77c3c8b5347b225e47cef0caaddf7abe9604f4067599f32f60a4d"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [
+    "G3.A4 failed",
+    "G3.A5 failed"
+  ],
+  "slice": "A",
+  "pass": false
+}

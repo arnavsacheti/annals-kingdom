@@ -84,7 +84,7 @@
     }
   ],
   "date": "2026-12-29",
-  "spec_sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
   "status": "done",
   "shas": [
     {
@@ -134,6 +134,14 @@
         "maps-site/data/filigree-contours.json"
       ],
       "why": "U07's massif check (acceptance 2) found 4 form-line runs near Sūs Gimīlīn whose smoothed segments crossed into 32 px cells of relief >= 40 m (S-s06-10). U07 may edit only maps-site/index.html, so contours() in tools/filigree-bake.js now cuts a form or mid run at any segment whose midpoint falls in a hex of relief >= 40 m; 570 -> 557 form runs, every other output byte-identical. Re-baked; U02's seven acceptance checks re-run and pass ([true,0,0,3,31,69], same, none, 3, 0, 0, true); U07 acceptance 2 now prints [true,0,true,true,true]."
+    }
+  ],
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
     }
   ]
 }

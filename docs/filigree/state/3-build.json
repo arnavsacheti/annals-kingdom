@@ -5,7 +5,7 @@
   "slice": "A",
   "per_slice": {
     "A": {
-      "done": 7,
+      "done": 9,
       "total": 9
     },
     "B": {
@@ -22,32 +22,19 @@
     }
   },
   "built": [
-    "U00",
-    "U01",
-    "U05",
-    "U02",
-    "U06",
-    "U03",
-    "U04"
+    "U07",
+    "U08"
   ],
-  "failed": [
-    "U07"
-  ],
-  "deferred": [
-    {
-      "id": "U08",
-      "why": "a dependency failed this run"
-    }
-  ],
+  "failed": [],
+  "deferred": [],
   "stuck": [],
   "infra": [],
   "new_fix_units": [],
-  "rounds": 0,
-  "gate_ran": false,
-  "smoke": {
-    "console_errors": 0,
-    "block_random_hits": 0,
-    "infra_error": ""
-  },
-  "gaps": []
+  "rounds": 1,
+  "gate_ran": true,
+  "smoke": null,
+  "gaps": [
+    "G3.A4 failed",
+    "G3.A5 failed"
+  ]
 }

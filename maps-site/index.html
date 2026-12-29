@@ -2050,12 +2050,14 @@ function swOn(){
     if(FIL.base){FIL.base.off('load',filGroundLoad);FIL.base=null;}
   });
 
-  // work handed to idle time in slices of about 1e5 pixels, so no filigree task runs long (S-s09-02)
+  // work handed to idle time in slices of about 1e5 pixels, so no filigree task runs long (S-s09-02); one idle period
+  // takes further slices while 20 ms of it remain, since a slice runs well under that and a period ends by 50 ms
   var filIdle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:100});}:function(f){setTimeout(f,16);};
   function filTask(f,first){if(first)FIL.q.unshift(f);else FIL.q.push(f);if(!FIL.pump){FIL.pump=true;filIdle(filPump);}}
-  function filPump(){
-    var n=0; FIL.pump=false;
-    while(FIL.q.length&&n<1e5)n+=FIL.q.shift()()||1;
+  function filPump(dl){
+    var n=0, more=dl&&dl.timeRemaining?function(){return !dl.didTimeout&&dl.timeRemaining()>20;}:function(){return false;};
+    FIL.pump=false;
+    while(FIL.q.length&&(n<1e5||more()))n+=FIL.q.shift()()||1;
     if(FIL.q.length){FIL.pump=true;filIdle(filPump);}
   }
 
@@ -2143,7 +2145,8 @@ function swOn(){
   // (S-s11-15). o = {src:{1:url,2:url}, with:{name:{1:url,2?:url}}, z2, box, tile, fills:[[fill,pool]...], day,
   // ground(box,kind), cut() -> atlas boxes left unpainted, alpha(d,i,w,X) -> 0..1 from the mask tile's RGBA d at i,
   // setting w[0] the pool mix and w[1] the fill's index; X[name] holds each further image resampled onto the same tile
-  // pixels}. The 1x files are the entry; the 2x files are fetched from z2 (default the valley entry). Masks are opaque
+  // pixels; lift(D,g,X), given lift.pad atlas px, reads the mask round the tile (RGBA D, geometry g) and sets more of X}.
+  // The 1x files are the entry; the 2x files are fetched from z2 (default the valley entry). Masks are opaque
   // PNGs whose weights sit in R, G and B.
   function filWash(o){
     var box=o.box||FIL_WIN, T=o.tile||80, nx=Math.ceil((box[2]-box[0])/T), ny=Math.ceil((box[3]-box[1])/T),
@@ -2179,6 +2182,13 @@ function swOn(){
         ec.width=w; ec.height=h; ex2.imageSmoothingEnabled=true;
         ex2.drawImage(E,x0*ex,y0*ey,w*ex,h*ey,0,0,w,h);
         X[k]=ex2.getImageData(0,0,w,h).data;
+      }
+      if(o.lift){
+        var pd=Math.ceil(o.lift.pad*kx), px0=Math.max(0,x0-pd), py0=Math.max(0,y0-pd),
+            pw=Math.min(W,x0+w+pd)-px0, ph=Math.min(H,y0+h+pd)-py0, lc=FIL.lc||(FIL.lc=document.createElement('canvas')),
+            lx=lc.getContext('2d',{willReadFrequently:true});
+        lc.width=pw; lc.height=ph; lx.drawImage(M,px0,py0,pw,ph,0,0,pw,ph);
+        o.lift(lx.getImageData(0,0,pw,ph).data,{pw:pw,ph:ph,ox:x0-px0,oy:y0-py0,w:w,h:h,x0:x0,y0:y0,kx:kx,ky:ky,box:box},X);
       }
       var cols=o.fills.map(function(f){var gr=gnd(b,FIL_WASH[f[0]][1]);s&=gr.s;
             return [filFill(f[0],gr.c,night),filFill(f[1]||f[0],gr.c,night)];}),
@@ -2251,27 +2261,32 @@ function swOn(){
     return (lk==='city'||!lk&&FIL.z>=Z_TIER_D-FIL_EDGE)?filCities().map(function(c){return c.box;}):[];
   }
   // one feature per hex (32 atlas px, the z7 tile) whose centre lies in the window and that holds a pixel passing
-  // test(d,i) in a 1x mask over the window; its box spans those pixels' centres, so a neighbour never counts (S-s06-19).
+  // test(d,i) in a 1x mask over the window (and, given need, a pixel passing need(d,i) too); its box spans the test
+  // pixels' centres, so a neighbour never counts (S-s06-19).
   // Read in idle slices, one hex row of the file at a time; the returned scan() (re)queues the rows still unread, so
   // a switch-off that empties the queue loses none.
-  function filHexFeats(g,u,test,more){
+  function filHexFeats(g,u,test,more,need){
     var rows=[], busy=false, im=null;
     for(var hy=Math.ceil((FIL_WIN[1]-FIL_HEX/2)/FIL_HEX)*FIL_HEX;hy+FIL_HEX/2<FIL_WIN[3];hy+=FIL_HEX)rows.push(hy);
     function row(hy){
       var W=im.naturalWidth, kx=W/(FIL_WIN[2]-FIL_WIN[0]), ky=im.naturalHeight/(FIL_WIN[3]-FIL_WIN[1]),
           y0=Math.max(hy,FIL_WIN[1]), y1=Math.min(hy+FIL_HEX,FIL_WIN[3]), py=Math.round((y0-FIL_WIN[1])*ky),
           h=Math.round((y1-FIL_WIN[1])*ky)-py, sc=FIL.hc||(FIL.hc=document.createElement('canvas')),
-          cx=sc.getContext('2d',{willReadFrequently:true}), bx={};
+          cx=sc.getContext('2d',{willReadFrequently:true}), bx={}, ok={};
       sc.width=W; sc.height=h; cx.drawImage(im,0,py,W,h,0,0,W,h);
       var d=cx.getImageData(0,0,W,h).data;
       for(var y=0;y<h;y++)for(var x=0;x<W;x++){
-        if(!test(d,(y*W+x)*4))continue;
+        var i=(y*W+x)*4, t=test(d,i), n=need&&need(d,i);
+        if(!t&&!n)continue;
         var ax=FIL_WIN[0]+(x+0.5)/kx, ay=FIL_WIN[1]+(py+y+0.5)/ky, hx=Math.floor(ax/FIL_HEX)*FIL_HEX, q=bx[hx];
         if(hx+FIL_HEX/2<FIL_WIN[0]||hx+FIL_HEX/2>=FIL_WIN[2])continue;
+        if(n)ok[hx]=1;
+        if(!t)continue;
         if(!q)bx[hx]=[ax,ay,ax,ay];
         else{if(ax<q[0])q[0]=ax;if(ay<q[1])q[1]=ay;if(ax>q[2])q[2]=ax;if(ay>q[3])q[3]=ay;}
       }
       Object.keys(bx).map(Number).sort(function(a,b){return a-b;}).forEach(function(hx){var q=bx[hx];
+        if(need&&!ok[hx])return;
         g.feat(Object.assign({cls:g.cls,x0:q[0],y0:q[1],x1:q[2],y1:q[3],hex:[hx,hy]},more?more(q):{}));});
       return W*h;
     }
@@ -2414,6 +2429,115 @@ function swOn(){
     },function(){});
   }
   filGroup({cls:'contour_hair',pane:'pFilContour',build:filHair});
+  // ---- water (U08, 2026-12-29): the flat sea wash and its pooled shore, the traced rivers and their forks ----
+  // The wash is coloured from the shore mask: red the flat weight (fading over the window's last 32 atlas px), green clear
+  // land. The pool is measured here from the wash's own edge (filShoreLift), not read from the baked blue, whose band
+  // starts only within 2.5 atlas px of clear land and so goes missing behind the print's thicker coast strokes. Colour
+  // runs water -> water_pool by w = (1 - d/5)^2; alpha is 0.45 flat and flat + (0.75 - flat) w in the band, which does
+  // not fade. Land and ink carry no channel, so no wash falls on land, an islet or the print's coast stroke, and no
+  // stroke is added (S-s11-04, S-s11-05, S-s05-06). From the country sheet down, so above z 6.2 the shore is the
+  // filigree's own ink (S-s01-13); the two-sample mask from the region sheet, as the one-sample file blurs a 5 atlas px
+  // band into its edge. One coast_edge per hex holding both water and clear land (0 < land_frac < 1), boxed on its
+  // water; an open-sea hex counts nothing.
+  // The edge is wherever the wash stops inside the window: land, the coast stroke of any width, and the print's own
+  // ink out at sea, round which colour pools as it does at a shore (/paint/pooled_edge/dL_measure reads every such edge);
+  // the sheet frame is no edge. Worked tile by tile on the mask read one band round the tile: X.p the pool weight at d
+  // atlas px from the edge (chamfer distance), X.q a pixel's water share (red over the window fade).
+  function filShoreLift(band){
+    function lift(D,g,X){
+      var W=g.pw, H=g.ph, n=W*H, B=band*g.kx, d=new Float32Array(n), i, j, x, y, e, u, v, dx, dy;
+      function fw(i,j,s){if(d[j]+s<d[i])d[i]=d[j]+s;}
+      for(i=0;i<n;i++){d[i]=1e9; if(!D[4*i])continue; x=i%W; y=(i-x)/W;
+        for(dy=-1;dy<=1&&d[i];dy++)for(dx=-1;dx<=1;dx++){u=x+dx; v=y+dy;
+          if(u>=0&&v>=0&&u<W&&v<H&&!D[4*(v*W+u)]){d[i]=0;break;}}}
+      for(y=0;y<H;y++)for(x=0,i=y*W;x<W;x++,i++){
+        if(x>0)fw(i,i-1,1);
+        if(y>0){fw(i,i-W,1);if(x>0)fw(i,i-W-1,1.4142);if(x<W-1)fw(i,i-W+1,1.4142);}}
+      for(y=H-1;y>=0;y--)for(x=W-1,i=y*W+W-1;x>=0;x--,i--){
+        if(x<W-1)fw(i,i+1,1);
+        if(y<H-1){fw(i,i+W,1);if(x<W-1)fw(i,i+W+1,1.4142);if(x>0)fw(i,i+W-1,1.4142);}}
+      X.p=new Uint8Array(g.w*g.h); X.q=new Uint8Array(g.w*g.h);
+      for(y=0;y<g.h;y++)for(x=0;x<g.w;x++){
+        i=(y+g.oy)*W+x+g.ox; j=y*g.w+x; if(!D[4*i])continue;
+        var ax=(g.x0+x+0.5)/g.kx, ay=(g.y0+y+0.5)/g.ky,
+            f=Math.min(1,Math.min(ax,g.box[2]-g.box[0]-ax,ay,g.box[3]-g.box[1]-ay)/32);
+        X.q[j]=Math.round(255*Math.min(1,D[4*i]/255/Math.max(f,1e-3)));
+        if(d[i]<B){e=1-d[i]/B;X.p[j]=Math.round(255*e*e);}
+      }
+    }
+    lift.pad=band;
+    return lift;
+  }
+  filGroup({cls:'coast_edge',pane:'pFilWater',build:function(g){
+    var a=FIL_ALPHA.water,
+        ly=g.add(filWash({src:{1:FIL_DATA+'mask-1x.png',2:FIL_DATA+'mask.png'},z2:Z_TIER_C,fills:[['water','water_pool']],
+          lift:filShoreLift(5),alpha:function(d,i,w,X){var j=i>>2, p=X.p[j]/255, f=a[0]*d[i]/255;
+            if(!(p>0))return f; w[0]=p; return f+(a[1]*X.q[j]/255-f)*p;}}));
+    filScanOn(ly,filHexFeats(g,FIL_DATA+'mask-1x.png',function(d,i){return d[i]>0||d[i+2]>0;},null,
+      function(d,i){return d[i+1]>0;}));
+  }});
+  // Rivers: the reaches of rivers.json (traced from the print's solid black lines; never the heightfield or the sim) as
+  // solid wet_blue_water lines, 1.5 CSS px with round caps and joins, from the country sheet down; bridged and mouth spans
+  // are drawn through (S-s06-17, S-s05-06). One river_line per hex a reach crosses, at the line point nearest the hex
+  // centre (S-s06-19). Forks only at rivers.json's forks, from the valley sheet: the meeting reaches stroked again over
+  // 4 atlas px round the fork, with one river_fork there (S-s10-06).
+  var FIL_RIVERS='data/rivers.json', FIL_RIVER={weight:1.5,opacity:1,lineCap:'round',lineJoin:'round',fill:false,interactive:false};
+  function filRiverData(){
+    return FIL.riv||(FIL.riv=fetch(FIL_RIVERS).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.reaches?j:null;},function(){FIL.riv=null;return null;}));
+  }
+  function filRiverLine(g,pts){
+    var l=g.add(L.polyline(pts.map(function(p){return px(p[0],p[1]);}),
+      Object.assign({color:filTok('wet_blue_water',false)},FIL_RIVER)));
+    l.filTheme=function(){l.setStyle({color:filTok('wet_blue_water',false)});};
+    return l;
+  }
+  filGroup({cls:'river_line',pane:'pFilWater',build:function(g){
+    filRiverData().then(function(j){
+      if(!j)return;
+      var hz={};
+      j.reaches.forEach(function(r){
+        var p=r.pts;
+        filRiverLine(g,p);
+        for(var i=1;i<p.length;i++){var a=p[i-1],q=p[i];
+          for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX);hx<=Math.floor(Math.max(a[0],q[0])/FIL_HEX);hx++)
+            for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX);hy<=Math.floor(Math.max(a[1],q[1])/FIL_HEX);hy++){
+              var x0=hx*FIL_HEX, y0=hy*FIL_HEX, cx=x0+FIL_HEX/2, cy=y0+FIL_HEX/2;
+              if(!filIn(cx,cy,FIL_WIN))continue;
+              var c=filClip(a,q,[x0,y0,x0+FIL_HEX,y0+FIL_HEX]); if(!c)continue;
+              var t=(c[0]+c[1])/2, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy),
+                  h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:x0,hy:y0,d:1/0});
+              if(d<h.d){h.d=d;h.x=x;h.y=y;}
+            }
+        }
+      });
+      Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
+        var e=0.05;
+        g.feat({cls:'river_line',x:Math.max(h.hx+e,Math.min(h.hx+FIL_HEX-e,h.x)),y:Math.max(h.hy+e,Math.min(h.hy+FIL_HEX-e,h.y)),
+          hex:[h.hx,h.hy]});
+      });
+    });
+  }});
+  filGroup({cls:'river_fork',pane:'pFilWater',build:function(g){
+    filRiverData().then(function(j){
+      if(!j)return;
+      var by={}, R=4;
+      j.reaches.forEach(function(r){by[r.id]=r;});
+      (j.forks||[]).forEach(function(f){
+        if(!filIn(f.x,f.y,FIL_WIN))return;
+        (f.reaches||[]).forEach(function(id){
+          var p=by[id]&&by[id].pts, k=0, lo, hi, dd=function(q){return Math.hypot(q[0]-f.x,q[1]-f.y);};
+          if(!p||!p.length)return;
+          for(var i=1;i<p.length;i++)if(dd(p[i])<dd(p[k]))k=i;
+          for(lo=k;lo>0&&dd(p[lo-1])<=R;)lo--;
+          for(hi=k;hi<p.length-1&&dd(p[hi+1])<=R;)hi++;
+          if(lo===hi){if(lo>0)lo--;else if(hi<p.length-1)hi++;}
+          filRiverLine(g,p.slice(lo,hi+1));
+        });
+        g.feat({cls:'river_fork',x:f.x,y:f.y});
+      });
+    });
+  }});
   /* /FILIGREE */
 
   function openPlace(m){

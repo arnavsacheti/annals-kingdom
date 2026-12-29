@@ -549,11 +549,11 @@
   "artifacts": [
     {
       "path": "docs/filigree/sheet-spec.md",
-      "sha256": "55e4829151d8fb79a2f358b31e6076f8d082a89f48fc0f198c56a704099cb3c5"
+      "sha256": "f5769e85d1161282837f8dd2e5a0e2c3133c06072ef9927865be9c26c9d12214"
     },
     {
       "path": "docs/filigree/sheet-spec.json",
-      "sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8"
+      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c"
     },
     {
       "path": "docs/filigree/density-bible.json",
@@ -631,6 +631,28 @@
         {
           "path": "docs/filigree/sheet-spec.json",
           "sha256": "6471546f435c04ee61946cc36ddaac38d664c2cde4565062878486444077d6b4"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "why": "Phone parity (Filigree 3 slice A gate, 2026-12-29): A.phone_parity failed on V5, whose one river reach lies outside both phone frames (portrait frame top y 1549.38, the reach's nearest point y 1548.75; landscape frame y 1565.88-1602.13), so the check read a frame difference as a dropped class. The capture now records phone.frames and phone.parity_ref (the desktop page's ATLAS.filigree.count inside the phone frame; /fixtures/capture_phone_counts/parity_fields), and /checks/{A,B,C,D} phone_parity compare phone.counts with parity_ref (sections 3 and 18, S-s12-16, s20 item 9 mirrored). FM2's intent (the phone draws every class the desktop draws) is unchanged, so nothing is owed to the bible. No unit's files, acceptance or covers changed, so the Filigree 3 ledger's spec_sha256 is restamped rather than re-queued; the gate verdicts above are unchanged",
+      "previous_artifacts": [
+        {
+          "path": "docs/filigree/sheet-spec.md",
+          "sha256": "55e4829151d8fb79a2f358b31e6076f8d082a89f48fc0f198c56a704099cb3c5"
+        },
+        {
+          "path": "docs/filigree/sheet-spec.json",
+          "sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8"
+        },
+        {
+          "path": "docs/filigree/density-bible.json",
+          "sha256": "e3299f78fbd21ac8e262fa5590d81546e377192ec9f6b3dfdbcbd6b229aeddd6"
+        },
+        {
+          "path": "docs/filigree/gates/2-probes.json",
+          "sha256": "90bbcb64227875ce02606ab185bc07098ba3203e75636a2253159540e3c18724"
         }
       ]
     }

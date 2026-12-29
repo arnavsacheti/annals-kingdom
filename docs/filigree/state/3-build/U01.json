@@ -76,17 +76,37 @@
   "slice": "A",
   "title": "tools/filigree-capture.js: the /capture contract (views, modes, cells, phone page, metrics.json)",
   "date": "2026-12-29",
-  "spec_sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
   "status": "done",
   "shas": [
     {
       "path": "tools/filigree-capture.js",
-      "sha256": "a3a388cf7dfd36fd1ac308b49b060c79b7c33bd03c2f5a7947b357838916303d"
+      "sha256": "84315c53e83ff5616d481a99fc389cd54f580bf2dc89fd6883dabab0e5dcab34"
     }
   ],
   "attempts": 1,
   "fix_attempts": 0,
   "runs_failed": 0,
   "last_failure": "",
-  "dry": false
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ],
+  "hand_fixes": [
+    {
+      "date": "2026-12-29",
+      "by": "central session (after run wf_49907ef5-51e, slice A gate)",
+      "files": [
+        "tools/filigree-capture.js"
+      ],
+      "from": "a3a388cf7dfd36fd1ac308b49b060c79b7c33bd03c2f5a7947b357838916303d",
+      "to": "84315c53e83ff5616d481a99fc389cd54f580bf2dc89fd6883dabab0e5dcab34",
+      "why": "The slice A gate's A.phone_parity compared phone-page counts with the whole desktop frame, so V5's one river reach, outside both phone frames, read as a dropped class. The phone block now also records frames {<V>: phone map bounds in atlas px} and parity_ref {<V>: desktop ATLAS.filigree.count(frame)} (one extra desktop page per view), per the amended /fixtures/capture_phone_counts/parity_fields. U01's seven acceptance checks re-run and pass (ok, 0, [null,1280,800,\"object\",true,true,true,0], 0, 2, [null,390,664,3,\"number\",false,true], V1..V7)."
+    }
+  ]
 }
