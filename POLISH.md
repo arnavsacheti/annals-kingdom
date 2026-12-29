@@ -1184,7 +1184,7 @@ Agents never run git.
 
 ### Filigree for the Table (cont.): build and review
 
-- [ ] **Mobile · Filigree 3 phone slice pass (script)** — filigree-3-build.js job body: REQ_CHECKS
+- [x] **Mobile · Filigree 3 phone slice pass (script)** — filigree-3-build.js job body: REQ_CHECKS
   requires the per-slice "phone" check as a backstop (Job 2 already enforces it). The slice-gate
   capture also runs the 390x664 DPR 3 phone page and the net block, and each slice gate records its
   viewports. A slice fails on phone overlaps, horizontal scroll, names under 12 px on a coarse
@@ -1192,6 +1192,18 @@ Agents never run git.
   - Done when: parse; node tools/street-drift.js exits 0; prelude shas unchanged; the Filigree 3
     `mode:'plan'` preview passes; an adversarial review leaves no blocker or major (≤2 cycles).
   - Blocked by: Filigree 2. Must be checked before the first Filigree 3 run.
+  - Done 2026-12-29 (central edit, two opus/high review cycles, no blocker or major left): REQ_CHECKS needs
+    `phone` in every slice; each slice gate makes a second capture of the slice's own phone-check views
+    (`--only` parsed from its `phone` cmd) at 390x664@3 with `--modes dense,sparse --metrics labels,phone,net`
+    into `<gate dir>-phone/`; G3.A8, B9, C10 and D12 fail on overlaps, hscroll, a name under 12 px (owner
+    answer italic_floor; an absent size fails, and B-D fail when no name is measured), wrong taps,
+    toggle-off requests, or a phone viewport other than 390/664/3; infra and console errors come from both
+    runs, and the phone metrics file is passed to the diagnoser and recorded in the gate's artifacts. The
+    plan-mode preview also exposed a preflight relay that returned 2 of 33 units and no checks: the spec's
+    units (two relays per slice), checks and generators are now read by ten small relays, each taken only
+    if it reproduces the tool's own length and FNV sum; the re-run preview read all units with no spec gap.
+    Left as noted: Job 2's JOB3_REQ_CHECKS lacks `phone` (latent; the spec uses the exact id), and the
+    criteria tables in docs/filigree/design/workflow-3-build.md and README still stop at A7, B8, C9, D11.
 
 - [x] **Filigree data — Aldorūs sea note** — the city trait says Aldorūs stands "out of sight of the sea",
   but its anchor record puts the sea 77 atlas px to the north-east. Settle which is right (trait or anchor) in
@@ -1239,7 +1251,7 @@ Agents never run git.
   34 window-run peaks, 88 promoted tops; blank-hex gate pass). U5 done 2026-12-28: sheet-spec principal[2], counts 88,
   the anchor pattern, P26 and the Job 2 side files re-recorded by exact-text edits; gates/2-plan.json artifacts re-stamped
   (restamps[] records the previous shas). Open: U6 street re-pin (after the running anchor builds), U7 close-out.
-- [ ] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
+- [x] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
   U5 spec edits (2026-12-28): (1) eight promoted tops now sit on 64 px block edges cut through the Sūs Gimīlīn flank
   (block 48,54 would print 1182 one cell west of the 1200 summit; 48,52 and 50,52 print ~1078/1080 side by side); B-07
   has no rule against a flank cell on a block edge (the bible gap f11 already notes the same at Aura-Hōth). Decide in the
@@ -1248,6 +1260,17 @@ Agents never run git.
   change there); slice A's bake (U02) must re-derive them from the live heightfield, not the draft. (3) 1,200 m at 5 m
   contours on slopes to 61° is ~240 rings: form_line_max_hex_relief_m 40 and the 3 px thinning rule must hold there.
   Anchor data: none.
+  Done 2026-12-29 (spec leads, bible owed): a block within one block (Chebyshev ≤ 1 on the 2x2 promotion grid)
+  of a principal summit's block promotes nothing; the principal's own height stands for it
+  (`/relief/promotion/near_principal`; the 19 dropped tops in `/relief/promotion/dropped`, all eight named
+  above among them). Promoted tops 88 → 69 and sheet-one heights 39 → 32, with every expect that printed 88
+  re-recorded. U02 never reads the frozen sheet-one draft (a grep), and it pins the line file's run record
+  `{level, pts, g}`. U07 gains a massif check: no form line in a hex whose relief is over 40 m within 96 px of
+  the 1,200 m summit, every 5 m run carries g, and the B-11 thinning test fires there at the valley zoom. The B-07
+  rule (which also closes gap f11 at Aura-Hōth) is owed to the bible: sheet-spec.md §20 item 23 and
+  `docs/filigree/amendments/2026-12-29-flank-tops-items.json`. gates/2-plan.json re-stamped (restamps[1]), verdicts
+  unchanged. Left open: under B-07 every land hex top still reaches the valley sheet at rank 5, so a knoll beside a
+  principal can still print there (widen the rule only if the valley sheet reads crowded).
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then

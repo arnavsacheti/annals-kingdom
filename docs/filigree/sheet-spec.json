@@ -4383,7 +4383,7 @@
    "block_label": 9,
    "rest_pin": 9
   },
-  "landform_rank_lookup": "rank 3 when x,y is in density-bible.json#ridges window_run.peaks or promoted_tops.blocks, else 5; B-61's extra landform labels on the city sheet (Bangeph Rock) are rank 8 (section 9.3); never a probe run, never hex-local prominence",
+  "landform_rank_lookup": "rank 3 when x,y is in density-bible.json#ridges window_run.peaks or promoted_tops.blocks, less the near-principal blocks of /relief/promotion/dropped, else 5; B-61's extra landform labels on the city sheet (Bangeph Rock) are rank 8 (section 9.3); never a probe run, never hex-local prominence",
   "band_follow": "rank 3 = region band start, 4 = +0.5, 5 = valley band start, 6 = +0.5, 7 = city band start, 8 = +1.0",
   "type": {
    "family": "'EB Garamond','EB Garamond fb',serif",
@@ -6449,12 +6449,228 @@
    "window_peaks": 34,
    "principal": 3,
    "ridges": 31,
-   "promoted": 88,
-   "sheet_one_heights": 39
+   "promoted": 69,
+   "sheet_one_heights": 32
   },
   "promotion": {
    "block_hexes": 2,
-   "align": "even cx, even cy"
+   "align": "even cx, even cy",
+   "near_principal": "A block within one block of a principal summit's block (Chebyshev distance <= 1 on this grid: a block is the even cx, cy of its north-west hex, so both block numbers lie within 2 of the summit block's) promotes nothing, for every summit in /relief/principal (Aura-Hōth block 50,50, Rhoshkhon 44,52, Sūs Gimīlīn 50,54). The principal's own height label stands for that top: no flank cell of those blocks prints a region-rank height beside it, and the top ranks 5 like any other hex top (/label_ranks/landform_rank_lookup). Of the 88 tops density-bible.json#ridges lists, the 19 in /relief/promotion/dropped fall so and 69 remain (/relief/counts/promoted), 16 of them on sheet one; the bible's B-07 is owed this rule (sheet-spec.md section 20, \"Owed to the bible\" item 23).",
+   "dropped": [
+    {
+     "block": "48,48",
+     "cell": "49,49",
+     "x": 1599.06,
+     "y": 1599.9,
+     "h": 222.16,
+     "label": "222",
+     "beside": [
+      "Aura-Hōth"
+     ]
+    },
+    {
+     "block": "50,48",
+     "cell": "51,49",
+     "x": 1650.1,
+     "y": 1599.9,
+     "h": 326.44,
+     "label": "326",
+     "beside": [
+      "Aura-Hōth"
+     ]
+    },
+    {
+     "block": "52,48",
+     "cell": "52,49",
+     "x": 1664.69,
+     "y": 1599.9,
+     "h": 305.97,
+     "label": "306",
+     "beside": [
+      "Aura-Hōth"
+     ]
+    },
+    {
+     "block": "42,50",
+     "cell": "43,51",
+     "x": 1404.27,
+     "y": 1647.81,
+     "h": 162.34,
+     "label": "162",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "44,50",
+     "cell": "45,51",
+     "x": 1454.27,
+     "y": 1663.44,
+     "h": 170.19,
+     "label": "170",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "46,50",
+     "cell": "46,51",
+     "x": 1473.02,
+     "y": 1661.35,
+     "h": 165.38,
+     "label": "165",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "48,50",
+     "cell": "49,50",
+     "x": 1599.06,
+     "y": 1601.98,
+     "h": 222.44,
+     "label": "222",
+     "beside": [
+      "Aura-Hōth"
+     ]
+    },
+    {
+     "block": "42,52",
+     "cell": "43,53",
+     "x": 1407.4,
+     "y": 1726.98,
+     "h": 167.06,
+     "label": "167",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "46,52",
+     "cell": "46,53",
+     "x": 1475.1,
+     "y": 1711.35,
+     "h": 189.13,
+     "label": "189",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "48,52",
+     "cell": "49,53",
+     "x": 1599.06,
+     "y": 1726.98,
+     "h": 1077.84,
+     "label": "1078",
+     "beside": [
+      "Aura-Hōth",
+      "Sūs Gimīlīn"
+     ]
+    },
+    {
+     "block": "50,52",
+     "cell": "50,53",
+     "x": 1601.15,
+     "y": 1726.98,
+     "h": 1080.28,
+     "label": "1080",
+     "beside": [
+      "Aura-Hōth",
+      "Sūs Gimīlīn"
+     ]
+    },
+    {
+     "block": "52,52",
+     "cell": "52,53",
+     "x": 1664.69,
+     "y": 1726.98,
+     "h": 311.88,
+     "label": "312",
+     "beside": [
+      "Aura-Hōth",
+      "Sūs Gimīlīn"
+     ]
+    },
+    {
+     "block": "42,54",
+     "cell": "43,54",
+     "x": 1407.4,
+     "y": 1728.02,
+     "h": 167,
+     "label": "167",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "44,54",
+     "cell": "45,54",
+     "x": 1459.48,
+     "y": 1731.15,
+     "h": 188.16,
+     "label": "188",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "46,54",
+     "cell": "47,54",
+     "x": 1535.52,
+     "y": 1728.02,
+     "h": 185.81,
+     "label": "186",
+     "beside": [
+      "Rhoshkhon"
+     ]
+    },
+    {
+     "block": "48,54",
+     "cell": "49,54",
+     "x": 1599.06,
+     "y": 1735.31,
+     "h": 1182.34,
+     "label": "1182",
+     "beside": [
+      "Sūs Gimīlīn"
+     ]
+    },
+    {
+     "block": "52,54",
+     "cell": "52,54",
+     "x": 1664.69,
+     "y": 1736.35,
+     "h": 324.5,
+     "label": "325",
+     "beside": [
+      "Sūs Gimīlīn"
+     ]
+    },
+    {
+     "block": "50,56",
+     "cell": "50,56",
+     "x": 1613.65,
+     "y": 1792.6,
+     "h": 349.31,
+     "label": "349",
+     "beside": [
+      "Sūs Gimīlīn"
+     ]
+    },
+    {
+     "block": "52,56",
+     "cell": "52,56",
+     "x": 1664.69,
+     "y": 1792.6,
+     "h": 150.94,
+     "label": "151",
+     "beside": [
+      "Sūs Gimīlīn"
+     ]
+    }
+   ],
+   "draft_note": "The frozen sheet-one draft (/sheet_one/draft/heights, 2026-12-26) predates this rule and still draws h17, h18, h19, h20, h21, h22 and h24, the seven tops it drops on sheet one; the live sheet one carries 32 heights (/relief/counts/sheet_one_heights: band W 20, M 9, E 3)."
   },
   "heights": {
    "unit": "",
@@ -6477,7 +6693,7 @@
    "aspect_half_width_deg": 60
   },
   "data_check_cmd": "node tools/filigree-bake.js --check",
-  "data_check_expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 88",
+  "data_check_expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 69",
   "hillshade": {
    "opacity": 0.6,
    "light_opacity": 0.5,
@@ -7002,7 +7218,7 @@
    {
     "id": "A.relief_data",
     "cmd": "node tools/filigree-bake.js --check",
-    "expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 88"
+    "expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 69"
    },
    {
     "id": "A.toggle_off",
@@ -9544,7 +9760,7 @@
   },
   {
    "id": "S-s06-13",
-   "text": "The other window-run peaks of prominence 15 m or more are ridges, and each 2 by 2 hex block without a window-run peak promotes its highest top; both lists are read from the bible's ridge data and arrive on the region sheet, and every land hex top arrives on the valley sheet. (B-05, B-07)",
+   "text": "The other window-run peaks of prominence 15 m or more are ridges, and each 2 by 2 hex block without a window-run peak promotes its highest top, except a block within one block of a principal summit's block, whose top the principal's own height stands for (`/relief/promotion/near_principal`); both lists are read from the bible's ridge data and arrive on the region sheet, and every land hex top arrives on the valley sheet. (B-05, B-07)",
    "from": [
     "B-05",
     "B-07"
@@ -11075,7 +11291,7 @@
     {
      "kind": "node",
      "cmd": "node tools/filigree-bake.js >&2 && node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.outside_window,j.height_mismatch,j.principal,j.ridges,j.promoted]))})'",
-     "expect": "[true,0,0,3,31,88]"
+     "expect": "[true,0,0,3,31,69]"
     },
     {
      "kind": "node",
@@ -11096,6 +11312,16 @@
      "kind": "grep",
      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-bake.js",
      "expect": "0"
+    },
+    {
+     "kind": "grep",
+     "cmd": "grep -cE '[.]draft\\b|/draft\\b|draft[.](relief|heights|cells)' tools/filigree-bake.js",
+     "expect": "0 (the bake reads nothing of the frozen sheet-one draft, docs/filigree/sheet-spec.json /sheet_one/draft/relief/cells of 2026-12-26, which predates the Sūs Gimīlīn massif: the relief alphas of the massif hexes x 1536-1632 in row y 1632, and of every other hex whose live height differs from that draft, are re-derived from the live heightfield, /relief/source)"
+    },
+    {
+     "kind": "json",
+     "cmd": "node -e 'const fs=require(\"fs\"),runs=[];(function w(o){if(o&&typeof o===\"object\"){if(Array.isArray(o.pts))runs.push(o);else for(const k in o)w(o[k])}})(JSON.parse(fs.readFileSync(\"maps-site/data/filigree-contours.json\",\"utf8\")));console.log(JSON.stringify(runs.length>0&&runs.every(r=>typeof r.level===\"number\"&&r.pts.length>1&&r.pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&typeof r.g===\"number\"&&isFinite(r.g)&&r.g>0)))'",
+     "expect": "true (every run of line in maps-site/data/filigree-contours.json is an object {level, pts, g}: level its height in m, pts its points [[x, y], ...] in atlas px, g its steepest gradient in m per atlas px, finite and > 0; U07's massif check and the app's thinning test read these fields)"
     }
    ]
   },
@@ -11327,6 +11553,11 @@
      "kind": "capture",
      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2,V3,V5 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U07 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U07/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V2\",\"contour_hair\"),n(\"V3\",\"contour_hair\")>0,n(\"V5\",\"contour_hair\")>0,f(\"F01\",\"contour_hair\")>0,f(\"F02\",\"contour_hair\")>0,f(\"F03\",\"contour_hair\")>0,f(\"F08\",\"contour_hair\"),m.console_errors.length]))'",
      "expect": "[null,0,true,true,true,true,true,0,0]"
+    },
+    {
+     "kind": "json",
+     "cmd": "node -e 'const fs=require(\"fs\"),D=require(\"./tools/filigree-dem.js\"),H=D.load(),S=require(\"./docs/filigree/sheet-spec.json\"),R=S.relief,s=R.principal.find(p=>p.name===\"Sūs Gimīlīn\"),z=S.sheets.valley.middle,runs=[];(function w(o){if(o&&typeof o===\"object\"){if(typeof o.level===\"number\"&&Array.isArray(o.pts))runs.push(o);else for(const k in o)w(o[k])}})(JSON.parse(fs.readFileSync(\"maps-site/data/filigree-contours.json\",\"utf8\")));const near=p=>Math.abs(p[0]-s.x)<=96&&Math.abs(p[1]-s.y)<=96,rel={},hr=p=>{const cx=Math.floor(p[0]/32),cy=Math.floor(p[1]/32),k=cx+\",\"+cy;if(!(k in rel)){const b=D.bbox(H,32*cx,32*cy,32*cx+32,32*cy+32,1);rel[k]=b.hmax-Math.max(0,b.hmin)}return rel[k]},mid=r=>r.pts.slice(1).map((q,i)=>[(r.pts[i][0]+q[0])/2,(r.pts[i][1]+q[1])/2]),m=runs.filter(r=>r.pts.some(near)),c=R.contour_interval_m,x=R.index_interval_m,form=m.filter(r=>r.level%c!==0),five=m.filter(r=>r.level%c===0&&r.level%x!==0),idx=m.filter(r=>r.level%x===0);console.log(JSON.stringify([m.length>0,form.filter(r=>mid(r).some(p=>near(p)&&hr(p)>R.form_line_max_hex_relief_m)).length,five.length>0&&five.every(r=>typeof r.g===\"number\"&&isFinite(r.g)&&r.g>0),five.some(r=>c/r.g*Math.pow(2,z-4)<R.min_line_spacing_css_px),idx.length>0]))'",
+     "expect": "[true,0,true,true,true]"
     }
    ]
   },
@@ -11404,7 +11635,7 @@
     {
      "kind": "node",
      "cmd": "node tools/filigree-bake.js >&2 && node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.outside_window,j.height_mismatch,j.principal,j.ridges,j.promoted]))})'",
-     "expect": "[true,0,0,3,31,88]"
+     "expect": "[true,0,0,3,31,69]"
     },
     {
      "kind": "node",
@@ -12286,7 +12517,7 @@
     {
      "kind": "node",
      "cmd": "node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.principal,j.ridges,j.promoted]))})'",
-     "expect": "[true,3,31,88]"
+     "expect": "[true,3,31,69]"
     },
     {
      "kind": "json",

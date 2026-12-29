@@ -230,8 +230,11 @@ const GCAP = obj({
   fog: obj({opacity: NUM, same_day_equal: BOOL, diff_day_differs: BOOL}, []),
   appear: obj({steps: NUM, violations: {type: 'array', items: LOOSE}, below_minzoom_visible: STRS}, []),
   shield: obj({near_river_town: NUM}, []),
-  panes: STRS, panes_when_off: STRS, filigree_counts_when_off: NUMMAP, console_errors: STRS, infra_error: STR, metrics_sha256: STR},
-['cells', 'views', 'city', 'stack', 'tiles', 'edges', 'fog', 'appear', 'panes', 'panes_when_off', 'filigree_counts_when_off', 'console_errors', 'infra_error'])
+  panes: STRS, panes_when_off: STRS, filigree_counts_when_off: NUMMAP, console_errors: STRS, infra_error: STR, metrics_sha256: STR, phone_metrics_sha256: STR,
+  phone: obj({overlaps: {type: ['number', 'null']}, hscroll: {type: ['boolean', 'null']}, min_name_px: {type: ['number', 'null']}, min_italic_px: {type: ['number', 'null']}, wrong_taps: {type: ['number', 'null']}}, []),
+  net: obj({toggle_off_requests: {type: ['number', 'null']}}, []),
+  viewports: obj({viewport: obj({w: NUM, h: NUM, dpr: NUM}), phone_viewport: obj({w: NUM, h: NUM, dpr: NUM})}, [])},
+['cells', 'views', 'city', 'stack', 'tiles', 'edges', 'fog', 'appear', 'panes', 'panes_when_off', 'filigree_counts_when_off', 'console_errors', 'infra_error', 'phone', 'net', 'viewports'])
 const SPECC = obj({results: {type: 'array', items: obj({id: STR, ok: BOOL, value: STR})}})
 const DETG = obj({generators: {type: 'array', items: obj({cmd: STR, equal: BOOL})}, random_hits: INT, syntax_ok: BOOL})
 const QITEM = obj({id: STR, q: STR, kind: {type: 'string', enum: QKINDS}})
@@ -312,7 +315,7 @@ phase('Preflight')
 const pre = await crit(P(`${ANCHOR_TASK}
 Put that object under "anchors". Then read the following and write nothing (a missing file gives the empty value; never invent):
 1. spec_gate_pass: ${OUTABS}/gates/2-plan.json exists, parses and has "pass": true. spec_sha256: sha256sum of ${SPEC_JSON} ('' if missing). spec_sha_ok: it equals the sha256 recorded for sheet-spec.json in that gate's "artifacts" ([{path, sha256}]); false if either is missing.
-2. From ${SPEC_JSON}: units = /units verbatim (each {id, title, slice, kind, files, paint_order, depends_on, requires, covers, acceptance, model?, effort?}); slice_classes = /slice_classes; checks = /checks ({<slice>: [{id, cmd, expect}]}); generators = /generators normalized to [{cmd, outputs: [repo-relative paths that command writes]}]; pre_filigree_panes = /hook/pre_filigree_panes; paint_order_ids = /paint_order as an array of ids (the brief's p5 order, bottom to top; [] if missing); label_cap = /city_rule/label_cap (0 if missing); edge_delta = /paint/pooled_edge/delta_lum (0 if missing).
+2. From ${SPEC_JSON}: units = [] , checks = {} and generators = [] (three separate relays read those; never copy them here); slice_classes = /slice_classes; pre_filigree_panes = /hook/pre_filigree_panes; paint_order_ids = /paint_order as an array of ids (the brief's p5 order, bottom to top; [] if missing); label_cap = /city_rule/label_cap (0 if missing); edge_delta = /paint/pooled_edge/delta_lum (0 if missing).
 3. ground, for each fixture F01..F12: ground_class = the agreed ground class of that hex in ${OUTABS}/gates/1-hex-answers.json; from ${OUTABS}/density-bible.json: six = ground_classes.<ground_class>.six; exempt = that ground class has a non-empty exempt_rule; min = {<class id>: classes[<class id>].min_per_cell.<ground_class> (1 when absent)} for each class in six. Shape {<F>: {ground_class, six, exempt, min}}.
 4. ledger, from every ${OUTABS}/state/3-build/*.json: entries = [{id, slice, status, attempts, runs_failed, failed_criterion, title, last_failure, spec_sha256 (the unit file's "spec_sha256")}] (absent strings "", absent numbers 0); pending_fix = the whole unit object of every file whose id starts with "fix-" and whose status is pending, failed or infra (never done or discarded), with its fields id, title, slice, kind, files, paint_order, depends_on, requires, covers, acceptance (as [{kind, cmd, expect}]), failed_criterion, status.
 5. slice_pass = {A, B, C, D: ${OUTABS}/gates/3-build-<slice>.json exists, parses and has "pass": true AND the sha256 recorded for sheet-spec.json in its "artifacts" equals spec_sha256 (a gate recorded under another sheet-spec is stale: false); final: the same for ${OUTABS}/gates/3-build.json}.
@@ -322,8 +325,41 @@ Put that object under "anchors". Then read the following and write nothing (a mi
 9. rulings_overrides = the "overrides" object of ${DOCS}/rulings.json ({} when the file is absent).
 10. Sheet rules: view_sheets = {<view id>: its "sheet"} for every view in ${VIEWS_JSON}; sheet_rules = {<sheet>: {must: the class ids of /sheets/<sheet>/must ([{class, rule}] -> class), forbidden: /sheets/<sheet>/forbidden}} for every sheet under /sheets of ${SPEC_JSON}; river_town = /picks/river_town of ${SPEC_JSON} as {name, x, y} ({name: "", x: 0, y: 0} if missing); from ${OUTABS}/density-bible.json: shield_class = the id of the class that draws the overlay town shield (R19; '' if none), homestead_classes = the ids of every class whose id or label names homesteads.`), {label: 'preflight', phase: 'Preflight', schema: PRE, ...M('mech')})
 if (!pre) return done({reason: 'agent died: preflight', check_off: false})
+// The spec's units (about 56 KB), checks and generators are too large for one relay: the preflight agent once returned 2 of 33
+// units and no checks. Each is re-read by its own small relay of a node one-liner that also prints a length and an FNV sum over
+// the canonical JSON, and only a relay that reproduces both is taken (a dropped unit or digit fails).
+const canonJ = v => Array.isArray(v) ? v.map(canonJ) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canonJ(v[k])])) : v
+const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
+const lenOk = r => { if (!r || r.ok !== true || !Number.isInteger(r.len)) return false; const t = JSON.stringify(canonJ(Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'ok' && k !== 'len' && k !== 'sum')))); return t.length === r.len && fnv(t) === r.sum }
+const unstr = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' ? x : v }
+const deepUnstr = v => { if (typeof v === 'string') { const x = unstr(v); return x === v ? v : deepUnstr(x) } if (Array.isArray(v)) return v.map(deepUnstr); return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepUnstr(x)])) : v }
+const SUMJS = 'const c=v=>Array.isArray(v)?v.map(c):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,c(v[k])])):v,f=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}'
+async function specRead(label, key, expr) {
+  const cmd = `node -e '${SUMJS};let s={};try{s=JSON.parse(require("fs").readFileSync("${SPEC_JSON}","utf8"))}catch(e){};const o={${key}:(${expr})},t=JSON.stringify(c(o));console.log(JSON.stringify({ok:true,len:t.length,sum:f(t),...o}))'`
+  for (let i = 0; i < 2; i++) {
+    const r = await agent(P(`Run this one command from ${REPO} and return the JSON object it prints on stdout EXACTLY: every field, every array element and every string verbatim (no summarising, no omission, no re-ordering, no re-typing). Write nothing.
+${cmd}`), {label: label + (i ? ' (retry)' : ''), phase: 'Preflight', schema: obj({ok: BOOL, len: INT, sum: STR, [key]: ANY}), ...M('mech')})
+    for (const c of r ? [r, {...r, [key]: unstr(r[key])}, deepUnstr(r)] : []) if (lenOk(c)) return c[key]
+  }
+  log(label + ': two relays of ' + SPEC_JSON + ' failed the length and sum check')
+  return null
+}
 const lost = anchorsLost(pre.anchors)
 if (lost.length) die('anchor lost: ' + lost.join('; '))
+const HALVES = [0, 1]   // each slice's units in two relays (even, odd index): one slice's units reach ~18 KB
+const relays = [...SLICES.flatMap(sl => HALVES.map(h => ['spec units ' + sl + (h ? ' odd' : ' even'), 'units', `(s.units||[]).filter(u=>u.slice==="${sl}").filter((u,i)=>i%2===${h})`])),
+  ['spec checks', 'checks', 's.checks||{}'], ['spec generators', 'generators', 's.generators||[]']]
+const bigReads = await parallel(relays.map(([l, k, e]) => () => specRead(l, k, e)))
+const relayDied = relays.filter((_, i) => bigReads[i] === null || bigReads[i] === undefined).map(([l]) => l)
+if (relayDied.length) return done({reason: 'agent died: spec relay ' + relayDied.join(', '), check_off: false})
+pre.units = SLICES.flatMap((_, si) => { const ev = bigReads[2 * si], od = bigReads[2 * si + 1]; return ev.flatMap((u, i) => i < od.length ? [u, od[i]] : [u]) })
+pre.checks = bigReads[2 * SLICES.length]
+pre.generators = bigReads[2 * SLICES.length + 1]
+const arrs = ['files', 'depends_on', 'requires', 'covers', 'acceptance']
+const badU = pre.units.filter(u => !u || typeof u !== 'object' || typeof u.id !== 'string' || !arrs.every(k => u[k] == null || Array.isArray(u[k]))).map(u => (u && u.id) || J(u).slice(0, 40))
+const plainObj = v => !!v && typeof v === 'object' && !Array.isArray(v)
+if (badU.length || !plainObj(pre.checks) || !Object.values(pre.checks).every(Array.isArray) || !Array.isArray(pre.generators))
+  die('sheet-spec.json is malformed: ' + (badU.length ? 'units ' + badU.join(', ') : '/checks must be {<slice>: [...]} and /generators an array'))
 const {r: RUL, used: RUSED} = rulingsMerge(pre.rulings_overrides)
 const chainOk = !!(pre.spec_gate_pass && pre.spec_sha_ok)
 if (!chainOk) {
@@ -417,7 +453,7 @@ if (MODE === 'plan') {
   // maxima as the code runs them (crit() = 2 agents); every gate cycle (1 + ROUNDS) re-runs smoke, gate and hand test; fix-unit builds count in Build
   const UNIT_MAX = 1 + 3 * 2 + 2 + 1 + 2, HANDQ_MAX = 2 + 2 + 2, HAND_CYCLE = 2 * (1 + 2 * HAND_VIEWS.length)
   const schedFor = n => [
-    {phase: 'Preflight', agents_min: 1, agents_max: 2},
+    {phase: 'Preflight', agents_min: 1 + 2 * SLICES.length + 2, agents_max: 2 + 2 * (2 * SLICES.length + 2)},
     {phase: 'Build', agents_min: 4 * n, agents_max: UNIT_MAX * (n + ROUNDS * FIX_PER_ROUND)},
     {phase: 'Smoke', agents_min: n || gateLikely ? 1 : 0, agents_max: 2 * (1 + ROUNDS)},
     {phase: 'Slice gate', agents_min: gateLikely ? 3 : 0, agents_max: 3 * (1 + ROUNDS)},
@@ -610,7 +646,8 @@ const gatePrompts = (sl, tag) => {
   return [
     `Slice ${sl} gate capture. You are the only agent that starts the server: ${SANDBOX} Leave the server running when you finish (the spec checks running alongside you may use it); never stop it.
 Run from ${REPO}: node tools/filigree-capture.js --views '${VIEWS_JSON}' --cells '${HEXES_JSON}' --modes dense,sparse --metrics ${SLICE_METRICS[sl]} --port ${PORT} --out '${dir}/' (add --cdn-dir <tmp> when the CDNs are unreachable).
-Then read ${dir}/metrics.json and return its compact metrics: cells (verbatim: {<F>: {dense: {<class>: n}, sparse: {...}}}), views (counts and heights only, for every view the capture wrote, V1 included: {<V>: {<mode>: {counts, heights}}}), city, stack, tiles, edges, fog, appear, panes (the filigree pane ids in DOM order, bottom to top, each normalized to its paint-order id, or to old_survey / muster_days / shut_ways / notices for overlay panes; [] when this slice measures none), panes_when_off, filigree_counts_when_off, console_errors, infra_error ("" when the capture ran), metrics_sha256 (sha256sum of metrics.json). A metric this slice does not measure is {} (never invent values).${sl === 'D' ? `
+Then, for the phone page and the net block, run from ${REPO}: node tools/filigree-capture.js --views '${VIEWS_JSON}' --cells '${HEXES_JSON}' --only ${phoneViews(sl)} --modes dense,sparse --phone ${PHONE_PAGE} --metrics labels,phone,net --port ${PORT} --out '${dir}-phone/' (the same --cdn-dir rule).
+Then read ${dir}/metrics.json and return its compact metrics: cells (verbatim: {<F>: {dense: {<class>: n}, sparse: {...}}}), views (counts and heights only, for every view the capture wrote, V1 included: {<V>: {<mode>: {counts, heights}}}), city, stack, tiles, edges, fog, appear, panes (the filigree pane ids in DOM order, bottom to top, each normalized to its paint-order id, or to old_survey / muster_days / shut_ways / notices for overlay panes; [] when this slice measures none), panes_when_off, filigree_counts_when_off, console_errors (the union of both runs' console errors), infra_error ("" only when BOTH runs ran; otherwise the failing run's setup error: server, browser, touch emulation or CDN), metrics_sha256 (sha256sum of metrics.json), phone_metrics_sha256 (sha256sum of ${dir}-phone/metrics.json); and from ${dir}-phone/metrics.json: phone (verbatim from its phone: {overlaps, hscroll, min_name_px, min_italic_px, wrong_taps}; a null stays null, an absent key stays absent), net = {toggle_off_requests: its net.toggle_off_requests}, viewports = {viewport, phone_viewport} (verbatim). A metric this slice does not measure is {} (never invent values).${sl === 'D' ? `
 Also return shield = {near_river_town: the number of features of class "${pre.shield_class}" drawn on view V1 (dense) within 48 atlas px of the river town ${J(pre.river_town)}}: take it from the V1 dense labels in metrics.json when that class is listed there; otherwise open V1 exactly as the capture tool does (its views.json entry, filigree=1) in a throwaway Playwright script run from a temp dir and read ATLAS.filigree.count([x-48, y-48, x+48, y+48])["${pre.shield_class}"] (0 when absent). Return shield = {} only when it cannot be measured.` : ''}`,
     `Mechanical spec checks, no judging; write nothing. Never start or stop a server or browser yourself: the gate capture agent running alongside you owns the server on port ${PORT}; a check that needs it and finds nothing listening may wait up to 60 s for it, then is ok: false with value "no server". Run each check below from ${REPO}: its cmd prints JSON on stdout; evaluate its expect condition against that JSON. One result per check id; a command that fails or prints no JSON is ok: false with value = the error.
 Checks: ${J(checksFor(sl))}
@@ -751,7 +788,9 @@ async function handTest(tag) {
   return {pass: !failing.length && !short.length, leakViews, summary, dirs}
 }
 
-const REQ_CHECKS = {A: ['A.rivers_overlap', 'A.imhof_F01', 'A.coast_edge_V4'], B: ['B.one_shield', 'B.names_for_owner', 'B.gazetteer_prov']}   // Job 2 must emit these ids; G3.A4/G3.B5 fail without them
+const REQ_CHECKS = {A: ['A.rivers_overlap', 'A.imhof_F01', 'A.coast_edge_V4', 'phone'], B: ['B.one_shield', 'B.names_for_owner', 'B.gazetteer_prov', 'phone'], C: ['phone'], D: ['phone']}   // Job 2 must emit these ids; G3.A4/B5/C6/D7 fail without them
+const PHONE_PAGE = '390x664@3', NAME_FLOOR_PX = 12   // owner answer italic_floor (2026-12-27): 12 px for every name, upright or italic
+const phoneViews = sl => { const c = (pre.checks[sl] || []).find(x => x.id === 'phone'), m = c && String(c.cmd).match(/--only\s+(V\d+(?:,V\d+)*)/); return m ? m[1] : 'V1,V2,V3,V4,V5,V6,V7' }   // the views Job 2 gave the slice's own phone check
 function sliceCriteria(sl, g) {
   const {sm, gc, sc, dt, hand} = g
   const dead = l => 'agent died: ' + l
@@ -861,6 +900,18 @@ function sliceCriteria(sl, g) {
     return [{per_view: per, failing: bad, v1_homesteads_drawn: homes, v1_shield: shield}, !bad.length && !homes.length && shieldOk]
   }
   const handC = () => hand ? [hand.summary, hand.pass === true] : ['not run', false]
+  const phoneC = () => {
+    if (!gc) return [dead('gate capture'), false]
+    const p = gc.phone || {}, n = gc.net || {}, small = v => v === undefined || (v !== null && !(Number(v) >= NAME_FLOOR_PX))   // absent = not measured = fail; null = no name of that kind on the page
+    const bad = [!(p.overlaps === 0) && 'overlaps=' + p.overlaps, p.hscroll !== false && 'hscroll=' + p.hscroll, small(p.min_name_px) && 'min_name_px=' + p.min_name_px,
+      small(p.min_italic_px) && 'min_italic_px=' + p.min_italic_px, !(p.wrong_taps === 0) && 'wrong_taps=' + p.wrong_taps,
+      !(n.toggle_off_requests === 0) && 'toggle_off_requests=' + n.toggle_off_requests, sl !== 'A' && p.min_name_px === null && p.min_italic_px === null && 'no names on the phone page'].filter(Boolean)
+    const vp = (gc.viewports || {}).phone_viewport || {}, want = PHONE_PAGE.match(/^(\d+)x(\d+)@(\d+)$/).slice(1).map(Number), dv = (gc.viewports || {}).viewport || {}
+    if (!(vp.w === want[0] && vp.h === want[1] && vp.dpr === want[2])) bad.push('phone_viewport=' + J(vp))
+    if (![dv.w, dv.h, dv.dpr].every(x => typeof x === 'number')) bad.push('viewport=' + J(dv))
+    return [{phone: p, toggle_off_requests: n.toggle_off_requests ?? null, viewports: gc.viewports || {}, failing: bad}, !bad.length]
+  }
+  const PH = 'phone ' + PHONE_PAGE + ': 0 overlaps, no horizontal scroll, every name >= ' + NAME_FLOOR_PX + ' px, 0 wrong-card taps, 0 filigree requests with the toggle off; viewports recorded'
   const leakC = () => C('GH.leak', 'hand-test mask holds (no navigator names the covered town after one re-capture at mask scale 1.5)',
     hand ? (hand.died ? 'agent died: ' + hand.died : hand.infra ? 'infra: ' + hand.infra : {leak: hand.leakViews, recaptured: hand.summary.recaptured}) : 'not run', 'no leak',
     !!hand && !hand.died && !hand.infra && !hand.leakViews.length)
@@ -874,7 +925,8 @@ function sliceCriteria(sl, g) {
     G(4, 'spec checks A (rivers.json print overlap, Imhof NW-lit > SE-shaded on F01, pooled coast edge on V4)', 'all ok', spec('A')),
     G(5, 'toggle off: zero filigree features and the pre-filigree pane set', 'true', off()),
     G(6, 'smoke + capture: 0 console errors, no infra error', 'true', smokeC()),
-    G(7, 'pane z-order is a subsequence of the paint order (old survey under, notices on top)', 'true', panes())]
+    G(7, 'pane z-order is a subsequence of the paint order (old survey under, notices on top)', 'true', panes()),
+    G(8, PH, 'all', phoneC())]
   if (sl === 'B') return [
     G(1, 'every slice-B unit done, its acceptance all ok', 'all', units(['B'])),
     G(2, 'determinism + syntax', 'generators equal, random_hits = 0, syntax_ok', det()),
@@ -884,6 +936,7 @@ function sliceCriteria(sl, g) {
     G(6, 'toggle off: zero filigree features and the pre-filigree pane set', 'true', off()),
     G(7, 'smoke + capture: 0 console errors, no infra error', 'true', smokeC()),
     G(8, 'pane z-order is a subsequence of the paint order (names above relief, old survey under, notices on top)', 'true', panes()),
+    G(9, PH, 'all', phoneC()),
     leakC()]
   if (sl === 'C') return [
     G(1, 'every slice-C unit done, its acceptance all ok', 'all', units(['C'])),
@@ -894,7 +947,8 @@ function sliceCriteria(sl, g) {
     G(6, 'spec checks C', 'all ok', spec('C')),
     G(7, 'toggle off: zero filigree features and the pre-filigree pane set', 'true', off()),
     G(8, 'smoke + capture: 0 console errors, no infra error', 'true', smokeC()),
-    G(9, 'pane z-order is a subsequence of the paint order (names above relief, fog above names, old survey under, notices on top)', 'true', panes())]
+    G(9, 'pane z-order is a subsequence of the paint order (names above relief, fog above names, old survey under, notices on top)', 'true', panes()),
+    G(10, PH, 'all', phoneC())]
   const cityAll = [city(), fog(), edge()]
   return [
     G(1, 'every unit of every slice done', 'all', units(SLICES)),
@@ -909,6 +963,7 @@ function sliceCriteria(sl, g) {
     G(9, 'toggle off + smoke', 'all', both(off(), smokeC())),
     G(10, 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn, every /sheets/<sheet>/must class drawn; V1 (country): exactly one shield, at the river town, and zero homestead-class features', 'all views', sheets()),
     G(11, 'pane z-order is a subsequence of the paint order (contours before names, fog last, old survey under, notices on top)', 'true', panes()),
+    G(12, PH, 'all', phoneC()),
     leakC()]
 }
 
@@ -928,7 +983,7 @@ async function gateCycle(tag) {
   const leak = !!hand && hand.leakViews.length > 0
   const dirs = [`${OUT}/shots/run-${DATE}${shotSfx(tag)}/`, `${OUT}/shots/gate-${SL}-${DATE}${shotSfx(tag)}/`].concat(hand ? hand.dirs.map(d => d.replace(OUTABS, OUT) + '/') : [])
   return {tag, sm, gc, sc, dt, hand, criteria, scoredPass: criteria.every(c => c.pass), died, infra, leak, dirs,
-    metrics: [`${OUTABS}/shots/gate-${SL}-${DATE}${shotSfx(tag)}/metrics.json`].concat(hand ? hand.dirs.map(d => d + '/metrics.json') : [])}
+    metrics: [`${OUTABS}/shots/gate-${SL}-${DATE}${shotSfx(tag)}/metrics.json`, `${OUTABS}/shots/gate-${SL}-${DATE}${shotSfx(tag)}-phone/metrics.json`].concat(hand ? hand.dirs.map(d => d + '/metrics.json') : [])}
 }
 
 const sliceComplete = () => unitIdsOf(SL).every(id => doneNow.has(id))
@@ -1048,7 +1103,8 @@ if (cyc) {
   for (const c of cyc.criteria.filter(c => !c.pass)) gaps.push(specGapC(c) ? `${c.id}: ${c.measured.spec_gap}` : `${c.id} failed`)
   const artifacts = [{path: OUT + '/sheet-spec.json', sha256: pre.spec_sha256 || ''}].concat(
     HQ && handSlice ? [{path: OUT + '/gates/3-handtest-questions.json', sha256: HQ.sha256}] : [],
-    cyc.gc ? [{path: `${OUT}/shots/gate-${SL}-${DATE}${shotSfx(cyc.tag)}/metrics.json`, sha256: cyc.gc.metrics_sha256 || ''}] : [])
+    cyc.gc ? [{path: `${OUT}/shots/gate-${SL}-${DATE}${shotSfx(cyc.tag)}/metrics.json`, sha256: cyc.gc.metrics_sha256 || ''},
+      {path: `${OUT}/shots/gate-${SL}-${DATE}${shotSfx(cyc.tag)}-phone/metrics.json`, sha256: cyc.gc.phone_metrics_sha256 || ''}] : [])
   gate = gateObj({criteria: cyc.criteria, rounds, artifacts, rulings_used: RUSED, gaps, slice: SL})
   if (SL === 'D' && gate.pass) finalGate = gateObj({criteria: cyc.criteria, rounds, artifacts, rulings_used: RUSED, gaps, slice: 'D', final: true})
 }
