@@ -3,7 +3,7 @@
   "date": "2026-12-29",
   "mode": "full",
   "forced_by": null,
-  "rounds": 1,
+  "rounds": 0,
   "criteria": [
     {
       "id": "G3.A1",
@@ -48,15 +48,12 @@
       "id": "G3.A4",
       "desc": "spec checks A (rivers.json print overlap, Imhof NW-lit > SE-shaded on F01, pooled coast edge on V4)",
       "measured": {
-        "ok": 6,
+        "ok": 8,
         "of": 8,
-        "failing": [
-          "A:A.toggle_off = filigree_counts_when_off all 0 and console_errors empty, but /hook/pre_filigree_panes returns 'not found' so panes_when_off (20 panes) could not be compared to the hook set",
-          "A:A.phone_parity = infra_error null in both orientations; fails on V5 river_line: dense count 1 (threshold 0, bound 0.5 <= zoom 7) but phone.counts.V5.river_line is 0 in portrait and landscape"
-        ]
+        "failing": []
       },
       "threshold": "all ok",
-      "pass": false
+      "pass": true
     },
     {
       "id": "G3.A5",
@@ -85,10 +82,31 @@
           "pWater",
           "pWay"
         ],
-        "pre_filigree_panes": []
+        "pre_filigree_panes": [
+          "pCity",
+          "pCityPOI",
+          "pCityWash",
+          "pDistrict",
+          "pFaction",
+          "pJTrail",
+          "pJTrav",
+          "pLane",
+          "pLesser",
+          "pMajor",
+          "pMinor",
+          "pMtn",
+          "pOrigin",
+          "pRealm",
+          "pRouteLine",
+          "pRouteWp",
+          "pSettle",
+          "pTrail",
+          "pWater",
+          "pWay"
+        ]
       },
       "threshold": "true",
-      "pass": false
+      "pass": true
     },
     {
       "id": "G3.A6",
@@ -165,11 +183,11 @@
   "artifacts": [
     {
       "path": "docs/filigree/sheet-spec.json",
-      "sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8"
+      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c"
     },
     {
       "path": "docs/filigree/shots/gate-A-2026-12-29/metrics.json",
-      "sha256": "8de0a84694fef386e1704f329624e8c64fa95bc16f20977576600bb3eb1c284b"
+      "sha256": "dffe69ef8d116b02c8696b319813d0bd2d848f3d663320e64a607a6f26e51a57"
     },
     {
       "path": "docs/filigree/shots/gate-A-2026-12-29-phone/metrics.json",
@@ -200,10 +218,7 @@
     "R21": "default",
     "R22": "default"
   },
-  "gaps": [
-    "G3.A4 failed",
-    "G3.A5 failed"
-  ],
+  "gaps": [],
   "slice": "A",
-  "pass": false
+  "pass": true
 }
