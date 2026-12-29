@@ -1,0 +1,397 @@
+{
+  "job": "filigree-1-research",
+  "date": "2026-12-28",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 2,
+  "criteria": [
+    {
+      "id": "G1.1",
+      "desc": "bible files exist + validator ok",
+      "measured": "ok",
+      "threshold": "ok && failures=[] && validator sha256 = integrator sha256 (64-hex) for both bible files",
+      "pass": true
+    },
+    {
+      "id": "G1.2",
+      "desc": "brief + v2 checklist covered (validator read of density-bible.json)",
+      "measured": "27/27",
+      "threshold": "27/27 keys -> existing rule ids",
+      "pass": true
+    },
+    {
+      "id": "G1.3",
+      "desc": "both appliers valid on every hex; same ground class",
+      "measured": "12/12",
+      "threshold": "12/12",
+      "pass": true
+    },
+    {
+      "id": "G1.4",
+      "desc": "class agreement",
+      "measured": "12/12 hexes >=5/6; min 6/6",
+      "threshold": ">=5/6 on >=10/12 AND >=4/6 on all 12",
+      "pass": true
+    },
+    {
+      "id": "G1.5",
+      "desc": "instance resolution",
+      "measured": "overall 100%",
+      "threshold": "each applier >=5/6 on every non-exempt hex (only F08, F12 may be exempt); overall >=90%",
+      "pass": true
+    },
+    {
+      "id": "G1.6",
+      "desc": "bible silence",
+      "measured": 0,
+      "threshold": 0,
+      "pass": true
+    },
+    {
+      "id": "G1.7",
+      "desc": "vocabulary",
+      "measured": 0,
+      "threshold": 0,
+      "pass": true
+    },
+    {
+      "id": "G1.8",
+      "desc": "struck claims (validator read of rules[].cites)",
+      "measured": 0,
+      "threshold": "none cited",
+      "pass": true
+    },
+    {
+      "id": "G1.9",
+      "desc": "blind compliance (allowlist check on self-reported files_read; not a guarantee)",
+      "measured": 0,
+      "threshold": "zero reads outside APPLIER_ALLOWED",
+      "pass": true
+    },
+    {
+      "id": "G1.10",
+      "desc": "coverage",
+      "measured": "research+verify 24/24; verify lenses 0/0; blank-hex rows 12/12; appliers 24/24; resolvers 12/12; crops 12/12",
+      "threshold": "every fan-out >=75% kept",
+      "pass": true
+    },
+    {
+      "id": "G1.11",
+      "desc": "DEM probe",
+      "measured": "summit 328.19, Aldorūs 139.31, F08 hmax -43.19, F01 252.72..328.19, same sha",
+      "threshold": "--at 1649,1604 -> h 328.19 ±0.1; --at 1449,1528 -> h 139.31 ±0.5; --bbox 1600,1376,1632,1408 (F08) -> hmax < 0; --bbox 1632,1600,1664,1632 (F01) -> hmin 252.72 ±1, hmax 328.19 ±1; two runs same sha",
+      "pass": true
+    },
+    {
+      "id": "G1.12",
+      "desc": "amendment applied",
+      "measured": "29/29 items present; patched by follow-up r2; invariants held; ground class = previous 1-hex-answers on 12/12",
+      "threshold": "29/29 items present; md + json reproduced from the backup (first pass); rule ids, class ids, ground classes, sixes, sheets and no_dem_rule unchanged; class rank/sheets/forbidden_on and rule kind/sheets as the backup or the ops' set values; ground class = previous on 12/12",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/density-bible.md",
+      "sha256": "4b6821994af3a1953f254c465f4d1811cfe9f6c68f1d7bf488b815e772baabe0"
+    },
+    {
+      "path": "docs/filigree/density-bible.json",
+      "sha256": "5860f23eed747c51dc6df3bf491b8b8557fabe36c329383b6332b7b1c2b070e9"
+    },
+    {
+      "path": "docs/filigree/gates/hexes.json",
+      "sha256": "a660bee11965e10b1fb0be3d89f3850ab467711fa749417da05c21733f652fbd"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [
+    "carried from 2026-12-26: f11: B-07 does not say whether an all-sea block promotes anything. All hexes of the 58 such blocks are open_sea or no_dem (both with an empty six), so their tops are listed for completeness, not established as ridges.",
+    "carried from 2026-12-26: f11: Which count the band W targets (14) should carry (13 window-run ridges, or 20 with promoted tops) is a ruling, not something the probe settles. Neither the bible nor its JSON was changed here.",
+    "carried from 2026-12-26: f11: A promoted top can be a slope cell on a block edge rather than a summit: block 50,48 gives 326.44 m at 1650.1,1599.9, about 4.3 atlas px from the 328.19 m summit in block 50,50. B-07 does not address this, and how many of the 89 land tops are such cells was not counted.",
+    "carried from 2026-12-26: f11: Peak no. 27 (23 m at 1060.52,1817.6) sits in the first DEM column, so it may be a slope of ground rising outside the window; the DEM cannot show which.",
+    "carried from 2026-12-26: f11: Block set choice: column bx=58 (x 1856..1920) overlaps the window by 4 px but holds no hex centre inside it (R22/B-03), so it was not probed.",
+    "carried from 2026-12-26: f12: The identity of the chart's Daemar's Arch (Summarch n3) with the wiki's Daemar's Triumph is inferred from the name only. No file links the two, and chart-pois.json has no wikiSlug for n3. The built-work verdict holds either way, because the d text itself says 'gate-arch of the inner town'.",
+    "carried from 2026-12-26: f12: B-10's example list '(a hill, a rock, an arch)' conflicts with the canon texts that make both chart arches built works. Whether B-10 meant to make The Fairy Arch a landform label needs a Job 2 / owner ruling; this answer cannot settle it.",
+    "carried from 2026-12-26: f12: The name-head test is English-only. A future chart POI named with a Patrinaic terrain head (e.g. aldor 'height', as in Aldorūs) would not be caught unless its gloss or lex root is added to TERRAIN_HEADS. The current 28 entries need no such extension.",
+    "carried from 2026-12-26: f12: Summarch has no entry in maps-site/data/city-anchors.json, so the anchor hex where a Summarch landform POI would be counted cannot be computed. That is moot today, because Summarch has no landform POI.",
+    "carried from 2026-12-26: f13: Nothing in the repo says the footprint transform is geographically accurate: FOOT_R is a per-kind display radius, so the chart-derived hexes are where the site draws the pins, not established canon positions.",
+    "carried from 2026-12-26: f13: Which placement governs landform names (chart footprint, sim grid, or counting at the city anchor as density-bible.md B-05 says for chart POIs) is an unresolved ruling.",
+    "carried from 2026-12-26: f13: Positions were computed from the code formulas, not read back from a running browser.",
+    "carried from 2026-12-26: f13: Whether overlay-Epeshu.jpg (which sizes the box) is the same crop as the z3 chart tiles (which chart-pois.json pixels refer to) was not re-checked; research/q08.json reports it unsettled.",
+    "carried from 2026-12-26: f21: Sim days beyond 400 and runs with player actions (crown charters, fate calls) were not tested; a village founded then would add a road.",
+    "carried from 2026-12-26: f21: Not assessed: whether the sim road alignments match the print's dotted roads.",
+    "carried from 2026-12-26: f21: Measured in headless SwiftShader Chromium only; no other browser engine was run.",
+    "carried from 2026-12-26: f22: Geometry identity was checked only in one headless Chromium build on one machine; cross-browser or cross-GPU identity is not established.",
+    "carried from 2026-12-26: f22: Whether some custom map or procedural seed starts with fewer than 14 settlements was not established beyond seeds 1, 7 and 42.",
+    "carried from 2026-12-26: f22: Whether B-50's (g+0.5)*800/768 convention exactly matches how the heightfield PNG was resampled from the atlas window was not verified; it differs from a linear mapping by at most about 0.52 atlas px.",
+    "carried from 2026-12-26: f22: The SVGs under docs/filigree/cold were only string-searched, not checked for paths copied from sim coordinates.",
+    "carried from 2026-12-26: f23: The stated rule is orthogonal only. Under that rule alone 182 tops (154 land, 28 sea) are non-edge; the 172 figure also removes 10 with a higher diagonal neighbour, so it is the stricter count.",
+    "carried from 2026-12-26: f23: Ties are not counted as higher (strict greater-than). Plateaus follow the tool's row-major first-cell convention.",
+    "carried from 2026-12-26: f23: Heights are the raw EPESHU_HF decode, not the genHydrology-carved W.H, per the tool header.",
+    "carried from 2026-12-26: f23: No top had an unresolvable neighbour outside the DEM window, so no edge test was skipped.",
+    "carried from 2026-12-26: f23: The full land edge-slope list (194 entries) is stored in docs/filigree/research/f23.json claim f23-c04 rather than repeated here.",
+    "carried from 2026-12-26: f23: Scratch driver and outputs are in /tmp/tmp.RdBZZWgNjy, outside the repo. Nothing else in the repo was written, and git was not run."
+  ],
+  "hex_notes": [
+    {
+      "id": "F01",
+      "cell": [
+        51,
+        50
+      ],
+      "bbox": [
+        1632,
+        1600,
+        1664,
+        1632
+      ],
+      "note": "summit cell: window maximum 328.19 in DEM cell 565,349 (centre 1649.06,1604.06), edge of AURA-HŌTH lettering"
+    },
+    {
+      "id": "F02",
+      "cell": [
+        43,
+        49
+      ],
+      "bbox": [
+        1376,
+        1568,
+        1408,
+        1600
+      ],
+      "note": "open plateau, blank on the print"
+    },
+    {
+      "id": "F03",
+      "cell": [
+        41,
+        47
+      ],
+      "bbox": [
+        1312,
+        1504,
+        1344,
+        1536
+      ],
+      "note": "open, inside printed PĒSHUNOR lettering (collision test)"
+    },
+    {
+      "id": "F04",
+      "cell": [
+        43,
+        51
+      ],
+      "bbox": [
+        1376,
+        1632,
+        1408,
+        1664
+      ],
+      "note": "open, DRANIMOS lettering, solid river at the edge"
+    },
+    {
+      "id": "F05",
+      "cell": [
+        42,
+        45
+      ],
+      "bbox": [
+        1344,
+        1440,
+        1376,
+        1472
+      ],
+      "note": "inland strip under the north-coast dotted road (steep)"
+    },
+    {
+      "id": "F06",
+      "cell": [
+        48,
+        47
+      ],
+      "bbox": [
+        1536,
+        1504,
+        1568,
+        1536
+      ],
+      "note": "coast + dotted road between Kanae and Rhup"
+    },
+    {
+      "id": "F07",
+      "cell": [
+        40,
+        43
+      ],
+      "bbox": [
+        1280,
+        1376,
+        1312,
+        1408
+      ],
+      "note": "Paerāndas islets"
+    },
+    {
+      "id": "F08",
+      "cell": [
+        50,
+        43
+      ],
+      "bbox": [
+        1600,
+        1376,
+        1632,
+        1408
+      ],
+      "note": "open sea (control)"
+    },
+    {
+      "id": "F09",
+      "cell": [
+        45,
+        47
+      ],
+      "bbox": [
+        1440,
+        1504,
+        1472,
+        1536
+      ],
+      "note": "Aldorūs (1448.6,1527.5) + solid river: river-town control"
+    },
+    {
+      "id": "F10",
+      "cell": [
+        38,
+        44
+      ],
+      "bbox": [
+        1216,
+        1408,
+        1248,
+        1440
+      ],
+      "note": "Epēshu ◉ (1236.1,1415): painted-city control"
+    },
+    {
+      "id": "F11",
+      "cell": [
+        35,
+        44
+      ],
+      "bbox": [
+        1120,
+        1408,
+        1152,
+        1440
+      ],
+      "note": "Lepon the Old ruin coast (1146.5,1420.2): old-survey control"
+    },
+    {
+      "id": "F12",
+      "cell": [
+        83,
+        6
+      ],
+      "bbox": [
+        2656,
+        192,
+        2688,
+        224
+      ],
+      "note": "open ground by the \"Mountain Wall\" marker (2676,206): no-DEM control"
+    }
+  ],
+  "amendment": {
+    "items": {
+      "path": "docs/filigree/amendments/2026-12-28-items.json",
+      "sha256": "63d9b76e326df19c59da93a54602272473994dfbd41c4a60f75a783046283c86",
+      "count": 29,
+      "ids": [
+        "B00",
+        "B01",
+        "B02",
+        "B03",
+        "B03m",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12",
+        "B21",
+        "B13",
+        "B14",
+        "B14m",
+        "B15",
+        "B16",
+        "B16m",
+        "B17",
+        "B18",
+        "B18m",
+        "B19",
+        "B19m",
+        "B20",
+        "B22",
+        "B23"
+      ]
+    },
+    "base": {
+      "md": "c28d83c7648d58e193463f9e7f53bd0e535936a48bd6b0ad00649d85dff3124d",
+      "json": "87df9f4a3a1f8be2a3790332032409f0151df1662c7e50d97ceb81906a531cee"
+    },
+    "after_patch": {
+      "md": "ea2527f8ebbb7f2b451d9d503fb8608da58ea5040e1eef5f280dff7a478a006b",
+      "json": "ebc9baf50c5a3213339f6f8eb990abc3e96a72d8ea1d9013c86d6383035548da"
+    },
+    "follow_up_rounds": 2,
+    "supersedes": {
+      "date": "2026-12-26",
+      "rounds": 2,
+      "artifacts": [
+        {
+          "path": "docs/filigree/density-bible.md",
+          "sha256": "c28d83c7648d58e193463f9e7f53bd0e535936a48bd6b0ad00649d85dff3124d"
+        },
+        {
+          "path": "docs/filigree/density-bible.json",
+          "sha256": "87df9f4a3a1f8be2a3790332032409f0151df1662c7e50d97ceb81906a531cee"
+        },
+        {
+          "path": "docs/filigree/gates/hexes.json",
+          "sha256": "a660bee11965e10b1fb0be3d89f3850ab467711fa749417da05c21733f652fbd"
+        }
+      ],
+      "history": "docs/filigree/gates/history/1-research.2026-12-26.json"
+    },
+    "spec_gate": "docs/filigree/gates/2-plan.json (not re-stamped; it records the bible Job 2 planned against)"
+  },
+  "pass": true
+}

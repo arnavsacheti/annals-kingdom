@@ -3107,7 +3107,7 @@
      "x": 1649.06,
      "y": 1604.06,
      "h": 328,
-     "prom": 374.22,
+     "prom": 146.75,
      "name": "Aura-Hōth",
      "anchor": "SW",
      "numeral_at": [
@@ -6436,20 +6436,20 @@
     "range_polygon": "Rhoshkhon"
    },
    {
-    "x": 1580.31,
-    "y": 1716.56,
-    "h": 143.13,
-    "label": "143",
+    "x": 1600.1,
+    "y": 1735.31,
+    "h": 1200,
+    "label": "1200",
     "name": "Sūs Gimīlīn",
-    "range_polygon": "Sūs Gimilīn"
+    "range_polygon": "Sūs Gimīlīn"
    }
   ],
   "ridge_data": "docs/filigree/density-bible.json#ridges",
   "counts": {
-   "window_peaks": 33,
+   "window_peaks": 34,
    "principal": 3,
    "ridges": 31,
-   "promoted": 89,
+   "promoted": 88,
    "sheet_one_heights": 39
   },
   "promotion": {
@@ -6477,7 +6477,7 @@
    "aspect_half_width_deg": 60
   },
   "data_check_cmd": "node tools/filigree-bake.js --check",
-  "data_check_expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 89",
+  "data_check_expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 88",
   "hillshade": {
    "opacity": 0.6,
    "light_opacity": 0.5,
@@ -6858,12 +6858,13 @@
   {
    "item": "Sūs Gimīlīn summit",
    "blocks": "F3-B",
-   "status": "open",
+   "status": "checked",
    "polish_title": "",
    "fault": "minor-regions.geojson spells the range 'Sūs Gimilīn'; its highest summit is 143 m with prominence 1.4 m (1580.31, 1716.56) against canon's 'Leponnia's greatest mountains'; its outline takes in a 316 m flank of the Aura-Hōth mass",
    "queue": "insert as 'Filigree data — Sūs Gimīlīn summit' directly above Filigree 3 (R21)",
    "until_checked": "slice B draws the spec's reading (section 12, S-s06-12): triangle on the 143 m summit, canon spelling on the label, nothing on the Aura-Hōth flank; no filigree unit edits the geojson",
-   "date": "2026-12-26"
+   "date": "2026-12-26",
+   "closed": "2026-12-28: done. tools/raise-massif.js bakes Sūs Gimīlīn into EPESHU_HF_URI (summit 1200 m at 1600.1, 1735.31, prominence 1246.03, the window's highest; Aura-Hōth keeps 328.19 m) and minor-regions.geojson spells the range 'Sūs Gimīlīn'; slice B draws /relief/principal/2 and this item no longer blocks it"
   }
  ],
  "fixtures": {
@@ -7001,7 +7002,7 @@
    {
     "id": "A.relief_data",
     "cmd": "node tools/filigree-bake.js --check",
-    "expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 89"
+    "expect": "JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 88"
    },
    {
     "id": "A.toggle_off",
@@ -7484,7 +7485,7 @@
   },
   {
    "id": "S-s01-19",
-   "text": "Sheet one letters Aura-Hōth at the window's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 5.5 at the latest on a coarse pointer; every sheet-one town is print-lettered, so its filigree name is absent below z 5, where the print's lettering is its one name (owner-answers.json `region_town_names`), and Aura-Hōth stands from the whole chart. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56)",
+   "text": "Sheet one letters Aura-Hōth at the sheet's highest summit (1649, 1604), and Epēshu, Sokundo, Kanae, Tamaron, Rhup, Mago, Aldorūs, Rēketis, Āglaz, Pharzeban, Sardil and Perōna. With the sheet in view, all thirteen stand at z 5.1 on a desktop and by z 5.5 at the latest on a coarse pointer; every sheet-one town is print-lettered, so its filigree name is absent below z 5, where the print's lettering is its one name (owner-answers.json `region_town_names`), and Aura-Hōth stands from the whole chart. The print's lettering and rings are left as they are. (B-06, B-19, B-29, B-55, B-56)",
    "from": [
     "B-06",
     "B-19",
@@ -9392,7 +9393,7 @@
     },
     {
      "path": "maps-site/data/minor-regions.geojson",
-     "pattern": "Sūs Gimilīn"
+     "pattern": "Sūs Gimīlīn"
     },
     {
      "path": "maps-site/data/city-anchors.json",
@@ -11074,7 +11075,7 @@
     {
      "kind": "node",
      "cmd": "node tools/filigree-bake.js >&2 && node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.outside_window,j.height_mismatch,j.principal,j.ridges,j.promoted]))})'",
-     "expect": "[true,0,0,3,31,89]"
+     "expect": "[true,0,0,3,31,88]"
     },
     {
      "kind": "node",
@@ -11403,7 +11404,7 @@
     {
      "kind": "node",
      "cmd": "node tools/filigree-bake.js >&2 && node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.outside_window,j.height_mismatch,j.principal,j.ridges,j.promoted]))})'",
-     "expect": "[true,0,0,3,31,89]"
+     "expect": "[true,0,0,3,31,88]"
     },
     {
      "kind": "node",
@@ -12285,7 +12286,7 @@
     {
      "kind": "node",
      "cmd": "node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.principal,j.ridges,j.promoted]))})'",
-     "expect": "[true,3,31,89]"
+     "expect": "[true,3,31,88]"
     },
     {
      "kind": "json",

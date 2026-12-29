@@ -12,7 +12,7 @@ const TOOL_VERSION = 1
 const PROFILE_KEYS = Object.keys(M.PROFILES)
 const CONSUMER_PROFILES = ['desktop', 'desktop2x', 'iphone13']
 const SEEDS = ['epeshu', 'tamar1374']
-const FLOORS = {atlas_px: 0.5, atlas_px2: 1, screen_px: 1, zoom: 0.05, deg: 1, deltaE: 1, ms: 50, count: 0, bool: 0, categorical: 0}
+const FLOORS = {atlas_px: 0.5, atlas_px2: 1, screen_px: 1, zoom: 0.05, deg: 1, deltaE: 1, ms: 50, count: 0, bool: 0, categorical: 0, iou: 0.005, pct_pt: 0.1}
 const PIN_FNS = ['xmur3', 'mulberry32', 'genCityCanvas', 'washMake', 'sampleCityMask']
 const OPACITY_FNS = ['worldOpacityUpdate', 'overlayOpacity']
 const NZ = 4, ATLAS_W = 4390, ATLAS_H = 2188, FOOT_Z = 7.3, WASH_F = 1.7
@@ -182,7 +182,7 @@ async function openAtlas(ctx, profile, hook, tolerant, opt = {}) {
       const src = read(path.join(ctx.root, 'maps-site/index.html')), i = src.indexOf(HOOK_AT)
       if (i < 0) fail('maps-site/index.html lost the literal ' + HOOK_AT)
       const mask = "window.__am.maskApplied=function(k){return typeof MASKQ==='undefined'?null:!!(MASKQ[k]&&MASKQ[k].applied);};"   // the melded plan has replaced the synthetic one
-      let body = src.slice(0, i) + 'window.__am={' + HOOKS.map(n => n + ':typeof ' + n + "==='function'?" + n + ':null').join(',') + '};' + mask + src.slice(i)
+      let body = src.slice(0, i) + 'window.__am={' + HOOKS.concat(opt.hooks || []).map(n => n + ':typeof ' + n + "==='function'?" + n + ':null').join(',') + '};' + mask + src.slice(i)
       if (opt.boot) for (const fn of ['worldCityUpdate', 'handleHash']) {
         const head = 'function ' + fn + '(){'
         if (body.split(head).length !== 2) fail('maps-site/index.html lost the literal ' + head)
@@ -1614,8 +1614,1215 @@ async function calibrate(ctx) {   // wall-time estimate from 5 towns on both cla
     estimate: {plan_shas: est(full), plan_shas_with_ref: est(withRef), note: 'N = ' + names.length + ' towns, ' + GEN_RUNS + ' runs; --ref adds one setView pass per DPR class'}}
 }
 
+// ---------------------------------------------------------------- pixel models (Anchor 1b): pure functions of decoded pixels
+// An image is {w, h, d} with 3 bytes a pixel. Atlas px = z5 px / 2, pixel index + 0.5 (the frame data/ and unproject use, y down).
+const MODEL_VERSION = 2
+const Z5 = {w: 8960, h: 4608}, LAND_RGB = [198, 178, 128], STRONG_INK = 0.97
+const RIVER_REPORT = 'docs/anchor/rivers-vs-plans.json', MODEL_FILE = 'docs/anchor/measure/print-model.json'
+const CHARTS = {'Epēshu': {file: 'maps-site/art/overlay-Epeshu.jpg', keep: 1}, 'Summarch': {file: 'maps-site/art/overlay-Summarch.jpg', keep: 0.05}}
+const P4_PLANS = ['Sokundo', 'Damoklir'], P4_ZOOMS = [7.1, 7.3, 7.5, 7.8]
+const PLAN_SEA = [127, 163, 160]   // genCityCanvas paints a mask's water this colour
+const G0_12 = {s: 0.6, dx: 3, land_over_sea: 91.9, sea_over_land: 74.4}
+const SUN_ROAD = {way: 'Road that Walks with the Sun', finding: 'gap-print:vop-01', dossier: 31.3}
+const CLIP_DPS = {dp025: 0.25, dp05: 0.5}, CLIP_DP = 'dp025'
+const luma = (d, i) => d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114
+const l1 = (d, i, c) => Math.abs(d[i] - c[0]) + Math.abs(d[i + 1] - c[1]) + Math.abs(d[i + 2] - c[2])
+const fin = v => typeof v === 'number' && Number.isFinite(v)
+const pt2 = p => [r2(p[0]), r2(p[1])]
+
+function label(m, w, h) {   // 8-connected components of the set pixels
+  const lab = new Int32Array(m.length), comps = [], st = new Int32Array(m.length)
+  for (let i = 0; i < m.length; i++) {
+    if (!m[i] || lab[i]) continue
+    const c = {id: comps.length + 1, n: 0, x0: w, y0: h, x1: 0, y1: 0, sx: 0, sy: 0}
+    let top = 0
+    st[top++] = i; lab[i] = c.id
+    while (top) {
+      const p = st[--top], x = p % w, y = (p - x) / w
+      c.n++; c.sx += x; c.sy += y
+      if (x < c.x0) c.x0 = x
+      if (x > c.x1) c.x1 = x
+      if (y < c.y0) c.y0 = y
+      if (y > c.y1) c.y1 = y
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx, ny = y + dy, q = ny * w + nx
+        if (nx >= 0 && ny >= 0 && nx < w && ny < h && m[q] && !lab[q]) { lab[q] = c.id; st[top++] = q }
+      }
+    }
+    comps.push(c)
+  }
+  return {lab, comps}
+}
+function neighbours(p, w, h) {
+  const x = p % w, y = (p - x) / w
+  return [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]
+}
+function fromFrame(open, w, h) {   // the open pixels 4-connected to the frame
+  const out = new Uint8Array(w * h), st = []
+  const push = i => { if (i >= 0 && open[i] && !out[i]) { out[i] = 1; st.push(i) } }
+  for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x) }
+  for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1) }
+  while (st.length) neighbours(st.pop(), w, h).forEach(push)
+  return out
+}
+function cropImg(img, x0, y0, w, h) {   // off the sheet reads as land
+  const d = new Uint8Array(w * h * 3)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = x0 + x, Y = y0 + y, o = (y * w + x) * 3, on = X >= 0 && Y >= 0 && X < img.w && Y < img.h, s = (Y * img.w + X) * 3
+    for (let c = 0; c < 3; c++) d[o + c] = on ? img.d[s + c] : LAND_RGB[c]
+  }
+  return {w, h, d}
+}
+function printMask(img) {   // the port of buildCityMask (maps-site/index.html) to a rectangle: 1 = water
+  const {w, h, d} = img, N = w * h, wat = new Float32Array(N), wgt = new Float32Array(N)
+  for (let i = 0; i < N; i++) if (luma(d, 3 * i) >= 110) { wgt[i] = 1; if (d[3 * i] - d[3 * i + 2] <= 54) wat[i] = 1 }
+  for (const a of [wat, wgt]) {
+    const t = new Float32Array(N)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let k = -2; k <= 2; k++) s += a[y * w + Math.min(w - 1, Math.max(0, x + k))]; t[y * w + x] = s / 5 }
+    for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) { let s = 0; for (let k = -2; k <= 2; k++) s += t[Math.min(h - 1, Math.max(0, y + k)) * w + x]; a[y * w + x] = s / 5 }
+  }
+  const m = new Uint8Array(N)
+  for (let i = 0; i < N; i++) m[i] = wgt[i] > 1e-3 && wat[i] / wgt[i] >= 0.5 ? 1 : 0
+  return fromFrame(m, w, h)
+}
+// docs/anchor/anchors-off-print.json ring detector: hole-filled enclosed non-ink components; ○ 7-9 px round with no core, ◉ 10-14 px with one
+function rings(img) {
+  const {w, h, d} = img, N = w * h, free = new Uint8Array(N), seen = new Uint8Array(N), found = []
+  for (let i = 0; i < N; i++) free[i] = luma(d, 3 * i) >= 100 ? 1 : 0
+  for (let i = 0; i < N; i++) {
+    if (!free[i] || seen[i]) continue
+    const px = [], st = [i]
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, big = false
+    seen[i] = 1
+    while (st.length) {
+      const p = st.pop(), x = p % w, y = (p - x) / w
+      if (!big) px.push(p)
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+      if (x1 - x0 >= 14 || y1 - y0 >= 14) big = true
+      for (const q of neighbours(p, w, h)) if (q >= 0 && free[q] && !seen[q]) { seen[q] = 1; st.push(q) }
+    }
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1
+    if (big || x0 === 0 || y0 === 0 || x1 === w - 1 || y1 === h - 1 || bw < 7 || bh < 7 || bw > 14 || bh > 14) continue
+    const gw = bw + 2, gh = bh + 2, g = new Uint8Array(gw * gh)
+    for (const p of px) g[(Math.floor(p / w) - y0 + 1) * gw + (p % w - x0 + 1)] = 1
+    const s = [0]
+    g[0] = 2
+    while (s.length) for (const q of neighbours(s.pop(), gw, gh)) if (q >= 0 && !g[q]) { g[q] = 2; s.push(q) }
+    const filled = (x, y) => x >= 0 && y >= 0 && x < gw && y < gh && g[y * gw + x] !== 2
+    let area = 0, sx = 0, sy = 0, core = 0, per = 0
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) if (filled(x, y)) {
+      area++; sx += x; sy += y; if (g[y * gw + x] === 0) core++
+      per += [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !filled(x + a, y + b)).length
+    }
+    const cx = x0 - 1 + sx / area, cy = y0 - 1 + sy / area, circ = 4 * Math.PI * area / Math.pow(per * Math.PI / 4, 2)
+    // the method's 0.88 is read to two places: a clean 8 x 8 ring of area 44 measures 0.8754
+    const plain = bw <= 9 && bh <= 9 && area >= 40 && area <= 60 && core < 4 && r2(circ) >= 0.88, dbl = bw >= 10 && bh >= 10 && core >= 25
+    if (!plain && !dbl) continue
+    const r = Math.max(bw, bh) / 2
+    let ink = 0, tot = 0
+    for (let y = Math.floor(cy - r - 4); y <= Math.ceil(cy + r + 4); y++) for (let x = Math.floor(cx - r - 4); x <= Math.ceil(cx + r + 4); x++) {
+      const dd = Math.hypot(x - cx, y - cy)
+      if (dd > r && dd <= r + 3 && x >= 0 && y >= 0 && x < w && y < h) { tot++; if (!free[y * w + x]) ink++ }
+    }
+    found.push({x: (cx + 0.5) / 2, y: (cy + 0.5) / 2, kind: dbl ? 'double' : 'ring', ink: ink / tot})
+  }
+  return found
+}
+function grid(pts, cell) {
+  const m = new Map(), key = (i, j) => i + ',' + j
+  for (const p of pts) { const k = key(Math.floor(p[0] / cell), Math.floor(p[1] / cell)); (m.get(k) || m.set(k, []).get(k)).push(p) }
+  let lo = 0, hi = 0, loj = 0, hij = 0
+  for (const p of pts) { const i = Math.floor(p[0] / cell), j = Math.floor(p[1] / cell); lo = Math.min(lo, i); hi = Math.max(hi, i); loj = Math.min(loj, j); hij = Math.max(hij, j) }
+  return {
+    within(p, r) {
+      const out = [], n = Math.ceil(r / cell), i = Math.floor(p[0] / cell), j = Math.floor(p[1] / cell)
+      for (let a = i - n; a <= i + n; a++) for (let b = j - n; b <= j + n; b++) for (const q of m.get(key(a, b)) || []) if (Math.hypot(q[0] - p[0], q[1] - p[1]) <= r) out.push(q)
+      return out
+    },
+    nearest(p) {   // Infinity for an empty set
+      if (!pts.length) return Infinity
+      const i = Math.floor(p[0] / cell), j = Math.floor(p[1] / cell), last = Math.max(Math.abs(i - lo), Math.abs(i - hi), Math.abs(j - loj), Math.abs(j - hij))
+      let best = Infinity
+      for (let n = 0; n <= last && best > (n - 1) * cell; n++) {
+        for (let a = i - n; a <= i + n; a++) for (let b = j - n; b <= j + n; b += a === i - n || a === i + n || !n ? 1 : 2 * n) for (const q of m.get(key(a, b)) || []) best = Math.min(best, Math.hypot(q[0] - p[0], q[1] - p[1]))
+      }
+      return best
+    }
+  }
+}
+// docs/anchor/vector-overlays-vs-print.json: printed road dots are small round ink blobs chained to another within 8 atlas px
+function roadDots(img) {
+  const {w, h, d} = img, ink = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) ink[i] = luma(d, 3 * i) < 110 ? 1 : 0
+  const cand = label(ink, w, h).comps.filter(c => {
+    const bw = c.x1 - c.x0 + 1, bh = c.y1 - c.y0 + 1
+    return bw >= 4 && bh >= 4 && bw <= 11 && bh <= 11 && c.n / (bw * bh) > 0.55 && Math.max(bw, bh) / Math.min(bw, bh) <= 1.6
+  }).map(c => [(c.sx / c.n + 0.5) / 2, (c.sy / c.n + 0.5) / 2])
+  const g = grid(cand, 8)
+  return cand.filter(p => g.within(p, 8).length > 1)
+}
+// a ruled line (graticule, label leader) keeps 85 % of a 300 px straight chord inked, which no river does
+function ruled(ink, w, h) {
+  const out = new Uint8Array(w * h), px = [], D = Math.ceil(Math.hypot(w, h))
+  for (let i = 0; i < w * h; i++) if (ink[i]) px.push(i)
+  for (let k = 0; k < 720; k++) {
+    const a = k * Math.PI / 720, c = Math.cos(a), s = Math.sin(a), votes = new Int32Array(2 * D + 1)
+    for (const p of px) votes[Math.round((p % w) * c + Math.floor(p / w) * s) + D]++
+    for (let b = 0; b < votes.length; b++) {
+      if (votes[b] < 255) continue
+      const r = b - D, at = t => [Math.round(r * c - t * s), Math.round(r * s + t * c)]
+      const on = t => { const [x, y] = at(t); return x >= 0 && y >= 0 && x < w && y < h ? ink[y * w + x] : 0 }
+      for (let t = -D, n = 0, done = -D - 1; t <= D; t++) {
+        n += on(t) - (t - 300 >= -D ? on(t - 300) : 0)
+        if (t - 299 < -D || n < 255) continue
+        for (let u = Math.max(t - 299, done + 1); u <= t; u++) {
+          const [x, y] = at(u)
+          for (let Y = Math.max(0, y - 3); Y <= Math.min(h - 1, y + 3); Y++) for (let X = Math.max(0, x - 3); X <= Math.min(w - 1, x + 3); X++) if (Math.abs(X * c + Y * s - r) <= 2.5) out[Y * w + X] = 1
+        }
+        done = t
+      }
+    }
+  }
+  return out
+}
+function erode(m, w, h, r) {   // by a square of half-side r, the image edge not eating
+  return [[w, h, (i, j) => j * w + i], [h, w, (i, j) => i * w + j]].reduce((t, [len, lines, at]) => {
+    const u = new Uint8Array(w * h), n = new Int32Array(len + 1)
+    for (let j = 0; j < lines; j++) {
+      for (let i = 0; i < len; i++) n[i + 1] = n[i] + t[at(i, j)]
+      for (let i = 0; i < len; i++) { const a = Math.max(0, i - r), b = Math.min(len - 1, i + r); u[at(i, j)] = n[b + 1] - n[a] === b - a + 1 ? 1 : 0 }
+    }
+    return u
+  }, m)
+}
+// marks a line runs into, so no rule of shape parts them: read by eye off a 6x montage, as rivers-vs-plans.json checked its flags
+const NOT_RIVER = [   // z5 px [x0, y0, x1, y1)
+  [2620, 3422, 2644, 3445], [2718, 3430, 2733, 3446],   // the D and z of Drāmūz
+  [322, 1594, 337, 1617], [345, 1602, 350, 1617],   // the S and a of Sau Taran
+  [7619, 2503, 7638, 2523],   // an I of MENDIKA beside Lokri
+  [6686, 2800, 6713, 2814], [6718, 2800, 6744, 2807], [3000, 1564, 3030, 1584], [2842, 3096, 2864, 3110],   // region letters by Nāron, Palagnon, Aldorūs
+  [2326, 994, 2340, 1013], [2318, 1021, 2332, 1032],   // island shores off Iorundo
+  [2789, 1405, 2807, 1422],   // the town ring of Iet Ford, sat on its river
+  [1119, 93, 1216, 112], [950, 244, 1028, 312]]   // Summarch's own name and a region letter, in its riverline shore
+// printed rivers (solid lines): long ink strokes that are no coast (no water on one side with land on the other; a tinted
+// region reads as water on both sides of its rivers). A line's pale edge reads as water too, so only a water body wider
+// than that fringe makes a coast. (x0, y0) places the image on the z5 sheet
+function riverMask(img, water, x0 = 0, y0 = 0) {
+  const {w, h, d} = img, ink = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) ink[i] = luma(d, 3 * i) < 110 ? 1 : 0
+  const cut = ruled(ink, w, h)
+  for (const [a, b, c, e] of NOT_RIVER) for (let y = Math.max(0, b - y0); y < Math.min(h, e - y0); y++) for (let x = Math.max(0, a - x0); x < Math.min(w, c - x0); x++) cut[y * w + x] = 1
+  const {lab, comps} = label(Uint8Array.from(ink, (v, i) => v && !cut[i] ? 1 : 0), w, h), long = new Set(comps.filter(c => Math.hypot(c.x1 - c.x0 + 1, c.y1 - c.y0 + 1) >= 60).map(c => c.id))
+  const body = label(water, w, h).lab, wide = new Set()
+  erode(water, w, h, 5).forEach((v, i) => { if (v) wide.add(body[i]) })
+  const [wet, dry] = [i => wide.has(body[i]), i => !water[i]].map(paper => {   // the paper of one class, grown 8 px over the line beside it
+    let near = Uint8Array.from(ink, (v, i) => !v && paper(i) ? 1 : 0)
+    for (let k = 0; k < 8; k++) { const t = Uint8Array.from(near); for (let i = 0; i < w * h; i++) if (!near[i] && neighbours(i, w, h).some(q => q >= 0 && near[q])) t[i] = 1; near = t }
+    return near
+  })
+  return Uint8Array.from(ink, (v, i) => long.has(lab[i]) && !(wet[i] && dry[i]) ? 1 : 0)
+}
+// docs/anchor/three-coasts-epeshu.json art rule: the flat sea fill, opened twice, the large components, holes filled
+function artWater(img, keepShare) {
+  const {w, h, d} = img, N = w * h
+  let m = new Uint8Array(N)
+  for (let i = 0; i < N; i++) { const a = l1(d, 3 * i, [119, 153, 136]); m[i] = a < 36 && a < l1(d, 3 * i, [102, 119, 85]) ? 1 : 0 }
+  for (const want of [0, 0, 1, 1]) {
+    const t = Uint8Array.from(m)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (m[i] !== want && ((x > 0 && m[i - 1] === want) || (x < w - 1 && m[i + 1] === want) || (y > 0 && m[i - w] === want) || (y < h - 1 && m[i + w] === want))) t[i] = want }
+    m = t
+  }
+  const {lab, comps} = label(m, w, h), big = comps.reduce((n, c) => Math.max(n, c.n), 0), keep = new Set(comps.filter(c => c.n >= big * keepShare).map(c => c.id))
+  const out = fromFrame(Uint8Array.from(lab, v => keep.has(v) ? 0 : 1), w, h)
+  return Uint8Array.from(out, v => v ? 0 : 1)
+}
+// a DM chart's open-country roads: a pale lane with one ink line each side. The legend (long dark frame lines) is left out
+function artRoads(img) {
+  const {w, h, d} = img, hw = w >> 1, hh = h >> 1, ink = new Uint8Array(hw * hh), pale = new Uint8Array(hw * hh)
+  for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) {
+    let lo = 999
+    const sum = [0, 0, 0]
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const i = ((2 * y + b) * w + 2 * x + a) * 3; lo = Math.min(lo, luma(d, i)); for (let c = 0; c < 3; c++) sum[c] += d[i + c] / 4 }
+    ink[y * hw + x] = lo < 150 ? 1 : 0; pale[y * hw + x] = l1(sum, 0, [254, 239, 198]) < 40 ? 1 : 0
+  }
+  const legend = [w, h, 0, 0]
+  for (const [lines, len, at] of [[h, w, (i, j) => j * w + i], [w, h, (i, j) => i * w + j]]) for (let j = 0; j < lines; j++) {
+    let s = 0
+    for (let i = 0; i <= len; i++) {
+      if (i < len && luma(d, 3 * at(i, j)) < 90) continue
+      if (i - s >= 350) for (const k of [s, i - 1]) { const p = at(k, j), x = p % w, y = (p - x) / w; legend[0] = Math.min(legend[0], x); legend[1] = Math.min(legend[1], y); legend[2] = Math.max(legend[2], x); legend[3] = Math.max(legend[3], y) }
+      s = i + 1
+    }
+  }
+  const side = (x, y, dx, dy) => { for (let k = 1; k <= 6; k++) { const X = x + dx * k, Y = y + dy * k; if (X < 0 || Y < 0 || X >= hw || Y >= hh) return 0; if (ink[Y * hw + X]) return k } return 0 }
+  const lines = (x, y, dx, dy) => { let n = 0, p = ink[y * hw + x]; for (let k = -16; k <= 16; k++) { const X = x + dx * k, Y = y + dy * k; if (X < 0 || Y < 0 || X >= hw || Y >= hh) continue; const q = ink[Y * hw + X]; if (q !== p) n++; p = q } return n }
+  const road = new Uint8Array(hw * hh)
+  for (let y = 1; y < hh - 1; y++) for (let x = 1; x < hw - 1; x++) {
+    if (!pale[y * hw + x] || ink[y * hw + x]) continue
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const a = side(x, y, dx, dy), b = a && side(x, y, -dx, -dy)
+      if (a && b && a + b <= 6 && lines(x, y, dx, dy) <= 6) { road[y * hw + x] = 1; break }
+    }
+  }
+  let wide = Uint8Array.from(road)
+  for (let k = 0; k < 3; k++) { const t = Uint8Array.from(wide); for (let i = 0; i < hw * hh; i++) if (!wide[i] && neighbours(i, hw, hh).some(q => q >= 0 && wide[q])) t[i] = 1; wide = t }
+  const {lab, comps} = label(wide, hw, hh), keep = new Set(comps.filter(c => { const bw = c.x1 - c.x0 + 1, bh = c.y1 - c.y0 + 1; return Math.max(bw, bh) >= 100 && (c.n / (bw * bh) < 0.3 || Math.min(bw, bh) < 40) }).map(c => c.id))
+  const pts = []
+  for (let i = 0; i < hw * hh; i++) if (road[i] && keep.has(lab[i])) {
+    const x = (i % hw) * 2 + 1, y = Math.floor(i / hw) * 2 + 1
+    if (x < 40 || y < 40 || x > w - 40 || y > h - 40 || (x >= legend[0] && x <= legend[2] && y >= legend[1] && y <= legend[3])) continue
+    pts.push([x, y])
+  }
+  return pts
+}
+function edges(m, w, h, skip) {   // mid-points of the pixel edges between the classes, in pixel units; skip = a class no edge is read against
+  const pts = []
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x
+    if (x < w - 1 && m[i] !== m[i + 1] && m[i] !== skip && m[i + 1] !== skip) pts.push([x + 1, y + 0.5])
+    if (y < h - 1 && m[i] !== m[i + w] && m[i] !== skip && m[i + w] !== skip) pts.push([x + 0.5, y + 1])
+  }
+  return pts
+}
+function rleOf(m) {   // run lengths in base 36, the first run unset
+  const runs = []
+  let v = 0, n = 0
+  for (const x of m) { if (x === v) n++; else { runs.push(n.toString(36)); v = x; n = 1 } }
+  runs.push(n.toString(36))
+  return runs.join(',')
+}
+function unrle(s, len) {
+  const m = new Uint8Array(len)
+  let i = 0, v = 0
+  for (const t of s.split(',')) { const n = parseInt(t, 36); if (v) m.fill(1, i, i + n); i += n; v ^= 1 }
+  if (i !== len) fail('a run-length mask of ' + i + ' pixels, not ' + len)
+  return m
+}
+// atlas points of a window's mask: its class edges, or its set pixels
+const winEdges = (W, m) => edges(m, W.w, W.h).map(p => [(W.x0 + p[0]) / 2, (W.y0 + p[1]) / 2])
+const winPixels = (W, m) => { const out = []; for (let i = 0; i < m.length; i++) if (m[i]) out.push([(W.x0 + i % W.w + 0.5) / 2, (W.y0 + Math.floor(i / W.w) + 0.5) / 2]); return out }
+const winAt = (W, m, x, y) => { const i = Math.floor(x * 2) - W.x0, j = Math.floor(y * 2) - W.y0; return i >= 0 && j >= 0 && i < W.w && j < W.h ? m[j * W.w + i] : 0 }
+
+function stats(d) {
+  const v = d.filter(fin).sort((a, b) => a - b), n = v.length
+  return n ? {n, rms: r4(Math.sqrt(v.reduce((s, x) => s + x * x, 0) / n)), p95: r4(v[Math.floor(n * 0.95)]), max: r4(v[n - 1])} : {n: 0, rms: null, p95: null, max: null}
+}
+const inBox = (p, b, pad) => p[0] > b[0] + pad && p[0] < b[2] - pad && p[1] > b[1] + pad && p[1] < b[3] - pad
+function chamfer(art, print, box) {   // print -> art reads only the print inside the placed box
+  const P = grid(print, 4), A = grid(art, 4)
+  return {art_to_print: stats(art.map(p => P.nearest(p))), print_to_art: stats(print.filter(p => inBox(p, box, 1)).map(p => A.nearest(p)))}
+}
+const placeUV = (uv, b) => uv.map(([u, v]) => [b[0] + u * (b[2] - b[0]), b[1] + v * (b[3] - b[1])])
+const boxAt = (x, y, r, w, h) => { const hw = r * w / Math.max(w, h), hh = r * h / Math.max(w, h); return [x - hw, y - hh, x + hw, y + hh] }   // cityBox's aspect fit
+function inPoly(x, y, poly) {
+  let inside = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[i], [bx, by] = poly[j]
+    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside
+  }
+  return inside
+}
+const artAt = (art, u, v) => art.mask[Math.min(art.h - 1, Math.floor(v * art.h)) * art.w + Math.min(art.w - 1, Math.floor(u * art.w))]
+// seam areas of a chart placed in box, on the print window W, sampled 8 a px; clip = the applied polygon in box fractions
+function seamAreas(W, water, art, box, clip) {
+  const [x0, y0, x1, y1] = box, nx = Math.round((x1 - x0) * 8), ny = Math.round((y1 - y0) * 8), poly = clip && placeUV(clip, box)
+  let n = 0, band1 = 0, band2 = 0, wet = 0
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const u = (i + 0.5) / nx, v = (j + 0.5) / ny, x = x0 + u * (x1 - x0), y = y0 + v * (y1 - y0), a = artAt(art, u, v), p = winAt(W, water, x, y)
+    n++; wet += a
+    if (poly && !inPoly(x, y, poly)) continue
+    if (!a && p) band1++
+    if (a && !p) band2++
+  }
+  const cell = (x1 - x0) * (y1 - y0) / n
+  return {area: r4(n * cell), art_water_share: r4(wet / n), land_over_sea: r4(band1 * cell), sea_over_land: r4(band2 * cell)}
+}
+function simplifyRing(pts, tol) {   // Douglas-Peucker on a closed ring, split at the point farthest from the first
+  const far = pts.reduce((b, p, i) => Math.hypot(p[0] - pts[0][0], p[1] - pts[0][1]) > Math.hypot(pts[b][0] - pts[0][0], pts[b][1] - pts[0][1]) ? i : b, 0)
+  const run = line => {
+    const keep = new Set([0, line.length - 1]), st = [[0, line.length - 1]]
+    while (st.length) {
+      const [a, b] = st.pop()
+      let worst = tol, at = -1
+      for (let i = a + 1; i < b; i++) { const d = segDist(line[i], line[a], line[b]); if (d > worst) { worst = d; at = i } }
+      if (at >= 0) { keep.add(at); st.push([a, at], [at, b]) }
+    }
+    return [...keep].sort((a, b) => a - b).map(i => line[i])
+  }
+  return run(pts.slice(0, far + 1)).slice(0, -1).concat(run(pts.slice(far).concat([pts[0]])).slice(0, -1))
+}
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+}
+function densify(pts, step, closed) {
+  const out = []
+  for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+    for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n])
+  }
+  if (!closed && pts.length) out.push(pts[pts.length - 1])
+  return out
+}
+// the outer boundary of the largest 4-connected part of a mask, as cell corners; its holes (islets, lettering) are filled by construction
+function outerRing(m, w, h) {
+  const seen = new Uint8Array(w * h)
+  let best = []
+  for (let i = 0; i < w * h; i++) {
+    if (!m[i] || seen[i]) continue
+    const part = [i]
+    seen[i] = 1
+    for (let k = 0; k < part.length; k++) for (const q of neighbours(part[k], w, h)) if (q >= 0 && m[q] && !seen[q]) { seen[q] = 1; part.push(q) }
+    if (part.length > best.length) best = part
+  }
+  if (!best.length) return []
+  const on = new Uint8Array(w * h)
+  for (const p of best) on[p] = 1
+  const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && on[y * w + x]
+  // walk the cell edges with the set cells on the right, from the top-left corner of the first set cell
+  const sx = best[0] % w, sy = (best[0] - sx) / w, DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]], AHEAD = [[[0, -1], [0, 0]], [[0, 0], [-1, 0]], [[-1, 0], [-1, -1]], [[-1, -1], [0, -1]]]
+  const ring = []
+  let x = sx, y = sy, d = 0
+  do {
+    ring.push([x, y])
+    x += DIR[d][0]; y += DIR[d][1]
+    const [[lx, ly], [rx, ry]] = AHEAD[d]
+    if (!at(x + rx, y + ry)) d = (d + 1) % 4; else if (at(x + lx, y + ly)) d = (d + 3) % 4
+  } while (x !== sx || y !== sy || d !== 0)
+  return ring
+}
+// the clip of AN11: one ring of print land ∩ chart land for a chart placed in box, as box fractions, simplified to dp atlas px
+function clipRing(W, water, art, box, dp) {
+  const [x0, y0, x1, y1] = box, nx = Math.round((x1 - x0) * 8), ny = Math.round((y1 - y0) * 8), m = new Uint8Array(nx * ny)
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) m[j * nx + i] = !artAt(art, (i + 0.5) / nx, (j + 0.5) / ny) && !winAt(W, water, x0 + (i + 0.5) / nx * (x1 - x0), y0 + (j + 0.5) / ny * (y1 - y0)) ? 1 : 0
+  const raw = outerRing(m, nx, ny).map(([i, j]) => [x0 + i / nx * (x1 - x0), y0 + j / ny * (y1 - y0)])
+  if (raw.length < 3) fail('no land ring for the clip')
+  const ring = simplifyRing(raw, dp)
+  return {raw, ring, uv: ring.map(([x, y]) => [r4((x - x0) / (x1 - x0)), r4((y - y0) / (y1 - y0))])}
+}
+const hausdorff = (a, b) => { const A = grid(a, 2), B = grid(b, 2), far = (l, g) => l.reduce((n, p) => Math.max(n, g.nearest(p)), 0); return r4(Math.max(far(a, B), far(b, A))) }
+function fitCircle(pts) {   // least squares; rms = the points' radial misfit
+  const mean = i => pts.reduce((s, p) => s + p[i], 0) / pts.length, gx = mean(0), gy = mean(1)
+  let uu = 0, uv = 0, vv = 0, bu = 0, bv = 0
+  for (const p of pts) { const u = p[0] - gx, v = p[1] - gy, q = u * u + v * v; uu += u * u; uv += u * v; vv += v * v; bu += u * q / 2; bv += v * q / 2 }
+  const det = uu * vv - uv * uv, cu = (bu * vv - bv * uv) / det, cv = (bv * uu - bu * uv) / det, r = Math.sqrt(cu * cu + cv * cv + (uu + vv) / pts.length)
+  return {x: gx + cu, y: gy + cv, r, rms: Math.sqrt(pts.reduce((s, p) => s + Math.pow(Math.hypot(p[0] - gx - cu, p[1] - gy - cv) - r, 2), 0) / pts.length)}
+}
+function ringFit(img, cx, cy) {   // the inner edge of the ring stroke along 72 rays, sub-pixel, then a circle
+  const L = (x, y) => { const i = Math.floor(x - 0.5), j = Math.floor(y - 0.5), fx = x - 0.5 - i, fy = y - 0.5 - j, v = (a, b) => luma(img.d, 3 * (b * img.w + a)); return (v(i, j) * (1 - fx) + v(i + 1, j) * fx) * (1 - fy) + (v(i, j + 1) * (1 - fx) + v(i + 1, j + 1) * fx) * fy }
+  const pts = []
+  for (let k = 0; k < 72; k++) {
+    const a = k * Math.PI / 36, ux = Math.cos(a), uy = Math.sin(a)
+    let prev = L(cx, cy)
+    for (let t = 0.25; t < 8; t += 0.25) {
+      const v = L(cx + ux * t, cy + uy * t)
+      if (prev >= 110 && v < 110) { const s = t - 0.25 + 0.25 * (prev - 110) / (prev - v); pts.push([cx + ux * s, cy + uy * s]); break }
+      prev = v
+    }
+  }
+  return pts.length >= 36 ? fitCircle(pts) : null
+}
+function deltaE76(a, b) {
+  const lab = rgb => {
+    const [r, g, bl] = rgb.map(v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92 })
+    const f = t => t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116
+    const x = f((0.4124 * r + 0.3576 * g + 0.1805 * bl) / 0.95047), y = f(0.2126 * r + 0.7152 * g + 0.0722 * bl), z = f((0.0193 * r + 0.1192 * g + 0.9505 * bl) / 1.08883)
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+  }
+  const p = lab(a), q = lab(b)
+  return r4(Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]))
+}
+// width in image px of the 10-90 % rise of every strong luminance step along the rows
+function edgeWidths(img, channels) {
+  const out = []
+  for (let y = 0; y < img.h; y++) {
+    const L = []
+    for (let x = 0; x < img.w; x++) L.push(luma(img.data, (y * img.w + x) * channels))
+    for (let x = 1; x < img.w; x++) {
+      const s = Math.sign(L[x] - L[x - 1])
+      if (!s) continue
+      let b = x
+      while (b + 1 < img.w && Math.sign(L[b + 1] - L[b]) === s) b++
+      const lo = L[x - 1], amp = L[b] - lo
+      if (Math.abs(amp) >= 60) {
+        const cross = f => { for (let k = x; k <= b; k++) if ((L[k] - lo) / amp >= f) return k - 1 + (f - (L[k - 1] - lo) / amp) / ((L[k] - L[k - 1]) / amp); return b }
+        out.push(cross(0.9) - cross(0.1))
+      }
+      x = b
+    }
+  }
+  return out.sort((a, b) => a - b)
+}
+
+// ---------------------------------------------------------------- the shipped ways and the printed roads
+function normalOffsets(pts, dots) {   // gap-print:vop-01: samples every 1 atlas px of the raw vertices; the nearest dot across the road
+  const g = grid(dots, 16), off = []
+  let n = 0
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L
+    for (let t = 0; t < L; t++) {
+      const p = [ax + ux * t, ay + uy * t]
+      let best = null
+      n++
+      for (const q of g.within(p, 101)) {
+        const dx = q[0] - p[0], dy = q[1] - p[1], along = Math.abs(dx * ux + dy * uy), across = Math.abs(dy * ux - dx * uy)
+        if (along <= 4 && across <= 100 && (best === null || across < best)) best = across
+      }
+      if (best !== null) off.push(best)
+    }
+  }
+  off.sort((a, b) => a - b)
+  const q = f => off.length ? r2(off[Math.floor((off.length - 1) * f + 0.5)]) : null
+  return {median: q(0.5), p90: q(0.9), max: q(1), n: off.length, samples: n, no_dot_share: n ? r4(1 - off.length / n) : null}
+}
+function roadMeasures(ways, dots, anchors, footR) {   // a window for every anchor: the set compared never depends on the art scored
+  const samples = ways.flatMap(w => densify(w.pts, 1, false)), D = grid(dots, 8), W = grid(samples, 8), windows = {}
+  for (const k of Object.keys(anchors).sort()) {
+    const a = anchors[k], r = 2.5 * footR[a.kind], inside = p => Math.hypot(p[0] - a.atlasX, p[1] - a.atlasY) <= r
+    windows[k] = {r, art_to_print: stats(samples.filter(inside).map(p => D.nearest(p))), print_to_art: stats(dots.filter(inside).map(p => W.nearest(p)))}
+  }
+  const covered = dots.filter(p => W.within(p, 4).length).length
+  return {windows, network: {art_to_print: stats(samples.map(p => D.nearest(p))), print_to_art: stats(dots.map(p => W.nearest(p))), road_dots: dots.length, dots_within_4px_of_a_way: covered, coverage: dots.length ? r4(covered / dots.length) : null}}
+}
+function missingMeasures(doc, keys) {   // keys = the windows the record must hold
+  const need = [doc.named_ways_sha, at(doc, 'sun_road.offset_px.median'), at(doc, 'sun_road.remeasure.verdict'), at(doc, 'network.coverage')]
+  let n = need.filter(v => v === null || v === undefined).length
+  const windows = keys.map(k => (doc.windows || {})[k] || {})
+  if (!windows.length) n++
+  for (const w of windows.concat(doc.network ? [doc.network] : [])) for (const dir of ['art_to_print', 'print_to_art']) if (!w[dir] || (w[dir].n !== 0 && !(fin(w[dir].rms) && fin(w[dir].p95)))) n++
+  return n
+}
+function staticSites(root) {   // every anchor of the tree (rows and literals) and FOOT_R
+  const html = read(path.join(root, 'maps-site/index.html')), data = readJson(path.join(root, 'maps-site/data/city-anchors.json')), anchors = {}
+  for (const [k, a] of Object.entries(data)) if (k[0] !== '_') anchors[k] = {atlasX: a.atlasX, atlasY: a.atlasY, kind: a.kind}
+  for (const m of html.matchAll(/CITY_ANCHORS\['([^']+)'\]\s*=\s*\{([^}]*)\}/g)) anchors[m[1]] = {atlasX: +/atlasX:\s*([\d.]+)/.exec(m[2])[1], atlasY: +/atlasY:\s*([\d.]+)/.exec(m[2])[1], kind: /kind:\s*'([^']+)'/.exec(m[2])[1]}
+  const f = /var FOOT_R=\{([^}]*)\}/.exec(html)
+  if (!f) fail('maps-site/index.html lost the literal var FOOT_R')
+  return {anchors, footR: Object.fromEntries(f[1].split(',').map(s => s.split(':').map(t => t.trim())).map(([k, v]) => [k, +v]))}
+}
+const riverTowns = root => readJson(path.join(root, RIVER_REPORT)).per_city.filter(c => c.verdict === 'printed-river' && c.plan === 'generated' && c.approach_2_5x && c.approach_2_5x.crossed).map(c => c.name).sort()
+
+// ---------------------------------------------------------------- decoding (Node has no JPEG reader: the browser's, without colour conversion)
+async function decode(ctx, urls, rgba) {
+  const env = ctx.env
+  if (!env.decoder) {
+    const c = await env.browser.newContext(), page = await c.newPage()
+    await page.route('**/__decode', r => r.fulfill({status: 200, contentType: 'text/html', body: '<!doctype html>'}))
+    await page.goto(env.server.origin + '/__decode')
+    env.decoder = page
+  }
+  const out = []
+  for (let i = 0; i < urls.length; i += 35) {
+    const got = await env.decoder.evaluate(async ([urls, rgba]) => {
+      const out = []
+      for (const u of urls) {
+        const res = await fetch(u)
+        if (!res.ok) throw new Error('cannot read ' + u)
+        const bm = await createImageBitmap(await res.blob(), {colorSpaceConversion: 'none', premultiplyAlpha: 'none'})
+        const cv = new OffscreenCanvas(bm.width, bm.height), g = cv.getContext('2d', {willReadFrequently: true})
+        g.drawImage(bm, 0, 0)
+        let d = g.getImageData(0, 0, bm.width, bm.height).data
+        if (!rgba) { const t = new Uint8Array(bm.width * bm.height * 3); for (let k = 0, j = 0; k < d.length; k += 4) { t[j++] = d[k]; t[j++] = d[k + 1]; t[j++] = d[k + 2] } d = t }
+        let s = ''
+        for (let k = 0; k < d.length; k += 32768) s += String.fromCharCode.apply(null, d.subarray(k, k + 32768))
+        out.push({w: bm.width, h: bm.height, b: btoa(s)})
+      }
+      return out
+    }, [urls.slice(i, i + 35), !!rgba])
+    out.push(...got.map(g => ({w: g.w, h: g.h, d: Buffer.from(g.b, 'base64')})))
+  }
+  return out
+}
+function z5Tiles(root, dir = 'tiles') {
+  const base = path.join(root, 'maps-site', dir, '5'), tiles = []
+  for (const x of fs.readdirSync(base).sort((a, b) => a - b)) for (const f of fs.readdirSync(path.join(base, x)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10))) tiles.push({x: +x, y: parseInt(f, 10), url: '/maps-site/' + dir + '/5/' + x + '/' + f, file: path.join(base, x, f)})
+  const shas = Object.fromEntries(tiles.map(t => [t.x + '/' + t.y, sha(fs.readFileSync(t.file))]))
+  return {tiles, shas, sha: sha(canon(shas))}
+}
+async function mosaic(ctx, tiles) {
+  const d = new Uint8Array(Z5.w * Z5.h * 3)
+  for (let i = 0; i < d.length; i += 3) d.set(LAND_RGB, i)
+  const imgs = await decode(ctx, tiles.map(t => t.url))
+  imgs.forEach((im, i) => {
+    const X = tiles[i].x * 256, Y = tiles[i].y * 256
+    for (let y = 0; y < im.h && Y + y < Z5.h; y++) d.set(im.d.subarray(y * im.w * 3, (y * im.w + Math.min(im.w, Z5.w - X)) * 3), ((Y + y) * Z5.w + X) * 3)
+  })
+  return {w: Z5.w, h: Z5.h, d}
+}
+
+// ---------------------------------------------------------------- the print model (committed; rebuilt only when tile bytes change)
+// mask on a padded rectangle, then cropped: the water test keeps what reaches the frame, so the frame must lie well outside
+function printWindow(mos, x, y, half, outer) {
+  const x0 = Math.floor((x - half) * 2), y0 = Math.floor((y - half) * 2), n = Math.round(half * 4)
+  const pad = Math.max(160, Math.ceil((440 - n) / 2))   // ruled() needs its 300 px chord
+  const o = outer || [x0 - pad, y0 - pad, n + 2 * pad, n + 2 * pad], img = cropImg(mos, o[0], o[1], o[2], o[3]), water = printMask(img), river = riverMask(img, water, o[0], o[1])
+  const cut = m => { const t = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) t[j * n + i] = m[(y0 - o[1] + j) * o[2] + x0 - o[0] + i]; return t }
+  const sea = [0, 0, 0]
+  let wet = 0
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (y0 - o[1] + j) * o[2] + x0 - o[0] + i; if (water[k] && luma(img.d, 3 * k) >= 110) { wet++; for (let c = 0; c < 3; c++) sea[c] += img.d[3 * k + c] } }
+  return {x0, y0, w: n, h: n, sea_rgb: wet ? sea.map(v => Math.round(v / wet)) : null, water: rleOf(cut(water)), river: rleOf(cut(river))}
+}
+const EPESHU_OUTER = [2120, 2480, 1600, 1600]   // the window of three-coasts-epeshu.json: atlas [1060,1860) x [1240,2040)
+async function buildModel(ctx, z5) {
+  const S = staticSites(ctx.root), mos = await mosaic(ctx, z5.tiles)
+  const windows = {}, rivers = {}
+  for (const k of [...Object.keys(CHARTS), ...P4_PLANS]) {
+    const a = S.anchors[k]
+    if (!a) fail('no anchor for ' + k)
+    windows[k] = printWindow(mos, a.atlasX, a.atlasY, 100, k === 'Epēshu' ? EPESHU_OUTER : null)
+  }
+  for (const k of riverTowns(ctx.root)) {
+    const a = S.anchors[k]
+    if (!a) continue
+    const w = printWindow(mos, a.atlasX, a.atlasY, Math.ceil(2.5 * S.footR[a.kind]) + 4)
+    rivers[k] = {x0: w.x0, y0: w.y0, w: w.w, h: w.h, river: w.river}
+  }
+  return {
+    _meta: {tool: 'tools/anchor-measure.js', model_version: MODEL_VERSION, frame: 'atlas px = z5 px / 2, pixel index + 0.5, y down', tiles_sha: z5.sha, tile_shas: z5.shas,
+      rings: '[x, y, ring|double, strong]: anchors-off-print.json method; strong = ink share of the surrounding annulus >= ' + STRONG_INK,
+      road_dots: 'vector-overlays-vs-print.json method', windows: 'run-length masks in base 36, first run unset; water = buildCityMask port; river = long ink strokes off that coast, ruled lines and the lettering that touches a river left out'},
+    rings: rings(mos).map(r => [r2(r.x), r2(r.y), r.kind, r.ink >= STRONG_INK ? 1 : 0]),
+    road_dots: roadDots(mos).map(pt2), windows, rivers
+  }
+}
+const modelText = m => JSON.stringify(m, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (s, inner) => '[' + inner.replace(/\s*\n\s*/g, ' ') + ']') + '\n'
+function hydrate(m) {
+  for (const W of Object.values(m.windows)) { W.waterMask = unrle(W.water, W.w * W.h); W.riverMask = unrle(W.river, W.w * W.h) }
+  for (const W of Object.values(m.rivers)) W.riverMask = unrle(W.river, W.w * W.h)
+  return m
+}
+async function printModel(ctx) {
+  if (!ctx.env.model) ctx.env.model = (async () => {
+    const z5 = z5Tiles(ctx.root), file = path.join(ctx.root, MODEL_FILE)
+    if (!ctx.rebuild && fs.existsSync(file)) {
+      const m = readJson(file)
+      if (m._meta && m._meta.model_version === MODEL_VERSION && m._meta.tiles_sha === z5.sha) return hydrate(m)
+    }
+    return hydrate(await buildModel(ctx, z5))
+  })()
+  return ctx.env.model
+}
+function shore(W) {   // a sheet with no sea (under 1 % water) has only its printed rivers for a shore
+  const wet = W.waterMask.reduce((s, v) => s + v, 0) / W.waterMask.length
+  return wet >= 0.01 ? {ref: 'sea', pts: winEdges(W, W.waterMask)} : {ref: 'rivers', pts: winPixels(W, W.riverMask)}
+}
+async function artModel(ctx, name) {
+  const key = 'art ' + name
+  if (!ctx.env[key]) ctx.env[key] = (async () => {
+    const [img] = await decode(ctx, ['/' + CHARTS[name].file]), mask = artWater(img, CHARTS[name].keep)
+    const uv = p => [p[0] / img.w, p[1] / img.h]
+    return {w: img.w, h: img.h, mask, coast: edges(mask, img.w, img.h).filter(p => p[0] >= 40 && p[0] <= img.w - 40 && p[1] >= 40 && p[1] <= img.h - 40).map(uv), roads: artRoads(img).map(uv)}
+  })()
+  return ctx.env[key]
+}
+
+// ---------------------------------------------------------------- reading the app: where it puts a chart, what it drew
+function pageSite(k) {
+  const A = window.ATLAS, H = window.__am, a = H.placedAnchor ? H.placedAnchor(k) : A.cityAnchors[k], reg = A.cityReg[k]
+  if (!a || !reg || !H.cityBox) return null
+  const b = H.cityBox(a, reg.w, reg.h)
+  return {x: a.atlasX, y: a.atlasY, raw: [A.cityAnchors[k].atlasX, A.cityAnchors[k].atlasY], kind: a.kind, box: [b.x0, b.y0, b.x1, b.y1], maxZ: H.cityMaxZ(a, reg.w, reg.h), footR: H.footR(a.kind), w: reg.w, h: reg.h,
+    url: reg.prov === 'invented' ? reg.url : null, stubs: reg.stubs || []}
+}
+async function pageGen(k) {
+  const H = window.__am
+  if (!H.ensureCityGen) return false
+  H.ensureCityGen(k)
+  for (let i = 0; i < 600 && !H.maskApplied(k); i++) await new Promise(r => setTimeout(r, 50))
+  return !!H.maskApplied(k)
+}
+async function withAtlas(ctx, profile, fn, opt) {
+  const P = await openAtlas(ctx, profile, true, false, {hooks: ['ensureCityGen', 'cityApproaches'], ...opt})
+  try {
+    const r = await fn(P)
+    for (let i = P.rec.console.length - 1; i >= 0; i--) {
+      const m = /\/(maps-site\/tiles(-\w+)?\/\d+\/-?\d+\/-?\d+\.jpg)/.exec(P.rec.consoleUrl[i] || '')
+      if (m && /Failed to load resource/.test(P.rec.console[i]) && !fs.existsSync(path.join(ctx.root, m[1]))) { P.rec.console.splice(i, 1); P.rec.consoleUrl.splice(i, 1) }
+    }
+    const e = errorCount(P)
+    if (e.unexplained) fail('the app raised errors during a probe (' + profile + '): ' + e.messages.join(' | '))
+    return r
+  } finally { await P.close() }
+}
+async function siteOf(P, k) {
+  const s = await P.page.evaluate(pageSite, k)
+  if (!s) fail('the atlas has no placed chart for ' + k)
+  return s
+}
+async function genSite(P, k) {
+  if (!await P.page.evaluate(pageGen, k)) fail('no plan was generated for ' + k)
+  return siteOf(P, k)
+}
+async function planImage(ctx, site) {   // classes of the plan's pixels: 1 water, 0 ground, 2 not painted
+  const [img] = await decode(ctx, [site.url], true), m = new Uint8Array(img.w * img.h)
+  for (let i = 0; i < m.length; i++) m[i] = img.d[4 * i + 3] < 200 ? 2 : l1(img.d, 4 * i, PLAN_SEA) < 40 ? 1 : 0
+  return {w: img.w, h: img.h, mask: m}
+}
+const anchorSites = ctx => ctx.env.sites || (ctx.env.sites = staticSites(ctx.root))
+const ringNear = (model, x, y, r) => {
+  const near = model.rings.filter(q => Math.hypot(q[0] - x, q[1] - y) <= r).sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))
+  return near.find(q => q[2] === 'double') || near[0] || null
+}
+const atZooms = (maxZ, v) => {
+  const out = {}
+  for (const [n, z] of P4_ZOOMS.map(z => ['z' + String(z).replace('.', '_'), z]).concat([['zmax', maxZ]])) out[n] = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === null ? null : r2(x * Math.pow(2, z - NZ))]))
+  return out
+}
+const flatChamfer = c => ({art_to_print_rms: c.art_to_print.rms, art_to_print_p95: c.art_to_print.p95, art_to_print_max: c.art_to_print.max, print_to_art_rms: c.print_to_art.rms, print_to_art_p95: c.print_to_art.p95, print_to_art_max: c.print_to_art.max, art_points: c.art_to_print.n, print_points: c.print_to_art.n})
+function siteChamfer(model, name, coastUV, roadPts, box, maxZ) {
+  const s = shore(model.windows[name]), coast = chamfer(placeUV(coastUV, box), s.pts, box), roads = chamfer(roadPts, model.road_dots, box)
+  return {box: box.map(r4), print_shore: s.ref, ...flatChamfer(coast), roads: flatChamfer(roads),
+    screen_px: atZooms(maxZ, {coast_art_to_print_rms: coast.art_to_print.rms, coast_print_to_art_rms: coast.print_to_art.rms, road_art_to_print_rms: roads.art_to_print.rms, road_print_to_art_rms: roads.print_to_art.rms})}
+}
+const moveBox = (b, x, y) => { const hw = (b[2] - b[0]) / 2, hh = (b[3] - b[1]) / 2; return [x - hw, y - hh, x + hw, y + hh] }
+async function chartChamfers(ctx, P, model) {
+  const out = {}
+  for (const name of Object.keys(CHARTS)) {
+    const site = await siteOf(P, name), art = await artModel(ctx, name)
+    const run = (box, maxZ) => siteChamfer(model, name, art.coast, placeUV(art.roads, box), box, maxZ)
+    const ring = ringNear(model, site.x, site.y, 3 * site.footR)
+    out[name] = {site, ring, literal: run(site.box, site.maxZ), atRing: ring ? run(moveBox(site.box, ring[0], ring[1]), site.maxZ) : null,
+      ringdot_to_plan_centre: ring ? r4(Math.hypot(ring[0] - (site.box[0] + site.box[2]) / 2, ring[1] - (site.box[1] + site.box[3]) / 2)) : null}
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- the drawn DM city (Anchors 7, 8), for P4 and P13
+// cityDraw's own canvas in pCity, sampled every step atlas px of box: '0' land, '1' water (the chart's flat sea by artWater's test,
+// or the plan's), '2' not painted there
+function pageDrawn([nz, box, step, nx, ny, planSea]) {
+  const map = window.ATLAS.map, mc = map.getContainer().getBoundingClientRect(), out = new Array(nx * ny).fill('2')
+  const layers = [...document.querySelectorAll('.leaflet-pCity-pane canvas')].filter(c => c.width && c.height)
+    .map(c => ({r: c.getBoundingClientRect(), w: c.width, h: c.height, d: c.getContext('2d').getImageData(0, 0, c.width, c.height).data}))
+  const at = (x, y) => map.project(map.unproject([x, y], nz), map.getZoom()).subtract(map.getPixelOrigin()).add(map._getMapPanePos()).add([mc.left, mc.top])
+  const o = at(box[0], box[1]), k = at(box[0] + 1, box[1] + 1).subtract(o)
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = o.x + (i + 0.5) * step * k.x, y = o.y + (j + 0.5) * step * k.y
+    if (x < mc.left || y < mc.top || x >= mc.right || y >= mc.bottom) continue
+    for (const c of layers) {
+      const u = Math.floor((x - c.r.left) * c.w / c.r.width), v = Math.floor((y - c.r.top) * c.h / c.r.height), p = (v * c.w + u) * 4
+      if (u < 0 || v < 0 || u >= c.w || v >= c.h || c.d[p + 3] < 200) continue
+      const far = rgb => Math.abs(c.d[p] - rgb[0]) + Math.abs(c.d[p + 1] - rgb[1]) + Math.abs(c.d[p + 2] - rgb[2]), sea = far([119, 153, 136])
+      out[j * nx + i] = (sea < 36 && sea < far([102, 119, 85])) || far(planSea) < 40 ? '1' : '0'
+    }
+  }
+  return out.join('')
+}
+// the drawn coast against the printed one, and the drawn paint on the wrong side of it (atlas px2); null where nothing is drawn.
+// Water is read as artWater reads the chart: the largest body, its holes filled, so a sea-coloured speck is no coast
+function drawnMeasure(W, got, box, step, nx) {
+  const at = ([x, y]) => [box[0] + x * step, box[1] + y * step], {lab, comps} = label(got.map(v => v === 1 ? 1 : 0), nx, got.length / nx)
+  const sea = comps.reduce((a, c) => c.n > a.n ? c : a, {n: 0}).id, land = fromFrame(Uint8Array.from(lab, v => v && v === sea ? 0 : 1), nx, got.length / nx)
+  const cls = got.map((v, i) => v === 2 ? 2 : land[i] ? 0 : 1)
+  let drawn = 0, wrong = 0
+  cls.forEach((v, i) => {
+    if (v === 2) return
+    drawn++
+    if (winAt(W, W.waterMask, ...at([i % nx + 0.5, Math.floor(i / nx) + 0.5])) !== v) wrong++
+  })
+  const coast = edges(cls, nx, cls.length / nx, 2).map(at)
+  return {coast_vs_print_rms: coast.length ? chamfer(coast, winEdges(W, W.waterMask), box).art_to_print.rms : null, seam_bands_visible: drawn ? r4(wrong * step * step) : null}
+}
+const probeDrawn = ctx => ctx.env.drawn || (ctx.env.drawn = withAtlas(ctx, 'desktop', async P => {   // Epēshu at z_native + 0.5, view by view
+  const z = await P.page.evaluate(() => { const A = window.ATLAS, r = A.drawnStats && A.cityRecord && A.cityRecord('Epēshu'); return r && r.z_native ? r.z_native + 0.5 : null })
+  if (z === null) return {coast_vs_print_rms: null, seam_bands_visible: null}
+  const model = await printModel(ctx), {box} = await siteOf(P, 'Epēshu'), step = 0.125, nx = Math.round((box[2] - box[0]) / step), ny = Math.round((box[3] - box[1]) / step), cls = new Uint8Array(nx * ny).fill(2)
+  const size = await P.page.evaluate(() => { const s = window.ATLAS.map.getSize(); return [s.x, s.y] })
+  const [xs, ys] = [0, 1].map(a => { const span = box[a + 2] - box[a], n = Math.ceil(span / (0.8 * size[a] * Math.pow(2, NZ - z))); return Array.from({length: n}, (_, i) => box[a] + (i + 0.5) * span / n) })
+  for (const y of ys) for (const x of xs) {
+    await view(P, x, y, z)
+    const got = await P.page.evaluate(pageDrawn, [NZ, box, step, nx, ny, PLAN_SEA])
+    for (let i = 0; i < cls.length; i++) if (got[i] !== '2') cls[i] = +got[i]
+  }
+  return drawnMeasure(model.windows['Epēshu'], cls, box, step, nx)
+}))
+
+// ---------------------------------------------------------------- probes: P4, roads, summarch-coast, crop (static or one page)
+async function probeP4(ctx) {
+  const model = await printModel(ctx), {coast_vs_print_rms} = await probeDrawn(ctx)
+  return withAtlas(ctx, 'desktop', async P => {
+    const charts = await chartChamfers(ctx, P, model), E = charts['Epēshu'], S = charts.Summarch, plans = {}
+    for (const name of P4_PLANS) {
+      const site = await genSite(P, name), plan = await planImage(ctx, site), coast = edges(plan.mask, plan.w, plan.h, 2).map(p => [p[0] / plan.w, p[1] / plan.h])
+      const stubs = site.stubs.flatMap(s => densify([[s.x0, s.y0], [s.x1, s.y1]], 0.25, false))
+      plans[name.toLowerCase()] = {...siteChamfer(model, name, coast, stubs, site.box, site.maxZ), ringdot_to_plan_centre: (q => q ? r4(Math.hypot(q[0] - site.x, q[1] - site.y)) : null)(ringNear(model, site.x, site.y, 3 * site.footR))}
+    }
+    return {out: {reg: {epeshu: {...E.literal, ringdot_to_plan_centre: E.ringdot_to_plan_centre}},
+      summarch: {ringdot_to_plan_centre: S.ringdot_to_plan_centre, ring_dot: S.ring && S.ring.slice(0, 2), anchor: [S.site.x, S.site.y], literal: S.literal, ring: S.atRing}, ...plans, drawn: {coast_vs_print_rms}}}
+  })
+}
+async function probeSummarchCoast(ctx) {
+  const model = await printModel(ctx)
+  return withAtlas(ctx, 'desktop', async P => {
+    const site = await siteOf(P, 'Summarch'), art = await artModel(ctx, 'Summarch'), c = chamfer(placeUV(art.coast, site.box), shore(model.windows.Summarch).pts, site.box)
+    return {out: {summarch: {coast_rms_art_to_print: c.art_to_print.rms, coast_rms_print_to_art: c.print_to_art.rms}}}
+  })
+}
+async function roadsDoc(ctx) {
+  const model = await printModel(ctx), file = path.join(ctx.root, 'maps-site/data/named-ways.json'), ways = JSON.parse(read(file)), S = anchorSites(ctx)
+  const sun = ways.find(w => w.name === SUN_ROAD.way)
+  const offset = sun ? normalOffsets(sun.pts, model.road_dots) : null, measured = offset ? offset.median : null
+  const m = roadMeasures(ways, model.road_dots, S.anchors, S.footR)
+  const doc = {tool: 'tools/anchor-measure.js', frame: 'atlas px', named_ways_sha: sha(fs.readFileSync(file)), tiles_sha: model._meta.tiles_sha,
+    note: 'art = the shipped named-ways polylines (every 1 px), print = the printed road dots. Sun Road offset: across the raw vertices, dots within 4 px along and 100 px across. Windows: every anchor, 2.5 x FOOT_R of its kind; each side\'s points inside it against the nearest of the other side anywhere (n 0: that side has none there).',
+    sun_road: {way: SUN_ROAD.way, offset_px: offset, remeasure: {finding: SUN_ROAD.finding, dossier_value: SUN_ROAD.dossier, measured, unit: 'atlas_px', probe: 'roads', ...judge(SUN_ROAD.dossier, measured, 'atlas_px'), keys: ['sun_road.offset_px_median'], note: 'median offset of the shipped Road that Walks with the Sun from the printed road'}},
+    other_ways: Object.fromEntries(ways.filter(w => w !== sun).map(w => [w.name, normalOffsets(w.pts, model.road_dots)])), network: m.network, windows: m.windows}
+  return doc
+}
+async function probeRoads(ctx) {
+  const doc = await roadsDoc(ctx)
+  return {out: {roads: {missing_measures: missingMeasures(doc, Object.keys(anchorSites(ctx).anchors)), named_ways_sha: doc.named_ways_sha, network: doc.network, windows: doc.windows},
+    sun_road: {offset_px_median: doc.sun_road.offset_px && doc.sun_road.offset_px.median, offset_px: doc.sun_road.offset_px}}}
+}
+async function probeCrop(ctx) {
+  const model = await printModel(ctx), S = anchorSites(ctx), trio = {}
+  for (const k of TRIO) {
+    const a = S.anchors[k], ring = a && ringNear(model, a.atlasX, a.atlasY, 12)
+    if (!ring) { trio[k] = {ring: null, residual: null, anchor_to_ring: null}; continue }
+    const X = Math.floor(ring[0] * 2) - 16, Y = Math.floor(ring[1] * 2) - 16
+    const tiles = [...new Set([[0, 0], [31, 0], [0, 31], [31, 31]].map(([i, j]) => Math.floor((X + i) / 256) + '/' + Math.floor((Y + j) / 256)))].map(s => s.split('/').map(Number))
+    const imgs = await decode(ctx, tiles.map(([x, y]) => '/maps-site/tiles/5/' + x + '/' + y + '.jpg')), d = new Uint8Array(32 * 32 * 3)
+    for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) {
+      const n = tiles.findIndex(([x, y]) => x === Math.floor((X + i) / 256) && y === Math.floor((Y + j) / 256)), s = (((Y + j) % 256) * 256 + (X + i) % 256) * 3
+      d.set(imgs[n].d.subarray(s, s + 3), (j * 32 + i) * 3)
+    }
+    const fit = ringFit({w: 32, h: 32, d}, ring[0] * 2 - X, ring[1] * 2 - Y), c = fit && [(X + fit.x) / 2, (Y + fit.y) / 2]
+    trio[k] = fit ? {ring: pt2(c), kind: ring[2], radius: r2(fit.r / 2), residual: r4(fit.rms / 2), anchor_to_ring: r4(Math.hypot(a.atlasX - c[0], a.atlasY - c[1]))} : {ring: null, residual: null, anchor_to_ring: null}
+  }
+  const worst = [trio.Sokundo, trio.Kanae].map(t => t.residual)
+  return {out: {trio: {crop_fit_residual: worst.every(fin) ? Math.max(...worst) : null, ...trio}}}
+}
+
+// ---------------------------------------------------------------- P13: the seam bands, and the G0-12 reproduction
+const clipOf = s => { const m = /^polygon\((?:(?:nonzero|evenodd),\s*)?(.*)\)$/.exec(s || ''); return m ? m[1].split(',').map(p => p.trim().split(/\s+/).map(v => parseFloat(v) / 100)) : null }
+function pageChart([nz, name]) {   // the chart overlay on screen: its bounds in atlas px, its img rect and clip, and the exact projection of those bounds
+  const L = window.L, map = window.ATLAS.map, mc = map.getContainer().getBoundingClientRect()
+  let out = null
+  map.eachLayer(l => {
+    if (!(l instanceof L.ImageOverlay) || l.options.pane !== 'pCity' || !l._image || !String(l._url).includes(name)) return
+    const b = l.getBounds(), p = map.project(b.getNorthWest(), nz), q = map.project(b.getSouthEast(), nz), r = l._image.getBoundingClientRect(), s = map.latLngToContainerPoint(b.getNorthWest()), t = map.latLngToContainerPoint(b.getSouthEast())
+    out = {box: [p.x, p.y, q.x, q.y], rect: [r.left - mc.left, r.top - mc.top, r.right - mc.left, r.bottom - mc.top], want: [s.x, s.y, t.x, t.y], clip: getComputedStyle(l._image).clipPath, natural: l._image.naturalWidth}
+  })
+  return out
+}
+const artStem = name => CHARTS[name].file.replace(/^.*\/|\.jpg$/g, '')
+async function liveChart(ctx) {   // Epēshu as the app shows it, and whether it already wears a clip (Anchor 4)
+  return ctx.env.live || (ctx.env.live = withAtlas(ctx, 'desktop', async P => {
+    const site = await siteOf(P, 'Epēshu')
+    await view(P, site.x, site.y, 8)
+    const c = await P.page.evaluate(pageChart, [NZ, artStem('Epēshu')])
+    if (!c) fail('no Epēshu overlay at z8')
+    return {site, box: c.box, clip: clipOf(c.clip)}
+  }))
+}
+async function probeP13(ctx) {
+  const model = await printModel(ctx), art = await artModel(ctx, 'Epēshu'), W = model.windows['Epēshu'], live = await liveChart(ctx)
+  const [rx, ry] = live.site.raw, g = seamAreas(W, W.waterMask, art, boxAt(rx + G0_12.dx, ry, G0_12.s * live.site.footR, live.site.w, live.site.h))
+  const applied = seamAreas(W, W.waterMask, art, live.box, live.clip), bare = seamAreas(W, W.waterMask, art, live.box), {seam_bands_visible} = await probeDrawn(ctx)
+  const rel = (v, ref) => Math.abs(v - ref) / ref * 100
+  return {out: {seam: {band1_visible: applied.land_over_sea, band2_visible: applied.sea_over_land, band1_box: bare.land_over_sea, band2_box: bare.sea_over_land, clip_applied: !!live.clip, box: live.box.map(r4)},
+    drawn: {seam_bands_visible}, 'G0-12_reproduction_rel_delta': r4(Math.max(rel(g.land_over_sea, G0_12.land_over_sea), rel(g.sea_over_land, G0_12.sea_over_land))),
+    g0_12: {s: G0_12.s, dx: G0_12.dx, box_area: g.area, chart_water_share: g.art_water_share, land_over_sea: g.land_over_sea, sea_over_land: g.sea_over_land}}}
+}
+
+// ---------------------------------------------------------------- seam rendering on throwaway copies (P14, P16, P19)
+// the prototype: the candidate placement (G0-12's), a percent polygon on the img and an svg of print sea in pCityWash, added by
+// a snippet in a COPY of the atlas under a temporary directory; the tree itself is never written
+function protoSnippet(c) {
+  return `(function(c){var cur=null,fill=null;function at(x,y){return map.unproject([x,y],${NZ});}function box(b){return L.latLngBounds(at(b[0],b[1]),at(b[2],b[3]));}
+function ride(){if(fill&&cur)fill.setOpacity(cur.options.opacity);}
+map.on('layeradd',function(e){var l=e.layer;if(!l.options||l.options.pane!=='pCity'||String(l._url).indexOf(c.art)<0)return;cur=l;l.setBounds(box(c.box));var s=l.getElement().style;
+if(c.mask){s.maskImage=s.webkitMaskImage='url("'+c.mask+'")';s.maskSize=s.webkitMaskSize='100% 100%';}else s.clipPath=c.clip;
+if(c.fill){fill=fill||L.imageOverlay(c.fill,box(c.wash),{pane:'pCityWash',zIndex:2,interactive:false,opacity:0});fill.addTo(map);}ride();});
+map.on('layerremove',function(e){if(e.layer===cur){cur=null;if(fill)map.removeLayer(fill);}});map.on('zoom zoomend moveend',ride);})(${JSON.stringify(c)});
+`
+}
+function protoTree(root, snippet) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'am-seam-'))
+  fs.mkdirSync(path.join(tmp, 'maps-site'))
+  for (const f of fs.readdirSync(path.join(root, 'maps-site'))) if (f !== 'index.html') fs.symlinkSync(path.resolve(root, 'maps-site', f), path.join(tmp, 'maps-site', f))
+  const src = read(path.join(root, 'maps-site/index.html')), i = src.indexOf(HOOK_AT)
+  if (i < 0) fail('maps-site/index.html lost the literal ' + HOOK_AT)
+  fs.writeFileSync(path.join(tmp, 'maps-site/index.html'), src.slice(0, i) + snippet + src.slice(i))
+  return tmp
+}
+async function onTree(ctx, root, fn) {   // the same browser on another tree
+  const server = await M.startServer(root, 0)
+  if (server.port === 8544) { await server.close(); fail('the server took port 8544') }
+  try { return await fn({...ctx, root, env: {...ctx.env, server}}) } finally { await server.close() }
+}
+const svgUrl = (vw, vh, body) => 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + vw + ' ' + vh + '" preserveAspectRatio="none" shape-rendering="crispEdges">' + body + '</svg>').toString('base64')
+function seaFill(W, box) {   // print sea inside the wash box, one rect per run of each mask row, in the window's measured sea colour
+  if (!W.sea_rgb) fail('the print window measures no sea: no colour to fill or score it with')
+  const x0 = Math.floor(box[0] * 2), y0 = Math.floor(box[1] * 2), x1 = Math.ceil(box[2] * 2), y1 = Math.ceil(box[3] * 2)
+  let d = ''
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+    let k = i
+    while (k < x1 && winAt(W, W.waterMask, (k + 0.5) / 2, (j + 0.5) / 2)) k++
+    if (k > i) { d += 'M' + (i - x0) + ' ' + (j - y0) + 'h' + (k - i) + 'v1h-' + (k - i) + 'z'; i = k }
+  }
+  return {url: svgUrl(x1 - x0, y1 - y0, '<path fill="rgb(' + W.sea_rgb.join(',') + ')" d="' + d + '"/>'), box: [x0 / 2, y0 / 2, x1 / 2, y1 / 2]}
+}
+const polygonCss = uv => 'polygon(' + uv.map(([u, v]) => r4(u * 100) + '% ' + r4(v * 100) + '%').join(', ') + ')'
+// the clip Anchor 4's record stores: `clip` (or `polygon`, `ring`, clip.ring, clip.polygon), a CSS polygon() string or [x %, y %]
+// pairs of the chart's registered box
+function recordClip(r) {
+  let c = r && (r.clip || r.polygon || r.ring)
+  if (isObj(c)) c = c.ring || c.polygon
+  return typeof c === 'string' ? clipOf(c) : Array.isArray(c) ? c.map(([u, v]) => [u / 100, v / 100]) : null
+}
+async function seamPlan(ctx) {   // what P14, P16 and P19 look at: the record's clip in its registered box when the tree has one, else the prototype
+  const model = await printModel(ctx), art = await artModel(ctx, 'Epēshu'), W = model.windows['Epēshu'], live = await liveChart(ctx)
+  const [rx, ry] = live.site.raw, rec = registration(ctx.root)['Epēshu'], stored = recordClip(rec)
+  if (!!stored !== !!live.clip) fail(stored ? 'city-registration.json stores a clip the Epēshu chart does not wear' : 'the Epēshu chart wears a clip city-registration.json does not store')
+  const at = stored ? placedWant({atlasX: rx, atlasY: ry}, rec) : {atlasX: rx + G0_12.dx, atlasY: ry, s: G0_12.s}
+  const box = boxAt(at.atlasX, at.atlasY, at.s * live.site.footR, live.site.w, live.site.h)
+  const rings = Object.fromEntries(Object.entries(CLIP_DPS).map(([n, dp]) => [n, clipRing(W, W.waterMask, art, box, dp)]))
+  const c = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], hw = (box[2] - box[0]) / 2 * WASH_F, hh = (box[3] - box[1]) / 2 * WASH_F
+  const fill = seaFill(W, [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh])
+  return {shipped: !!stored, stored, live, model, art, W, box, centre: c, rings, fill}
+}
+function withSeam(ctx, plan, opt, fn) {   // opt: {dp, fill, mask}; a recorded clip is measured on the tree itself
+  if (plan.shipped) return fn(ctx)
+  const uv = plan.rings[opt.dp || CLIP_DP].uv
+  const snippet = protoSnippet({art: artStem('Epēshu'), box: plan.box, clip: polygonCss(uv), mask: opt.mask ? svgUrl(1000, 1000, '<path d="M' + uv.map(([u, v]) => r2(u * 1000) + ' ' + r2(v * 1000)).join('L') + 'Z"/>') : null,
+    fill: opt.fill ? plan.fill.url : null, wash: plan.fill.box})
+  const tmp = protoTree(ctx.root, snippet)
+  return onTree(ctx, tmp, fn).finally(() => fs.rmSync(tmp, {recursive: true, force: true}))
+}
+// installed as window.__clip: the outline an img's clip-path wears (box fractions; anything but a polygon reads as the whole box)
+// and the worst gap between two outlines, each one's vertices to the other's edges
+function pageClipTools() {
+  const off = (p, ring) => ring.reduce((best, a, i) => {
+    const b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)))
+    return Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy))
+  }, Infinity)
+  window.__clip = {
+    worn: el => {
+      const css = /^polygon\((?:(?:nonzero|evenodd),\s*)?(.*)\)$/.exec(getComputedStyle(el).clipPath)
+      return css ? css[1].split(',').map(p => p.trim().split(/\s+/).map(v => parseFloat(v) / 100)) : [[0, 0], [1, 0], [1, 1], [0, 1]]
+    },
+    gap: (a, b) => Math.max(...a.map(p => off(p, b)), ...b.map(p => off(p, a)))
+  }
+}
+function pageClipDev([nz, name, box, uv]) {   // screen px between the record's polygon through the map and the clip the img wears this frame
+  const L = window.L, map = window.ATLAS.map, mc = map.getContainer().getBoundingClientRect()
+  // unrounded: latLngToContainerPoint rounds as the img's own position does, and would hide it
+  const exact = ll => map.project(ll, map.getZoom()).subtract(map.getPixelOrigin()).add(map._getMapPanePos())
+  let worst = null
+  map.eachLayer(l => {
+    if (!(l instanceof L.ImageOverlay) || l.options.pane !== 'pCity' || !l._image || !l._image.isConnected || !String(l._url).includes(name)) return
+    const r = l._image.getBoundingClientRect(), worn = window.__clip.worn(l._image).map(([u, v]) => [r.left - mc.left + u * r.width, r.top - mc.top + v * r.height])
+    const want = uv.map(([u, v]) => { const p = exact(map.unproject([box[0] + u * (box[2] - box[0]), box[1] + v * (box[3] - box[1])], nz)); return [p.x, p.y] })
+    worst = Math.max(worst || 0, window.__clip.gap(worn, want))
+  })
+  return worst
+}
+async function watchFrames(C, fn, args) {   // runs a page reader after every stepped frame; __probe holds the worst and how many it read
+  await C.ev(([src, args]) => {
+    const c = window.__cam, read = new Function('return (' + src + ')')()
+    window.__probe = {worst: 0, frames: 0}
+    if (!c.plainSample) c.plainSample = c.sample
+    c.sample = () => { c.plainSample(); const v = read(args); if (v !== null) { window.__probe.frames++; window.__probe.worst = Math.max(window.__probe.worst, v) } }
+  }, [fn.toString(), args])
+}
+const probeRead = async C => { const p = await C.ev(() => window.__probe); return {worst: p.frames ? r2(p.worst) : null, frames: p.frames} }
+// a button zoom, paused at fixed times of its CSS transition: screen px between the clip the img wears, where it is drawn, and the
+// record's polygon carried by the img's own computed transform
+function pageZoomAnim([uv, name]) {
+  return new Promise((resolve, reject) => {
+    const map = window.ATLAS.map, img = () => [...document.querySelectorAll('.leaflet-pCity-pane img')].find(i => i.src.includes(name))
+    let tries = 0
+    map.zoomIn(1)
+    const look = () => {
+      const anims = document.getAnimations().filter(a => a.effect && a.effect.target === img())
+      if (!anims.length) return ++tries > 200 ? reject(new Error('no zoom transition on the chart')) : setTimeout(look, 0)
+      let worst = 0
+      const all = document.getAnimations()
+      all.forEach(a => a.pause())
+      for (const t of [0, 60, 125, 190]) {
+        all.forEach(a => { a.currentTime = t })
+        const el = img(), m = new DOMMatrix(getComputedStyle(el).transform), o = el.parentNode.getBoundingClientRect(), r = el.getBoundingClientRect()
+        const worn = window.__clip.worn(el).map(([u, v]) => [r.left + u * r.width, r.top + v * r.height])
+        worst = Math.max(worst, window.__clip.gap(worn, uv.map(([u, v]) => [o.left + m.e + u * el.offsetWidth * m.a, o.top + m.f + v * el.offsetHeight * m.d])))
+      }
+      all.forEach(a => a.play())
+      const done = () => map._animatingZoom ? setTimeout(done, 30) : resolve(worst)   // a setView before this would be undone
+      done()
+    }
+    look()
+  })
+}
+// screen pixels of a shot whose atlas point satisfies test; pad = a margin in screen px every neighbour must satisfy too
+function screenPixels(v, box, test, pad) {
+  const [x0, y0, x1, y1] = screenRect(v, box[0], box[1], box[2], box[3], 0), out = []
+  const at = (x, y) => test((x + 0.5 - v.origin[0]) / v.scale, (y + 0.5 - v.origin[1]) / v.scale)
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (at(x, y) && at(x - pad, y) && at(x + pad, y) && at(x, y - pad) && at(x, y + pad)) out.push([x, y])
+  return out
+}
+const onShot = (px, shot) => px.filter(([x, y]) => x >= 0 && y >= 0 && x < shot.w && y < shot.h)
+const atlasView = P => P.page.evaluate(nz => {   // viewState's origin unrounded
+  const map = window.ATLAS.map, off = map.getContainer().getBoundingClientRect(), p = map.latLngToContainerPoint(map.unproject([0, 0], nz))
+  return {origin: [p.x + off.left, p.y + off.top], scale: Math.pow(2, map.getZoom() - nz)}
+}, NZ)
+async function shotFile(ctx, P, name) {
+  const buf = await shoot(P), file = path.join(ctx.shotsDir, name + '.png')
+  writeFile(file, buf)
+  return {img: M.pngDecode(buf), rec: {path: rel(file), sha: sha(buf)}}
+}
+const chartHidden = (P, hide) => P.page.evaluate(h => { const i = document.querySelector('.leaflet-pCity-pane img'); if (i) i.style.visibility = h ? 'hidden' : '' }, hide)
+// pixels are sampled off the map alone: everything outside the panes (header, controls, chips) is hidden first
+const bareMap = P => P.page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*:not(html):not(body):not(.leaflet-map-pane):not(.leaflet-map-pane *):not(:has(.leaflet-map-pane)){visibility:hidden!important}'; document.head.appendChild(s) })
+const mapRect = P => P.page.evaluate(() => { const r = window.ATLAS.map.getContainer().getBoundingClientRect(); return [Math.ceil(r.left), Math.ceil(r.top), Math.floor(r.right), Math.floor(r.bottom)] })
+async function probeP14(ctx) {
+  const plan = await seamPlan(ctx), {box, centre} = plan, uv = plan.stored || plan.rings[CLIP_DP].uv, name = artStem('Epēshu'), shots = {}
+  const detail = {mode: plan.shipped ? 'shipped' : 'prototype', box: box.map(r4), dp: {}}
+  const printLand = plan.rings[CLIP_DP].raw
+  for (const [n, c] of Object.entries(plan.rings)) detail.dp[n] = {vertices: c.ring.length, ring_hausdorff_to_print_land: hausdorff(densify(c.ring, 0.1, true), printLand)}
+  const worst = [], anim = []
+  let chart, maskDiff = null
+  await withSeam(ctx, plan, {fill: true}, async c => {
+    for (const profile of ['desktop', 'iphone13']) await withCam(c, profile, {}, async C => {
+      const frames = {}
+      await C.ev(pageClipTools)
+      await watchFrames(C, pageClipDev, [NZ, name, box, uv])
+      const run = async (key, act) => { await watchFrames(C, pageClipDev, [NZ, name, box, uv]); await act(); frames[key] = await probeRead(C) }
+      await run('rest_z7_3', async () => { await C.go(centre[0], centre[1], 7.3, 900) })
+      await run('rest_cap', async () => { await C.go(centre[0], centre[1], 11.5, 900) })
+      await C.go(centre[0] - 120, centre[1], 5, 900)
+      await run('descend', async () => { await C.call('descend', 'Epēshu'); await C.step(3500) })
+      await C.go(centre[0], centre[1], 7.1, 900)
+      await run('flyTo', async () => { await C.ev(([x, y, nz]) => { const m = window.ATLAS.map; m.flyTo(m.unproject([x, y], nz), 9, {duration: 1}) }, [centre[0] + 4, centre[1] + 3, NZ]); await C.step(2000) })
+      await C.go(centre[0], centre[1], 7.3, 900)
+      await run('gesture', async () => { await zoomIn(C, profile, await mapPoint(C, 0), 8.6); await C.step(600) })
+      detail[profile] = frames
+      worst.push(...Object.values(frames).map(f => f.worst))
+    })
+    await withAtlas(c, 'desktop', async P => {
+      await view(P, centre[0], centre[1], 7.3)
+      await P.page.evaluate(pageClipTools)
+      anim.push(r2(await P.page.evaluate(pageZoomAnim, [uv, name])))
+      await view(P, centre[0], centre[1], 7.3)
+      await bareMap(P)
+      const v = await atlasView(P), poly = placeUV(uv, box), on = await mapRect(P), a = await shotFile(ctx, P, 'P14-z7_3-clip')
+      await chartHidden(P, true)
+      const b = await shotFile(ctx, P, 'P14-z7_3-no-chart')
+      await chartHidden(P, false)
+      // the seam band = what the clip removes from the box: there the screen must look as if no chart were drawn
+      const band = onShot(screenPixels(v, box, (x, y) => inBox([x, y], box, 0) && !inPoly(x, y, poly), 1), a.img).filter(([x, y]) => inRect(x, y, on))
+      const differs = (p, q, [x, y]) => { const i = (y * p.w + x) * 4; return Math.max(Math.abs(p.data[i] - q.data[i]), Math.abs(p.data[i + 1] - q.data[i + 1]), Math.abs(p.data[i + 2] - q.data[i + 2])) > 8 }
+      chart = {zoom: r4(await P.page.evaluate(() => window.ATLAS.map.getZoom())), band_px: band.length, percent: band.length ? r4(band.filter(q => differs(a.img, b.img, q)).length / band.length * 100) : null}
+      shots.clip = a.rec; shots.no_chart = b.rec
+    })
+  })
+  if (!plan.shipped) await withSeam(ctx, plan, {fill: true, mask: true}, c => withAtlas(c, 'desktop', async P => {
+    await view(P, centre[0], centre[1], 7.3)
+    await bareMap(P)
+    const a = await shotFile(ctx, P, 'P14-z7_3-mask'), want = fs.readFileSync(path.resolve(REPO, shots.clip.path))
+    maskDiff = diffPixels(M.pngDecode(want), a.img, screenRect(await atlasView(P), box[0], box[1], box[2], box[3], 0))
+    shots.mask = a.rec
+  }))
+  return {out: {clip: {polygon_vs_record_screen: worstOf(worst), polygon_vs_img_transform_during_zoomanim: worstOf(anim), ring_hausdorff_to_print_land: plan.shipped ? hausdorff(densify(placeUV(uv, box), 0.1, true), printLand) : detail.dp[CLIP_DP].ring_hausdorff_to_print_land,
+    chart_colour_in_seam_band_z7_3: chart.percent, seam_band_screen_px: chart.band_px, seam_band_zoom: chart.zoom, mask_fallback_diff_px: maskDiff, ...detail}}, shots: {P14: shots}}
+}
+async function probeP16(ctx) {
+  const plan = await seamPlan(ctx), {box, centre, W, art} = plan, poly = placeUV(plan.stored || plan.rings[CLIP_DP].uv, box), shots = {}
+  // band 1 as clipped: chart land over print sea, outside the polygon
+  const test = (x, y) => inBox([x, y], box, 0) && !inPoly(x, y, poly) && !!winAt(W, W.waterMask, x, y) && !artAt(art, (x - box[0]) / (box[2] - box[0]), (y - box[1]) / (box[3] - box[1]))
+  const sample = async (P, key) => {
+    await bareMap(P)
+    const v = await atlasView(P), on = await mapRect(P), a = await shotFile(ctx, P, 'P16-' + key), px = onShot(screenPixels(v, box, test, 1), a.img).filter(([x, y]) => inRect(x, y, on))
+    shots[key] = a.rec
+    if (!px.length) return {px: 0, rgb: null, deltaE76: null}
+    const rgb = [0, 1, 2].map(c => r2(px.reduce((s, [x, y]) => s + a.img.data[(y * a.img.w + x) * 4 + c], 0) / px.length))
+    return {px: px.length, rgb, deltaE76: deltaE76(rgb, W.sea_rgb)}
+  }
+  let filled, refreshed, washOnly = null
+  await withSeam(ctx, plan, {fill: true}, c => withAtlas(c, 'desktop', async P => {
+    await view(P, centre[0], centre[1], 9)
+    filled = await sample(P, 'fill')
+    if (!await P.page.evaluate(() => { const H = window.__am; if (!H.washRefresh) return false; H.washRefresh('Epēshu'); return true })) fail('the atlas exposes no washRefresh')
+    await settle(P, 300)
+    refreshed = await sample(P, 'fill-after-washRefresh')
+  }))
+  if (!plan.shipped) await withSeam(ctx, plan, {}, c => withAtlas(c, 'desktop', async P => {
+    await view(P, centre[0], centre[1], 9)
+    washOnly = await sample(P, 'wash-only')
+  }))
+  return {out: {fill: {deltaE76: filled.deltaE76, deltaE76_after_washRefresh: refreshed.deltaE76, wash_only_deltaE76: washOnly && washOnly.deltaE76, sample_rgb: filled.rgb, sample_px: filled.px, target_rgb: W.sea_rgb, zoom: 9, mode: plan.shipped ? 'shipped' : 'prototype'}}, shots: {P16: shots}}
+}
+async function probeP19(ctx) {
+  const plan = await seamPlan(ctx), {centre} = plan
+  const eras = ['modern', 'war', 'imperial'], got = {}, clips = {}
+  await withSeam(ctx, plan, {fill: true}, c => withAtlas(c, 'desktop', async P => {
+    for (const era of eras) {
+      await P.page.evaluate(e => window.ATLAS.era(e), era)
+      const read = async z => {
+        await view(P, centre[0], centre[1], z)
+        const chart = await P.page.evaluate(pageChart, [NZ, artStem('Epēshu')])
+        if (!chart) fail('no Epēshu overlay at z' + z + ' in the ' + era + ' era')
+        const pois = await P.page.evaluate(() => [...document.querySelectorAll('.leaflet-pCityPOI-pane .leaflet-marker-icon')].map(i => { const r = i.getBoundingClientRect(); return [r.left, r.top] }))
+        return {chart, pois}
+      }
+      const low = await read(7.8), high = await read(8.2)
+      got[era] = [...low.chart.rect, ...high.chart.rect, ...high.pois.flat()]
+      clips[era] = low.chart.clip + '|' + high.chart.clip
+    }
+  }))
+  const moved = eras.slice(1).map(e => got[e].length !== got.modern.length || clips[e] !== clips.modern ? null : Math.max(0, ...got[e].map((v, i) => Math.abs(v - got.modern[i]))))
+  // the wash is toned from the modern sheet: how far each era's printed land lies from it (a colour item, not a registration one)
+  const tone = async dir => {
+    const x = Math.floor(centre[0] * 2), y = Math.floor(centre[1] * 2), urls = [], keys = []
+    for (let i = Math.floor((x - 100) / 256); i <= Math.floor((x + 100) / 256); i++) for (let j = Math.floor((y - 100) / 256); j <= Math.floor((y + 100) / 256); j++) { urls.push('/maps-site/' + dir + '/5/' + i + '/' + j + '.jpg'); keys.push([i, j]) }
+    const imgs = await decode(ctx, urls), sum = [0, 0, 0]
+    let n = 0
+    imgs.forEach((im, k) => {
+      for (let v = 0; v < im.h; v++) for (let u = 0; u < im.w; u++) {
+        const X = keys[k][0] * 256 + u, Y = keys[k][1] * 256 + v, o = (v * im.w + u) * 3
+        if (Math.abs(X - x) > 100 || Math.abs(Y - y) > 100 || winAt(plan.W, plan.W.waterMask, (X + 0.5) / 2, (Y + 0.5) / 2) || luma(im.d, o) < 110) continue
+        n++
+        for (let c = 0; c < 3; c++) sum[c] += im.d[o + c]
+      }
+    })
+    return sum.map(s => s / n)
+  }
+  const base = await tone('tiles'), diff = async dir => { const t = await tone(dir); return {dR: r2(t[0] - base[0]), dG: r2(t[1] - base[1]), dB: r2(t[2] - base[2])} }
+  return {out: {P19: {era_move: moved.every(fin) ? r2(Math.max(...moved)) : null, mode: plan.shipped ? 'shipped' : 'prototype', wash_tone: {war: await diff('tiles-war'), imperial: await diff('tiles-imperial')}}}}
+}
+
+// ---------------------------------------------------------------- R1 rounding, R2 swipe, P18 crispness
+function pageImgBox([nz, name]) {   // the chart img against the exact projection of its box; and one base tile against its corner
+  const L = window.L, map = window.ATLAS.map, mc = map.getContainer().getBoundingClientRect()
+  let worst = null
+  map.eachLayer(l => {
+    if (!(l instanceof L.ImageOverlay) || l.options.pane !== 'pCity' || !l._image || !l._image.isConnected || !String(l._url).includes(name)) return
+    const b = l.getBounds(), H = window.__am, a = H.placedAnchor ? H.placedAnchor('Epēshu') : window.ATLAS.cityAnchors['Epēshu'], reg = window.ATLAS.cityReg['Epēshu'], box = H.cityBox(a, reg.w, reg.h)
+    const exact = ll => map.project(ll, map.getZoom()).subtract(map.getPixelOrigin()).add(map._getMapPanePos())   // unrounded, as in pageClipDev
+    const r = l._image.getBoundingClientRect(), p = exact(map.unproject([box.x0, box.y0], nz)), q = exact(map.unproject([box.x1, box.y1], nz))
+    worst = Math.max(worst || 0, Math.abs(r.left - mc.left - p.x), Math.abs(r.top - mc.top - p.y), Math.abs(r.right - mc.left - q.x), Math.abs(r.bottom - mc.top - q.y))
+  })
+  return worst
+}
+async function probeR1(ctx) {
+  const by = {}
+  for (const profile of ['desktop', 'iphone13']) await withCam(ctx, profile, {}, async C => {
+    const name = artStem('Epēshu'), a = (await C.anchors())['Epēshu']
+    await C.go(a.x + 20, a.y + 12, 9, 900)   // the chart is on screen when the marker fly starts
+    await watchFrames(C, pageImgBox, [NZ, name])
+    if (!await C.call('fly', 'Epēshu')) fail('ATLAS.fly found no Epēshu marker')
+    await C.step(3000)
+    const fly = await probeRead(C), landed = (await C.view()).z
+    await watchFrames(C, pageImgBox, [NZ, name])
+    for (const z of [7.37, 8.61, 9.885]) await C.go(a.x, a.y, z, 900)
+    const rest = await probeRead(C)
+    const tile = await C.ev(() => window.__cam.offsets())
+    by[profile] = {fly, fly_landed_zoom: landed, rest, tile_vs_img: tile === null ? null : r2(tile)}
+  })
+  const all = Object.values(by).flatMap(o => [o.fly.worst, o.rest.worst])
+  return {out: {R1: {img_vs_box: worstOf(all), by_profile: by}}}
+}
+async function probeR2(ctx) {   // tools-only (AN13): the chart over the left half of its box at full ink, the bare print under it
+  const model = await printModel(ctx), by = {}, shots = {}
+  for (const profile of ['desktop', 'iphone13']) await withAtlas(ctx, profile, async P => {
+    const charts = await chartChamfers(ctx, P, model)
+    for (const [name, c] of Object.entries(charts)) {
+      const x = name === 'Summarch' && c.ring ? c.ring[0] : c.site.x, y = name === 'Summarch' && c.ring ? c.ring[1] : c.site.y, key = name === 'Summarch' ? 'summarch' : 'epeshu'
+      for (const z of [7, 7.5, 8]) {
+        await view(P, x, y, z)
+        const on = await P.page.evaluate(stem => {
+          const L = window.L; let n = 0
+          window.ATLAS.map.getPane('pCityWash').style.visibility = 'hidden'   // the wash and any fill lie over the print around the chart
+          window.ATLAS.map.eachLayer(l => {
+            if (l instanceof L.TileLayer) l.setOpacity(1)
+            if (l instanceof L.ImageOverlay && l.options.pane === 'pCity' && String(l._url).includes(stem)) { l.setOpacity(1); l.getElement().style.clipPath = 'inset(0 50% 0 0)'; n++ }
+          })
+          return n
+        }, artStem(name))
+        await settle(P, 300)
+        const zk = 'z' + String(z).replace('.', '_'), a = await shotFile(ctx, P, 'R2-' + profile + '-' + key + '-' + zk)
+        shots[profile + ' ' + key + ' ' + zk] = a.rec
+        const f = Math.pow(2, z - NZ), s = v => v === null ? null : r2(v * f)
+        ;((by[profile] = by[profile] || {})[key] = by[profile][key] || {})[zk] = {chart_drawn: on, coast_art_to_print_rms_screen_px: s(c.literal.art_to_print_rms), road_print_to_art_rms_screen_px: s(c.literal.roads.print_to_art_rms)}
+      }
+    }
+  })
+  return {out: {R2: {by_profile: by}}, shots: {R2: shots}}
+}
+async function probeP18(ctx) {
+  const by = {}
+  for (const profile of ['desktop2x', 'iphone13']) await withAtlas(ctx, profile, async P => {
+    const site = await siteOf(P, 'Epēshu'), dpr = M.PROFILES[profile].dpr
+    by[profile] = {}
+    for (const z of [8.3, 8.885, 9.385, 9.885]) {
+      await view(P, site.x, site.y, z)
+      const info = await P.page.evaluate(pageChart, [NZ, artStem('Epēshu')])
+      if (!info) fail('no Epēshu overlay at z' + z)
+      const mid = await P.page.evaluate(([x, y, nz]) => { const m = window.ATLAS.map, p = m.latLngToContainerPoint(m.unproject([x, y], nz)), r = m.getContainer().getBoundingClientRect(); return [p.x + r.left, p.y + r.top] }, [site.x, site.y, NZ])
+      // the chart alone, so the widths are its own: tiles, wash, ways and marks hidden for the shot
+      await P.page.evaluate(() => { const s = document.createElement('style'); s.id = 'am-alone'; s.textContent = '#map .leaflet-pane:not(.leaflet-map-pane):not(.leaflet-pCity-pane){visibility:hidden}#map .leaflet-pCity-pane svg{display:none}'; document.head.appendChild(s); window.__vc.auto = false })
+      await sleep(150)
+      const buf = await P.page.screenshot({clip: {x: Math.round(mid[0]) - 100, y: Math.round(mid[1]) - 100, width: 200, height: 200}, scale: 'device', animations: 'disabled', caret: 'hide'})
+      await P.page.evaluate(() => { document.getElementById('am-alone').remove(); window.__vc.auto = true })
+      const im = M.pngDecode(buf), w = edgeWidths(im, 4)
+      by[profile]['z' + String(z).replace('.', '_')] = {zoom: r4(await P.page.evaluate(() => window.ATLAS.map.getZoom())), edge_px_median: w.length ? r2(w[w.length >> 1]) : null, edges: w.length,
+        texels_per_device_px: r4(info.natural / ((info.rect[2] - info.rect[0]) * dpr))}
+    }
+  })
+  return {out: {P18: by}}
+}
+
+// ---------------------------------------------------------------- P15 rivers under plans, the road stubs
+async function probeP15(ctx) {
+  const model = await printModel(ctx), towns = riverTowns(ctx.root), per = {}
+  await withAtlas(ctx, 'desktop', async P => {
+    for (const k of towns) {
+      const W = model.rivers[k]
+      if (!W) fail('the print model holds no river window for ' + k)
+      const site = await genSite(P, k), plan = await planImage(ctx, site), [x0, y0, x1, y1] = site.box, wash = WASH_F * (x1 - x0) / 2
+      // under the plan's painted ground, or under the wash's opaque heart (washUrl: .5 alpha at 0.78 of its radius)
+      const river = winPixels(W, W.riverMask).filter(p => Math.hypot(p[0] - site.x, p[1] - site.y) <= WASH_F * site.footR)
+      let hidden = 0, drawn = 0
+      for (const [x, y] of river) {
+        const u = (x - x0) / (x1 - x0), v = (y - y0) / (y1 - y0), cls = u >= 0 && u < 1 && v >= 0 && v < 1 ? plan.mask[Math.floor(v * plan.h) * plan.w + Math.floor(u * plan.w)] : 2
+        if (cls === 1) drawn++; else if (cls === 0 || Math.hypot(x - site.x, y - site.y) <= 0.78 * wash) hidden++
+      }
+      const plan_river = await P.page.evaluate(n => !!(window.__am.traitsFor(n) || {}).river, k)
+      per[k] = {river_px: river.length, hidden_share: river.length ? r4(hidden / river.length) : null, drawn_water_share: river.length ? r4(drawn / river.length) : null, plan_river}
+    }
+  }, {hooks: ['ensureCityGen', 'cityApproaches', 'traitsFor']})
+  return {out: {P15: {river_towns: towns.length, hidden: towns.filter(k => per[k].hidden_share !== null && per[k].hidden_share >= 0.5).length, no_river_in_wash: towns.filter(k => !per[k].river_px).length,
+    riverless: towns.filter(k => per[k].river_px && !per[k].plan_river).length, per_town: per}}}
+}
+async function probeStubMiss(ctx) {
+  const model = await printModel(ctx), dots = grid(model.road_dots, 8), per = {}
+  await withAtlas(ctx, 'desktop', async P => {
+    const towns = await P.page.evaluate(() => {
+      const A = window.ATLAS, H = window.__am
+      if (!H.cityApproaches) return null
+      return Object.keys(A.cityAnchors).filter(k => { const r = A.cityReg[k], a = A.cityAnchors[k]; return (!r || r.prov === 'invented') && a.kind !== 'ruin' && H.cityApproaches(k).land.length }).sort()
+    })
+    if (!towns) fail('the atlas exposes no cityApproaches')
+    const drawn = await P.page.evaluate(nz => {   // the world roads as drawn: the named ways and the party's route
+      const L = window.L, map = window.ATLAS.map, out = []
+      const walk = ll => Array.isArray(ll[0]) ? ll.forEach(walk) : out.push(ll.map(p => { const q = map.project(p, nz); return [q.x, q.y] }))
+      map.eachLayer(l => { if (l instanceof L.Polyline && ['pWay', 'pRouteLine'].includes(l.options.pane)) walk(l.getLatLngs()) })
+      return out
+    }, NZ)
+    if (!drawn.length) fail('the atlas draws no way or route line')
+    const roads = grid(drawn.flatMap(l => densify(l, 0.25, false)), 8)
+    for (const k of towns) {
+      const site = await genSite(P, k)
+      if (site.stubs.length) per[k] = {stubs: site.stubs.length, to_drawn_road: site.stubs.map(s => r2(roads.nearest([s.x1, s.y1]))), to_printed_dot: site.stubs.map(s => r2(dots.nearest([s.x1, s.y1])))}
+    }
+  })
+  const all = f => Object.values(per).flatMap(f).sort((a, b) => a - b), a = all(o => o.to_drawn_road), b = all(o => o.to_printed_dot), mid = v => v.length ? v[v.length >> 1] : null
+  const worst = Object.keys(per).sort((x, y) => Math.max(...per[y].to_drawn_road) - Math.max(...per[x].to_drawn_road))[0] || null
+  return {out: {stub_miss: {towns: Object.keys(per).length, stubs: a.length, median: mid(a), max: a.length ? a[a.length - 1] : null, max_town: worst, printed_median: mid(b), printed_max: b.length ? b[b.length - 1] : null, per_town: per}}}
+}
+
 // ---------------------------------------------------------------- probes (a later unit adds its own here), capture, write
 const camera = (run, keys) => ({unit: 'A1a-U2', browser: true, camera: true, run, keys})
+const reg = (run, keys) => ({unit: 'A1b-U1', browser: true, run, keys})   // registration probes: the print and art models
 const PROBES = {   // in capture order
   pins: {unit: 'A1a-U1', run: probePins, keys: ['prediction_stale', 'static.atlas_fn_sha_changed', 'static.clock_tokens_multiset_changed', 'opacity_fn_source_sha_changed']},
   consumers: {unit: 'A1a-U1', browser: true, run: probeConsumers, keys: ['placedAnchor_vs_CITY_ANCHORS_mismatch', 'reg.consumer_spread', 'reg.halo_to_badge']},
@@ -1640,7 +2847,20 @@ const PROBES = {   // in capture order
   flies: camera(probeFlies, ['cam.fly_overshoot']),
   'pinch-gen': camera(probePinchGen, ['gen.pinch_descent_registered']),
   sweep: camera(probeSweep, ['cam.cap_below_zoom', 'cam.unrequested_zoom_changes']),
-  'view-hash': camera(probeViewHash, ['view_hash.reference_strings_changed'])
+  'view-hash': camera(probeViewHash, ['view_hash.reference_strings_changed']),
+  P4: reg(probeP4, ['reg.epeshu.art_to_print_rms', 'reg.epeshu.print_to_art_rms', 'drawn.coast_vs_print_rms', 'summarch.ringdot_to_plan_centre']),
+  roads: reg(probeRoads, ['roads.missing_measures', 'sun_road.offset_px_median']),
+  'summarch-coast': reg(probeSummarchCoast, ['summarch.coast_rms_art_to_print', 'summarch.coast_rms_print_to_art']),
+  crop: reg(probeCrop, ['trio.crop_fit_residual']),
+  P13: reg(probeP13, ['seam.band1_visible', 'seam.band2_visible', 'drawn.seam_bands_visible', 'G0-12_reproduction_rel_delta']),
+  P14: reg(probeP14, ['clip.polygon_vs_record_screen', 'clip.polygon_vs_img_transform_during_zoomanim', 'clip.ring_hausdorff_to_print_land', 'clip.chart_colour_in_seam_band_z7_3']),
+  P15: reg(probeP15, ['P15.hidden']),
+  P16: reg(probeP16, ['fill.deltaE76']),
+  P18: reg(probeP18, ['P18']),
+  P19: reg(probeP19, ['P19.era_move']),
+  R1: reg(probeR1, ['R1.img_vs_box']),
+  R2: reg(probeR2, ['R2']),
+  'stub-miss': reg(probeStubMiss, ['stub_miss.median', 'stub_miss.max'])
 }
 const BEFORE_STATE = ['pins', 'sim-fingerprint']   // every capture holds these: an --only before-capture is still the state a later --ref is compared with
 async function capture(ctx, ids) {
@@ -1728,8 +2948,17 @@ function probesDoc() {
 }
 const WRITERS = [
   {re: /^docs\/anchor\/measure\/probes\.json$/, make: () => text(probesDoc())},
-  {re: /^docs\/anchor\/measure\/town-set@(\w+)\.json$/, page: true, make: async (ctx, m) => text(await townSet(ctx, m[1]))}
+  {re: /^docs\/anchor\/measure\/town-set@(\w+)\.json$/, page: true, make: async (ctx, m) => text(await townSet(ctx, m[1]))},
+  // decoding and placing need the browser; neither record holds a time, a port or a path of the run
+  {re: /^docs\/anchor\/measure\/print-model\.json$/, page: true, make: async ctx => { const {model} = await rebuilt(ctx); return modelText(model) }},
+  {re: /^docs\/anchor\/measure\/roads\.json$/, page: true, make: async ctx => { await rebuilt(ctx); return text(await roadsDoc(ctx)) }}
 ]
+async function rebuilt(ctx) {   // --write never trusts a committed model
+  ctx.rebuild = true
+  const m = await printModel(ctx)
+  return {model: {...m, windows: Object.fromEntries(Object.entries(m.windows).map(([k, W]) => [k, plainWindow(W)])), rivers: Object.fromEntries(Object.entries(m.rivers).map(([k, W]) => [k, plainWindow(W)]))}}
+}
+const plainWindow = W => { const o = {...W}; delete o.waterMask; delete o.riverMask; return o }
 async function write(ctx, unit) {
   if (!/^[\w-]+$/.test(unit)) fail('not a unit id: ' + unit)
   const expected = readJson(path.join(REPO, 'docs/anchor/measure/expected', unit + '.json')), outputs = Object.keys(expected.outputs || {}).sort()
@@ -1908,6 +3137,56 @@ async function main(argv) {
 }
 
 // ---------------------------------------------------------------- self-test: synthetic pages, temporary directories only
+// the print and art models on drawn pixels: every expectation is set by the drawing itself
+function modelSynth(same, ok) {
+  const paper = (w, h, rgb) => { const d = new Uint8Array(w * h * 3); for (let i = 0; i < d.length; i += 3) d.set(rgb, i); return {w, h, d} }
+  const paint = (img, rgb, test) => { for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (test(x + 0.5, y + 0.5)) img.d.set(rgb, (y * img.w + x) * 3) }
+  const SEA = [159, 152, 117], INK = [20, 20, 20], disc = (cx, cy, r, hole = 0) => (x, y) => { const d = Math.hypot(x - cx, y - cy); return d <= r && d >= hole }
+  const coast = paper(60, 40, LAND_RGB)
+  paint(coast, SEA, x => x < 30); paint(coast, SEA, disc(46, 20, 6))
+  const sea = printMask(coast)
+  same('print mask: sea that reaches the frame is water, an inland pool is not', [sea[20 * 60 + 10], sea[20 * 60 + 46], sea[20 * 60 + 55]], [1, 0, 0])
+  const sheet = paper(80, 50, LAND_RGB)
+  paint(sheet, INK, disc(20, 25, 6, 4)); paint(sheet, INK, disc(55, 25, 8, 6)); paint(sheet, INK, disc(55, 25, 3))
+  const found = rings(sheet).map(r => [r.kind, r2(r.x), r2(r.y)]).sort()
+  same('rings: a ring and a double ring are read with their centres in atlas px', found, [['double', 27.5, 12.5], ['ring', 10, 12.5]])
+  const clean = paper(40, 30, LAND_RGB), rows = [4, 4, 6, 8, 8, 6, 4, 4]
+  paint(clean, INK, disc(20, 14, 8)); paint(clean, LAND_RGB, (x, y) => Math.abs(x - 20) < rows[Math.floor(y) - 10] / 2)
+  same('rings: a clean 8 x 8 ring of area 44 is read', rings(clean).map(r => [r.kind, r2(r.x), r2(r.y)]), [['ring', 10, 7]])
+  // a wavy river with a thread of water-pale paper beside it, a ruled line, and a wavy coast on open water
+  const bank = y => 60 + 8 * Math.sin(y / 17), bed = x => 250 + 20 * Math.sin(x / 25), chart = paper(440, 440, LAND_RGB), wetted = new Uint8Array(440 * 440)
+  paint(chart, INK, (x, y) => (x > bank(y) + 20 && Math.abs(y - bed(x)) < 2) || (x > bank(y) + 20 && Math.abs(y - 100) < 1.5) || Math.abs(x - bank(y)) < 2)
+  for (let i = 0; i < wetted.length; i++) { const x = i % 440 + 0.5, y = Math.floor(i / 440) + 0.5, under = y - bed(x); wetted[i] = x < bank(y) - 2 || (x > bank(y) + 20 && under > 2 && under < 6) ? 1 : 0 }
+  const stream = riverMask(chart, wetted), inked = test => stream.some((v, i) => v && test(i % 440 + 0.5, Math.floor(i / 440) + 0.5))
+  same('rivers: the river stays, its pale edge being no sea; the ruled line and the coast do not', [inked((x, y) => x > 200 && Math.abs(y - bed(x)) < 2), inked((x, y) => x > 200 && Math.abs(y - 100) < 2), inked((x, y) => Math.abs(x - bank(y)) < 3 && y < 90)], [true, false, false])
+  const dotted = paper(80, 40, LAND_RGB)
+  for (const x of [10, 22, 70]) paint(dotted, INK, disc(x, 20, 3))
+  same('road dots: chained dots count, a lone one does not', roadDots(dotted).map(pt2), [[5, 10], [11, 10]])
+  const m = Uint8Array.from({length: 500}, (_, i) => i % 7 < 3 || i > 450 ? 1 : 0)
+  same('run-length masks round trip', sha(unrle(rleOf(m), m.length)), sha(m))
+  const line = Array.from({length: 40}, (_, i) => [i, 10])
+  same('chamfer: a chart one px off its print reads 1 px both ways', (c => [c.art_to_print.rms, c.print_to_art.rms])(chamfer(line.map(p => [p[0], 11]), line, [-5, 0, 45, 20])), [1, 1])
+  same('road offset: dots 3 px beside a way', normalOffsets([[0, 0], [100, 0]], Array.from({length: 26}, (_, i) => [i * 4, 3])).median, 3)
+  // a chart that is all land over a print whose left half is sea
+  const W = {x0: 0, y0: 0, w: 80, h: 80}, half = Uint8Array.from({length: 6400}, (_, i) => i % 80 < 40 ? 1 : 0), art = {w: 4, h: 4, mask: new Uint8Array(16)}, box = [10, 10, 30, 30]
+  const cut = clipRing(W, half, art, box, 0.25)
+  same('seam: the clip cuts the chart back to print land', [seamAreas(W, half, art, box).land_over_sea, seamAreas(W, half, art, box, cut.uv).land_over_sea, cut.ring.length, hausdorff(densify(cut.ring, 0.1, true), cut.raw) <= 0.25], [200, 0, 4, true])
+  const fit = fitCircle(Array.from({length: 24}, (_, i) => [7 + 3 * Math.cos(i), -2 + 3 * Math.sin(i)]))
+  const paint1 = Uint8Array.from({length: 1600}, (_, i) => i % 40 < 22 || i === 835 ? 1 : 0)
+  same('drawn: a coast one px off its print, and the paint that lands on the wrong side', (m => [m.coast_vs_print_rms, m.seam_bands_visible])(drawnMeasure({...W, waterMask: half}, paint1, box, 0.5, 40)), [1, 20])
+  same('record clip: percent pairs and a CSS polygon read alike', [recordClip({clip: [[0, 0], [100, 0], [100, 50]]}), recordClip({clip: {ring: 'polygon(0% 0%, 100% 0%, 100% 50%)'}}), recordClip({s: 1})], [[[0, 0], [1, 0], [1, 0.5]], [[0, 0], [1, 0], [1, 0.5]], null])
+  same('circle fit', [r4(fit.x), r4(fit.y), r4(fit.r), r4(fit.rms)], [7, -2, 3, 0])
+  const whole = {named_ways_sha: 'x', sun_road: {offset_px: {median: 1}, remeasure: {verdict: 'confirmed'}}, network: {coverage: 0, art_to_print: {n: 1, rms: 1, p95: 1}, print_to_art: {n: 0, rms: null, p95: null}}, windows: {a: {art_to_print: {n: 1, rms: 1, p95: 1}, print_to_art: {n: 1, rms: 1, p95: 1}}}}
+  same('roads: a whole record misses nothing', missingMeasures(whole, ['a']), 0)
+  same('roads: an absent window is missed both ways', missingMeasures(whole, ['a', 'b']), 2)
+  ok('roads: an empty record misses its measures', missingMeasures({}, []) >= 5, missingMeasures({}, []))
+  const here = {atlasX: 100, atlasY: 100, kind: 'town'}, far = roadMeasures([{pts: [[0, 0], [10, 0]]}], [[100, 100]], {a: here, b: {...here, atlasX: 500}}, {town: 4}).windows
+  same('roads: a printed road with no way near keeps its window, and so does a bare anchor', ['a', 'b'].map(k => [far[k].art_to_print.n, far[k].print_to_art.n]), [[0, 1], [0, 0]])
+  same('colour distance of a colour from itself', deltaE76(SEA, SEA), 0)
+  const fillOf = sea_rgb => Buffer.from(seaFill({...W, sea_rgb, waterMask: half}, box).url.split(',')[1], 'base64').toString()
+  ok('sea fill: painted in the colour the window measures', fillOf([1, 2, 3]).includes('fill="rgb(1,2,3)"'), fillOf([1, 2, 3]))
+  same('sea fill: a window with no measured sea fails', (() => { try { fillOf(null); return 'painted' } catch (e) { return 'failed' } })(), 'failed')
+}
 // the camera harness on the synthetic page: an ease-down after a pan, a fly on the stepped clock, a timer that waits for its step
 function cameraSynth(ctx) {
   return withCam(ctx, 'desktop', {}, async C => {
@@ -1928,7 +3207,7 @@ function synthPage(v) {
 <style>html,body,#map{margin:0;height:100%}.poi-mk{width:22px;height:22px;box-sizing:border-box;border:2px solid #222;border-radius:50%}</style>
 <div id="map"></div><script src="leaflet.js"></script><script>
 (function(){
-var NZ=4,map=L.map('map',{crs:L.CRS.Simple,zoomSnap:0,minZoom:-4,maxZoom:11.5,fadeAnimation:false,zoomAnimation:false,markerZoomAnimation:false,attributionControl:false});
+var NZ=4,map=L.map('map',{crs:L.CRS.Simple,zoomSnap:0,minZoom:-4,maxZoom:11.5,fadeAnimation:false,zoomAnimation:${!!v.anim},markerZoomAnimation:false,attributionControl:false});
 ['pCityWash','pCity','pCityPOI'].forEach(function(n,i){map.createPane(n).style.zIndex=450+i;});
 function px(x,y){return map.unproject([x,y],NZ);}
 function art(c){var e=document.createElement('canvas');e.width=e.height=64;var g=e.getContext('2d');g.fillStyle=c;g.fillRect(0,0,64,64);return e.toDataURL();}
@@ -2056,6 +3335,7 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
   try {
     const remeasure = path.join(REPO, 'docs/anchor/measure/remeasure.json')
     const units = ['atlas_px', 'atlas_px2', 'screen_px', 'zoom', 'deg', 'deltaE', 'ms', 'count', 'bool', 'categorical']
+    modelSynth(same, ok)
     same('every plan §2.4 unit has its floor', units.map(u => FLOORS[u]), [0.5, 1, 1, 0.05, 1, 1, 50, 0, 0, 0])
     same('every remeasure row of this unit has a floor', ROWS.map(r => r[2]).filter(u => !(u in FLOORS)), [])
     same('verdict: confirmed within max(10 %, floor) of the figure or inside its range, else revised',
@@ -2161,6 +3441,19 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     same('a true capAt cut short by nearer neighbours is no spread', [capped.reg.consumer_spread, capped.placedAnchor_vs_CITY_ANCHORS_mismatch], [0, 0])
     same('a mis-centred capAt shows as spread', (await on('cap-off', {cap: true, capOff: 5}, probeConsumers)).out.reg.consumer_spread, 5)
     same('a chart scaled below its catchment is no spread either', (await on('cap-small', {cap: true, s: 0.6}, probeConsumers)).out.reg.consumer_spread, 0)
+
+    const tri = [[0.1, 0.1], [0.9, 0.2], [0.5, 0.9]]
+    const worn = await on('anim', {anim: true}, ctx => withAtlas(ctx, 'desktop', async P => {
+      const out = []
+      for (const css of [polygonCss(tri), 'none', polygonCss(tri.map(([u, v]) => [u + 0.05, v]))]) {
+        await view(P, 1236, 1415, 7.3)
+        await P.page.evaluate(pageClipTools)
+        await P.page.evaluate(css => { document.querySelector('.leaflet-pCity-pane img').style.clipPath = css }, css)
+        out.push(r2(await P.page.evaluate(pageZoomAnim, [tri, 'data:'])))
+      }
+      return out
+    }))
+    ok('zoom transition: the worn polygon reads true, no clip and a shifted one do not', worn[0] <= 0.5 && worn[1] > 5 && worn[2] > 5, worn)
 
     const run1 = await on('cam', {}, cameraSynth), run2 = await on('cam', {}, cameraSynth)
     same('camera harness: two runs give the same frames', sha(canon(run2)), sha(canon(run1)))

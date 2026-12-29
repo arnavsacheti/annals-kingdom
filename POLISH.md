@@ -754,7 +754,7 @@ Agents never run git.
   browser's fonts: compare them only within one environment. Captures run 616 plan generations, so later
   anchor-build runs pass jobs 4. Central ruling (README, AN2): a key whose only remeasure row is "revised" takes
   its target from the measured value, never the dossier figure.
-- [ ] **Anchor 2 · The camera stays where the reader leaves it** — `maps-site/index.html` lifecycle
+- [x] **Anchor 2 · The camera stays where the reader leaves it** — `maps-site/index.html` lifecycle
   code: the zoom cap never drops below the current zoom (owner answer 3); catchment hysteresis; a
   per-descent arrival token; exitChart and `#view` fixes (cap from the request; the writer's
   precision scales with zoom, so every view at z ≤ 4 writes today's exact string, AN8); every fly
@@ -769,6 +769,11 @@ Agents never run git.
   up to z11.5 and every reference `#view=` string unchanged; mobile identity with only the AN32
   code-unit byte leaves declared (each within [ref, ref + bound] on all five profiles, request
   counts unchanged). **Prerequisites** Anchor 1a.
+  Done 2026-12-29 (anchor-build run wf_fcf4e4ea-8dd: A2-U1 passed, 3 attempts): anchor score pass with
+  ease-down 0, cap-below-zoom 0, unrequested zoom changes 0, jumps after input 0, exitChart centre 0.1 px
+  and zoom 0; mobile score pass with only the declared byte leaves (index.html gzip +1519 of 1601). Every fly
+  goes through `flyCam`; exitChart restores the saved clamps without an animated `setZoom`. Released in
+  v0.12.0-alpha.9.
 - [x] **Roads 0 · anchor contracts and queue text (central)** — central, docs only: checked as soon as
   RC0-U2b and RC0-U3 of `docs/roads/units.json` have landed in their one commit (`docs/roads/plan.md` §6.0), in
   the normal case and in the §6.0 fallback alike. Holds Anchor 1b and Anchor 3 in code (`depends_on`). **Done
@@ -1212,6 +1217,19 @@ Agents never run git.
   1,735 cells above the 820 m snow line); rivers, roads and towns unchanged; the dragon keeps Aura-Hōth (W.lairSite);
   geojson spelling fixed; epeshu simDays(400) now pop 10319, treasury 20851; tamar1374 unchanged. Open: U4-U7 in
   docs/research/sus-gimilin-units.json (bible and spec name the real summit, street re-pin, mobile references).
+  U4 done 2026-12-28 (497ff75): a scratch Job 1 amend run applied 8 items (B-06 principal Sūs Gimīlīn 1200 m prom 1246.03;
+  34 window-run peaks, 88 promoted tops; blank-hex gate pass). U5 done 2026-12-28: sheet-spec principal[2], counts 88,
+  the anchor pattern, P26 and the Job 2 side files re-recorded by exact-text edits; gates/2-plan.json artifacts re-stamped
+  (restamps[] records the previous shas). Open: U6 street re-pin (after the running anchor builds), U7 close-out.
+- [ ] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
+  U5 spec edits (2026-12-28): (1) eight promoted tops now sit on 64 px block edges cut through the Sūs Gimīlīn flank
+  (block 48,54 would print 1182 one cell west of the 1200 summit; 48,52 and 50,52 print ~1078/1080 side by side); B-07
+  has no rule against a flank cell on a block edge (the bible gap f11 already notes the same at Aura-Hōth). Decide in the
+  spec (spec leads, bible follows) whether a promoted top within one block of a principal summit is dropped. (2) The
+  frozen sheet-one draft relief alphas for hexes x 1536-1632 in row y 1632 predate the massif (up to 45 m of flank
+  change there); slice A's bake (U02) must re-derive them from the live heightfield, not the draft. (3) 1,200 m at 5 m
+  contours on slopes to 61° is ~240 rings: form_line_max_hex_relief_m 40 and the 3 px thinning rule must hold there.
+  Anchor data: none.
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then

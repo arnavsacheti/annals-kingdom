@@ -758,7 +758,7 @@ descends into the trio.
      deleting a `cityReg` entry in a page that already generated the town (the cache would reuse the old mask).
   5. **Seam rendering probes** on throwaway copies (`mktemp -d`): P14 percent `clip-path: polygon()` on the Epēshu img
      at DP 0.25 and 0.5, at z7.3 and at its cap, through button zoom, pinch and `ATLAS.descend('Epēshu')`, with the
-     `-webkit-mask` fallback; P16 fill ΔE against the print sea mean [159,152,117]. The only screenshot-scored probes.
+     `-webkit-mask` fallback; P16 fill ΔE against the print sea the model measures in the chart's window (central ruling 2026-12-29: Epēshu about [176,168,129] at z5; the earlier [159,152,117] is not reproduced by the tiles). The only screenshot-scored probes.
   6. **Baseline, re-measure, deferred, Epēshu sheet.** Two full runs → `baseline.json` (M0); the remaining
      `remeasure.json` rows; `deferred.json` (§2.6). Optional unit: S13 (sim fingerprint under a +20 m `cityLabels`
      move, on a `mktemp -d` copy of `index.html`) and S22 (atlas gate bearings against sim `s.entries`), reports only;
@@ -981,7 +981,7 @@ descends into the trio.
     own computed transform; (b) **print agreement**, static: the stored ring's Hausdorff distance to print-model land
     ≤ its DP tolerance + 0.5 atlas px (the z5 print-model resolution), stated in atlas px; (c) at z7.3 only, ≤ 1 % of
     seam-band screen pixels show chart colour; no hairline wider than 1 device px;
-  - P16: fill ΔE76 ≤ 5 against [159,152,117] (wash today 14.1), also after a forced `washRefresh`;
+  - P16: fill ΔE76 ≤ 5 against the measured print sea of the chart's window (Epēshu about [176,168,129]; central ruling 2026-12-29) (wash today 14.1), also after a forced `washRefresh`;
   - R1 ≤ 1 screen px at rest and per frame; P19: bounds, clip and POIs move 0 px across modern, war, imperial;
   - `cityMaxZ(Epēshu)` = 4 + log2(3072/(52·s)) ± 0.001; `#chart=Epēshu&poi=n` lands on the registered POI ± 0.5
     atlas px; the A-U11 preview → full swap keeps bounds, clip and fill;

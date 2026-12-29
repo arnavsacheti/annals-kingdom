@@ -303,6 +303,16 @@ const omit = (o, ks) => Object.fromEntries(Object.entries(o).filter(([k]) => !ks
 const lenOk = r => { if (!r || r.ok !== true || !Number.isInteger(r.len)) return false; const t = JSON.stringify(canonJ(omit(r, ['ok', 'len', 'sum']))); return t.length === r.len && fnv(t) === r.sum }   // the tool's len and sum cover every other field: a relay that dropped or altered anything fails here
 const HFNV = fnv(HELPER.replace(/\n+$/, ''))
 const helperOk = r => !!r && r.ok === true && r.helper === HFNV && lenOk(omit(r, ['dir']))
+const unstr = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }   // "63666e69" stays a string
+// a relay agent may retype the tool's numbers and objects as strings; a retyped form is taken only when the tool's own len and sum then hold
+// (each subset of the retypable keys is tried, since a hex sum like "27883215" is a string that also reads as a number)
+const relayFix = r => {
+  if (!isObj(r) || r.ok !== true || lenOk(omit(r, ['dir']))) return r
+  const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum', 'dir', 'error'].includes(k) && unstr(r[k]) !== r[k])
+  if (!ks.length || ks.length > 10) return r
+  for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstr(r[k]) }); if (lenOk(omit(c, ['dir']))) return c }
+  return r
+}
 const diffKeys = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].filter(k => (a || {})[k] !== (b || {})[k])
 const setEq = (a, b) => Array.isArray(a) && Array.isArray(b) && same([...new Set(a)].sort(), [...new Set(b)].sort())
 const strArr = v => Array.isArray(v) && v.every(x => typeof x === 'string')
@@ -334,20 +344,20 @@ ${HELPER}
 EOF_HELPER`
 const RETURN_LINE = 'It prints exactly one line of JSON. Return that line parsed, every key and value exactly as printed (no edits; never shorten, summarize or drop entries, however long)'
 async function hrun(label, phase, steps, cmd, pf = P) {   // cmd: T => the helper's arguments; steps run first (T as above); a bad relay gets one fresh agent that only re-reads
-  const first = await crit(pf(`${HELPER_WRITE}
+  const first = relayFix(await crit(pf(`${HELPER_WRITE}
 ${steps.length ? 'Then from ' + REPO + ' run these steps in order (T as above):\n' + steps.map((s, i) => (i + 1) + '. ' + s).join('\n') + '\n' : ''}Then from ${REPO} run exactly: node T/h.mjs ${cmd('T')}
-${RETURN_LINE}, plus one key you add: dir (the absolute path of T). If it prints {"ok":false,...}, return {ok: false, error: <its "error" string verbatim>, dir: <T>}.`), {label, phase, schema: RELAY, ...MECH})
+${RETURN_LINE}, plus one key you add: dir (the absolute path of T). If it prints {"ok":false,...}, return {ok: false, error: <its "error" string verbatim>, dir: <T>}.`), {label, phase, schema: RELAY, ...MECH}))
   if (!first || helperOk(first) || first.ok === false) return first
   if (typeof first.dir !== 'string' || !/^\/[A-Za-z0-9_\/.+-]+$/.test(first.dir)) return null
-  const again = await crit(pf(`${HELPER_WRITE}
+  const again = relayFix(await crit(pf(`${HELPER_WRITE}
 Then from ${REPO} run exactly: node T/h.mjs ${cmd(first.dir)}
-It reads the finished run in ${first.dir}; start nothing else. ${RETURN_LINE}, plus dir: ${JSON.stringify(first.dir)}. If it prints {"ok":false,...}, return {ok: false, error: <its "error" string verbatim>, dir: ${JSON.stringify(first.dir)}}.`), {label: label + ' (relay retry)', phase, schema: RELAY, ...MECH})
+It reads the finished run in ${first.dir}; start nothing else. ${RETURN_LINE}, plus dir: ${JSON.stringify(first.dir)}. If it prints {"ok":false,...}, return {ok: false, error: <its "error" string verbatim>, dir: ${JSON.stringify(first.dir)}}.`), {label: label + ' (relay retry)', phase, schema: RELAY, ...MECH}))
   return again && (helperOk(again) || again.ok === false) ? again : null
 }
 async function drift(label, phase, cmd, restoring) {   // one anchor-drift JSON line, length-checked in code; a bad relay gets one fresh agent
-  const ask = l => crit((restoring ? P_RESTORE : P)(`From ${REPO} run exactly this one command, copied verbatim (the tool does all the work; you copy, move or delete nothing yourself):
+  const ask = async l => relayFix(await crit((restoring ? P_RESTORE : P)(`From ${REPO} run exactly this one command, copied verbatim (the tool does all the work; you copy, move or delete nothing yourself):
 ${cmd}
-${RETURN_LINE}. If it prints {"ok":false,...} or nothing, return {ok: false, len: -1, sum: "", error: <its "error" string verbatim, or the last stderr line>}.`), {label: l, phase, schema: RELAY, ...MECH})
+${RETURN_LINE}. If it prints {"ok":false,...} or nothing, return {ok: false, len: -1, sum: "", error: <its "error" string verbatim, or the last stderr line>}.`), {label: l, phase, schema: RELAY, ...MECH}))
   let r = await ask(label)
   if (r && r.ok === true && !lenOk(r)) r = await ask(label + ' (relay retry)')
   return r && (r.ok !== true || lenOk(r)) ? r : null
