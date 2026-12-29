@@ -754,7 +754,7 @@ Agents never run git.
   browser's fonts: compare them only within one environment. Captures run 616 plan generations, so later
   anchor-build runs pass jobs 4. Central ruling (README, AN2): a key whose only remeasure row is "revised" takes
   its target from the measured value, never the dossier figure.
-- [ ] **Anchor 2 · The camera stays where the reader leaves it** — `maps-site/index.html` lifecycle
+- [x] **Anchor 2 · The camera stays where the reader leaves it** — `maps-site/index.html` lifecycle
   code: the zoom cap never drops below the current zoom (owner answer 3); catchment hysteresis; a
   per-descent arrival token; exitChart and `#view` fixes (cap from the request; the writer's
   precision scales with zoom, so every view at z ≤ 4 writes today's exact string, AN8); every fly
@@ -769,6 +769,11 @@ Agents never run git.
   up to z11.5 and every reference `#view=` string unchanged; mobile identity with only the AN32
   code-unit byte leaves declared (each within [ref, ref + bound] on all five profiles, request
   counts unchanged). **Prerequisites** Anchor 1a.
+  Done 2026-12-29 (anchor-build run wf_fcf4e4ea-8dd: A2-U1 passed, 3 attempts): anchor score pass with
+  ease-down 0, cap-below-zoom 0, unrequested zoom changes 0, jumps after input 0, exitChart centre 0.1 px
+  and zoom 0; mobile score pass with only the declared byte leaves (index.html gzip +1519 of 1601). Every fly
+  goes through `flyCam`; exitChart restores the saved clamps without an animated `setZoom`. Released in
+  v0.12.0-alpha.9.
 - [x] **Roads 0 · anchor contracts and queue text (central)** — central, docs only: checked as soon as
   RC0-U2b and RC0-U3 of `docs/roads/units.json` have landed in their one commit (`docs/roads/plan.md` §6.0), in
   the normal case and in the §6.0 fallback alike. Holds Anchor 1b and Anchor 3 in code (`depends_on`). **Done

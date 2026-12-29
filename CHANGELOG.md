@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.9] — 2026-12-29
+- The atlas camera stays where you leave it (Anchor 2). Panning away from a city at deep
+  zoom no longer zooms the map back out by itself. A fly to a place never goes deeper than
+  that place allows. Closing a city's painted chart returns to exactly the view you left.
+  Your own touch, scroll or key cancels any arrival still pending, and the city plan you
+  are leaving stays in place until a fly lands, so plans no longer swap mid-flight. On
+  retina screens the printed atlas stays sharp at every zoom you can reach.
+- The contents footer no longer flickers while the italic face loads.
+- New measuring tools for the alignment work ahead: `tools/anchor-measure.js` now reads
+  the printed atlas itself (its sea and land colours, ring and road windows, and probes of
+  how well a city chart sits on the print), and the anchor checks no longer stop one
+  build because another is taking screenshots.
+
 ## [0.12.0-alpha.8] — 2026-12-28
 - Sūs Gimīlīn, Leponnia's greatest mountain, now stands in the Epēshu realm where the
   atlas letters it: a 1,200 m massif with snow on its heights, south of the Aura-Hōth
