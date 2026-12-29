@@ -1,0 +1,5167 @@
+{
+ "tool": "tools/anchor-measure.js",
+ "frame": "atlas px, y down; ring = the town's own printed ring (docs/roads/census.json), nearest_ring = the closest traced one; off = anchor - ring (the nearest ring where a town has none)",
+ "rings_sha256": "a63b2ae7439a90283d8f1e137b22de48fcfafc9da0e2da65f2ba10bafcdb383d",
+ "move_over_px": 3,
+ "hit_px": 0.2,
+ "convention": {
+  "○": {
+   "chosen": "ring_minus_1_1",
+   "offset": [
+    -1,
+    -1
+   ],
+   "on_ring": 86,
+   "candidates": {
+    "ring_minus_1_1": {
+     "within_0_2": 65,
+     "n": 86,
+     "median_residual": 0.0141,
+     "rms_residual": 0.8757
+    },
+    "ring_centre": {
+     "within_0_2": 0,
+     "n": 86,
+     "median_residual": 1.4142,
+     "rms_residual": 1.4256
+    },
+    "marker_minus_0_2": {
+     "within_0_2": 2,
+     "n": 73,
+     "median_residual": 1,
+     "rms_residual": 1.0979
+    },
+    "census_marker": {
+     "within_0_2": 2,
+     "n": 86,
+     "median_residual": 1,
+     "rms_residual": 1.258
+    }
+   }
+  },
+  "◉": {
+   "chosen": "ring_centre",
+   "offset": [
+    0,
+    0
+   ],
+   "on_ring": 2,
+   "candidates": {
+    "ring_minus_1_1": {
+     "within_0_2": 0,
+     "n": 2,
+     "median_residual": 1.8027,
+     "rms_residual": 1.8326
+    },
+    "ring_centre": {
+     "within_0_2": 1,
+     "n": 2,
+     "median_residual": 0.6268,
+     "rms_residual": 0.8175
+    },
+    "marker_minus_0_2": {
+     "within_0_2": 1,
+     "n": 2,
+     "median_residual": 17.2491,
+     "rms_residual": 24.3233
+    },
+    "census_marker": {
+     "within_0_2": 0,
+     "n": 2,
+     "median_residual": 1.5323,
+     "rms_residual": 1.6088
+    }
+   }
+  }
+ },
+ "summary": {
+  "anchors": 138,
+  "move": 46,
+  "keep": 91,
+  "remove": 1
+ },
+ "rows": [
+  {
+   "name": "Abila",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1211,
+    883
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r058",
+    "at": [
+     1211.99,
+     883.99
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "ring": {
+    "id": "r058",
+    "at": [
+     1211.99,
+     883.99
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "off": [
+    -0.99,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Aegban",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2606,
+    1343
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r096",
+    "at": [
+     2607.01,
+     1343.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r096",
+    "at": [
+     2607.01,
+     1343.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1.01,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Aenid",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3312,
+    1340
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r095",
+    "at": [
+     3313,
+     1341.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r095",
+    "at": [
+     3313,
+     1341.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Aldorūs",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1448.6,
+    1527.5
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r114",
+    "at": [
+     1447,
+     1527.01
+    ],
+    "glyph": "○",
+    "dist": 1.67
+   },
+   "ring": {
+    "id": "r114",
+    "at": [
+     1447,
+     1527.01
+    ],
+    "glyph": "○",
+    "dist": 1.67
+   },
+   "off": [
+    1.6,
+    0.49
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Aldrakhar",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1492,
+    631
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r025",
+    "at": [
+     1479,
+     633
+    ],
+    "glyph": "○",
+    "dist": 13.15
+   },
+   "ring": {
+    "id": "r025",
+    "at": [
+     1479,
+     633
+    ],
+    "glyph": "○",
+    "dist": 13.15
+   },
+   "off": [
+    13,
+    -2
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1478,
+    632
+   ]
+  },
+  {
+   "name": "Arbezmara",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2288,
+    1609
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r123",
+    "at": [
+     2289,
+     1610.04
+    ],
+    "glyph": "○",
+    "dist": 1.44
+   },
+   "ring": {
+    "id": "r123",
+    "at": [
+     2289,
+     1610.04
+    ],
+    "glyph": "○",
+    "dist": 1.44
+   },
+   "off": [
+    -1,
+    -1.04
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Atauk",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1084,
+    697
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r033",
+    "at": [
+     1084.99,
+     698
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r033",
+    "at": [
+     1084.99,
+     698
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -0.99,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Authīr",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3554,
+    1394
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r099",
+    "at": [
+     3555.02,
+     1395.01
+    ],
+    "glyph": "○",
+    "dist": 1.44
+   },
+   "ring": {
+    "id": "r099",
+    "at": [
+     3555.02,
+     1395.01
+    ],
+    "glyph": "○",
+    "dist": 1.44
+   },
+   "off": [
+    -1.02,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Azrīnet",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3357,
+    1241
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r081",
+    "at": [
+     3358,
+     1241.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r081",
+    "at": [
+     3358,
+     1241.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Azrūmil",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2415,
+    1629
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r129",
+    "at": [
+     2416.02,
+     1629.03
+    ],
+    "glyph": "○",
+    "dist": 1.02
+   },
+   "ring": {
+    "id": "r129",
+    "at": [
+     2416.02,
+     1629.03
+    ],
+    "glyph": "○",
+    "dist": 1.02
+   },
+   "off": [
+    -1.02,
+    -0.03
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Bard's Hollow",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    784,
+    200
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r005",
+    "at": [
+     785,
+     201
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r005",
+    "at": [
+     785,
+     201
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Bash Dargis",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    2154,
+    727
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r041",
+    "at": [
+     2173,
+     742
+    ],
+    "glyph": "○",
+    "dist": 24.21
+   },
+   "ring": {
+    "id": "r041",
+    "at": [
+     2173,
+     742
+    ],
+    "glyph": "○",
+    "dist": 24.21
+   },
+   "off": [
+    -19,
+    -15
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    2172,
+    741
+   ]
+  },
+  {
+   "name": "Bash Nena",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1950,
+    1011
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r068",
+    "at": [
+     1951,
+     1012
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r068",
+    "at": [
+     1951,
+     1012
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Bash Phaug",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1378,
+    485
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r013",
+    "at": [
+     1411,
+     498
+    ],
+    "glyph": "○",
+    "dist": 35.47
+   },
+   "ring": {
+    "id": "r013",
+    "at": [
+     1411,
+     498
+    ],
+    "glyph": "○",
+    "dist": 35.47
+   },
+   "off": [
+    -33,
+    -13
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1410,
+    497
+   ]
+  },
+  {
+   "name": "Bēgil",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1170,
+    1635
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r134",
+    "at": [
+     1171,
+     1636
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r134",
+    "at": [
+     1171,
+     1636
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Bēgroth Amar",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    4066,
+    996
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r067",
+    "at": [
+     4083.01,
+     1009.99
+    ],
+    "glyph": "○",
+    "dist": 22.02
+   },
+   "ring": {
+    "id": "r067",
+    "at": [
+     4083.01,
+     1009.99
+    ],
+    "glyph": "○",
+    "dist": 22.02
+   },
+   "off": [
+    -17.01,
+    -13.99
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    4082.01,
+    1008.99
+   ]
+  },
+  {
+   "name": "Clickerhall-by-Goblin-Hole",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    2577,
+    255
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r007",
+    "at": [
+     2609.02,
+     266.03
+    ],
+    "glyph": "○",
+    "dist": 33.87
+   },
+   "ring": {
+    "id": "r007",
+    "at": [
+     2609.02,
+     266.03
+    ],
+    "glyph": "○",
+    "dist": 33.87
+   },
+   "off": [
+    -32.02,
+    -11.03
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    2608.02,
+    265.03
+   ]
+  },
+  {
+   "name": "Cyrikon",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    2573,
+    1671
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r140",
+    "at": [
+     2567.99,
+     1660.99
+    ],
+    "glyph": "◉",
+    "dist": 11.19
+   },
+   "ring": {
+    "id": "r140",
+    "at": [
+     2567.99,
+     1660.99
+    ],
+    "glyph": "◉",
+    "dist": 11.19
+   },
+   "off": [
+    5.01,
+    10.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    2567.99,
+    1660.99
+   ]
+  },
+  {
+   "name": "Daeskhon",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2962,
+    1536
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r115",
+    "at": [
+     2962.01,
+     1537
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "ring": {
+    "id": "r115",
+    "at": [
+     2962.01,
+     1537
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "off": [
+    -0.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Damoklir",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    348,
+    513
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r015",
+    "at": [
+     417.97,
+     515.96
+    ],
+    "glyph": "○",
+    "dist": 70.03
+   },
+   "ring": {
+    "id": "r015",
+    "at": [
+     417.97,
+     515.96
+    ],
+    "glyph": "○",
+    "dist": 70.03
+   },
+   "off": [
+    -69.97,
+    -2.96
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    416.97,
+    514.96
+   ]
+  },
+  {
+   "name": "Dargan",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    785,
+    611
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r027",
+    "at": [
+     751,
+     635
+    ],
+    "glyph": "○",
+    "dist": 41.62
+   },
+   "ring": {
+    "id": "r027",
+    "at": [
+     751,
+     635
+    ],
+    "glyph": "○",
+    "dist": 41.62
+   },
+   "off": [
+    34,
+    -24
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    750,
+    634
+   ]
+  },
+  {
+   "name": "Darā",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3819,
+    1329
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r094",
+    "at": [
+     3808.98,
+     1330.06
+    ],
+    "glyph": "○",
+    "dist": 10.08
+   },
+   "ring": {
+    "id": "r094",
+    "at": [
+     3808.98,
+     1330.06
+    ],
+    "glyph": "○",
+    "dist": 10.08
+   },
+   "off": [
+    10.02,
+    -1.06
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    3807.98,
+    1329.06
+   ]
+  },
+  {
+   "name": "Drāmūz",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1335,
+    1733.8
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r152",
+    "at": [
+     1335.45,
+     1732.74
+    ],
+    "glyph": "◉",
+    "dist": 1.15
+   },
+   "ring": {
+    "id": "r152",
+    "at": [
+     1335.45,
+     1732.74
+    ],
+    "glyph": "◉",
+    "dist": 1.15
+   },
+   "off": [
+    -0.45,
+    1.06
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Eldae",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    550,
+    605
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r023",
+    "at": [
+     550.97,
+     605.96
+    ],
+    "glyph": "○",
+    "dist": 1.36
+   },
+   "ring": {
+    "id": "r023",
+    "at": [
+     550.97,
+     605.96
+    ],
+    "glyph": "○",
+    "dist": 1.36
+   },
+   "off": [
+    -0.97,
+    -0.96
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Epēshu",
+   "source": "city-anchors.json",
+   "kind": "capital",
+   "anchor": [
+    1236.1,
+    1415
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r101",
+    "at": [
+     1236,
+     1415.02
+    ],
+    "glyph": "◉",
+    "dist": 0.1
+   },
+   "ring": {
+    "id": "r101",
+    "at": [
+     1236,
+     1415.02
+    ],
+    "glyph": "◉",
+    "dist": 0.1
+   },
+   "off": [
+    0.1,
+    -0.02
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Feldspar",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1103,
+    113
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r003",
+    "at": [
+     1104,
+     114
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r003",
+    "at": [
+     1104,
+     114
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Gakapē",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2209,
+    1606
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r126",
+    "at": [
+     2198,
+     1619.01
+    ],
+    "glyph": "○",
+    "dist": 17.04
+   },
+   "ring": {
+    "id": "r126",
+    "at": [
+     2198,
+     1619.01
+    ],
+    "glyph": "○",
+    "dist": 17.04
+   },
+   "off": [
+    11,
+    -13.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    2197,
+    1618.01
+   ]
+  },
+  {
+   "name": "Gehon Iepīr",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1466,
+    1186
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r078",
+    "at": [
+     1484.01,
+     1217.01
+    ],
+    "glyph": "○",
+    "dist": 35.86
+   },
+   "ring": {
+    "id": "r078",
+    "at": [
+     1484.01,
+     1217.01
+    ],
+    "glyph": "○",
+    "dist": 35.86
+   },
+   "off": [
+    -18.01,
+    -31.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1483.01,
+    1216.01
+   ]
+  },
+  {
+   "name": "Gehon Or",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1512,
+    1247
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r083",
+    "at": [
+     1540.97,
+     1260.98
+    ],
+    "glyph": "○",
+    "dist": 32.17
+   },
+   "ring": {
+    "id": "r083",
+    "at": [
+     1540.97,
+     1260.98
+    ],
+    "glyph": "○",
+    "dist": 32.17
+   },
+   "off": [
+    -28.97,
+    -13.98
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1539.97,
+    1259.98
+   ]
+  },
+  {
+   "name": "Gel",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    376,
+    999
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r066",
+    "at": [
+     365,
+     1000
+    ],
+    "glyph": "○",
+    "dist": 11.05
+   },
+   "ring": {
+    "id": "r066",
+    "at": [
+     365,
+     1000
+    ],
+    "glyph": "○",
+    "dist": 11.05
+   },
+   "off": [
+    11,
+    -1
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    364,
+    999
+   ]
+  },
+  {
+   "name": "Ghirīs",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2086,
+    1723
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r149",
+    "at": [
+     2087,
+     1724
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r149",
+    "at": [
+     2087,
+     1724
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ghōdar",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    892,
+    773
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r047",
+    "at": [
+     916.99,
+     783.99
+    ],
+    "glyph": "○",
+    "dist": 27.3
+   },
+   "ring": {
+    "id": "r047",
+    "at": [
+     916.99,
+     783.99
+    ],
+    "glyph": "○",
+    "dist": 27.3
+   },
+   "off": [
+    -24.99,
+    -10.99
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    915.99,
+    782.99
+   ]
+  },
+  {
+   "name": "Graes",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3617,
+    1264
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r084",
+    "at": [
+     3618,
+     1264.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r084",
+    "at": [
+     3618,
+     1264.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Gārmīt",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3366,
+    1285
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r087",
+    "at": [
+     3367.01,
+     1286.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r087",
+    "at": [
+     3367.01,
+     1286.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -1.01,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Gīr",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2398,
+    1745
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r155",
+    "at": [
+     2399.01,
+     1746
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r155",
+    "at": [
+     2399.01,
+     1746
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Haedi",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3038,
+    1444
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r109",
+    "at": [
+     3039,
+     1444.03
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "ring": {
+    "id": "r109",
+    "at": [
+     3039,
+     1444.03
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "off": [
+    -1,
+    -0.03
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Harney",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    522,
+    195
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r006",
+    "at": [
+     509,
+     207
+    ],
+    "glyph": "○",
+    "dist": 17.69
+   },
+   "ring": {
+    "id": "r006",
+    "at": [
+     509,
+     207
+    ],
+    "glyph": "○",
+    "dist": 17.69
+   },
+   "off": [
+    13,
+    -12
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    508,
+    206
+   ]
+  },
+  {
+   "name": "Hazad",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1406,
+    1082
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r070",
+    "at": [
+     1406.01,
+     1083
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "ring": {
+    "id": "r070",
+    "at": [
+     1406.01,
+     1083
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "off": [
+    -0.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Hemdok Laego",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1855,
+    688
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r034",
+    "at": [
+     1873,
+     700
+    ],
+    "glyph": "○",
+    "dist": 21.63
+   },
+   "ring": {
+    "id": "r034",
+    "at": [
+     1873,
+     700
+    ],
+    "glyph": "○",
+    "dist": 21.63
+   },
+   "off": [
+    -18,
+    -12
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1872,
+    699
+   ]
+  },
+  {
+   "name": "Heron's House",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2456,
+    301
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r008",
+    "at": [
+     2457,
+     302
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r008",
+    "at": [
+     2457,
+     302
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Hordon",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1139,
+    1730
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r151",
+    "at": [
+     1140,
+     1731.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r143",
+    "at": [
+     1124.06,
+     1688.02
+    ],
+    "glyph": "◉",
+    "dist": 44.56
+   },
+   "off": [
+    14.94,
+    41.98
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1124.06,
+    1688.02
+   ]
+  },
+  {
+   "name": "Hordon Mopher",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    549,
+    840
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r055",
+    "at": [
+     535.92,
+     869.06
+    ],
+    "glyph": "○",
+    "dist": 31.87
+   },
+   "ring": {
+    "id": "r055",
+    "at": [
+     535.92,
+     869.06
+    ],
+    "glyph": "○",
+    "dist": 31.87
+   },
+   "off": [
+    13.08,
+    -29.06
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    534.92,
+    868.06
+   ]
+  },
+  {
+   "name": "Ierem",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3458,
+    1279
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r086",
+    "at": [
+     3459.03,
+     1280.02
+    ],
+    "glyph": "○",
+    "dist": 1.45
+   },
+   "ring": {
+    "id": "r086",
+    "at": [
+     3459.03,
+     1280.02
+    ],
+    "glyph": "○",
+    "dist": 1.45
+   },
+   "off": [
+    -1.03,
+    -1.02
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Iet Ford",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1419,
+    725
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r036",
+    "at": [
+     1399,
+     707.02
+    ],
+    "glyph": "○",
+    "dist": 26.89
+   },
+   "ring": {
+    "id": "r036",
+    "at": [
+     1399,
+     707.02
+    ],
+    "glyph": "○",
+    "dist": 26.89
+   },
+   "off": [
+    20,
+    17.98
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1398,
+    706.02
+   ]
+  },
+  {
+   "name": "Iimak-nūs-Ion",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1165,
+    335
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r010",
+    "at": [
+     1165.93,
+     335.96
+    ],
+    "glyph": "○",
+    "dist": 1.34
+   },
+   "ring": {
+    "id": "r010",
+    "at": [
+     1165.93,
+     335.96
+    ],
+    "glyph": "○",
+    "dist": 1.34
+   },
+   "off": [
+    -0.93,
+    -0.96
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ilongazoro",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    839,
+    707
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r037",
+    "at": [
+     840,
+     708
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r037",
+    "at": [
+     840,
+     708
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ion Ephel",
+   "source": "city-anchors.json",
+   "kind": "ruin",
+   "anchor": [
+    1339,
+    2116
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r162",
+    "at": [
+     1312.04,
+     2130.08
+    ],
+    "glyph": "○",
+    "dist": 30.42
+   },
+   "ring": {
+    "id": "r162",
+    "at": [
+     1312.04,
+     2130.08
+    ],
+    "glyph": "○",
+    "dist": 30.42
+   },
+   "off": [
+    26.96,
+    -14.08
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1311.04,
+    2129.08
+   ]
+  },
+  {
+   "name": "Ion Nenīn",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3084,
+    1547
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r117",
+    "at": [
+     3084.99,
+     1548
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r117",
+    "at": [
+     3084.99,
+     1548
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -0.99,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ion Semthen",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    757,
+    901
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r059",
+    "at": [
+     758,
+     902
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r059",
+    "at": [
+     758,
+     902
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Iorundo",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1178,
+    504
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r014",
+    "at": [
+     1179,
+     505.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r014",
+    "at": [
+     1179,
+     505.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ishin",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1015,
+    746
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r046",
+    "at": [
+     1013.88,
+     778.04
+    ],
+    "glyph": "○",
+    "dist": 32.06
+   },
+   "ring": {
+    "id": "r030",
+    "at": [
+     947.08,
+     676.97
+    ],
+    "glyph": "○",
+    "dist": 96.84
+   },
+   "off": [
+    67.92,
+    69.03
+   ],
+   "verdict": "move",
+   "group": "census",
+   "reason": null,
+   "to": [
+    946.08,
+    675.97
+   ]
+  },
+  {
+   "name": "Istīron",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1071,
+    1632
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r133",
+    "at": [
+     1072.01,
+     1633.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r133",
+    "at": [
+     1072.01,
+     1633.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -1.01,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Kamīdo",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    974,
+    516
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r016",
+    "at": [
+     975,
+     517.98
+    ],
+    "glyph": "○",
+    "dist": 2.22
+   },
+   "ring": {
+    "id": "r016",
+    "at": [
+     975,
+     517.98
+    ],
+    "glyph": "○",
+    "dist": 2.22
+   },
+   "off": [
+    -1,
+    -1.98
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Kanae",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1521.5,
+    1482.7
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r111",
+    "at": [
+     1522.98,
+     1490.02
+    ],
+    "glyph": "○",
+    "dist": 7.47
+   },
+   "ring": {
+    "id": "r111",
+    "at": [
+     1522.98,
+     1490.02
+    ],
+    "glyph": "○",
+    "dist": 7.47
+   },
+   "off": [
+    -1.48,
+    -7.32
+   ],
+   "verdict": "move",
+   "group": "trio",
+   "reason": null,
+   "to": [
+    1521.98,
+    1489.02
+   ]
+  },
+  {
+   "name": "Karaphon",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1875,
+    876
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r056",
+    "at": [
+     1876,
+     877
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r056",
+    "at": [
+     1876,
+     877
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Kardunash",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1524.6,
+    1820.2
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r159",
+    "at": [
+     1524,
+     1820
+    ],
+    "glyph": "○",
+    "dist": 0.63
+   },
+   "ring": {
+    "id": "r159",
+    "at": [
+     1524,
+     1820
+    ],
+    "glyph": "○",
+    "dist": 0.63
+   },
+   "off": [
+    0.6,
+    0.2
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Karkōgael",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1117,
+    365
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r011",
+    "at": [
+     1117.99,
+     366
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r011",
+    "at": [
+     1117.99,
+     366
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -0.99,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Kash Ītor",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3022,
+    691
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r032",
+    "at": [
+     3022.99,
+     691.99
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "ring": {
+    "id": "r032",
+    "at": [
+     3022.99,
+     691.99
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "off": [
+    -0.99,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Kezren",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2212,
+    1226
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r080",
+    "at": [
+     2213,
+     1227.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r080",
+    "at": [
+     2213,
+     1227.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Kolens",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    2162,
+    54
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r008",
+    "at": [
+     2457,
+     302
+    ],
+    "glyph": "○",
+    "dist": 385.39
+   },
+   "ring": null,
+   "off": [
+    -295,
+    -248
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": "no printed ring of its own: kept off-dot, an uncharted place (census.json keeps)",
+   "to": null
+  },
+  {
+   "name": "Laem",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    2722,
+    1653
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r139",
+    "at": [
+     2723.01,
+     1653.97
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "ring": {
+    "id": "r139",
+    "at": [
+     2723.01,
+     1653.97
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "off": [
+    -1.01,
+    -0.97
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Lek Zagrok",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1366,
+    835
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r052",
+    "at": [
+     1403,
+     847.98
+    ],
+    "glyph": "○",
+    "dist": 39.21
+   },
+   "ring": {
+    "id": "r052",
+    "at": [
+     1403,
+     847.98
+    ],
+    "glyph": "○",
+    "dist": 39.21
+   },
+   "off": [
+    -37,
+    -12.98
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1402,
+    846.98
+   ]
+  },
+  {
+   "name": "Lendānak",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    837,
+    594
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r020",
+    "at": [
+     822.96,
+     593.92
+    ],
+    "glyph": "○",
+    "dist": 14.04
+   },
+   "ring": {
+    "id": "r020",
+    "at": [
+     822.96,
+     593.92
+    ],
+    "glyph": "○",
+    "dist": 14.04
+   },
+   "off": [
+    14.04,
+    0.08
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    821.96,
+    592.92
+   ]
+  },
+  {
+   "name": "Lepon the Old",
+   "source": "city-anchors.json",
+   "kind": "ruin",
+   "anchor": [
+    1146.5,
+    1420.2
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r104",
+    "at": [
+     1146,
+     1427.03
+    ],
+    "glyph": "○",
+    "dist": 6.85
+   },
+   "ring": {
+    "id": "r104",
+    "at": [
+     1146,
+     1427.03
+    ],
+    "glyph": "○",
+    "dist": 6.85
+   },
+   "off": [
+    0.5,
+    -6.83
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1145,
+    1426.03
+   ]
+  },
+  {
+   "name": "Leprekhōr",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    362,
+    871
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r057",
+    "at": [
+     365.01,
+     883.01
+    ],
+    "glyph": "○",
+    "dist": 12.38
+   },
+   "ring": {
+    "id": "r057",
+    "at": [
+     365.01,
+     883.01
+    ],
+    "glyph": "○",
+    "dist": 12.38
+   },
+   "off": [
+    -3.01,
+    -12.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    364.01,
+    882.01
+   ]
+  },
+  {
+   "name": "Leshes",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1687,
+    1321
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r093",
+    "at": [
+     1687.02,
+     1321.99
+    ],
+    "glyph": "○",
+    "dist": 0.99
+   },
+   "ring": {
+    "id": "r093",
+    "at": [
+     1687.02,
+     1321.99
+    ],
+    "glyph": "○",
+    "dist": 0.99
+   },
+   "off": [
+    -0.02,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Lokri",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3834,
+    1272
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r085",
+    "at": [
+     3835,
+     1273
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r085",
+    "at": [
+     3835,
+     1273
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ludo",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3552,
+    1287
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r089",
+    "at": [
+     3553.01,
+     1288
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r089",
+    "at": [
+     3553.01,
+     1288
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Līrider",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    943,
+    1722
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r147",
+    "at": [
+     985,
+     1710.05
+    ],
+    "glyph": "○",
+    "dist": 43.67
+   },
+   "ring": {
+    "id": "r147",
+    "at": [
+     985,
+     1710.05
+    ],
+    "glyph": "○",
+    "dist": 43.67
+   },
+   "off": [
+    -42,
+    11.95
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    984,
+    1709.05
+   ]
+  },
+  {
+   "name": "Līrider Hana",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    663,
+    688
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r035",
+    "at": [
+     669.07,
+     701.02
+    ],
+    "glyph": "○",
+    "dist": 14.37
+   },
+   "ring": {
+    "id": "r035",
+    "at": [
+     669.07,
+     701.02
+    ],
+    "glyph": "○",
+    "dist": 14.37
+   },
+   "off": [
+    -6.07,
+    -13.02
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    668.07,
+    700.02
+   ]
+  },
+  {
+   "name": "Lōt",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1967,
+    861
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r054",
+    "at": [
+     1967.99,
+     862
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r054",
+    "at": [
+     1967.99,
+     862
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -0.99,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Maeges",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1139,
+    1730
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r151",
+    "at": [
+     1140,
+     1731.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r151",
+    "at": [
+     1140,
+     1731.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mago",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1691.3,
+    1581.7
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r122",
+    "at": [
+     1689.99,
+     1583
+    ],
+    "glyph": "○",
+    "dist": 1.85
+   },
+   "ring": {
+    "id": "r122",
+    "at": [
+     1689.99,
+     1583
+    ],
+    "glyph": "○",
+    "dist": 1.85
+   },
+   "off": [
+    1.31,
+    -1.3
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Malagnon",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1631,
+    1287
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r088",
+    "at": [
+     1632,
+     1287.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r088",
+    "at": [
+     1632,
+     1287.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Malau",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    2843,
+    1631
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r131",
+    "at": [
+     2844,
+     1632
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r131",
+    "at": [
+     2844,
+     1632
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Medem",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1396.5,
+    1711.9
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r148",
+    "at": [
+     1396.01,
+     1712
+    ],
+    "glyph": "○",
+    "dist": 0.5
+   },
+   "ring": {
+    "id": "r148",
+    "at": [
+     1396.01,
+     1712
+    ],
+    "glyph": "○",
+    "dist": 0.5
+   },
+   "off": [
+    0.49,
+    -0.1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mhikel Or",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2227,
+    1834
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r160",
+    "at": [
+     2228,
+     1835
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r160",
+    "at": [
+     2228,
+     1835
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mhēlzi",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3442,
+    1439
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r107",
+    "at": [
+     3443,
+     1440
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r107",
+    "at": [
+     3443,
+     1440
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mishimbril",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1659,
+    904
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r060",
+    "at": [
+     1660,
+     905
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r060",
+    "at": [
+     1660,
+     905
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Molider",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1209,
+    1769
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r156",
+    "at": [
+     1210,
+     1770
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r156",
+    "at": [
+     1210,
+     1770
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mākor",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    984,
+    487
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r012",
+    "at": [
+     985,
+     487.98
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "ring": {
+    "id": "r012",
+    "at": [
+     985,
+     487.98
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "off": [
+    -1,
+    -0.98
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Māmīth Māgrīn (Kingly Mickleburg)",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    734,
+    17
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r001",
+    "at": [
+     735,
+     17.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r001",
+    "at": [
+     735,
+     17.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mīth Mirdānak",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1164.2,
+    1509.8
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r113",
+    "at": [
+     1164.01,
+     1510.97
+    ],
+    "glyph": "○",
+    "dist": 1.19
+   },
+   "ring": {
+    "id": "r113",
+    "at": [
+     1164.01,
+     1510.97
+    ],
+    "glyph": "○",
+    "dist": 1.19
+   },
+   "off": [
+    0.19,
+    -1.17
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Mīthrabash",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1288,
+    595
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r021",
+    "at": [
+     1289,
+     596
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r021",
+    "at": [
+     1289,
+     596
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nagash",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2769,
+    1816
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r158",
+    "at": [
+     2770.02,
+     1817
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r158",
+    "at": [
+     2770.02,
+     1817
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -1.02,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nembros",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    931,
+    847
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r053",
+    "at": [
+     932.01,
+     848.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r053",
+    "at": [
+     932.01,
+     848.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -1.01,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Netho",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2896,
+    987
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r065",
+    "at": [
+     2897.01,
+     988
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r065",
+    "at": [
+     2897.01,
+     988
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nhagi",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1868,
+    1650
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r138",
+    "at": [
+     1869,
+     1651.03
+    ],
+    "glyph": "○",
+    "dist": 1.44
+   },
+   "ring": {
+    "id": "r138",
+    "at": [
+     1869,
+     1651.03
+    ],
+    "glyph": "○",
+    "dist": 1.44
+   },
+   "off": [
+    -1,
+    -1.03
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nhandar Khezīn",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2516,
+    1631
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r132",
+    "at": [
+     2516.99,
+     1632.01
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r132",
+    "at": [
+     2516.99,
+     1632.01
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -0.99,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nhin",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2632,
+    1729
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r150",
+    "at": [
+     2633,
+     1729.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r150",
+    "at": [
+     2633,
+     1729.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nāron",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3367,
+    1427
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r105",
+    "at": [
+     3368.01,
+     1428
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r105",
+    "at": [
+     3368.01,
+     1428
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nīs Garnata",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3333,
+    1146
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r074",
+    "at": [
+     3333.98,
+     1146.99
+    ],
+    "glyph": "○",
+    "dist": 1.39
+   },
+   "ring": {
+    "id": "r074",
+    "at": [
+     3333.98,
+     1146.99
+    ],
+    "glyph": "○",
+    "dist": 1.39
+   },
+   "off": [
+    -0.98,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Nūmeron",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2555,
+    1424
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r103",
+    "at": [
+     2556.01,
+     1425
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r103",
+    "at": [
+     2556.01,
+     1425
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Paga",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2014,
+    767
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r049",
+    "at": [
+     2074.04,
+     809.03
+    ],
+    "glyph": "○",
+    "dist": 73.29
+   },
+   "ring": {
+    "id": "r049",
+    "at": [
+     2074.04,
+     809.03
+    ],
+    "glyph": "○",
+    "dist": 73.29
+   },
+   "off": [
+    -60.04,
+    -42.03
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    2073.04,
+    808.03
+   ]
+  },
+  {
+   "name": "Palagnon",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1528,
+    764
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r045",
+    "at": [
+     1528.99,
+     764.99
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "ring": {
+    "id": "r045",
+    "at": [
+     1528.99,
+     764.99
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "off": [
+    -0.99,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Pandikaba",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2936,
+    979
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r064",
+    "at": [
+     2927,
+     981
+    ],
+    "glyph": "○",
+    "dist": 9.22
+   },
+   "ring": {
+    "id": "r064",
+    "at": [
+     2927,
+     981
+    ],
+    "glyph": "○",
+    "dist": 9.22
+   },
+   "off": [
+    9,
+    -2
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    2926,
+    980
+   ]
+  },
+  {
+   "name": "Paril",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    889,
+    735
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r040",
+    "at": [
+     890.03,
+     736.04
+    ],
+    "glyph": "○",
+    "dist": 1.46
+   },
+   "ring": {
+    "id": "r039",
+    "at": [
+     846.08,
+     732
+    ],
+    "glyph": "○",
+    "dist": 43.02
+   },
+   "off": [
+    42.92,
+    3
+   ],
+   "verdict": "move",
+   "group": "census",
+   "reason": null,
+   "to": [
+    845.08,
+    731
+   ]
+  },
+  {
+   "name": "Pel",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3306,
+    1298
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r091",
+    "at": [
+     3296.01,
+     1300.01
+    ],
+    "glyph": "○",
+    "dist": 10.19
+   },
+   "ring": {
+    "id": "r091",
+    "at": [
+     3296.01,
+     1300.01
+    ],
+    "glyph": "○",
+    "dist": 10.19
+   },
+   "off": [
+    9.99,
+    -2.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    3295.01,
+    1299.01
+   ]
+  },
+  {
+   "name": "Penthelon",
+   "source": "literal",
+   "kind": "village",
+   "anchor": [
+    1962,
+    644
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r034",
+    "at": [
+     1873,
+     700
+    ],
+    "glyph": "○",
+    "dist": 105.15
+   },
+   "ring": {
+    "id": "r043",
+    "at": [
+     1942,
+     753
+    ],
+    "glyph": "◉",
+    "dist": 110.82
+   },
+   "off": [
+    20,
+    -109
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": "kept off-dot (AN5): on its ring the pinned sampleCityMask colour test drowns the plan (gap-anchor:C3)",
+   "to": null
+  },
+  {
+   "name": "Permūr",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    311,
+    602
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r022",
+    "at": [
+     365,
+     603.99
+    ],
+    "glyph": "○",
+    "dist": 54.04
+   },
+   "ring": {
+    "id": "r022",
+    "at": [
+     365,
+     603.99
+    ],
+    "glyph": "○",
+    "dist": 54.04
+   },
+   "off": [
+    -54,
+    -1.99
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    364,
+    602.99
+   ]
+  },
+  {
+   "name": "Perōna",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1647.5,
+    1631.7
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r130",
+    "at": [
+     1648,
+     1632
+    ],
+    "glyph": "○",
+    "dist": 0.58
+   },
+   "ring": {
+    "id": "r130",
+    "at": [
+     1648,
+     1632
+    ],
+    "glyph": "○",
+    "dist": 0.58
+   },
+   "off": [
+    -0.5,
+    -0.3
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Pharzeban",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1306.9,
+    1621.3
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r127",
+    "at": [
+     1306,
+     1620.99
+    ],
+    "glyph": "○",
+    "dist": 0.95
+   },
+   "ring": {
+    "id": "r127",
+    "at": [
+     1306,
+     1620.99
+    ],
+    "glyph": "○",
+    "dist": 0.95
+   },
+   "off": [
+    0.9,
+    0.31
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Philider",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    188,
+    916
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r061",
+    "at": [
+     246.92,
+     918.08
+    ],
+    "glyph": "○",
+    "dist": 58.96
+   },
+   "ring": {
+    "id": "r061",
+    "at": [
+     246.92,
+     918.08
+    ],
+    "glyph": "○",
+    "dist": 58.96
+   },
+   "off": [
+    -58.92,
+    -2.08
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    245.92,
+    917.08
+   ]
+  },
+  {
+   "name": "Phumkha",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    836,
+    570
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r019",
+    "at": [
+     836.99,
+     571.01
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r019",
+    "at": [
+     836.99,
+     571.01
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -0.99,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Pish",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    864,
+    750
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r039",
+    "at": [
+     846.08,
+     732
+    ],
+    "glyph": "○",
+    "dist": 25.4
+   },
+   "ring": {
+    "id": "r042",
+    "at": [
+     1073.02,
+     752.01
+    ],
+    "glyph": "○",
+    "dist": 209.03
+   },
+   "off": [
+    -209.02,
+    -2.01
+   ],
+   "verdict": "move",
+   "group": "census",
+   "reason": null,
+   "to": [
+    1072.02,
+    751.01
+   ]
+  },
+  {
+   "name": "Pomos",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    481,
+    725
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r038",
+    "at": [
+     514.11,
+     717.9
+    ],
+    "glyph": "○",
+    "dist": 33.86
+   },
+   "ring": {
+    "id": "r038",
+    "at": [
+     514.11,
+     717.9
+    ],
+    "glyph": "○",
+    "dist": 33.86
+   },
+   "off": [
+    -33.11,
+    7.1
+   ],
+   "verdict": "move",
+   "group": "census",
+   "reason": null,
+   "to": [
+    513.11,
+    716.9
+   ]
+  },
+  {
+   "name": "Pontoron",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3668,
+    1351
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r100",
+    "at": [
+     3664.99,
+     1409.92
+    ],
+    "glyph": "○",
+    "dist": 59
+   },
+   "ring": {
+    "id": "r098",
+    "at": [
+     3736.02,
+     1359.01
+    ],
+    "glyph": "○",
+    "dist": 68.49
+   },
+   "off": [
+    -68.02,
+    -8.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    3735.02,
+    1358.01
+   ]
+  },
+  {
+   "name": "Rhup",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1566,
+    1539
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r116",
+    "at": [
+     1567,
+     1540.02
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r116",
+    "at": [
+     1567,
+     1540.02
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -1,
+    -1.02
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Rohodakos",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3157,
+    1257
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r082",
+    "at": [
+     3158,
+     1258
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r082",
+    "at": [
+     3158,
+     1258
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Rēketis",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1279.8,
+    1551.5
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r118",
+    "at": [
+     1280.01,
+     1551.01
+    ],
+    "glyph": "○",
+    "dist": 0.53
+   },
+   "ring": {
+    "id": "r118",
+    "at": [
+     1280.01,
+     1551.01
+    ],
+    "glyph": "○",
+    "dist": 0.53
+   },
+   "off": [
+    -0.21,
+    0.49
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Rūbril",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    704,
+    793
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r048",
+    "at": [
+     705.01,
+     793.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r048",
+    "at": [
+     705.01,
+     793.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1.01,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Sardil",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1484,
+    1636.9
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r135",
+    "at": [
+     1483.01,
+     1637
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "ring": {
+    "id": "r135",
+    "at": [
+     1483.01,
+     1637
+    ],
+    "glyph": "○",
+    "dist": 1
+   },
+   "off": [
+    0.99,
+    -0.1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Sau Taran",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    191,
+    812
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r050",
+    "at": [
+     192,
+     813.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r050",
+    "at": [
+     192,
+     813.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Sember",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3428,
+    1114
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r072",
+    "at": [
+     3429,
+     1115.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r072",
+    "at": [
+     3429,
+     1115.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Shengo",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1453,
+    1735
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r157",
+    "at": [
+     1418.94,
+     1779.03
+    ],
+    "glyph": "○",
+    "dist": 55.67
+   },
+   "ring": {
+    "id": "r157",
+    "at": [
+     1418.94,
+     1779.03
+    ],
+    "glyph": "○",
+    "dist": 55.67
+   },
+   "off": [
+    34.06,
+    -44.03
+   ],
+   "verdict": "move",
+   "group": "census",
+   "reason": null,
+   "to": [
+    1417.94,
+    1778.03
+   ]
+  },
+  {
+   "name": "Sjefenhold",
+   "source": "city-anchors.json",
+   "kind": "ruin",
+   "anchor": [
+    2050,
+    30
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r008",
+    "at": [
+     2457,
+     302
+    ],
+    "glyph": "○",
+    "dist": 489.52
+   },
+   "ring": null,
+   "off": [
+    -407,
+    -272
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": "no printed ring of its own: kept off-dot, an uncharted place (census.json keeps)",
+   "to": null
+  },
+  {
+   "name": "Sokundo",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1477.7,
+    1444.2
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r110",
+    "at": [
+     1478,
+     1450.01
+    ],
+    "glyph": "○",
+    "dist": 5.82
+   },
+   "ring": {
+    "id": "r110",
+    "at": [
+     1478,
+     1450.01
+    ],
+    "glyph": "○",
+    "dist": 5.82
+   },
+   "off": [
+    -0.3,
+    -5.81
+   ],
+   "verdict": "move",
+   "group": "trio",
+   "reason": null,
+   "to": [
+    1477,
+    1449.01
+   ]
+  },
+  {
+   "name": "Stony Ford",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    591,
+    183
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r004",
+    "at": [
+     611.98,
+     171.99
+    ],
+    "glyph": "○",
+    "dist": 23.69
+   },
+   "ring": {
+    "id": "r004",
+    "at": [
+     611.98,
+     171.99
+    ],
+    "glyph": "○",
+    "dist": 23.69
+   },
+   "off": [
+    -20.98,
+    11.01
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    610.98,
+    170.99
+   ]
+  },
+  {
+   "name": "Summarch",
+   "source": "literal",
+   "kind": "town",
+   "anchor": [
+    523,
+    58
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r002",
+    "at": [
+     542,
+     50.01
+    ],
+    "glyph": "◉",
+    "dist": 20.61
+   },
+   "ring": {
+    "id": "r002",
+    "at": [
+     542,
+     50.01
+    ],
+    "glyph": "◉",
+    "dist": 20.61
+   },
+   "off": [
+    -19,
+    7.99
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    542,
+    50.01
+   ]
+  },
+  {
+   "name": "Sārūmeron",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3257,
+    1442
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r108",
+    "at": [
+     3258.01,
+     1443.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r108",
+    "at": [
+     3258.01,
+     1443.01
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -1.01,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Sāzhram",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2105,
+    1612
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r124",
+    "at": [
+     2105.99,
+     1613.03
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "ring": {
+    "id": "r124",
+    "at": [
+     2105.99,
+     1613.03
+    ],
+    "glyph": "○",
+    "dist": 1.43
+   },
+   "off": [
+    -0.99,
+    -1.03
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Sūl",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1986,
+    1691
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r144",
+    "at": [
+     1961.03,
+     1694
+    ],
+    "glyph": "○",
+    "dist": 25.15
+   },
+   "ring": {
+    "id": "r144",
+    "at": [
+     1961.03,
+     1694
+    ],
+    "glyph": "○",
+    "dist": 25.15
+   },
+   "off": [
+    24.97,
+    -3
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1960.03,
+    1693
+   ]
+  },
+  {
+   "name": "Taemon",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2828,
+    929
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r062",
+    "at": [
+     2829,
+     930
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r062",
+    "at": [
+     2829,
+     930
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Tamaron",
+   "source": "city-anchors.json",
+   "kind": "town",
+   "anchor": [
+    1657.9,
+    1548.3
+   ],
+   "glyph": "◉",
+   "nearest_ring": {
+    "id": "r119",
+    "at": [
+     1659.01,
+     1554.03
+    ],
+    "glyph": "◉",
+    "dist": 5.84
+   },
+   "ring": {
+    "id": "r119",
+    "at": [
+     1659.01,
+     1554.03
+    ],
+    "glyph": "◉",
+    "dist": 5.84
+   },
+   "off": [
+    -1.11,
+    -5.73
+   ],
+   "verdict": "move",
+   "group": "trio",
+   "reason": null,
+   "to": [
+    1659.01,
+    1554.03
+   ]
+  },
+  {
+   "name": "Tamaron Mopher",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1774,
+    1306
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r092",
+    "at": [
+     1774.99,
+     1307.97
+    ],
+    "glyph": "○",
+    "dist": 2.2
+   },
+   "ring": {
+    "id": "r092",
+    "at": [
+     1774.99,
+     1307.97
+    ],
+    "glyph": "○",
+    "dist": 2.2
+   },
+   "off": [
+    -0.99,
+    -1.97
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Tarap",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1251.7,
+    1671.3
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r141",
+    "at": [
+     1249,
+     1671.99
+    ],
+    "glyph": "○",
+    "dist": 2.79
+   },
+   "ring": {
+    "id": "r141",
+    "at": [
+     1249,
+     1671.99
+    ],
+    "glyph": "○",
+    "dist": 2.79
+   },
+   "off": [
+    2.7,
+    -0.69
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Thalbaen",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1275.6,
+    1702.5
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r146",
+    "at": [
+     1274.99,
+     1703.99
+    ],
+    "glyph": "○",
+    "dist": 1.61
+   },
+   "ring": {
+    "id": "r146",
+    "at": [
+     1274.99,
+     1703.99
+    ],
+    "glyph": "○",
+    "dist": 1.61
+   },
+   "off": [
+    0.61,
+    -1.49
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Thārban",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    2175,
+    1674
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r142",
+    "at": [
+     2176,
+     1674.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r142",
+    "at": [
+     2176,
+     1674.99
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    -0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Thūkhon",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1310,
+    1011
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r069",
+    "at": [
+     1310.02,
+     1012.99
+    ],
+    "glyph": "○",
+    "dist": 1.99
+   },
+   "ring": {
+    "id": "r069",
+    "at": [
+     1310.02,
+     1012.99
+    ],
+    "glyph": "○",
+    "dist": 1.99
+   },
+   "off": [
+    -0.02,
+    -1.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Tobit",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3211,
+    756
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r044",
+    "at": [
+     3212,
+     757.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r044",
+    "at": [
+     3212,
+     757.01
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1,
+    -1.01
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Urip",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    3005,
+    1504
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r112",
+    "at": [
+     3006,
+     1503.01
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "ring": {
+    "id": "r112",
+    "at": [
+     3006,
+     1503.01
+    ],
+    "glyph": "○",
+    "dist": 1.41
+   },
+   "off": [
+    -1,
+    0.99
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Zhomphek",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    982,
+    602
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r024",
+    "at": [
+     1046.96,
+     610.02
+    ],
+    "glyph": "○",
+    "dist": 65.45
+   },
+   "ring": {
+    "id": "r024",
+    "at": [
+     1046.96,
+     610.02
+    ],
+    "glyph": "○",
+    "dist": 65.45
+   },
+   "off": [
+    -64.96,
+    -8.02
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1045.96,
+    609.02
+   ]
+  },
+  {
+   "name": "Zor Barāndo",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    819,
+    519
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r017",
+    "at": [
+     820.01,
+     520
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "ring": {
+    "id": "r017",
+    "at": [
+     820.01,
+     520
+    ],
+    "glyph": "○",
+    "dist": 1.42
+   },
+   "off": [
+    -1.01,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Zōr Iket",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1282,
+    945
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r063",
+    "at": [
+     1269.98,
+     958
+    ],
+    "glyph": "○",
+    "dist": 17.71
+   },
+   "ring": {
+    "id": "r063",
+    "at": [
+     1269.98,
+     958
+    ],
+    "glyph": "○",
+    "dist": 17.71
+   },
+   "off": [
+    12.02,
+    -13
+   ],
+   "verdict": "move",
+   "group": null,
+   "reason": null,
+   "to": [
+    1268.98,
+    957
+   ]
+  },
+  {
+   "name": "Āglaz",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1234,
+    1554.6
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r120",
+    "at": [
+     1234.99,
+     1555.98
+    ],
+    "glyph": "○",
+    "dist": 1.7
+   },
+   "ring": {
+    "id": "r120",
+    "at": [
+     1234.99,
+     1555.98
+    ],
+    "glyph": "○",
+    "dist": 1.7
+   },
+   "off": [
+    -0.99,
+    -1.38
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Īngomes",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1792,
+    1164
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r075",
+    "at": [
+     1792.98,
+     1165
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "ring": {
+    "id": "r075",
+    "at": [
+     1792.98,
+     1165
+    ],
+    "glyph": "○",
+    "dist": 1.4
+   },
+   "off": [
+    -0.98,
+    -1
+   ],
+   "verdict": "keep",
+   "group": null,
+   "reason": null,
+   "to": null
+  },
+  {
+   "name": "Ītor Hāspira",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    579,
+    634
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r023",
+    "at": [
+     550.97,
+     605.96
+    ],
+    "glyph": "○",
+    "dist": 39.65
+   },
+   "ring": {
+    "id": "r026",
+    "at": [
+     659.97,
+     633.97
+    ],
+    "glyph": "○",
+    "dist": 80.97
+   },
+   "off": [
+    -80.97,
+    0.03
+   ],
+   "verdict": "move",
+   "group": "census",
+   "reason": null,
+   "to": [
+    658.97,
+    632.97
+   ]
+  },
+  {
+   "name": "Ūmak-nūs-Ion",
+   "source": "city-anchors.json",
+   "kind": "village",
+   "anchor": [
+    1126,
+    323
+   ],
+   "glyph": "○",
+   "nearest_ring": {
+    "id": "r010",
+    "at": [
+     1165.93,
+     335.96
+    ],
+    "glyph": "○",
+    "dist": 41.98
+   },
+   "ring": null,
+   "off": [
+    -39.93,
+    -12.96
+   ],
+   "verdict": "remove",
+   "group": "census",
+   "reason": null,
+   "to": null
+  }
+ ]
+}
