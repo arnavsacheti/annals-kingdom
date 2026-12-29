@@ -800,7 +800,7 @@ Agents never run git.
   including both Summarch rows Anchor 3 cites; the Epēshu sheet has 9 columns, no edge hits, coast fit 0.60
   (E −3, S +12, coast rms 1.04 atlas px) and sim fit 1.00 (E +2, S +19, rms 1.79); jpg 284 KB; self-tests and
   `--write` against the expected bytes exit 0. Tool and offline data only; no app file changed.
-- [ ] **Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)** — OWNER: pick Epēshu's scale s in [0.60,
+- [x] **Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)** — OWNER: pick Epēshu's scale s in [0.60,
   1.00] from `docs/anchor/measure/epeshu-scale-options.md` and its composite (coast fit about 0.6x /
   3.58 atlas px rms; sim fit about 1.0x). Recorded once in `docs/anchor/owner-answers.json` as
   `epeshu_scale_pick` (`from` = the sheet's sha, provenance only) with the sheet frozen under
@@ -813,6 +813,13 @@ Agents never run git.
   **Prerequisites** Anchor 1b with its sheet gates green. Answer before Filigree 3 starts (Window
   A); else before Anchor 6 reaches the head (Window B: Anchor 4 above Anchor 6); else Anchor 4 and
   4f park above Anchor 8 (Window C).
+  Done 2026-12-29: owner picked s = 0.60 (`epeshu_scale_pick`, from the sheet sha f54fcf50…, frozen as
+  `docs/anchor/evidence/epeshu-scale-options@<sha>.{json,md,jpg}`) and, on a second question, placement "On its printed
+  ring" (`epeshu_placement`; rulings.json overrides.AN9): the free coast fit moved the chart 12 px south, off its ring.
+  `tools/anchor-measure.js` gains `heldFitAt` (the best coast fit with the anchor point inside the printed double ring,
+  radius 5 atlas px); `epeshu-fit-at-pick.json` reads centre E −1, S +4, coast rms 2.46 atlas px, edge_hit false
+  (free fit E −3, S +12, rms 1.04; Epēshīn Forum 7.85 px from the ring); `--check` against it exits 0.
+  `anchor4_window` = A.
 - [x] **Roads 1 · road data for Anchor 3 (central check)** — central: checked in the commit that lands the
   last of R3, R5 and R6 (`docs/roads/plan.md` §3 R6, §6.0), or, when all three are already on the tree when
   this line lands (as at 900b141: R3, R5 and R6 landed before RC0-U2a, the reverse of plan §7's order), by

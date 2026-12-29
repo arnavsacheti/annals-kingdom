@@ -3103,6 +3103,31 @@ function fitAt(I, s) {
   const box = sheetBox(I, s, f.dx, f.dy)
   return {...f, box, c: sheetChamfer(I, box)}
 }
+// owner answer epeshu_placement (2026-12-29, rulings.json overrides.AN9): at the pick the chart stays on its printed ring.
+// The anchor point may move only inside the printed double-ring glyph (outer radius 5 atlas px, tools/trace-roads.py);
+// every whole-pixel move in that disc is scored, so there is no window edge to hit.
+const RING_HOLD_R = 5
+function heldFitAt(I, s) {
+  const base = placeUV(I.art.coast, sheetBox(I, s, 0, 0))
+  const score = (dx, dy) => base.reduce((sum, p) => { const d = I.P.nearest([p[0] + dx, p[1] + dy]); return sum + d * d }, 0)
+  const inside = (dx, dy) => Math.hypot(I.a.atlasX + dx - I.ring[0], I.a.atlasY + dy - I.ring[1]) <= RING_HOLD_R
+  const R = Math.ceil(RING_HOLD_R) + 1
+  let best = null
+  for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+    if (!inside(dx, dy)) continue
+    const v = score(dx, dy), near = Math.abs(dx) + Math.abs(dy)
+    if (!best || v < best.v || (v === best.v && near < best.near)) best = {v, dx, dy, near}
+  }
+  if (!best) fail('no whole-pixel move keeps the Epēshu anchor inside its printed ring')
+  const box = sheetBox(I, s, best.dx, best.dy), free = fitAt(I, s)
+  const on_limit = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => !inside(best.dx + x, best.dy + y) && score(best.dx + x, best.dy + y) < best.v)
+  const forum = I.pois.find(p => poiFold(p.name) === poiFold('Epēshīn Forum'))
+  if (!forum) fail('the chart has no Epēshīn Forum')
+  const f = placeUV([forum.uv], box)[0], fx = f[0] - I.ring[0], fy = f[1] - I.ring[1]
+  return {dx: best.dx, dy: best.dy, edge_hit: false, box, c: sheetChamfer(I, box),
+    ring_hold: {r: RING_HOLD_R, ring: [I.ring[0], I.ring[1]], on_limit, forum_to_ring: {dx: r2(fx), dy: r2(fy), dist: r2(Math.hypot(fx, fy))},
+      free_fit: {centre: [free.dx, free.dy], rms: free.c.art_to_print.rms}}}
+}
 function sheetColumn(I, s) {
   const f = fitAt(I, s), {box, c} = f, {w, h} = I.art, zNative = NZ + Math.log2(Math.max(w, h) / (2 * s * I.footR))
   const both = m => Object.fromEntries(['art_to_print', 'print_to_art'].map(k => [k, Object.fromEntries(['rms', 'p95', 'max'].map(n => [n, m === 1 ? c[k][n] : r2(c[k][n] * m)]))]))
@@ -3148,8 +3173,8 @@ async function probeEpeshuFit(ctx) {
   if (ctx.s !== null && ctx.s !== undefined) {   // the re-fit Anchor 4o records and Anchor 4's preflight checks
     const file = path.join(ctx.root, SHEET_JSON)
     if (!fs.existsSync(file)) fail(SHEET_JSON + ' is absent: write the sheet first')
-    const I = await sheetInputs(ctx), f = fitAt(I, ctx.s)
-    return {out: {s: ctx.s, centre: [f.dx, f.dy], rms: f.c.art_to_print.rms, sheet_sha: sha(read(file)), edge_hit: f.edge_hit}}
+    const I = await sheetInputs(ctx), f = heldFitAt(I, ctx.s)
+    return {out: {s: ctx.s, centre: [f.dx, f.dy], rms: f.c.art_to_print.rms, sheet_sha: sha(read(file)), edge_hit: f.edge_hit, ring_hold: f.ring_hold}}
   }
   const doc = await sheetDoc(ctx)
   return {out: {...sheetKeys(doc), epeshu_fit: {tc4_rms: doc.tc4.rms, today_rms: doc.today.rms, highlighted: doc.highlighted, fits: Object.fromEntries(doc.columns.map(c => [c.s.toFixed(2).replace('.', '_'), {centre: [c.best_dx, c.best_dy], rms: c.coast.art_to_print.rms, edge_hit: c.edge_hit}]))}}}
