@@ -1,0 +1,771 @@
+--- /dev/null
++++ b/docs/anchor/data/aliases.json
+@@ -0,0 +1,88 @@
++{
++  "rows": [
++    {
++      "from": [
++        1139,
++        1730
++      ],
++      "name": "Hordon",
++      "ring": "r143",
++      "to": [
++        1124.06,
++        1688.02
++      ],
++      "twins": [
++        {
++          "action": "keep",
++          "at": "Maeges",
++          "file": "maps-site/data/city-anchors.json",
++          "reason": "Maeges' own anchor, at the ○ convention point of its own ring r151: a distinct town that shared Hordon's old coordinate; Hordon moves to its own ◉ r143 (filigree R21, shift:hordon-maeges-duplicate)"
++        }
++      ]
++    },
++    {
++      "from": [
++        523,
++        58
++      ],
++      "name": "Summarch",
++      "ring": "r002",
++      "to": [
++        542,
++        50.01
++      ],
++      "twins": [
++        {
++          "action": "move",
++          "at": "CITY_ANCHORS['Summarch'] literal",
++          "file": "maps-site/index.html"
++        },
++        {
++          "action": "move",
++          "at": "[4].seat",
++          "file": "maps-site/data/factions.json"
++        },
++        {
++          "action": "move",
++          "at": "[0].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[1].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[2].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[3].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[5].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[6].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[7].joined",
++          "file": "maps-site/data/party.json"
++        },
++        {
++          "action": "move",
++          "at": "[1]",
++          "file": "maps-site/data/party-route.json"
++        }
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ b/docs/anchor/data/exceptions.json
+@@ -0,0 +1,48 @@
++{
++  "rows": [
++    {
++      "anchor": [
++        2162,
++        54
++      ],
++      "kind": "keep_off_dot",
++      "name": "Kolens",
++      "reason": "no printed ring of its own: kept off-dot, an uncharted place (census.json keeps)",
++      "ruling": "AN5",
++      "source": "maps-site/data/city-anchors.json"
++    },
++    {
++      "anchor": [
++        1962,
++        644
++      ],
++      "kind": "keep_off_dot",
++      "name": "Penthelon",
++      "reason": "kept off-dot (AN5): on its ring the pinned sampleCityMask colour test drowns the plan (gap-anchor:C3)",
++      "ruling": "AN5",
++      "source": "maps-site/index.html"
++    },
++    {
++      "anchor": [
++        2050,
++        30
++      ],
++      "kind": "keep_off_dot",
++      "name": "Sjefenhold",
++      "reason": "no printed ring of its own: kept off-dot, an uncharted place (census.json keeps)",
++      "ruling": "AN5",
++      "source": "maps-site/data/city-anchors.json"
++    },
++    {
++      "anchor": [
++        542,
++        50.01
++      ],
++      "kind": "accepted_mismatch",
++      "name": "Summarch",
++      "reason": "Translated onto its printed ◉ r002 (542,50.01); the DM chart's river runs north of the ring while the atlas print's river runs on its other side (canon: the Stony River girdles the southern flank; canon:C13 [D], OQ7). Accepted as drawn: neither the river redrawn nor the ring moved. The coast fit after the translation is reported by --probe summarch-coast in deferred.json's summarch-coast row",
++      "ruling": "AN7",
++      "source": "maps-site/index.html"
++    }
++  ]
++}
+--- a/maps-site/data/city-anchors.json
++++ b/maps-site/data/city-anchors.json
+@@ -187,8 +187,8 @@
+   }
+  },
+  "Lepon the Old": {
+-  "atlasX": 1146.5,
+-  "atlasY": 1420.2,
++  "atlasX": 1145,
++  "atlasY": 1426.03,
+   "kind": "ruin",
+   "harbor": false,
+   "sea": {
+@@ -211,22 +211,22 @@
+   "sea": null
+  },
+  "Hordon": {
+-  "atlasX": 1139,
+-  "atlasY": 1730,
++  "atlasX": 1124.06,
++  "atlasY": 1688.02,
+   "kind": "town",
+   "harbor": true,
+   "sea": null
+  },
+  "Clickerhall-by-Goblin-Hole": {
+-  "atlasX": 2577,
+-  "atlasY": 255,
++  "atlasX": 2608.02,
++  "atlasY": 265.03,
+   "kind": "town",
+   "harbor": false,
+   "sea": null
+  },
+  "Ion Ephel": {
+-  "atlasX": 1339,
+-  "atlasY": 2116,
++  "atlasX": 1311.04,
++  "atlasY": 2129.08,
+   "kind": "ruin",
+   "harbor": true,
+   "sea": null
+@@ -248,16 +248,16 @@
+   "prov": "trace"
+  },
+  "Stony Ford": {
+-  "atlasX": 591,
+-  "atlasY": 183,
++  "atlasX": 610.98,
++  "atlasY": 170.99,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Harney": {
+-  "atlasX": 522,
+-  "atlasY": 195,
++  "atlasX": 508,
++  "atlasY": 206,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -296,8 +296,8 @@
+   "prov": "trace"
+  },
+  "Bash Phaug": {
+-  "atlasX": 1378,
+-  "atlasY": 485,
++  "atlasX": 1410,
++  "atlasY": 497,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -320,8 +320,8 @@
+   "prov": "trace"
+  },
+  "Damoklir": {
+-  "atlasX": 348,
+-  "atlasY": 513,
++  "atlasX": 416.97,
++  "atlasY": 514.96,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -352,8 +352,8 @@
+   "prov": "trace"
+  },
+  "Lendānak": {
+-  "atlasX": 837,
+-  "atlasY": 594,
++  "atlasX": 821.96,
++  "atlasY": 592.92,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -368,16 +368,16 @@
+   "prov": "trace"
+  },
+  "Zhomphek": {
+-  "atlasX": 982,
+-  "atlasY": 602,
++  "atlasX": 1045.96,
++  "atlasY": 609.02,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Permūr": {
+-  "atlasX": 311,
+-  "atlasY": 602,
++  "atlasX": 364,
++  "atlasY": 602.99,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -392,16 +392,16 @@
+   "prov": "trace"
+  },
+  "Dargan": {
+-  "atlasX": 785,
+-  "atlasY": 611,
++  "atlasX": 750,
++  "atlasY": 634,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Aldrakhar": {
+-  "atlasX": 1492,
+-  "atlasY": 631,
++  "atlasX": 1478,
++  "atlasY": 632,
+   "kind": "town",
+   "harbor": false,
+   "sea": null,
+@@ -416,16 +416,16 @@
+   "prov": "trace"
+  },
+  "Līrider Hana": {
+-  "atlasX": 663,
+-  "atlasY": 688,
++  "atlasX": 668.07,
++  "atlasY": 700.02,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Hemdok Laego": {
+-  "atlasX": 1855,
+-  "atlasY": 688,
++  "atlasX": 1872,
++  "atlasY": 699,
+   "kind": "town",
+   "harbor": false,
+   "sea": null,
+@@ -464,16 +464,16 @@
+   "prov": "trace"
+  },
+  "Iet Ford": {
+-  "atlasX": 1419,
+-  "atlasY": 725,
++  "atlasX": 1398,
++  "atlasY": 706.02,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Bash Dargis": {
+-  "atlasX": 2154,
+-  "atlasY": 727,
++  "atlasX": 2172,
++  "atlasY": 741,
+   "kind": "town",
+   "harbor": false,
+   "sea": null,
+@@ -520,16 +520,16 @@
+   "prov": "trace"
+  },
+  "Paga": {
+-  "atlasX": 2014,
+-  "atlasY": 767,
++  "atlasX": 2073.04,
++  "atlasY": 808.03,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Ghōdar": {
+-  "atlasX": 892,
+-  "atlasY": 773,
++  "atlasX": 915.99,
++  "atlasY": 782.99,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -552,16 +552,16 @@
+   "prov": "trace"
+  },
+  "Lek Zagrok": {
+-  "atlasX": 1366,
+-  "atlasY": 835,
++  "atlasX": 1402,
++  "atlasY": 846.98,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Hordon Mopher": {
+-  "atlasX": 549,
+-  "atlasY": 840,
++  "atlasX": 534.92,
++  "atlasY": 868.06,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -584,8 +584,8 @@
+   "prov": "trace"
+  },
+  "Leprekhōr": {
+-  "atlasX": 362,
+-  "atlasY": 871,
++  "atlasX": 364.01,
++  "atlasY": 882.01,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -624,8 +624,8 @@
+   "prov": "trace"
+  },
+  "Philider": {
+-  "atlasX": 188,
+-  "atlasY": 916,
++  "atlasX": 245.92,
++  "atlasY": 917.08,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -640,31 +640,31 @@
+   "prov": "trace"
+  },
+  "Zōr Iket": {
+-  "atlasX": 1282,
+-  "atlasY": 945,
++  "atlasX": 1268.98,
++  "atlasY": 957,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Pandikaba": {
+-  "atlasX": 2936,
+-  "atlasY": 979,
++  "atlasX": 2926,
++  "atlasY": 980,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Bēgroth Amar": {
+-  "atlasX": 4066,
+-  "atlasY": 996,
++  "atlasX": 4082.01,
++  "atlasY": 1008.99,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Gel": {
+-  "atlasX": 376,
++  "atlasX": 364,
+   "atlasY": 999,
+   "kind": "village",
+   "harbor": false,
+@@ -712,8 +712,8 @@
+   "prov": "trace"
+  },
+  "Gehon Iepīr": {
+-  "atlasX": 1466,
+-  "atlasY": 1186,
++  "atlasX": 1483.01,
++  "atlasY": 1216.01,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -736,8 +736,8 @@
+   "prov": "trace"
+  },
+  "Gehon Or": {
+-  "atlasX": 1512,
+-  "atlasY": 1247,
++  "atlasX": 1539.97,
++  "atlasY": 1259.98,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -800,8 +800,8 @@
+   "prov": "trace"
+  },
+  "Pel": {
+-  "atlasX": 3306,
+-  "atlasY": 1298,
++  "atlasX": 3295.01,
++  "atlasY": 1299.01,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -824,8 +824,8 @@
+   "prov": "trace"
+  },
+  "Darā": {
+-  "atlasX": 3819,
+-  "atlasY": 1329,
++  "atlasX": 3807.98,
++  "atlasY": 1329.06,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -848,8 +848,8 @@
+   "prov": "trace"
+  },
+  "Pontoron": {
+-  "atlasX": 3668,
+-  "atlasY": 1351,
++  "atlasX": 3735.02,
++  "atlasY": 1358.01,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -928,8 +928,8 @@
+   "prov": "trace"
+  },
+  "Gakapē": {
+-  "atlasX": 2209,
+-  "atlasY": 1606,
++  "atlasX": 2197,
++  "atlasY": 1618.01,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+@@ -1000,8 +1000,8 @@
+   "prov": "trace"
+  },
+  "Cyrikon": {
+-  "atlasX": 2573,
+-  "atlasY": 1671,
++  "atlasX": 2567.99,
++  "atlasY": 1660.99,
+   "kind": "town",
+   "harbor": false,
+   "sea": null,
+@@ -1016,16 +1016,16 @@
+   "prov": "trace"
+  },
+  "Sūl": {
+-  "atlasX": 1986,
+-  "atlasY": 1691,
++  "atlasX": 1960.03,
++  "atlasY": 1693,
+   "kind": "town",
+   "harbor": false,
+   "sea": null,
+   "prov": "trace"
+  },
+  "Līrider": {
+-  "atlasX": 943,
+-  "atlasY": 1722,
++  "atlasX": 984,
++  "atlasY": 1709.05,
+   "kind": "village",
+   "harbor": false,
+   "sea": null,
+--- a/maps-site/data/factions.json
++++ b/maps-site/data/factions.json
+@@ -66,7 +66,7 @@
+     "name": "The Allhammers",
+     "kind": "brotherhood",
+     "alignment": "foe",
+-    "seat": { "label": "Summarch", "x": 523, "y": 58 },
++    "seat": { "label": "Summarch", "x": 542, "y": 50.01 },
+     "summary": [
+       "Once the order the party belonged to, the Allhammers are monster-hunters and peacekeepers sworn to the Coppersmith, based out of the Winehall in Summarch. After Grandmaster Hagar's murder, Rennick was elected in his place — and used the office to overthrow Summarch's ruler Selwin at the Siege of the Seat, only to reveal that he had merged his spirit with the Coppersmith himself in the Return of the Kembar.",
+       "Shiv Mathor chose to stand at Rennick's side and was later raised to Steward; the rest of the company refused and fled, their anvil pendants cracking and rusting the moment they were cast out. The order now serves Rennick's new kingship, its former independence gone."
+--- a/maps-site/data/gazetteer.json
++++ b/maps-site/data/gazetteer.json
+@@ -188,8 +188,8 @@
+  {
+   "name": "Drāmūz",
+   "kind": "Settlements",
+-  "x": 1344,
+-  "y": 1769,
++  "x": 1335,
++  "y": 1735,
+   "wiki": "Locations/Settlements/Patrinor/Drāmūz"
+  },
+  {
+@@ -551,8 +551,8 @@
+  {
+   "name": "Lepon the Old",
+   "kind": "ruin",
+-  "x": 1146.5,
+-  "y": 1420.2
++  "x": 1145,
++  "y": 1426.03
+  },
+  {
+   "name": "Leponnia",
+@@ -793,8 +793,8 @@
+  {
+   "name": "Paga",
+   "kind": "Settlements",
+-  "x": 2061,
+-  "y": 817
++  "x": 2073,
++  "y": 809
+  },
+  {
+   "name": "Palagnon",
+--- a/maps-site/data/maps_markers.json
++++ b/maps-site/data/maps_markers.json
+@@ -196,8 +196,8 @@
+  },
+  {
+   "type": "Settlements",
+-  "x": 1344,
+-  "y": 1769,
++  "x": 1335,
++  "y": 1735,
+   "name": "Drāmūz"
+  },
+  {
+@@ -485,8 +485,8 @@
+  },
+  {
+   "type": "Settlements",
+-  "x": 2061,
+-  "y": 817,
++  "x": 2073,
++  "y": 809,
+   "name": "Paga",
+   "minor": true
+  },
+--- a/maps-site/data/offline-manifest.json
++++ b/maps-site/data/offline-manifest.json
+@@ -3935,7 +3935,7 @@
+    "path": "data/chart-pois.json"
+   },
+   {
+-   "bytes": 17477,
++   "bytes": 17619,
+    "path": "data/city-anchors.json"
+   },
+   {
+@@ -3947,11 +3947,11 @@
+    "path": "data/detail-charts.json"
+   },
+   {
+-   "bytes": 10464,
++   "bytes": 10467,
+    "path": "data/factions.json"
+   },
+   {
+-   "bytes": 15857,
++   "bytes": 15856,
+    "path": "data/gazetteer.json"
+   },
+   {
+@@ -3975,11 +3975,11 @@
+    "path": "data/named-ways.json"
+   },
+   {
+-   "bytes": 2949,
++   "bytes": 2952,
+    "path": "data/party-route.json"
+   },
+   {
+-   "bytes": 17173,
++   "bytes": 17194,
+    "path": "data/party.json"
+   },
+   {
+@@ -4003,7 +4003,7 @@
+    "path": "data/wiki-places.json"
+   },
+   {
+-   "bytes": 276827,
++   "bytes": 276830,
+    "path": "index.html"
+   },
+   {
+@@ -17025,7 +17025,7 @@
+  ],
+  "groups": {
+   ".": {
+-   "bytes": 294863,
++   "bytes": 294866,
+    "files": 2
+   },
+   "art": {
+@@ -17037,7 +17037,7 @@
+    "files": 740
+   },
+   "data": {
+-   "bytes": 692552,
++   "bytes": 692720,
+    "files": 18
+   },
+   "tiles": {
+@@ -17062,7 +17062,7 @@
+  "schema": 1,
+  "tileset": "1",
+  "total": {
+-  "bytes": 38498434,
++  "bytes": 38498605,
+   "files": 3414
+  }
+ }
+--- a/maps-site/data/party-route.json
++++ b/maps-site/data/party-route.json
+@@ -9,8 +9,8 @@
+  },
+  {
+   "name": "Summarch",
+-  "x": 523,
+-  "y": 58,
++  "x": 542,
++  "y": 50.01,
+   "session": 0,
+   "note": "Investigated Grandmaster Hagar's death, first Hooded Man encounter, killed Panry Chenech, tasked to pursue the Grandmother north.",
+   "via": [
+--- a/maps-site/data/party.json
++++ b/maps-site/data/party.json
+@@ -13,8 +13,8 @@
+   },
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#8B4A3E",
+   "bio": [
+@@ -57,8 +57,8 @@
+   "origin": null,
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#4A4A6A",
+   "bio": [
+@@ -101,8 +101,8 @@
+   "origin": null,
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#5C7A5E",
+   "bio": [
+@@ -150,8 +150,8 @@
+   },
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#4E7A96",
+   "bio": [
+@@ -261,8 +261,8 @@
+   },
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#6B5B95",
+   "bio": [
+@@ -320,8 +320,8 @@
+   },
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#7A6A53",
+   "bio": [
+@@ -352,8 +352,8 @@
+   },
+   "joined": {
+    "label": "Summarch",
+-   "x": 523,
+-   "y": 58
++   "x": 542,
++   "y": 50.01
+   },
+   "color": "#3E6B5C",
+   "bio": [
+--- a/maps-site/index.html
++++ b/maps-site/index.html
+@@ -3760,7 +3760,7 @@
+     if(anchors)for(var k in anchors){if(k==='_readme')continue;
+       CITY_ANCHORS[k]=anchors[k];}
+     // two extra anchors sourced from maps_markers (spec §A.2)
+-    CITY_ANCHORS['Summarch']={atlasX:523,atlasY:58,kind:'town',harbor:false,sea:null};
++    CITY_ANCHORS['Summarch']={atlasX:542,atlasY:50.01,kind:'town',harbor:false,sea:null};
+     CITY_ANCHORS['Penthelon']={atlasX:1962,atlasY:644,kind:'village',harbor:true,sea:null}; // footprint on the charted Five Fingers shore (wiki marker floats in the lake)
+     for(var kk in CITY_ANCHORS)CITY_ANCHORS_FOLD[fold(kk)]=kk;
+     if(traits)for(var t in traits){if(t==='_readme')continue;CITY_TRAITS[t]=traits[t];}

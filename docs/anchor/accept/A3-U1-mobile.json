@@ -1,0 +1,254 @@
+{
+  "unit": "A3-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [
+    "UG1",
+    "UG2",
+    "UG3",
+    "UG4",
+    "UG5",
+    "UG6",
+    "UG7",
+    "UG8",
+    "UG9",
+    "UG10",
+    "UG11"
+  ],
+  "baseline": "A3-U1-before",
+  "allowed_declared": [
+    "atlas.desktop.first_load.by_cat.data.bytes",
+    "atlas.desktop.first_load.by_cat.html_other.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop.repeat_visit.bytes",
+    "atlas.desktop2x.first_load.by_cat.data.bytes",
+    "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.desktop2x.repeat_visit.bytes",
+    "atlas.iphone13.first_load.by_cat.data.bytes",
+    "atlas.iphone13.first_load.by_cat.html_other.bytes",
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.iphone13.repeat_visit.bytes",
+    "atlas.landscape.first_load.by_cat.data.bytes",
+    "atlas.landscape.first_load.by_cat.html_other.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.landscape.repeat_visit.bytes",
+    "atlas.pixel7.first_load.by_cat.data.bytes",
+    "atlas.pixel7.first_load.by_cat.html_other.bytes",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes",
+    "atlas.pixel7.repeat_visit.bytes"
+  ],
+  "declared_change_keys": [
+    "atlas.desktop.first_load.by_cat.data.bytes",
+    "atlas.desktop.first_load.by_cat.html_other.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop2x.first_load.by_cat.data.bytes",
+    "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.iphone13.first_load.by_cat.data.bytes",
+    "atlas.iphone13.first_load.by_cat.html_other.bytes",
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.landscape.first_load.by_cat.data.bytes",
+    "atlas.landscape.first_load.by_cat.html_other.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.pixel7.first_load.by_cat.data.bytes",
+    "atlas.pixel7.first_load.by_cat.html_other.bytes",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes"
+  ],
+  "declared_first_view_growth": {
+    "bytes": 256,
+    "requests": 0
+  },
+  "checks": [
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 721908
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 68684
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 361959
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 84948
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5099
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 653003
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 68684
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 361959
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 84948
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5099
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 588909
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 68684
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 361959
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 84948
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5099
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 588345
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 68684
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 361395
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 84948
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5099
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 1914422
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 68684
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 361959
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 84948
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5099
+    }
+  ]
+}

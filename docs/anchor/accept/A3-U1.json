@@ -1,0 +1,131 @@
+{
+  "unit": "A3-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG2": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG3": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG4": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG5": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG6": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG7": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG8": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG9": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG10": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG11": "A3-U1 serves maps-site/index.html (the Summarch literal) and boot-fetched maps-site/data files: its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3-U1-mobile.json against captures/A3-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only"
+  },
+  "checks": [
+    {
+      "key": "anchor.moved_ring_dist_max",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "atlas px, worst moved row from its glyph's measured convention point (anchor-3-rows.json convention: ○ ring + (-1,-1), ◉ ring centre; 37 bare-set rows; held, not moved here: the trio (Tamaron, Sokundo, Kanae; Anchor 6), the census rows (Anchor 3c, Paril included: a move, in 3c, never unmoved or a keep) and Epēshu (F10/V6, AN9; registered by Anchor 4)); node tools/anchor-measure.js --probe rings (a --probe rings key in the anchor capture: anchor-rings --check never prints it, or the merged score fails score.capture_clash)",
+      "finding": "AN4"
+    },
+    {
+      "key": "anchor.unmoved_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "rows the tool does not move whose value differs from its pre-Anchor-3 baseline (incl. the 87 unmoved on-ring anchors of OQ1; held, not moved here: the trio (Tamaron, Sokundo, Kanae; Anchor 6), the census rows (Anchor 3c, Paril included: a move, in 3c, never unmoved or a keep) and Epēshu (F10/V6, AN9; registered by Anchor 4); a held row counts as unmoved only while at its baseline); node tools/anchor-rings.js --check",
+      "finding": "AN5"
+    },
+    {
+      "key": "anchor.offring_unlisted",
+      "op": "==",
+      "value": 0,
+      "unit": "rows > 3 atlas px from a ring not in held ∪ keeps ∪ deferred; held: the trio (Tamaron, Sokundo, Kanae; Anchor 6), the census rows (Anchor 3c, Paril included: a move, in 3c, never unmoved or a keep) and Epēshu (F10/V6, AN9; registered by Anchor 4); keeps: the docs/anchor/data/exceptions.json rows of kind keep_off_dot (Kolens, Penthelon, Sjefenhold; Summarch's accepted_mismatch row, AN7, is a record, never a keep); node tools/anchor-rings.js --check",
+      "finding": "AN5"
+    },
+    {
+      "key": "anchor.exception_without_reason",
+      "op": "==",
+      "value": 0,
+      "unit": "rows of docs/anchor/data/exceptions.json (every kind: keep_off_dot and accepted_mismatch) without a non-empty reason; node tools/anchor-rings.js --check",
+      "finding": "AN5"
+    },
+    {
+      "key": "anchor.shared_ring",
+      "op": "==",
+      "value": 0,
+      "unit": "rings claimed by two anchors (census-owned rows exempt until --include census has moved them); node tools/anchor-rings.js --check",
+      "finding": "AN5"
+    },
+    {
+      "key": "summarch.twin_offset_max",
+      "op": "<=",
+      "value": 0.25,
+      "unit": "atlas px, the Summarch literal and every twin (factions.json seat, seven party.json joined rows, the party-route.json waypoint) from the Summarch convention point (ring centre r002 (542,50.01) from anchor-rings-table.json, which supersedes the dossier tie fit (541.75,49.75) under AN4: translation (+19,-7.99)); node tools/anchor-measure.js --probe rings (a --probe rings key in the anchor capture: anchor-rings --check never prints it, or the merged score fails score.capture_clash) (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-anchor:C2, probe rings, verdict confirmed, whose keys name summarch.twin_offset_max and summarch.ringdot_to_plan_centre (measured 38 of 40 anchors more than 3 px off their marker move to a printed ring); HEAD value 20.6155 atlas px in docs/anchor/captures/A1b-U1.anchor.json)",
+      "finding": "AN7"
+    },
+    {
+      "key": "summarch.old_literal_pair_count",
+      "op": "==",
+      "value": 0,
+      "unit": "occurrences of the 523/58 pair in maps-site/index.html and maps-site/data/{factions,party,party-route}.json (10 at HEAD); node tools/anchor-rings.js --check (a count over those files, printed among its keys)",
+      "finding": "AN7"
+    },
+    {
+      "key": "alias.unresolved",
+      "op": "==",
+      "value": 0,
+      "unit": "exact copies of a moved town's old coordinate neither moved nor listed in docs/anchor/data/aliases.json, scanned over maps-site/index.html, maps-site/data/** and the root index.html only (never tools/, .claude/, docs/ or POLISH.md: tool fixtures, workflow notes and prose are not data; Filigree constants are kept by rule); road geometry is never a twin (AN23); node tools/anchor-rings.js --check",
+      "finding": "AN7"
+    },
+    {
+      "key": "hordon.maeges.max_unrequested_dz",
+      "op": "<=",
+      "value": 0.15,
+      "unit": "zoom levels, largest unrequested zoom change on a cold #chart=Maeges once Hordon sits on its own ◉ r143 at ring centre (1124.06,1688.02), not the plan's (1124,1690), which is its ◉ marker (ring + (0,+2)); Maeges stays at (1139,1730) (remeasure.json shift:hordon-maeges-duplicate confirmed, 2.3301 at HEAD); node tools/anchor-measure.js --probe P5",
+      "finding": "AN5"
+    },
+    {
+      "key": "summarch.ringdot_to_plan_centre",
+      "op": "<=",
+      "value": 1,
+      "unit": "atlas px at z7.3, the printed ◉ dot to the Summarch plan centre after the translation; node tools/anchor-measure.js --probe P4 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-anchor:C2, probe rings, verdict confirmed, whose keys name summarch.twin_offset_max and summarch.ringdot_to_plan_centre (measured 38 of 40 anchors more than 3 px off their marker move to a printed ring); HEAD value 20.6155 atlas px in docs/anchor/captures/A1b-U1.anchor.json)",
+      "finding": "AN7"
+    },
+    {
+      "key": "anchor-rings.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths of docs/anchor/measure/expected/A3-U1.json \"outputs\" whose sha256 differs after node tools/anchor-rings.js --write on a fresh copy whose outputs are reset to the snapshot (T1)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-rings.self_test_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-rings.js --self-test, recorded by anchor-build into docs/anchor/captures/A3-U1.tools.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-rings.check_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-rings.js --check: 0 iff every key it prints holds, two runs are byte-identical and every moved row sits at its convention point; it prints exactly anchor.unmoved_changed, anchor.offring_unlisted, anchor.exception_without_reason, anchor.shared_ring, alias.unresolved and summarch.old_literal_pair_count, never anchor.moved_ring_dist_max or summarch.twin_offset_max; recorded by anchor-build into docs/anchor/captures/A3-U1.tools.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "plan_shas.trio_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "trio entries (Tamaron, Sokundo, Kanae) whose plan sha differs from Anchor 3-before; node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3-U1-before.anchor.json",
+      "finding": "AN6"
+    },
+    {
+      "key": "plan_shas.unexpected_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "entries outside the moved anchors and their twins whose plan sha differs from Anchor 3-before; node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3-U1-before.anchor.json",
+      "finding": "AN3"
+    }
+  ]
+}
