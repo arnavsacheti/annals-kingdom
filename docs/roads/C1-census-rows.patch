@@ -1,22 +1,11 @@
-From 712390f9cd4ec8083f4bec5b8108fb7bfb22f8a9 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Mon, 28 Dec 2026 05:53:11 +0000
-Subject: [PATCH] Census C1: tools/census-rows.js (held; lands with C2 after
- Anchor 3)
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01Ws4jN2i8fCdDNQoCEhxZwz
+Census C1: tools/census-rows.js (held; lands with C2 after Anchor 3). Amended 2026-12-29: Anchor 3 markers are compared per glyph (rulings.json overrides.AN4 clause 2).
 ---
- tools/census-rows.js | 174 +++++++++++++++++++++++++++++++++++++++++++
- 1 file changed, 174 insertions(+)
- create mode 100644 tools/census-rows.js
-
 diff --git a/tools/census-rows.js b/tools/census-rows.js
 new file mode 100644
-index 0000000..3bd393e
+index 0000000..afe1f68
 --- /dev/null
 +++ b/tools/census-rows.js
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,181 @@
 +#!/usr/bin/env node
 +// census-rows.js: writes the census second pass's marker rows (docs/roads/plan.md §1, §4 C1).
 +// Input docs/roads/{census,rings}.json; the only file it changes is maps-site/data/maps_markers.json.
@@ -58,19 +47,25 @@ index 0000000..3bd393e
 +    return S.filter(m => off(m, g) <= 3).sort((a, b) => off(a, g) - off(b, g))[0] || named(r)
 +  }
 +
-+  const dx = [], dy = []
-+  for (const r of census.rings) {
-+    if (r.marker_act !== 'matched' || r.kind !== 'ring') continue
-+    const g = ringOf(r), m = rowMarker(r)
-+    if (m && off(m, g) <= 3) { dx.push(m.x - g.x); dy.push(m.y - g.y) }
++  // marker points are per glyph (rulings.json overrides.AN4 clause 2): ○ rows set the census point, ◉ rows their own
++  const pointOf = kind => {
++    const dx = [], dy = []
++    for (const r of census.rings) {
++      if (r.marker_act !== 'matched' || r.kind !== kind) continue
++      const g = ringOf(r), m = rowMarker(r)
++      if (m && off(m, g) <= 3) { dx.push(m.x - g.x); dy.push(m.y - g.y) }
++    }
++    return {n: dx.length, offset: dx.length ? [r2(median(dx)), r2(median(dy))] : null}
 +  }
-+  need(dx.length, 'no matched ring row has a marker within 3 px: no convention point')
-+  const offset = [r2(median(dx)), r2(median(dy))]
++  const single = pointOf('ring'), double = pointOf('double')
++  need(single.n, 'no matched ring row has a marker within 3 px: no convention point')
++  const offset = single.offset
 +
 +  const vsA3 = {}
 +  for (const r of census.rings.filter(r => r.marker_owner === 'a3')) {
-+    const g = ringOf(r), m = named(r)
-+    vsA3[r.name] = m ? [r2(m.x - g.x - offset[0]), r2(m.y - g.y - offset[1])] : null
++    const g = ringOf(r), m = named(r), o = r.kind === 'double' ? double.offset : offset
++    need(o, r.ring + ': no matched double-ring row has a marker within 3 px: no ◉ point for ' + r.name)
++    vsA3[r.name] = m ? [r2(m.x - g.x - o[0]), r2(m.y - g.y - o[1])] : null
 +  }
 +
 +  const added = []
@@ -96,9 +91,10 @@ index 0000000..3bd393e
 +  return {
 +    text: format(markers.concat(added)),
 +    convention: {
-+      convention_source: 'per-axis median of (marker - ring) over ' + dx.length + ' matched single-ring rows of ' + CENSUS + ' with a marker within 3 px',
++      convention_source: 'per-axis median of (marker - ring) over ' + single.n + ' matched single-ring rows of ' + CENSUS + ' with a marker within 3 px',
 +      convention_offset: offset,
-+      convention_vs_a3_markers: vsA3
++      convention_vs_a3_markers: vsA3,
++      convention_offset_double: double.offset
 +    }
 +  }
 +}
@@ -130,16 +126,16 @@ index 0000000..3bd393e
 +function fixture() {
 +  const ring = (id, x, y, kind) => ({id, x, y, kind: kind || 'ring'})
 +  const rings = [ring('r1', 100.02, 50), ring('r2', 200.01, 60.02), ring('r3', 300, 70.99), ring('r4', 400.97, 80), ring('r5', 500, 90),
-+    ring('r6', 600, 95, 'double'), ring('r7', 700, 40)]
++    ring('r6', 600, 95, 'double'), ring('r7', 700, 40), ring('r8', 800, 30, 'double')]
 +  const row = (id, name, marker_act, marker_owner, set_mag, minor) =>
 +    ({ring: id, name, kind: rings.find(g => g.id === id).kind, marker_act, marker_owner: marker_owner || 'census', set_mag: !!set_mag, minor: !!minor})
 +  const census = {
 +    renames: {'Old Town': 'New Town'}, rings_sha256: sha(JSON.stringify(rings)),
 +    rings: [row('r1', 'Ash', 'matched'), row('r2', 'Bel', 'matched'), row('r3', 'Cor', 'add', 'census', false, true),
-+      row('r4', 'New Town', 'marker-for-anchor'), row('r5', 'Dun', 'none', 'a3c'), row('r6', 'Elm', 'matched', 'a3', true), row('r7', 'Fen', 'matched', 'a3')]
++      row('r4', 'New Town', 'marker-for-anchor'), row('r5', 'Dun', 'none', 'a3c'), row('r6', 'Elm', 'matched', 'a3', true), row('r7', 'Fen', 'matched', 'a3'), row('r8', 'Gyr', 'matched')]
 +  }
 +  const m = (name, x, y, extra) => ({type: 'Settlements', x, y, name, ...extra})
-+  const markers = [m('Ash', 99, 50), m('Bel', 199, 60), m('Elm', 640, 95), m('Fen', 712, 42, {minor: true}), m('Dun', 560, 90)]
++  const markers = [m('Ash', 99, 50), m('Bel', 199, 60), m('Elm', 640, 95), m('Fen', 712, 42, {minor: true}), m('Dun', 560, 90), m('Gyr', 800, 32)]
 +  return {census, rings, markers, anchors: {'Old Town': {}}}
 +}
 +
@@ -152,8 +148,8 @@ index 0000000..3bd393e
 +  check('add row', JSON.stringify(by('Cor')) === '{"type":"Settlements","x":299,"y":71,"name":"Cor","minor":true}')
 +  check('marker for anchor under the current key', JSON.stringify(by('Old Town')) === '{"type":"Settlements","x":400,"y":80,"name":"Old Town"}' && !by('New Town'))
 +  check('set_mag adds mag only', JSON.stringify(by('Elm')) === '{"type":"Settlements","x":640,"y":95,"name":"Elm","mag":true}')
-+  check('other rows untouched', got.length === 7 && f.markers.every((q, i) => q.name === 'Elm' || JSON.stringify(got[i]) === JSON.stringify(q)))
-+  check('vs a3', JSON.stringify(out.convention.convention_vs_a3_markers) === '{"Elm":[41.01,0.01],"Fen":[13.01,2.01]}')
++  check('other rows untouched', got.length === 8 && f.markers.every((q, i) => q.name === 'Elm' || JSON.stringify(got[i]) === JSON.stringify(q)))
++  check('vs a3', JSON.stringify(out.convention.convention_vs_a3_markers) === '{"Elm":[40,-2],"Fen":[13.01,2.01]}' && JSON.stringify(out.convention.convention_offset_double) === '[0,2]')
 +  check('idempotent', plan(f.census, f.rings, out.text, f.anchors).text === out.text)
 +  check('refuses a missing anchor', throws(() => plan(f.census, f.rings, text, {})))
 +  check('refuses stale rings', throws(() => plan(f.census, f.rings.slice(1), text, f.anchors)))
@@ -191,6 +187,3 @@ index 0000000..3bd393e
 +  process.exitCode = 2
 +} else if (mode === '--self-test') selfTest()
 +else try { run(mode) } catch (e) { process.stderr.write('census-rows: ' + e.message + '\n'); process.exitCode = 1 }
--- 
-2.43.0
-

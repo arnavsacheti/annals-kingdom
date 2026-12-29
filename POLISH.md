@@ -1114,9 +1114,10 @@ Agents never run git.
     and deletes Ūmak-nūs-Ion (a duplicate on Iimak-nūs-Ion's lettering). By owner answer `census_towns` the 18 added
     towns are full towns, and their anchors land in Anchor 3c: Ernbury, Ūgdon, Herītor, Mūmakon, Tōron, Hauk, Tolēmi, Therel, Nīs, Rhelbe, Guzhub, Tasta, Nhandar, Hemer, Krot, Auloron, Mānūs, Rābamīth.
   - Central note 2026-12-29 (rulings.json overrides.AN4, clause 2): Settlements marker points are per glyph (○ ring + (−1, 0),
-    ◉ ring + (0, +2)). Before C2, amend C1 (`docs/roads/units.json` text and the held `docs/roads/C1-census-rows.patch`)
-    so `convention_vs_a3_markers` compares each Anchor 3 marker against its own glyph's point; against the ○ census point
-    Drāmūz's ◉ marker (1335,1735) reads (+0.55, +2.26) and C2 would stop.
+    ◉ ring + (0, +2)). C1 amended the same day (`docs/roads/units.json` text and the held `docs/roads/C1-census-rows.patch`):
+    `convention_vs_a3_markers` compares each Anchor 3 marker against its own glyph's point (new stderr field
+    `convention_offset_double`, [0,2] over the matched ◉ rows). On the Anchor 3 reference tree it reads Paga (−0.04, −0.03)
+    and Drāmūz (−0.45, +0.26), so C2 no longer stops on them; the ○ point stays (−1, 0), equal to roads-check's.
     The ◉ question above is not census data work: it is deferred to "Census later · ◉ majors reveal a tier
     before lesser towns" (directly below Anchor 9r, owner-gated).
 - [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
