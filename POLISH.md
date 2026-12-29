@@ -1571,7 +1571,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
     darker than both neighbours); the SV1 focus lands on its expected pixel ±1; the `simDays(400)`
     fingerprint is unchanged with and without an export; the STREET-block greps stay clean and only
     declared hook lines change; zero console errors on `#s=epeshu` and `#s=tamar1374`.
-- [ ] **Anchor 7t · The chart tracer (tool, offline data)** — `tools/anchor-trace.js`: trace the DM
+- [x] **Anchor 7t · The chart tracer (tool, offline data)** — `tools/anchor-trace.js`: trace the DM
   charts of Epēshu and Summarch (no generator sources exist) into class polygons at three LODs,
   badges masked by the central, hand-reviewed `docs/anchor/data/trace-masks.json` (read only; its sha
   in the expected output), chunked on a 512 chart-px grid, POI footprints under the badges; offline data under `docs/anchor/trace/` and `docs/anchor/geom/dm.json`. Floating: any
@@ -1579,6 +1579,13 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   the budget's mosaic sha (or a recorded per-decoder value), building counts within ±2 %, class
   fractions within ±1 pt; `iouVsTracedMask` targets met with raw-mask floors for building and water;
   28/28 POI footprints; no app file written. **Prerequisites** Anchor 1a. Must land before Anchor 8.
+  Done 2026-12-29 (anchor-build run wf_cc9bfc0e-9b9: A7t-U1 passed, 4 attempts, resumed once on the central
+  POI ruling in README §7): tracer check and self-test exit 0, two check runs identical, no stale outputs;
+  decode mosaic sha matches, building count delta 0, class fractions within 0.04 pt; building IoU vs traced
+  mask 0.974 (Epēshu dp0.5), 0.886 (Epēshu dp1), 0.963 (Summarch dp1); coast water 0.987; Summarch walls
+  0.963; zero building pixels inside badge discs; 28/28 POI footprints, of which 2 are buildings (Summarch 2
+  Regimens Magor, rim 73/360; 5 The Seat, rim 200/360) and 26 badge-disc sites. Offline data only
+  (`docs/anchor/trace/`, 434 chunk files, 8.9 MB; not served).
 - [ ] **Anchor 7a · Measure the drawn band on the final generator (tool)** — on the final generator:
   `geom-canon.json` with golden vectors; recorder parity; the geometry census for all N towns
   (`town-set@7a.json`; N = 153 from `town-set@3c`, 459 rows) at three LODs with POI footprints; `budget.json` per-town rows; an
