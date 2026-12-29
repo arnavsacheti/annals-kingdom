@@ -844,7 +844,9 @@
       linear-gradient(currentColor,currentColor) 0 5px/100% 2px no-repeat,
       linear-gradient(currentColor,currentColor) 0 10px/100% 2px no-repeat;}
   #panel .sheet-handle::before{width:40px;height:5px;margin:-2.5px 0 0 -20px;border-radius:3px;background:var(--line2);}
-  @media (max-width:640px), (pointer:coarse) and (max-height:500px){
+  /* the drawer is in force on every coarse pointer too (filigree R18, S-s04-17: the TD query); the card's
+     sheet below stays under the phone query */
+  @media (max-width:640px), (pointer:coarse){
     header{flex-wrap:nowrap;gap:8px;height:calc(50px + env(safe-area-inset-top));overflow:hidden;
       padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));}
     header h1{flex:1 1 auto;min-width:0;font-size:16px;line-height:21px;white-space:nowrap;overflow:hidden;
@@ -863,7 +865,7 @@
     #tbar .leaflet-control-zoom a+a{border-left:1px solid var(--line2);}
     #tbar .leaflet-control-layers-toggle{display:block;flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line2);
       border-radius:6px;background:var(--panel) url(vendor/leaflet@1.9.4/dist/images/layers-2x.png) no-repeat 50% 50%/26px 26px;}
-    .sheet-handle{display:block;flex:0 0 auto;}
+    #tbar>.sheet-handle{display:block;flex:0 0 auto;}
     #tbar>.sheet-handle{width:48px;height:48px;border:1px solid var(--line2);border-radius:8px;background:var(--parch2);}
     #tdrawer{display:none;overflow:hidden auto;overscroll-behavior:contain;
       padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
@@ -895,7 +897,10 @@
     #tdrawer .td-row[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#f5ecd6;}
     #app:has(#map.chart-mode) :is(#tdrawer .era-ctrl,#tdrawer .jrn-ctrl,#tdrawer .leaflet-control-layers,#tdrawer .dock,
       #tbar .leaflet-control-layers-toggle){display:none!important;}
+  }
+  @media (max-width:640px), (pointer:coarse) and (max-height:500px){
     /* the card is the sheet while it is open: peek shows its kind, name and first action in the thumb's reach */
+    #panel>.sheet-handle{display:block;flex:0 0 auto;}
     #panel{position:fixed;z-index:1100;max-width:none;}
     #panel>.sheet-handle{align-self:center;width:96px;height:48px;border:0;background:none;}
     #panel .sheet-handle::before{top:12px;}
@@ -919,12 +924,15 @@
     #panel[data-sheet-stop=peek] .co-line.peek-act .co-link{font-size:15px;margin-right:24px;}
     .panel-open .leaflet-top.leaflet-left,.panel-open .leaflet-bottom.leaflet-left{margin-left:0;}
   }
-  @media (max-width:640px){
+  /* the thumb bar and its sheet: an upright phone, and a coarse tablet taller than a turned phone */
+  @media (max-width:640px), (pointer:coarse) and (min-width:641px) and (min-height:501px){
     #tbar{height:calc(60px + env(safe-area-inset-bottom));border-top:2px solid var(--line2);box-shadow:0 -2px 8px rgba(44,36,24,.2);
       padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));}
     #tdrawer{position:absolute;left:0;right:0;bottom:100%;border-top:2px solid var(--line2);border-radius:14px 14px 0 0;}
     #tdrawer[data-sheet-stop=half]{height:min(46vh,100vh - 110px);height:min(46dvh,100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
     #tdrawer[data-sheet-stop=full]{height:calc(100vh - 110px);height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+  }
+  @media (max-width:640px){
     #panel[data-sheet-stop=peek]{height:auto;max-height:calc(140px + env(safe-area-inset-bottom));}
     #panel[data-sheet-stop=full]{height:calc(100% - 50px - env(safe-area-inset-top));}
     #stage.panel-open #jbar{bottom:calc(var(--card-rise,0px) + 10px);}
@@ -957,6 +965,20 @@
     .sug{box-sizing:border-box;min-height:44px;padding-top:12px;padding-bottom:12px;}
     #suggest,#tbar #suggest{max-height:min(280px,var(--sug-room,50vh));}
   }
+  /* ---- the table map (filigree): its ink tokens, day on :root and night under the night theme (S-s05-01);
+     bone_paper only records the print's land for contrast sums and is never painted (S-s05-02) ---- */
+  :root{--fg-bone_paper:#c2ad7b;--fg-label_ink:#2c2418;--fg-road_casing:#efe6cf;--fg-mark_ink:#3d2f1c;
+    --fg-rust_road:#7e2f1c;--fg-ocher_arterial:#a46a14;--fg-rose_brown_block:#95594f;--fg-contour_hair:#7a6248;
+    --fg-wet_blue_water:#2f5668;--fg-path_brown:#5c4024;--fg-notice_red:#8e1f14;}
+  body[data-theme="night"]{--fg-bone_paper:#404b67;--fg-label_ink:#e8ecf3;--fg-road_casing:#0b1424;--fg-mark_ink:#eadfbf;
+    --fg-rust_road:#f0a27c;--fg-ocher_arterial:#a46a14;--fg-rose_brown_block:#95594f;--fg-contour_hair:#b9a98c;
+    --fg-wet_blue_water:#9fcfe0;--fg-path_brown:#d9bd90;--fg-notice_red:#ffb09a;}
+  /* a threshold group sits inside its pane as Leaflet's own children of a pane do */
+  .fil-g,.fil-g>svg,.fil-g>canvas{position:absolute;left:0;top:0;}
+  .fil-g>svg path{pointer-events:none;}
+  .fil-g>svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto;}
+  .chart-mode [class*="leaflet-pFil"]{display:none!important;}
+  #map.fil-win .uncharted-grain,#map.fil-win .uncharted-mark{display:none!important;}
 </style>
 </head>
 <body>
@@ -1152,11 +1174,14 @@ function swOn(){
   // it. Each node remembers its home and goes back when the query stops matching. The bar is
   // laid out before the map is made, so the fit zoom reads the chart's own height.
   var PHONE=window.matchMedia?matchMedia('(max-width:640px), (pointer:coarse) and (max-height:500px)'):{matches:false},
-      SIDE=window.matchMedia?matchMedia('(min-width:641px) and (pointer:coarse) and (max-height:500px)'):{matches:false};
+      SIDE=window.matchMedia?matchMedia('(min-width:641px) and (pointer:coarse) and (max-height:500px)'):{matches:false},
+      // the drawer itself is in force wherever PHONE is, and on every coarse pointer (filigree R18, S-s04-17);
+      // the card's sheet stays under PHONE
+      TD=window.matchMedia?matchMedia('(max-width:640px), (pointer:coarse)'):{matches:false};
   var tbar=document.getElementById('tbar'), tdrawer=document.getElementById('tdrawer'),
       tdHandle=document.getElementById('tdHandle'), TDMOVE=[];
   function tdPlace(x){
-    var on=PHONE.matches, n=x.node;
+    var on=TD.matches, n=x.node;
     if(on&&n.parentNode!==x.to){x.home=n.parentNode;x.next=n.nextSibling;x.first=!n.previousSibling;
       x.to.insertBefore(n,x.before||null);}
     else if(!on&&x.home&&n.parentNode===x.to)
@@ -1483,7 +1508,8 @@ function swOn(){
     if(act)(act.parentNode===panelBody?act:act.parentNode).classList.add('peek-act');   // what a phone's peek keeps
     panel.classList.add('open'); stage.classList.add('panel-open');
     panel.setAttribute('aria-hidden','false');
-    if(PHONE.matches){if(!was)cardStop('peek');drawerStop('peek');}   // a card opens at peek, the table sheet goes down
+    if(PHONE.matches&&!was)cardStop('peek');   // a card opens at peek, the table sheet goes down
+    if(TD.matches)drawerStop('peek');
     jbarRide();
   }
   // ---- standard sheets (phones): peek, half, full; no scrim, so the chart pans at peek. The open
@@ -1497,7 +1523,7 @@ function swOn(){
     tdrawer.setAttribute('data-sheet-stop',k); tdHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
     if(k!=='peek'&&(!was||was==='peek'))tdrawer.scrollTop=0;
     if(k==='peek'&&lcOpen){lcOpen=false;if(layersCtrl)layersCtrl.collapse();}
-    if(k!=='peek'&&PHONE.matches)tdRows();
+    if(k!=='peek'&&TD.matches)tdRows();
   }
   function cardStop(k){
     panel.setAttribute('data-sheet-stop',k); panelHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
@@ -1536,17 +1562,17 @@ function swOn(){
   }
   if(PHONE.matches)tdMode(true);
   function tdAll(){   // back home in reverse, so nodes that left one parent together keep their order
-    var on=PHONE.matches;(on?TDMOVE:TDMOVE.slice().reverse()).forEach(tdPlace);tdMode(on);}
-  if(PHONE.addEventListener)PHONE.addEventListener('change',tdAll);else if(PHONE.addListener)PHONE.addListener(tdAll);
-  document.getElementById('search').addEventListener('focus',function(){if(PHONE.matches)drawerStop('peek');});
-  map.on('click',function(){if(PHONE.matches)drawerStop('peek');});
+    var on=TD.matches;(on?TDMOVE:TDMOVE.slice().reverse()).forEach(tdPlace);tdMode(PHONE.matches);}
+  [PHONE,TD].forEach(function(q){if(q.addEventListener)q.addEventListener('change',tdAll);else if(q.addListener)q.addListener(tdAll);});
+  document.getElementById('search').addEventListener('focus',function(){if(TD.matches)drawerStop('peek');});
+  map.on('click',function(){if(TD.matches)drawerStop('peek');});
   function tdControls(){   // after the era, layers, journey and Company controls exist
     var tools=document.getElementById('tdTools');
     tdAdd(document.querySelector('#map .era-ctrl'),tools);
     tdAdd(document.querySelector('#map .jrn-ctrl'),tools);
     tdAdd(document.querySelector('#map .dock'),tools);
     var jc=document.querySelector('.jrn-ctrl');
-    if(jc)jc.addEventListener('click',function(){if(PHONE.matches)drawerStop('peek');});
+    if(jc)jc.addEventListener('click',function(){if(TD.matches)drawerStop('peek');});
     if(!layersCtrl)return;
     var lc=layersCtrl.getContainer(), lk=layersCtrl._layersLink,
         hov={mouseenter:layersCtrl._expandSafely,mouseleave:layersCtrl.collapse};
@@ -1556,7 +1582,7 @@ function swOn(){
       if(on)lk.setAttribute('aria-label','Layers of the chart');else lk.removeAttribute('aria-label');});
     // the layers mark opens the sheet on the list; folding the list lets the sheet down again
     new MutationObserver(function(){
-      if(!PHONE.matches)return;
+      if(!TD.matches)return;
       var open=lc.classList.contains('leaflet-control-layers-expanded');
       if(open&&!lcOpen){lcOpen=true;
         drawerStop(SIDE.matches?'half':'full');tdrawer.scrollTop=tdLayers.offsetTop-8;}
@@ -1689,9 +1715,706 @@ function swOn(){
     jbarRide();
     stopJourney();
     if(CHART.on)setHash('#chart='+encodeURIComponent(CHART.name));
-    else history.replaceState(null,'',location.pathname+location.search);
+    else filWrite('');
   }
-  function setHash(h){history.replaceState(null,'',location.pathname+location.search+h);}
+  function setHash(h){history.replaceState(null,'',location.pathname+location.search+filHash(h));}
+
+  /* FILIGREE */
+  // The table map (docs/filigree, 2026-12-29): one switch, off by default, with its own hash key.
+  // While it is off nothing of it exists: no pane, no fil- element, no request, no zoom work; the
+  // row "❦ The table map" is its only trace. Every drawn feature is entered in FIL.feats with its
+  // class and pane, so ATLAS.filigree counts only what a reader can see (pane opacity > 0.5, in view).
+  var FIL_DEFAULT={fine:false,coarse:false};   // the owner flips these after Job 4: fine first; coarse only after the 390x664@3 phone checks
+  var FIL_CLASSES=['relief_shade','contour_hair','coast_edge','river_line','river_fork','cover_wash',
+    'principal_peak','spot_height','landform_name','town_name','town_shield','homestead','road_rust','reserve_wash',
+    'city_tone','built_grain','park_void','arterial','fog_wash','block_label','rest_pin',
+    'old_survey','structure','caravan_halt','blazed_path','muster_day','shut_way'];
+  var FIL_ENTITY=/^(journey|chart|poi|company|faction|place)$/,
+      FIL_STATE=['filigree','sheet','at','era','layers','compare','notices'];   // the composer's key order
+  var FIL={on:false,
+    def:!!FIL_DEFAULT[window.matchMedia&&matchMedia('(pointer:coarse)').matches?'coarse':'fine'],   // read once per load
+    feats:[],     // {cls,pane,x0,y0,x1,y1 | x,y, text?, rank?, vis?()} in atlas px
+    subs:[],      // fn(on): every switch, on and off; the first on is where lazy data starts
+    kids:[],      // fn(box): builds child rows into the box while the switch is on
+    writers:{},   // key -> fn() giving the canonical value (null: not written) while the switch is on
+    row:null, box:null, kidBox:null};
+  // a hash as parts: '#a=1&b' -> [{k:'a',v:'1',raw:'a=1'},{k:'b',v:null,raw:'b'}]; a part splits at its first '='
+  function filParts(h){
+    h=String(h==null?location.hash:h).replace(/^#/,'');
+    return h.split('&').filter(function(s){return s!=='';}).map(function(s){var i=s.indexOf('=');
+      return {k:i<0?s:s.slice(0,i),v:i<0?null:s.slice(i+1),raw:s};});
+  }
+  function filEntity(h){return filParts(h).some(function(x){return FIL_ENTITY.test(x.k);});}
+  // the tail every write keeps: filigree when it differs from the device default; then, while on, the
+  // state keys in canonical order and the unknown keys after them; while off, the dormant and unknown
+  // keys exactly as the hash held them. Entity keys and view belong to the head and are never tail.
+  function filTail(){
+    var rest=filParts().filter(function(x){return x.k!=='view'&&x.k!=='filigree'&&!FIL_ENTITY.test(x.k);}), out=[];
+    if(FIL.on!==FIL.def)out.push('filigree='+(FIL.on?'1':'0'));
+    if(!FIL.on){rest.forEach(function(x){out.push(x.raw);});return out.join('&');}
+    FIL_STATE.slice(1).forEach(function(k){
+      var w=FIL.writers[k], held=rest.filter(function(x){return x.k===k;})[0], v;
+      if(w){v=w();if(v!=null&&v!=='')out.push(k+'='+v);}
+      else if(held)out.push(held.raw);
+    });
+    rest.forEach(function(x){if(FIL_STATE.indexOf(x.k)<0)out.push(x.raw);});
+    return out.join('&');
+  }
+  function filHash(h){var t=filTail();h=h||'';return h?h+(t?'&'+t:''):(t?'#'+t:'');}
+  function filWrite(h){history.replaceState(null,'',location.pathname+location.search+filHash(h));}
+  function filHead(){
+    var p=filParts().filter(function(x){return x.k==='view'||FIL_ENTITY.test(x.k);});
+    return p.length?'#'+p.map(function(x){return x.raw;}).join('&'):'';
+  }
+  function filSet(on,write){
+    on=!!on;
+    if(on!==FIL.on){
+      FIL.on=on;
+      if(FIL.box)FIL.box.checked=on;
+      filKids(on);
+      FIL.subs.forEach(function(f){f(on);});
+    }
+    if(write)filWrite(filHead());
+  }
+  // handleHash's state pass: the filigree key, read anchored as a whole part and applied as a diff
+  function filState(){
+    var x=filParts().filter(function(p){return p.k==='filigree';})[0];
+    filSet(x&&x.v==='1'?true:x&&x.v==='0'?false:FIL.def,false);
+  }
+  function filKids(on){
+    if(!FIL.row)return;
+    if(on&&!FIL.kidBox){FIL.kidBox=L.DomUtil.create('div','fil-rows',FIL.row);
+      FIL.kids.forEach(function(f){f(FIL.kidBox);});}
+    else if(!on&&FIL.kidBox){L.DomUtil.remove(FIL.kidBox);FIL.kidBox=null;}
+  }
+  // the row, after the shipped rows of the layers list (so in #tdLayers wherever the drawer holds the list)
+  function filRow(){
+    if(FIL.row||!layersCtrl)return;
+    var list=layersCtrl.getContainer().querySelector('.leaflet-control-layers-list');
+    if(!list)return;
+    var ov=list.querySelector('.leaflet-control-layers-overlays'), at=ov?ov.nextSibling:null,
+        sep=L.DomUtil.create('div','leaflet-control-layers-separator'), row=L.DomUtil.create('div','tablemap-row'),
+        lab=L.DomUtil.create('label','',row), sp=L.DomUtil.create('span','',lab),
+        box=L.DomUtil.create('input','leaflet-control-layers-selector',sp), nm=L.DomUtil.create('span','',sp);
+    box.type='checkbox'; box.checked=FIL.on; nm.textContent=' ❦ The table map';
+    box.addEventListener('change',function(){filSet(box.checked,true);});
+    list.insertBefore(sep,at); list.insertBefore(row,at);
+    FIL.row=row; FIL.box=box;
+    if(FIL.on)filKids(true);
+  }
+  // features: enter, drop, and what a reader sees of them
+  function filFeat(f){
+    if(f.x0==null){f.x0=f.x1=f.x;f.y0=f.y1=f.y;}
+    if(f.x==null){f.x=(f.x0+f.x1)/2;f.y=(f.y0+f.y1)/2;}
+    FIL.feats.push(f);return f;
+  }
+  function filDrop(test){
+    FIL.feats=FIL.feats.filter(function(f){return typeof test==='string'?f.cls!==test:!test(f);});
+  }
+  function filOpacity(name){
+    var el=map.getPane(name), top=map.getContainer(), o=1;
+    if(!el||!top.contains(el))return 0;
+    for(;el&&el!==top;el=el.parentNode){var cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden')return 0;o*=+cs.opacity;}
+    return o;
+  }
+  function filInView(){
+    var b=map.getBounds(), a=map.project(b.getNorthWest(),NZ), c=map.project(b.getSouthEast(),NZ);
+    return [a.x,a.y,c.x,c.y];
+  }
+  function filSeen(bbox){
+    if(!FIL.on)return [];
+    var v=filInView(), b=bbox&&bbox.length===4?bbox:v, op={};
+    function meet(f,r){return f.x0<=r[2]&&f.x1>=r[0]&&f.y0<=r[3]&&f.y1>=r[1];}
+    return FIL.feats.filter(function(f){
+      if(FIL_CLASSES.indexOf(f.cls)<0||!meet(f,v)||!meet(f,b))return false;
+      if(!(f.pane in op))op[f.pane]=filOpacity(f.pane);
+      return op[f.pane]>0.5&&(!f.vis||!!f.vis());
+    });
+  }
+  // the one window the tests look through (sheet-spec /hook)
+  FIL.hook={get on(){return FIL.on;}, classes:FIL_CLASSES.slice(), version:'filigree/1 U00 2026-12-29',
+    count:function(bbox){var n={};FIL_CLASSES.forEach(function(c){n[c]=0;});
+      filSeen(bbox).forEach(function(f){n[f.cls]++;});return n;},
+    names:function(bbox){return filSeen(bbox).filter(function(f){return f.text;}).map(function(f){
+      return {text:f.text,class:f.cls,rank:f.rank==null?null:f.rank,x:f.x,y:f.y};});},
+    // sparse(true) is the switch off, sparse(false) the switch on; either way it answers whether the view is sparse
+    sparse:function(b){if(typeof b==='boolean')filSet(!b,true);return !FIL.on;}};
+
+  // ---- the sheet engine (U05, 2026-12-29): four sheets, the pane table, presence on the settled zoom, the appear ease,
+  // the ink tokens and the washes coloured in the page from baked weight masks ----
+  // A sheet is a zoom band over one ground, and exists only inside the DEM window. Every edge is an absolute zoom:
+  // none comes from fitZoom, TIER_CEIL, relZoom, a tier class, the pointer or the window size (S-s01-01).
+  var Z_FIL_VALLEY=6, FIL_WIN=[1060,1240,1860,2040], FIL_EDGE=0.01;   // an edge is reached from 0.01 below, as tierFor reads it
+  var FIL_SHEETS={
+    country:{z:0,q:'where is the coast, the river, the one town?',
+      no:'spot_height landform_name contour_hair river_fork blazed_path caravan_halt town_name homestead structure cover_wash reserve_wash city_tone built_grain park_void arterial fog_wash block_label rest_pin shut_way'},
+    region:{z:Z_TIER_C,q:'which valley do we commit to?',
+      no:'contour_hair river_fork blazed_path homestead structure cover_wash city_tone built_grain park_void arterial fog_wash block_label rest_pin'},
+    valley:{z:Z_FIL_VALLEY,q:'what is around us?',no:'built_grain park_void arterial block_label rest_pin'},
+    city:{z:Z_TIER_D,q:'where are the park, the arterial and the fog?',
+      no:'blazed_path caravan_halt town_shield homestead structure cover_wash reserve_wash block_label rest_pin'}};
+  // rank thresholds (S-s02-01) and the rank each class first takes
+  var FIL_RANK_Z=[null,0,Z_TIER_B,Z_TIER_C,Z_TIER_C+0.5,Z_FIL_VALLEY,Z_FIL_VALLEY+0.5,Z_TIER_D,Z_TIER_D+1,Infinity],
+      FIL_RANK={principal_peak:1,relief_shade:1,coast_edge:1,river_line:1,road_rust:1,town_shield:1,old_survey:2,
+        muster_day:2,shut_way:3,landform_name:3,spot_height:3,town_name:3,caravan_halt:4,reserve_wash:4,contour_hair:5,
+        river_fork:5,blazed_path:5,cover_wash:5,homestead:5,city_tone:5,fog_wash:5,structure:6,built_grain:7,park_void:7,
+        arterial:7,block_label:9,rest_pin:9};
+  // the pane table (S-s04-03, S-s11-13): panes under 470 are paint and take no pointer; pFilCity* lie on the city chart,
+  // which night does not invert, so their ink keeps its day value (S-s05-04)
+  var FIL_PANES={pFilElderInk:401,pFilCover:402,pFilShade:403,pFilLight:404,pFilContour:405,pFilWater:406,pFilRoad:407,
+        pFilReserve:408,pFilHome:409,pFilCityTone:448,pFilCityPool:451,pFilCity:452,pFilFog:460,pFilPath:470,
+        pFilStruct:472,pFilHalt:474,pFilMark:475,pFilName:476,pFilMuster:648,pFilShut:649},
+      FIL_DAYPANE=/^pFilCity/,
+      FIL_TOK=['bone_paper','label_ink','road_casing','mark_ink','rust_road','ocher_arterial','rose_brown_block',
+        'contour_hair','wet_blue_water','path_brown','notice_red'];
+  // /paint: the grounds sampled on sheet one; each wash's sheet-one reference fill and the ground its step is taken
+  // from; the alphas (flat, edge) the wash units lay. Washes never take a palette token (S-s05-03).
+  var FIL_GROUND={land:'#c2ad7b',sea:'#afa77e',chart_wood:'#667755',chart_lawn:'#c3cb98',chart_sea:'#779988',plan_sea:'#7fa3a0'},
+      FIL_WASH={water:['#a3aa8b','sea'],water_pool:['#90916c','sea'],reserve:['#b1ab72','land'],reserve_pool:['#a39762','land'],
+        park:['#667755','chart_wood'],park_pool:['#4e603d','chart_wood'],lawn_pool:['#a7b37f','chart_lawn'],
+        chart_shore_pool:['#5e8072','chart_sea'],plan_shore_pool:['#668a89','plan_sea'],cover_wood:['#a7a06b','land'],
+        cover_tilth:['#cdb97a','land'],cover_meadow:['#bab071','land'],cover_marsh:['#a7a377','land'],
+        cover_sand:['#d7c089','land'],cover_rock:['#afa47f','land'],city_tone:['#c5b180','land'],fog:['#d8c698','land'],
+        relief_shadow:['#a8966c','land'],relief_light:['#dac38a','land']},
+      FIL_ALPHA={water:[0.45,0.75],reserve:[0.55,0.8],park:[0,0.8],chart_shore:[0,0.8],cover:0.5,relief_shadow:0.6,relief_light:0.5};
+  var FILG=[], FIL_RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},
+      FIL_GND={}, FIL_STEP={};
+  FIL.lock=null; FIL.sh={}; FIL.z=null; FIL.night=null; FIL.themes=[]; FIL.washes=[]; FIL.q=[]; FIL.gtry={};
+  function filIn(x,y,b){return x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3];}
+  function filMeet(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
+  function filMargin(v){var dx=(v[2]-v[0])/4,dy=(v[3]-v[1])/4;return [v[0]-dx,v[1]-dy,v[2]+dx,v[3]+dy];}
+  // a painted city: an anchor whose detail chart is a CITY CHART, with its canon plate registered; a seeded plan never is one
+  function filCities(){
+    var out=[];
+    for(var k in CITY_ANCHORS){
+      var d=DETAIL[detailKey(k)], reg=CITYREG[k], a=placedAnchor(k);
+      if(!d||d.label!=='CITY CHART'||!reg||reg.prov!=='canon'||!a||!filIn(a.atlasX,a.atlasY,FIL_WIN))continue;
+      var b=cityBox(a,reg.w,reg.h);
+      out.push({key:k,box:[b.x0,b.y0,b.x1,b.y1],maxZ:cityMaxZ(a,reg.w,reg.h)});
+    }
+    return out;
+  }
+  function filBand(z){return z>=Z_FIL_VALLEY-FIL_EDGE?'valley':z>=Z_TIER_C-FIL_EDGE?'region':'country';}
+  // the sheet at one ground point (S-s01-02); null outside the window (S-s01-16). A held sheet (FIL.lock) rules every
+  // point, except that a held city sheet keeps city rules to the footprint and valley rules around it.
+  function filSheetAt(x,y,z){
+    if(!filIn(x,y,FIL_WIN))return null;
+    var lk=FIL.lock;
+    if(lk&&lk!=='city')return lk;
+    if((lk||z>=Z_TIER_D-FIL_EDGE)&&filCities().some(function(c){return filIn(x,y,c.box);}))return 'city';
+    return lk?'valley':filBand(z);
+  }
+  // the sheets in force over an atlas box: the city sheet where it meets a painted footprint, the band's sheet elsewhere
+  function filSheetsIn(b,z){
+    var s={}, lk=FIL.lock;
+    if(!filMeet(b,FIL_WIN))return s;
+    if(lk&&lk!=='city'){s[lk]=1;return s;}
+    var w=[Math.max(b[0],FIL_WIN[0]),Math.max(b[1],FIL_WIN[1]),Math.min(b[2],FIL_WIN[2]),Math.min(b[3],FIL_WIN[3])],
+        cs=(lk||z>=Z_TIER_D-FIL_EDGE)?filCities().filter(function(c){return filMeet(w,c.box);}):[];
+    if(cs.length)s.city=1;
+    if(!cs.some(function(c){return w[0]>=c.box[0]&&w[1]>=c.box[1]&&w[2]<=c.box[2]&&w[3]<=c.box[3];}))s[lk?'valley':filBand(z)]=1;
+    return s;
+  }
+  // ink drawn over a drawn city chart keeps its day value at night: inside the footprint once the chart shows (S-s05-04)
+  function filDayAt(x,y,z){
+    var k=CITYVIEW.name, reg=k&&CITYREG[k], a=k&&placedAnchor(k);
+    if(!CITYVIEW.overlay||!reg||!a||overlayOpacity(z)<=0)return false;
+    var b=cityBox(a,reg.w,reg.h);
+    return x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1;
+  }
+  function filTok(t,day){return getComputedStyle(day?document.documentElement:document.body).getPropertyValue('--fg-'+t).trim();}
+  function filDay(el){FIL_TOK.forEach(function(t){el.style.setProperty('--fg-'+t,filTok(t,true));});}
+  function filNightNow(){return document.body.getAttribute('data-theme')==='night';}
+
+  // A group is one threshold of one layer in one pane: what arrives, eases and leaves as one (S-s09-05).
+  // o = {cls, pane, rank | z, sheets, name, on(), box, ord, build(g)}: the class's forbidding sheets are struck from
+  // its sheets; build runs at the first arrival, so nothing is made or fetched before the group is wanted.
+  function filGroup(o){
+    var n=FILG.length, g={cls:o.cls,pane:o.pane,name:!!o.name,on:o.on||null,box:o.box||FIL_WIN,build:o.build||null,
+      ord:o.ord!=null?o.ord:n, z:o.z!=null?o.z:FIL_RANK_Z[o.rank||FIL_RANK[o.cls]],
+      sheets:(o.sheets||['country','region','valley','city']).filter(function(s){
+        return FIL_SHEETS[s].no.split(' ').indexOf(o.cls)<0;}),
+      key:o.pane+'/'+n, el:null, at:false, shown:false, layers:[], items:[], cv:null};
+    g.add=function(l){filPaneOf(l,g.key);g.layers.push(l);if(g.at)map.addLayer(l);return l;};
+    // an item is in the page only while it meets the view and a quarter screen round it (S-s09-04)
+    g.item=function(it){if(it.x0==null){it.x0=it.x1=it.x;it.y0=it.y1=it.y;}it.l=null;g.items.push(it);return it;};
+    g.feat=function(f){f.pane=g.key;return filFeat(f);};
+    g.canvas=function(){return g.cv||(g.cv=L.canvas({pane:g.key}));};
+    FILG.push(g);
+    return g;
+  }
+  function filPaneOf(l,k){l.options.pane=k;if(l.eachLayer)l.eachLayer(function(c){filPaneOf(c,k);});}
+  function filPaneMake(n){
+    var p=map.createPane(n);
+    p.style.zIndex=FIL_PANES[n];
+    if(FIL_PANES[n]<470)p.style.pointerEvents='none';
+    if(FIL_DAYPANE.test(n))filDay(p);
+    return p;
+  }
+  function filStill(el){if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel();});}
+  // arriving: on the settle, from opacity 0, 200 ms ease-out; a name starts 50 ms after its ink and ends by 250 ms,
+  // so it is never more opaque than its ink; at once under reduced motion (S-s02-13)
+  function filArrive(g){
+    g.shown=true; filStill(g.el); g.el.style.opacity='';
+    if(!FIL_RM.matches&&g.el.animate)
+      g.el.animate([{opacity:0},{opacity:1}],{duration:200,delay:g.name?50:0,easing:'ease-out',fill:'backwards'});
+  }
+  function filAttach(g){
+    var p=map.getPane(g.pane)||filPaneMake(g.pane), nx=null;
+    if(!g.el){g.el=L.DomUtil.create('div','fil-g');g.el.filOrd=g.ord;}
+    for(var c=p.firstChild;c;c=c.nextSibling)if(c.filOrd>g.ord){nx=c;break;}
+    p.insertBefore(g.el,nx);
+    map._panes[g.key]=g.el; g.at=true;
+    if(g.build){var b=g.build;g.build=null;b(g);}
+    g.layers.forEach(function(l){if(!map.hasLayer(l))map.addLayer(l);});
+    filArrive(g);
+  }
+  // leaving: out of the page with every layer and renderer it holds (S-s04-03)
+  function filDetach(g){
+    var rs=[];
+    g.layers.forEach(function(l){if(map.hasLayer(l))map.removeLayer(l);});
+    g.items.forEach(function(it){if(it.l&&map.hasLayer(it.l))map.removeLayer(it.l);});
+    map.eachLayer(function(l){if(l instanceof L.Renderer&&l.options.pane===g.key)rs.push(l);});
+    rs.forEach(function(l){map.removeLayer(l);});
+    if(map._paneRenderers)delete map._paneRenderers[g.key];
+    filStill(g.el); L.DomUtil.remove(g.el); delete map._panes[g.key];
+    g.at=g.shown=false;
+  }
+  function filPrune(){
+    for(var n in FIL_PANES){var p=map._panes[n];
+      if(p&&!FILG.some(function(g){return g.at&&g.pane===n;})){
+        L.DomUtil.remove(p);delete map._panes[n];if(map._paneRenderers)delete map._paneRenderers[n];}}
+  }
+  function filCull(g,mg){
+    g.items.forEach(function(it){
+      var inn=filMeet([it.x0,it.y0,it.x1+1e-6,it.y1+1e-6],mg);
+      if(inn&&!it.l){it.l=it.make();filPaneOf(it.l,g.key);}
+      if(inn&&!map.hasLayer(it.l))map.addLayer(it.l);
+      else if(!inn&&it.l&&map.hasLayer(it.l))map.removeLayer(it.l);
+    });
+  }
+  // the live zoom: a group whose threshold is now above the zoom hides at once, with no ease (S-s01-06); nothing else
+  // happens in a zoom frame: no element in or out, no size read, no redraw, no fetch (S-s09-05)
+  function filLive(){
+    var z=map.getZoom();
+    for(var i=0;i<FILG.length;i++){var g=FILG[i];
+      if(g.shown&&z<g.z-1e-9){g.shown=false;filStill(g.el);g.el.style.opacity='0';}}
+  }
+  // the settle (zoomend, moveend): the sheets in force, then every group arrives, stays or leaves the page
+  function filSettle(){
+    if(!FIL.on)return;
+    var z=map.getZoom(), v=filInView(), mg=filMargin(v), c=map.project(map.getCenter(),NZ),
+        sh=CHART.on?{}:filSheetsIn(v,z);
+    FIL.z=z; FIL.sh=sh;
+    FILG.forEach(function(g){
+      if(!CHART.on&&z>=g.z-1e-9&&(!g.on||g.on())&&filMeet(g.box,v)&&g.sheets.some(function(s){return sh[s];})){
+        if(!g.at)filAttach(g);else if(!g.shown)filArrive(g);
+        filCull(g,mg);
+        g.layers.forEach(function(l){if(l.filSettle)l.filSettle(z);});
+      }else if(g.at)filDetach(g);
+    });
+    filPrune();
+    // the uncharted grain and its mark give way to the sheets over the window (S-s01-15)
+    map.getContainer().classList.toggle('fil-win',!CHART.on&&filIn(c.x,c.y,FIL_WIN));
+    filBase();
+    filGroundScan(mg);
+  }
+  // the print the washes sample: its tiles' loads bring ground in, and a new era recolours them
+  function filBase(){
+    if(FIL.base===curBase)return;
+    if(FIL.base)FIL.base.off('load',filGroundLoad);
+    FIL.base=curBase; if(curBase)curBase.on('load',filGroundLoad);
+    FIL.washes.forEach(function(w){if(map.hasLayer(w))w.filSettle();});
+  }
+  function filEra(e){if(e.layer===curBase&&FIL.base!==curBase){filBase();filGroundLoad();}}
+  function filThemeWatch(on){
+    if(on&&!FIL.tw&&window.MutationObserver){
+      FIL.night=filNightNow();
+      FIL.tw=new MutationObserver(function(){
+        var n=filNightNow(); if(n===FIL.night)return; FIL.night=n;
+        FIL.themes.forEach(function(f){f(n);});
+        FILG.forEach(function(g){if(g.at)g.layers.forEach(function(l){if(l.filTheme)l.filTheme(n);});});
+      });
+      FIL.tw.observe(document.body,{attributes:true,attributeFilter:['data-theme']});
+    }else if(!on&&FIL.tw){FIL.tw.disconnect();FIL.tw=null;}
+  }
+  // the switch: with it off there is no pane, no listener and no queued work (S-s09-09)
+  FIL.subs.push(function(on){
+    if(on){map.on('zoom',filLive);map.on('zoomend moveend',filSettle);map.on('layeradd',filEra);filThemeWatch(true);filSettle();return;}
+    map.off('zoom',filLive); map.off('zoomend moveend',filSettle); map.off('layeradd',filEra); filThemeWatch(false);
+    FIL.q.length=0; FIL.gtry={};
+    FILG.forEach(function(g){if(g.at)filDetach(g);});
+    filPrune();
+    map.getContainer().classList.remove('fil-win');
+    if(FIL.base){FIL.base.off('load',filGroundLoad);FIL.base=null;}
+  });
+
+  // work handed to idle time in slices of about 1e5 pixels, so no filigree task runs long (S-s09-02)
+  var filIdle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:100});}:function(f){setTimeout(f,16);};
+  function filTask(f,first){if(first)FIL.q.unshift(f);else FIL.q.push(f);if(!FIL.pump){FIL.pump=true;filIdle(filPump);}}
+  function filPump(){
+    var n=0; FIL.pump=false;
+    while(FIL.q.length&&n<1e5)n+=FIL.q.shift()()||1;
+    if(FIL.q.length){FIL.pump=true;filIdle(filPump);}
+  }
+
+  // colour: sRGB <-> CIELAB (D65), and the night tile filter invert(1) brightness(0.92) saturate(0.6) as CSS applies it
+  function filHex(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+  function filLab(c){
+    var l=c.map(function(v){v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);}),
+        f=function(t){return t>216/24389?Math.cbrt(t):(24389/27*t+16)/116;},
+        fx=f((0.4124564*l[0]+0.3575761*l[1]+0.1804375*l[2])/0.95047),
+        fy=f(0.2126729*l[0]+0.7151522*l[1]+0.0721750*l[2]),
+        fz=f((0.0193339*l[0]+0.1191920*l[1]+0.9503041*l[2])/1.08883);
+    return [116*fy-16,500*(fx-fy),200*(fy-fz)];
+  }
+  function filRgb(L){
+    var fy=(L[0]+16)/116, fx=fy+L[1]/500, fz=fy-L[2]/200,
+        g=function(t){var t3=t*t*t;return t3>216/24389?t3:(116*t-16)/(24389/27);},
+        x=g(fx)*0.95047, y=L[0]>8?fy*fy*fy:L[0]/(24389/27), z=g(fz)*1.08883;
+    return [3.2404542*x-1.5371385*y-0.4985314*z,-0.9692660*x+1.8760108*y+0.0415560*z,0.0556434*x-0.2040259*y+1.0572252*z]
+      .map(function(v){v=v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;return Math.round(255*Math.max(0,Math.min(1,v)));});
+  }
+  function filNight(c){
+    var r=(255-c[0])*0.92, g=(255-c[1])*0.92, b=(255-c[2])*0.92;
+    return [0.6852*r+0.286*g+0.0288*b,0.0852*r+0.886*g+0.0288*b,0.0852*r+0.286*g+0.6288*b]
+      .map(function(v){return Math.round(Math.max(0,Math.min(255,v)));});
+  }
+  // a wash fill over local ground g: the ground plus the class's fixed CIELAB step from its sheet-one ground; at night
+  // the night-filtered ground plus the same step (S-s11-01, S-s11-14)
+  function filFill(f,g,night){
+    var s=FIL_STEP[f];
+    if(!s){var a=filLab(filHex(FIL_WASH[f][0])),b=filLab(filHex(FIL_GROUND[FIL_WASH[f][1]]));
+      s=FIL_STEP[f]=[a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+    var L0=filLab(night?filNight(g):g);
+    return filRgb([L0[0]+s[0],L0[1]+s[1],L0[2]+s[2]]);
+  }
+  // the print under an atlas box, read as sampleCityMask reads it (ink under luma 110 gives no signal; sea r-b <= 54,
+  // land r-b >= 60), from the base tiles already in the page (no request): each channel's median, or null under 16 px
+  function filGk(b,kind){return b.join(',')+kind+(curBase?curBase._url:'');}
+  function filGroundRead(b,kind){
+    var T=curBase&&curBase._tiles, ts=T&&curBase.getTileSize().x, R=[],G=[],B=[],
+        sc=FIL.sc||(FIL.sc=document.createElement('canvas')), cx=sc.getContext('2d',{willReadFrequently:true});
+    for(var k in T){
+      var t=T[k], im=t.el, s=ts*Math.pow(2,NZ-t.coords.z), tx=t.coords.x*s, ty=t.coords.y*s,
+          x0=Math.max(b[0],tx), y0=Math.max(b[1],ty), x1=Math.min(b[2],tx+s), y1=Math.min(b[3],ty+s);
+      if(s>512||x1<=x0||y1<=y0||!im.complete||!im.naturalWidth)continue;   // under half a sample per atlas px reads no ground
+      var q=im.naturalWidth/s, w=Math.max(1,Math.round(x1-x0)), h=Math.max(1,Math.round(y1-y0));
+      sc.width=w; sc.height=h;
+      cx.drawImage(im,(x0-tx)*q,(y0-ty)*q,(x1-x0)*q,(y1-y0)*q,0,0,w,h);
+      var d=cx.getImageData(0,0,w,h).data;
+      for(var i=0;i<d.length;i+=4){var r=d[i],gg=d[i+1],bb=d[i+2];
+        if(r*0.299+gg*0.587+bb*0.114<110||(kind==='sea'?r-bb>54:r-bb<60))continue;
+        R.push(r);G.push(gg);B.push(bb);}
+    }
+    if(R.length<16)return null;
+    var med=function(a){a.sort(function(p,q2){return p-q2;});return a[a.length>>1];};
+    return [med(R),med(G),med(B)];
+  }
+  // ground for every wash tile meeting the margin that has none yet; a tile whose ground lands is coloured again
+  function filGroundScan(mg){
+    FIL.washes.forEach(function(ly){
+      if(!map.hasLayer(ly))return;
+      ly.filNeed(mg).forEach(function(n){
+        var key=filGk(n[0],n[1]);
+        if(FIL_GND[key]||FIL.gtry[key])return;
+        FIL.gtry[key]=1;
+        filTask(function(){
+          delete FIL.gtry[key];
+          if(FIL_GND[key])return 1;
+          var g=filGroundRead(n[0],n[1]);
+          if(g){FIL_GND[key]=g;FIL.washes.forEach(function(w){if(map.hasLayer(w))w.filRetile(n[0]);});}
+          return (n[0][2]-n[0][0])*(n[0][3]-n[0][1]);
+        });
+      });
+    });
+  }
+  function filGroundLoad(){if(FIL.on)filGroundScan(filMargin(filInView()));}
+  // a decoded image, fetched and decoded once per page whichever wash or scan asks for it (off the main thread where the
+  // browser can)
+  function filImg(u){
+    var c=FIL.img||(FIL.img={});
+    if(!c[u]){var im=new Image();im.src=u;
+      c[u]=(im.decode?im.decode():new Promise(function(ok,no){im.onload=ok;im.onerror=no;})).then(function(){return im;});}
+    return c[u];
+  }
+  // A baked weight mask coloured in the page, once per theme and tile by tile, from the print sampled under each tile
+  // (S-s11-15). o = {src:{1:url,2:url}, with:{name:{1:url,2?:url}}, z2, box, tile, fills:[[fill,pool]...], day,
+  // ground(box,kind), cut() -> atlas boxes left unpainted, alpha(d,i,w,X) -> 0..1 from the mask tile's RGBA d at i,
+  // setting w[0] the pool mix and w[1] the fill's index; X[name] holds each further image resampled onto the same tile
+  // pixels}. The 1x files are the entry; the 2x files are fetched from z2 (default the valley entry). Masks are opaque
+  // PNGs whose weights sit in R, G and B.
+  function filWash(o){
+    var box=o.box||FIL_WIN, T=o.tile||80, nx=Math.ceil((box[2]-box[0])/T), ny=Math.ceil((box[3]-box[1])/T),
+        z2=o.z2!=null?o.z2:Z_FIL_VALLEY, cv=L.DomUtil.create('canvas'), m={}, ws=o.with||{},
+        front={r:0,night:null,used:{},cut:[]}, aim='', job=0,
+        ly=L.svgOverlay(cv,L.latLngBounds(px(box[0],box[1]),px(box[2],box[3])),{interactive:false});
+    cv.width=cv.height=1;
+    function tb(ix,iy){return [box[0]+ix*T,box[1]+iy*T,Math.min(box[2],box[0]+(ix+1)*T),Math.min(box[3],box[1]+(iy+1)*T)];}
+    function gnd(b,kind){
+      var g=o.ground?o.ground(b,kind):(kind==='land'||kind==='sea')&&FIL_GND[filGk(b,kind)];
+      return g?{c:g,s:1}:{c:filHex(FIL_GROUND[kind]),s:0};
+    }
+    // one image of resolution r ('' the mask, else a further image, which falls back to its 1x file): the decoded image,
+    // or null while it loads (the load is started here)
+    function img(k,r){
+      var u=k?ws[k][r]||ws[k][1]:o.src[r], q=k+'|'+r;
+      if(m[q]===undefined){m[q]=null;filImg(u).then(function(im){m[q]=im;go();},function(){m[q]=false;});}
+      return m[q]||null;
+    }
+    function have(r){var ok=!!img('',r);for(var k in ws)ok=!!img(k,r)&&ok;return ok;}
+    // one tile of resolution r into canvas c; notes in used whether every ground under it was sampled
+    function paint(c,r,ix,iy,night,used,cut){
+      var M=m['|'+r], W=M.naturalWidth, H=M.naturalHeight, b=tb(ix,iy), kx=W/(box[2]-box[0]), ky=H/(box[3]-box[1]),
+          x0=Math.round((b[0]-box[0])*kx), y0=Math.round((b[1]-box[1])*ky),
+          w=Math.min(W,Math.round((b[2]-box[0])*kx))-x0, h=Math.min(H,Math.round((b[3]-box[1])*ky))-y0, s=1, X={};
+      if(w<=0||h<=0)return 1;
+      // the mask is read one tile at a time, so no task holds the whole file's pixels
+      var sc=FIL.mc||(FIL.mc=document.createElement('canvas')), sx=sc.getContext('2d',{willReadFrequently:true});
+      sc.width=w; sc.height=h; sx.drawImage(M,x0,y0,w,h,0,0,w,h);
+      for(var k in ws){
+        var E=m[k+'|'+r], ex=E.naturalWidth/W, ey=E.naturalHeight/H,
+            ec=FIL.ec||(FIL.ec=document.createElement('canvas')), ex2=ec.getContext('2d',{willReadFrequently:true});
+        ec.width=w; ec.height=h; ex2.imageSmoothingEnabled=true;
+        ex2.drawImage(E,x0*ex,y0*ey,w*ex,h*ey,0,0,w,h);
+        X[k]=ex2.getImageData(0,0,w,h).data;
+      }
+      var cols=o.fills.map(function(f){var gr=gnd(b,FIL_WASH[f[0]][1]);s&=gr.s;
+            return [filFill(f[0],gr.c,night),filFill(f[1]||f[0],gr.c,night)];}),
+          ctx=c.getContext('2d'), out=ctx.createImageData(w,h), od=out.data, d=sx.getImageData(0,0,w,h).data, wt=[0,0];
+      for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+        var i=(y*w+x)*4, j=i;
+        wt[0]=0;wt[1]=0;
+        var a=o.alpha(d,i,wt,X); if(!(a>0))continue;
+        var cc=cols[wt[1]]||cols[0], t=wt[0];
+        od[j]=cc[0][0]+(cc[1][0]-cc[0][0])*t; od[j+1]=cc[0][1]+(cc[1][1]-cc[0][1])*t; od[j+2]=cc[0][2]+(cc[1][2]-cc[0][2])*t;
+        od[j+3]=255*Math.min(1,a);
+      }
+      ctx.putImageData(out,x0,y0);
+      (cut||[]).forEach(function(q){
+        var a0=Math.max(q[0],b[0]),a1=Math.max(q[1],b[1]),a2=Math.min(q[2],b[2]),a3=Math.min(q[3],b[3]);
+        if(a2>a0&&a3>a1)ctx.clearRect((a0-box[0])*kx,(a1-box[1])*ky,(a2-a0)*kx,(a3-a1)*ky);
+      });
+      used[ix+','+iy]=s;
+      return w*h;
+    }
+    // the whole mask in idle slices into a back canvas; the front is swapped in one go when it is done
+    function full(r,night,cut){
+      var tok=++job, M=m['|'+r], bk=L.DomUtil.create('canvas'), used={};
+      bk.width=M.naturalWidth; bk.height=M.naturalHeight;
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++)(function(ix,iy){
+        filTask(function(){return tok!==job?1:paint(bk,r,ix,iy,night,used,cut);});})(ix,iy);
+      filTask(function(){
+        if(tok!==job)return 1;
+        cv.width=bk.width; cv.height=bk.height; cv.getContext('2d').drawImage(bk,0,0);
+        front={r:r,night:night,used:used,cut:cut};
+        return bk.width*bk.height/16;
+      });
+    }
+    // coloured again only when the resolution, the theme, the print under it or the cut changes
+    function go(){
+      if(!FIL.on||!map.hasLayer(ly))return;
+      var night=!o.day&&filNightNow(), cut=o.cut?o.cut():[], r, a;
+      if(!have(1))return;
+      r=FIL.z>=z2&&o.src[2]&&have(2)?2:1;
+      a=r+'|'+night+'|'+(curBase&&curBase._url)+'|'+cut.join(';');
+      if(aim!==a){aim=a;full(r,night,cut);}
+    }
+    ly.filSettle=go; ly.filTheme=go;
+    ly.filNeed=function(mg){
+      var out=[];
+      if(o.ground)return out;
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++){
+        var b=tb(ix,iy); if(!filMeet(b,mg))continue;
+        o.fills.forEach(function(f){var kd=FIL_WASH[f[0]][1];
+          if((kd==='land'||kd==='sea')&&!out.some(function(e){return e[1]===kd&&e[0]===b;}))out.push([b,kd]);});
+      }
+      return out;
+    };
+    ly.filRetile=function(b){
+      var fr=front;
+      if(!fr.r)return;
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++)if(fr.used[ix+','+iy]===0&&filMeet(tb(ix,iy),b))(function(ix,iy){
+        filTask(function(){return front!==fr?1:paint(cv,fr.r,ix,iy,fr.night,fr.used,fr.cut);});})(ix,iy);
+    };
+    FIL.washes.push(ly);
+    return ly;
+  }
+
+  // ---- relief paint (U06, 2026-12-29): the cover wash under the Imhof shadow and light washes, cut to clear land ----
+  var FIL_DATA='data/filigree-', FIL_HEX=32,
+      FIL_COVER=['cover_wood','cover_tilth','cover_meadow','cover_marsh','cover_sand','cover_rock'];
+  // the painted footprints the city sheet holds at the settled zoom; the cover wash stays out of them (S-s11-10)
+  function filCityCut(){
+    var lk=FIL.lock;
+    return (lk==='city'||!lk&&FIL.z>=Z_TIER_D-FIL_EDGE)?filCities().map(function(c){return c.box;}):[];
+  }
+  // one feature per hex (32 atlas px, the z7 tile) whose centre lies in the window and that holds a pixel passing
+  // test(d,i) in a 1x mask over the window; its box spans those pixels' centres, so a neighbour never counts (S-s06-19).
+  // Read in idle slices, one hex row of the file at a time; the returned scan() (re)queues the rows still unread, so
+  // a switch-off that empties the queue loses none.
+  function filHexFeats(g,u,test,more){
+    var rows=[], busy=false, im=null;
+    for(var hy=Math.ceil((FIL_WIN[1]-FIL_HEX/2)/FIL_HEX)*FIL_HEX;hy+FIL_HEX/2<FIL_WIN[3];hy+=FIL_HEX)rows.push(hy);
+    function row(hy){
+      var W=im.naturalWidth, kx=W/(FIL_WIN[2]-FIL_WIN[0]), ky=im.naturalHeight/(FIL_WIN[3]-FIL_WIN[1]),
+          y0=Math.max(hy,FIL_WIN[1]), y1=Math.min(hy+FIL_HEX,FIL_WIN[3]), py=Math.round((y0-FIL_WIN[1])*ky),
+          h=Math.round((y1-FIL_WIN[1])*ky)-py, sc=FIL.hc||(FIL.hc=document.createElement('canvas')),
+          cx=sc.getContext('2d',{willReadFrequently:true}), bx={};
+      sc.width=W; sc.height=h; cx.drawImage(im,0,py,W,h,0,0,W,h);
+      var d=cx.getImageData(0,0,W,h).data;
+      for(var y=0;y<h;y++)for(var x=0;x<W;x++){
+        if(!test(d,(y*W+x)*4))continue;
+        var ax=FIL_WIN[0]+(x+0.5)/kx, ay=FIL_WIN[1]+(py+y+0.5)/ky, hx=Math.floor(ax/FIL_HEX)*FIL_HEX, q=bx[hx];
+        if(hx+FIL_HEX/2<FIL_WIN[0]||hx+FIL_HEX/2>=FIL_WIN[2])continue;
+        if(!q)bx[hx]=[ax,ay,ax,ay];
+        else{if(ax<q[0])q[0]=ax;if(ay<q[1])q[1]=ay;if(ax>q[2])q[2]=ax;if(ay>q[3])q[3]=ay;}
+      }
+      Object.keys(bx).map(Number).sort(function(a,b){return a-b;}).forEach(function(hx){var q=bx[hx];
+        g.feat(Object.assign({cls:g.cls,x0:q[0],y0:q[1],x1:q[2],y1:q[3],hex:[hx,hy]},more?more(q):{}));});
+      return W*h;
+    }
+    function scan(){
+      if(!FIL.on||busy||!rows.length)return;
+      if(!im){busy=true;filImg(u).then(function(i){im=i;busy=false;scan();},function(){});return;}
+      // ahead of any painting, so the count follows the arrival rather than the paint
+      busy=true; filTask(function(){busy=false;return 1;},true);
+      rows.slice().reverse().forEach(function(hy){
+        filTask(function(){var k=rows.indexOf(hy);if(k<0)return 1;rows.splice(k,1);return row(hy);},true);});
+    }
+    FIL.subs.push(function(on){if(!on&&im)busy=false;});
+    return scan;
+  }
+  // relief: two translucent washes from the baked weights (red shadow, with its cool valley term, green light), each
+  // multiplied by the clear land of the shore mask so print ink and water stay uncovered; from the country sheet down
+  // (S-s06-04..06, S-s11-09). The shade counts one relief_shade per land hex; the light carries no count of its own.
+  function filScanOn(ly,scan){var f=ly.filSettle;ly.filSettle=function(z){scan();f(z);};}
+  function filRelief(pane,fill,ch,cap){
+    return function(g){
+      var ly=g.add(filWash({src:{1:FIL_DATA+'mask-1x.png',2:FIL_DATA+'mask.png'},with:{relief:{1:FIL_DATA+'relief.png'}},
+        fills:[[fill]],alpha:function(d,i,w,X){var c=d[i+1];return c?X.relief[i+ch]/255*cap*c/255:0;}}));
+      if(pane==='pFilShade')filScanOn(ly,filHexFeats(g,FIL_DATA+'mask-1x.png',function(d,i){return d[i+1]>0;}));
+    };
+  }
+  filGroup({cls:'relief_shade',pane:'pFilShade',build:filRelief('pFilShade','relief_shadow',0,FIL_ALPHA.relief_shadow)});
+  filGroup({cls:'relief_shade',pane:'pFilLight',build:filRelief('pFilLight','relief_light',1,FIL_ALPHA.relief_light)});
+  // cover: six flat fills at alpha 0.50 from the baked class and soft weight (already cut to clear land), no pooled
+  // band, valley sheet only and outside a painted footprint once the city sheet holds; under the relief shade (S-s11-10)
+  filGroup({cls:'cover_wash',pane:'pFilCover',build:function(g){
+    var ly=g.add(filWash({src:{1:FIL_DATA+'cover-1x.png',2:FIL_DATA+'cover.png'},fills:FIL_COVER.map(function(f){return [f];}),
+      cut:function(){return (FIL.cityCut=filCityCut());},
+      alpha:function(d,i,w){var k=Math.round(d[i]/40), v=d[i+1];
+        if(k<1||k>FIL_COVER.length||!v)return 0; w[1]=k-1; return FIL_ALPHA.cover*v/255;}}));
+    filScanOn(ly,filHexFeats(g,FIL_DATA+'cover-1x.png',function(d,i){return d[i]>0&&d[i+1]>0;},function(q){
+      return {vis:function(){return !(FIL.cityCut||[]).some(function(c){
+        return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}};}));
+  }});
+
+  // ---- contour hair (U07, 2026-12-29): the baked 5 m hair, 25 m index lines and 2.5 m form lines, valley sheet in ----
+  // Overlay name boxes of the settled step (atlas px), which every erasing layer knocks out of its own drawing + 2 CSS px
+  // (S-s02-14, S-s06-15): a names layer pushes a provider fn() -> [[x0,y0,x1,y1]...] into FIL.nameBox and calls
+  // filKnockAll() after each placement. The print's own lettering is never a name box.
+  FIL.nameBox=[]; FIL.knockers=[];
+  function filNameBoxes(){var o=[];FIL.nameBox.forEach(function(f){(f()||[]).forEach(function(b){o.push(b);});});return o;}
+  function filKnockAll(){FIL.knockers.forEach(function(f){f();});}
+  var FIL_HAIR={form:[0.6,0.6],mid:[0.6,0.6],contour:[1,1],index:[1.6,1]};   // kind: [CSS px width, alpha], drawn in this order
+  function filClip(a,b,r){   // the part [t0,t1] of segment a-b inside box r, or null
+    var t0=0,t1=1,dx=b[0]-a[0],dy=b[1]-a[1],P=[-dx,dx,-dy,dy],Q=[a[0]-r[0],r[2]-a[0],a[1]-r[1],r[3]-a[1]];
+    for(var i=0;i<4;i++){
+      if(P[i]===0){if(Q[i]<0)return null;continue;}
+      var t=Q[i]/P[i];
+      if(P[i]<0){if(t>t1)return null;if(t>t0)t0=t;}else{if(t<t0)return null;if(t<t1)t1=t;}
+    }
+    return t1>t0?[t0,t1]:null;
+  }
+  // One canvas over the view and a quarter screen round it, drawn on the settled zoom in an idle slice (S-s09-05). Where
+  // 5 m lines would stand under 3 CSS px apart (5 / g x 2^(z-4), g the run's steepest slope) only index lines draw, and no
+  // other stroke stands in for the dropped ones (S-s06-10). A held city sheet cuts its painted footprints: there the hills
+  // are the city painting's (S-s03-06). One contour_hair per hex the hair crosses, at its hair nearest the hex centre,
+  // seen while some run there draws at the settled zoom (S-s06-19).
+  function filHair(g){
+    var cv=L.DomUtil.create('canvas'), runs=null, aim='', drawn=null, job=0, cut=[],
+        ly=g.add(L.svgOverlay(cv,L.latLngBounds(px(FIL_WIN[0],FIL_WIN[1]),px(FIL_WIN[2],FIL_WIN[3])),{interactive:false}));
+    cv.width=cv.height=1;
+    function index(j){
+      var step=j.interval_m||5, X=j.index_m||25, hz={};
+      runs=j.runs.map(function(r){
+        var k=r.kind||(r.level%X===0?'index':r.level%step===0?'contour':'form'), p=r.pts, b=[1/0,1/0,-1/0,-1/0],
+            o={k:FIL_HAIR[k]?k:'form',p:p,b:b,z:k==='index'?-1/0:NZ+Math.log(3*r.g/step)/Math.LN2};
+        for(var i=0;i<p.length;i++){var q=p[i];
+          if(q[0]<b[0])b[0]=q[0];if(q[1]<b[1])b[1]=q[1];if(q[0]>b[2])b[2]=q[0];if(q[1]>b[3])b[3]=q[1];
+          if(!i)continue;
+          var a=p[i-1];
+          for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX);hx<=Math.floor(Math.max(a[0],q[0])/FIL_HEX);hx++)
+            for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX);hy<=Math.floor(Math.max(a[1],q[1])/FIL_HEX);hy++){
+              var x0=hx*FIL_HEX, y0=hy*FIL_HEX, cx=x0+FIL_HEX/2, cy=y0+FIL_HEX/2;
+              if(!filIn(cx,cy,FIL_WIN))continue;
+              var c=filClip(a,q,[x0,y0,x0+FIL_HEX,y0+FIL_HEX]); if(!c)continue;
+              var t=(c[0]+c[1])/2, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy),
+                  h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:x0,hy:y0,z:1/0,d:1/0});
+              if(d<h.d){h.d=d;h.x=x;h.y=y;}
+              if(o.z<h.z)h.z=o.z;
+            }
+        }
+        return o;
+      });
+      Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
+        var e=0.05, q=[h.hx,h.hy,h.hx+FIL_HEX,h.hy+FIL_HEX];
+        g.feat({cls:'contour_hair',x:Math.max(q[0]+e,Math.min(q[2]-e,h.x)),y:Math.max(q[1]+e,Math.min(q[3]-e,h.y)),hex:[h.hx,h.hy],
+          vis:function(){return FIL.z>=h.z-1e-9&&!cut.some(function(c){return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}});
+      });
+      return j.runs.length*16;
+    }
+    function draw(){
+      var z=FIL.z, s=Math.pow(2,z-NZ), k=s*Math.min(2,window.devicePixelRatio||1), mg=filMargin(filInView()),
+          b=[Math.max(mg[0],FIL_WIN[0]),Math.max(mg[1],FIL_WIN[1]),Math.min(mg[2],FIL_WIN[2]),Math.min(mg[3],FIL_WIN[3])];
+      if(b[2]<=b[0]||b[3]<=b[1])return 1;
+      var W=Math.ceil((b[2]-b[0])*k), H=Math.ceil((b[3]-b[1])*k), ctx=cv.getContext('2d'), n=0, pad=2/s;
+      b[2]=b[0]+W/k; b[3]=b[1]+H/k;
+      cv.width=W; cv.height=H;
+      ctx.lineJoin=ctx.lineCap='round'; ctx.strokeStyle=filTok('contour_hair',false);
+      Object.keys(FIL_HAIR).forEach(function(kd){
+        ctx.beginPath(); ctx.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);
+        runs.forEach(function(r){
+          if(r.k!==kd||z<r.z-1e-9||!filMeet(r.b,b))return;
+          ctx.moveTo(r.p[0][0],r.p[0][1]);
+          for(var i=1;i<r.p.length;i++)ctx.lineTo(r.p[i][0],r.p[i][1]);
+          n+=r.p.length;
+        });
+        ctx.setTransform(1,0,0,1,0,0); ctx.lineWidth=FIL_HAIR[kd][0]*k/s; ctx.globalAlpha=FIL_HAIR[kd][1]; ctx.stroke();
+      });
+      ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-out'; ctx.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);
+      cut.forEach(function(c){ctx.fillRect(c[0],c[1],c[2]-c[0],c[3]-c[1]);});
+      filNameBoxes().forEach(function(c){ctx.fillRect(c[0]-pad,c[1]-pad,c[2]-c[0]+2*pad,c[3]-c[1]+2*pad);});
+      ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation='source-over';
+      ly.setBounds(L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])));
+      drawn=b;
+      return n+W*H/16;
+    }
+    // drawn again only when the zoom, the theme, the cut or the name boxes change, or the view leaves what was drawn
+    function go(force){
+      if(!runs||!FIL.on||!map.hasLayer(ly))return;
+      cut=filCityCut();
+      var v=filInView(), w=[Math.max(v[0],FIL_WIN[0]),Math.max(v[1],FIL_WIN[1]),Math.min(v[2],FIL_WIN[2]),Math.min(v[3],FIL_WIN[3])],
+          key=[FIL.z,filNightNow(),cut.join(';'),JSON.stringify(filNameBoxes())].join('|');
+      if(!force&&key===aim&&drawn&&w[0]>=drawn[0]&&w[1]>=drawn[1]&&w[2]<=drawn[2]&&w[3]<=drawn[3])return;
+      aim=key;
+      var tok=++job;
+      filTask(function(){
+        if(tok!==job||!FIL.on||!map.hasLayer(ly))return 1;
+        if(map._animatingZoom){aim='';return 1;}   // the coming settle draws it
+        return draw();
+      });
+    }
+    ly.filSettle=function(){go(false);}; ly.filTheme=function(){go(true);};
+    FIL.knockers.push(function(){go(false);});
+    fetch(FIL_DATA+'contours.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(j&&j.runs)filTask(function(){var c=index(j);go(true);return c;},true);
+    },function(){});
+  }
+  filGroup({cls:'contour_hair',pane:'pFilContour',build:filHair});
+  /* /FILIGREE */
 
   function openPlace(m){
     // traced-census 'lesser' settlements: exact-title wiki only (no fuzzy attach to short names)
@@ -4027,7 +4750,7 @@ function swOn(){
     if(jTrail){jTrail.setLatLngs([]);if(map.hasLayer(jTrail))map.removeLayer(jTrail);}
     if(jTrav&&map.hasLayer(jTrav))map.removeLayer(jTrav);
     for(var i=0;i<JWP.length;i++){var e=jWpEl(i);if(e){e.classList.remove('visited');e.classList.remove('here');}}
-    if(/#journey=/.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search);
+    if(/#journey=/.test(location.hash||''))filWrite('');
   }
 
   // ---- transport-bar wiring (bound once; every handler is inert while jrn.on is false) ----
@@ -4363,6 +5086,7 @@ function swOn(){
   function hashVal(re){var m=String(location.hash||'').match(re);if(!m)return null;
     try{return decodeURIComponent(m[1]);}catch(_){return m[1];}}
   function handleHash(){
+    filState();
     var jt=(location.hash||'').match(/journey=t([0-9.]+)/);   // #journey=t0..1 → resume playback, paused
     if(jt){var tv=parseFloat(jt[1]);if(!isFinite(tv))tv=0;tv=Math.max(0,Math.min(1,tv));
       layerOn('⚔ Party Route');startJourney(tv);return;}
@@ -4392,9 +5116,10 @@ function swOn(){
       if(map.getMaxZoom()<vz)map.setMaxZoom(vz);
       map.setView(px(+v[1],+v[2]),vz,{animate:false});}
   }
-  // serialize the wandering view into the URL — but never clobber an entity link
+  // serialize the wandering view into the URL — but never clobber an entity link; a view or state-only
+  // hash has its view part alone rewritten, and setHash keeps every trailing part
   map.on('moveend',function(){
-    if(location.hash&&!/^#view=/.test(location.hash))return;
+    if(filEntity())return;
     var c=map.project(map.getCenter(),NZ),z=map.getZoom(),
         d=Math.min(3,Math.max(0,Math.ceil((z-NZ)*Math.LOG10E*Math.LN2)));   // decimals by zoom (AN8): at z <= NZ the old string
     setHash('#view='+c.x.toFixed(d)+','+c.y.toFixed(d)+','+z.toFixed(2));
@@ -4488,6 +5213,7 @@ function swOn(){
       if(!lc)return;var lg=L.DomUtil.create('div','prov-legend',
         lc.querySelector('.leaflet-control-layers-list')||lc);
       lg.innerHTML='✶ = conjecture · ⌖ = traced from the atlas, refined as the archives grow.';})();
+    filRow();
     addJourneyControl();
     addScaleControl();
     addCompanyDock();                     // after scale → strip sits above the scale bar
@@ -4570,7 +5296,7 @@ function swOn(){
       registerCityOverlay:registerCityOverlay,
       tiers:function(){return {a:tierZoom('a'),b:tierZoom('b'),c:tierZoom('c'),d:Z_TIER_D};},
       get sheet(){return PHONE.matches?SHEET:undefined;},   // the standard sheets live on phones only
-      cityAnchors:CITY_ANCHORS, cityReg:CITYREG, cityTraits:CITY_TRAITS};
+      cityAnchors:CITY_ANCHORS, cityReg:CITYREG, cityTraits:CITY_TRAITS, filigree:FIL.hook};
   });
 })();
 </script>

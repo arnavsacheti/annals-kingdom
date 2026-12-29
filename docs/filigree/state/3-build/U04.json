@@ -1,0 +1,67 @@
+{
+  "id": "U04",
+  "title": "tools/filigree-check.js: rivers_overlap and imhof_F01 checks over the baked relief and the traced rivers",
+  "slice": "A",
+  "kind": "tool",
+  "files": [
+    "tools/filigree-check.js"
+  ],
+  "paint_order": 0,
+  "depends_on": [
+    "U02",
+    "U03"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s06-07",
+    "S-s06-18",
+    "S-s12-11",
+    "S-s12-12"
+  ],
+  "model": "sonnet",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "node tools/filigree-check.js rivers_overlap | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.samples>=100,j.overlap>=0.9]))})'",
+      "expect": "[true,true]",
+      "ok": true,
+      "out": "[true,true]"
+    },
+    {
+      "kind": "node",
+      "cmd": "node tools/filigree-check.js imhof_F01 | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.n_nw>0,j.n_se>0,j.nw_mean>j.se_mean]))})'",
+      "expect": "[true,true,true]",
+      "ok": true,
+      "out": "[true,true,true]"
+    },
+    {
+      "kind": "node",
+      "cmd": "node --check tools/filigree-check.js && echo ok",
+      "expect": "ok",
+      "ok": true,
+      "out": "ok"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-check.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "date": "2026-12-29",
+  "spec_sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-check.js",
+      "sha256": "be4d27e7a6084892e9bc2035643d3914af92d804dabcde4d9307130a24ff6383"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

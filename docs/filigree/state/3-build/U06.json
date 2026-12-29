@@ -1,0 +1,49 @@
+{
+  "id": "U06",
+  "title": "Relief paint: cover wash (valley sheet only; outside a painted footprint once the city sheet holds) under the Imhof shadow and light washes from the baked weights, cut to clear land",
+  "slice": "A",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 1,
+  "depends_on": [
+    "U05",
+    "U02"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s06-04",
+    "S-s06-05",
+    "S-s06-06",
+    "S-s06-19",
+    "S-s11-09",
+    "S-s11-10",
+    "S-s11-02"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V3 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U06 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U06/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"relief_shade\")>0,n(\"V1\",\"cover_wash\"),n(\"V3\",\"relief_shade\")>0,n(\"V3\",\"cover_wash\")>0,f(\"F01\",\"relief_shade\")>0,f(\"F02\",\"cover_wash\")>0,f(\"F07\",\"cover_wash\")>0,f(\"F08\",\"relief_shade\"),m.console_errors.length]))'",
+      "expect": "[null,true,0,true,true,true,true,true,0,0]",
+      "ok": true,
+      "out": "[null,true,0,true,true,true,true,true,0,0]"
+    }
+  ],
+  "date": "2026-12-29",
+  "spec_sha256": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "5a7b29512326c22abc740c0aabd5cd370ece91269253141c8ed42385f3a20027"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}
