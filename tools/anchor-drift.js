@@ -158,7 +158,11 @@ function lockRead(file) {
   let cur = null
   try { cur = JSON.parse(raw) } catch {}
   const pid = cur && Number.isInteger(cur.pid) ? cur.pid : null
-  return {file, held: pid !== null && pidAlive(pid) && !(cur.boot && BOOT_ID && cur.boot !== BOOT_ID), pid, started: cur && cur.started || null}
+  const held = pid !== null && pidAlive(pid) && !(cur.boot && BOOT_ID && cur.boot !== BOOT_ID)
+  let cmd = ''
+  try { if (held) cmd = fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0').join(' ') } catch {}
+  // another anchor build's measure (a parallel worktree) takes the same lock and waits on it in turn; only a mobile or street holder holds the anchor track
+  return {file, held, pid, started: cur && cur.started || null, anchor_measure: held && /tools\/anchor-measure[.]js/.test(cmd)}
 }
 function gateAt(repo, dir, re) {   // the highest-k gate file matching re: {k, pass, forced} or null
   const d = path.join(repo, dir), ks = (isDir(d) ? fs.readdirSync(d) : []).flatMap(f => { const m = f.match(re); return m ? [[Number(m[1]), f]] : [] }).sort((a, b) => b[0] - a[0])
@@ -210,7 +214,7 @@ function holdRead(repo, busy, o) {
   if (item && item.line === null) why.push('item ' + item.id + ' has no POLISH.md entry (' + JSON.stringify(item.polish_title) + ')')
   if (mob.length) why.push('open Mobile item(s) besides 15: ' + mob.join('; '))
   if (busy.length) why.push('a mobile or street tool is running: ' + busy.slice(0, 2).join(' | '))
-  if (lock.held) why.push('the mobile capture lock is held by pid ' + lock.pid)
+  if (lock.held && !lock.anchor_measure) why.push('the mobile capture lock is held by pid ' + lock.pid)
   if (f3_started && !below) why.push('Filigree 3 is started and unchecked (' + f3_sig + ')')
   if (fil_open.length && !below) why.push('open Filigree stuck/punch item(s): ' + fil_open.join('; '))
   const punch = fil_open.filter(t => t.startsWith('Filigree 4 punch c'))
@@ -958,6 +962,11 @@ function selfTest(REPO) {
       fs.writeFileSync(lf, JSON.stringify({pid: Number(dead), boot: BOOT_ID})); const hd = H()
       fs.writeFileSync(lf, JSON.stringify({pid: process.pid, boot: 'another-boot'})); const hb = H(); fs.unlinkSync(lf)
       add('--hold: the capture lock (live pid holds; dead pid or another boot does not)', live && !hd.held && !hb.held, [live, hd.held, hb.held].join(','))
+      const am = cp.spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', 'tools/anchor-measure.js', '--capture'], {stdio: 'ignore'})
+      let ha = null
+      for (let i = 0; i < 50 && !ha; i++) { try { if (/anchor-measure/.test(fs.readFileSync('/proc/' + am.pid + '/cmdline', 'utf8'))) { fs.writeFileSync(lf, JSON.stringify({pid: am.pid, boot: BOOT_ID})); ha = H() } } catch {} if (!ha) cp.spawnSync('sleep', ['0.05']) }
+      am.kill(); try { fs.unlinkSync(lf) } catch {}
+      add('--hold: a parallel anchor build\'s measure holding the lock does not hold', !!ha && !ha.held && ha.lock.anchor_measure === true, JSON.stringify(ha && ha.why))
       put(d, 'docs/filigree/state/3-build.json', '{}'); h = H('Anchor 3')
       put(d, 'docs/filigree/gates/4-review-c1.json', '{"pass":true}'); const h7 = H('Anchor 7'), h3 = H('Anchor 3'); fs.rmSync(path.join(d, 'docs/filigree'), {recursive: true})
       add('--hold: Filigree 3 started holds, except items below Filigree 4 once its gate passed', h.held && /Filigree 3 is started/.test(h.why[0]) && !h7.held && h7.item.below_filigree4 && h3.held, [h.held, h7.held, h3.held].join(','))
