@@ -315,7 +315,7 @@ phase('Preflight')
 const pre = await crit(P(`${ANCHOR_TASK}
 Put that object under "anchors". Then read the following and write nothing (a missing file gives the empty value; never invent):
 1. spec_gate_pass: ${OUTABS}/gates/2-plan.json exists, parses and has "pass": true. spec_sha256: sha256sum of ${SPEC_JSON} ('' if missing). spec_sha_ok: it equals the sha256 recorded for sheet-spec.json in that gate's "artifacts" ([{path, sha256}]); false if either is missing.
-2. From ${SPEC_JSON}: units = [] , checks = {} and generators = [] (three separate relays read those; never copy them here); slice_classes = /slice_classes; pre_filigree_panes = /hook/pre_filigree_panes; paint_order_ids = /paint_order as an array of ids (the brief's p5 order, bottom to top; [] if missing); label_cap = /city_rule/label_cap (0 if missing); edge_delta = /paint/pooled_edge/delta_lum (0 if missing).
+2. From ${SPEC_JSON}: units = [] , checks = {}, generators = [] and pre_filigree_panes = [] (four separate relays read those; never copy them here); slice_classes = /slice_classes; paint_order_ids = /paint_order as an array of ids (the brief's p5 order, bottom to top; [] if missing); label_cap = /city_rule/label_cap (0 if missing); edge_delta = /paint/pooled_edge/delta_lum (0 if missing).
 3. ground, for each fixture F01..F12: ground_class = the agreed ground class of that hex in ${OUTABS}/gates/1-hex-answers.json; from ${OUTABS}/density-bible.json: six = ground_classes.<ground_class>.six; exempt = that ground class has a non-empty exempt_rule; min = {<class id>: classes[<class id>].min_per_cell.<ground_class> (1 when absent)} for each class in six. Shape {<F>: {ground_class, six, exempt, min}}.
 4. ledger, from every ${OUTABS}/state/3-build/*.json: entries = [{id, slice, status, attempts, runs_failed, failed_criterion, title, last_failure, spec_sha256 (the unit file's "spec_sha256")}] (absent strings "", absent numbers 0); pending_fix = the whole unit object of every file whose id starts with "fix-" and whose status is pending, failed or infra (never done or discarded), with its fields id, title, slice, kind, files, paint_order, depends_on, requires, covers, acceptance (as [{kind, cmd, expect}]), failed_criterion, status.
 5. slice_pass = {A, B, C, D: ${OUTABS}/gates/3-build-<slice>.json exists, parses and has "pass": true AND the sha256 recorded for sheet-spec.json in its "artifacts" equals spec_sha256 (a gate recorded under another sheet-spec is stale: false); final: the same for ${OUTABS}/gates/3-build.json}.
@@ -350,18 +350,20 @@ const lost = anchorsLost(pre.anchors).filter(x => !(U00_DONE && x === 'maps-site
 if (lost.length) die('anchor lost: ' + lost.join('; '))
 const HALVES = [0, 1]   // each slice's units in two relays (even, odd index): one slice's units reach ~18 KB
 const relays = [...SLICES.flatMap(sl => HALVES.map(h => ['spec units ' + sl + (h ? ' odd' : ' even'), 'units', `(s.units||[]).filter(u=>u.slice==="${sl}").filter((u,i)=>i%2===${h})`])),
-  ['spec checks', 'checks', 's.checks||{}'], ['spec generators', 'generators', 's.generators||[]']]
+  ['spec checks', 'checks', 's.checks||{}'], ['spec generators', 'generators', 's.generators||[]'],
+  ['spec pre-filigree panes', 'pre_filigree_panes', '(s.hook||{}).pre_filigree_panes||[]']]   // the preflight once returned [] for it
 const bigReads = await parallel(relays.map(([l, k, e]) => () => specRead(l, k, e)))
 const relayDied = relays.filter((_, i) => bigReads[i] === null || bigReads[i] === undefined).map(([l]) => l)
 if (relayDied.length) return done({reason: 'agent died: spec relay ' + relayDied.join(', '), check_off: false})
 pre.units = SLICES.flatMap((_, si) => { const ev = bigReads[2 * si], od = bigReads[2 * si + 1]; return ev.flatMap((u, i) => i < od.length ? [u, od[i]] : [u]) })
 pre.checks = bigReads[2 * SLICES.length]
 pre.generators = bigReads[2 * SLICES.length + 1]
+pre.pre_filigree_panes = bigReads[2 * SLICES.length + 2]
 const arrs = ['files', 'depends_on', 'requires', 'covers', 'acceptance']
 const badU = pre.units.filter(u => !u || typeof u !== 'object' || typeof u.id !== 'string' || !arrs.every(k => u[k] == null || Array.isArray(u[k]))).map(u => (u && u.id) || J(u).slice(0, 40))
 const plainObj = v => !!v && typeof v === 'object' && !Array.isArray(v)
-if (badU.length || !plainObj(pre.checks) || !Object.values(pre.checks).every(Array.isArray) || !Array.isArray(pre.generators))
-  die('sheet-spec.json is malformed: ' + (badU.length ? 'units ' + badU.join(', ') : '/checks must be {<slice>: [...]} and /generators an array'))
+if (badU.length || !plainObj(pre.checks) || !Object.values(pre.checks).every(Array.isArray) || !Array.isArray(pre.generators) || !Array.isArray(pre.pre_filigree_panes) || !pre.pre_filigree_panes.length || !pre.pre_filigree_panes.every(x => typeof x === 'string'))
+  die('sheet-spec.json is malformed: ' + (badU.length ? 'units ' + badU.join(', ') : '/checks must be {<slice>: [...]}, /generators an array and /hook/pre_filigree_panes a non-empty array of pane names'))
 const {r: RUL, used: RUSED} = rulingsMerge(pre.rulings_overrides)
 const chainOk = !!(pre.spec_gate_pass && pre.spec_sha_ok)
 if (!chainOk) {
@@ -455,7 +457,7 @@ if (MODE === 'plan') {
   // maxima as the code runs them (crit() = 2 agents); every gate cycle (1 + ROUNDS) re-runs smoke, gate and hand test; fix-unit builds count in Build
   const UNIT_MAX = 1 + 3 * 2 + 2 + 1 + 2, HANDQ_MAX = 2 + 2 + 2, HAND_CYCLE = 2 * (1 + 2 * HAND_VIEWS.length)
   const schedFor = n => [
-    {phase: 'Preflight', agents_min: 1 + 2 * SLICES.length + 2, agents_max: 2 + 2 * (2 * SLICES.length + 2)},
+    {phase: 'Preflight', agents_min: 1 + 2 * SLICES.length + 3, agents_max: 2 + 2 * (2 * SLICES.length + 3)},
     {phase: 'Build', agents_min: 4 * n, agents_max: UNIT_MAX * (n + ROUNDS * FIX_PER_ROUND)},
     {phase: 'Smoke', agents_min: n || gateLikely ? 1 : 0, agents_max: 2 * (1 + ROUNDS)},
     {phase: 'Slice gate', agents_min: gateLikely ? 3 : 0, agents_max: 3 * (1 + ROUNDS)},
@@ -652,6 +654,7 @@ Then, for the phone page and the net block, run from ${REPO}: node tools/filigre
 Then read ${dir}/metrics.json and return its compact metrics: cells (verbatim: {<F>: {dense: {<class>: n}, sparse: {...}}}), views (counts and heights only, for every view the capture wrote, V1 included: {<V>: {<mode>: {counts, heights}}}), city, stack, tiles, edges, fog, appear, panes (the filigree pane ids in DOM order, bottom to top, each normalized to its paint-order id, or to old_survey / muster_days / shut_ways / notices for overlay panes; [] when this slice measures none), panes_when_off, filigree_counts_when_off, console_errors (the union of both runs' console errors), infra_error ("" only when BOTH runs ran; otherwise the failing run's setup error: server, browser, touch emulation or CDN), metrics_sha256 (sha256sum of metrics.json), phone_metrics_sha256 (sha256sum of ${dir}-phone/metrics.json); and from ${dir}-phone/metrics.json: phone (verbatim from its phone: {overlaps, hscroll, min_name_px, min_italic_px, wrong_taps}; a null stays null, an absent key stays absent), net = {toggle_off_requests: its net.toggle_off_requests}, viewports = {viewport, phone_viewport} (verbatim). A metric this slice does not measure is {} (never invent values).${sl === 'D' ? `
 Also return shield = {near_river_town: the number of features of class "${pre.shield_class}" drawn on view V1 (dense) within 48 atlas px of the river town ${J(pre.river_town)}}: take it from the V1 dense labels in metrics.json when that class is listed there; otherwise open V1 exactly as the capture tool does (its views.json entry, filigree=1) in a throwaway Playwright script run from a temp dir and read ATLAS.filigree.count([x-48, y-48, x+48, y+48])["${pre.shield_class}"] (0 when absent). Return shield = {} only when it cannot be measured.` : ''}`,
     `Mechanical spec checks, no judging; write nothing. Never start or stop a server or browser yourself: the gate capture agent running alongside you owns the server on port ${PORT}; a check that needs it and finds nothing listening may wait up to 60 s for it, then is ok: false with value "no server". Run each check below from ${REPO}: its cmd prints JSON on stdout; evaluate its expect condition against that JSON. One result per check id; a command that fails or prints no JSON is ok: false with value = the error.
+Add --port ${PORT} to every node tools/filigree-capture.js command (the tool otherwise defaults to 8544). A JSON pointer in an expect (like /hook/pre_filigree_panes) names a value in ${SPEC_JSON}; read it with node, and /hook/pre_filigree_panes is ${J(pre.pre_filigree_panes)}.
 Checks: ${J(checksFor(sl))}
 Return {results: [{id, ok, value (the measured value as a short string)}]}.`,
     `Mechanical determinism + syntax check, no judging; write nothing except what the generator commands themselves write. Start no server or browser.
