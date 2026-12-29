@@ -211,6 +211,13 @@ async function recordL(rel, obj, label) {
     || Object.keys(want).length !== Object.keys(got).length || Object.keys(want).some(k => want[k] !== got[k])) { log('record-mismatch: ' + rel); return null }
   return r
 }
+// a relay agent may retype a tool line's arrays and objects (or a whole nested line) as JSON strings; a retyped form is taken
+// only when the tool's own len and sum then hold (each subset of the retypable keys tried), so a tampered relay still fails lenOk
+const unstrL = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }
+const relayFixL = r => { if (!r || typeof r !== 'object' || r.ok !== true || lenOk(r)) return r; const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum'].includes(k) && unstrL(r[k]) !== r[k]); if (!ks.length || ks.length > 10) return r; for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstrL(r[k]) }); if (lenOk(c)) return c } return r }
+const isLine = x => !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.len) && typeof x.sum === 'string'
+const relayDeep = v => { if (typeof v === 'string') { const x = unstrL(v); return isLine(x) ? relayDeep(x) : v } if (Array.isArray(v)) return v.map(relayDeep); if (!v || typeof v !== 'object') return v; if (isLine(v)) return relayFixL(v); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, relayDeep(x)])) }
+const critL = (p, o) => crit(p, o).then(relayDeep)   // every tool-line relay of a job body goes through here
 // ---- end living config ----
 // ==== end living prelude ====
 // ---- Living 1 constants (design §2-§3) ----
@@ -345,10 +352,10 @@ const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {}
 const same = (a, b) => JSON.stringify(canonJ(a === undefined ? null : a)) === JSON.stringify(canonJ(b === undefined ? null : b))
 const toolErr = x => !!x && x.ok === false   // a tool's own {"ok":false,...} line (relayed with len -1)
 async function relay(p, o) {   // a tool-line relay: one fresh agent when the first dies or mis-relays (lenOk); counts like crit()
-  const a = await agent(p, o)
+  const a = relayDeep(await agent(p, o))
   if (a && (lenOk(a) || toolErr(a))) return a
   log((a ? 'mis-relayed: ' : 'agent died: ') + o.label + '; one fresh relay')
-  return agent(p, {...o, label: o.label + ' (retry)'})
+  return relayDeep(await agent(p, {...o, label: o.label + ' (retry)'}))
 }
 const driftIds = d => ['living', 'street'].flatMap(k => arr(obj(obj(d)[k]).checks).filter(c => c && !c.ok).map(c => k + ' ' + c.id + (c.detail ? ' (' + String(c.detail).slice(0, 80) + ')' : ''))).join('; ') || 'no drift report'
 const jac = (a, b) => { const x = new Set(a), y = new Set(b), u = new Set([...x, ...y]); if (!u.size) return 1; let i = 0; for (const c of x) if (y.has(c)) i++; return i / u.size }
@@ -374,10 +381,10 @@ const CITE_TASK = `Cited rulings (read-only; a node script in a mktemp -d dir; w
 3. sha = {street_1_research: sha256sum of that script, street_rulings: sha256sum ${STD}/rulings.json or "", filigree_rulings: sha256sum ${FIL}/rulings.json or ""}.
 Return {st_texts, fil_texts, sha}.`
 const [pre, hold, drift, cite] = await parallel([
-  () => crit(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE, ...M('triage')}),
-  () => crit(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: HOLD, ...M('triage')}),
-  () => crit(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')}),
-  () => crit(PL(CITE_TASK), {label: 'cite', phase: 'Preflight', schema: CITE, ...M('triage')})
+  () => critL(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE, ...M('triage')}),
+  () => critL(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: HOLD, ...M('triage')}),
+  () => critL(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')}),
+  () => critL(PL(CITE_TASK), {label: 'cite', phase: 'Preflight', schema: CITE, ...M('triage')})
 ])
 for (const [x, l] of [[pre, 'preflight'], [hold, 'hold'], [drift, 'drift'], [cite, 'cite']]) if (!x) return done({reason: 'agent died: ' + l, agents_bound: BOUND, polish_inserts_above: 'Living 2 · Planning'})
 const lost = anchorsLost(pre.anchors)
@@ -447,7 +454,7 @@ const instWhy = c => {
   if (!HEX64.test(c.sha256 || '')) w.push('tool sha256 missing or malformed')
   return [...new Set(w)]
 }
-const checkInst = tag => crit(PL(CHECK_TASK), {label: 'instrument check' + tag, phase: 'Instrument', schema: TOOLC, ...M('triage')})
+const checkInst = tag => critL(PL(CHECK_TASK), {label: 'instrument check' + tag, phase: 'Instrument', schema: TOOLC, ...M('triage')})
 const infraOf = x => !!x && typeof x.infra_error === 'string' && x.infra_error.trim() !== ''
 let IC = null, instFixes = 0
 const toolSame = RESUME && HEX64.test(TS.living_measure || '') && TS.living_measure === LG.tool_sha
@@ -708,7 +715,7 @@ ${LINE_RULE} (the --freeze-summary line)`
     if (MODE === 'full') die('fixtures changed (moved: ' + moved.join(', ') + '); delete docs/living/gates/views.json and docs/living/gates/view/ to re-freeze')
     gapsResearch.push('fixtures moved (not a full run): ' + moved.join(', '))
   }
-  L0C = await crit(PL(`The living-off reference L0 (README §5.4). ${RESUME ? `When ${L0} exists, parses, and every desktop and desktop2x shot it lists re-hashes (sha256sum of each file under ${L0_SHOTS}/ equals its recorded sha): write nothing and return it with reused true. Otherwise: ` : ''}wait for any running capture as the read-only rule bounds it (at most 20 minutes, then infra_error "capture busy"; never kill one), then from ${REPO} run node ${CAPTURE} --atlas --profiles ${PROFILES5.join(',')} --unit L0 --out ${OUTABS}/captures/L0.json --shots-dir ${OUTABS}/shots/L0 ${CDN_TEXT} --port ${PORT} (absolute paths, so the capture writes only under ${OUTABS}; never under docs/mobile/).
+  L0C = await critL(PL(`The living-off reference L0 (README §5.4). ${RESUME ? `When ${L0} exists, parses, and every desktop and desktop2x shot it lists re-hashes (sha256sum of each file under ${L0_SHOTS}/ equals its recorded sha): write nothing and return it with reused true. Otherwise: ` : ''}wait for any running capture as the read-only rule bounds it (at most 20 minutes, then infra_error "capture busy"; never kill one), then from ${REPO} run node ${CAPTURE} --atlas --profiles ${PROFILES5.join(',')} --unit L0 --out ${OUTABS}/captures/L0.json --shots-dir ${OUTABS}/shots/L0 ${CDN_TEXT} --port ${PORT} (absolute paths, so the capture writes only under ${OUTABS}; never under docs/mobile/).
 ${SANDBOX_T}
 Return {path, sha256 (sha256sum of ${L0}), exit_code (the capture's exit code; 0 when reused), profile_errors (every per-profile error the capture recorded), profiles (the profile names present), shots_ok (every listed shot exists under ${L0_SHOTS}/), atlas_sha (its meta.atlas_sha), index_sha (its meta.index_sha), reused, infra_error ("" or the setup failure)}.`), {label: 'L0', phase: 'Freeze', schema: L0R, ...M('triage')})
   if (!L0C) return done({reason: 'agent died: L0', agents_bound: BOUND, owner_rulings_used: RUSED, polish_inserts_above: 'Living 2 · Planning'})
@@ -744,7 +751,7 @@ ${BIBLE_RULES()}
 Write ${BIBLE_MD} and ${BIBLE_JSON}.
 ${BIBLE_SHAPE}
 ${BIBLE_RETURN}`
-  bible = await crit(PL(INTEG_TASK), {label: 'integrator', phase: 'Synthesize', schema: BIBLE, ...M('integ')})
+  bible = await critL(PL(INTEG_TASK), {label: 'integrator', phase: 'Synthesize', schema: BIBLE, ...M('integ')})
   if (!bible || !FILE_OK(bible.md) || !FILE_OK(bible.json)) return done({reason: 'agent died: integrator', agents_bound: BOUND, owner_rulings_used: RUSED, polish_inserts_above: 'Living 2 · Planning'})
   VAL = await validate('')
   if (!VAL || !lenOk(VAL)) log('validator: ' + (VAL ? 'line failed or mis-relayed' : 'agent died') + ' after one fresh relay (G1.9, G1.10, G1.13 fail)')
@@ -765,7 +772,7 @@ ${BIBLE_RETURN}`
     const fails = failing(ev).filter(c => FIXABLE.includes(c.id)).map(c => `${c.id} ${c.desc}: ${c.measured}`)
     const listedT = new Set([...askedTopic.values()].map(norm))
     const asked = [...askedTopic].map(([id, t]) => id + ': ' + t).concat([...askedIds].filter(id => !askedTopic.has(id)).map(id => id + ' (topic not recorded)'), [...seenQ].filter(t => !listedT.has(t)).map(t => '- ' + t))
-    const cr = await crit(PL(`Completeness critic for the living bible (follow-up round ${rr}). The still-frame gate failed.
+    const cr = await critL(PL(`Completeness critic for the living bible (follow-up round ${rr}). The still-frame gate failed.
 Failing criteria:
 ${fails.join('\n')}
 Gaps:
@@ -795,7 +802,7 @@ Emit at most ${ROUND_Q} fresh research questions that would close these gaps, ea
     const ff = await research(cap(qs), tag)
     const nv = await verify(cap(qs), ff, tag)
     if (!nv.length) { log(`follow-up round ${rr}: no new verified claims; stopping`); break }
-    const pt = await crit(PL(`Patch the living bible (follow-up round ${rr}) from the new verified claims only; never renumber or reuse rule ids (append after the highest); keep both files consistent; re-stamp date "${DATE}".
+    const pt = await critL(PL(`Patch the living bible (follow-up round ${rr}) from the new verified claims only; never renumber or reuse rule ids (append after the highest); keep both files consistent; re-stamp date "${DATE}".
 Files: ${BIBLE_MD} and ${BIBLE_JSON}.
 New verified research (read only these):
 ${EVIDENCE(nv)}
@@ -821,7 +828,7 @@ ${BIBLE_RETURN.replace('Return {md', 'Return {patched: [the device and rule ids 
 
 // ---- P8 Record ----
 phase('Record')
-holdRec = await crit(PL(HOLD_TASK_LC), {label: 'hold (record)', phase: 'Record', schema: HOLD, ...M('triage')})
+holdRec = await critL(PL(HOLD_TASK_LC), {label: 'hold (record)', phase: 'Record', schema: HOLD, ...M('triage')})
 if (!holdRec || !lenOk(holdRec)) log('hold (record): ' + (holdRec ? 'mis-relayed' : 'agent died') + '; coexistence cannot be shown (G1.14 fails)')
 ev = score(instOk ? '' : 'the instrument failed G1.11, so freeze, research and the still-frame gate did not run')
 const fails = failing(ev)

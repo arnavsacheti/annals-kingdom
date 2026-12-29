@@ -211,6 +211,13 @@ async function recordL(rel, obj, label) {
     || Object.keys(want).length !== Object.keys(got).length || Object.keys(want).some(k => want[k] !== got[k])) { log('record-mismatch: ' + rel); return null }
   return r
 }
+// a relay agent may retype a tool line's arrays and objects (or a whole nested line) as JSON strings; a retyped form is taken
+// only when the tool's own len and sum then hold (each subset of the retypable keys tried), so a tampered relay still fails lenOk
+const unstrL = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }
+const relayFixL = r => { if (!r || typeof r !== 'object' || r.ok !== true || lenOk(r)) return r; const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum'].includes(k) && unstrL(r[k]) !== r[k]); if (!ks.length || ks.length > 10) return r; for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstrL(r[k]) }); if (lenOk(c)) return c } return r }
+const isLine = x => !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.len) && typeof x.sum === 'string'
+const relayDeep = v => { if (typeof v === 'string') { const x = unstrL(v); return isLine(x) ? relayDeep(x) : v } if (Array.isArray(v)) return v.map(relayDeep); if (!v || typeof v !== 'object') return v; if (isLine(v)) return relayFixL(v); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, relayDeep(x)])) }
+const critL = (p, o) => crit(p, o).then(relayDeep)   // every tool-line relay of a job body goes through here
 // ---- end living config ----
 // ==== end living prelude ====
 // ---- Living 2 constants (design §2-§3) ----
@@ -326,10 +333,10 @@ const isNum = v => typeof v === 'number' && Number.isFinite(v)
 const getPath = (o, p) => p.split('.').reduce((c, k) => (c && typeof c === 'object') ? c[k] : undefined, o)
 const parseJ = t => { try { return {ok: true, v: JSON.parse(t)} } catch (e) { return {ok: false, v: undefined} } }
 async function relay(p, o) {   // a tool-line relay: one fresh agent when the first dies or mis-relays (lenOk); counts like crit()
-  const a = await agent(p, o)
+  const a = relayDeep(await agent(p, o))
   if (a && (lenOk(a) || toolErr(a))) return a
   log((a ? 'mis-relayed: ' : 'agent died: ') + o.label + '; one fresh relay')
-  return agent(p, {...o, label: o.label + ' (retry)'})
+  return relayDeep(await agent(p, {...o, label: o.label + ' (retry)'}))
 }
 const driftIds = d => ['living', 'street'].flatMap(k => arr(obj(obj(d)[k]).checks).filter(c => c && !c.ok).map(c => k + ' ' + c.id + (c.detail ? ' (' + String(c.detail).slice(0, 80) + ')' : ''))).join('; ') || 'no drift report'
 const LINE_RULE = 'Return the tool\'s one stdout JSON line parsed, every field unchanged (it carries len and sum; do not reformat, round, re-sort or drop anything). If it printed {"ok":false,...} without len/sum, return that object with len: -1 and sum: "" added; if it printed nothing parseable, return {ok: false, error: "<last stderr line>", len: -1, sum: ""}.'
@@ -353,9 +360,9 @@ F. gate_prev from ${GATE2} if it parses: {exists: true, pass: parsed.pass === tr
 G. probes_file from ${PROBES} if it exists: {exists: true, parsed (JSON.parse succeeds), sha256 (sha256sum of the file), frozen: parsed.frozen === true, bible_sha256: parsed.bible_sha256 or "", rulings_used: parsed.rulings_used or {}, probes: parsed.probes VERBATIM (every field of every probe; [] when absent)}. Absent: {exists: false}.
 Return {missing, anchors (the map of A), chain: {gate1, bible_md_sha, bible_json_sha, stamps_now, cited_now}, overrides, ledger, gate_prev, probes_file}.`
 const [pre, hold, drift] = await parallel([
-  () => crit(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE2, ...M('triage')}),
-  () => crit(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: HOLD, ...M('triage')}),
-  () => crit(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')})
+  () => critL(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE2, ...M('triage')}),
+  () => critL(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: HOLD, ...M('triage')}),
+  () => critL(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')})
 ])
 for (const [x, l] of [[pre, 'preflight'], [hold, 'hold'], [drift, 'drift']]) if (!x) return done({reason: 'agent died: ' + l, agents_bound: BOUND, polish_inserts_above: POLISH_ABOVE})
 const lost = anchorsLost(pre.anchors)
@@ -463,7 +470,7 @@ if (RESUME && PF.exists === true && pfFresh) {
   }
   if (!RESUME && PF.exists === true) log('resume:false: the frozen probes are regenerated')
   const BAKED_LIST = Object.entries(BAKED).map(([id, v]) => ({id, kind: kindOfBaked(id), source: 'baked', expected_json: J(v), spec_pointer: BAKED_PTR[id]}))
-  const pw = await crit(PL(`Freeze the cold-animator probes BEFORE the living spec exists. You never see a spec: do not open ${SPEC_MD}, ${SPEC_JSON}, anything under ${SPEC_DIR}/ or ${COLD}/ (ignore them if present).
+  const pw = await critL(PL(`Freeze the cold-animator probes BEFORE the living spec exists. You never see a spec: do not open ${SPEC_MD}, ${SPEC_JSON}, anything under ${SPEC_DIR}/ or ${COLD}/ (ignore them if present).
 Read ONLY: the living bible ${BIBLE_MD} and ${BIBLE_JSON}, the frozen views ${VIEWS_JSON} and ${VIEW_DATA}, and the rulings below.
 Write ${PROBES} (create the directory) with a node script, 2-space indent: {"date": "${DATE}", "frozen": true, "bible_sha256": "${BSHA}", "rulings_used": ${J(RST)}, "probes": [...]} (bible_sha256 and rulings_used exactly as given).
 - At least ${PROBES_MIN} probes, ids unique; each {id, q, kind (${PROBE_KINDS.join(' | ')}), source (${PROBE_SOURCES.join(' | ')}), expected_json (the answer as JSON text: a number as 20, a string as "\\"off\\"", a list as "[\\"a\\",\\"b\\"]"), spec_pointer (the RFC 6901 pointer into living-spec.json where the spec must state the answer), cite (the bible rule id, device id or LC id that settles it)}.
@@ -536,7 +543,7 @@ const secPresent = SECTIONS.filter(s => secKept.some(x => x.sid === s.sid))
 // ---- P3 Integrate ----
 phase('Integrate')
 let specFiles = null
-const integ = await crit(PL(`You are the living-spec integrator. Read ONLY the section drafts ${secPresent.map(s => SPEC_DIR + '/' + s.sid + '.md + .json').join(', ')} and, from ${BIBLE_JSON}, only its rules[] ids and kinds (for the trace). Do not open ${PROBES} or anything under ${COLD}/.
+const integ = await critL(PL(`You are the living-spec integrator. Read ONLY the section drafts ${secPresent.map(s => SPEC_DIR + '/' + s.sid + '.md + .json').join(', ')} and, from ${BIBLE_JSON}, only its rules[] ids and kinds (for the trace). Do not open ${PROBES} or anything under ${COLD}/.
 Write ${SPEC_JSON} and ${SPEC_MD}:
 1. ${SPEC_JSON}: every section's fragment at its owned pointers, unchanged unless two sections contradict (resolve in favour of the rulings, then the determinism rule); rules = every section rule renumbered "LS-01", "LS-02", ... (stable from now on), each {id, text, covers: [bible rule ids]}, so every bible rule of kind "must" is covered by at least one LS rule.
 2. units (you own /units, /rules, /counts and the top-level stamps; nothing a section owns): slices ${SLICES.map(s => s + ' (' + SLICE_NAME[s] + ')').join(', ')}; ids "L<S>.U<nn>" or "Z.U<nn>"; at most ${UNITS_PER_SLICE} units per slice; depends_on only to the same or an earlier slice, no cycles; L0.U01 is the instrument extension (files ["tools/living-measure.js"], kind "tool": --gate-summary, --lint-on, --score) and every other unit depends on it transitively; files only matching ${ALLOWED_FILES.map(r => r.source).join(' | ')}, never ${NEVER_FILES.source}; covers: together the units cover every LS rule; every unit has at least one acceptance entry that is machine-checkable (kind accept, kind on, or kind cmd with an expect).
@@ -580,7 +587,7 @@ let AN = await runAnchors('anchors', 'Anchors')
 if (!AN) { log('agent died: anchors (G2.7 and G2.12 cannot pass this pass)'); gaps.push('anchors agent died') }
 let specMoved = false
 if (AN && hookBad(AN).length) {
-  const fx = await crit(PL(`Anchor fixer: these hook lines of ${SPEC_JSON} are not found exactly once in ${REPO}/maps-site/index.html, or touch another track's anchor literal: ${hookFixText(AN)} (anchor_n, replaces_n: the occurrence counts; fil_st_literal: text or replaces holds a filigree or street flag-1 anchor literal).
+  const fx = await critL(PL(`Anchor fixer: these hook lines of ${SPEC_JSON} are not found exactly once in ${REPO}/maps-site/index.html, or touch another track's anchor literal: ${hookFixText(AN)} (anchor_n, replaces_n: the occurrence counts; fil_st_literal: text or replaces holds a filigree or street flag-1 anchor literal).
 The anchors re-derived this run (literal -> path:line): ${anchorMap(pre.anchors)}
 Re-point each failing hook's anchor and replaces to verbatim text that occurs exactly once in ${REPO}/maps-site/index.html (check with a String.indexOf count in a node script), keep its text carrying ${HOOK_MARK}, keep the sum over hooks of max(0, len(text) - len(replaces)) <= ${HOOK_RAW_MAX}, and keep every other key byte-for-byte. Edit ${SPEC_JSON} only.
 Re-read the file and JSON.parse it. Return {md: {path: "${SPEC_MD}", sha256 (sha256sum), parsed: true}, json: {path, sha256, parsed}, fixed (one line per hook you re-pointed)}.`), {label: 'anchor fixer', phase: 'Anchors', schema: FIXED, ...M('triage')})
@@ -594,14 +601,14 @@ Re-read the file and JSON.parse it. Return {md: {path: "${SPEC_MD}", sha256 (sha
 
 // ---- P5 Red team ----
 phase('Red team')
-const red = await crit(PL(`Red team (write nothing). Attack ${SPEC_MD} and ${SPEC_JSON} on coexistence with the other tracks and the hold: UG1-UG11 with the UG4 waiver (${WAIVE.UG4}); R6; ST1, ST7 and ST18; the hold (no living job beside a mobile run; Living 3 never beside Filigree 3 or Street 3/4); the install window (scripts staged under docs/living/design/workflows/ until Living 0); the corrections C1-C16 under "corrections" of ${DOCS}/todo-inputs.json; GS.8 (Street digests maps-site/** at the start and end of every Street 3 run); the manifest rule (every maps-site/ change regenerates maps-site/data/offline-manifest.json and needs node tools/build-offline-manifest.js --atlas --check); and the off-identity of the layers row (absent without ${LIVING_PARAM}=1). Read the bible ${BIBLE_JSON} for what the spec must not contradict.
+const red = await critL(PL(`Red team (write nothing). Attack ${SPEC_MD} and ${SPEC_JSON} on coexistence with the other tracks and the hold: UG1-UG11 with the UG4 waiver (${WAIVE.UG4}); R6; ST1, ST7 and ST18; the hold (no living job beside a mobile run; Living 3 never beside Filigree 3 or Street 3/4); the install window (scripts staged under docs/living/design/workflows/ until Living 0); the corrections C1-C16 under "corrections" of ${DOCS}/todo-inputs.json; GS.8 (Street digests maps-site/** at the start and end of every Street 3 run); the manifest rule (every maps-site/ change regenerates maps-site/data/offline-manifest.json and needs node tools/build-offline-manifest.js --atlas --check); and the off-identity of the layers row (absent without ${LIVING_PARAM}=1). Read the bible ${BIBLE_JSON} for what the spec must not contradict.
 ${RULES_TEXT}
 ${DET_RULE_LC}
 Each contradiction {a, b (quote both sides), why, fix (the concrete change)}; an empty list when the spec holds. Return {contradictions}.`), {label: 'red team', phase: 'Red team', schema: RED, ...M('judge')})
 if (!red) { log('agent died: red team (contradictions unchecked)'); gaps.push('red team died: coexistence contradictions unchecked') }
 const contra = arr(obj(red).contradictions).filter(c => c && c.fix)
 if (contra.length) {
-  const pat = await crit(PL(`Red-team patch (one pass): apply each fix below to ${SPEC_MD} and ${SPEC_JSON}; never renumber or reuse rule or unit ids (append after the highest); keep both files consistent; change nothing else.
+  const pat = await critL(PL(`Red-team patch (one pass): apply each fix below to ${SPEC_MD} and ${SPEC_JSON}; never renumber or reuse rule or unit ids (append after the highest); keep both files consistent; change nothing else.
 ${J(contra)}
 ${SPEC_SHAPE}
 ${DET_RULE_LC}
@@ -792,7 +799,7 @@ while (rounds < ROUNDS && failing(ev).some(c => FIXABLE.includes(c.id))) {
   if (!items.length) { log('fix: nothing the spec fixer can change; no round run'); break }
   rounds = rr
   log(`fix round ${rr}: ${items.length} cited item(s); failing ${failing(ev).map(c => c.id).join(',')}`)
-  const fx = await crit(PL(`You are the spec fixer, round ${rr}. Patch ${SPEC_MD} and ${SPEC_JSON} ONLY where cited below; never renumber or reuse rule or unit ids; keep both files consistent; keep everything else byte-for-byte.
+  const fx = await critL(PL(`You are the spec fixer, round ${rr}. Patch ${SPEC_MD} and ${SPEC_JSON} ONLY where cited below; never renumber or reuse rule or unit ids; keep both files consistent; keep everything else byte-for-byte.
 - A probe both readers missed, or a null pointer: state the answer explicitly at exactly the probe's spec_pointer (its expected_json is the settled answer) and say it plainly in the md.
 - A schema-path guess: the reader looked at a pointer the spec does not hold; state the decision where the spec's shape promises it.
 - A hook anchor item: re-point anchor and replaces to verbatim text found exactly once in ${REPO}/maps-site/index.html (count with a String.indexOf loop in a node script), never touching another track's anchor literal; the anchors re-derived this run: ${anchorMap(pre.anchors)}.
@@ -819,7 +826,7 @@ Re-read both files and JSON.parse the json. Return {md: {path, sha256, parsed}, 
 
 // ---- P8 Record ----
 phase('Record')
-const holdRec = await crit(PL(HOLD_TASK_LC), {label: 'hold (record)', phase: 'Record', schema: HOLD, ...M('triage')})
+const holdRec = await critL(PL(HOLD_TASK_LC), {label: 'hold (record)', phase: 'Record', schema: HOLD, ...M('triage')})
 const h0 = obj(hold.shas), h1 = holdRec && lenOk(holdRec) ? obj(holdRec.shas) : null
 const coexBad = !h1 ? ['the Record hold read died or mis-relayed'] : SHA_KEYS.filter(k => !same(h0[k], h1[k])).map(k => k + ' moved during the run')
 if (coexBad.length) { log('coexistence: ' + coexBad.join('; ')); gaps.push('coexistence: ' + coexBad.join('; ')) }

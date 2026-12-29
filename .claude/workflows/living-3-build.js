@@ -209,6 +209,13 @@ async function recordL(rel, obj, label) {
     || Object.keys(want).length !== Object.keys(got).length || Object.keys(want).some(k => want[k] !== got[k])) { log('record-mismatch: ' + rel); return null }
   return r
 }
+// a relay agent may retype a tool line's arrays and objects (or a whole nested line) as JSON strings; a retyped form is taken
+// only when the tool's own len and sum then hold (each subset of the retypable keys tried), so a tampered relay still fails lenOk
+const unstrL = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }
+const relayFixL = r => { if (!r || typeof r !== 'object' || r.ok !== true || lenOk(r)) return r; const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum'].includes(k) && unstrL(r[k]) !== r[k]); if (!ks.length || ks.length > 10) return r; for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstrL(r[k]) }); if (lenOk(c)) return c } return r }
+const isLine = x => !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.len) && typeof x.sum === 'string'
+const relayDeep = v => { if (typeof v === 'string') { const x = unstrL(v); return isLine(x) ? relayDeep(x) : v } if (Array.isArray(v)) return v.map(relayDeep); if (!v || typeof v !== 'object') return v; if (isLine(v)) return relayFixL(v); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, relayDeep(x)])) }
+const critL = (p, o) => crit(p, o).then(relayDeep)   // every tool-line relay of a job body goes through here
 // ---- end living config ----
 // ==== end living prelude ====
 // ---- Living 3 args (design §2; every rule is a die() directly after checkArgs) ----
@@ -352,10 +359,10 @@ K. tool_shas = {mobile_capture: sha256sum ${CAPTURE}, mobile_tree: sha256sum ${T
 L. bible, from ${BIBLE_JSON}: {exists, devices: {<id>: {moves: /devices/<id>/moves, default: /devices/<id>/default, status: /devices/<id>/status}} for every key of /devices, each value verbatim}.
 Return {missing, anchors (the map of A), fil_st, chain, spec, ledger, slice_gates, ref, restore: {sha_restore, undeclared, misplaced, duplicated}, ref_shots_ok, keys_superset, tool_shas, bible}.`
 const [pre, hold, drift, anc] = await parallel([
-  () => crit(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE3, ...M('triage')}),
-  () => crit(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: LINE, ...M('triage')}),
-  () => crit(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')}),
-  () => crit(PL(FIL_ST_ANCHOR_TASK), {label: 'anchors', phase: 'Preflight', schema: FILST, ...M('triage')})
+  () => critL(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE3, ...M('triage')}),
+  () => critL(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: LINE, ...M('triage')}),
+  () => critL(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')}),
+  () => critL(PL(FIL_ST_ANCHOR_TASK), {label: 'anchors', phase: 'Preflight', schema: FILST, ...M('triage')})
 ])
 const ABOVE = SCOPE === 'zoom' ? 'Living 3z · The zoom-through' : 'Living 3 · Implementation'
 const base = {scope: SCOPE, slice: null, check_off: false, agents_bound: BOUND, polish_inserts_above: ABOVE, gate: null, final_gate: null}
@@ -436,8 +443,8 @@ if (MODE === 'smoke') {
   phase('Slice gate')
   const vs = gateViews([SLICE])
   const [sfr, sst] = await parallel([
-    () => crit(PL(framesTask(SLICE, vs, ' (smoke)')), {label: 'gate frames', phase: 'Slice gate', schema: LINE, ...M('triage')}),
-    () => crit(PL(staticTask(' (smoke)')), {label: 'gate static', phase: 'Slice gate', schema: GSTAT, ...M('triage')})
+    () => critL(PL(framesTask(SLICE, vs, ' (smoke)')), {label: 'gate frames', phase: 'Slice gate', schema: LINE, ...M('triage')}),
+    () => critL(PL(staticTask(' (smoke)')), {label: 'gate static', phase: 'Slice gate', schema: GSTAT, ...M('triage')})
   ])
   return done({...base, reason: 'smoke', slice: SLICE, smoke: {frames_ok: lenOk(sfr), static_ok: !!sst && lenOk(sst.static), views: vs}, outputs: [OUTABS + '/captures/gate-' + SLICE + '.json', OUTABS + '/shots/gate-' + SLICE + '/'],
     polish_note: `smoke: slice ${SLICE} frames ${lenOk(sfr) ? 'ok' : 'failed'}, static ${sst && lenOk(sst.static) ? 'ok' : 'failed'} (outputs under ${OUTABS})`})
@@ -485,7 +492,7 @@ ${SANDBOX_T}
 Return {name: "${name}", path: "${OUTABS}/captures/${name}.json", sha256 (sha256sum of the copied capture), exit_code (the capture's exit code), profile_errors (the capture's per-profile errors, verbatim), shots_ok (every shot it records exists in the copied dir), tree_restore_sha, manifest_sha, index_sha (sha256sum of X/tree/index.html), infra_error ("" or the setup failure: port, browser, CDN, capture busy)}.`
 async function rebase(label, ph, why) {   // returns the new reference record, or a done() object to return
   const name = 'L0-r' + (refN(REFN.ref) + 1)
-  const r = await crit(PL(rebaseTask(name, label === 'rebase' ? '' : ' (gate)')), {label, phase: ph, schema: REBASE, ...M('triage')})
+  const r = await critL(PL(rebaseTask(name, label === 'rebase' ? '' : ' (gate)')), {label, phase: ph, schema: REBASE, ...M('triage')})
   if (!r) return {stop: done({...base, reason: 'agent died: ' + label, slice: SLICE, owner_rulings_used: RUSED})}
   if (infraOf(r)) return {stop: done({...base, reason: 'infra', slice: SLICE, owner_rulings_used: RUSED, polish_note: `infra (${label}): ${oneLine(r.infra_error)}`})}
   if (r.exit_code !== 0 || arr(r.profile_errors).length || r.tree_restore_sha !== RST.sha_restore || !HEX64.test(r.sha256 || '')) return {stop: done({...base, reason: 'infra', slice: SLICE, owner_rulings_used: RUSED, polish_note: `infra (${label}): capture exit ${r.exit_code}, ${arr(r.profile_errors).length} profile error(s)` + (r.tree_restore_sha !== RST.sha_restore ? ', restored copy sha mismatch' : '')})}
@@ -591,13 +598,13 @@ async function closeOut() {   // README §1.6, §1.7, §5.4: every return that m
   const mapsChanged = builtOk.some(u => u.files.some(f => f.startsWith('maps-site/')))
   let manRec = null
   if (mapsChanged && !man) {
-    manRec = await crit(PL(manTask(' (record)')), {label: 'manifest (record)', phase: 'Record', schema: MANI, ...M('triage')})
+    manRec = await critL(PL(manTask(' (record)')), {label: 'manifest (record)', phase: 'Record', schema: MANI, ...M('triage')})
     if (!manRec) gaps.push('manifest (record) died: the offline manifest may be stale (GL.11 false)')
     else if (manRec.exists === true && manRec.check_exit !== 0) gaps.push('GL.11 false: the regenerated offline manifest fails --atlas --check (exit ' + manRec.check_exit + ')')
   }
   const manDied = mapsChanged && !man && !manRec
   const manFail = mapsChanged && !man && (!manRec || (manRec.exists === true && (manRec.regen_exit !== 0 || manRec.check_exit !== 0)))
-  const holdRec = await crit(PL(HOLD_TASK_LC), {label: 'hold (record)', phase: 'Record', schema: LINE, ...M('triage')})
+  const holdRec = await critL(PL(HOLD_TASK_LC), {label: 'hold (record)', phase: 'Record', schema: LINE, ...M('triage')})
   const broken = !holdRec || !lenOk(holdRec) ? ['hold read died or mis-relayed'] : COEX.filter(k => !same(obj(holdRec.shas)[k], holdShas[k]))
   if (broken.length) gaps.push('coexistence broken: ' + broken.join(', '))
   const needsRestore = manDied ? builtOk.map(u => u.id) : []   // never offered for commit with a stale manifest: the ledger stops calling them done, the central session restores them
@@ -628,11 +635,11 @@ for (let i = 0; GATE_MODE !== 'only' && i < ready.length; i++) {
   const prevRuns = runsFailed(u.id), prevAtt = Number.isInteger(obj(LEDU[u.id]).attempts) ? LEDU[u.id].attempts : 0
   let status = 'failed', why = [], snapped = false, acc = null, ms = null, fixes = 0, lastCheck = null
   const died = l => { unitStop = l; return l }
-  acc = await crit(PL(acceptTask(u, ref, vs)), {label: 'accept ' + u.id, phase: 'Build', schema: ACC, ...M('audit')})
+  acc = await critL(PL(acceptTask(u, ref, vs)), {label: 'accept ' + u.id, phase: 'Build', schema: ACC, ...M('audit')})
   if (!acc) { died('accept ' + u.id) }
   else if (acc.off.lint_exit !== 0 || arr(acc.off.errors).length || !(acc.on.lint_exit === 0 || (acc.on.lint_exit === -1 && u.files.includes('tools/living-measure.js')))) why = ['accept file not valid: ' + oneLine(arr(acc.off.errors).concat(arr(acc.on.errors)).join('; ') || 'lint exit ' + acc.off.lint_exit + '/' + acc.on.lint_exit, 300)]
   else {
-    const sn = await crit(PL(snapTask(u)), {label: 'snapshot ' + u.id, phase: 'Build', schema: LINE, ...M('triage')})
+    const sn = await critL(PL(snapTask(u)), {label: 'snapshot ' + u.id, phase: 'Build', schema: LINE, ...M('triage')})
     if (!sn) died('snapshot ' + u.id)
     else if (!lenOk(sn)) { unitStop = 'infra'; why = ['snapshot line ' + (sn.ok === false ? 'failed: ' + oneLine(sn.error) : 'mis-relayed')] }
     else {
@@ -640,26 +647,26 @@ for (let i = 0; GATE_MODE !== 'only' && i < ready.length; i++) {
       const im = await agent(PL(implTask(u)), {label: 'implement ' + u.id, phase: 'Build', schema: IMPL, ...MO(ROLE_OF(u), u)})
       if (!im) died('implement ' + u.id)
       else {
-        let ck = await crit(PL(checkTask(u, '')), {label: 'check ' + u.id, phase: 'Build', schema: CHECK, ...M('triage')})
+        let ck = await critL(PL(checkTask(u, '')), {label: 'check ' + u.id, phase: 'Build', schema: CHECK, ...M('triage')})
         lastCheck = ck
         let sc = scopeOf(u, ck)
         if (!ck) died('check ' + u.id)
         else if (sc.never.length) why = sc.w   // a write the unit may never make: restored without a measure or a fix
         else {
-          if (!sc.w.length) { ms = await crit(PL(measureTask(u, ref, vs, '')), {label: 'measure ' + u.id, phase: 'Build', schema: MEASURE_R, ...M('triage')}); if (!ms) died('measure ' + u.id); else if (infraOf(ms)) unitStop = 'infra' }
+          if (!sc.w.length) { ms = await critL(PL(measureTask(u, ref, vs, '')), {label: 'measure ' + u.id, phase: 'Build', schema: MEASURE_R, ...M('triage')}); if (!ms) died('measure ' + u.id); else if (infraOf(ms)) unitStop = 'infra' }
           why = sc.w.length ? sc.w : ms ? measureWhy(ms) : ['measure died']
           while (!unitStop && why.length && fixes < 2) {
             fixes++
             const failingKeys = ms ? arr(obj(ms.off).failing).concat(arr(obj(ms.on).failing)) : []
             const fx = await agent(PL(implTask(u, `This is fix ${fixes} of 2. The previous attempt failed on:\n${why.join('\n')}\nFailing keys, verbatim ({key, op, expected, got}): ${J(failingKeys)}\nThe same file limits hold.\n`)), {label: `fix ${u.id} ${fixes}`, phase: 'Build', schema: IMPL, ...MO(ROLE_OF(u), u)})
             if (!fx) { died(`fix ${u.id} ${fixes}`); break }
-            ck = await crit(PL(checkTask(u, ` after fix ${fixes}`)), {label: `check ${u.id} after fix ${fixes}`, phase: 'Build', schema: CHECK, ...M('triage')})
+            ck = await critL(PL(checkTask(u, ` after fix ${fixes}`)), {label: `check ${u.id} after fix ${fixes}`, phase: 'Build', schema: CHECK, ...M('triage')})
             lastCheck = ck
             if (!ck) { died(`check ${u.id} after fix ${fixes}`); break }
             sc = scopeOf(u, ck)
             if (sc.never.length) { why = sc.w; break }
             ms = null
-            if (!sc.w.length) { ms = await crit(PL(measureTask(u, ref, vs, ` after fix ${fixes}`)), {label: `measure ${u.id} after fix ${fixes}`, phase: 'Build', schema: MEASURE_R, ...M('triage')}); if (!ms) { died(`measure ${u.id} after fix ${fixes}`); break } if (infraOf(ms)) { unitStop = 'infra'; break } }
+            if (!sc.w.length) { ms = await critL(PL(measureTask(u, ref, vs, ` after fix ${fixes}`)), {label: `measure ${u.id} after fix ${fixes}`, phase: 'Build', schema: MEASURE_R, ...M('triage')}); if (!ms) { died(`measure ${u.id} after fix ${fixes}`); break } if (infraOf(ms)) { unitStop = 'infra'; break } }
             why = sc.w.length ? sc.w : measureWhy(ms)
           }
           if (!unitStop && !why.length) status = 'done'
@@ -671,7 +678,7 @@ for (let i = 0; GATE_MODE !== 'only' && i < ready.length; i++) {
   let coex = [], displaced = []
   if (status !== 'done' && snapped) {   // restore on failure (and before any stop once a snapshot exists)
     const keep = lastCheck && lenOk(lastCheck.tree) ? foreignOf(u, arr(lastCheck.tree.changed).concat(arr(lastCheck.tree.tree_changed))) : []
-    const rs = await crit(PL(restoreTask(u, keep)), {label: 'restore ' + u.id, phase: 'Build', schema: RESTORE, ...M('triage')})
+    const rs = await critL(PL(restoreTask(u, keep)), {label: 'restore ' + u.id, phase: 'Build', schema: RESTORE, ...M('triage')})
     if (!rs) return done({...base, reason: 'agent died: restore ' + u.id, slice: SLICE, owner_rulings_used: RUSED, polish_note: `Living 3 slice ${SLICE}: restore of ${u.id} died; restore it by hand with node tools/mobile-tree.js restore --unit LC-${u.id} --snap docs/living/shots/loop`})
     if (!lenOk(rs.restore) || !lenOk(rs.after) || arr(rs.after.tree_changed).length) die(`restore failed for ${u.id}: ` + (!lenOk(rs.restore) ? 'restore line failed or mis-relayed' : !lenOk(rs.after) ? 'check line failed or mis-relayed' : 'tree_changed after restore: ' + arr(rs.after.tree_changed).slice(0, 5).join(', ')))
     coex = foreignOf(u, rs.restore.reverted); displaced = arr(rs.displaced).map(relP)
@@ -769,7 +776,7 @@ function scoreGL(s, vs, chks, gof, gfr, gst, gc, mn) {
 }
 if (gateDue) {
   phase('Slice gate')
-  man = await crit(PL(manTask('')), {label: 'manifest', phase: 'Slice gate', schema: MANI, ...M('triage')})
+  man = await critL(PL(manTask('')), {label: 'manifest', phase: 'Slice gate', schema: MANI, ...M('triage')})
   if (!man) gateDied = 'manifest'
   else if (man.exists === true && (man.sha || null) !== (REFN.manifest ?? null)) {
     const rb = await rebase('rebase (gate)', 'Slice gate', ['the offline manifest moved since the reference'])
@@ -778,7 +785,7 @@ if (gateDue) {
   }
   const vs = gateViews(gateSlices), chks = gateSlices.flatMap(s => sliceChecks(s).map(c => ({s, id: String(obj(c).id), cmd: String(obj(c).cmd ?? ''), expect: obj(c).expect}))).map((c, i, all) => { const k = c.s + ':' + c.id, n = all.slice(0, i).filter(x => x.s + ':' + x.id === k).length; return {...c, key: n ? k + '#' + (n + 1) : k} })
   if (!gateDied && obj(ST0.slice_accept)[SLICE] !== SPEC_SHA) {
-    const ga = await crit(PL(acceptTask({id: 'slice-' + SLICE, slice: SLICE, files: [...new Set(units.flatMap(u => u.files))], acceptance: units.flatMap(u => u.acceptance)}, REFN.ref, vs, `the spec's cumulative hook bytes through slice ${SLICE} (the sum of max(0, text.length - replaces.length) over the /hook_lines the units of ${SLICES.slice(0, SLICES.indexOf(SLICE) + 1).join(', ')} name in their covers; the total over all /hook_lines when no unit names a hook id)`)), {label: 'gate accept', phase: 'Slice gate', schema: ACC, ...M('audit')})
+    const ga = await critL(PL(acceptTask({id: 'slice-' + SLICE, slice: SLICE, files: [...new Set(units.flatMap(u => u.files))], acceptance: units.flatMap(u => u.acceptance)}, REFN.ref, vs, `the spec's cumulative hook bytes through slice ${SLICE} (the sum of max(0, text.length - replaces.length) over the /hook_lines the units of ${SLICES.slice(0, SLICES.indexOf(SLICE) + 1).join(', ')} name in their covers; the total over all /hook_lines when no unit names a hook id)`)), {label: 'gate accept', phase: 'Slice gate', schema: ACC, ...M('audit')})
     if (!ga) gateDied = 'gate accept'
     else if (ga.off.lint_exit !== 0 || arr(ga.off.errors).length) gaOk = false, gaps.push('slice accept file not valid: ' + oneLine(arr(ga.off.errors).join('; ')))
   }
@@ -788,10 +795,10 @@ From ${REPO}: node ${CAPTURE} ${capFlags('slice-' + SLICE)} ${CDN_TEXT}; capture
 Return {capture_exit, accept_exit, failing, repo, ref_repo, infra_error ("" or the setup failure)}.`
     const chkTask = `Slice gate checks (${gateSlices.join(', ')}). From ${REPO} run each command below in order (a fresh shell each; never edit a file to make one pass) and return {results: [{id (the entry's id, as given), exit (its exit code), out_tail (the last 600 characters of its stdout), parsed, picked}]}, one per entry. parsed and picked come from a node script over the command's whole stdout saved to a file (never from the tail): j = JSON.parse(the whole stdout); when that throws, for each line that starts with "{" at column 0, from the last to the first, try the text from that line to the end of stdout, then that line alone, and j = the first that parses; parsed = whether some j parsed; picked = the value at the entry's dotted path "pick" in j (split on "."; null when pick is null, j is absent or the path is missing), copied unchanged. Entries, verbatim: ${J(chks.map(c => ({id: c.key, cmd: c.cmd, pick: pickOf(c.expect)})))}`
     const [gf, gfr, gst, gc] = await parallel([
-      () => crit(PL(offTask), {label: 'gate off', phase: 'Slice gate', schema: GOFF, ...M('triage')}),
-      () => crit(PL(framesTask(SLICE, vs, '')), {label: 'gate frames', phase: 'Slice gate', schema: LINE, ...M('triage')}),
-      () => crit(PL(staticTask('')), {label: 'gate static', phase: 'Slice gate', schema: GSTAT, ...M('triage')}),
-      () => crit(PL(chkTask), {label: 'gate checks', phase: 'Slice gate', schema: GCHK, ...M('triage')})
+      () => critL(PL(offTask), {label: 'gate off', phase: 'Slice gate', schema: GOFF, ...M('triage')}),
+      () => critL(PL(framesTask(SLICE, vs, '')), {label: 'gate frames', phase: 'Slice gate', schema: LINE, ...M('triage')}),
+      () => critL(PL(staticTask('')), {label: 'gate static', phase: 'Slice gate', schema: GSTAT, ...M('triage')}),
+      () => critL(PL(chkTask), {label: 'gate checks', phase: 'Slice gate', schema: GCHK, ...M('triage')})
     ])
     gateDied = !gf ? 'gate off' : !gfr ? 'gate frames' : !gst ? 'gate static' : !gc ? 'gate checks' : null
     if (!gateDied && infraOf(gf)) gateInfra = 'gate off: ' + oneLine(gf.infra_error)
@@ -845,7 +852,7 @@ Return {units: [...]}.`), {label: 'diagnoser', phase: 'Fix units', schema: DIAG,
 let smoke = null, smokeOk = null
 if (crits && isLast && !glFails().length) {
   phase('Smoke')
-  smoke = await crit(PL(`Final smoke (write only under ${OUTABS}/captures and ${OUTABS}/shots). ${SANDBOX_T}
+  smoke = await critL(PL(`Final smoke (write only under ${OUTABS}/captures and ${OUTABS}/shots). ${SANDBOX_T}
 1. syntax_ok: from ${REPO}, the CLAUDE.md syntax one-liner (${REPO}/.claude/CLAUDE.md "Verification") prints "OK <n>" for index.html and for maps-site/index.html.
 2. sim: node ${CAPTURE} --sim --profiles desktop --port ${PORT} ${CDN_TEXT} --out ${OUTABS}/captures/smoke-${SLICE}.json --shots-dir ${OUTABS}/shots/smoke-${SLICE} (both seeds, simDays(400) taken by the tool); sim = {<seed>: {errors (console and page errors), ready (window.ANNALS.ready reached)}} for every seed it ran.
 3. atlas_living: node ${MEASURE} --frames --views ${VIEWS_JSON} --profiles desktop --living 1 --scenarios moving,coexist --port ${PORT} ${CDN_TEXT} --out ${OUTABS}/captures/smoke-${SLICE}.living.json --shots-dir ${OUTABS}/shots/smoke-${SLICE}.living; atlas_living = {errors (console plus page errors over every view), views_ok (views with 0 errors)}.

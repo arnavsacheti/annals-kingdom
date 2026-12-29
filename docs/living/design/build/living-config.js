@@ -84,4 +84,11 @@ async function recordL(rel, obj, label) {
     || Object.keys(want).length !== Object.keys(got).length || Object.keys(want).some(k => want[k] !== got[k])) { log('record-mismatch: ' + rel); return null }
   return r
 }
+// a relay agent may retype a tool line's arrays and objects (or a whole nested line) as JSON strings; a retyped form is taken
+// only when the tool's own len and sum then hold (each subset of the retypable keys tried), so a tampered relay still fails lenOk
+const unstrL = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }
+const relayFixL = r => { if (!r || typeof r !== 'object' || r.ok !== true || lenOk(r)) return r; const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum'].includes(k) && unstrL(r[k]) !== r[k]); if (!ks.length || ks.length > 10) return r; for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstrL(r[k]) }); if (lenOk(c)) return c } return r }
+const isLine = x => !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.len) && typeof x.sum === 'string'
+const relayDeep = v => { if (typeof v === 'string') { const x = unstrL(v); return isLine(x) ? relayDeep(x) : v } if (Array.isArray(v)) return v.map(relayDeep); if (!v || typeof v !== 'object') return v; if (isLine(v)) return relayFixL(v); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, relayDeep(x)])) }
+const critL = (p, o) => crit(p, o).then(relayDeep)   // every tool-line relay of a job body goes through here
 // ---- end living config ----

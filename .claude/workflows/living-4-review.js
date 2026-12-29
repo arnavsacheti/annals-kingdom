@@ -209,6 +209,13 @@ async function recordL(rel, obj, label) {
     || Object.keys(want).length !== Object.keys(got).length || Object.keys(want).some(k => want[k] !== got[k])) { log('record-mismatch: ' + rel); return null }
   return r
 }
+// a relay agent may retype a tool line's arrays and objects (or a whole nested line) as JSON strings; a retyped form is taken
+// only when the tool's own len and sum then hold (each subset of the retypable keys tried), so a tampered relay still fails lenOk
+const unstrL = v => { if (typeof v !== 'string') return v; let x; try { x = JSON.parse(v) } catch { return v } return x !== null && typeof x === 'object' || JSON.stringify(x) === v ? x : v }
+const relayFixL = r => { if (!r || typeof r !== 'object' || r.ok !== true || lenOk(r)) return r; const ks = Object.keys(r).filter(k => !['ok', 'len', 'sum'].includes(k) && unstrL(r[k]) !== r[k]); if (!ks.length || ks.length > 10) return r; for (let m = (1 << ks.length) - 1; m > 0; m--) { const c = {...r}; ks.forEach((k, i) => { if (m >> i & 1) c[k] = unstrL(r[k]) }); if (lenOk(c)) return c } return r }
+const isLine = x => !!x && typeof x === 'object' && !Array.isArray(x) && Number.isInteger(x.len) && typeof x.sum === 'string'
+const relayDeep = v => { if (typeof v === 'string') { const x = unstrL(v); return isLine(x) ? relayDeep(x) : v } if (Array.isArray(v)) return v.map(relayDeep); if (!v || typeof v !== 'object') return v; if (isLine(v)) return relayFixL(v); return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, relayDeep(x)])) }
+const critL = (p, o) => crit(p, o).then(relayDeep)   // every tool-line relay of a job body goes through here
 // ---- end living config ----
 // ==== end living prelude ====
 // ---- Living 4 args (design §2; every rule is a die() directly after checkArgs) ----
@@ -314,9 +321,9 @@ E. polish_titles = the title (the text after "- [ ] **" or "- [x] **" up to the 
 F. spec_devices = for each key of the "devices" object of ${SPEC_JSON}: {slice: that entry's "slice" value verbatim (null when absent)}; bible_devices = for each key of the "devices" object of ${BIBLE_JSON}: {moves, default, status}, each that entry's value verbatim (null when absent); tdark = the "tDark" value of ${GATE1} verbatim when it is a number, else null. Copy, never judge.
 Return {missing, chain, cycles, open_punch, polish_titles, spec_devices, bible_devices, tdark}.`
 const [pre, hold, drift] = await parallel([
-  () => crit(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE4, ...M('triage')}),
-  () => crit(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: LINE, ...M('triage')}),
-  () => crit(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')})
+  () => critL(PL(PREFLIGHT_TASK), {label: 'preflight', phase: 'Preflight', schema: PRE4, ...M('triage')}),
+  () => critL(PL(HOLD_TASK_LC), {label: 'hold', phase: 'Preflight', schema: LINE, ...M('triage')}),
+  () => critL(PL(DRIFT_TASK_LC), {label: 'drift', phase: 'Preflight', schema: DRIFT, ...M('triage')})
 ])
 const base = {scope: SCOPE, cycle: null, preview: PREVIEW, agents_bound: BOUND, polish_inserts_above: ABOVE}
 for (const [x, l] of [[pre, 'preflight'], [hold, 'hold'], [drift, 'drift']]) if (!x) return done({...base, reason: 'agent died: ' + l})
@@ -369,7 +376,7 @@ const CAPTURE_TASK = `Capture for the ${LABEL4} review, cycle ${K} (scope ${SCOP
 (c) cited stills, for the views ${PANEL_VIEWS.join(', ')} and the profiles ${ON_PROFILES.join(', ')} only: the living pair is the living=1 frame at t=0 (scenario moving), the living=1 frame at t=4000, and a strip of six living=1 frames at t = ${STRIP_T.join(', ')} ms (node ${MEASURE} --frames --views ${VIEWS_JSON} --ids <view> --profiles <profile> --living 1 --t ${STRIP_T.join(',')} --scenarios moving --port ${PORT} ${CDN_TEXT} --out ${RDIR}/strip-<view>-<profile>.json --shots-dir ${RDIR}/shots/strip, the six shots joined left to right into one PNG); the flat still is the living=0 frame at t=0. Copy each, scaled down until it is at most 300 KB when larger (the full-size shot stays under shots/), to exactly these paths (the letters are fixed per view; never rename them): ${J(Object.fromEntries(PANEL_VIEWS.map(v => [v, {living_pair: ON_PROFILES.flatMap(p => sideFiles(v, p)[SIDES[v].living]), flat_still: ON_PROFILES.flatMap(p => sideFiles(v, p)[SIDES[v].flat])}])))}. cited = every path written.
 (d) counts = {<view id>: {<profile>: {living: {<class id>: glyph count at t=0 with living=1, scenario moving}, flat: {<class id>: the same with living=0}, still: {<class id>: the same under the still scenario}}}} for every view and profile in ${RDIR}/metrics.json, read from its per-class glyph counts (class ids as the instrument writes them, e.g. ${DEVICES.slice(0, 4).join(', ')}; a class with no glyph is 0).
 Return {off: {capture_exit, accept_exit, failing}, summary, slices, static, counts, cited, infra_error ("" or the setup failure: port, browser, CDN, capture busy)}.`
-const capR = await crit(PL(CAPTURE_TASK), {label: 'capture', phase: 'Capture', schema: CAP4, ...M('triage')})
+const capR = await critL(PL(CAPTURE_TASK), {label: 'capture', phase: 'Capture', schema: CAP4, ...M('triage')})
 if (!capR) return done({...base, reason: 'agent died: capture', owner_rulings_used: RUSED, polish_note: `${LABEL4} c${K}: the capture relay died twice; no release`})
 if (infraOf(capR)) return done({...base, reason: 'infra', owner_rulings_used: RUSED, polish_note: `${LABEL4} c${K}: infra (capture: ${oneLine(capR.infra_error)}); no release`})
 const gaps = [], outputs = [OUT_W + '/review-' + ZP + 'c' + K + '/capture.json', OUT_W + '/review-' + ZP + 'c' + K + '/metrics.json', OUT_W + '/review-' + ZP + 'c' + K + '/cited/']
@@ -560,7 +567,7 @@ phase('Punch')
 const PL_MD = `${WOUT}/punch-list-${ZP}c${K}.md`, PL_JSON = `${WOUT}/punch-list-${ZP}c${K}.json`, VER_JSON = `${WOUT}/findings/${ZP}c${K}-verified.json`
 const brief = f => ({id: f.uid, lens: f.lens, severity: f.severity, title: f.title, where: f.where, evidence: f.evidence, repro: f.repro, observed: f.observed, refute_why: f.refute_why, votes: f.votes})
 const panelBrief = Object.fromEntries(PANEL_VIEWS.map(v => [v, {living_votes: panel[v].living_votes, confirmed_omissions: [...new Set(panel[v].judges.flatMap(x => x.prefers_living ? x.confirmed : []))]}]))
-const punchR = await crit(PL(`You are the ${LABEL4} punch-list integrator (cycle ${K}, scope ${SCOPE}). Write exactly three files, nothing else:
+const punchR = await critL(PL(`You are the ${LABEL4} punch-list integrator (cycle ${K}, scope ${SCOPE}). Write exactly three files, nothing else:
 1. ${VER_JSON}: {date: "${DATE}", cycle: ${K}, scope: "${SCOPE}", survivors, dropped, unverified} with the three lists below verbatim (2-space indent).
 2. ${PL_MD} with the sections "## Why the flat chart is worse" (per panel view, the confirmed omissions below, in plain words), "## Where we flinched" (the surviving findings of lens L10; "none survived verification" when there are none), "## Punch items" (one per surviving blocker or major, below), "## Minor items" (one line per surviving minor or nit and per unverified finding), and "## Gate" (each criterion id, pass or fail, one line).
 3. ${PL_JSON}: {date, cycle, scope, items, minors, gate: {pass, failing}} where items is the list you return.

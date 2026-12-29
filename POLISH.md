@@ -1691,7 +1691,7 @@ and reason codes: `docs/living/README.md` §1. While the owner's feature-branch 
 paths without tagging or pushing; the returned `changelog_line` accumulates in `CHANGELOG.md`
 and the cut happens at merge.
 
-- [ ] **Living 0 · Install the living workflows (central)** — move the four staged scripts
+- [x] **Living 0 · Install the living workflows (central)** — move the four staged scripts
   `docs/living/design/workflows/living-{1-research,2-plan,3-build,4-review}.js` byte for byte to
   `.claude/workflows/`. Executor: the central (owner) session, never a workflow agent (UG11); a
   polish run that reaches it in queue order hands it to the central session. From the repo root:
@@ -1720,6 +1720,14 @@ and the cut happens at merge.
     exists and every path it lists hashes to its entry (`node tools/living-drift.js --staged`
     exits 0). After the install `docs/street/gates/baseline.json` and `docs/mobile/baseline.json`
     record an older `pipeline_sha`; their own tracks re-measure them, never edited here.
+  Done 2026-12-29 (central, commit "living: install the four living workflows (Living 0)"): window `"open":true`; each
+  installed sha equal to its staged copy and DELIVERED.json; living-drift and street-drift exit 0; the ten filigree, street
+  and mobile workflow shas unchanged; all four `mode:'plan'` previews returned `reason:'plan'` (chain_ok false, as expected).
+  New `pipeline_sha` keys: `.claude/workflows/living-{1-research,2-plan,3-build,4-review}.js`. The previews showed every
+  hold read "mis-relayed" (4 of 4: the relay agent retyped the `--hold` line's arrays and objects as JSON strings, while
+  the tool's own line passes lenOk), so a follow-up commit routes every tool-line relay through `critL`/`relayDeep` in the
+  living config region (a retyped form is taken only when the tool's own len and sum then hold); the four recorded failures
+  replay as passes, a one-digit tamper still fails, and a fresh Living 2 preview returned `held_by: []`.
 - [ ] **Living · the sheet-wide sea mask (tool)** — an offline, deterministic low-resolution
   land/water mask of the whole sheet, `tools/living-sea-mask.js` → `maps-site/living/sea-mask.png`
   (1 mask px per 8 atlas px, 549x274, top-origin), loaded only by the living chart under
