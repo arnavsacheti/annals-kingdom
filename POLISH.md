@@ -782,7 +782,7 @@ Agents never run git.
   existed). An adversarial review of U2b found 1 blocker (T1 copy lacked the road inputs), 3 majors (the boot
   hunk broke once Anchor 4 appends its fetch, A3-U1 lacked the census write, keys no capture produces) and 9
   minors; all fixed and re-checked (patch dry-runs on both fetch-list shapes, anchor-drift, living-drift).
-- [ ] **Anchor 1b · The registration instrument and the Epēshu sheet (tool)** — extends
+- [x] **Anchor 1b · The registration instrument and the Epēshu sheet (tool)** — extends
   `tools/anchor-measure.js`: print and art models; registration probes (P4, the road chamfer metric
   and the Sun Road offset written to `docs/anchor/measure/roads.json` for "Traced road network",
   P13, P14/P16 seam renders, P15 report-only, P18, P19, R1, R2); the 138-anchor ring table with a
@@ -794,6 +794,12 @@ Agents never run git.
   sheet has 9 columns, 0 missing measures, both fits highlighted, 0 edge hits, 0 preference words,
   jpg ≤ 300 KB; `roads.json` has every road measure; two runs equal; app tree unchanged.
   **Prerequisites** Anchor 1a (Anchor 2 lands first by queue).
+  Done 2026-12-29 (anchor-build run wf_de48a0f7-84c: A1b-U1, U2, U3 passed; U3 on its second attempt): the ring
+  table covers 138 anchors (46 move, 91 keep, 1 remove); ○ convention ring + (−1, −1) chosen over 86 on-ring
+  anchors, ◉ ring centre over the 2 on-ring ◉ anchors (thin evidence, AN4 default); `remeasure.json` holds 40 rows
+  including both Summarch rows Anchor 3 cites; the Epēshu sheet has 9 columns, no edge hits, coast fit 0.60
+  (E −3, S +12, coast rms 1.04 atlas px) and sim fit 1.00 (E +2, S +19, rms 1.79); jpg 284 KB; self-tests and
+  `--write` against the expected bytes exit 0. Tool and offline data only; no app file changed.
 - [ ] **Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)** — OWNER: pick Epēshu's scale s in [0.60,
   1.00] from `docs/anchor/measure/epeshu-scale-options.md` and its composite (coast fit about 0.6x /
   3.58 atlas px rms; sim fit about 1.0x). Recorded once in `docs/anchor/owner-answers.json` as
