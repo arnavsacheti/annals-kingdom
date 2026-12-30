@@ -1184,7 +1184,25 @@ Agents never run git.
   nits (old `#place=` links, plan-shas setView rows) raised as "Census follow-up · Shengo's sea and old place links (central)".
 - [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
   (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
-  term in its registration record.
+  term in its registration record. Owner answer 2026-12-30 (`summarch_placement` in `docs/anchor/owner-answers.json`,
+  asked with `docs/anchor/evidence/summarch-scale/summarch-scales.jpg`): **"Nudge 5 px north, same size"**. No scale
+  fixes the probe on the ring: Summarch's print window has no sea, so the probe compares the painted river (across the
+  city's south half) with the printed solid black line north and west of the ring; held on its ring, the best any s in
+  0.50–1.50 reaches is 5.77 atlas px (sweep in `docs/anchor/evidence/summarch-scale/`). Summarch stays at s 1 with no
+  clip and no sea fill; its record moves from the ring-tie residual (dx +0.875, dy −0.133) to the ring-held fit at s 1
+  (dx 0, dy −5 from the anchor (542, 50.01): chart centre 4.99 atlas px from the ring, inside the ring-hold radius 5),
+  where summarch-coast reads 5.87 art→print and 5.59 print→art (from 9.57 and 9.55). Central, 2026-12-30:
+  `rulings.json` overrides.AN7; `docs/anchor/data/register-rows.js` reads the answer (ring-hold guard, the tie kept as
+  provenance) and `docs/anchor/measure/anchor-4-rows.json` is re-derived; `tools/anchor-register.js` checks the record
+  against the answer; the `units.json` item with unit `ALS-U1`, its accept files, red record and expected output. Unit
+  `ALS-U1` (runner anchor-build item "Anchor later · Summarch scale"): `node tools/anchor-register.js --write`
+  (city-registration.json from the rows; offline manifest regenerated). **Done when** `anchor-register --check` and
+  `--self-test` exit 0; write-vs-expected 0; `reg.consumer_spread` 0 and `reg.halo_to_badge` ≤ 0.5 (the 9 Summarch
+  POIs move with the record); summarch-coast ≤ 5.92 art→print and ≤ 5.64 print→art; the Summarch deep link and POI
+  destination through the record (`deeplink.poi_err_summarch` ≤ 0.5); Epēshu keys unchanged; mobile identity with
+  only the Summarch footprint and the AN32 data-unit byte leaves declared. The summarch-coast row stays tripped above
+  5 by the river-side mismatch the AN7 override accepts: that is not a failure, this entry is checked under the owner
+  answer, and the row is not raised again. **Prerequisites** Anchors 3c and 4; the central 2026-12-30 commit above.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on

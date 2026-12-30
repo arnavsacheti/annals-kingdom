@@ -11,7 +11,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), cp = require('child_process')
 
 const REPO = path.resolve(__dirname, '../../..')
-const ROWS = 'docs/anchor/measure/anchor-4-rows.json', GEN = 'docs/anchor/data/register-rows.js', DATE = '2026-12-29'
+const ROWS = 'docs/anchor/measure/anchor-4-rows.json', GEN = 'docs/anchor/data/register-rows.js', DATE = '2026-12-30'
 const ANSWERS = 'docs/anchor/owner-answers.json', FIT = 'docs/anchor/measure/epeshu-fit-at-pick.json', MODEL = 'docs/anchor/measure/print-model.json'
 const ANCHORS = 'maps-site/data/city-anchors.json', ATLAS = 'maps-site/index.html', FINDINGS = 'docs/anchor/findings.json'
 const DP = 0.25            // clip and sea simplification, atlas px (P14's dp025, anchor-measure CLIP_DP)
@@ -24,7 +24,7 @@ const LIFT = 0.25          // print land is contoured at 0.75 + 1/64 of the bili
 const IN_TOL = 0.05        // one-sided DP: a chord may cut land off (up to DP) but leave the guarded side by no more than this
 const CHAIKIN = 2          // corner-cutting passes before DP
 const WASH_F = 1.7         // washMake's box factor: the sea fill covers the wash
-const RING_HOLD_R = 5      // owner answer epeshu_placement: the anchor stays inside the printed double ring
+const RING_HOLD_R = 5      // owner answers epeshu_placement and summarch_placement: the chart centre stays inside the printed double ring
 const README = 'Anchor 4 placement records, derived centrally by ' + GEN + ' into ' + ROWS + ' and copied here by tools/anchor-register.js --write: ' +
   'never edit by hand. Atlas px, y down. Per chart: dx, dy = the chart centre east and south of its city anchor; s = share of the FOOT_R footprint; ' +
   'clip = clip-path of the chart image, percent of its registered box (print land ∩ chart land, marching squares, Chaikin ×' + CHAIKIN + ', Douglas-Peucker ' +
@@ -551,7 +551,7 @@ function summarchTie(root) {   // findings ties:Summarch, the ring tie: atlas ri
 
 // ---------------------------------------------------------------- the rows
 function build(root) {
-  const S = sites(root), Mj = readJson(path.join(root, MODEL)), fit = readJson(path.join(root, FIT)), pick = (readJson(path.join(root, ANSWERS)).epeshu_scale_pick || {}).s
+  const S = sites(root), Mj = readJson(path.join(root, MODEL)), fit = readJson(path.join(root, FIT)), answers = readJson(path.join(root, ANSWERS)), pick = (answers.epeshu_scale_pick || {}).s
   const W0 = Mj.windows && Mj.windows['Epēshu']
   if (!W0 || !Array.isArray(Mj.rings)) fail(MODEL + ' has no Epēshu window or no rings')
   const W = {...W0, waterMask: unrle(W0.water, W0.w * W0.h)}
@@ -574,15 +574,17 @@ function build(root) {
   const haus = hausdorff(densify(stored, 0.1), stair.raw), stairHaus = hausdorff(densify(stair.ring, 0.1), stair.raw)
   const sea = {box: seaBox, rgb: W.sea_rgb.slice(), d: seaPath(g.sea, seaBox)}
   const gap = clipSeaGap(g.shared, g.sea)
-  // Summarch: north-up at s 1, centred on its anchor since Anchor 3; the ring tie's residual is the translation the record holds
-  const tie = summarchTie(root), sr = ringNear(Mj.rings, Sm.atlasX, Sm.atlasY, 3 * S.footR[Sm.kind])
+  // Summarch: north-up at s 1 since Anchor 3; the record holds the owner's ring-held placement (owner answer summarch_placement,
+  // rulings.json overrides.AN7: a whole-pixel move whose chart centre and ring tie point stay inside the printed double ring)
+  const tie = summarchTie(root), sr = ringNear(Mj.rings, Sm.atlasX, Sm.atlasY, 3 * S.footR[Sm.kind]), sp = answers.summarch_placement
   if (!sr) fail('no printed ring near the Summarch anchor')
   if (tie.image_size[0] !== Cs.w || tie.image_size[1] !== Cs.h) fail('the Summarch tie is in a ' + tie.image_size.join('x') + ' frame, the chart is ' + Cs.w + 'x' + Cs.h)
+  if (!sp || sp.s !== 1 || !Number.isInteger(sp.dx) || !Number.isInteger(sp.dy)) fail(ANSWERS + ' summarch_placement must hold s 1 and whole-pixel dx, dy')
   const sb = boxAt(Sm.atlasX, Sm.atlasY, S.footR[Sm.kind], Cs.w, Cs.h), tp = placeUV([[tie.image_px[0] / Cs.w, tie.image_px[1] / Cs.h]], sb)[0]
-  const res = [r4(sr[0] - tp[0]), r4(sr[1] - tp[1])], centre = [Sm.atlasX + res[0], Sm.atlasY + res[1]]
-  const toDot = r4(Math.hypot(centre[0] - sr[0], centre[1] - sr[1]))
-  if (Math.hypot(res[0], res[1]) > 1 || toDot > 1) fail('the Summarch tie residual moves the plan more than 1 px or off its ring dot')
-  const record = {_readme: README, charts: {'Epēshu': {dx, dy, s, clip: css, seaFill: sea}, Summarch: {dx: res[0], dy: res[1], s: 1}}}
+  const res = [r4(sr[0] - tp[0]), r4(sr[1] - tp[1])], centre = [Sm.atlasX + sp.dx, Sm.atlasY + sp.dy], tieAt = [tp[0] + sp.dx, tp[1] + sp.dy]
+  const toDot = r4(Math.hypot(centre[0] - sr[0], centre[1] - sr[1])), tieToDot = r4(Math.hypot(tieAt[0] - sr[0], tieAt[1] - sr[1]))
+  if (toDot > RING_HOLD_R || tieToDot > RING_HOLD_R) fail('the Summarch placement leaves its printed ring (chart centre ' + toDot + ', tie point ' + tieToDot + ' atlas px from it; hold radius ' + RING_HOLD_R + ')')
+  const record = {_readme: README, charts: {'Epēshu': {dx, dy, s, clip: css, seaFill: sea}, Summarch: {dx: sp.dx + 0, dy: sp.dy + 0, s: 1}}}
   const inputs = Object.fromEntries([ANSWERS, FIT, MODEL, FINDINGS, ANCHORS, C.file].sort().map(f => [f, sha(fs.readFileSync(path.join(root, f)))]))
   const decisions = {
     'Epēshu.s': 'owner-answers.json epeshu_scale_pick.s = epeshu-fit-at-pick.json s = ' + s,
@@ -594,8 +596,9 @@ function build(root) {
       staircase_for_comparison: {vertices: stair.ring.length, ring_hausdorff_to_print_land: stairHaus, seam_band1_after_clip: stairBands.band1, seam_band2_after_clip: stairBands.band2}},
     'Epēshu.seaFill': {how: 'print water as a field on the same lattice inside the wash box (' + WASH_F + ' × the registered box, widened to the lattice; the print lift fades to none 1 px outside the registered box, so the fill\'s own coast keeps the print\'s), the same contour and Chaikin; every stretch where the clip field equals the sea field on whole lattice cells is computed once with the clip\'s DP, so the clip and the fill share that coast vertex for vertex; the fill\'s own stretches take the one-sided DP the other way (a chord may leave print water off the fill, never lay the fill on land by more than ' + IN_TOL + '); d in atlas px from the box\'s top left, drawn even-odd; rgb = the print model window\'s sea_rgb',
       rings: g.sea.length, d_bytes: Buffer.byteLength(sea.d), shared_coast_length: gap.length, shared_coast_gap_max: gap.max < 1e-9 ? 0 : r4(gap.max)},
-    Summarch: {how: 'findings ties:Summarch ring tie (' + tie.feature + '): art point ' + JSON.stringify(tie.image_px) + ' of ' + JSON.stringify(tie.image_size) + ' placed in the s 1 box on the anchor (box fraction, as placeUV) lands at ' + JSON.stringify(tp.map(r4)) + '; dx, dy = print-model ring ' + JSON.stringify(sr.slice(0, 2)) + ' minus that point; s 1, north-up, no clip or fill',
-      anchor: [Sm.atlasX, Sm.atlasY], plan_centre: centre.map(r4), plan_centre_to_ring_dot: toDot, tie_atlas_px_in_finding: tie.atlas_px},
+    Summarch: {how: 'owner-answers.json summarch_placement (' + JSON.stringify(sp.answer) + ', ' + sp.answered + '; rulings.json overrides.AN7): dx ' + sp.dx + ', dy ' + sp.dy + ', s 1, north-up, no clip or fill; held: the chart centre and the findings ties:Summarch ring tie point (' + tie.feature + ': art point ' + JSON.stringify(tie.image_px) + ' of ' + JSON.stringify(tie.image_size) + ', which the s 1 box on the anchor (box fraction, as placeUV) puts at ' + JSON.stringify(tp.map(r4)) + '), both moved by dx, dy, lie within ' + RING_HOLD_R + ' atlas px of print-model ring ' + JSON.stringify(sr.slice(0, 2)) + '; ring_tie_residual = that ring minus the unmoved tie point (the translation Anchor 4 held), kept as provenance',
+      anchor: [Sm.atlasX, Sm.atlasY], plan_centre: centre.map(r4), plan_centre_to_ring_dot: toDot, tie_point: tieAt.map(r4), tie_point_to_ring_dot: tieToDot, hold_radius: RING_HOLD_R,
+      ring_tie_residual: res, tie_atlas_px_in_finding: tie.atlas_px},
     serialization: 'maps-site/data/city-registration.json = JSON.stringify(record, null, 1) + "\\n"'
   }
   return {rows: {date: DATE, generator: GEN, inputs, decisions, record}, art, W, box}
@@ -678,7 +681,8 @@ function selfTest() {
     put(ATLAS, "var FOOT_R={capital:26,town:14};\nCITY_ANCHORS['Summarch']={atlasX:20.01,atlasY:30,kind:'town'};\n" +
       "registerCityOverlay('Epēshu','art/overlay-Epeshu.jpg',{prov:'canon',w:37,h:29});\nregisterCityOverlay('Summarch','art/overlay-Summarch.jpg',{prov:'canon',w:37,h:29});\n")
     put(ANCHORS, JSON.stringify({_readme: 'x', 'Epēshu': {atlasX: 100, atlasY: 100, kind: 'capital', harbor: true, sea: null}}))
-    put(ANSWERS, JSON.stringify({epeshu_scale_pick: {s: 0.6}}))
+    const answers = {epeshu_scale_pick: {s: 0.6}, summarch_placement: {answered: '2026-12-30', answer: 'x', s: 1, dx: 0, dy: -3}}
+    put(ANSWERS, JSON.stringify(answers))
     put(FIT, JSON.stringify({s: 0.6, centre: [-1, 2], edge_hit: false, ring_hold: {r: 5, ring: [99.5, 101]}}))
     put(FINDINGS, JSON.stringify([{id: 'ties:Summarch', prior_record: {image_size: [37, 29], ties: [{feature: 'ring centre <-> art building-mass centroid', atlas_px: [20, 30], image_px: [18, 14]}]}}]))
     const water = Uint8Array.from({length: 160000}, (_, i) => i % 400 < 196 ? 1 : 0), rle = []
@@ -691,7 +695,18 @@ function selfTest() {
     ok('write: exit 0 twice, byte-identical', w1.status === 0 && w2.status === 0 && b1 === b2, [w1.stderr, w2.stderr])
     const e = rows.record.charts['Epēshu'], sm = rows.record.charts.Summarch
     ok('rows: date, generator, inputs, decisions and the record', rows.date === DATE && rows.generator === GEN && Object.keys(rows.inputs).length === 6 && rows.decisions.Summarch && e.dx === -1 && e.dy === 2 && e.s === 0.6 && /^polygon\(/.test(e.clip) && e.seaFill.d.length > 0, rows)
-    ok('rows: Summarch is the tie residual, s 1', sm.s === 1 && Object.keys(sm).join() === 'dx,dy,s' && Math.abs(sm.dx - (20 - (20.01 - 14 + 18 / 37 * 28))) < 1e-4, sm)
+    const ds = rows.decisions.Summarch
+    ok('rows: Summarch is the owner placement (dx 0, dy -3, s 1), held inside the ring, the tie residual kept as provenance', Object.keys(sm).join() === 'dx,dy,s' && sm.dx === 0 && sm.dy === -3 && sm.s === 1 &&
+      ds.plan_centre_to_ring_dot === 3 && ds.tie_point_to_ring_dot <= 5 && Math.abs(ds.ring_tie_residual[0] - (20 - (20.01 - 14 + 18 / 37 * 28))) < 1e-4, [sm, ds])
+    const refused = (name, sp, why) => {
+      put(ANSWERS, JSON.stringify({...answers, summarch_placement: {...answers.summarch_placement, ...sp}}))
+      const r = run('--write', '--out', path.join(tmp, 'refused'))
+      ok(name, r.status === 2 && why.test(r.stderr) && !fs.existsSync(path.join(tmp, 'refused', ROWS)), r.status + ' ' + r.stderr)
+    }
+    refused('rows: a Summarch placement off its ring (dy -6) is refused', {dy: -6}, /leaves its printed ring \(chart centre 6,/)
+    refused('rows: a Summarch placement in part pixels is refused', {dx: 0.5}, /whole-pixel dx, dy/)
+    refused('rows: a Summarch placement with a scale is refused', {s: 0.9}, /must hold s 1/)
+    put(ANSWERS, JSON.stringify(answers))
     const c1 = run('--check')
     ok('check: exit 0 on current rows', c1.status === 0 && JSON.parse(c1.stdout).rows.stale === 0, c1.stdout + c1.stderr)
     put(ROWS, b1.replace('"dx": -1', '"dx": -2'))

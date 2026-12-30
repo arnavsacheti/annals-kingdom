@@ -1,13 +1,13 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "generator": "docs/anchor/data/register-rows.js",
  "inputs": {
   "docs/anchor/findings.json": "293dfb53c287e50fda454bb6d4f0e42cb64c62af03138463a5b47e820d13f893",
   "docs/anchor/measure/epeshu-fit-at-pick.json": "a3e978851a63a2cb06cd44339dad17e762fd245f62dbb3171d3e9747932b0306",
   "docs/anchor/measure/print-model.json": "cf25841f1d7891cfba330a0e29d9ea0fdac4d223cb24a6f582056cc5fa23d215",
-  "docs/anchor/owner-answers.json": "c4990ce2d838eb2a850857ba4c25b1c1a1b7629f1426ad7b6a445de92d0f128b",
+  "docs/anchor/owner-answers.json": "e034a9913bf66625eae4f7bc0aff7c34517f3450d2ab61c07dfea4f4c49611ff",
   "maps-site/art/overlay-Epeshu.jpg": "b58336aea3ce0b90f84676c80a5bf1d228e8beed585687833c47ef431c66eccf",
-  "maps-site/data/city-anchors.json": "e58340a1c74c1c99ab35bfffc45eea4e36ac2a60c87f24be917cbab418bb7009"
+  "maps-site/data/city-anchors.json": "b6cc76c619238d3b0f418007fefb6da6d8b6845aceee458d24d344711cfd14ce"
  },
  "decisions": {
   "Epēshu.s": "owner-answers.json epeshu_scale_pick.s = epeshu-fit-at-pick.json s = 0.6",
@@ -57,16 +57,26 @@
    "shared_coast_gap_max": 0
   },
   "Summarch": {
-   "how": "findings ties:Summarch ring tie (Printed settlement ring/dot centre <-> art building-mass centroid (orange building pixels)): art point [1440,1443] of [3072,2859] placed in the s 1 box on the anchor (box fraction, as placeUV) lands at [541.125,50.133]; dx, dy = print-model ring [542,50] minus that point; s 1, north-up, no clip or fill",
+   "how": "owner-answers.json summarch_placement (\"Nudge 5 px north, same size\", 2026-12-30; rulings.json overrides.AN7): dx 0, dy -5, s 1, north-up, no clip or fill; held: the chart centre and the findings ties:Summarch ring tie point (Printed settlement ring/dot centre <-> art building-mass centroid (orange building pixels): art point [1440,1443] of [3072,2859], which the s 1 box on the anchor (box fraction, as placeUV) puts at [541.125,50.133]), both moved by dx, dy, lie within 5 atlas px of print-model ring [542,50]; ring_tie_residual = that ring minus the unmoved tie point (the translation Anchor 4 held), kept as provenance",
    "anchor": [
     542,
     50.01
    ],
    "plan_centre": [
-    542.875,
-    49.877
+    542,
+    45.01
    ],
-   "plan_centre_to_ring_dot": 0.8836,
+   "plan_centre_to_ring_dot": 4.99,
+   "tie_point": [
+    541.125,
+    45.133
+   ],
+   "tie_point_to_ring_dot": 4.945,
+   "hold_radius": 5,
+   "ring_tie_residual": [
+    0.875,
+    -0.133
+   ],
    "tie_atlas_px_in_finding": [
     541.75,
     49.75
@@ -98,8 +108,8 @@
     }
    },
    "Summarch": {
-    "dx": 0.875,
-    "dy": -0.133,
+    "dx": 0,
+    "dy": -5,
     "s": 1
    }
   }

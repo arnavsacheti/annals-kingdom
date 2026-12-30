@@ -3,7 +3,8 @@
 //   --write | --check | --self-test   [--root DIR]
 // Derives no geometry: every number is in docs/anchor/measure/anchor-4-rows.json (central, docs/anchor/data/register-rows.js).
 // The record is copied as JSON.stringify(rows.record, null, 1) + '\n' after the rows are cross-checked against the owner's
-// pick, the held re-fit, the city anchors and the sha256 of every input they were derived from; any mismatch refuses (exit 2).
+// pick and Summarch placement, the held re-fit, the city anchors and the sha256 of every input they were derived from; any
+// mismatch refuses (exit 2).
 'use strict'
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto')
 const {execFileSync} = require('child_process')
@@ -79,8 +80,12 @@ function render(root) {
       typeof f.d !== 'string' || !/^M[-\d.eLZM ]+$/.test(f.d)) invalid(EPESHU + ' seaFill must be {box: [x0,y0,x1,y1], rgb: [r,g,b], d: an SVG path}')
   }
 
-  // Summarch: on its ring since Anchor 3; the tie residual translation only, s 1, no clip or fill
-  if (isObj(m) && (m.s !== 1 || m.clip !== undefined || m.seaFill !== undefined)) invalid(SUMMARCH + ' holds the tie residual only (s 1, no clip, no seaFill)')
+  // Summarch: on its ring since Anchor 3; the owner's placement only (owner answer summarch_placement, rulings.json overrides.AN7):
+  // a whole-pixel translation at s 1, no clip or fill
+  if (isObj(m) && (m.s !== 1 || m.clip !== undefined || m.seaFill !== undefined)) invalid(SUMMARCH + ' holds the owner placement only (s 1, no clip, no seaFill)')
+  const sp = owner && owner.summarch_placement
+  if (owner && !(isObj(sp) && sp.s === 1 && Number.isInteger(sp.dx) && Number.isInteger(sp.dy))) cross('owner-answers summarch_placement missing, or not s 1 with whole-pixel dx, dy')
+  else if (isObj(m) && isObj(sp) && !(near(m.dx, sp.dx) && near(m.dy, sp.dy))) cross(SUMMARCH + ' dx, dy ' + [m.dx, m.dy] + ' != the owner placement ' + [sp.dx, sp.dy])
   const ds = dec[SUMMARCH], html = readB(root, F.html)
   if (isObj(ds) && Array.isArray(ds.anchor) && html !== null) {
     const lit = /CITY_ANCHORS\['Summarch'\]=\{atlasX:([-\d.]+),atlasY:([-\d.]+)/.exec(html.toString('utf8'))
@@ -156,6 +161,10 @@ function selfTest(root) {
     refuses('a record off the re-fit centre', F.rows, editJ(o => { o.record.charts[EPESHU].dx = 3 }))
     refuses('a record without a sea fill', F.rows, editJ(o => { delete o.record.charts[EPESHU].seaFill }))
     refuses('a Summarch record with a scale', F.rows, editJ(o => { o.record.charts[SUMMARCH].s = 0.9 }))
+    refuses('a Summarch record with a clip', F.rows, editJ(o => { o.record.charts[SUMMARCH].clip = 'polygon(0% 0%, 100% 0%, 0% 100%)' }))
+    refuses('a Summarch record off the owner placement', F.rows, editJ(o => { o.record.charts[SUMMARCH].dy += 1 }))
+    refuses('a Summarch owner answer with a scale', F.owner, editJ(o => { o.summarch_placement.s = 0.9 }))
+    refuses('a changed Summarch owner answer', F.owner, editJ(o => { o.summarch_placement.dy -= 1 }))
     refuses('a stale input sha', F.rows, editJ(o => { o.inputs[F.fit] = '0'.repeat(64) }))
     const lit = Object.keys(rows.inputs).find(rel => /\.jpg$/.test(rel))
     if (lit) refuses('a changed chart image', lit, b => Buffer.concat([b, Buffer.from([0])]))
