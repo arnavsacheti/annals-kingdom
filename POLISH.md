@@ -1150,7 +1150,7 @@ Agents never run git.
     for it too. Checked by `roads-check --census --phase census` (pass), `--census-resolve` (16/16, 0 page errors),
     plan-shas (unexpected_changed 0), the census-set (unchanged) and `docs/roads/accept/C2-mobile.json` on all five
     profiles. The ◉ reveal-tier question stays with "Census later · ◉ majors reveal a tier before lesser towns".
-- [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
+- [x] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
   (files += `maps-site/data/city-traits.json`): Shengo, the five trace records (Pomos, Ishin, Pish, Ītor Hāspira,
   Paril; Ūmak-nūs-Ion is deleted, not moved) and any anchor whose marker the census added or moved, onto their
   rings with their twins; the five renames of `docs/roads/census.json` `renames`, each named old → new and applied
@@ -1173,9 +1173,26 @@ Agents never run git.
   mobile identity with only the gazetteer rows and the AN32 data-unit byte leaves declared (the 18
   `city-anchors.json` rows and the five spellings among them); `ref_stale` step recorded. **Prerequisites**
   "Census second pass — orphan ○ dots & unmarkered towns" and Anchor 3.
+  Done 2026-12-30 (anchor-build wf_61a551d0-411, A3c-U1 passed on attempt 1): census rows and twins on their
+  rings, the five renames applied to marker, anchor and gazetteer, both Ūmak-nūs-Ion records deleted, the 18
+  census towns added as anchors; town set N 153, plan-shas 153 rows, samples frozen; roads-check `--census --phase
+  3c` and `--census-resolve --names 3c` exit 0; old-name grep 0; mobile identity green with the 64 declared keys.
+  Central: `docs/mobile/controls.json` keeps its B0 inventory with the census applied (Ilongazor, Neth, Bēgrokh Amar
+  re-keyed, Ūmak-nūs-Ion dropped; a full desktop re-take lists only the 64 controls today's tiered atlas shows at
+  its opening zoom and would drop 135 town buttons from the phone reach checks); `mobile_ref_stale` noted after
+  Anchor 3c (mobile `ref_stale` already true since C2). Review: no blocker or major; one minor (Shengo's stored sea side) and two
+  nits (old `#place=` links, plan-shas setView rows) raised as "Anchor later · Shengo's sea and old place links".
 - [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
   (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
   term in its registration record.
+- [ ] **Anchor later · Shengo's sea and old place links** — raised by the Anchor 3c review 2026-12-30.
+  (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
+  `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
+  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit: `#place=` links
+  to the five old spellings and Ūmak-nūs-Ion no longer resolve (maps-site/index.html hash handler has no alias
+  table; `docs/roads/census.json` `renames` could feed one). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
+  lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
+  Gates nothing.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
