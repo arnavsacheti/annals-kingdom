@@ -1269,10 +1269,11 @@ const FLIES = [
   ['company', C => C.call('company', 'Leon Mallister')],
   ['faction', C => C.call('faction', 'The Orondēs')],
   ['gazetteer', C => C.ev(() => { location.hash = '#place=Kanae' })],
+  // the census gave Kanae its own marker; Lepon the Old is the one place left that only the index knows
   ['search_gaz', C => C.ev(() => {
-    const q = document.getElementById('search'); q.value = 'Kanae'; q.dispatchEvent(new Event('input', {bubbles: true}))
-    const row = [...document.querySelectorAll('#suggest .sug')].find(e => e.querySelector('span').textContent === 'Kanae' && /· index/.test(e.textContent))
-    if (!row) throw new Error('no index row for Kanae in the search list')
+    const q = document.getElementById('search'); q.value = 'Lepon'; q.dispatchEvent(new Event('input', {bubbles: true}))
+    const row = [...document.querySelectorAll('#suggest .sug')].find(e => e.querySelector('span').textContent === 'Lepon the Old' && /· index/.test(e.textContent))
+    if (!row) throw new Error('no index row for Lepon the Old in the search list')
     row.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}))
   })],
   ['hash_place', C => C.ev(() => { location.hash = '#place=Tamaron' })],
