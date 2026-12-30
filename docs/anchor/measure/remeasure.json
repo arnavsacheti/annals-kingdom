@@ -281,7 +281,7 @@
    "measured": 0.9857,
    "unit": "iou",
    "probe": "A7t trial tracer (docs/anchor/evidence/a7t-trial/)",
-   "delta": 0.0,
+   "delta": 0,
    "verdict": "confirmed",
    "keys": [
     "water_coast_iouVsTracedMask"
@@ -326,6 +326,210 @@
     "epeshu.water_iouVsRawClassMask"
    ],
    "note": "trial, DP 1, raw class of the in-filled chart (0.8998 against the unmasked raw class, hence the ruling)"
+  },
+  {
+   "finding": "shift:canon-art-fit-by-box",
+   "dossier_value": [
+    6,
+    8.5
+   ],
+   "measured": 8.4617,
+   "unit": "atlas_px",
+   "probe": "P4",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "reg.epeshu.art_to_print_rms",
+    "reg.epeshu.print_to_art_rms"
+   ],
+   "note": "Epēshu chart coast to atlas coast, rms, at today's box"
+  },
+  {
+   "finding": "shift:crossfade-double-image",
+   "dossier_value": 7.59,
+   "measured": 7.59,
+   "unit": "zoom",
+   "probe": "bands",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "highest zoom with base opacity >= 0.32 and chart opacity >= 0.30, from the app's two ramps"
+  },
+  {
+   "finding": "gap-G0:G0-2",
+   "dossier_value": 7.45,
+   "measured": 7.4559,
+   "unit": "atlas_px",
+   "probe": "crop",
+   "delta": 0.0059,
+   "verdict": "confirmed",
+   "keys": [
+    "trio.ring_dist_max",
+    "trio.crop_fit_residual"
+   ],
+   "note": "Sokundo 5.8097 and Kanae 7.4559 from anchor to ring centre (dossier 5.81 and 7.45)"
+  },
+  {
+   "finding": "gap-G0:G0-15",
+   "dossier_value": true,
+   "measured": true,
+   "unit": "bool",
+   "probe": "epeshu-fit",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "the two criteria pick different scales: coast fit 0.6, sim label fit 1"
+  },
+  {
+   "finding": "gap-G0:G0-18",
+   "dossier_value": 8.3,
+   "measured": 8.3004,
+   "unit": "zoom",
+   "probe": "P18",
+   "delta": 0.0004,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "zoom where an iPhone 13 passes one chart texel per device px; the fly lands at 0.4714 texels per device px (dossier 0.471)"
+  },
+  {
+   "finding": "gap-G8:G8-1",
+   "dossier_value": [
+    0,
+    0.5
+   ],
+   "measured": 0.2573,
+   "unit": "atlas_px",
+   "probe": "P14",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "clip.ring_hausdorff_to_print_land"
+   ],
+   "note": "clip ring at DP 0.25 against print land, 49 vertices (19 at DP 0.5)"
+  },
+  {
+   "finding": "gap-G8:G8-4",
+   "dossier_value": 85,
+   "measured": 85,
+   "unit": "pct_pt",
+   "probe": "P16",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "fill.deltaE76"
+   ],
+   "note": "share of the chart half-size out to which the wash holds 0.94 alpha, in percent"
+  },
+  {
+   "finding": "gap-G8:G8-8",
+   "dossier_value": true,
+   "measured": true,
+   "unit": "bool",
+   "probe": "pins",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "a PNG under maps-site/art is a raster the offline manifest hashes under TILES_V (tools/build-offline-manifest.js)"
+  },
+  {
+   "finding": "gap-G8:G8-9",
+   "dossier_value": 0,
+   "measured": 0,
+   "unit": "screen_px",
+   "probe": "P14",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [
+    "clip.polygon_vs_record_screen",
+    "clip.polygon_vs_img_transform_during_zoomanim",
+    "clip.chart_colour_in_seam_band_z7_3"
+   ],
+   "note": "percent clip-path against the img transform during zoom animation; 0.7 screen px against the record polygon"
+  },
+  {
+   "finding": "gap-G8:G8-11",
+   "dossier_value": 665.8,
+   "measured": 662.1872,
+   "unit": "atlas_px2",
+   "probe": "P13",
+   "delta": -3.6128,
+   "verdict": "confirmed",
+   "keys": [
+    "seam.band1_visible",
+    "seam.band2_visible"
+   ],
+   "note": "Epēshu chart land over print sea at today's box"
+  },
+  {
+   "finding": "gap-anchor:C2",
+   "dossier_value": 37,
+   "measured": 38,
+   "unit": "count",
+   "probe": "rings",
+   "delta": 1,
+   "verdict": "confirmed",
+   "keys": [
+    "summarch.twin_offset_max",
+    "summarch.ringdot_to_plan_centre"
+   ],
+   "note": "38 of 40 anchors more than 3 px off their marker move to a printed ring"
+  },
+  {
+   "finding": "gap-anchor:C5",
+   "dossier_value": "14 at anchor, 21 at marker",
+   "measured": "14 at anchor, 21 at marker",
+   "unit": "categorical",
+   "probe": "rings",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "approximated sea-mask rule over 38 off-marker rows of city-anchors.json (dossier 38)"
+  },
+  {
+   "finding": "gap-anchor:C6",
+   "dossier_value": 6,
+   "measured": 6,
+   "unit": "count",
+   "probe": "rings",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "off-marker pairs whose approach bearings differ at the marker: Drāmūz, Harney, Hordon, Lepon the Old, Summarch, Tamaron"
+  },
+  {
+   "finding": "gap-print:vop-01",
+   "dossier_value": 31.3,
+   "measured": 31.24,
+   "unit": "atlas_px",
+   "probe": "roads",
+   "delta": -0.06,
+   "verdict": "confirmed",
+   "keys": [
+    "sun_road.offset_px_median"
+   ],
+   "note": "median offset of the shipped Road that Walks with the Sun from the printed road"
+  },
+  {
+   "finding": "own-sim:S13",
+   "dossier_value": true,
+   "measured": true,
+   "unit": "bool",
+   "probe": "S13",
+   "delta": 0,
+   "verdict": "confirmed",
+   "keys": [],
+   "note": "simDays(400) fingerprint and next rng draws under a +20 m move of every Epēshu cityLabels entry"
+  },
+  {
+   "finding": "own-sim:S22",
+   "dossier_value": "not measured",
+   "measured": "12 gates, median 60.45 deg",
+   "unit": "categorical",
+   "probe": "S22",
+   "delta": 1,
+   "verdict": "revised",
+   "keys": [],
+   "note": "atlas land approaches against sim s.entries, seed epeshu"
   }
  ]
 }

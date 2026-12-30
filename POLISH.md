@@ -782,7 +782,7 @@ Agents never run git.
   existed). An adversarial review of U2b found 1 blocker (T1 copy lacked the road inputs), 3 majors (the boot
   hunk broke once Anchor 4 appends its fetch, A3-U1 lacked the census write, keys no capture produces) and 9
   minors; all fixed and re-checked (patch dry-runs on both fetch-list shapes, anchor-drift, living-drift).
-- [ ] **Anchor 1b · The registration instrument and the Epēshu sheet (tool)** — extends
+- [x] **Anchor 1b · The registration instrument and the Epēshu sheet (tool)** — extends
   `tools/anchor-measure.js`: print and art models; registration probes (P4, the road chamfer metric
   and the Sun Road offset written to `docs/anchor/measure/roads.json` for "Traced road network",
   P13, P14/P16 seam renders, P15 report-only, P18, P19, R1, R2); the 138-anchor ring table with a
@@ -794,7 +794,13 @@ Agents never run git.
   sheet has 9 columns, 0 missing measures, both fits highlighted, 0 edge hits, 0 preference words,
   jpg ≤ 300 KB; `roads.json` has every road measure; two runs equal; app tree unchanged.
   **Prerequisites** Anchor 1a (Anchor 2 lands first by queue).
-- [ ] **Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)** — OWNER: pick Epēshu's scale s in [0.60,
+  Done 2026-12-29 (anchor-build run wf_de48a0f7-84c: A1b-U1, U2, U3 passed; U3 on its second attempt): the ring
+  table covers 138 anchors (46 move, 91 keep, 1 remove); ○ convention ring + (−1, −1) chosen over 86 on-ring
+  anchors, ◉ ring centre over the 2 on-ring ◉ anchors (thin evidence, AN4 default); `remeasure.json` holds 40 rows
+  including both Summarch rows Anchor 3 cites; the Epēshu sheet has 9 columns, no edge hits, coast fit 0.60
+  (E −3, S +12, coast rms 1.04 atlas px) and sim fit 1.00 (E +2, S +19, rms 1.79); jpg 284 KB; self-tests and
+  `--write` against the expected bytes exit 0. Tool and offline data only; no app file changed.
+- [x] **Anchor 4o · Epēshu's scale (OWNER CHECKPOINT)** — OWNER: pick Epēshu's scale s in [0.60,
   1.00] from `docs/anchor/measure/epeshu-scale-options.md` and its composite (coast fit about 0.6x /
   3.58 atlas px rms; sim fit about 1.0x). Recorded once in `docs/anchor/owner-answers.json` as
   `epeshu_scale_pick` (`from` = the sheet's sha, provenance only) with the sheet frozen under
@@ -807,6 +813,13 @@ Agents never run git.
   **Prerequisites** Anchor 1b with its sheet gates green. Answer before Filigree 3 starts (Window
   A); else before Anchor 6 reaches the head (Window B: Anchor 4 above Anchor 6); else Anchor 4 and
   4f park above Anchor 8 (Window C).
+  Done 2026-12-29: owner picked s = 0.60 (`epeshu_scale_pick`, from the sheet sha f54fcf50…, frozen as
+  `docs/anchor/evidence/epeshu-scale-options@<sha>.{json,md,jpg}`) and, on a second question, placement "On its printed
+  ring" (`epeshu_placement`; rulings.json overrides.AN9): the free coast fit moved the chart 12 px south, off its ring.
+  `tools/anchor-measure.js` gains `heldFitAt` (the best coast fit with the anchor point inside the printed double ring,
+  radius 5 atlas px); `epeshu-fit-at-pick.json` reads centre E −1, S +4, coast rms 2.46 atlas px, edge_hit false
+  (free fit E −3, S +12, rms 1.04; Epēshīn Forum 7.85 px from the ring); `--check` against it exits 0.
+  `anchor4_window` = A.
 - [x] **Roads 1 · road data for Anchor 3 (central check)** — central: checked in the commit that lands the
   last of R3, R5 and R6 (`docs/roads/plan.md` §3 R6, §6.0), or, when all three are already on the tree when
   this line lands (as at 900b141: R3, R5 and R6 landed before RC0-U2a, the reverse of plan §7's order), by
@@ -817,7 +830,7 @@ Agents never run git.
   exit 0 on the checking tree.
   Done 2026-12-28 on the tree after e1eb72d (R3, R5 and R6 already on it): `node tools/roads-check.js
   --census-table`, `tools/trace-roads.py all --check` and `node tools/roads-to-ways.js --self-test` exit 0.
-- [ ] **Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)**
+- [x] **Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)**
   — `tools/anchor-rings.js` moves the verdict-"move" anchors onto their printed rings at the
   measured per-glyph convention point: Summarch with every exact twin (factions seat, party rows,
   route waypoint; its literal in `maps-site/index.html`), Hordon onto its own ◉ off Maeges' dot,
@@ -832,6 +845,13 @@ Agents never run git.
   AN4, AN5, AN7 overrides read first; before "Living · the sheet-wide sea mask (tool)";
   docs/roads/census.json, maps-site/data/traced-roads.json and tools/roads-to-ways.js landed (Traced road network R3, R5, R6)
   (held in code by the Roads 0 and Roads 1 lines).
+  Done 2026-12-29 (anchor-build wf_18ad5bd6-856, A3-U1 passed on attempt 5): 37 anchors moved to their ring
+  convention points, Summarch and its twins on (542,50.01), Hordon on its own ◉, Drāmūz marker (1335,1735);
+  523/58 count 0; mobile identity green. The aliases/exceptions record bytes were copied from the reference
+  patch (T1 for those two files is copied, not verified). Central notes for later items: Anchor 6's gate must
+  also show each trio row left its baseline (an unmoved trio passes `--check --include trio`, units.json
+  bullets 16-17); `tools/build-gazetteer.js` keys Mīth's etymology on 'mith mirdanak', so the 3c rename needs it
+  re-keyed in the same unit.
 - [ ] **Anchor 4 · The two DM charts registered: one record, every reader** — one per-city placement
   record (`maps-site/data/city-registration.json`, by `tools/anchor-register.js` from the pick and
   the centrally written `epeshu-fit-at-pick.json`; fetched at boot in the existing data
@@ -1113,6 +1133,11 @@ Agents never run git.
     Drāmūz made a major city); "Anchor 3c · The census rows" moves the trace records, applies the five renames
     and deletes Ūmak-nūs-Ion (a duplicate on Iimak-nūs-Ion's lettering). By owner answer `census_towns` the 18 added
     towns are full towns, and their anchors land in Anchor 3c: Ernbury, Ūgdon, Herītor, Mūmakon, Tōron, Hauk, Tolēmi, Therel, Nīs, Rhelbe, Guzhub, Tasta, Nhandar, Hemer, Krot, Auloron, Mānūs, Rābamīth.
+  - Central note 2026-12-29 (rulings.json overrides.AN4, clause 2): Settlements marker points are per glyph (○ ring + (−1, 0),
+    ◉ ring + (0, +2)). C1 amended the same day (`docs/roads/units.json` text and the held `docs/roads/C1-census-rows.patch`):
+    `convention_vs_a3_markers` compares each Anchor 3 marker against its own glyph's point (new stderr field
+    `convention_offset_double`, [0,2] over the matched ◉ rows). On the Anchor 3 reference tree it reads Paga (−0.04, −0.03)
+    and Drāmūz (−0.45, +0.26), so C2 no longer stops on them; the ○ point stays (−1, 0), equal to roads-check's.
     The ◉ question above is not census data work: it is deferred to "Census later · ◉ majors reveal a tier
     before lesser towns" (directly below Anchor 9r, owner-gated).
 - [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
@@ -1138,6 +1163,9 @@ Agents never run git.
   mobile identity with only the gazetteer rows and the AN32 data-unit byte leaves declared (the 18
   `city-anchors.json` rows and the five spellings among them); `ref_stale` step recorded. **Prerequisites**
   "Census second pass — orphan ○ dots & unmarkered towns" and Anchor 3.
+- [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
+  (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
+  term in its registration record.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
@@ -1166,7 +1194,7 @@ Agents never run git.
 
 ### Filigree for the Table (cont.): build and review
 
-- [ ] **Mobile · Filigree 3 phone slice pass (script)** — filigree-3-build.js job body: REQ_CHECKS
+- [x] **Mobile · Filigree 3 phone slice pass (script)** — filigree-3-build.js job body: REQ_CHECKS
   requires the per-slice "phone" check as a backstop (Job 2 already enforces it). The slice-gate
   capture also runs the 390x664 DPR 3 phone page and the net block, and each slice gate records its
   viewports. A slice fails on phone overlaps, horizontal scroll, names under 12 px on a coarse
@@ -1174,6 +1202,18 @@ Agents never run git.
   - Done when: parse; node tools/street-drift.js exits 0; prelude shas unchanged; the Filigree 3
     `mode:'plan'` preview passes; an adversarial review leaves no blocker or major (≤2 cycles).
   - Blocked by: Filigree 2. Must be checked before the first Filigree 3 run.
+  - Done 2026-12-29 (central edit, two opus/high review cycles, no blocker or major left): REQ_CHECKS needs
+    `phone` in every slice; each slice gate makes a second capture of the slice's own phone-check views
+    (`--only` parsed from its `phone` cmd) at 390x664@3 with `--modes dense,sparse --metrics labels,phone,net`
+    into `<gate dir>-phone/`; G3.A8, B9, C10 and D12 fail on overlaps, hscroll, a name under 12 px (owner
+    answer italic_floor; an absent size fails, and B-D fail when no name is measured), wrong taps,
+    toggle-off requests, or a phone viewport other than 390/664/3; infra and console errors come from both
+    runs, and the phone metrics file is passed to the diagnoser and recorded in the gate's artifacts. The
+    plan-mode preview also exposed a preflight relay that returned 2 of 33 units and no checks: the spec's
+    units (two relays per slice), checks and generators are now read by ten small relays, each taken only
+    if it reproduces the tool's own length and FNV sum; the re-run preview read all units with no spec gap.
+    Left as noted: Job 2's JOB3_REQ_CHECKS lacks `phone` (latent; the spec uses the exact id), and the
+    criteria tables in docs/filigree/design/workflow-3-build.md and README still stop at A7, B8, C9, D11.
 
 - [x] **Filigree data — Aldorūs sea note** — the city trait says Aldorūs stands "out of sight of the sea",
   but its anchor record puts the sea 77 atlas px to the north-east. Settle which is right (trait or anchor) in
@@ -1183,9 +1223,9 @@ Agents never run git.
   cell 73.8 px N), and from 139 m on a flat shelf the shelf edge hides it at map and sim scale; the town chart draws
   no water at distPx > 25. Evidence in docs/research/sus-gimilin.owner.json (aldorus_sea_note). The sheet spec's §16
   'Known faults' and bible B-32 still call it a contradiction: fold that wording into the next spec/bible amendment.
-- [ ] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
+- [x] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
   anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
-- [ ] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
+- [x] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
   not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [ ] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
   prominence 1.4 m, while the wiki calls these Leponnia's greatest mountains, and minor-regions.geojson spells
@@ -1221,7 +1261,7 @@ Agents never run git.
   34 window-run peaks, 88 promoted tops; blank-hex gate pass). U5 done 2026-12-28: sheet-spec principal[2], counts 88,
   the anchor pattern, P26 and the Job 2 side files re-recorded by exact-text edits; gates/2-plan.json artifacts re-stamped
   (restamps[] records the previous shas). Open: U6 street re-pin (after the running anchor builds), U7 close-out.
-- [ ] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
+- [x] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
   U5 spec edits (2026-12-28): (1) eight promoted tops now sit on 64 px block edges cut through the Sūs Gimīlīn flank
   (block 48,54 would print 1182 one cell west of the 1200 summit; 48,52 and 50,52 print ~1078/1080 side by side); B-07
   has no rule against a flank cell on a block edge (the bible gap f11 already notes the same at Aura-Hōth). Decide in the
@@ -1230,6 +1270,17 @@ Agents never run git.
   change there); slice A's bake (U02) must re-derive them from the live heightfield, not the draft. (3) 1,200 m at 5 m
   contours on slopes to 61° is ~240 rings: form_line_max_hex_relief_m 40 and the 3 px thinning rule must hold there.
   Anchor data: none.
+  Done 2026-12-29 (spec leads, bible owed): a block within one block (Chebyshev ≤ 1 on the 2x2 promotion grid)
+  of a principal summit's block promotes nothing; the principal's own height stands for it
+  (`/relief/promotion/near_principal`; the 19 dropped tops in `/relief/promotion/dropped`, all eight named
+  above among them). Promoted tops 88 → 69 and sheet-one heights 39 → 32, with every expect that printed 88
+  re-recorded. U02 never reads the frozen sheet-one draft (a grep), and it pins the line file's run record
+  `{level, pts, g}`. U07 gains a massif check: no form line in a hex whose relief is over 40 m within 96 px of
+  the 1,200 m summit, every 5 m run carries g, and the B-11 thinning test fires there at the valley zoom. The B-07
+  rule (which also closes gap f11 at Aura-Hōth) is owed to the bible: sheet-spec.md §20 item 23 and
+  `docs/filigree/amendments/2026-12-29-flank-tops-items.json`. gates/2-plan.json re-stamped (restamps[1]), verdicts
+  unchanged. Left open: under B-07 every land hex top still reaches the valley sheet at rank 5, so a knoll beside a
+  principal can still print there (widen the rule only if the valley sheet reads crowded).
 - [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then
@@ -1571,7 +1622,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
     darker than both neighbours); the SV1 focus lands on its expected pixel ±1; the `simDays(400)`
     fingerprint is unchanged with and without an export; the STREET-block greps stay clean and only
     declared hook lines change; zero console errors on `#s=epeshu` and `#s=tamar1374`.
-- [ ] **Anchor 7t · The chart tracer (tool, offline data)** — `tools/anchor-trace.js`: trace the DM
+- [x] **Anchor 7t · The chart tracer (tool, offline data)** — `tools/anchor-trace.js`: trace the DM
   charts of Epēshu and Summarch (no generator sources exist) into class polygons at three LODs,
   badges masked by the central, hand-reviewed `docs/anchor/data/trace-masks.json` (read only; its sha
   in the expected output), chunked on a 512 chart-px grid, POI footprints under the badges; offline data under `docs/anchor/trace/` and `docs/anchor/geom/dm.json`. Floating: any
@@ -1579,6 +1630,13 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   the budget's mosaic sha (or a recorded per-decoder value), building counts within ±2 %, class
   fractions within ±1 pt; `iouVsTracedMask` targets met with raw-mask floors for building and water;
   28/28 POI footprints; no app file written. **Prerequisites** Anchor 1a. Must land before Anchor 8.
+  Done 2026-12-29 (anchor-build run wf_cc9bfc0e-9b9: A7t-U1 passed, 4 attempts, resumed once on the central
+  POI ruling in README §7): tracer check and self-test exit 0, two check runs identical, no stale outputs;
+  decode mosaic sha matches, building count delta 0, class fractions within 0.04 pt; building IoU vs traced
+  mask 0.974 (Epēshu dp0.5), 0.886 (Epēshu dp1), 0.963 (Summarch dp1); coast water 0.987; Summarch walls
+  0.963; zero building pixels inside badge discs; 28/28 POI footprints, of which 2 are buildings (Summarch 2
+  Regimens Magor, rim 73/360; 5 The Seat, rim 200/360) and 26 badge-disc sites. Offline data only
+  (`docs/anchor/trace/`, 434 chunk files, 8.9 MB; not served).
 - [ ] **Anchor 7a · Measure the drawn band on the final generator (tool)** — on the final generator:
   `geom-canon.json` with golden vectors; recorder parity; the geometry census for all N towns
   (`town-set@7a.json`; N = 153 from `town-set@3c`, 459 rows) at three LODs with POI footprints; `budget.json` per-town rows; an
@@ -1680,7 +1738,7 @@ and reason codes: `docs/living/README.md` §1. While the owner's feature-branch 
 paths without tagging or pushing; the returned `changelog_line` accumulates in `CHANGELOG.md`
 and the cut happens at merge.
 
-- [ ] **Living 0 · Install the living workflows (central)** — move the four staged scripts
+- [x] **Living 0 · Install the living workflows (central)** — move the four staged scripts
   `docs/living/design/workflows/living-{1-research,2-plan,3-build,4-review}.js` byte for byte to
   `.claude/workflows/`. Executor: the central (owner) session, never a workflow agent (UG11); a
   polish run that reaches it in queue order hands it to the central session. From the repo root:
@@ -1709,6 +1767,14 @@ and the cut happens at merge.
     exists and every path it lists hashes to its entry (`node tools/living-drift.js --staged`
     exits 0). After the install `docs/street/gates/baseline.json` and `docs/mobile/baseline.json`
     record an older `pipeline_sha`; their own tracks re-measure them, never edited here.
+  Done 2026-12-29 (central, commit "living: install the four living workflows (Living 0)"): window `"open":true`; each
+  installed sha equal to its staged copy and DELIVERED.json; living-drift and street-drift exit 0; the ten filigree, street
+  and mobile workflow shas unchanged; all four `mode:'plan'` previews returned `reason:'plan'` (chain_ok false, as expected).
+  New `pipeline_sha` keys: `.claude/workflows/living-{1-research,2-plan,3-build,4-review}.js`. The previews showed every
+  hold read "mis-relayed" (4 of 4: the relay agent retyped the `--hold` line's arrays and objects as JSON strings, while
+  the tool's own line passes lenOk), so a follow-up commit routes every tool-line relay through `critL`/`relayDeep` in the
+  living config region (a retyped form is taken only when the tool's own len and sum then hold); the four recorded failures
+  replay as passes, a one-digit tamper still fails, and a fresh Living 2 preview returned `held_by: []`.
 - [ ] **Living · the sheet-wide sea mask (tool)** — an offline, deterministic low-resolution
   land/water mask of the whole sheet, `tools/living-sea-mask.js` → `maps-site/living/sea-mask.png`
   (1 mask px per 8 atlas px, 549x274, top-origin), loaded only by the living chart under

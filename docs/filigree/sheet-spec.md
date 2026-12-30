@@ -675,7 +675,7 @@ rank 4 = that + 0.5, rank 5 = valley start, rank 6 = that + 0.5, rank 7 = city s
 | `block_label`, `rest_pin` | 9 | never | - | refused on every sheet |
 
 A landform instance is one thing whatever its rank. Its rank is a lookup in `density-bible.json#ridges` (B-60):
-rank 3 when its x,y is a listed window-run peak or promoted 2 x 2-block top, else rank 5; B-61's extra landform
+rank 3 when its x,y is a listed window-run peak or a promoted 2 x 2-block top the near-principal rule does not drop (section 12, `/relief/promotion/dropped`), else rank 5; B-61's extra landform
 labels on the city sheet (Bangeph Rock) are rank 8 (section 9.3). The placement reads
 only that list; it never runs the probe and never reads the hex-local prominence. Rank never changes the
 instance, its source, its name or its citation. A rank-3 landform name (a ridge or promoted top) is drawn at
@@ -1642,7 +1642,9 @@ y 1376 to 1664) lies wholly inside the window.
 
 ### The bake
 A new tool, `tools/filigree-bake.js`, plain Node (fs, path, zlib only, no clock, no chance), builds three files. Two
-runs give byte-identical files. The files are never edited by hand.
+runs give byte-identical files. The files are never edited by hand. Nothing is copied from the frozen sheet-one
+drawing of section 6.3 (`/sheet_one/draft/relief/cells`, 2026-12-26), whose alphas predate the Sūs Gimīlīn massif: every
+weight, the massif hexes x 1536 to 1632 in row y 1632 among them, comes from the live heightfield.
 
 | file | holds |
 |---|---|
@@ -1697,7 +1699,8 @@ and on the city sheet it lies under the city painting.
 - **Thinning on rock.** Where the slope is g metres per atlas px, 5 m lines stand 5 / g x 2^(z-4) screen px apart at
   zoom z. Where that is under 3 px, only the 25 m index lines draw, and no other stroke stands in for the dropped lines: the
   filigree draws no hachures (B-11). The bake marks each run of line with its steepest g so
-  the app can apply the test at the live zoom.
+  the app can apply the test at the live zoom. Each run in the line file is `{level, pts, g}`: level in m, pts as
+  `[[x, y], ...]` in atlas px, g in m per atlas px.
 - Contour hair is not drawn on the country sheet or the region sheet, so sheet one has none.
 - Contours and form lines are erased under overlay names, as the names section sets. Nothing of the print is.
 
@@ -1739,8 +1742,39 @@ is promoted on an invented name.
 are ridges. Each gets a name and a height from the region sheet down.
 
 **Promoted tops.** In every aligned block of 2 by 2 hexes (even cx, even cy) that holds none of those peaks, the highest
-hex top at 0 m or above is raised to region rank. The bible lists 88 of them, 23 on sheet one. Sheet one therefore
-carries 39 heights: 20 in the west coast band, 12 in the middle and 7 in the east.
+hex top at 0 m or above is raised to region rank. The bible lists 88 of them, 23 on sheet one.
+
+**Near a principal** (`/relief/promotion/near_principal`). A block within one block of a principal summit's block
+(Chebyshev distance 1 or less on that block grid, so both block numbers lie within 2 of the summit block's) promotes
+nothing, for each of the three principal peaks: Aura-Hōth's block is 50,50, Rhoshkhon's 44,52 and Sūs Gimīlīn's 50,54.
+The principal's own height label stands for that top: no flank cell of those blocks prints a region-rank height beside
+it, and the top ranks 5 like any other hex top. This drops the 19 tops below (`/relief/promotion/dropped`) and leaves
+69, 16 of them on sheet one. Sheet one therefore carries 32 heights: 20 in the west coast band, 9 in the middle and 3 in
+the east. The bible's B-07 is owed the rule (section 20, "Owed to the bible", item 23). The frozen sheet-one drawing of
+section 6 (`/sheet_one/draft/heights`, 2026-12-26) predates the rule and still draws h17, h18, h19, h20, h21, h22 and
+h24, the seven tops it drops on sheet one.
+
+| block | cell | x, y | height | numeral | beside |
+|---|---|---|---|---|---|
+| 48,48 | 49,49 | 1599.06, 1599.9 | 222.16 m | 222 | Aura-Hōth |
+| 50,48 | 51,49 | 1650.1, 1599.9 | 326.44 m | 326 | Aura-Hōth |
+| 52,48 | 52,49 | 1664.69, 1599.9 | 305.97 m | 306 | Aura-Hōth |
+| 42,50 | 43,51 | 1404.27, 1647.81 | 162.34 m | 162 | Rhoshkhon |
+| 44,50 | 45,51 | 1454.27, 1663.44 | 170.19 m | 170 | Rhoshkhon |
+| 46,50 | 46,51 | 1473.02, 1661.35 | 165.38 m | 165 | Rhoshkhon |
+| 48,50 | 49,50 | 1599.06, 1601.98 | 222.44 m | 222 | Aura-Hōth |
+| 42,52 | 43,53 | 1407.4, 1726.98 | 167.06 m | 167 | Rhoshkhon |
+| 46,52 | 46,53 | 1475.1, 1711.35 | 189.13 m | 189 | Rhoshkhon |
+| 48,52 | 49,53 | 1599.06, 1726.98 | 1077.84 m | 1078 | Aura-Hōth, Sūs Gimīlīn |
+| 50,52 | 50,53 | 1601.15, 1726.98 | 1080.28 m | 1080 | Aura-Hōth, Sūs Gimīlīn |
+| 52,52 | 52,53 | 1664.69, 1726.98 | 311.88 m | 312 | Aura-Hōth, Sūs Gimīlīn |
+| 42,54 | 43,54 | 1407.4, 1728.02 | 167 m | 167 | Rhoshkhon |
+| 44,54 | 45,54 | 1459.48, 1731.15 | 188.16 m | 188 | Rhoshkhon |
+| 46,54 | 47,54 | 1535.52, 1728.02 | 185.81 m | 186 | Rhoshkhon |
+| 48,54 | 49,54 | 1599.06, 1735.31 | 1182.34 m | 1182 | Sūs Gimīlīn |
+| 52,54 | 52,54 | 1664.69, 1736.35 | 324.5 m | 325 | Sūs Gimīlīn |
+| 50,56 | 50,56 | 1613.65, 1792.6 | 349.31 m | 349 | Sūs Gimīlīn |
+| 52,56 | 52,56 | 1664.69, 1792.6 | 150.94 m | 151 | Sūs Gimīlīn |
 
 **Knolls.** From the valley sheet every land hex also names its own highest cell (`--bbox` on the hex, least
 prominence 1; if a dead-flat hex returns none, the first cell of the greatest height). Where that cell is already a
@@ -1811,7 +1845,7 @@ nothing leaves the window.
   `{nw_mean, se_mean, n_nw, n_se}` and passes when both counts are above 0 and the north-west mean is the greater. A
   trial bake on 2026-12-26 gave 109 (57 cells) and -129 (542 cells).
 - **Data.** `node tools/filigree-bake.js --check` passes when no stroke or height lies outside the window, every `h` in
-  the heights file equals the raw decode at its cell, and the file holds 3 principal peaks, 31 ridges and 88 promoted
+  the heights file equals the raw decode at its cell, and the file holds 3 principal peaks, 31 ridges and 69 promoted
   tops.
 
 Rules of this part: S-s06-01, S-s06-02, S-s06-03, S-s06-04, S-s06-05, S-s06-06, S-s06-07, S-s06-08, S-s06-09, S-s06-10, S-s06-11, S-s06-12, S-s06-13, S-s06-14, S-s06-15, S-s06-16, S-s06-17, S-s06-18, S-s06-19 (section 21).
@@ -2298,7 +2332,7 @@ Each check is a command that prints JSON and a condition on that JSON. The river
 | A | A.rivers_coverage | JSON ok true: excluded_frac <= 0.12, length_px >= 1100, systems 4, forks 4, sheet_one_forks 0, sheet_one_east_points 0, outside_window 0 |
 | A | A.imhof_F01 | n_nw > 0 and n_se > 0 and nw_mean > se_mean |
 | A | A.coast_edge_V4 | interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null |
-| A | A.relief_data | JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 88 |
+| A | A.relief_data | JSON ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 69 |
 | A | A.toggle_off | every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty |
 | A | phone | phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0 |
 | A | A.phone_parity | in portrait and in landscape: for every view V in the run and every class C with views.<V>.dense.counts.C > 0 whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2) |
@@ -2350,7 +2384,7 @@ Where two parts disagreed, this spec decided once, and the JSON carries the deci
 7. **Tidings and fog.** The fog's day is the tidings snapshot in force, else `FOG_DAY_DEFAULT` = 400; the fog never triggers a tidings fetch. Each app keeps its own last snapshot under its own key: Cache API `<page directory>notices-kept.json`, else `localStorage` `filigree-notices-kept:<page directory>` (atlas `filigree-notices-kept:/maps-site/`, sim `filigree-notices-kept:/`; `/notices/keep`, `/notices/sim_side/keep`). The sim keeps its own and shows a kept one as last cried in its tidings line (S-s04-31, slice D).
 8. **The address.** `era` is read and written only with the toggle on, and `setEra` itself writes no hash; `net.toggle_off_requests` has one definition, the one in `/capture`.
 9. **Italic floor and class parity.** Every name is drawn at 12 or 13 CSS px and never shrinks, so on a coarse pointer the drawn floor is 12 px for italic names too, and every phone check gates upright and italic names at 12 (R18, FM3). Class parity on the phone (FM2) is gated by each slice's `<S>.phone_parity` check through `phone.counts`, on both phone profiles (section 18).
-10. **Checks and tools.** The river overlap and light checks run in `tools/filigree-check.js`; the river coverage check in `tools/filigree-rivers.js --check`; the relief data check in `tools/filigree-bake.js --check`, which is also the relief generator (`/checks/A`, `/generators`). The relief counts are exact: 3 principal peaks, 31 ridges, 88 promoted tops.
+10. **Checks and tools.** The river overlap and light checks run in `tools/filigree-check.js`; the river coverage check in `tools/filigree-rivers.js --check`; the relief data check in `tools/filigree-bake.js --check`, which is also the relief generator (`/checks/A`, `/generators`). The relief counts are exact: 3 principal peaks, 31 ridges, 69 promoted tops.
 11. **Heights on sheet one.** All 39 region-rank blocks are drawn as separate blocks at z 5.1, counted by point (band W 20, M 12, E 7). Seven numerals the reference placement had not placed (h6, h8, h17, h19, h20, h30, h31) were placed here as numerals only; their names are left to the label bake.
 12. **Unminted names.** On the live map an empty name is never drawn; the drawing of sheet one is a proof made before minting and shows dots and numerals beside empty name records, under the pre-mint proof exemption to B-08 stated in section 6.7 (`/sheet_one/draft/b08_exemption`).
 13. **Conditional must classes** (the Elder Chart and the tidings) are listed under `/sheets/*/must_when`, so `/sheets/*/must` holds only what each sheet always draws.
@@ -2514,6 +2548,7 @@ Also open from the integration: the reference placement could not fit the minted
 20. B-35: reads "the temple lawn (chart point 5; point 6 has no lawn)" in place of "the temple lawns" (section 9.2 item 3, section 17 item 1, section 19 item 4).
 21. B-09, B-40 and the old_survey instance rule: "dead roads and regrown wood are minted under the mint-only keys `dead_road|cx,cy` and `regrown_wood|cx,cy` (drawn as old_survey)" beside the old name's `old_survey|cellId` key (section 13, `/names/classes`).
 22. B-19 and B-47: "on the region sheet the overlay letters a town only where the print leaves it unlettered below z 5; a town the print letters takes its overlay name from z 5, so no town name appears twice below z 5" (owner-answers.json `region_town_names`; section 8.7).
+23. B-07: gains "and neither does a block within one block of a principal summit's block (B-06; Chebyshev distance <= 1 on the aligned 2x2-block grid): the principal's own height label stands for that top, and no flank cell prints a region-rank height beside it" after "a block whose highest cell is below 0 m (all sea) promotes nothing", which closes research gap f11 (`research/f11.json`: block 50,48's 326.44 m slope cell, 4.3 atlas px from the 328.19 m Aura-Hōth summit, which B-07 did not address); with it `density-bible.json#ridges` moves the 19 blocks of `/relief/promotion/dropped` out of `promoted_tops` (88 to 69 tops), and B-60, B-49, ## Targets and `#ridges/band_counts` recount (M 1 + 8 = 9, E 2 + 1 = 3; W stays 13 + 7 = 20) (section 12; `amendments/2026-12-29-flank-tops-items.json`).
 
 **Owed to the workflows' fixed text.** The /hook and /capture blocks of section 18 stay verbatim as the workflow gives them; the workflow's text is owed these changes, applied centrally with the bible amendments:
 
@@ -2679,7 +2714,7 @@ Every rule, by part. Each carries the bible rules it serves (`from`) and whether
 - **S-s06-10** Thinning on rock, with no hachures: where 5 m lines would stand under 3 screen px apart at the live zoom only the 25 m index contours draw there, and no other stroke stands in for the dropped lines. (B-11, B-12) [from B-11, B-12; buildable]
 - **S-s06-11** City-sheet contour hills come from the heightfield, smoothed, clipped to the intersection of the print's land mask and the chart's own land (inside its coast), and blended into the city painting by multiply. (B-38, B-11) [from B-38, B-11; buildable]
 - **S-s06-12** Each canon range in the window (Aura-Hōth, Rhoshkhon, Sūs Gimīlīn) carries one filled triangle and its name on its highest summit, preferring prominence of 100 m or more, from the country sheet down, and its height from the region sheet. (B-06) [from B-06; buildable]
-- **S-s06-13** The other window-run peaks of prominence 15 m or more are ridges, and each 2 by 2 hex block without a window-run peak promotes its highest top; both lists are read from the bible's ridge data and arrive on the region sheet, and every land hex top arrives on the valley sheet. (B-05, B-07) [from B-05, B-07; buildable]
+- **S-s06-13** The other window-run peaks of prominence 15 m or more are ridges, and each 2 by 2 hex block without a window-run peak promotes its highest top, except a block within one block of a principal summit's block, whose top the principal's own height stands for (`/relief/promotion/near_principal`); both lists are read from the bible's ridge data and arrive on the region sheet, and every land hex top arrives on the valley sheet. (B-05, B-07) [from B-05, B-07; buildable]
 - **S-s06-14** Heights are bare whole-metre numerals of the raw decode with the key line "height above the sea", provenance derived, drawn only with a name or triangle, the point fixed on its cell, and never dropped once shown. (B-07, B-08, B-56) [from B-07, B-08, B-56; buildable]
 - **S-s06-15** Contour, form-line and hachure strokes are erased only under overlay names, never for print lettering, and the print's lettering and rings are never moved or knocked out. (B-31, B-56) [from B-31, B-56; buildable]
 - **S-s06-16** `rivers.json` is traced from river ink on the print, with bridges and mouth spans marked; the heightfield gives only height, flow direction and `dem_supported`. (B-13) [from B-13; buildable]

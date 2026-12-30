@@ -1159,7 +1159,8 @@ and takes the next item. It may be folded into "Mobile 15 · Real-device pass" i
   badges and the legend by a hand-reviewed `docs/anchor/data/trace-masks.json`, in-filled before classing; marching
   squares + Douglas-Peucker at three LODs (DP 2 / 1 / 0.5 chart px); **chunk on a fixed grid `CHUNK_PX` = 512 chart
   px, aligned to chart px (0,0)** (EV7), recorded in `docs/anchor/geom/dm.json`, the manifest and the gates; POI
-  footprints = the building polygon under each badge; `dm.json` holds the sha per chunk and the manifest. Streets are
+  footprints = the traced building the badge sits on, by its rim (≥ 45 of 360 samples at r + 2), else the badge disc as a
+  site (central ruling 2026-12-29, README §7); `dm.json` holds the sha per chunk and the manifest. Streets are
   the negative of ground (the charts paint none, gap-G0:G0-20 [S]). The ground/hinterland and water classes are kept
   as fills (AN28: the drawn city paints its own ground).
 - **Why.** Owner answer 1 (no MFCG sources: tracing is the only route; OQ17); gap-G0:G0-19 [S] (full-building Epēshu

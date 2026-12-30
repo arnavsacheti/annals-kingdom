@@ -190,7 +190,7 @@ async function openAtlas(ctx, profile, hook, tolerant, opt = {}) {
       }
       await P.page.route(u => u.origin === env.server.origin && /\/maps-site\/(index\.html)?$/.test(u.pathname), r => r.fulfill({status: 200, contentType: 'text/html; charset=utf-8', body}).catch(() => {}))
     }
-    if (opt.before) await opt.before(P)
+    if (opt.before || ctx.before) await (opt.before || ctx.before)(P)
     await P.page.goto(env.server.origin + '/maps-site/?v=am' + (opt.hash || ''), {waitUntil: 'load'})
     if (tolerant) { if (!await readyOrFault(P)) { P.unready = true; return P } }
     else await P.page.waitForFunction(() => window.ATLAS && window.ATLAS.ready, null, {timeout: 120000})
@@ -655,14 +655,20 @@ function multisetChanged(a, b) {
   a.forEach(m => add(m, 1)); b.forEach(m => add(m, -1))
   return [...n.values()].reduce((s, v) => s + Math.abs(v), 0)
 }
+// the road inputs of Anchor 6 (never the live named-ways.json, which that unit rewrites)
+function roadDataSha(root) {
+  const f = path.join(root, 'maps-site/data/traced-roads.json')
+  const r = cp.spawnSync(process.execPath, [path.join(root, 'tools/roads-to-ways.js'), '--plan'], {cwd: root, maxBuffer: 1 << 26})
+  return (fs.existsSync(f) ? sha(fs.readFileSync(f)) : null) + ':' + (r.status === 0 ? sha(r.stdout) : null)
+}
 function probePins(ctx) {
   let ref = ctx.ref
   if (!ref && ctx.probeMode && ctx.unit) { const f = path.join(REPO, 'docs/anchor/captures', ctx.unit + '-before.anchor.json'); if (fs.existsSync(f)) ref = readJson(f) }
-  const s = pinState(ctx.root), out = {static: s, prediction_stale: null}, refKeys = []
-  const pred = path.join(ctx.root, 'docs/anchor/measure/pre-anchor6/g0-3.json')
+  const s = pinState(ctx.root), out = {static: s, road_data_sha256: roadDataSha(ctx.root), prediction_stale: null}, refKeys = []
+  const pred = path.join(ctx.root, PREDICTION)
   if (fs.existsSync(pred)) {
     const p = readJson(pred), rec = isObj(p.atlas_fn_sha) ? p.atlas_fn_sha : {}
-    out.prediction_stale = !Object.keys(rec).length || Object.entries(rec).some(([k, v]) => s.atlas_fn_sha[k] !== v) || p.road_data_sha !== s.road_data_sha ? 1 : 0
+    out.prediction_stale = !Object.keys(rec).length || Object.entries(rec).some(([k, v]) => s.atlas_fn_sha[k] !== v) || p.road_data_sha256 !== out.road_data_sha256 ? 1 : 0
   }
   const r = ref && ref.static
   if (r && r.atlas_fn_sha) {
@@ -1147,7 +1153,8 @@ async function probeP9(ctx) {
 }
 
 // view-hash -- every '#view=' string the mobile reference holds, rewritten by the current writer on the same profile. The strings
-// are those of --ref and of the newest rebase capture that holds any (the app's taps write '#place=' since the mobile lane)
+// are those of --ref and of the newest rebase capture that holds any (the app's taps write '#place=' since the mobile lane).
+// A copy without docs/mobile/ (the build's fresh-copy --write) takes the strings, and the file names, the camera baseline froze
 function viewStrings(v, pre, out) {
   if (typeof v === 'string') { if (v.startsWith('#view=')) out.push({leaf: pre, hash: v}) } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) viewStrings(x, pre + '.' + k, out)
   return out
@@ -1160,6 +1167,11 @@ function mobileReference(ctx) {
   for (const f of rebases) {
     const strings = atlasStrings(readJson(path.join(dir, f[0])))
     if (strings.length) { got.push({file: rel(path.join(dir, f[0])), strings}); break }
+  }
+  const frozen = path.join(ctx.root, 'docs/anchor/measure/baseline-camera.json')
+  if (!fs.existsSync(dir) && fs.existsSync(frozen)) {
+    const h = (readJson(frozen).detail || {}).view_hash
+    if (h) h.references.forEach((file, i) => got.push({file, strings: i ? [] : h.rows.map(r => ({leaf: r.leaf, hash: r.reference}))}))
   }
   const seen = new Set()
   return {files: got.map(g => g.file), strings: got.flatMap(g => g.strings).filter(s => !seen.has(s.leaf + s.hash) && seen.add(s.leaf + s.hash))}
@@ -1432,8 +1444,8 @@ const newestSet = root => {
   return sets.length ? {suffix: sets[sets.length - 1].slice(9, -5), ...readJson(path.join(dir, sets[sets.length - 1]))} : null
 }
 const dprClass = p => M.PROFILES[p].dpr > 1 ? 'hidpi' : '1x'
-async function genPlan(ctx, profile, name, how) {   // the sha of the plan the reader is left with, or null when none settles
-  const P = await openAtlas(ctx, profile, true)
+async function genPlan(ctx, profile, name, how, opt = {}) {   // the sha of the plan the reader is left with, or null when none settles
+  const P = await openAtlas(ctx, profile, true, false, opt)
   try {
     const got = await P.page.evaluate(async ([name, how, nz, z]) => {
       await Promise.all([...document.fonts].map(f => f.load().catch(() => {})))   // the plan's canvas text must not race a face
@@ -1459,7 +1471,9 @@ async function genPlan(ctx, profile, name, how) {   // the sha of the plan the r
     const a = await read()
     await sleep(500)
     const b = await read()
-    return {anchor: got.anchor, sha: a.url && a.url === b.url ? sha(a.url) : null}
+    const out = {anchor: got.anchor, sha: a.url && a.url === b.url ? sha(a.url) : null}
+    if (opt.appr) out.appr = await P.page.evaluate(n => { const a = window.ATLAS.cityAnchors[n]._appr; return a ? {land: a.land, sea: a.sea} : null }, name)
+    return out
   } finally { await P.close() }
 }
 function resumeStore(ctx) {   // --resume: finished generations by town, only for the same served bytes and tool
@@ -1468,7 +1482,7 @@ function resumeStore(ctx) {   // --resume: finished generations by town, only fo
   if (inside(REPO, file) && !inside(path.join(REPO, 'docs/anchor/shots'), file)) fail('--resume must be under docs/anchor/shots/ or outside the repo: ' + file)
   const h = crypto.createHash('sha256').update(read(__filename))
   const walk = d => fs.readdirSync(d, {withFileTypes: true}).sort((a, b) => a.name < b.name ? -1 : 1).forEach(e => { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else h.update(path.relative(ctx.root, f)).update(fs.readFileSync(f)) })
-  h.update(read(path.join(ctx.root, 'maps-site/index.html')))
+  h.update(read(path.join(ctx.root, 'maps-site/index.html'))).update(ctx.coordsBody || '')
   for (const d of ['maps-site/data', 'maps-site/tiles/5']) if (fs.existsSync(path.join(ctx.root, d))) walk(path.join(ctx.root, d))
   const key = h.digest('hex'), done = new Map()
   if (fs.existsSync(file)) for (const l of read(file).split('\n')) { let r = null; try { r = JSON.parse(l) } catch (e) { continue } if (r && r.key === key) done.set(r.id, r.got) }
@@ -2820,11 +2834,758 @@ async function probeStubMiss(ctx) {
   return {out: {stub_miss: {towns: Object.keys(per).length, stubs: a.length, median: mid(a), max: a.length ? a[a.length - 1] : null, max_town: worst, printed_median: mid(b), printed_max: b.length ? b[b.length - 1] : null, per_town: per}}}
 }
 
+// ---------------------------------------------------------------- the anchor-to-ring table (Anchor 1b, node only)
+const RINGS_FILE = 'docs/roads/rings.json', CENSUS_FILE = 'docs/roads/census.json', ROWS_FILE = 'docs/anchor/measure/anchor-3-rows.json'
+const GLYPH = {ring: '○', double: '◉'}, ON_RING_PX = 3, HIT_PX = 0.2
+const CENSUS_ALIAS = {'Lepon the Old': 'Lepon'}   // the census ring carries the marker's name
+const OFF_DOT = {'Penthelon': 'kept off-dot (AN5): on its ring the pinned sampleCityMask colour test drowns the plan (gap-anchor:C3)'}
+const CANDIDATES = {   // where each rule would put the anchor of a town with ring centre c and marker m
+  ring_minus_1_1: (g, c) => [c[0] - 1, c[1] - 1],
+  ring_centre: (g, c) => c,
+  marker_minus_0_2: (g, c, m) => m ? [m[0], m[1] - 2] : null,
+  census_marker: (g, c) => g === '◉' ? [c[0], c[1] + 2] : [c[0] - 1, c[1]]
+}
+const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 : null }
+const byCode = (a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0
+const plus = (a, b) => [r2(a[0] + b[0]), r2(a[1] + b[1])]
+const settlements = root => new Map(readJson(path.join(root, 'maps-site/data/maps_markers.json')).filter(m => m.type === 'Settlements').map(m => [m.name, [m.x, m.y]]))
+
+function conventionOf(glyph, on) {   // on: rows of this glyph standing on their own ring
+  const candidates = {}
+  for (const [id, rule] of Object.entries(CANDIDATES)) {
+    const d = on.map(r => { const p = rule(glyph, r.ring.at, r.marker); return p && dist2(r.anchor, p) }).filter(x => x !== null)
+    candidates[id] = {within_0_2: d.filter(x => x <= HIT_PX).length, n: d.length, median_residual: d.length ? r4(median(d)) : null,
+      rms_residual: d.length ? r4(Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length)) : null}
+  }
+  // ◉ defaults to the ring centre unless another point is shown by more anchors (AN4)
+  const order = glyph === '◉' ? ['ring_centre', ...Object.keys(CANDIDATES)] : Object.keys(CANDIDATES)
+  const chosen = order.reduce((best, id) => candidates[id].within_0_2 > candidates[best].within_0_2 ? id : best, order[0])
+  let offset = CANDIDATES[chosen](glyph, [0, 0])
+  if (!offset) offset = [0, 1].map(i => r2(median(on.filter(r => r.marker).map(r => CANDIDATES[chosen](glyph, r.ring.at, r.marker)[i] - r.ring.at[i]))))
+  return {chosen, offset, on_ring: on.length, candidates}
+}
+function ringAnalysis(root) {
+  const rings = readJson(path.join(root, RINGS_FILE)).rings, census = readJson(path.join(root, CENSUS_FILE))
+  const ringsSha = sha(JSON.stringify(rings))
+  if (census.rings_sha256 !== ringsSha) fail(CENSUS_FILE + ' was cut from other rings than ' + RINGS_FILE)
+  const {anchors} = staticSites(root), data = readJson(path.join(root, 'maps-site/data/city-anchors.json')), markers = settlements(root)
+  const byId = new Map(rings.map(r => [r.id, r])), renames = census.renames
+  const ringOf = q => ({id: q.id, at: [q.x, q.y], glyph: GLYPH[q.kind] || fail('ring ' + q.id + ' is neither ring nor double')})
+  const measured = (q, a) => ({...ringOf(q), dist: r2(dist2(a, [q.x, q.y]))})
+  const own = name => {
+    const p = census.points.find(x => x.src === 'anchor' && x.name === name)
+    if (p) return p.ring ? byId.get(p.ring) || fail('census.json names no such ring: ' + p.ring) : null
+    const names = [name, renames[name], CENSUS_ALIAS[name], ...Object.keys(renames).filter(k => renames[k] === name)]   // either side of a rename
+    const c = census.rings.find(x => names.includes(x.name))
+    return c ? byId.get(c.ring) || fail('census.json names no such ring: ' + c.ring) : null
+  }
+  const keyOf = printed => Object.keys(renames).find(k => renames[k] === printed && anchors[k]) || printed
+  const a3c = new Set(census.points.filter(p => p.owner === 'a3c').map(p => p.name)
+    .concat(census.rings.filter(r => r.marker_owner === 'a3c' || r.anchor_owner === 'a3c').map(r => keyOf(r.name))))
+  const rows = Object.keys(anchors).map(name => {
+    const a = anchors[name], anchor = [a.atlasX, a.atlasY], q = own(name)
+    const nearest = rings.reduce((b, r) => !b || dist2(anchor, [r.x, r.y]) < dist2(anchor, [b.x, b.y]) ? r : b, null)
+    const ring = q ? measured(q, anchor) : null
+    let verdict = 'keep', reason = null
+    if (census.removals.includes(name)) verdict = 'remove'
+    else if (!q) reason = census.keeps.includes(name) ? 'no printed ring of its own: kept off-dot, an uncharted place (census.json keeps)' : 'census.json names no printed ring for it'
+    else if (OFF_DOT[name]) reason = OFF_DOT[name]
+    else if (dist2(anchor, ring.at) > ON_RING_PX) verdict = 'move'
+    const group = verdict === 'keep' ? null : TRIO.includes(name) ? 'trio' : a3c.has(name) || verdict === 'remove' ? 'census' : null
+    return {name, source: name in data ? 'city-anchors.json' : 'literal', kind: a.kind, anchor, marker: markers.get(name) || null,
+      glyph: (ring || ringOf(nearest)).glyph, nearest_ring: measured(nearest, anchor), ring, off: plus(anchor, (ring ? ring.at : [nearest.x, nearest.y]).map(v => -v)), verdict, group, reason}
+  }).sort(byCode)
+  const convention = Object.fromEntries(Object.values(GLYPH).map(g => [g, conventionOf(g, rows.filter(r => r.glyph === g && r.ring && dist2(r.anchor, r.ring.at) <= ON_RING_PX))]))
+  const added = census.rings.filter(r => r.marker_act === 'add' && r.anchor_owner === 'a3c' && !anchors[r.name])
+  return {rows, convention, added: added.map(r => ({name: r.name, ...ringOf(byId.get(r.ring))})), anchors, ringsSha, rings, census}
+}
+function ringTable(root) {
+  const a = ringAnalysis(root), count = v => a.rows.filter(r => r.verdict === v).length
+  return {tool: 'tools/anchor-measure.js', frame: 'atlas px, y down; ring = the town\'s own printed ring (docs/roads/census.json), nearest_ring = the closest traced one; off = anchor - ring (the nearest ring where a town has none)',
+    rings_sha256: a.ringsSha, move_over_px: ON_RING_PX, hit_px: HIT_PX, convention: a.convention,
+    summary: {anchors: a.rows.length, move: count('move'), keep: count('keep'), remove: count('remove')},
+    rows: a.rows.map(({marker, ...r}) => ({...r, to: r.verdict === 'move' ? plus(r.ring.at, a.convention[r.glyph].offset) : null}))}
+}
+function movedRows(a) {   // anchor-3-rows.json: the plan's expected/anchor-3.json
+  const conv = Object.fromEntries(Object.entries(a.convention).map(([g, c]) => [g, c.offset]))
+  const rows = a.rows.filter(r => r.verdict !== 'keep').map(r => r.verdict === 'move'
+    ? {name: r.name, glyph: r.glyph, ring: r.ring.at, from: r.anchor, to: plus(r.ring.at, conv[r.glyph]), group: r.group}
+    : {name: r.name, glyph: r.glyph, ring: null, from: r.anchor, to: null, group: r.group})
+  const added = a.added.map(r => ({name: r.name, glyph: r.glyph, ring: r.at, from: null, to: plus(r.at, conv[r.glyph]), group: 'census'}))
+  return {convention: conv, rows: rows.concat(added).sort(byCode)}
+}
+// every later unit that cites --probe rings reads its key here: the frozen moved rows against the anchors of the tree
+function movedState(root, a, unitName) {
+  const unit = unitName && unitName.replace(/-before$/, '')   // a before-capture is named for the unit it precedes
+  const file = path.join(root, ROWS_FILE), doc = fs.existsSync(file) ? readJson(file) : movedRows(a), renames = a.census.renames
+  const here = name => { const q = a.anchors[name] || a.anchors[renames[name]]; return q ? [q.atlasX, q.atlasY] : null }
+  const applied = r => r.to ? !!here(r.name) && dist2(here(r.name), r.to) <= 0.5 : !here(r.name)
+  const units = path.join(REPO, 'docs/anchor/units.json')
+  const find = o => { if (!o || typeof o !== 'object') return null; if (o.id === unit && o.rings_include) return o; for (const v of Object.values(o)) { const r = find(v); if (r) return r } return null }
+  const include = unit && fs.existsSync(units) ? (find(readJson(units)) || {}).rings_include : null
+  const groups = new Set([null, include || null, ...doc.rows.filter(applied).map(r => r.group)])
+  const scored = doc.rows.filter(r => r.to && groups.has(r.group)), missing = scored.filter(r => !here(r.name)).map(r => r.name)
+  return {conv: doc.convention, moved_missing: missing.length, moved_ring_dist_max: missing.length || !scored.length ? null : r2(Math.max(...scored.map(r => dist2(here(r.name), r.to))))}
+}
+function summarchPoints(root, a) {   // the literal and its exact copies (the second visit of the party route is kept on purpose)
+  const json = f => { const p = path.join(root, 'maps-site/data', f); return fs.existsSync(p) ? readJson(p) : [] }
+  const out = [], take = p => { if (p && fin(p.x) && fin(p.y)) out.push([p.x, p.y]) }
+  const walk = v => { if (v && typeof v === 'object') { if (v.label === 'Summarch') take(v); Object.values(v).forEach(walk) } }
+  walk(json('factions.json')); walk(json('party.json'))
+  take(json('party-route.json').find(p => p.name === 'Summarch'))
+  if (a.anchors.Summarch) out.unshift([a.anchors.Summarch.atlasX, a.anchors.Summarch.atlasY])
+  return out
+}
+function probeRings(ctx) {
+  const a = ringAnalysis(ctx.root), correction = readJson(path.join(ctx.root, 'docs/anchor/anchor-correction-table.json')).rows.map(r => r.name)
+  const scope = a.rows.filter(r => !correction.includes(r.name)), over = scope.filter(r => r.nearest_ring.dist > ON_RING_PX).map(r => r.name)
+  const known = readJson(path.join(ctx.root, 'docs/anchor/anchors-off-print.json')).summary.over_3px
+  const gt5 = a.rows.filter(r => r.marker && dist2(r.anchor, r.marker) > 5).map(r => r.name)
+  const toRing = name => { const r = a.rows.find(x => x.name === name); return r && r.ring ? r.ring.dist : null }
+  const moved = movedState(ctx.root, a, ctx.unit), at = r => plus(r.at, moved.conv[r.glyph])
+  const summarch = a.rows.find(r => r.name === 'Summarch'), twins = summarch && summarch.ring ? summarchPoints(ctx.root, a).map(p => dist2(p, at(summarch.ring))) : []
+  const trio = TRIO.map(k => a.rows.find(r => r.name === k)).filter(r => r && r.ring)
+  return {out: {
+    rings: {anchors: a.rows.length, scope: scope.length, within3px_of_98: scope.length - over.length,
+      over3px_set_mismatch: over.filter(k => !known.includes(k)).length + known.filter(k => !over.includes(k)).length, over3px: over,
+      gt5px_count: gt5.length, gt5px: gt5, convention_blocks: Object.values(a.convention).filter(c => c.on_ring > 0 && Object.values(c.candidates).some(x => x.n > 0 && fin(x.rms_residual))).length,
+      convention: a.convention},
+    penthelon: {literal_to_ring: toRing('Penthelon')},
+    summarch: {literal_to_ring: toRing('Summarch'), twin_offset_max: twins.length ? r2(Math.max(...twins)) : null, twins: twins.length},
+    anchor: {moved_ring_dist_max: moved.moved_ring_dist_max, moved_missing: moved.moved_missing},
+    trio: {ring_dist_max: trio.length === TRIO.length ? r2(Math.max(...trio.map(r => dist2(r.anchor, at(r.ring))))) : null}
+  }}
+}
+
+// ---------------------------------------------------------------- G0-3: the trio's plans under each point convention, and the 6m prediction
+const PREDICTION = 'docs/anchor/measure/pre-anchor6/g0-3.json'
+const G03_VARIANTS = ['head', 'ring_minus_1_1', 'ring_centre', 'census_marker']
+const compass = list => list.map(a => Math.round((a * 180 / Math.PI + 450) % 360 * 10) / 10).sort((a, b) => a - b)
+const classShas = f => Object.fromEntries(Object.keys(CLASS_REF).map(c => [c, Object.fromEntries(TRIO.map(t => [t, f(t, CLASS_REF[c])]))]))
+const g03Head = (ctx, label, reportOnly) => ({tool: 'tools/anchor-measure.js', label, report_only: reportOnly, atlas_fn_sha: pinState(ctx.root).atlas_fn_sha, road_data_sha256: roadDataSha(ctx.root), classes: CLASS_REF})
+// serves body as the page's data/city-anchors.json, so the anchors, the mask cache and the cached approaches all start from it
+const serveAnchors = body => P => P.page.route(u => u.pathname.endsWith('/maps-site/data/city-anchors.json'), r => r.fulfill({status: 200, contentType: 'application/json; charset=utf-8', body}).catch(() => {}))
+const atPoint = (got, p, what) => { if (!got || got[0] !== p[0] || got[1] !== p[1]) fail(what + ': the page did not take the served anchor (' + JSON.stringify(got) + ', served ' + JSON.stringify(p) + ')') }
+
+async function g03Report(ctx) {
+  const a = ringAnalysis(ctx.root), file = path.join(ctx.root, 'maps-site/data/city-anchors.json'), towns = {}, tasks = []
+  for (const name of TRIO) {
+    const row = a.rows.find(r => r.name === name)
+    if (!row || !row.ring) fail(name + ' has no anchor or no printed ring')
+    towns[name] = {glyph: row.glyph, ring: row.ring.at, variants: {}}
+    for (const v of G03_VARIANTS) {
+      const point = v === 'head' ? row.anchor : plus(CANDIDATES[v](row.glyph, row.ring.at), [0, 0])
+      towns[name].variants[v] = {anchor: point, sha: {}, gates: null}
+      for (const c of Object.keys(CLASS_REF)) tasks.push({name, v, c, point})
+    }
+  }
+  let done = 0
+  await pool(tasks, ctx.jobs, async t => {   // a fresh page each: a page that has drawn the town would reuse its mask
+    const data = readJson(file), what = 'G0-3 ' + t.name + ' ' + t.v + ' ' + t.c
+    Object.assign(data[t.name], {atlasX: t.point[0], atlasY: t.point[1]})
+    const got = await genPlan(ctx, CLASS_REF[t.c], t.name, 'descend', {appr: true, before: serveAnchors(JSON.stringify(data))})
+    atPoint(got.anchor, t.point, what)
+    if (!got.sha || !got.appr) fail(what + ': no plan settled')
+    const slot = towns[t.name].variants[t.v], gates = {land: compass(got.appr.land), sea: compass(got.appr.sea)}
+    if (slot.gates && canon(slot.gates) !== canon(gates)) fail(what + ': the approaches differ by DPR class')
+    slot.gates = gates; slot.sha[t.c] = got.sha
+    log('G0-3 ' + ++done + '/' + tasks.length)
+  })
+  for (const t of Object.values(towns)) {
+    for (const s of Object.values(t.variants)) s.sha = Object.fromEntries(Object.keys(CLASS_REF).map(c => [c, s.sha[c]]))
+    t.distinct_plans = Object.fromEntries(Object.keys(CLASS_REF).map(c => [c, new Set(Object.values(t.variants).map(s => s.sha[c])).size]))
+  }
+  return {...g03Head(ctx, 'HEAD genCityCanvas; convention sensitivity only; never a gate reference', true), towns}
+}
+const trioShas = async (ctx, towns) => {
+  const r = (await probePlanShas({...ctx, ref: null, towns})).out, rows = r.plan_shas.rows, what = TRIO.filter(t => !rows[t])
+  if (what.length) fail('no such town: ' + what.join(', '))
+  return {r, rows}
+}
+async function g03Predict(ctx) {
+  const missing = TRIO.filter(t => !isObj(ctx.coords[t]))
+  if (missing.length) fail('city_anchors holds no ' + missing.join(', '))
+  const body = JSON.stringify(ctx.coords), routed = {...ctx, coordsBody: body, before: serveAnchors(body)}
+  const {r, rows} = await trioShas(routed, ctx.outDir ? null : TRIO)
+  for (const t of TRIO) atPoint(rows[t].anchor, [ctx.coords[t].atlasX, ctx.coords[t].atlasY], 'G0-3 ' + t)
+  const unsettled = TRIO.filter(t => r.plan_shas.ungenerated_towns.includes(t) || r.plan_shas.unequal.some(u => u[0] === t))
+  if (unsettled.length) fail('no stable plan for ' + unsettled.join(', '))
+  const head = g03Head(ctx, 'prediction on the served data/city-anchors.json (central Anchor 6m): the reference of the Anchor 6 trio plans', false)
+  const doc = {...head, trio_shas: classShas((t, p) => rows[t].sha[p]), towns: Object.fromEntries(TRIO.map(t => [t, {anchor: rows[t].anchor}]))}
+  if (ctx.outDir) {
+    writeFile(path.join(ctx.outDir, 'g0-3.json'), text(doc))
+    writeFile(path.join(ctx.outDir, 'plan-shas.json'), text({tool: head.tool, label: head.label, atlas_fn_sha: head.atlas_fn_sha, road_data_sha256: head.road_data_sha256, ...r}))
+  }
+  return doc
+}
+async function probeG03(ctx) {
+  if (ctx.coords) return {out: await g03Predict(ctx)}
+  const file = path.join(ctx.root, PREDICTION)
+  const ref = ctx.probeMode ? ctx.ref : fs.existsSync(file) ? readJson(file) : null
+  if (!ref) return {out: ctx.probeMode ? await g03Report(ctx) : {trio_hash_vs_prediction_mismatch: null}}
+  if (!isObj(ref.trio_shas)) fail('not an Anchor 6m prediction: no trio_shas')
+  const {rows} = await trioShas(ctx, TRIO), live = classShas((t, p) => rows[t].sha[p])
+  const off = Object.keys(CLASS_REF).flatMap(c => TRIO.filter(t => !live[c][t] || live[c][t] !== (ref.trio_shas[c] || {})[t]).map(t => c + ' ' + t))
+  return {out: {trio_hash_vs_prediction_mismatch: off.length, road_data_sha256: roadDataSha(ctx.root), g03: {differing: off, trio_shas: live}}}
+}
+
 // ---------------------------------------------------------------- probes (a later unit adds its own here), capture, write
+// ---------------------------------------------------------------- the Epēshu scale sheet (Anchor 1b): nine scales, an adaptive centre grid, no preference
+const SHEET_JSON = 'docs/anchor/measure/epeshu-scale-options.json', SHEET_MD = 'docs/anchor/measure/epeshu-scale-options.md', SHEET_JPG = 'docs/anchor/evidence/epeshu-scale-options.jpg'
+const SHEET_S = Array.from({length: 9}, (_, i) => (60 + 5 * i) / 100)
+const TC4 = {s: 0.6, dx: 3, dy: 0, rms: 3.58}
+const GRID_HALF = 16, GRID_STEP = 8, GRID_MAX = 32
+const SIM_FRAME = {gridX: 169, gridZ: 168, size: 9000, n: 768, radius_m: 265, x0: 1060, y0: 1240, span: 800}
+const SIM_STUDY = 'docs/anchor/epeshu-scale-vs-sim.json'
+const BUILT_AT = '0.5', JPG_MAX = 300000
+const HARBOUR = 'the middle of the longest run of sea on the chart\'s west edge, where the harbour opens off the sheet'
+const SHEET_MEASURES = ['best_dx', 'best_dy', 'grid.dx.0', 'grid.dx.1', 'grid.dy.0', 'grid.dy.1', 'edge_hit',
+  ...['coast', 'coast_screen_px.z7_3', 'coast_screen_px.z_native'].flatMap(p => ['art_to_print', 'print_to_art'].flatMap(k => ['rms', 'p95', 'max'].map(n => p + '.' + k + '.' + n))),
+  'seam.clip_dp', ...['before', 'after'].flatMap(k => ['band1_land_over_sea', 'band2_sea_over_land'].map(n => 'seam.' + k + '.' + n)),
+  'sim.label_spread_ratio', 'sim.label_spread_ratio_without_fairy_arch', 'sim.built_up_over_disc',
+  'forum_to_ring.dx', 'forum_to_ring.dy', 'forum_to_ring.dist', 'harbour_mouth_to_ring.dx', 'harbour_mouth_to_ring.dy', 'harbour_mouth_to_ring.dist',
+  'poi_displacement.median', 'poi_displacement.max', 'z_native', 'texels_per_device_px_iphone13']
+const poiFold = n => n.toLowerCase().replace(/^the /, '').replace('amphitheater', 'amphitheatre')
+const rmsOf = v => Math.sqrt(v.reduce((s, x) => s + x * x, 0) / v.length)
+function simLabels(root) {   // the sim's hand-placed Epēshu labels, read from its source: cityLabels (metre offsets) and extraLandmarks (grid cells)
+  const src = read(path.join(root, 'index.html')), fn = src.slice(src.indexOf('function buildEpeshuMapData'))
+  const block = (re, what) => { const m = re.exec(fn); if (!m) fail('index.html lost the Epēshu ' + what); return m[1] }
+  const F = SIM_FRAME, atlas = (gx, gz) => [F.x0 + gx * F.span / F.n, F.y0 + gz * F.span / F.n], cells = m => m / F.size * (F.n - 1)
+  const near = [...block(/cityLabels:\s*\[([\s\S]*?)\]/, 'cityLabels').matchAll(/\{name:'([^']+)',\s*dx:(-?\d+),\s*dz:(-?\d+)\}/g)].map(m => ({name: m[1], at: atlas(F.gridX + cells(+m[2]), F.gridZ + cells(+m[3]))}))
+  const far = [...block(/extraLandmarks:\s*\[([\s\S]*?)\]/, 'extraLandmarks').matchAll(/\{name:'([^']+)',\s*gridX:(\d+),\s*gridZ:(\d+)/g)].map(m => ({name: m[1], at: atlas(+m[2], +m[3])}))
+  return {centre: atlas(F.gridX, F.gridZ), labels: near.concat(far)}
+}
+function harbourUV(art) {
+  let best = [0, 0], from = -1
+  for (let y = 0; y <= art.h; y++) {
+    const wet = y < art.h && art.mask[y * art.w + 2]
+    if (wet && from < 0) from = y
+    if (!wet && from >= 0) { if (y - from > best[1] - best[0]) best = [from, y]; from = -1 }
+  }
+  if (!best[1]) fail('the Epēshu chart has no sea on its west edge')
+  return [0, (best[0] + best[1]) / 2 / art.h]
+}
+function sheetInputs(ctx) {
+  if (!ctx.env.sheetIn) ctx.env.sheetIn = (async () => {
+    const root = ctx.root, S = staticSites(root), a = S.anchors['Epēshu'], model = await printModel(ctx), art = await artModel(ctx, 'Epēshu'), W = model.windows['Epēshu'], print = shore(W)
+    const ref = readJson(path.join(root, 'maps-site/data/detail-charts.json'))['Epēshu'], pois = readJson(path.join(root, 'maps-site/data/chart-pois.json'))['Epēshu']
+    if (!a || !ref || !pois) fail('the tree has no Epēshu anchor, chart size or chart points')
+    const built = readJson(path.join(root, SIM_STUDY)).chart_extent_art_px.built_up_by_max_cream_fraction_win61[BUILT_AT].r_eq_art_px
+    const ring = ringNear(model, a.atlasX, a.atlasY, 3 * S.footR[a.kind])
+    if (!ring) fail('no printed ring near the Epēshu anchor')
+    return {a, footR: S.footR[a.kind], art, W, model, print, P: grid(print.pts, 4), ring, built, sim: simLabels(root), harbour: harbourUV(art),
+      pois: pois.map(p => ({n: p.n, name: p.name, uv: [p.x / ref.w, p.y / ref.h]}))}
+  })()
+  return ctx.env.sheetIn
+}
+const sheetBox = (I, s, dx, dy) => boxAt(I.a.atlasX + dx, I.a.atlasY + dy, s * I.footR, I.art.w, I.art.h)
+const sheetChamfer = (I, box) => chamfer(placeUV(I.art.coast, box), I.print.pts, box)
+function adaptiveFit(score) {   // AN9: whole-pixel translation only; a best on the boundary widens that side by 8 and is searched again, to 32
+  const seen = new Map(), at = (dx, dy) => { const k = dx + ',' + dy; if (!seen.has(k)) seen.set(k, score(dx, dy)); return seen.get(k) }
+  const lo = [-GRID_HALF, -GRID_HALF], hi = [GRID_HALF, GRID_HALF]
+  for (;;) {
+    let best = null
+    for (let dx = lo[0]; dx <= hi[0]; dx++) for (let dy = lo[1]; dy <= hi[1]; dy++) {
+      const v = at(dx, dy), near = Math.abs(dx) + Math.abs(dy)
+      if (!best || v < best.v || (v === best.v && near < best.near)) best = {v, dx, dy, near}
+    }
+    const p = [best.dx, best.dy], sides = []
+    for (const i of [0, 1]) { if (p[i] === lo[i]) sides.push([i, -1]); if (p[i] === hi[i]) sides.push([i, 1]) }
+    const wider = sides.filter(([i, d]) => Math.abs(d < 0 ? lo[i] : hi[i]) < GRID_MAX)
+    if (!wider.length) return {dx: best.dx, dy: best.dy, grid: {dx: [lo[0], hi[0]], dy: [lo[1], hi[1]]}, edge_hit: sides.length > 0, edge_sides: sides.map(([i, d]) => (i ? ['N', 'S'] : ['W', 'E'])[d < 0 ? 0 : 1])}
+    for (const [i, d] of wider) { if (d < 0) lo[i] -= GRID_STEP; else hi[i] += GRID_STEP }
+  }
+}
+function fitAt(I, s) {
+  const base = placeUV(I.art.coast, sheetBox(I, s, 0, 0))
+  const f = adaptiveFit((dx, dy) => base.reduce((sum, p) => { const d = I.P.nearest([p[0] + dx, p[1] + dy]); return sum + d * d }, 0))
+  const box = sheetBox(I, s, f.dx, f.dy)
+  return {...f, box, c: sheetChamfer(I, box)}
+}
+// owner answer epeshu_placement (2026-12-29, rulings.json overrides.AN9): at the pick the chart stays on its printed ring.
+// The anchor point may move only inside the printed double-ring glyph (outer radius 5 atlas px, tools/trace-roads.py);
+// every whole-pixel move in that disc is scored, so there is no window edge to hit.
+const RING_HOLD_R = 5
+function heldFitAt(I, s) {
+  const base = placeUV(I.art.coast, sheetBox(I, s, 0, 0))
+  const score = (dx, dy) => base.reduce((sum, p) => { const d = I.P.nearest([p[0] + dx, p[1] + dy]); return sum + d * d }, 0)
+  const inside = (dx, dy) => Math.hypot(I.a.atlasX + dx - I.ring[0], I.a.atlasY + dy - I.ring[1]) <= RING_HOLD_R
+  const R = Math.ceil(RING_HOLD_R) + 1
+  let best = null
+  for (let dx = -R; dx <= R; dx++) for (let dy = -R; dy <= R; dy++) {
+    if (!inside(dx, dy)) continue
+    const v = score(dx, dy), near = Math.abs(dx) + Math.abs(dy)
+    if (!best || v < best.v || (v === best.v && near < best.near)) best = {v, dx, dy, near}
+  }
+  if (!best) fail('no whole-pixel move keeps the Epēshu anchor inside its printed ring')
+  const box = sheetBox(I, s, best.dx, best.dy), free = fitAt(I, s)
+  const on_limit = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => !inside(best.dx + x, best.dy + y) && score(best.dx + x, best.dy + y) < best.v)
+  const forum = I.pois.find(p => poiFold(p.name) === poiFold('Epēshīn Forum'))
+  if (!forum) fail('the chart has no Epēshīn Forum')
+  const f = placeUV([forum.uv], box)[0], fx = f[0] - I.ring[0], fy = f[1] - I.ring[1]
+  return {dx: best.dx, dy: best.dy, edge_hit: false, box, c: sheetChamfer(I, box),
+    ring_hold: {r: RING_HOLD_R, ring: [I.ring[0], I.ring[1]], on_limit, forum_to_ring: {dx: r2(fx), dy: r2(fy), dist: r2(Math.hypot(fx, fy))},
+      free_fit: {centre: [free.dx, free.dy], rms: free.c.art_to_print.rms}}}
+}
+function sheetColumn(I, s) {
+  const f = fitAt(I, s), {box, c} = f, {w, h} = I.art, zNative = NZ + Math.log2(Math.max(w, h) / (2 * s * I.footR))
+  const both = m => Object.fromEntries(['art_to_print', 'print_to_art'].map(k => [k, Object.fromEntries(['rms', 'p95', 'max'].map(n => [n, m === 1 ? c[k][n] : r2(c[k][n] * m)]))]))
+  const ring = clipRing(I.W, I.W.waterMask, I.art, box, CLIP_DPS[CLIP_DP])
+  const bands = v => ({band1_land_over_sea: v.land_over_sea, band2_sea_over_land: v.sea_over_land})
+  const place = (uv, b) => placeUV([uv], b)[0]
+  const fromRing = uv => { const p = place(uv, box), dx = p[0] - I.ring[0], dy = p[1] - I.ring[1]; return {dx: r2(dx), dy: r2(dy), dist: r2(Math.hypot(dx, dy))} }
+  const today = sheetBox(I, 1, 0, 0), moved = I.pois.map(p => { const a = place(p.uv, box), b = place(p.uv, today); return Math.hypot(a[0] - b[0], a[1] - b[1]) }).sort((a, b) => a - b)
+  const centre = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+  const spread = without => {   // rms radius of the matched labels about their own centre: the sim's over the chart's
+    const pairs = I.sim.labels.filter(l => l.name !== without).map(l => ({l, p: I.pois.find(p => poiFold(p.name) === poiFold(l.name))})).filter(q => q.p)
+    if (!pairs.length) fail('no sim label matches a chart point')
+    const sim = rmsOf(pairs.map(q => Math.hypot(q.l.at[0] - I.sim.centre[0], q.l.at[1] - I.sim.centre[1])))
+    return r4(sim / rmsOf(pairs.map(q => { const a = place(q.p.uv, box); return Math.hypot(a[0] - centre[0], a[1] - centre[1]) })))
+  }
+  const forum = I.pois.find(p => poiFold(p.name) === poiFold('Epēshīn Forum'))
+  if (!forum) fail('the chart has no Epēshīn Forum')
+  const discPx = SIM_FRAME.radius_m / (SIM_FRAME.size / ((SIM_FRAME.n - 1) * SIM_FRAME.span / SIM_FRAME.n))
+  return {s, best_dx: f.dx, best_dy: f.dy, grid: f.grid, edge_hit: f.edge_hit, edge_sides: f.edge_sides, box: box.map(r4),
+    coast: both(1), coast_screen_px: {z7_3: both(Math.pow(2, FOOT_Z - NZ)), z_native: both(Math.pow(2, zNative - NZ))},
+    seam: {clip_dp: CLIP_DPS[CLIP_DP], ring_vertices: ring.ring.length, before: bands(seamAreas(I.W, I.W.waterMask, I.art, box)), after: bands(seamAreas(I.W, I.W.waterMask, I.art, box, ring.uv))},
+    sim: {label_spread_ratio: spread(), label_spread_ratio_without_fairy_arch: spread('Fairy Arch'), built_up_over_disc: r4(I.built * (box[2] - box[0]) / w / discPx)},
+    forum_to_ring: fromRing(forum.uv), harbour_mouth_to_ring: fromRing(I.harbour),
+    poi_displacement: {median: r2(moved[Math.floor(moved.length / 2)]), max: r2(moved[moved.length - 1])},
+    z_native: r4(zNative), texels_per_device_px_iphone13: r4(w / (box[2] - box[0]) / Math.pow(2, zNative - 0.5 - NZ) / M.PROFILES.iphone13.dpr)}
+}
+const lowest = (cols, f) => cols.reduce((a, b) => f(b) < f(a) ? b : a).s
+async function sheetDoc(ctx) {
+  const I = await sheetInputs(ctx)
+  if (!I.doc) {
+    const columns = SHEET_S.map(s => sheetColumn(I, s))
+    I.doc = {tool: 'tools/anchor-measure.js', frame: 'atlas px, y down; dx is east, dy is south; box = [x0, y0, x1, y1]; s = share of today\'s footprint box', anchor: [I.a.atlasX, I.a.atlasY], ring: {at: [I.ring[0], I.ring[1]], kind: I.ring[2]},
+      print_shore: I.print.ref, tiles_sha: I.model._meta.tiles_sha, built_up_r_eq_art_px: {value: I.built, cream_fraction_at_most: +BUILT_AT, from: SIM_STUDY}, harbour_mouth: HARBOUR,
+      tc4: {s: TC4.s, dx: TC4.dx, dy: TC4.dy, rms: sheetChamfer(I, sheetBox(I, TC4.s, TC4.dx, TC4.dy)).art_to_print.rms, dossier_rms: TC4.rms}, today: {s: 1, dx: 0, dy: 0, rms: sheetChamfer(I, sheetBox(I, 1, 0, 0)).art_to_print.rms}, columns,
+      highlighted: {coast_fit: lowest(columns, c => c.coast.art_to_print.rms), sim_fit: lowest(columns, c => Math.abs(c.sim.label_spread_ratio - 1))}}
+  }
+  return I.doc
+}
+const sheetKeys = doc => ({tc4_reproduction_abs_delta: r4(Math.abs(doc.tc4.rms - doc.tc4.dossier_rms)),
+  scale_sheet: {columns: doc.columns.length, missing_measures: doc.columns.reduce((n, c) => n + SHEET_MEASURES.filter(k => { const v = at(c, k); return !(typeof v === 'boolean' || fin(v)) }).length, 0),
+    highlighted: new Set(Object.values(doc.highlighted)).size, edge_hit_columns: doc.columns.filter(c => c.edge_hit).length}})
+async function probeEpeshuFit(ctx) {
+  if (ctx.s !== null && ctx.s !== undefined) {   // the re-fit Anchor 4o records and Anchor 4's preflight checks
+    const file = path.join(ctx.root, SHEET_JSON)
+    if (!fs.existsSync(file)) fail(SHEET_JSON + ' is absent: write the sheet first')
+    const I = await sheetInputs(ctx), f = heldFitAt(I, ctx.s)
+    return {out: {s: ctx.s, centre: [f.dx, f.dy], rms: f.c.art_to_print.rms, sheet_sha: sha(read(file)), edge_hit: f.edge_hit, ring_hold: f.ring_hold}}
+  }
+  const doc = await sheetDoc(ctx)
+  return {out: {...sheetKeys(doc), epeshu_fit: {tc4_rms: doc.tc4.rms, today_rms: doc.today.rms, highlighted: doc.highlighted, fits: Object.fromEntries(doc.columns.map(c => [c.s.toFixed(2).replace('.', '_'), {centre: [c.best_dx, c.best_dy], rms: c.coast.art_to_print.rms, edge_hit: c.edge_hit}]))}}}
+}
+// words that would lean the owner toward a column
+const LEANING = /\b(?:prefer\w*|recommend\w*|suggest\w*|advis\w*|favou?r\w*|best|better|worse|worst|optim\w*|ideal\w*|superior|inferior|should|winner|wins|good|bad|clearly|strong\w*|weak\w*)\b/gi
+const lintSheet = s => { const hits = s.match(LEANING) || []; return {preference_words: hits.length, hits} }
+const signed = v => (v > 0 ? '+' : '') + v
+const span = v => Math.min(...v) + ' to ' + Math.max(...v)
+function sheetMd(doc) {
+  const C = doc.columns, mark = c => [c.s === doc.highlighted.coast_fit ? 'coast fit' : '', c.s === doc.highlighted.sim_fit ? 'sim fit' : ''].filter(Boolean).join(', ')
+  const row = (name, f) => '| ' + name + ' | ' + C.map(f).join(' | ') + ' |'
+  const three = (o, k) => o[k].rms + ' / ' + o[k].p95 + ' / ' + o[k].max
+  const pair = (a, b) => a + ' -> ' + b
+  const off = o => signed(o.dx) + ', ' + signed(o.dy) + ' (' + o.dist + ')'
+  return ['# Epēshu scale sheet', '',
+    'The Epēshu city chart laid over the atlas at nine shares of today\'s footprint box (1.00 is today\'s box, about 48.5 by 52 atlas px).',
+    'Each column moves the chart by whole atlas pixels, without turning or warping it, to where its coast lies closest to the atlas coast (chart to atlas, rms). The atlas and Epēshu\'s anchor do not move. The owner picks the column.',
+    'That search moves the columns ' + span(C.map(c => c.best_dy)) + ' atlas px south and ' + span(C.map(c => c.best_dx)) + ' atlas px east of the anchor (a negative figure is north or west); the ring distances in the table follow from it.', '',
+    '![Three placements, each as a swipe at z7.3 and as the atlas coast over the chart at z9](../evidence/epeshu-scale-options.jpg)', '',
+    'Offsets are atlas px from the anchor (east, south). Coast figures are rms / p95 / max. Two columns are marked: the coast fit (closest coast) and the sim fit (the sim\'s labels spread most like the chart\'s).', '',
+    '| measure | ' + C.map(c => c.s.toFixed(2)).join(' | ') + ' |',
+    '|---|' + C.map(() => '---').join('|') + '|',
+    row('marked', c => mark(c) || ' '),
+    row('centre offset E, S', c => signed(c.best_dx) + ', ' + signed(c.best_dy)),
+    row('search window E; S', c => c.grid.dx.join('..') + '; ' + c.grid.dy.join('..')),
+    row('edge hit (offset on the window\'s edge)', c => c.edge_hit ? 'YES ' + c.edge_sides.join('') : 'no'),
+    row('coast, chart to atlas (atlas px)', c => three(c.coast, 'art_to_print')),
+    row('coast, atlas to chart (atlas px)', c => three(c.coast, 'print_to_art')),
+    row('chart to atlas, screen px at z7.3', c => three(c.coast_screen_px.z7_3, 'art_to_print')),
+    row('atlas to chart, screen px at z7.3', c => three(c.coast_screen_px.z7_3, 'print_to_art')),
+    row('chart to atlas, screen px at z_native', c => three(c.coast_screen_px.z_native, 'art_to_print')),
+    row('atlas to chart, screen px at z_native', c => three(c.coast_screen_px.z_native, 'print_to_art')),
+    row('chart land over atlas sea (atlas px2), before -> after clip and fill', c => pair(c.seam.before.band1_land_over_sea, c.seam.after.band1_land_over_sea)),
+    row('chart sea over atlas land (atlas px2), before -> after clip and fill', c => pair(c.seam.before.band2_sea_over_land, c.seam.after.band2_sea_over_land)),
+    row('clip ring: tolerance (atlas px), vertices', c => c.seam.clip_dp + ', ' + c.seam.ring_vertices),
+    row('sim label spread over chart label spread', c => c.sim.label_spread_ratio),
+    row('the same without the Fairy Arch', c => c.sim.label_spread_ratio_without_fairy_arch),
+    row('chart built-up radius over sim disc radius', c => c.sim.built_up_over_disc),
+    row('Epēshīn Forum from the printed ring: E, S (distance)', c => off(c.forum_to_ring)),
+    row('harbour mouth from the printed ring: E, S (distance)', c => off(c.harbour_mouth_to_ring)),
+    row('chart points moved from today: median / max', c => c.poi_displacement.median + ' / ' + c.poi_displacement.max),
+    row('z_native (zoom where the chart is shown pixel for pixel)', c => c.z_native),
+    row('chart texels per device px at the fly landing, iPhone 13', c => c.texels_per_device_px_iphone13), '',
+    '## How the figures are read', '',
+    '- Atlas coast: the sea of the z5 tiles round the anchor, by the rule the atlas uses for its town plans. Chart coast: the sea colour of the city chart, its largest body.',
+    '- Seam: land and sea that disagree inside the chart\'s box. After clip and fill, the chart is cut to the land both share and the atlas sea is painted under it.',
+    '- Sim labels: the hand-placed names of the simulation, matched by name with the chart\'s numbered points. Built-up radius: from `' + SIM_STUDY + '`.',
+    '- Printed ring: ' + doc.ring.kind + ' ring at atlas ' + doc.ring.at.join(', ') + '. Harbour mouth: ' + doc.harbour_mouth + '.',
+    '- Check against the research figure: at ' + doc.tc4.s.toFixed(2) + ' with the centre ' + doc.tc4.dx + ' px east the coast rms reads ' + doc.tc4.rms + ' (research: ' + doc.tc4.dossier_rms + '). Today\'s box reads ' + doc.today.rms + '.', ''].join('\n')
+}
+const PANEL = {w: 500, h: 520, bar: 40, zSwipe: 7.3, zCoast: 9}
+async function sheetJpg(ctx, doc) {   // drawn on a canvas from the tiles and the chart themselves: no app page, so no fade or timer in the pixels
+  const I = await sheetInputs(ctx), cols = [0.6, 0.8, 1].map(s => doc.columns.find(c => c.s === s))
+  const b = cols[1].box, focus = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]   // one view for every column, on the middle placement
+  const near = I.print.pts.filter(p => Math.hypot(p[0] - focus[0], p[1] - focus[1]) <= 16)
+  if (!near.length) fail('no atlas coast within 16 px of the middle placement')
+  const half = v => Math.round(v * 2) / 2, coastAt = [0, 1].map(i => half(near.reduce((s, p) => s + p[i], 0) / near.length))
+  const W = I.W, m = W.waterMask, segs = []
+  for (let y = 0; y < W.h; y++) for (let x = 0; x < W.w; x++) {
+    const i = y * W.w + x, X = (W.x0 + x) / 2, Y = (W.y0 + y) / 2
+    if (x < W.w - 1 && m[i] !== m[i + 1]) segs.push([X + 0.5, Y, X + 0.5, Y + 0.5])
+    if (y < W.h - 1 && m[i] !== m[i + W.w]) segs.push([X, Y + 0.5, X + 0.5, Y + 0.5])
+  }
+  const title = c => c.s.toFixed(2) + '   E ' + signed(c.best_dx) + ', S ' + signed(c.best_dy) + '   coast rms ' + c.coast.art_to_print.rms + '   edge hit: ' + (c.edge_hit ? 'YES' : 'no')
+  const marked = c => [c.s === doc.highlighted.coast_fit ? 'coast fit' : '', c.s === doc.highlighted.sim_fit ? 'sim fit' : ''].filter(Boolean).join(', ')
+  const panels = cols.map(c => ({box: c.box, title: title(c), marked: marked(c)}))
+  await decode(ctx, [])
+  const got = await ctx.env.decoder.evaluate(async ([panels, P, chart, focus, coastAt, segs, max]) => {
+    const bitmap = async u => { const r = await fetch(u); return r.ok ? createImageBitmap(await r.blob()) : null }
+    const art = await bitmap(chart), tiles = new Map()
+    const cv = new OffscreenCanvas(P.w * panels.length, (P.h + P.bar) * 2), g = cv.getContext('2d', {willReadFrequently: true})
+    g.fillStyle = '#f4ecd8'; g.fillRect(0, 0, cv.width, cv.height)
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'
+    for (let col = 0; col < panels.length; col++) for (let row = 0; row < 2; row++) {
+      const p = panels[col], k = Math.pow(2, (row ? P.zCoast : P.zSwipe) - 4), c = row ? coastAt : focus, ox = c[0] - P.w / 2 / k, oy = c[1] - P.h / 2 / k
+      const X = col * P.w, Y = row * (P.h + P.bar), top = Y + P.bar
+      g.save(); g.beginPath(); g.rect(X, top, P.w, P.h); g.clip()
+      g.fillStyle = 'rgb(198,178,128)'; g.fillRect(X, top, P.w, P.h)
+      for (let tx = Math.floor(ox / 128); tx <= Math.floor((ox + P.w / k) / 128); tx++) for (let ty = Math.floor(oy / 128); ty <= Math.floor((oy + P.h / k) / 128); ty++) {
+        const u = '/maps-site/tiles/5/' + tx + '/' + ty + '.jpg'
+        if (!tiles.has(u)) tiles.set(u, await bitmap(u))
+        if (tiles.get(u)) g.drawImage(tiles.get(u), X + (tx * 128 - ox) * k, top + (ty * 128 - oy) * k, 128 * k, 128 * k)
+      }
+      const [x0, y0, x1, y1] = p.box
+      g.save()
+      if (!row) { g.beginPath(); g.rect(X, top, P.w, P.h / 2); g.clip() }
+      g.drawImage(art, X + (x0 - ox) * k, top + (y0 - oy) * k, (x1 - x0) * k, (y1 - y0) * k)
+      g.restore()
+      if (row) {
+        g.strokeStyle = '#b0122a'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath()
+        for (const s of segs) { g.moveTo(X + (s[0] - ox) * k, top + (s[1] - oy) * k); g.lineTo(X + (s[2] - ox) * k, top + (s[3] - oy) * k) }
+        g.stroke()
+      } else { g.strokeStyle = '#b0122a'; g.lineWidth = 2; g.beginPath(); g.moveTo(X, top + P.h / 2); g.lineTo(X + P.w, top + P.h / 2); g.stroke() }
+      g.restore()
+      g.fillStyle = '#2b2118'; g.font = 'bold 15px sans-serif'; g.fillText(p.title, X + 8, Y + 17)
+      g.font = '13px sans-serif'
+      g.fillText((row ? 'atlas coast in red over the chart, z9' : 'swipe at z7.3: chart above the line, atlas below') + (p.marked ? '   [' + p.marked + ']' : ''), X + 8, Y + 34)
+      g.strokeStyle = '#2b2118'; g.lineWidth = 1; g.strokeRect(X + 0.5, Y + 0.5, P.w - 1, P.h + P.bar - 1)
+    }
+    for (let q = 86; q >= 30; q -= 4) {
+      const bytes = new Uint8Array(await (await cv.convertToBlob({type: 'image/jpeg', quality: q / 100})).arrayBuffer())
+      if (bytes.length > max) continue
+      let s = ''
+      for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768))
+      return btoa(s)
+    }
+    return null
+  }, [panels, PANEL, '/' + CHARTS['Epēshu'].file, focus, coastAt, segs, JPG_MAX])
+  if (!got) fail('the composite does not fit in ' + JPG_MAX + ' bytes')
+  return Buffer.from(got, 'base64')
+}
+
+// ---------------------------------------------------------------- timing probes (AN25: advisory, under "timing", never compared or gated)
+const pageLongTasks = () => { window.__lt = []; new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt.push(e.duration) }).observe({type: 'longtask'}) }
+const longStats = d => ({count: d.length, total_ms: Math.round(d.reduce((s, v) => s + v, 0)), max_ms: Math.round(Math.max(0, ...d))})
+async function rawPage(ctx, profile, opt, fn) {   // the real clock: no virtual time in a timing run
+  const P = await M.openPage(ctx.env, profile, 'atlas', {profile: M.PROFILES[profile], hw: 8, mem: 8, sw: 'block', ...opt})
+  P.page.setDefaultTimeout(600000)
+  try { return await fn(P) } finally { await P.close() }
+}
+async function atlasUp(ctx, P) {
+  await P.page.goto(ctx.env.server.origin + '/maps-site/?v=am', {waitUntil: 'load', timeout: 600000})
+  await P.page.waitForFunction(() => window.ATLAS && window.ATLAS.ready, null, {timeout: 600000})
+  await P.page.evaluate(() => { const c = window.ATLAS.contents; if (c && c.close) c.close() })
+}
+async function probeP10(ctx) {   // generation long tasks on a pinch onto an ungenerated town, and the chart's arrival on a slow line
+  const by = {}
+  for (const profile of ['pixel7', 'iphone13']) {
+    const gen = await rawPage(ctx, profile, {cpu: 4}, async P => {
+      await atlasUp(ctx, P)
+      await P.page.evaluate(pageLongTasks)
+      const r = await P.page.evaluate(async ([k, nz]) => {
+        const A = window.ATLAS, map = A.map, a = A.cityAnchors[k], to = map.unproject([a.atlasX, a.atlasY], nz), wait = ms => new Promise(r => setTimeout(r, ms))
+        map.setView(to, 5, {animate: false})   // below the zoom that pre-bakes a plan: the descent is the first ask
+        await wait(2000)
+        const before = !!A.cityReg[k]
+        window.__lt.length = 0
+        const t0 = performance.now()
+        map.flyTo(to, 9, {duration: 1.5})
+        while (!A.cityReg[k] && performance.now() - t0 < 60000) await wait(100)
+        const planMs = A.cityReg[k] ? Math.round(performance.now() - t0) : null
+        await wait(4000)
+        return {generated_before: before, plan_ms: planMs, long: window.__lt.slice()}
+      }, ['Sokundo', NZ])
+      return {town: 'Sokundo', generated_before: r.generated_before, plan_ms: r.plan_ms, longtasks: longStats(r.long)}
+    })
+    const chart = await rawPage(ctx, profile, {cpu: 4, throttle: 'slow4g'}, async P => {
+      await atlasUp(ctx, P)
+      return P.page.evaluate(async () => {
+        const A = window.ATLAS, t0 = performance.now(), seen = {}
+        A.descend('Epēshu')
+        while (!seen.full && performance.now() - t0 < 180000) {
+          const img = [...document.querySelectorAll('.leaflet-pCity-pane img')].find(i => i.complete && i.naturalWidth && /overlay-Epeshu/.test(i.src))
+          if (img) {
+            const at = {load_ms: Math.round(performance.now() - t0), zoom: Math.round(A.map.getZoom() * 100) / 100, width: img.naturalWidth}
+            seen.first = seen.first || at
+            if (img.naturalWidth > 1000) seen.full = at
+          }
+          await new Promise(r => setTimeout(r, 100))
+        }
+        return {first: seen.first || null, full: seen.full || null}
+      })
+    })
+    by[profile] = {generation: gen, chart_on_slow_4g: chart}
+  }
+  if (ctx.probeMode) handDown(ctx.root, P10_ROW)
+  return {out: {timing: {P10: by}}}
+}
+const P11_PAGE = `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>html,body,#m{margin:0;height:100%}</style>
+<div id="m"></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+window.__lt=[];new PerformanceObserver(function(l){l.getEntries().forEach(function(e){window.__lt.push(e.duration);});}).observe({type:'longtask'});
+window.run=async function(n,kind,smooth){
+var map=L.map('m',{crs:L.CRS.Simple,zoomSnap:0,minZoom:-4,maxZoom:11,attributionControl:false});map.createPane('pCity').style.zIndex=450;
+var ren=kind==='canvas'?L.canvas({pane:'pCity',padding:.5}):L.svg({pane:'pCity',padding:.5}),s=1;
+function rnd(){s=s*48271%2147483647;return s/2147483647;}
+function px(x,y){return map.unproject([x,y],4);}
+var classes=[[],[],[],[]],ink=['#c77b4e','#f0ead2','#7fa3a0','#5f7148'];
+for(var i=0;i<n;i++){var x=1210+rnd()*52,y=1389+rnd()*52,w=.15+rnd()*.4,h=.15+rnd()*.4;classes[i%4].push([[px(x,y),px(x+w,y),px(x+w,y+h),px(x,y+h)]]);}
+map.setView(px(1236,1415),6,{animate:false});
+var t0=performance.now();classes.forEach(function(c,i){L.polygon(c,{renderer:ren,stroke:false,fillColor:ink[i],fillOpacity:1,smoothFactor:smooth,interactive:false}).addTo(map);});
+function frame(){return new Promise(function(r){requestAnimationFrame(r);});}
+await frame();await frame();var build=performance.now()-t0;
+window.__lt.length=0;var gaps=[],last=performance.now(),on=true;
+(function tick(){requestAnimationFrame(function(t){gaps.push(t-last);last=t;if(on)tick();});})();
+var landed=new Promise(function(r){map.once('moveend',r);setTimeout(r,30000);});map.flyTo(px(1236,1415),9.4,{duration:1.2});await landed;
+for(var z=9.2;z>=6;z-=.2){map.setZoom(z,{animate:false});await frame();}
+on=false;var out={build_ms:Math.round(build),frames:gaps.length,frame_ms_max:Math.round(Math.max.apply(null,[0].concat(gaps))),long:window.__lt.slice()};map.remove();return out;};
+</script>
+`
+const P11_N = [300, 1000, 2100, 3000, 7758]   // four vertices each: the last is the largest city the research counted, about 30k vertices
+async function probeP11(ctx) {   // synthetic vector cities on a throwaway Leaflet page: SVG merged by class against a canvas in pCity
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'am-p11-')), by = {}
+  writeFile(path.join(tmp, 'maps-site/p11.html'), P11_PAGE)
+  try {
+    await onTree(ctx, tmp, async c => {
+      for (const [profile, cpu] of [['iphone13', 4], ['pixel7', 4], ['desktop', 1]]) await rawPage(c, profile, {cpu}, async P => {
+        await P.page.goto(c.env.server.origin + '/maps-site/p11.html', {waitUntil: 'load'})
+        by[profile] = {}
+        for (const n of P11_N) for (const kind of ['svg', 'canvas']) for (const smooth of [0, 1]) {
+          const r = await P.page.evaluate(([n, k, s]) => window.run(n, k, s), [n, kind, smooth])
+          by[profile][n + '_' + kind + (smooth ? '' : '_sf0')] = {build_ms: r.build_ms, frames: r.frames, frame_ms_max: r.frame_ms_max, longtasks: longStats(r.long)}
+        }
+      })
+    })
+  } finally { fs.rmSync(tmp, {recursive: true, force: true}) }
+  return {out: {timing: {P11: by}}}
+}
+const P17_PAGE = 'prototypes/epeshu-chart.html'
+async function probeP17(ctx) {   // the chart-conditioned build of the prototype, five builds a run
+  const by = {}
+  if (!fs.existsSync(path.join(ctx.root, P17_PAGE))) {   // the build's fresh-copy --write holds no prototypes/; timing only, so a capture says it did not run
+    if (ctx.probeMode) fail('--probe P17: the tree has no ' + P17_PAGE)
+    return {out: {timing: {P17: {not_run: 'the tree has no ' + P17_PAGE}}}}
+  }
+  for (const profile of ['pixel7', 'iphone13']) for (const cpu of [1, 4]) await rawPage(ctx, profile, {cpu}, async P => {
+    await P.page.goto(ctx.env.server.origin + '/' + P17_PAGE, {waitUntil: 'load', timeout: 600000})
+    await P.page.waitForFunction(() => window.PROTO && window.PROTO.ready, null, {timeout: 600000})
+    await P.page.evaluate(pageLongTasks)
+    const r = await P.page.evaluate(async () => {
+      const ms = []
+      for (let i = 0; i < 5; i++) { const t0 = performance.now(); window.PROTO.build(); ms.push(Math.round(performance.now() - t0)); await new Promise(r => setTimeout(r, 200)) }
+      return {ms, long: window.__lt.slice()}
+    })
+    by[profile + (cpu > 1 ? '_cpu4' : '')] = {build_ms: r.ms, median_ms: r.ms.slice().sort((a, b) => a - b)[2], longtasks: longStats(r.long)}
+  })
+  return {out: {timing: {P17: by}}}
+}
+
+// ---------------------------------------------------------------- S13 and S22: reports for the sim side (ST1: the sim is never edited here)
+const HANDED_SIM = 'Sim ↔ atlas continuity; Street 1 q11'
+const S13_LABELS = ['Epēshīn Forum', 'Whitestreet', 'the Marble Quarter', 'Wood Quay'], S13_MOVE = 20   // the frozen street views SV1, SV3, SV6, SV8
+function movedLabelTree(root) {   // a throwaway tree whose Epēshu labels sit 20 m off; everything else links back
+  const src = read(path.join(root, 'index.html')), i = src.indexOf('function buildEpeshuMapData'), block = /cityLabels:\s*\[([\s\S]*?)\]/.exec(src.slice(i))
+  if (i < 0 || !block) fail('index.html lost the Epēshu cityLabels')
+  let n = 0
+  const moved = block[0].replace(/(d[xz]):(-?\d+)/g, (m, k, v) => { n++; return k + ':' + (+v + S13_MOVE) })
+  if (!n) fail('the Epēshu cityLabels carry no dx or dz')
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'am-s13-')), at = i + block.index
+  for (const f of fs.readdirSync(root)) if (f !== 'index.html' && f !== '.git') fs.symlinkSync(path.resolve(root, f), path.join(tmp, f))
+  fs.writeFileSync(path.join(tmp, 'index.html'), src.slice(0, at) + moved + src.slice(at + block[0].length))
+  return tmp
+}
+async function simPage(ctx, fn) {
+  const P = await M.openPage(ctx.env, 'desktop', 'sim', {profile: M.PROFILES.desktop, hw: 8, mem: 8, sw: 'block', vclock: 'manual'})
+  try {
+    await M.simStart(P, ctx.env.server.origin, 'epeshu', {})
+    const r = await fn(P), e = errorCount(P)
+    if (e.unexplained) fail('the sim raised errors during a probe: ' + e.messages.join(' | '))
+    return r
+  } finally { await P.close() }
+}
+async function probeS13(ctx) {
+  const run = c => simPage(c, async P => {
+    const targets = await P.page.evaluate(names => {
+      const s = window.ANNALS.world.settlements.find(x => x.name === 'Epēshu')
+      return names.map(n => { const c = s && (s.cityLabels || []).find(l => l.name === n); return [n, c ? [Math.round((s.x + c.dx) * 100) / 100, Math.round((s.z + c.dz) * 100) / 100] : null] })
+    }, S13_LABELS)
+    await P.page.evaluate(() => { window.ANNALS.simDays(400) })
+    const [fp, rng] = await P.page.evaluate(() => [window.__mc.fingerprint(), window.__mc.rngNext()])
+    return {fingerprint: sha(JSON.stringify(fp)), rng_next: rng, targets: Object.fromEntries(targets)}
+  })
+  const tmp = movedLabelTree(ctx.root)
+  let before, after
+  try { before = await run(ctx); after = await onTree(ctx, tmp, run) } finally { fs.rmSync(tmp, {recursive: true, force: true}) }
+  const out = {S13: {moved_m: S13_MOVE, fingerprint_unchanged: before.fingerprint === after.fingerprint, rng_next_unchanged: canon(before.rng_next) === canon(after.rng_next), before, after}}
+  if (ctx.probeMode) handDown(ctx.root, s13Row(out.S13))
+  return {out}
+}
+const bearing = (dx, dy) => (Math.atan2(dy, dx) * 180 / Math.PI + 450) % 360   // compass degrees; y (the sim's z) grows southward
+const turn = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180)
+function pairGates(atlas, sim) {   // closest pairs first, each gate and entry used once
+  const pairs = atlas.flatMap((a, i) => sim.map((b, j) => [turn(a, b), i, j])).sort((p, q) => p[0] - q[0] || p[1] - q[1] || p[2] - q[2]), A = new Set(), B = new Set(), matched = []
+  for (const [d, i, j] of pairs) if (!A.has(i) && !B.has(j)) { A.add(i); B.add(j); matched.push({atlas_deg: r2(atlas[i]), sim_deg: r2(sim[j]), diff_deg: r2(d)}) }
+  return {matched, unmatched_atlas: atlas.filter((v, i) => !A.has(i)).map(r2), unmatched_sim: sim.filter((v, j) => !B.has(j)).map(r2)}
+}
+async function probeS22(ctx) {
+  const atlas = await withAtlas(ctx, 'desktop', P => P.page.evaluate(() => {
+    const A = window.ATLAS, H = window.__am
+    if (!H.cityApproaches) return null
+    return Object.fromEntries(Object.keys(A.cityAnchors).sort().map(k => [k, H.cityApproaches(k).land]).filter(([, v]) => v.length))
+  }))
+  if (!atlas) fail('the atlas exposes no cityApproaches')
+  const sim = await simPage(ctx, P => P.page.evaluate(() => Object.fromEntries(window.ANNALS.world.settlements.map(s => [s.name, (s.entries || []).map(e => [e.x - s.x, e.z - s.z])]))))
+  const towns = {}
+  for (const [k, land] of Object.entries(atlas)) if (sim[k]) towns[k] = pairGates(land.map(a => bearing(Math.cos(a), Math.sin(a))), sim[k].map(([x, z]) => bearing(x, z)))
+  const diffs = Object.values(towns).flatMap(t => t.matched.map(m => m.diff_deg)).sort((a, b) => a - b), count = k => Object.values(towns).reduce((n, t) => n + t[k].length, 0)
+  const out = {S22: {towns, matched: diffs.length, median_deg: diffs.length ? diffs[Math.floor(diffs.length / 2)] : null, max_deg: diffs.length ? diffs[diffs.length - 1] : null, unmatched_atlas: count('unmatched_atlas'), unmatched_sim: count('unmatched_sim')}}
+  if (ctx.probeMode) handDown(ctx.root, s22Row(out.S22))
+  return {out}
+}
+
+// ---------------------------------------------------------------- the rows A1b writes (plan §2.6 and §2.4)
+const handed = (probe, reason, action, to, trips_when = 'never (handed off)') => ({probe, verdict: 'handed_off', tripped: false, trips_when, reason, action, to})
+const P10_ROW = handed('P10', 'generation long tasks are advisory only', 'read with the per-frame counts', 'Anchor 9 per-frame lens (L3 frame)', 'never (advisory, AN25)')
+const s13Row = r => handed('S13', 'the simDays(400) fingerprint of seed epeshu ' + (r.fingerprint_unchanged && r.rng_next_unchanged ? 'is unchanged' : 'changes') + ' under a +20 m cityLabels move', 'a later label move re-freezes the street views SV1, SV3, SV6 and SV8', HANDED_SIM)
+const s22Row = r => handed('S22', r.matched + ' atlas land gates match sim entries, median bearing difference ' + r.median_deg + ' deg; ' + r.unmatched_atlas + ' atlas gates and ' + r.unmatched_sim + ' sim entries have no pair', 'road-to-gate ties follow the atlas approaches', HANDED_SIM)
+const handDown = (root, row) => upsert(path.join(root, 'docs/anchor/measure/deferred.json'), [row], 'probe', {})
+const deferredRows = c => [...DEFERRED,
+  {probe: 'summarch-coast', verdict: 'pending', tripped: false, trips_when: 'rms > 5 atlas px after the Anchor 3 translation', reason: 'Summarch is translated in Anchor 3', action: 'Summarch scale: a uniform-scale term in its registration record',
+    title: 'Anchor later · Summarch scale', above: 'Anchor 5', class: 'registration'},
+  handed('P15', 'printed river hidden in ' + c.P15.hidden + ' of ' + c.P15.river_towns + ' river towns (gap-G0:G0-7, G0-9)', 'plan rivers in genCityCanvas', 'Filigree 3 slice C via docs/filigree/README.md §7 row 4, or Living later · trace the rivers'),
+  P10_ROW, s13Row(c.S13), s22Row(c.S22)]
+const fnOf = (src, name) => fnSource(src, name) || fail('maps-site/index.html lost function ' + name)   // the app's rule runs here as written
+function crossfadeTop(html) {   // the highest zoom where the base is still at 0.32 and the chart already at 0.30
+  const f = new Function(fnOf(html, 'baseOpacity') + fnOf(html, 'overlayOpacity') + 'return [baseOpacity, overlayOpacity]')()
+  let top = null
+  for (let i = 6000; i <= 9000; i++) if (f[0](i / 1000) >= 0.32 && f[1](i / 1000) >= 0.3 - 1e-9) top = i / 1000
+  return top
+}
+function washShare(html) {   // how far out, in chart half-sizes, the wash keeps its full 0.94
+  const stops = [...fnOf(html, 'washUrl').matchAll(/addColorStop\(([\d.]+),'rgba\('\+col\+',([\d.]*)\)'\)/g)].map(m => [+m[1], +m[2]]), f = /\bf=([\d.]+);/.exec(fnOf(html, 'washMake'))
+  if (!stops.length || !f) fail('the wash gradient is not the literal it was')
+  return r2(Math.max(...stops.filter(s => s[1] >= 0.94).map(s => s[0])) * +f[1] * 100)
+}
+function offMarker(root) {   // the pairs the research counted: an anchor more than 3 px from its marker, under either spelling
+  const markers = settlements(root)
+  return ringAnalysis(root).rows.map(r => ({...r, marker: r.marker || markers.get(CENSUS_ALIAS[r.name]) || null})).filter(r => r.marker && dist2(r.anchor, r.marker) > ON_RING_PX)
+}
+function approachChanges(root, pairs) {   // the app's own approach rule, at each off-marker anchor and at its marker
+  const html = read(path.join(root, 'maps-site/index.html')), data = f => readJson(path.join(root, 'maps-site/data', f)), {anchors, footR} = staticSites(root), table = {}
+  const app = new Function('CITY_ANCHORS', 'footR', 'var APPR_POLYS=null;' + ['buildApprPolys', 'segCircleHits', 'angDelta', 'mergeAngles', 'cityApproaches'].map(n => fnOf(html, n)).join('\n') + 'return {load: buildApprPolys, of: cityApproaches}')(table, k => footR[k])
+  app.load(data('party-route.json'), data('named-ways.json'), data('sea-lanes.json'))
+  const sets = (k, x, y) => { table[k] = {atlasX: x, atlasY: y, kind: anchors[k].kind}; const r = app.of(k); return [r.land, r.sea].map(s => s.map(a => bearing(Math.cos(a), Math.sin(a))).sort((a, b) => a - b)) }
+  return pairs.filter(p => { const a = sets(p.name, ...p.anchor), b = sets(p.name, ...p.marker); return a.some((s, i) => s.length !== b[i].length || s.some((v, j) => turn(v, b[i][j]) > 0.5)) }).map(p => p.name)
+}
+async function seaMaskPasses(ctx, pairs) {   // the living sea-mask done-when, approximated as C5 did: 8 x 8 atlas px blocks, water when half the signal pixels pass r-b <= 54
+  const rows = readJson(path.join(ctx.root, 'maps-site/data/city-anchors.json')), mos = await mosaic(ctx, z5Tiles(ctx.root).tiles), seen = new Map()
+  const water = (bx, by) => {
+    const key = bx + ',' + by
+    if (!seen.has(key)) {
+      let wet = 0, signal = 0
+      for (let y = by * 16; y < by * 16 + 16; y++) for (let x = bx * 16; x < bx * 16 + 16; x++) {
+        const i = (y * mos.w + x) * 3
+        if (x < mos.w && y < mos.h && luma(mos.d, i) >= 110) { signal++; if (mos.d[i] - mos.d[i + 2] <= 54) wet++ }
+      }
+      seen.set(key, signal > 0 && wet / signal >= 0.5)
+    }
+    return seen.get(key)
+  }
+  const passes = (a, [x, y]) => {
+    const r = a.harbor ? Math.ceil((a.sea ? a.sea.distPx : 0) / 8) + 1 : 1, bx = Math.floor(x / 8), by = Math.floor(y / 8)
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (water(bx + i, by + j) === !!a.harbor) return true
+    return false
+  }
+  const own = pairs.filter(p => rows[p.name])
+  return {n: own.length, anchor: own.filter(p => passes(rows[p.name], p.anchor)).length, marker: own.filter(p => passes(rows[p.name], p.marker)).length}
+}
+async function sheetRows(ctx, c, doc) {   // the disputed figures this unit re-measures, from a full run and the tree
+  const html = read(path.join(ctx.root, 'maps-site/index.html')), pairs = offMarker(ctx.root), changed = approachChanges(ctx.root, pairs), sea = await seaMaskPasses(ctx, pairs)
+  const soft = c.P18.iphone13.z8_3, move = pairs.filter(p => p.verdict === 'move').length, coastSim = doc.highlighted.coast_fit !== doc.highlighted.sim_fit
+  const manifest = read(path.join(ctx.root, 'tools/build-offline-manifest.js')), tripsManifest = /RASTER_DIRS = \[[^\]]*'art'/.test(manifest) && /RASTER_EXT = \/[^\n]*png/.test(manifest)
+  const row = (finding, dossier_value, measured, unit, probe, keys, note, verdict) => ({finding, dossier_value, measured, unit, probe, ...(verdict || judge(dossier_value, measured, unit)), keys, note})
+  return [
+    row('shift:canon-art-fit-by-box', [6, 8.5], c.reg.epeshu.art_to_print_rms, 'atlas_px', 'P4', ['reg.epeshu.art_to_print_rms', 'reg.epeshu.print_to_art_rms'], 'Epēshu chart coast to atlas coast, rms, at today\'s box'),
+    row('shift:crossfade-double-image', 7.59, crossfadeTop(html), 'zoom', 'bands', [], 'highest zoom with base opacity >= 0.32 and chart opacity >= 0.30, from the app\'s two ramps'),
+    row('gap-G0:G0-2', 7.45, Math.max(c.trio.Sokundo.anchor_to_ring, c.trio.Kanae.anchor_to_ring), 'atlas_px', 'crop', ['trio.ring_dist_max', 'trio.crop_fit_residual'],
+      'Sokundo ' + c.trio.Sokundo.anchor_to_ring + ' and Kanae ' + c.trio.Kanae.anchor_to_ring + ' from anchor to ring centre (dossier 5.81 and 7.45)'),
+    row('gap-G0:G0-15', true, coastSim, 'bool', 'epeshu-fit', [], 'the two criteria pick different scales: coast fit ' + doc.highlighted.coast_fit + ', sim label fit ' + doc.highlighted.sim_fit),
+    row('gap-G0:G0-18', 8.3, r4(soft.zoom + Math.log2(soft.texels_per_device_px)), 'zoom', 'P18', [], 'zoom where an iPhone 13 passes one chart texel per device px; the fly lands at ' + doc.columns[8].texels_per_device_px_iphone13 + ' texels per device px (dossier 0.471)'),
+    row('gap-G8:G8-1', [0, 0.5], c.clip.ring_hausdorff_to_print_land, 'atlas_px', 'P14', ['clip.ring_hausdorff_to_print_land'], 'clip ring at DP 0.25 against print land, ' + c.clip.dp.dp025.vertices + ' vertices (' + c.clip.dp.dp05.vertices + ' at DP 0.5)'),
+    row('gap-G8:G8-4', 85, washShare(html), 'pct_pt', 'P16', ['fill.deltaE76'], 'share of the chart half-size out to which the wash holds 0.94 alpha, in percent'),
+    row('gap-G8:G8-8', true, tripsManifest, 'bool', 'pins', [], 'a PNG under maps-site/art is a raster the offline manifest hashes under TILES_V (tools/build-offline-manifest.js)'),
+    row('gap-G8:G8-9', 0, c.clip.polygon_vs_img_transform_during_zoomanim, 'screen_px', 'P14', ['clip.polygon_vs_record_screen', 'clip.polygon_vs_img_transform_during_zoomanim', 'clip.chart_colour_in_seam_band_z7_3'],
+      'percent clip-path against the img transform during zoom animation; ' + c.clip.polygon_vs_record_screen + ' screen px against the record polygon'),
+    row('gap-G8:G8-11', 665.8, c.seam.band1_box, 'atlas_px2', 'P13', ['seam.band1_visible', 'seam.band2_visible'], 'Epēshu chart land over print sea at today\'s box'),
+    row('gap-anchor:C2', 37, move, 'count', 'rings', ['summarch.twin_offset_max', 'summarch.ringdot_to_plan_centre'], move + ' of ' + pairs.length + ' anchors more than 3 px off their marker move to a printed ring'),
+    row('gap-anchor:C5', '14 at anchor, 21 at marker', sea.anchor + ' at anchor, ' + sea.marker + ' at marker', 'categorical', 'rings', [], 'approximated sea-mask rule over ' + sea.n + ' off-marker rows of city-anchors.json (dossier 38)'),
+    row('gap-anchor:C6', 6, changed.length, 'count', 'rings', [], 'off-marker pairs whose approach bearings differ at the marker: ' + changed.join(', ')),
+    row('gap-print:vop-01', SUN_ROAD.dossier, c.sun_road.offset_px_median, 'atlas_px', 'roads', ['sun_road.offset_px_median'], 'median offset of the shipped Road that Walks with the Sun from the printed road'),
+    row('own-sim:S13', true, c.S13.fingerprint_unchanged && c.S13.rng_next_unchanged, 'bool', 'S13', [], 'simDays(400) fingerprint and next rng draws under a +20 m move of every Epēshu cityLabels entry'),
+    row('own-sim:S22', 'not measured', c.S22.matched + ' gates, median ' + c.S22.median_deg + ' deg', 'categorical', 'S22', [], 'atlas land approaches against sim s.entries, seed epeshu')
+  ]
+}
+// the two full runs of the baseline and everything written from them, once per --write
+const U3_UNIT = 'A1b-U3'
+async function u3Outputs(ctx) {
+  if (!ctx.u3) ctx.u3 = (async () => {
+    const fresh = () => ({...ctx, env: undefined, unit: U3_UNIT, ref: null, refPath: null, probeMode: false, s: null, planJobs: 4, shotsDir: path.join(ctx.root, 'docs/anchor/shots', U3_UNIT + '.write')})
+    const run = async n => { log('baseline run ' + n); const c = fresh(); return JSON.parse(JSON.stringify(await withBrowser(c, () => capture(c, Object.keys(PROBES))))) }
+    const a = await run(1), b = await run(2), diff = compare(a, b)
+    if (diff.n) fail('the two full runs differ in ' + diff.n + ' keys: ' + diff.keys.slice(0, 12).join(', '))
+    const c = fresh()
+    return withBrowser(c, async () => {
+      const doc = await sheetDoc(c), sheet = text(doc), md = sheetMd(doc), jpg = await sheetJpg(c, doc), rows = await sheetRows(c, a, doc)
+      const {meta, baseline_runs_differing_keys, ...rest} = a, keep = strip(rest, ['timing', 'shots'])
+      if (keep.scale_sheet) delete keep.scale_sheet.preference_words
+      const base = {meta: {tool: meta.tool, tool_version: meta.tool_version, unit: meta.unit, index_sha: meta.index_sha, atlas_sha: meta.atlas_sha, profiles: meta.profiles, ran: meta.ran, ref_keys: meta.ref_keys.filter(k => !OWN_KEYS.includes(k))}, ...keep}
+      const merged = (f, list, key, head) => { const file = path.join(ctx.root, f), tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'am-rows-')), 'r.json'); if (fs.existsSync(file)) fs.copyFileSync(file, tmp); upsert(tmp, list, key, head); const out = read(tmp); fs.rmSync(path.dirname(tmp), {recursive: true, force: true}); return out }
+      return {[SHEET_JPG]: jpg, [SHEET_JSON]: sheet, [SHEET_MD]: md, 'docs/anchor/measure/baseline.json': text(JSON.parse(canon(base))),   // sorted: pages finish in no fixed order
+        'docs/anchor/measure/deferred.json': merged('docs/anchor/measure/deferred.json', deferredRows(a), 'probe', {}),
+        'docs/anchor/measure/remeasure.json': merged('docs/anchor/measure/remeasure.json', rows, 'finding', {floors: FLOORS}),
+        ran: meta.ran}
+    })
+  })()
+  return ctx.u3
+}
+const OWN_KEYS = ['baseline_runs_differing_keys', 'scale_sheet.preference_words']
+function againstFull(ctx, ids, meta, out) {   // a full run is compared with the committed M0; null = nothing comparable
+  const file = path.join(ctx.root, 'docs/anchor/measure/baseline.json')
+  if (!Object.keys(PROBES).every(k => ids.includes(k)) || !fs.existsSync(file)) return null
+  const base = readJson(file)
+  if (!base.meta || base.meta.atlas_sha !== meta.atlas_sha || base.meta.index_sha !== meta.index_sha) return null
+  return compare(base, {meta, ...JSON.parse(JSON.stringify(out))}).n
+}
+
 const camera = (run, keys) => ({unit: 'A1a-U2', browser: true, camera: true, run, keys})
 const reg = (run, keys) => ({unit: 'A1b-U1', browser: true, run, keys})   // registration probes: the print and art models
 const PROBES = {   // in capture order
-  pins: {unit: 'A1a-U1', run: probePins, keys: ['prediction_stale', 'static.atlas_fn_sha_changed', 'static.clock_tokens_multiset_changed', 'opacity_fn_source_sha_changed']},
+  pins: {unit: 'A1a-U1', run: probePins, keys: ['road_data_sha256', 'prediction_stale', 'static.atlas_fn_sha_changed', 'static.clock_tokens_multiset_changed', 'opacity_fn_source_sha_changed']},
   consumers: {unit: 'A1a-U1', browser: true, run: probeConsumers, keys: ['placedAnchor_vs_CITY_ANCHORS_mismatch', 'reg.consumer_spread', 'reg.halo_to_badge']},
   errors: {unit: 'A1a-U1', browser: true, run: probeErrors, keys: ['page_errors', 'errors.count'], print: o => ({count: o.errors.count, ...o})},
   'footprint-shots': {unit: 'A1a-U1', browser: true, run: probeFootprints, keys: ['overlay_below_z_native_diff']},
@@ -2860,15 +3621,25 @@ const PROBES = {   // in capture order
   P19: reg(probeP19, ['P19.era_move']),
   R1: reg(probeR1, ['R1.img_vs_box']),
   R2: reg(probeR2, ['R2']),
-  'stub-miss': reg(probeStubMiss, ['stub_miss.median', 'stub_miss.max'])
+  'stub-miss': reg(probeStubMiss, ['stub_miss.median', 'stub_miss.max']),
+  rings: {unit: 'A1b-U2', run: probeRings, keys: ['rings.within3px_of_98', 'rings.over3px_set_mismatch', 'rings.gt5px_count', 'rings.convention_blocks', 'penthelon.literal_to_ring', 'summarch.literal_to_ring',
+    'summarch.twin_offset_max', 'anchor.moved_ring_dist_max', 'trio.ring_dist_max']},
+  'G0-3': {unit: 'A1b-U2', browser: true, run: probeG03, keys: ['trio_hash_vs_prediction_mismatch', 'road_data_sha256']},
+  'epeshu-fit': {unit: 'A1b-U3', browser: true, run: probeEpeshuFit, keys: ['tc4_reproduction_abs_delta', 'scale_sheet.columns', 'scale_sheet.missing_measures', 'scale_sheet.highlighted', 'scale_sheet.edge_hit_columns']},
+  S13: {unit: 'A1b-U3', browser: true, cdn: true, run: probeS13, keys: ['S13']},
+  S22: {unit: 'A1b-U3', browser: true, cdn: true, run: probeS22, keys: ['S22']},
+  P10: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP10, keys: []},
+  P11: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP11, keys: []},
+  P17: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP17, keys: []}
 }
 const BEFORE_STATE = ['pins', 'sim-fingerprint']   // every capture holds these: an --only before-capture is still the state a later --ref is compared with
 async function capture(ctx, ids) {
   const out = {}, refKeys = [], timing = {}
   for (const id of Object.keys(PROBES).filter(k => ids.includes(k))) {
-    const t0 = Date.now(), r = await PROBES[id].run(ctx)
-    merge(out, r.out); refKeys.push(...(r.refKeys || [])); timing[id] = Date.now() - t0
+    const t0 = Date.now(), r = await PROBES[id].run(id === 'plan-shas' && ctx.planJobs ? {...ctx, jobs: ctx.planJobs} : ctx), {timing: own, ...got} = r.out
+    merge(out, got); refKeys.push(...(r.refKeys || [])); timing[id] = Date.now() - t0
     log(id + ' ' + timing[id] + ' ms')
+    if (own) Object.assign(timing, Object.fromEntries(Object.entries(own).map(([k, v]) => [k, {ms: timing[k], ...v}])))
   }
   const shaOf = f => { const p = path.join(ctx.root, f); return fs.existsSync(p) ? sha(read(p)) : null }
   const meta = {tool: 'anchor-measure', tool_version: TOOL_VERSION, tool_sha: sha(read(__filename)), unit: ctx.unit, index_sha: shaOf('index.html'), atlas_sha: shaOf('maps-site/index.html'),
@@ -2876,6 +3647,11 @@ async function capture(ctx, ids) {
   if (ctx.refPath) meta.ref = ctx.refPath
   const runs = againstBaseline(ctx, ids, meta, out)
   if (runs !== null) { out.camera_baseline_runs_differing_keys = runs; meta.ref_keys = [...meta.ref_keys, 'camera_baseline_runs_differing_keys'].sort() }
+  const md = path.join(ctx.root, SHEET_MD)
+  if (out.scale_sheet && fs.existsSync(md)) { out.scale_sheet.preference_words = lintSheet(read(md)).preference_words; meta.ref_keys = [...meta.ref_keys, OWN_KEYS[1]].sort() }
+  meta.ref_keys = [...new Set([...meta.ref_keys, OWN_KEYS[0]])].sort()
+  const full = againstFull(ctx, ids, meta, out)
+  if (full !== null) out.baseline_runs_differing_keys = full
   return {meta, ...out, timing}
 }
 // ---------------------------------------------------------------- the camera baseline, the remeasure rows (AN2), the deferred rows
@@ -2924,8 +3700,7 @@ function remeasureRows(cam) {
     return {finding, dossier_value, measured: m, unit, probe, ...judge(dossier_value, m, unit), keys, note}
   })
 }
-const DEFERRED = [{probe: 'R3', reason: 'the H2z camera mapping needs street=1 (Street 3 and 4)', verdict: 'handed_off', tripped: false, trips_when: 'never: a report for the living track',
-  action: 'handed to Living 3z as a defined probe', to: 'Living 3z'}]
+const DEFERRED = [{probe: 'R3', verdict: 'handed_off', tripped: false, trips_when: 'never (handed off)', reason: 'needs street=1 (Street 3/4)', action: 'the H2z camera mapping as a defined probe', to: 'Living 3z'}]
 function upsert(file, rows, key, head) {   // rows are only added or updated, never dropped
   const old = fs.existsSync(file) ? readJson(file).rows || [] : [], next = new Map(rows.map(r => [r[key], r]))
   const merged = old.map(r => next.get(r[key]) || r).concat(rows.filter(r => !old.some(o => o[key] === r[key])))
@@ -2943,15 +3718,20 @@ function baseline(root, a, b) {
   return {camera_baseline_runs_differing_keys: runs.n, written: ['baseline-camera.json', 'remeasure.json', 'deferred.json'].map(f => 'docs/anchor/measure/' + f)}
 }
 
-function probesDoc() {
-  return {tool: 'tools/anchor-measure.js', probes: Object.fromEntries(Object.keys(PROBES).sort().map(id => [id, {status: 'implemented', unit: PROBES[id].unit, browser: !!PROBES[id].browser, cdn_required: !!PROBES[id].cdn, keys: PROBES[id].keys}]))}
+function probesDoc(ran = []) {   // measured: the probe ran in the runs the baseline is written from
+  return {tool: 'tools/anchor-measure.js', probes: Object.fromEntries(Object.keys(PROBES).sort().map(id => [id, {status: ran.includes(id) ? 'measured' : 'implemented', unit: PROBES[id].unit, browser: !!PROBES[id].browser, cdn_required: !!PROBES[id].cdn, keys: PROBES[id].keys, ...(PROBES[id].timing ? {timing_only: true} : {})}]))}
 }
+const baselineRan = root => { const f = path.join(root, 'docs/anchor/measure/baseline.json'); return fs.existsSync(f) ? (readJson(f).meta || {}).ran || [] : [] }
 const WRITERS = [
-  {re: /^docs\/anchor\/measure\/probes\.json$/, make: () => text(probesDoc())},
+  {re: /^docs\/anchor\/measure\/probes\.json$/, make: async ctx => text(probesDoc(ctx.u3 ? (await ctx.u3).ran : baselineRan(ctx.root)))},
+  {re: /^docs\/anchor\/(measure\/(baseline\.json|deferred\.json|remeasure\.json|epeshu-scale-options\.(json|md))|evidence\/epeshu-scale-options\.jpg)$/, page: true, own: true, make: async (ctx, m) => (await u3Outputs(ctx))[m[0]]},
   {re: /^docs\/anchor\/measure\/town-set@(\w+)\.json$/, page: true, make: async (ctx, m) => text(await townSet(ctx, m[1]))},
   // decoding and placing need the browser; neither record holds a time, a port or a path of the run
   {re: /^docs\/anchor\/measure\/print-model\.json$/, page: true, make: async ctx => { const {model} = await rebuilt(ctx); return modelText(model) }},
-  {re: /^docs\/anchor\/measure\/roads\.json$/, page: true, make: async ctx => { await rebuilt(ctx); return text(await roadsDoc(ctx)) }}
+  {re: /^docs\/anchor\/measure\/roads\.json$/, page: true, make: async ctx => { await rebuilt(ctx); return text(await roadsDoc(ctx)) }},
+  {re: /^docs\/anchor\/measure\/anchor-rings-table\.json$/, make: ctx => text(ringTable(ctx.root))},
+  {re: /^docs\/anchor\/measure\/anchor-3-rows\.json$/, make: ctx => text(movedRows(ringAnalysis(ctx.root)))},
+  {re: /^docs\/anchor\/measure\/g0-3\.json$/, page: true, make: async ctx => text(await g03Report(ctx))}
 ]
 async function rebuilt(ctx) {   // --write never trusts a committed model
   ctx.rebuild = true
@@ -2974,7 +3754,7 @@ async function write(ctx, unit) {
   })
   const made = []
   const run = async () => { for (const j of jobs) made.push([j.o, await j.w.make(ctx, j.m)]) }
-  if (jobs.some(j => j.w.page)) await withBrowser(ctx, run); else await run()
+  if (jobs.some(j => j.w.page && !j.w.own)) await withBrowser(ctx, run); else await run()
   for (const [o, body] of made) writeFile(path.join(ctx.out, o), body)
   return {unit, written: made.map(x => x[0])}
 }
@@ -2998,6 +3778,7 @@ commands
   --write UNIT                   regenerate the unit's output files (under --root)
   --baseline RUN1 RUN2           two camera captures that agree: write baseline-camera.json, remeasure.json and deferred.json
                                  (under --root)
+  --lint-sheet                   count the words in the scale sheet that lean toward a column
   --self-test                    check the tool on synthetic pages in temporary directories; --root names the tree whose
                                  atlas the replays rewrite (n/a when it is not the atlas they were written against)
   --help                         this text
@@ -3011,7 +3792,9 @@ options
   --resume FILE     plan-shas: keep finished towns here and skip them on a rerun over the same bytes
   --check FILE      probe: exit 0 when the result equals the record, 1 when it differs
   --out FILE        probe, census-set: also write the result here
-  --s NUM           probe: the chart scale
+  --s NUM           --probe epeshu-fit: print only the best coast fit at this scale (0.6 to 1.0), for --out and --check
+  --coords FILE     probe G0-3: serve FILE's "city_anchors" object as data/city-anchors.json and predict the trio's plans
+  --out-dir DIR     with --coords: write DIR/g0-3.json and DIR/plan-shas.json (every town) and nothing else
   --root DIR        the tree to serve and hash (default: this repo)
   --cdn-dir D       npm pack tarballs that answer every CDN request
   --shots-dir DIR   screenshots go here (default docs/anchor/shots/<unit>)
@@ -3021,10 +3804,10 @@ options
 probes: ${Object.keys(PROBES).join(', ')}
 exit: 0 done; 1 only for --check "differs" and --self-test "failed"; 2 any error
 `
-const VALUE = ['capture', 'ref', 'only', 'declare', 'before', 'after', 'accept', 'root', 'jobs', 'probe', 's', 'check', 'out', 'cdn-dir', 'shots-dir', 'unit', 'write', 'path', 'resume']
+const VALUE = ['capture', 'ref', 'only', 'declare', 'before', 'after', 'accept', 'root', 'jobs', 'probe', 's', 'check', 'out', 'cdn-dir', 'shots-dir', 'unit', 'write', 'path', 'resume', 'coords', 'out-dir']
 const ARITY = {compare: 2, 'compare-city-canvas': 3, baseline: 2}
-const BOOL = ['census-set', 'freeze-samples', 'calibrate', 'only-added', 'self-test', 'help']
-const COMMANDS = ['capture', 'probe', 'compare', 'compare-city-canvas', 'declare', 'census-set', 'freeze-samples', 'calibrate', 'write', 'baseline', 'self-test', 'help']
+const BOOL = ['census-set', 'freeze-samples', 'calibrate', 'only-added', 'lint-sheet', 'self-test', 'help']
+const COMMANDS = ['capture', 'probe', 'compare', 'compare-city-canvas', 'declare', 'census-set', 'freeze-samples', 'calibrate', 'write', 'baseline', 'lint-sheet', 'self-test', 'help']
 function parse(argv) {
   const o = {}
   for (let i = 0; i < argv.length; i++) {
@@ -3061,7 +3844,11 @@ const emit = v => process.stdout.write(text(v))
 async function main(argv) {
   const {o, cmd} = parse(argv)
   if (o.check && cmd !== 'probe') fail('--check goes with --probe')
+  if (o.s !== undefined && (cmd !== 'probe' || o.probe !== 'epeshu-fit')) fail('--s goes with --probe epeshu-fit')
+  if ((o.coords || o['out-dir']) && (cmd !== 'probe' || o.probe !== 'G0-3')) fail('--coords and --out-dir go with --probe G0-3')
+  if (o['out-dir'] && !o.coords) fail('--out-dir goes with --coords')
   if (cmd === 'help') { process.stdout.write(USAGE); return 0 }
+  if (cmd === 'lint-sheet') { emit(lintSheet(read(path.join(path.resolve(o.root || REPO), SHEET_MD)))); return 0 }
   if (cmd === 'compare') { const [a, b] = o.compare.map(readJson); emit(compare(a, b)); return 0 }
   if (cmd === 'compare-city-canvas') { emit(cityCanvas(...o['compare-city-canvas'].map(readJson))); return 0 }
   if (cmd === 'baseline') { emit(baseline(path.resolve(o.root || REPO), ...o.baseline.map(readJson))); return 0 }
@@ -3106,7 +3893,8 @@ async function main(argv) {
     ctx.probeMode = true
     if (o.only && id !== 'plan-shas') fail('--only goes with --capture or --probe plan-shas')
     ctx.towns = o.only ? o.only.split(',').filter(Boolean) : null
-    if (probe.cdn && !ctx.cdnDir) fail('--probe ' + id + ' boots the sim: pass --cdn-dir')
+    if (probe.cdn && !ctx.cdnDir) fail('--probe ' + id + ' needs a page from the CDN: pass --cdn-dir')
+    if (id === 'epeshu-fit' && ctx.s !== null && !(ctx.s >= 0.6 && ctx.s <= 1)) fail('--s is from 0.6 to 1.0')
     ctx.shotsDir = shotsDir(o, ctx.root, o.unit || 'probe')
     // every argument error before the capture lock: the --ref a probe needs, and the --check record as it is before this run
     if (id === 'identity' || (id === 'footprint-shots' && ctx.ref)) needFootRef(ctx, id)
@@ -3114,12 +3902,25 @@ async function main(argv) {
     if (id === 'plan-shas' && ctx.path === 'setView' && !ctx.ref) fail('--path setView needs --ref <capture>')
     if (id === 'pins' && ctx.ref && !(ctx.ref.static && ctx.ref.static.atlas_fn_sha)) fail(ctx.refPath + ' holds no static pins')
     if (id === 'sim-fingerprint' && ctx.ref && !(ctx.ref.static && ctx.ref.static.sim)) fail(ctx.refPath + ' holds no sim fingerprints')
+    if (o.coords) {
+      if (ctx.ref) fail('--coords predicts and --ref compares: one of the two')
+      const c = readJson(path.resolve(o.coords))
+      if (!isObj(c) || !isObj(c.city_anchors)) fail(o.coords + ' holds no "city_anchors" object')
+      ctx.coords = c.city_anchors
+      ctx.outDir = o['out-dir'] ? path.resolve(o['out-dir']) : null
+    }
+    if (id === 'G0-3' && ctx.ref && !isObj(ctx.ref.trio_shas)) fail(ctx.refPath + ' holds no predicted trio shas (only an Anchor 6m prediction is a reference)')
     const want = o.check ? readJson(path.resolve(o.check)) : null
     const r = probe.browser ? await withBrowser(ctx, () => probe.run(ctx)) : await probe.run(ctx)
     const out = probe.print ? probe.print(r.out) : r.out
     if (o.out) writeFile(path.resolve(o.out), text(out))
     emit(out)
     if (!o.check) return 0
+    if (id === 'epeshu-fit' && ctx.s !== null) {   // the pick file: sheet_sha is provenance and never compared
+      const keys = ['s', 'centre', 'rms', 'edge_hit']
+      if (!isObj(want) || keys.some(k => want[k] === undefined)) fail(o.check + ' is not an epeshu-fit record')
+      return canon(pickKeys(out, keys)) === canon(pickKeys(want, keys)) ? 0 : 1
+    }
     return canon(strip(JSON.parse(JSON.stringify(out)), DROP)) === canon(strip(want, DROP)) ? 0 : 1
   }
   const file = path.resolve(o.capture), ctx = context(o, o.unit || path.basename(o.capture).split('.')[0])
@@ -3187,6 +3988,41 @@ function modelSynth(same, ok) {
   ok('sea fill: painted in the colour the window measures', fillOf([1, 2, 3]).includes('fill="rgb(1,2,3)"'), fillOf([1, 2, 3]))
   same('sea fill: a window with no measured sea fails', (() => { try { fillOf(null); return 'painted' } catch (e) { return 'failed' } })(), 'failed')
 }
+// a six-town print: two on their ○ by the (-1,-1) rule, one on its label, one trio town, one uncharted, one removed, one census add
+function ringsSynth(put, root, same) {
+  const rings = [['r1', 100, 100, 'ring'], ['r2', 200, 100, 'ring'], ['r3', 300, 100, 'ring'], ['r4', 400, 100, 'double'], ['r5', 500, 100, 'ring'], ['r6', 600, 100, 'ring']].map(([id, x, y, kind]) => ({id, x, y, kind}))
+  const named = (ring, name, extra) => ({ring, name, marker_act: 'matched', marker_owner: 'census', anchor_owner: 'none', ...extra})
+  const census = {rings_sha256: sha(JSON.stringify(rings)), renames: {Oldname: 'Newname'}, removals: ['Gone'], keeps: ['Blank'], points: [],
+    rings: [named('r1', 'Onea'), named('r2', 'Newname'), named('r3', 'Label'), named('r4', 'Kanae'), named('r5', 'Summarch'), named('r6', 'Added', {marker_act: 'add', anchor_owner: 'a3c'})]}
+  const file = (f, v) => put('table/' + f, text(v)), at = (atlasX, atlasY) => ({atlasX, atlasY, kind: 'town'})
+  const data = {Onea: at(99, 99), Oldname: at(199, 99), Label: at(330, 100), Kanae: at(410, 100), Blank: at(900, 900), Gone: at(120, 100)}
+  put('table/maps-site/index.html', "CITY_ANCHORS['Summarch']={atlasX:520,atlasY:100,kind:'town'};var FOOT_R={town:14};")
+  file('maps-site/data/city-anchors.json', data)
+  file('maps-site/data/maps_markers.json', [['Label', 300, 102], ['Onea', 100, 100]].map(([name, x, y]) => ({type: 'Settlements', name, x, y})))
+  file(RINGS_FILE, {rings}); file(CENSUS_FILE, census)
+  file('docs/anchor/anchor-correction-table.json', {rows: [{name: 'Label'}, {name: 'Summarch'}]})
+  file('docs/anchor/anchors-off-print.json', {summary: {over_3px: ['Kanae', 'Blank', 'Gone']}})
+  file('maps-site/data/factions.json', [{seat: {label: 'Summarch', x: 520, y: 100}}])
+  const before = probeRings({root}).out
+  same('rings probe: scope, known positives and the marker count', [before.rings.anchors, before.rings.scope, before.rings.within3px_of_98, before.rings.over3px_set_mismatch, before.rings.gt5px, before.summarch.literal_to_ring, before.summarch.twins], [7, 5, 2, 0, ['Label'], 20, 2])
+  const a = ringAnalysis(root), moved = movedRows(a)
+  same('table: the (-1,-1) rule is read off the on-ring anchors', [a.convention['○'].chosen, a.convention['○'].offset, a.convention['◉'].chosen], ['ring_minus_1_1', [-1, -1], 'ring_centre'])
+  same('table: verdicts, the renamed town and the keeps', a.rows.map(r => [r.name, r.verdict, r.group]),
+    [['Blank', 'keep', null], ['Gone', 'remove', 'census'], ['Kanae', 'move', 'trio'], ['Label', 'move', null], ['Oldname', 'keep', null], ['Onea', 'keep', null], ['Summarch', 'move', null]])
+  same('moved rows: move, removal and census add, by name', moved.rows.map(r => [r.name, r.from, r.to, r.group]),
+    [['Added', null, [599, 99], 'census'], ['Gone', [120, 100], null, 'census'], ['Kanae', [410, 100], [400, 100], 'trio'], ['Label', [330, 100], [299, 99], null], ['Summarch', [520, 100], [499, 99], null]])
+  file(ROWS_FILE, moved)
+  const red = probeRings({root}).out
+  file('maps-site/data/city-anchors.json', {...data, Label: at(299, 99)})
+  put('table/maps-site/index.html', "CITY_ANCHORS['Summarch']={atlasX:499,atlasY:99,kind:'town'};var FOOT_R={town:14};")
+  file('maps-site/data/factions.json', [{seat: {label: 'Summarch', x: 499, y: 99}}])
+  const green = probeRings({root}).out, census3c = probeRings({root, unit: 'A3c-U1-before'}).out
+  same('moved distance: the ungrouped rows before and after, the census group once its unit is named', [red.anchor.moved_ring_dist_max, green.anchor.moved_ring_dist_max, green.summarch.twin_offset_max, census3c.anchor.moved_missing, census3c.anchor.moved_ring_dist_max], [31.02, 0, 0, fs.existsSync(path.join(REPO, 'docs/anchor/units.json')) ? 1 : 0, fs.existsSync(path.join(REPO, 'docs/anchor/units.json')) ? null : 0])
+  same('a tree short of a trio town has no trio distance', green.trio.ring_dist_max, null)
+  file(CENSUS_FILE, {...census, rings_sha256: 'x'})
+  same('a census cut from other rings is refused', (() => { try { ringAnalysis(root); return 'read' } catch (e) { return 'refused' } })(), 'refused')
+  file(CENSUS_FILE, census)
+}
 // the camera harness on the synthetic page: an ease-down after a pan, a fly on the stepped clock, a timer that waits for its step
 function cameraSynth(ctx) {
   return withCam(ctx, 'desktop', {}, async C => {
@@ -3247,13 +4083,14 @@ var MASKQ={};
 function grow(k){var g=${JSON.stringify(v.gen || {})};if(!${!!v.gen}||CITYREG[k]||MASKQ[k])return;MASKQ[k]={applied:false};
 setTimeout(function(){if(g.stuck===k)return;var u=art('#'+(10+k.length)+'8')+'|'+(g.twin&&g.twin.indexOf(k)>=0?'twin':k);
 if(g.flaky===k)u+=crypto.getRandomValues(new Uint32Array(1))[0];if(g.dpr===k&&devicePixelRatio>2.5&&devicePixelRatio<2.7)u+='dpr';
-CITYREG[k]={url:u,w:64,h:64,prov:'invented'};MASKQ[k].applied=true;},100);}
+${v.data ? "u+='|'+CITY_ANCHORS[k].atlasX;CITY_ANCHORS[k]._appr={land:[0],sea:[Math.PI/2]};" : ''}CITYREG[k]={url:u,w:64,h:64,prov:'invented'};MASKQ[k].applied=true;},100);}
 map.on('moveend',function(){if(map.getZoom()<=6.5)return;var c=map.project(map.getCenter(),NZ),best,bd=1e9;for(var k in CITY_ANCHORS){var p=CITY_ANCHORS[k],d=Math.hypot(c.x-p.atlasX,c.y-p.atlasY);if(d<bd){bd=d;best=k;}}grow(best);});
 for(var t of ${JSON.stringify(v.towns || [])})CITY_ANCHORS[t[0]]={atlasX:t[1],atlasY:t[2],kind:t[3]};
 ${v.gen ? "function nearestCity(x,y){var best,bd=1e9;for(var k in CITY_ANCHORS){var p=CITY_ANCHORS[k],d=Math.hypot(x-p.atlasX,y-p.atlasY);if(d<bd){bd=d;best=k;}}return {name:best};}" : ''}
 function flyIntoCity(k,n){if(CITY_ANCHORS[k]&&!CITYREG[k]&&${!!v.gen}){grow(k);return true;}var a=CITY_ANCHORS[k],r=CITYREG[k];if(!r)return false;${v.lateThrow ? 'setTimeout(function(){null.boom();},500);' : ''}var d=n?worldPOICoord(k,n):px(a.atlasX,a.atlasY),t=Math.max(map.getZoom(),cityMaxZ(a,r.w,r.h)-0.5);requestAnimationFrame(function(){map.flyTo(d,t${v.ratchet ? ',{duration:1.4}' : ''});});return true;}
 ${v.bootThrow ? "throw new Error('boot fault');" : ''}
-window.ATLAS={map:map,ready:true,cityAnchors:CITY_ANCHORS,cityReg:CITYREG,descend:${v.throwDescend ? "function(){throw new TypeError('app regression');}" : 'flyIntoCity'},contents:{close:function(){}}};
+function publish(){window.ATLAS={map:map,ready:true,cityAnchors:CITY_ANCHORS,cityReg:CITYREG,descend:${v.throwDescend ? "function(){throw new TypeError('app regression');}" : 'flyIntoCity'},contents:{close:function(){}}};}
+${v.data ? "var FOOT_R={town:14,village:9};fetch('data/city-anchors.json').then(function(r){return r.json();}).then(function(d){for(var k in d)CITY_ANCHORS[k]=d[k];publish();});" : 'publish();'}
 })();
 </script>
 `
@@ -3341,8 +4178,15 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     same('verdict: confirmed within max(10 %, floor) of the figure or inside its range, else revised',
       [[2.3, 2.33, 'zoom'], [1113, 754.92, 'atlas_px'], [1, 1.27, 'screen_px'], [0, 0, 'count'], [0, 1, 'count'], [[6.4, 8.2], 7.33, 'zoom'], [[6.4, 8.2], 5.65, 'zoom'], [true, true, 'bool'], [true, false, 'bool'], [3, null, 'zoom']]
         .map(a => judge(...a).verdict === 'confirmed' ? 1 : 0), [1, 0, 1, 1, 0, 1, 0, 1, 0, 0])
-    same('deferred rows follow the README §9 schema', DEFERRED.filter(r => !(typeof r.probe === 'string' && ['reason', 'trips_when', 'action'].every(k => typeof r[k] === 'string') &&
+    const sheetDeferred = deferredRows({P15: {hidden: 3, river_towns: 4}, S13: {fingerprint_unchanged: true, rng_next_unchanged: true}, S22: {matched: 1, median_deg: 2, unmatched_atlas: 0, unmatched_sim: 0}})
+    same('deferred rows follow the README §9 schema', sheetDeferred.filter(r => !(typeof r.probe === 'string' && ['reason', 'trips_when', 'action'].every(k => typeof r[k] === 'string') &&
       ['pending', 'clear', 'tripped', 'handed_off'].includes(r.verdict) && r.tripped === (r.verdict === 'tripped') && (r.verdict !== 'handed_off' || (r.to && !r.title && !r.above && !r.class)))), [])
+    same('one deferred row per probe, and no report ever trips', [new Set(sheetDeferred.map(r => r.probe)).size, sheetDeferred.filter(r => r.tripped).length], [sheetDeferred.length, 0])
+    same('the sheet lint counts leaning words only', [lintSheet('the better column; we recommend 0.60').preference_words, lintSheet('coast fit 0.60, sim fit 1.00, goods of the Māmban').preference_words], [2, 0])
+    const bowl = (x, y) => (dx, dy) => (dx - x) ** 2 + (dy - y) ** 2, fit = f => [f.dx, f.dy, f.edge_hit, f.grid.dx, f.edge_sides]
+    same('the centre grid widens toward a best on its edge, to 32, and then reports the edge', [fit(adaptiveFit(bowl(3, -2))), fit(adaptiveFit(bowl(25, 0))), fit(adaptiveFit(bowl(-50, 0)))],
+      [[3, -2, false, [-16, 16], []], [25, 0, false, [-16, 32], []], [-32, 0, true, [-32, 16], ['W']]])
+    same('gate bearings pair closest first, each once', pairGates([10, 180], [350, 12, 90]), {matched: [{atlas_deg: 10, sim_deg: 12, diff_deg: 2}, {atlas_deg: 180, sim_deg: 90, diff_deg: 90}], unmatched_atlas: [], unmatched_sim: [350]})
     const unitsFile = path.join(REPO, 'docs/anchor/units.json')
     if (fs.existsSync(unitsFile)) {
       const doc = readJson(unitsFile), wanted = {}
@@ -3353,6 +4197,10 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     }
     const baseFile = path.join(REPO, 'docs/anchor/measure/baseline-camera.json')
     if (fs.existsSync(baseFile)) same('the retina gate of the camera baseline ran all five profiles', Object.keys(readJson(baseFile).detail.P12), Object.keys(M.PROFILES))
+    const noMobile = path.join(tmp, 'no-mobile'), frozenView = {references: ['docs/mobile/captures/rebase-1.json'], rows: [{leaf: 'atlas.landscape.tap', reference: '#view=1,2,3.00', now: '#view=1,2,3.00'}]}
+    writeFile(path.join(noMobile, 'docs/anchor/measure/baseline-camera.json'), text({detail: {view_hash: frozenView}}))
+    same('a copy without docs/mobile/ takes the view strings the camera baseline froze', mobileReference({root: noMobile}), {files: frozenView.references, strings: [{leaf: 'atlas.landscape.tap', hash: '#view=1,2,3.00'}]})
+    same('P17 in a tree without its prototype: not run in a capture, an error as a probe', [Object.keys((await probeP17({root: noMobile})).out.timing.P17), await probeP17({root: noMobile, probeMode: true}).then(() => 0, () => 2)], [['not_run'], 2])
 
     const shot = t => ({meta: {tool: 'anchor-measure', atlas_sha: 'x', ran: cameraIds()}, cam: {ease_down: {dz_max_at_head: 2.33}}, detail: {}, timing: {t}})
     const measure = f => path.join(tmp, 'two', 'docs/anchor/measure', f), written = () => ['baseline-camera.json', 'remeasure.json', 'deferred.json'].map(f => read(measure(f)))
@@ -3398,9 +4246,23 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     const assigned = probePins({root, ref: before}).out
     same('a second declaration or an assignment of a pinned name counts as changed', [twice.static.atlas_fn_sha_changed, assigned.static.atlas_fn_sha_changed, assigned.opacity_fn_source_sha_changed], [1, 1, 1])
     put('pins/maps-site/index.html', fns)
-    put('pins/docs/anchor/measure/pre-anchor6/g0-3.json', text({atlas_fn_sha: before.static.atlas_fn_sha, road_data_sha: null}))
+    same('the road-data sha is null:null with no traced roads and no tool', before.road_data_sha256, 'null:null')
+    put('pins/maps-site/data/traced-roads.json', 'roads')
+    put('pins/tools/roads-to-ways.js', "process.stdout.write('ways')")
+    const roads = probePins({root}).out.road_data_sha256
+    same('the road-data sha is the traced file and the planned ways', roads, sha('roads') + ':' + sha('ways'))
+    put('pins/tools/roads-to-ways.js', 'process.exit(1)')
+    same('a plan that fails is a null part', probePins({root}).out.road_data_sha256, sha('roads') + ':null')
+    put('pins/tools/roads-to-ways.js', "process.stdout.write('ways')")
+    put('pins/docs/anchor/measure/pre-anchor6/g0-3.json', text({atlas_fn_sha: before.static.atlas_fn_sha, road_data_sha256: roads}))
+    same('a matching prediction is not stale', probePins({root}).out.prediction_stale, 0)
+    put('pins/maps-site/data/traced-roads.json', 'other roads')
+    same('other road data makes the prediction stale', probePins({root}).out.prediction_stale, 1)
+    put('pins/maps-site/data/traced-roads.json', 'roads')
     put('pins/maps-site/index.html', fns.replace('function washMake(x){return x}', 'function washMake(x){var _am=1;return x}'))
     same('a moved pin makes the prediction stale', probePins({root}).out.prediction_stale, 1)
+
+    ringsSynth(put, path.join(tmp, 'table'), same)
 
     put('set/maps-site/index.html', "CITY_ANCHORS['Summarch']={atlasX:1,kind:'town'};CITY_ANCHORS['Extra']={atlasX:2,kind:'village'};registerCityOverlay('Summarch','art/a.jpg',{prov:'canon'})")
     put('set/maps-site/data/city-anchors.json', text({_readme: 'x', One: {kind: 'ruin'}}))
@@ -3546,6 +4408,28 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     const now = {...was, A: {...was.A, anchor: [2, 2], sha: {desktop: 'a2'}}, B: {...was.B, sha: {desktop: 'b2', iphone13: 'new'}}, C: {...was.C, sha: {desktop: 'c2'}}, Kanae: {...was.Kanae, sha: {desktop: 'k2'}}}
     same('plan diff: a moved town and its twin are expected, others are not', planDiff(was, now, []), {changed: ['A', 'B', 'C', 'Kanae'], trio_changed: 1, unexpected_changed: 2})
     same('plan diff: an alias point excuses its town', planDiff(was, now, [[5, 5]]).unexpected_changed, 1)
+    // G0-3 on synthetic towns: the served anchors reach the page before boot, and only a prediction is a reference
+    const trio = [['Tamaron', 1500, 1300, 'town'], ['Sokundo', 1700, 1300, 'town'], ['Kanae', 1900, 1300, 'village']], trioRows = Object.fromEntries(trio.map(t => [t[0], {atlasX: t[1], atlasY: t[2], kind: t[3]}]))
+    const g3 = site('g03', {gen: {}, data: true})
+    put('g03/maps-site/data/city-anchors.json', text(trioRows))
+    put('g03/maps-site/data/maps_markers.json', '[]')
+    const printed = trio.map(([name, x, y], i) => ({id: 'r' + i, x: x + 6, y: y + 6, kind: i ? 'ring' : 'double', name}))
+    put('g03/' + RINGS_FILE, text({rings: printed.map(({name, ...r}) => r)}))
+    put('g03/' + CENSUS_FILE, text({rings_sha256: sha(JSON.stringify(printed.map(({name, ...r}) => r))), renames: {}, removals: [], keeps: ['Epēshu', 'Summarch', 'Testby'], points: [], rings: printed.map(r => ({ring: r.id, name: r.name}))}))
+    const g3ctx = {root: g3, jobs: Math.min(4, os.cpus().length), shotsDir: path.join(g3, 'shots'), genLimit: 5000, probeMode: true}
+    const rep = await withBrowser(g3ctx, () => g03Report(g3ctx))
+    same('G0-3: four points per town, each with its own plan and its gates', [Object.keys(rep.towns).length, Object.keys(rep.towns.Sokundo.variants), rep.towns.Sokundo.variants.ring_centre.anchor, rep.towns.Sokundo.distinct_plans['1x'], rep.towns.Sokundo.variants.head.gates, rep.report_only],
+      [3, G03_VARIANTS, [1706, 1306], 3, {land: [90], sea: [180]}, true])
+    const served = {...trioRows, Sokundo: {...trioRows.Sokundo, atlasX: 1705}}, outDir = path.join(tmp, 'g03-out')
+    const pctx = {...g3ctx, coords: served, outDir}
+    const pred = await withBrowser(pctx, () => probeG03(pctx))
+    same('G0-3 --coords --out-dir writes the two files, on the served anchors', [fs.readdirSync(outDir).sort(), pred.out.towns.Sokundo.anchor, pred.out.road_data_sha256, Object.keys(readJson(path.join(outDir, 'plan-shas.json')).plan_shas.rows).length >= 3],
+      [['g0-3.json', 'plan-shas.json'], [1705, 1300], 'null:null', true])
+    const against = async () => { const c = {...g3ctx, ref: pred.out}; return (await withBrowser(c, () => probeG03(c))).out.trio_hash_vs_prediction_mismatch }
+    same('G0-3 --ref counts, per DPR class, the trio plans that are not the predicted ones', await against(), 2)
+    put('g03/maps-site/data/city-anchors.json', text(served))
+    same('G0-3 --ref on the predicted tree counts none', await against(), 0)
+
     const set = {suffix: '3c', town_set: {sha: 's'}, names: [], kinds: {}}
     for (const [kind, n] of [['town', 7], ['village', 8], ['ruin', 3]]) for (let i = 0; i < n; i++) { set.names.push(kind + i); set.kinds[kind + i] = kind }
     const drawn = drawSamples(set)
@@ -3557,13 +4441,19 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     resumeStore(rctx).put('a', {sha: 'x'})
     same('--resume gives back a finished town, and nothing once the served bytes change', [resumeStore(rctx).get('a'), (fs.appendFileSync(path.join(tmp, 'plans/maps-site/index.html'), ' '), resumeStore(rctx).get('a'))], [{sha: 'x'}, undefined])
     const unitsDoc = fs.existsSync(unitsFile) ? readJson(unitsFile) : null
+    if (unitsDoc) same('every probe and flag units.json gives A1b-U3 is known', [Object.keys(unitsDoc.probe_registry.probes).filter(k => unitsDoc.probe_registry.probes[k] === 'A1b-U3' && !PROBES[k]),
+      Object.entries(unitsDoc.probe_registry.flags).filter(([, u]) => u === 'A1b-U3').map(([f]) => f.slice(2)).filter(f => !VALUE.includes(f) && !BOOL.includes(f))], [[], []])
     if (unitsDoc) same('every flag units.json gives A1a-U3 is known', Object.entries(unitsDoc.probe_registry.flags).filter(([, u]) => u === 'A1a-U3').map(([f]) => f.slice(2)).filter(f => !VALUE.includes(f) && !BOOL.includes(f)), [])
 
     // this process now holds the capture lock: an argument error that reached lock() would wait out the timeout instead of exiting 2
     const quick = (...a) => cp.spawnSync(process.execPath, [__filename, ...a], {encoding: 'utf8', timeout: 30000}).status
     const noShots = put('noshots.json', text({static: {}}))
+    const noCoords = put('nocoords.json', text({city_anchors: []})), oldRef = put('oldref.json', text({towns: {}}))
+    same('G0-3 argument errors exit 2 before the capture lock', [quick('--probe', 'G0-3', '--root', root, '--coords', noCoords), quick('--probe', 'G0-3', '--root', root, '--coords', noShots),
+      quick('--probe', 'G0-3', '--root', root, '--out-dir', tmp), quick('--probe', 'G0-3', '--root', root, '--ref', oldRef), quick('--probe', 'pins', '--root', root, '--coords', noShots)], [2, 2, 2, 2, 2])
     same('argument errors exit 2 before the capture lock', [quick('--probe', 'identity', '--root', root), quick('--probe', 'footprint-shots', '--root', root, '--ref', noShots),
       quick('--probe', 'consumers', '--root', root, '--check', path.join(tmp, 'missing.json')), quick('--probe', 'sim-fingerprint', '--root', root, '--cdn-dir', tmp, '--ref', noShots)], [2, 2, 2, 2])
+    same('--s goes with --probe epeshu-fit alone, inside 0.6 to 1.0', [quick('--probe', 'pins', '--root', root, '--s', '0.6'), quick('--probe', 'epeshu-fit', '--root', root, '--s', '2')], [2, 2])
   } catch (e) {
     ok('the self-test ran to its end', false, String(e && e.stack || e).slice(0, 600))
   } finally { fs.rmSync(tmp, {recursive: true, force: true}) }

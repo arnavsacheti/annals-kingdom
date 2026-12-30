@@ -35,5 +35,11 @@
     "asked": "R2 says no name below 12 CSS px on phones, italic allowed down to 11 px; the bible and plan use 12 px for italic too. Change R2 to 12 px for all names?",
     "answer": "12 px for all (Recommended)",
     "consequence": "rulings.json overrides.R2 now reads 'none is drawn below 12 CSS px (italic names included)'; the bible amendment's W1 capture wording and W4 (filigree-2-plan.js PHONE_REF min_italic_px and its two messages) move to 12."
+  },
+  "override_prereqs_slice_a": {
+    "answered": "2026-12-29",
+    "asked": "Slice A (relief, rivers, coast) waits by R11 until 'Traced road network' and 'Census second pass' are checked, which sit behind Anchor 3, Anchor 4, the census rows, Anchor 5 and the Mīth Mīrdak rename. R11 lets the owner override the wait for slice A only. Start slice A now?",
+    "answer": "Start slice A now",
+    "meaning": "Filigree 3 runs slice A with overridePrereqs:true in its own worktree, alongside the anchor track; slices B-D still wait for both items (R11). Because tools/anchor-drift.js --hold holds every anchor item while Filigree 3 is started and unchecked in the tree it reads, slice A's ledger and gate stay off the branch until the anchor items that precede Filigree 3 (through Anchor 5) have landed; the anchor lane's results are merged into the Filigree worktree between runs, never during one."
   }
 }

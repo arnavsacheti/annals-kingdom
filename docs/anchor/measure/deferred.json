@@ -2,12 +2,59 @@
  "rows": [
   {
    "probe": "R3",
-   "reason": "the H2z camera mapping needs street=1 (Street 3 and 4)",
    "verdict": "handed_off",
    "tripped": false,
-   "trips_when": "never: a report for the living track",
-   "action": "handed to Living 3z as a defined probe",
+   "trips_when": "never (handed off)",
+   "reason": "needs street=1 (Street 3/4)",
+   "action": "the H2z camera mapping as a defined probe",
    "to": "Living 3z"
+  },
+  {
+   "probe": "summarch-coast",
+   "verdict": "tripped",
+   "tripped": true,
+   "trips_when": "rms > 5 atlas px after the Anchor 3 translation",
+   "reason": "after the Anchor 3 translation the coast rms is 9.34 atlas px art to print, 9.25 print to art",
+   "action": "Summarch scale: a uniform-scale term in its registration record",
+   "title": "Anchor later · Summarch scale",
+   "above": "Anchor 5",
+   "class": "registration"
+  },
+  {
+   "probe": "P15",
+   "verdict": "handed_off",
+   "tripped": false,
+   "trips_when": "never (handed off)",
+   "reason": "printed river hidden in 12 of 18 river towns (gap-G0:G0-7, G0-9)",
+   "action": "plan rivers in genCityCanvas",
+   "to": "Filigree 3 slice C via docs/filigree/README.md §7 row 4, or Living later · trace the rivers"
+  },
+  {
+   "probe": "P10",
+   "verdict": "handed_off",
+   "tripped": false,
+   "trips_when": "never (advisory, AN25)",
+   "reason": "generation long tasks are advisory only",
+   "action": "read with the per-frame counts",
+   "to": "Anchor 9 per-frame lens (L3 frame)"
+  },
+  {
+   "probe": "S13",
+   "verdict": "handed_off",
+   "tripped": false,
+   "trips_when": "never (handed off)",
+   "reason": "the simDays(400) fingerprint of seed epeshu is unchanged under a +20 m cityLabels move",
+   "action": "a later label move re-freezes the street views SV1, SV3, SV6 and SV8",
+   "to": "Sim ↔ atlas continuity; Street 1 q11"
+  },
+  {
+   "probe": "S22",
+   "verdict": "handed_off",
+   "tripped": false,
+   "trips_when": "never (handed off)",
+   "reason": "12 atlas land gates match sim entries, median bearing difference 60.45 deg; 2 atlas gates and 6 sim entries have no pair",
+   "action": "road-to-gate ties follow the atlas approaches",
+   "to": "Sim ↔ atlas continuity; Street 1 q11"
   }
  ]
 }
