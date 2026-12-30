@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.10] — 2026-12-30
+- Towns sit on their printed rings (Anchor 3). On the atlas, 37 towns whose marks had
+  drifted onto their name lettering now stand on the ring the print draws for them, so
+  zooming in no longer slides a town off its dot. Summarch, with its faction seat, party
+  rows and route waypoint, moves onto its ring centre. Hordon gets its own ring instead
+  of Maeges', so `#chart=Maeges` opens Maeges' plan again. The Drāmūz marker joins its
+  double ring. Penthelon, Kolens and Sjefenhold stay where they are, each with a written
+  reason. The gazetteer and offline bundle follow.
+- New tool `tools/anchor-rings.js` (`--plan`, `--write`, `--check`, `--self-test`) moves
+  anchors to their rings and keeps every other row byte for byte.
+
 ## [0.12.0-alpha.9] — 2026-12-29
 - The atlas camera stays where you leave it (Anchor 2). Panning away from a city at deep
   zoom no longer zooms the map back out by itself. A fly to a place never goes deeper than
