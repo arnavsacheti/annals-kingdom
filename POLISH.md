@@ -852,7 +852,7 @@ Agents never run git.
   also show each trio row left its baseline (an unmoved trio passes `--check --include trio`, units.json
   bullets 16-17); `tools/build-gazetteer.js` keys Mīth's etymology on 'mith mirdanak', so the 3c rename needs it
   re-keyed in the same unit.
-- [ ] **Anchor 4 · The two DM charts registered: one record, every reader** — one per-city placement
+- [x] **Anchor 4 · The two DM charts registered: one record, every reader** — one per-city placement
   record (`maps-site/data/city-registration.json`, by `tools/anchor-register.js` from the pick and
   the centrally written `epeshu-fit-at-pick.json`; fetched at boot in the existing data
   `Promise.all` and applied beside `CITY_ANCHORS` before the first `worldCityUpdate`, never inlined)

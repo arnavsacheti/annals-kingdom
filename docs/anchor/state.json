@@ -271,6 +271,38 @@
         "atlas_fn_sha": "unchanged",
         "cityCanvasSha": "unchanged"
       }
+    },
+    "A4-U1": {
+      "status": "passed",
+      "item": "Anchor 4",
+      "date": "2026-12-30",
+      "attempts": 1,
+      "why": "",
+      "failing": [],
+      "captures": {
+        "anchor": "docs/anchor/captures/A4-U1.anchor.json",
+        "anchor_before": "docs/anchor/captures/A4-U1-before.anchor.json",
+        "mobile": "docs/anchor/captures/A4-U1.json",
+        "mobile_before": "docs/anchor/captures/A4-U1-before.json",
+        "anchor_sha256": "ca5744eaf16b084f716428954d57ced8ae3524af93e6be6b0eea745aa2131ff0",
+        "mobile_sha256": "7445769c41fa303c045102760d0df866b5ba438d209c7178b36b4b3606782c2c",
+        "tools_sha256": "f94c3f523a57afbdf3fa0ccae07416338cc5d0429e21e54c1c1f6c060980c295"
+      },
+      "files_sha": {
+        "docs/anchor/handoff/living-refreeze.json": null,
+        "maps-site/data/city-registration.json": "c23b5ddc68da84d7562930fbd057409aac40369ad6e2b02f2881225f3b51354e",
+        "maps-site/data/offline-manifest.json": "b4d12c686c8e44746c3e2b6aa16ff9791ca5331d71d2643a77b10075bf8fbce0",
+        "maps-site/index.html": "012a6e4f072b1164e09205226535b22ceedf14c6285c2a72c4bf290ef55909c4",
+        "tools/anchor-register.js": "f51e50ebaa0bc4dd779d07cf771a90fe172341eba0578c61c7c5748f0539d828"
+      },
+      "rulings_overrides": {
+        "AN11": "As stated, plus (central ruling 2026-12-30) the sea fill fades out past the registered chart box: its alpha is the product of an x ramp and a y ramp, each 1 across the chart box and 0 at the fill box's edge, so where the print fades (baseOpacity 0.12 from z8) the fill's box edge never shows; P16 scores it as fill.edge_step_deltaE76 <= 3 at z8.6 (the unfeathered prototype reads 8.31). The record is JSON.stringify(rows.record, null, 1) + newline of the central docs/anchor/measure/anchor-4-rows.json; tools/anchor-register.js derives no geometry.",
+        "AN9": "As stated, except the centre at the pick (owner answer epeshu_placement of 2026-12-29, \"On its printed ring\", docs/anchor/owner-answers.json): the centre is the interior coast best fit among the whole-pixel moves that keep Epēshu's anchor point inside its printed double-ring glyph (radius 5 atlas px about the ring at 1235.96, 1415.03), every move in that disc scored, so there is no window edge and edge_hit is false. `node tools/anchor-measure.js --probe epeshu-fit --s <pick>` computes it (heldFitAt) and also reports ring_hold (on_limit, the Epēshīn Forum's offset from the ring, and the free fit for reference). At s = 0.60 it lands at E -1, S +4 with coast rms 2.46 atlas px (free fit E -3, S +12, rms 1.04, rejected by the owner because it leaves the city off its ring); the remaining coast misfit is handled by the clip and sea fill as AN9 and Anchor 4 already state. The sheet (epeshu-scale-options.*) keeps its free fits as measured; only the pick re-fit is held."
+      },
+      "pins": {
+        "atlas_fn_sha": "unchanged",
+        "cityCanvasSha": "unchanged"
+      }
     }
   },
   "items": {
@@ -327,8 +359,21 @@
         "AN5": "As stated, except Ūmak-nūs-Ion: deleted, not kept off-dot (owner answer umak_nus_ion of 2026-12-27, \"Delete it\", docs/research/roads-and-census.owner.json: a duplicate on Iimak-nūs-Ion's lettering). Anchor 3c deletes both Ūmak-nūs-Ion records (its maps_markers.json marker and its city-anchors.json anchor, so its card and plan go with them; docs/roads/census.json removals); no docs/anchor/data/exceptions.json keep row is written for it, and the census group lists it as a removal, never as an exception. Iimak-nūs-Ion stays and keeps r010. Penthelon, Kolens and Sjefenhold stay kept off-dot with written reasons."
       },
       "seq": 5
+    },
+    "Anchor 4": {
+      "status": "passed",
+      "date": "2026-12-30",
+      "units": [
+        "A4-U1"
+      ],
+      "rulings_overrides": {
+        "AN11": "As stated, plus (central ruling 2026-12-30) the sea fill fades out past the registered chart box: its alpha is the product of an x ramp and a y ramp, each 1 across the chart box and 0 at the fill box's edge, so where the print fades (baseOpacity 0.12 from z8) the fill's box edge never shows; P16 scores it as fill.edge_step_deltaE76 <= 3 at z8.6 (the unfeathered prototype reads 8.31). The record is JSON.stringify(rows.record, null, 1) + newline of the central docs/anchor/measure/anchor-4-rows.json; tools/anchor-register.js derives no geometry.",
+        "AN9": "As stated, except the centre at the pick (owner answer epeshu_placement of 2026-12-29, \"On its printed ring\", docs/anchor/owner-answers.json): the centre is the interior coast best fit among the whole-pixel moves that keep Epēshu's anchor point inside its printed double-ring glyph (radius 5 atlas px about the ring at 1235.96, 1415.03), every move in that disc scored, so there is no window edge and edge_hit is false. `node tools/anchor-measure.js --probe epeshu-fit --s <pick>` computes it (heldFitAt) and also reports ring_hold (on_limit, the Epēshīn Forum's offset from the ring, and the free fit for reference). At s = 0.60 it lands at E -1, S +4 with coast rms 2.46 atlas px (free fit E -3, S +12, rms 1.04, rejected by the owner because it leaves the city off its ring); the remaining coast misfit is handled by the clip and sea fill as AN9 and Anchor 4 already state. The sheet (epeshu-scale-options.*) keeps its free fits as measured; only the pick re-fit is held."
+      },
+      "seq": 6,
+      "anchor4_window": "A"
     }
   },
-  "seq": 5,
+  "seq": 6,
   "anchor4_window": "A"
 }
