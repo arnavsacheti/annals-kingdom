@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.11] — 2026-12-30
+- The two DM city charts are registered on the atlas (Anchor 4). Epēshu's painted chart
+  now sits on its printed double ring at 0.60 of its old size, fitted to the printed coast.
+  The chart is trimmed to the print's land, and where it was cut away the print's own sea
+  colour shows, fading out at the chart's edge, so the seam between chart and atlas no
+  longer jumps as you zoom in. Summarch moves onto its ring without changing size. The
+  chart, its wash, the place markers, deep links, the zoom cap and the fly-in target all
+  read one placement record (`maps-site/data/city-registration.json`), so they can no
+  longer disagree. Place markers are now centred on their points.
+- New tool `tools/anchor-register.js` (`--write`, `--check`, `--self-test`) writes that
+  record from the measured fit.
+
 ## [0.12.0-alpha.10] — 2026-12-30
 - Towns sit on their printed rings (Anchor 3). On the atlas, 37 towns whose marks had
   drifted onto their name lettering now stand on the ring the print draws for them, so
