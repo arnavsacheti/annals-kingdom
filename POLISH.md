@@ -1270,7 +1270,8 @@ Agents never run git.
   U4 done 2026-12-28 (497ff75): a scratch Job 1 amend run applied 8 items (B-06 principal Sūs Gimīlīn 1200 m prom 1246.03;
   34 window-run peaks, 88 promoted tops; blank-hex gate pass). U5 done 2026-12-28: sheet-spec principal[2], counts 88,
   the anchor pattern, P26 and the Job 2 side files re-recorded by exact-text edits; gates/2-plan.json artifacts re-stamped
-  (restamps[] records the previous shas). Open: U6 street re-pin (after the running anchor builds), U7 close-out.
+  (restamps[] records the previous shas). U6 done 2026-12-30 (the street re-pin above: views re-frozen, baseline
+  index_sha = index.html, SV7 unchanged, caps re-derived, Street 2 SG2.8 pass). Open: U7 close-out.
 - [x] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
   U5 spec edits (2026-12-28): (1) eight promoted tops now sit on 64 px block edges cut through the Sūs Gimīlīn flank
   (block 48,54 would print 1182 one cell west of the 1200 summit; 48,52 and 50,52 print ~1078/1080 side by side); B-07
@@ -1474,7 +1475,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
 - [ ] **Street data (S3) — SV2 dark tod against the drawn dark hour**
   - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
-- [ ] **Street re-pin — Street 1 and Street 2 on the amended filigree bible (central; before Street 3)** — the
+- [x] **Street re-pin — Street 1 and Street 2 on the amended filigree bible (central; before Street 3)** — the
   filigree bible amendment (2026-12-28) changed density-bible.json, so Street 2 refuses until Street 1 re-runs
   (street-2-plan: "the filigree density bible changed since Street 1"). First attempt 2026-12-28 (`resume:true`,
   all 18 questions resumed, re-synthesis + 2 follow-up rounds, ~105 agents) failed SG1.4 class agreement at 4/8
@@ -1487,6 +1488,13 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   (the Street 1 integrator carries them verbatim as "## Naming rules (settled input)"); they follow the kept bible and
   drop the tested-word map. The filigree density bible has moved again, so the next Street 1 re-synthesises in full;
   run `street-1-research` with `{date}` only, then `street-2-plan`, outside any anchor build.
+  Done 2026-12-30. Street 1 (full re-synthesis on the settled naming rules, views re-frozen after the massif moved
+  SV3 and SV8): blank-street gate pass, both appliers name the tier on 8/8 views, class agreement >= 5/6 on 8/8 views
+  (min 6/6), 100% refs, checklist 27/27. Street 2: cold-engineer gate pass, 31 units (S0 5 / S1 8 / S2 5 / S3 8 /
+  S4 5), blind readers 100% and 97.1%, 35 probes, all 17 SG2 criteria. Its first launch died in preflight on a
+  relayed copy of R10/R18 that did not match the stamped text (the files matched); a fresh launch held. The 18 minor
+  contradictions and 52 per-section open notes it lists are in docs/street/gates/2-plan.json gaps for Street 3.
+  baseline.json index_sha equals index.html; SV7 unchanged (Sūs Gimīlīn U6 accepted).
 - [ ] **Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)** — build
   `street-spec.json`'s units slice by slice (S0 instrument: the STREET block, the `ANNALS.street`
   hook, the default-off row and `street=1`, the probe extension, the seed-parser fix; S1 streaming:

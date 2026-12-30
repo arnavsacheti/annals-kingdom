@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-30",
   "sid": "s10",
   "fragment": {
     "/checks": {
@@ -383,27 +383,27 @@
   "rules": [
     {
       "id": "s10-01",
-      "text": "The measuring tool tools/street-probe.js gains one value flag, --check <name>, in slice S0: it takes the measurements that name calls for, prints exactly one line to stdout (progress goes to stderr), accepts --cdn-dir and --port beside it, and writes nothing inside the repository. A name whose subject arrives in a later slice is added by the work that adds the subject.",
+      "text": "The measuring tool tools/street-probe.js gains one value flag, --check <name>, in slice S0. It takes the measurements the name calls for, prints exactly one line to stdout (progress goes to stderr), accepts --cdn-dir and --port beside it, and writes nothing inside the repository. A name whose subject arrives in a later slice is added by the work that adds the subject, and every flag and output field the tool already has keeps its meaning.",
       "traces": [
-        "SB-38",
-        "SB-16"
+        "SB-39",
+        "SB-28"
       ]
     },
     {
       "id": "s10-02",
-      "text": "Every slice S0 to S4 runs the twelve shared checks; S0 adds the hash table, S1 the fade, swaps and paths checks, S3 the frame-rate, spacing and caravan-tier checks, S4 the cloud, shadows-row, weather-dial, tidings and folk-row checks. A check keeps the same command and expected output in every slice.",
+      "text": "Every slice S0 to S4 runs the twelve shared checks. S0 adds the hash table; S1 the fade, swap and path checks; S3 the frame-rate, spacing and caravan-tier checks; S4 the cloud, shadows-row, weather-dial, tidings and folk-row checks. A check keeps the same command and expected output in every slice, and S4 runs the checks of all five slices.",
       "traces": [
         "SB-15",
-        "SB-38"
+        "SB-39"
       ]
     },
     {
       "id": "s10-03",
-      "text": "A check reads only counts, hashes, booleans and static text taken at speed 0 under the virtual clock, on integer or cumulative day targets. No check reads a wall clock, an unseeded number or a frame rate; device frame rates are recorded by the owner-run device pass alone.",
+      "text": "A check reads only counts, hashes, booleans and static text, taken under the virtual clock at speed 0 on integer or cumulative day targets. No check reads a wall clock, an unseeded number or a frame rate; device frame rates come from the owner-run device pass alone. A cap key that has no part built yet reads 0 in ANNALS.street.stats(), never absent.",
       "traces": [
-        "SB-16",
-        "SB-38",
-        "SB-39"
+        "SB-39",
+        "SB-42",
+        "SB-13"
       ]
     },
     {
@@ -411,108 +411,115 @@
       "text": "The reference record is docs/street/state/3-build/off-ref.json when that file exists, else docs/street/gates/baseline.json. Fingerprints compare with fingerprint.<seed>.plain through the sha256 field of each run, never with the walk field of the baseline.",
       "traces": [
         "SB-15",
-        "SB-16"
+        "SB-39"
       ]
     },
     {
       "id": "s10-05",
-      "text": "The 400-day fingerprint of both seeds is equal with the street view never loaded, off, on, on during the camera walk, and on under the phone class.",
+      "text": "The 400-day fingerprint of epeshu and tamar1374 is equal with the street view never loaded, off, on, on during the camera walk, and on under the phone class.",
       "traces": [
         "SB-15",
-        "SB-42"
+        "SB-14",
+        "SB-46"
       ]
     },
     {
       "id": "s10-06",
-      "text": "With street=0 the nine views repeat the reference calls, tris, geoms, textures and objects exactly, under the phone class street=0 equals a load without the param, and at SV5 and SV9 street=1 equals street=0.",
+      "text": "With street=0 the nine views repeat the reference calls, tris, geoms, textures and objects exactly and ANNALS.street holds no object; under the phone class street=0 equals a load without the param; at SV5 and SV9 street=1 equals street=0.",
       "traces": [
         "SB-04",
-        "SB-42",
-        "SB-43"
+        "SB-29",
+        "SB-46"
       ]
     },
     {
       "id": "s10-07",
-      "text": "With street=1 every view stays within /caps/<SVn>/on for every key listed there; a missing reading counts as over the cap.",
+      "text": "With street=1 every view stays within /caps/<SVn>/on for every key listed there, and a missing reading counts as over the cap. Under the phone class the calls and tris of each view stay at or under the larger of the phone cap in /device_classes and the same view's phone reading with street=0.",
       "traces": [
-        "SB-38",
-        "SB-04"
+        "SB-39",
+        "SB-04",
+        "SB-46"
       ]
     },
     {
       "id": "s10-08",
       "text": "The STREET block names no clock or unseeded random source and no sim generator, and every line that calls makeStream carries the :st: key on that same line. A missing or doubled block fails both static checks.",
       "traces": [
+        "SB-12",
         "SB-13",
-        "SB-14"
+        "SB-41"
       ]
     },
     {
       "id": "s10-09",
-      "text": "Every instanced mesh in the scene carries instanceColor, and every slot of a street-owned instanced mesh is written up to its capacity.",
+      "text": "Every instanced mesh on MAT.world or owned by the street view carries instanceColor sized to its capacity, and every slot of a street-owned instanced mesh is written up to that capacity.",
       "traces": [
-        "SB-11"
+        "SB-10"
       ]
     },
     {
       "id": "s10-10",
-      "text": "Outside the STREET block only declared hook lines change, the keydown handler and the stats keys stay as they are, the filigree anchors resolve outside the block, and no street marker appears under maps-site, docs/filigree or tools/filigree-*.",
+      "text": "Every marked line outside the STREET block is a declared hook at its declared anchor, the keydown handler, the near-plane line and the stats keys stay as they are, the filigree anchors resolve outside the block, and no street marker appears under maps-site, docs/filigree or tools/filigree-*.",
       "traces": [
-        "SB-33",
-        "SB-41"
+        "SB-45",
+        "SB-29",
+        "SB-40"
       ]
     },
     {
       "id": "s10-11",
       "text": "Both seeds load and run with no console or page error, street off and on, desktop and phone; only the aborted font hosts are left out.",
       "traces": [
-        "SB-28",
-        "SB-42"
+        "SB-23",
+        "SB-46"
       ]
     },
     {
       "id": "s10-12",
-      "text": "Both seed parse sites are anchored, every row of /hash/table parses as written, and a seed written through ANNALS.seed keeps street=1.",
+      "text": "Both seed parse sites are anchored, every row of /hash/table parses as written, and each of the seven #s= writers keeps street=1.",
       "traces": [
-        "SB-34"
+        "SB-30"
       ]
     },
     {
       "id": "s10-13",
-      "text": "No class pops in within one virtual step, every ease ends within /fade/ms (at most 250), each tier threshold swaps once in and once out, and the three camera paths hold the build, reuse, return and per-frame budgets, the phone budgets included.",
+      "text": "No class pops in within one virtual step, every ease ends within /fade/ms (at most 250), each tier row swaps once in and once out, the three camera paths hold the build, reuse, return, resident and per-frame budgets of both device classes, and a lost and restored drawing context brings back the same street without remaking the world.",
       "traces": [
+        "SB-03",
         "SB-05",
-        "SB-06",
+        "SB-07",
         "SB-08",
-        "SB-09"
+        "SB-46"
       ]
     },
     {
       "id": "s10-14",
-      "text": "Queue positions hash the same at 30 and 60 virtual frames a second, no drawn caravan stands closer than /traffic/s0 to the one ahead or passes its true place, and the far, mid and near caravan tiers each swap once in and once out.",
+      "text": "Queue positions hash the same at 30 and 60 virtual frames a second, no drawn caravan stands closer than /traffic/s0 to the one ahead or passes its true place, opposite-bound strings never share the SV4 span, and the far, mid and near caravan tiers each swap once in and once out.",
       "traces": [
-        "SB-06",
-        "SB-20",
-        "SB-22"
+        "SB-16",
+        "SB-17",
+        "SB-18",
+        "SB-19"
       ]
     },
     {
       "id": "s10-15",
-      "text": "Clouds repeat within a sim day, differ the next and follow the weather; the shadows row kills the shadow pass when off and reads held off for speed at degradeStep 3; the weather dial draws 1500, 1125, 750 and 375 points; the fixture tidings draw one way barrier and one muster, and none when not loaded.",
+      "text": "Clouds repeat within a sim day, differ the next and follow the weather; the shadows row stops the shadow pass when off and reads held off for speed while degradeStep is 3 or more; the weather dial draws 1500, 1125, 750 and 375 points; the fixture tidings draw one way barrier and one muster, and nothing when not loaded.",
       "traces": [
-        "SB-29",
-        "SB-30",
-        "SB-32",
-        "SB-35"
+        "SB-24",
+        "SB-26",
+        "SB-27",
+        "SB-28",
+        "SB-31"
       ]
     },
     {
       "id": "s10-16",
-      "text": "With the roads and folk row off the caravan, caravan_near, ship, army and crowd counts at SV1 and SV4 are 0; with it on those views are within their caps and show folk at SV1 and caravans at SV4; the fingerprint is the reference either way.",
+      "text": "With the roads and folk row off the caravan, caravan_near, ship, army, sheep_flock and crowd counts and their loads and carts at SV1 and SV4 are 0; with it on those views are within their caps and show folk at SV1 and caravans at SV4; the fingerprint is the reference either way.",
       "traces": [
+        "SB-29",
         "SB-15",
-        "SB-38",
-        "SB-43"
+        "SB-14"
       ]
     }
   ]

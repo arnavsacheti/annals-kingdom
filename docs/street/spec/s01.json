@@ -1,215 +1,191 @@
 {
-  "date": "2026-12-27",
-  "sid": "s01",
-  "fragment": {
-    "/tiers": {
-      "bands": [
-        {
-          "tier": "T0",
-          "R_min": 9,
-          "R_max": 40
-        },
-        {
-          "tier": "T1",
-          "R_min": 40,
-          "R_max": 150
-        },
-        {
-          "tier": "T2",
-          "R_min": 150,
-          "R_max": 700
-        },
-        {
-          "tier": "T3",
-          "R_min": 700,
-          "R_max": 2400
-        },
-        {
-          "tier": "T4",
-          "R_min": 2400,
-          "R_max": 11001
-        }
-      ],
-      "refine": {
-        "kind": "sse",
-        "target_px": 16,
-        "geom_err_m": {
-          "T0": 0.17,
-          "T1": 0.75,
-          "T2": 2.83,
-          "T3": 13.2,
-          "T4": 45.3
-        }
-      },
-      "hysteresis": [
-        {
-          "tier": "T0",
-          "in_R": 40,
-          "out_R": 46
-        },
-        {
-          "tier": "T1",
-          "in_R": 150,
-          "out_R": 172
-        },
-        {
-          "tier": "T2",
-          "in_R": 700,
-          "out_R": 805
-        }
-      ]
+ "date": "2026-12-30",
+ "sid": "s01",
+ "fragment": {
+  "/tiers": {
+   "bands": [
+    {
+     "tier": "T0",
+     "R_min": 9,
+     "R_max": 40
     },
-    "/fade": {
-      "ms": 200,
-      "method": "dither"
+    {
+     "tier": "T1",
+     "R_min": 40,
+     "R_max": 150
+    },
+    {
+     "tier": "T2",
+     "R_min": 150,
+     "R_max": 700
+    },
+    {
+     "tier": "T3",
+     "R_min": 700,
+     "R_max": 2400
+    },
+    {
+     "tier": "T4",
+     "R_min": 2400,
+     "R_max": 11001
     }
+   ],
+   "refine": {
+    "kind": "sse",
+    "target_px": 16,
+    "geom_err_m": {
+     "T0": 0.25,
+     "T1": 0.9,
+     "T2": 3.4,
+     "T3": 15.8,
+     "T4": 41.5
+    }
+   },
+   "hysteresis": [
+    {
+     "tier": "T0",
+     "in_R": 40,
+     "out_R": 48
+    },
+    {
+     "tier": "T1",
+     "in_R": 150,
+     "out_R": 180
+    },
+    {
+     "tier": "T2",
+     "in_R": 700,
+     "out_R": 840
+    }
+   ]
   },
-  "rules": [
-    {
-      "id": "s01-01",
-      "text": "The radius tiers are T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400) and T4 [2400, 11001), with R_min <= R < R_max, in metres of CAM.radius. They are contiguous over the whole zoom range 9..11000.",
-      "traces": [
-        "SB-01",
-        "SB-04"
-      ]
-    },
-    {
-      "id": "s01-02",
-      "text": "A frame's tier is a pure function of R. No device class, ladder step, pixel ratio, viewport size or sim day moves a band.",
-      "traces": [
-        "SB-01",
-        "SB-07",
-        "SB-42"
-      ]
-    },
-    {
-      "id": "s01-03",
-      "text": "Each new class follows the presence row of its tier_max: T0 (in 40, out 46), T1 (in 150, out 172) or T2 (in 700, out 805). The caravan strings are the exception and use /traffic/tiers. A row arrives when R < in_R, departs when R >= out_R, and otherwise keeps its state.",
-      "traces": [
-        "SB-02",
-        "SB-06"
-      ]
-    },
-    {
-      "id": "s01-04",
-      "text": "A row's in_R equals its tier's R_max, and its out_R lies in the next band out, so a class is drawn at every R inside its bands and never arrives beyond them.",
-      "traces": [
-        "SB-02",
-        "SB-06"
-      ]
-    },
-    {
-      "id": "s01-05",
-      "text": "A row is set from R alone (on = R < in_R) in five cases: the first street frame, a seed change or forge, street turning on, a context restore, and any one-frame change of ln R larger than ln(out_R / in_R).",
-      "traces": [
-        "SB-06",
-        "SB-16"
-      ]
-    },
-    {
-      "id": "s01-06",
-      "text": "Row state lives in ST, outside meshHi and every settlement record. A settlement rebuild never resets it, and near meshes re-attached after a rebuild take the current state.",
-      "traces": [
-        "SB-06",
-        "SB-12"
-      ]
-    },
-    {
-      "id": "s01-07",
-      "text": "Every in_R and out_R is at most 805 m. No new class draws at R >= 2200, and the rows never read or write the settlement hi/lo state or its 2200/2400 pair.",
-      "traces": [
-        "SB-04"
-      ]
-    },
-    {
-      "id": "s01-08",
-      "text": "A street quad splits when geomErr * H / (2 * d * tan(fov / 2)) > 16 px. H is innerHeight in CSS px, fov is camera.fov (46 degrees), and d is the eye distance to the nearest point of the quad's hAt-bounded box, taken after camera.updateMatrixWorld() and clamped below at camera.near.",
-      "traces": [
-        "SB-07"
-      ]
-    },
-    {
-      "id": "s01-09",
-      "text": "Children merge back when their parent's sse falls below 13.6 px (0.85 of the target), so a quad does not flicker at the split distance.",
-      "traces": [
-        "SB-07"
-      ]
-    },
-    {
-      "id": "s01-10",
-      "text": "geomErr per quad level is T4 45.3 m, T3 13.2 m, T2 2.83 m, T1 0.75 m and T0 0.17 m. T3 and T4 quads are undrawn scaffolding, and T0 is the leaf.",
-      "traces": [
-        "SB-07",
-        "SB-04"
-      ]
-    },
-    {
-      "id": "s01-11",
-      "text": "A split is complete only when all four children are built; until then the parent draws. A merge hides the children only after the parent draws again. No quad is ever left as a hole.",
-      "traces": [
-        "SB-07",
-        "SB-09"
-      ]
-    },
-    {
-      "id": "s01-12",
-      "text": "The quadtree runs only while the T2 row is on.",
-      "traces": [
-        "SB-04",
-        "SB-02"
-      ]
-    },
-    {
-      "id": "s01-13",
-      "text": "Splits are ordered by descending sse, then by quad id, so the build order depends only on the camera and the viewport.",
-      "traces": [
-        "SB-07",
-        "SB-14"
-      ]
-    },
-    {
-      "id": "s01-14",
-      "text": "Arriving ink eases in by an ordered 4x4 dither over 200 ms of ST.t, with f = clamp((ST.t - t_arrive) * 5, 0, 1) in seconds. The ease reads no wall-clock source and no random source.",
-      "traces": [
-        "SB-05",
-        "SB-14"
-      ]
-    },
-    {
-      "id": "s01-15",
-      "text": "A fade starts only on arrival, or when a near mesh is attached while its row is on. Nothing fades in while its row is off. Departure is instant at out_R, and level swaps of the ground itself are instant.",
-      "traces": [
-        "SB-05"
-      ]
-    },
-    {
-      "id": "s01-16",
-      "text": "The dither is a discard injected by a second onBeforeCompile, chained after the world patch on a separate street material with its own program cache key ('annals-street-fade'). Each fading group takes its own clone for its uFade, and swaps back to the plain street material at f = 1. MAT.world is never given a fade uniform.",
-      "traces": [
-        "SB-05"
-      ]
-    },
-    {
-      "id": "s01-17",
-      "text": "Cast shadows are not dithered and appear at full strength on arrival.",
-      "traces": [
-        "SB-05"
-      ]
-    },
-    {
-      "id": "s01-18",
-      "text": "A street-added name is shown no earlier than its ink's t_arrive. It eases on its own 200 ms opacity transition, never the labels' shared 0.5 s one.",
-      "traces": [
-        "SB-05"
-      ]
-    },
-    {
-      "id": "s01-19",
-      "text": "The street pending count includes every running fade, so a settled frame shows all ink at full.",
-      "traces": [
-        "SB-05",
-        "SB-14"
-      ]
-    }
-  ]
+  "/fade": {
+   "ms": 200,
+   "method": "dither"
+  }
+ },
+ "rules": [
+  {
+   "id": "s01-01",
+   "text": "Radius tiers are T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400), T4 [2400, 11001) of R = CAM.radius in metres; a view's tier is the band with R_min <= R < R_max.",
+   "traces": [
+    "SB-01"
+   ]
+  },
+  {
+   "id": "s01-02",
+   "text": "Each street tier T0, T1, T2 owns one hand-rolled hysteresis pair on CAM.radius: T0 in 40 / out 48, T1 in 150 / out 180, T2 in 700 / out 840. A pair becomes held below in_R and released above out_R and keeps its state between them; THREE.LOD is never used.",
+   "traces": [
+    "SB-05",
+    "SB-02"
+   ]
+  },
+  {
+   "id": "s01-03",
+   "text": "A street class rides the pair of its farthest tier (T1: street_ground, facade_detail, marble_facade, crowd, town_gate, ford_stones, caravan_halt; T2: street_quad, landmark_facade, cloud_deck, fog_wash, shut_way, muster_day); the T0 pair admits only the T0 quad level. in_R equals the band's far edge, so a class is present across its whole band and fades in only inside it.",
+   "traces": [
+    "SB-02",
+    "SB-03"
+   ]
+  },
+  {
+   "id": "s01-04",
+   "text": "Far ceiling: nothing street-made is visible while CAM.radius >= 2200; crossing 2200 outward hides it all that frame with no ease and drops its queued jobs, so T3 and T4 views count exactly as with the street view off.",
+   "traces": [
+    "SB-04"
+   ]
+  },
+  {
+   "id": "s01-05",
+   "text": "Pair flags, quad levels and fade ages are ST state, presentation only; a settlement rebuild never resets them (it only invalidates that settlement's street quads), a reforge clears them.",
+   "traces": [
+    "SB-05",
+    "SB-11"
+   ]
+  },
+  {
+   "id": "s01-06",
+   "text": "Quads split by screen-space error: sse_px = geomErr * H / (2 * d * tan(fov/2)), H = innerHeight in CSS pixels (never device pixels), fov = camera.fov, d = eye distance to the nearest point of the quad's bounds; split when sse_px > 16 and the finer pair is held, merge when sse_px < 12.8 or the finer pair is released.",
+   "traces": [
+    "SB-06"
+   ]
+  },
+  {
+   "id": "s01-07",
+   "text": "Level errors are authored constants: T0 0.25 m (leaf), T1 0.9 m, T2 3.4 m, T3 15.8 m (the settlement high mesh as the root), T4 41.5 m (the existing swap as an error, never driven by street code).",
+   "traces": [
+    "SB-06"
+   ]
+  },
+  {
+   "id": "s01-08",
+   "text": "The quad that holds CAM.focus is always refined to the finest level whose pair is held, whatever its sse_px or the device class.",
+   "traces": [
+    "SB-02",
+    "SB-46"
+   ]
+  },
+  {
+   "id": "s01-09",
+   "text": "Device classes never move a band, a pair, the 16 px target or a level error; they may only scale the split distance of quads other than the focus quad.",
+   "traces": [
+    "SB-46",
+    "SB-06"
+   ]
+  },
+  {
+   "id": "s01-10",
+   "text": "Every arrival eases in over 200 ms of ST.t (R6 bound 250 ms), from fade value 0 on the frame its mesh is first submitted, adding each frame's dt, min(1, age/0.2) snapped to 1 within 1e-6 s; the age comes from tick's dt only.",
+   "traces": [
+    "SB-03",
+    "SB-13"
+   ]
+  },
+  {
+   "id": "s01-11",
+   "text": "The fade is a screen-door dither: its own material chained after the world patch, its own program cache key, a per-material uFade uniform, a fixed 4x4 ordered matrix on gl_FragCoord; never alpha blending, never noise.",
+   "traces": [
+    "SB-03",
+    "SB-13"
+   ]
+  },
+  {
+   "id": "s01-12",
+   "text": "A split or merge cross-fades on complementary patterns (incoming keeps b < uFade, outgoing keeps b >= uFade); the parent hides when the ease ends. A released pair eases out over 200 ms below 2200 and is then hidden and handed to eviction.",
+   "traces": [
+    "SB-03",
+    "SB-05"
+   ]
+  },
+  {
+   "id": "s01-13",
+   "text": "A fading mesh casts no shadow until its fade value reaches 1 and stops casting when its ease-out starts.",
+   "traces": [
+    "SB-03"
+   ]
+  },
+  {
+   "id": "s01-14",
+   "text": "A street-made name eases over 0.2 s in its own label class and starts only when its own ink reaches 1; the shipped label ease is untouched.",
+   "traces": [
+    "SB-03"
+   ]
+  },
+  {
+   "id": "s01-15",
+   "text": "The bands, pairs, levels and fade are the same for every settlement on every seed; nothing here is specific to Epēshu.",
+   "traces": [
+    "SB-23"
+   ]
+  },
+  {
+   "id": "s01-16",
+   "text": "Nothing here draws a random number or reads a wall-clock timer, writes only street mesh visibility, uniforms and castShadow, and adds no sim state.",
+   "traces": [
+    "SB-12",
+    "SB-13",
+    "SB-14"
+   ]
+  }
+ ]
 }

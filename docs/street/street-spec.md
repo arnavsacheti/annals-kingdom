@@ -1,1011 +1,869 @@
-# The street view: engineering spec
+# The street view: engineering specification
 
-Date: 2026-12-27. Machine form: `docs/street/street-spec.json` (same date). Source of truth: the street bible,
-`docs/street/street-bible.md` and `docs/street/street-bible.json` (sha256
-`1c2cde6e06328132c540479f838f9936ac8b4bd742afda037ee6145d699befc9`). Each numbered part below fills the JSON pointer
-named in its heading; the rules at the end carry the stable ids SS-01 to SS-171.
+Date 2026-12-30. Street bible sha256 `9e776316ca72c43c80429bfbfebe1ad22eafe6d4f3f71c6945b2e4030397c05e`. Machine-readable twin:
+`docs/street/street-spec.json` (same date); every figure named here sits at the JSON pointer given in the part title.
+A code citation is the file name `index.html`, a space, two colons, a space and then a literal that occurs in
+`index.html` (sha256 `1da69cd7...`, 8356 lines) exactly as quoted.
 
-## 0. What is built, and how to read this
+## 0. What is built and how the parts fit
 
-The street view is a presentation layer of the sim (`index.html`, three.js r128, one file, no build step). As the
-camera descends into a town of Nīmlad it adds what a walker would see: worn ground and kerbs, doors and lintels,
-Epēshu's marble and the Blue Temple of Thobrauk, folk in the market quarter, caravans that keep their distance and take
-turns at one-lane bridges and fords, toll halts, town gates that shut at the dark hour, a cloud deck with its shadows,
-and the herald's tidings (shut ways and muster days) drawn where they stand. Nothing of it reaches the sim: a world
-forged from a seed and run for any number of days is the same whether the street view is on, off or was never loaded.
+The street view is a render-only layer of the 3D sim (`index.html`) that fills the nearest radius tiers with street
+detail: facade detail on every settlement's houses, marble-pale houses and the Blue Temple of Thobrauk in Epēshu, ruts,
+kerbs and market paving, a trodden-earth ground sheet on the existing heightfield, folk in the market quarter, ford
+stones, toll-halt fittings, town gates whose leaves shut at the dark hour, caravans drawn as queues that take fords and
+one-lane bridges in turn, a cloud deck with ground shadows, a weather row that thins the rain and snow, and the herald's
+tidings (shut ways and muster days) drawn from a loaded snapshot. Nothing it draws feeds back into the sim.
 
-**Where it lives.** One block, `/* STREET */` ... `/* /STREET */`, inside the sim's enclosing function, plus thirteen
-hook lines outside it (part 22). The atlas (`maps-site/`), `docs/filigree/` and `tools/filigree-*` are never edited by
-this work. Every settlement of every seed gets the generic street view; Epēshu-specific facades exist only inside
-Epēshu.
+- **Where it lives.** One `/* STREET */ ... /* /STREET */` block in `index.html`, directly above
+  `// ---------- boot ----------`, whose only top-level binding is `const STREET`, plus thirteen hook lines tagged
+  `/*ST-HOOK*/` (part 9). The atlas (`maps-site/`), `docs/filigree/` and `tools/filigree-*` are never edited.
+- **Switch.** Hash param `street=1` or the master layers row; default off. With it off every frame is the sim's own.
+- **Radius tiers.** T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400), T4 [2400, 11001) on `CAM.radius`. Street
+  detail lives in T0 to T2 with presence pairs (in, out) T0 40/48, T1 150/180, T2 700/840; at R >= 2200 the street holds
+  nothing (far quiet).
+- **Ids.** `b.xz` (a building's x and z rounded to whole metres), `a.key` (`route.key+'|'+Math.floor(a.departDay)+'|'+`
+  the goods index), `route.key` (the `W.routes` key `i+'>'+j`, source then destination), `s.idx` (index in
+  `W.settlements`), `quad.id` (the street quad's tree path), `cell.idx` (a sky cell's integer pair).
+- **Randomness.** Every street choice comes from `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`, the sim's own xmur3 to
+  sfc32 stream, built once per key through one record cache. Presentation time `ST.t` accumulates from `dt` only. The
+  block never names `W.rng`, the unseeded random function, the wall-clock date or the high-resolution timer.
+- **Slices.** S0 the instrument (block skeleton, hooks, hash parser, ladder pin, the debug handle `ANNALS.street`), S1
+  streaming (tiers, queue, residency, fade), S2 near detail (facades, surface, ground, landmark), S3 life (caravans,
+  crossings, toll halts, gates, crowds), S4 sky and layers (cloud deck, shadows and weather rows, tidings). Each slice
+  runs the checks of part 10. The build units are listed separately at `/units`.
+- **Device classes.** desktop, tablet (desktop settings) and phone, the sim's own classes chosen once by `?dc=` or the
+  pointer; a class scales how much is drawn and how far, never which classes draw (part 2, part 11).
 
-**Code citations.** A citation line starts with the file name `index.html` and a spaced double colon, and the rest of
-the line is text that occurs verbatim in `index.html` at sha256
-`46046ef0520fce737a206f50468e0a1a3d6d7df26b6d4a554f3729270743ca00` (8345 lines); search for the text, never for a line
-number.
+Integration notes, applying across parts: the solid and surface meshes of a quad and every prop pool draw on their own
+instances of the street fade material (the world patch chained with a 4x4 ordered dither, program key
+`annals-street-fade`), never on `MAT.world` itself; the only change street code makes to `MAT.world` and `MAT.road` is
+the cloud-shadow wrapper of part 6. The tidings props, the weather row and the way-bar, gate-watch and levy-banner pools
+follow the T2 presence pair (in below R 700, out above R 840). The roads-and-folk row acts only below R 2200.
 
-**Words used throughout.**
+## 1. Tiers, refinement, presence pairs and fade (`/tiers`, `/fade`)
 
-| term | meaning |
-|---|---|
-| R | `CAM.radius`, the eye-to-focus orbit distance in metres |
-| tier | the radius band holding R (part 1): T0 nearest to T4 farthest |
-| row | a presence state with an arrival and a departure radius (part 1); also a switch in the layers menu (part 15), named in quotes |
-| class | one kind of street ink, by its id in the bible's class table (`street_quad`, `facade_detail`, `crowd`, ...) |
-| keyed stream | `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`, the street's only source of chance (part 20) |
-| `ST.t` | the street's presentation time in seconds, summed from frame `dt` only |
-| the street rung | the street's own pace reduction under the sim's frame ladder (part 3) |
-| slice | one stage of the build: S0 instrument, S1 streaming, S2 near detail, S3 life, S4 sky and layers (part 24) |
+Date: 2026-12-30. Owns `/tiers` and `/fade` of street-spec.json. Source of truth: the street bible (SB-01 to SB-06, SB-11 to SB-13, SB-23, SB-46), rulings R6, ST2 and ST4.
 
-**Today's frame, for orientation.** `tick` advances the sim, then poses agents and hosts, then moves the camera, lights
-the sky, swaps settlement meshes near and far, and draws:
+### What this section fixes
 
-```
-index.html :: updateAgents();
-index.html :: if(W.armies) updateArmies();
-index.html :: updateCamera(dt, nowMs);
-index.html :: updateSkyAndLight(nowMs/1000);
-index.html :: updateLOD();
-index.html :: renderer.render(scene, camera);
-```
+How near the camera must be before each street level exists, how a street quad decides to split into finer quads, how a level is kept from flickering at its edge, and how anything new arrives on screen. Every other street section builds on these numbers: a class is drawn by the pair of its farthest tier, a quad refines by the screen-space-error rule below, and every arrival eases in by the fade below.
 
-The street adds two calls to that order: `STREET.agents()` directly after the hosts are posed (caravan transforms and
-the roads-and-folk row), and `STREET.frame(dt)` directly after `updateLOD()` (everything else).
+### Radius tiers
 
-## 1. Tiers, presence rows and refinement (`/tiers`)
+A radius tier is a nearness band of the camera radius R = CAM.radius (metres), the orbit distance from the eye to the focus, set once per frame in updateCamera from a log-linear zoom between 9 and 11000. It is not a building tier (material class 1 to 3) and not a label tier. The bands are half-open, contiguous and cover the whole zoom: a view's tier is the band with R_min <= R < R_max; T4 ends at 11001 so that R = 11000 lies inside it.
 
-### 1.1 Radius tiers
+| tier | R_min | R_max | one metre on screen (H 720, fov 46) | what this nearness carries |
+|---|---|---|---|---|
+| T0 | 9 | 40 | ~94 px at R 9, 21.2 px at R 40 | person scale: door leaves, ruts, kerb stones, single figures |
+| T1 | 40 | 150 | 5.65 px at R 150 | caravan strings at true size, town gates, fords, halts, folk in the market |
+| T2 | 150 | 700 | 1.21 px at R 700 | a ward: street quads, the great streets, the landmark, the cloud deck |
+| T3 | 700 | 2400 | 0.35 px at R 2400 | nothing new; the street draws nothing from R 2200 out (far quiet) |
+| T4 | 2400 | 11001 | 0.08 px at R 11000 | the realm; nothing new |
 
-R is set each frame by the camera code as `exp(lerp(ln 9, ln 11000, CAM.t))`; the zoom is log-linear from 9 m to
-11000 m. A frame's tier is the band holding R, with `R_min <= R < R_max`:
+Every street-made class has its farthest tier at T2 or nearer. Classes that reach T3 or T4 are the existing ones (built grain, roads, terrain, water, sky, woods, caravans, ships, hosts, flocks, town names) and are drawn exactly as today.
 
-| tier | R_min | R_max | what reads there |
+### Presence pairs (hysteresis)
+
+Hysteresis is hand-rolled, after the sim's own settlement swap (to the low mesh above 2400 m, back to the high mesh below 2200 m). THREE.LOD is never used for it: in r128 it switches at the bare threshold and takes no hysteresis argument.
+
+Each street tier T0, T1, T2 owns one pair (in_R, out_R) on CAM.radius:
+
+| tier | in_R | out_R | admits |
 |---|---|---|---|
-| T0 | 9 | 40 | doors, kerbs, figures |
-| T1 | 40 | 150 | facades, gate leaves, pack beasts |
-| T2 | 150 | 700 | wards, great streets, bridges, cloud shadows |
-| T3 | 700 | 2400 | whole towns (the settlement near/far swap lives here) |
-| T4 | 2400 | 11001 | the land, far quiet |
+| T0 | 40 | 48 | the T0 quad level: person-scale pieces of the T0..T1 classes (door leaves, lintels, ruts, kerb stones, figure detail) |
+| T1 | 150 | 180 | the T1 quad level and every street class whose band ends at T1: street_ground, facade_detail, marble_facade, crowd, town_gate, ford_stones, caravan_halt |
+| T2 | 700 | 840 | the T2 quad level and every street class whose band ends at T2: street_quad, landmark_facade, cloud_deck, fog_wash, shut_way, muster_day |
 
-The bands are contiguous and cover every reachable R: 9 is the zoom floor, 11000 the ceiling, and the last band's open
-edge 11001 holds R = 11000. A radius tier is a nearness band of the camera only; it is not a building tier (wattle,
-plaster, stone) and not a label tier. The band lookup is a pure function of R: no device class, ladder rung, pixel
-ratio, viewport size or sim day moves it.
+- A pair is either held or released. A released pair becomes held on the first frame with CAM.radius < in_R; a held pair becomes released on the first frame with CAM.radius > out_R. Between the two radii it keeps its previous state.
+- in_R is the tier's own R_max. So on any camera path a class is present across its whole band (it is held everywhere below its band's far edge), and it only ever fades in inside its band, never outside it (R6).
+- out_R = 1.2 x in_R. A class lingers at most 20% beyond its band when the camera pulls back, and every out_R lies far inside the settlement high-mesh band (all <= 2200).
+- The street's nine reference views sit at R 9, 30, 30, 60, 120, 200, 600, 2300 and 11000. None lies in a window [in_R, out_R], so whether each pair is held at a reference view does not depend on how the camera got there.
+- Caravan swaps (the far mark, the present mesh, the near string) take their own pairs from the traffic section. They keep this section's fade and its far ceiling.
 
-```
-index.html :: const R = Math.exp(lerp(Math.log(9), Math.log(CAM_ALT_MAX), CAM.t));
-index.html :: CAM.radius = R;
-index.html :: const CAM_ALT_MAX = 11000;
-```
+Far ceiling. No street mesh, pool or name is visible while CAM.radius >= 2200, whatever any pair says. Crossing 2200 outward is a cut, not an ease: everything street-made is hidden that same frame, its queued build jobs are dropped, and the calls, triangles, geometries and objects of a T3 or T4 view equal the street-off counts.
 
-### 1.2 Presence rows and hysteresis
+State. The pair flags, the per-quad levels and the fade ages live in the STREET namespace (ST), presentation only. A settlement rebuild (W.rebuildQueue) resets the sim's own hi/lo swap but never these flags; it only invalidates that settlement's built street quads, which rebuild and fade in again. A reforge clears ST, so every pair starts released and is decided on the next frame.
 
-three.js r128 `LOD.addLevel` flips at the bare threshold, so the street keeps its own two-threshold state, the way the
-settlements already swap near and far meshes at 2200 and 2400 m.
+### Refinement by screen-space error
 
-There is one presence row per tier that a new class can end at. A class follows the row of its `tier_max`:
+Inside a held pair, street quads split and merge by screen-space error (SSE):
 
-| row | in_R | out_R | classes that follow it |
-|---|---|---|---|
-| T0 | 40 | 46 | the T0-only elements, drawn in each detail piece's fine mesh (part 5.5): plank lines and shutters (part 5.2), kerb joints (part 6) |
-| T1 | 150 | 172 | `street_ground`, `facade_detail`, `marble_facade`, `town_gate`, `ford_stones`, `caravan_halt`, `crowd` |
-| T2 | 700 | 805 | `street_quad`, `landmark_facade`, `cloud_deck`, `shut_way`, `muster_day`, the weather row |
+    sse_px = geomErr * H / (2 * d * tan(fov / 2))
 
-The caravan strings are the one exception: their swap with the existing caravan mesh uses the caravan tiers of part
-10, all inside T2. T3 and T4 have no row, because no new class reaches them (far quiet).
+- geomErr: the geometric error in metres authored for the quad's level (table below), a constant of the level, never measured at run time.
+- H: the viewport height in CSS pixels, window.innerHeight. Never device pixels: the pixel ratio follows the device class and the quality ladder (any ladder step >= 1 drops it to 1), and the refine choice must not move when the ladder moves.
+- fov: camera.fov in degrees (46 today), read each time, not copied as a constant.
+- d: the eye distance (camera.position) to the nearest point of the quad's bounding box. Never CAM.radius, which is only the distance to the focus.
+- A quad of level Tk with k >= 1 splits into level T(k-1) children when sse_px > target_px = 16 and the T(k-1) pair is held. Its children merge back into it when the quad's sse_px < 0.8 x 16 = 12.8 px, or at once when the T(k-1) pair is released.
 
-The T0 row alone decides whether a T0-only element is drawn. The level the street quadtree reaches under the eye (1.3)
-depends on the viewport and on the eye-to-box distance, not on R, so it never adds, removes or fades an element: a T0
-quad only samples ink that is already drawn more finely. The T0-only elements arrive with the T0 row (R < 40), ease in
-over `/fade/ms` as part 2 sets out, and leave the frame the row departs (R >= 46), at whatever level the quads stand.
+| level | geomErr (m) | split distance at H 720 (16 px) | merge distance at H 720 (12.8 px) | meaning |
+|---|---|---|---|---|
+| T0 | 0.25 | 13.3 m | 16.6 m | leaf level; it never splits |
+| T1 | 0.9 | 47.7 m | 59.6 m | splits into T0 pieces near the eye |
+| T2 | 3.4 | 180.2 m | 225.3 m | splits into T1 quads |
+| T3 | 15.8 | 837.5 m | 1046.9 m | the settlement's existing high mesh as the root; first street quads (T2) appear under it |
+| T4 | 41.5 | 2199.8 m | 2749.7 m | the existing low/high settlement swap expressed as an error; street code never drives it |
 
-Each row holds one boolean, `on`, kept in the street namespace object `STREET` (inside the block, `ST`, the same object), never on a settlement and never in `meshHi`.
-Each frame, after the camera is placed and before the frame is drawn:
+At H 720 one metre of error splits at 53.0 m; the split distance scales with H (x2 at H 1440, x0.92 at H 664). Each level's error is set so that at H 720 its split distance meets the out_R of the next-finer pair, and so that on a 664 px phone viewport it still exceeds that tier's in_R (44.0 m > 40, 166.2 m > 150, 772.4 m > 700).
 
-- if `on` is false and `R < in_R`, the row arrives: `on = true`, and the arrival time is recorded as `ST.t`;
-- if `on` is true and `R >= out_R`, the row departs: `on = false`;
-- otherwise `on` keeps its value.
+Focus floor. The quad that holds the orbit focus (CAM.focus) is always refined down to the finest level whose pair is held, whatever its sse_px. This keeps every class present at the focus on short or unusual viewports. The streaming section's job queue serves the focus quad's jobs first, so its budget never leaves this floor unmet; a full cache keeps only the other quads coarse.
 
-`in_R` equals the `R_max` of the row's tier, so a class is drawn at every R inside its bands whichever way the camera
-came. `out_R` lies inside the next band out, 15 % further (`ln(out_R / in_R)` is about 0.14). A class can linger
-between `in_R` and `out_R` while the camera pulls away; it never arrives there, so nothing appears beyond its
-threshold.
+Device classes never move a band, a pair, the 16 px target or a level's geomErr. A device class may scale how far from the eye quads other than the focus quad split (its draw-distance fraction, owned by the device section), never whether a class is present.
 
-**Initial state and jumps.** The row is set from R alone, `on = (R < in_R)`, on the first street frame after load, on a
-seed change or new forge, when the street master row turns on, on a WebGL context restore, and on any frame where
-`|ln R - ln R_prev|` exceeds `ln(out_R / in_R)` for that row. A snapped camera move (`CAM.t = CAM.tT` with snap) is
-such a jump, and so is a one-frame resume step; a jump therefore lands in the same state whatever the path before it.
-The camera's eased zoom moves `ln R` by well under 0.14 per frame at both 30 and 60 frames per second, so ordinary
-zooming never counts as a jump.
+### Fade
 
-```
-index.html :: const kF = 1-Math.exp(-dt*(CAM.intro?0.6:4.5)), kA = 1-Math.exp(-dt*7), kT = 1-Math.exp(-dt*rate);
-index.html :: if(snap){ CAM.focus.copy(CAM.focusT); CAM.t = CAM.tT; CAM.intro = false; }
-```
+`/fade` = { ms: 200, method: "dither" }.
 
-**Settlement rebuilds** reset that settlement's near/far pair but never these rows; near meshes rebuilt for a settlement
-in `W.rebuildQueue` take the current row state when they are re-attached.
+- Ease. Whatever street-made arrives eases in over 200 ms of ST.t, within R6's 250 ms. Its age is 0 and its fade value is 0 on the first frame its mesh is submitted (not when its pair becomes held, and not while its build job waits in the queue); each later frame adds that frame's dt to the age; the fade value is min(1, age / 0.2), snapped to 1 once the age is within 1e-6 s of 0.2 s. At 60 frames a second the ease takes exactly 12 frames (a step of 0.083), at 30 frames a second exactly 6 (a step of 0.167).
+- Clock. Age is accumulated from tick's dt only: ANNALS.step advances it, a stalled or hidden frame does not, and no wall-clock or high-resolution timer is ever read.
+- Method. The fade is a screen-door dither, never alpha blending (no transparent pass, no sort, no change to the draw count). Street meshes use their own material: a patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true})) whose onBeforeCompile first runs the world patch, then appends a discard; and whose customProgramCacheKey returns its own key ('annals-street-fade'), never 'annals-world'. A per-material uniform uFade (0..1) drives it, so one fading quad never fades MAT.world or another quad. The fragment's threshold b is a fixed 4x4 ordered (Bayer) matrix indexed by gl_FragCoord.xy, b = (index + 0.5) / 16: no noise, no hash, no stream.
+- Split and merge. An incoming mesh keeps a fragment when b < uFade; an outgoing mesh keeps it when b >= uFade; both read the same uFade. On a split the children ease in while the parent eases out on the complementary pattern, so each pixel is drawn by exactly one of them, with no hole and no overlap; when the ease ends the parent is hidden. A merge runs the same cross-fade the other way.
+- Release below the ceiling. When a pair is released, its meshes ease out over the same 200 ms and are then hidden and handed to the eviction queue. At CAM.radius >= 2200 nothing eases: the far ceiling cuts at once.
+- Shadows. The shadow pass does not see the dither (no custom depth material), so a mesh casts no shadow until its fade value reaches 1, and stops casting on the frame its ease-out starts.
+- Names. A street-made name (a DOM label of the street block) takes its own label class with transition:opacity .2s, never the shipped .lbl ease of 0.5 s. A name starts its ease only on the frame its own ink reaches a fade value of 1, so a name arrives at or after its ink. The shipped labels keep their own ease and their own radii.
 
-**Far quiet.** Every `out_R` is at most 805 m, well inside the settlement near band (below 2200 m). No new class draws at
-R >= 2200, so a frame there is the same with the street view on or off. The rows never read or write the settlement
-near/far state, which keeps its own 2200/2400 pair on the eye-to-centre distance.
+### Scope and determinism
 
-```
-index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }
-index.html :: else if(!s.meshHi.visible && d < 2200){ s.meshHi.visible = true; s.meshLo.visible = false; }
-```
+- Every settlement on every seed gets the same bands, pairs, levels and fade (the procedural seed tamar1374 runs them unchanged). No radius, error or ease is specific to Epēshu; only the Epēshu-only classes (marble_facade, landmark_facade) add their own place condition on top of the T1 and T2 pairs.
+- Nothing in this section draws a random number. Pairs and levels are functions of CAM.radius, camera.position, camera.fov, innerHeight and the quad bounds; the fade is a function of ST.t and the fixed dither matrix. Street choices elsewhere use the keyed stream makeStream(W.seed+':st:'+cls+':'+id+':'+day); this section needs none.
+- These rules write only mesh visibility, material uniforms and castShadow on street-made meshes; they write no W field and add no sim state, so the simDays(400) fingerprint is the same with the street view on, off or never loaded.
 
-Neither the device class nor the ladder moves a band or a row. Whatever a device class scales (instance fraction, draw
-distance, weather step, cloud count) is applied after presence has been decided.
+### Code anchors
 
-### 1.3 The street quadtree and its screen-error refinement
+- index.html :: const CAM_ALT_MAX = 11000;
+- index.html :: const R = Math.exp(lerp(Math.log(9), Math.log(CAM_ALT_MAX), CAM.t));
+- index.html :: CAM.radius = R;
+- index.html :: camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 2, CAM_FAR);
+- index.html :: camera.near = clamp(R*0.02, 0.5, 50);
+- index.html :: function updateLOD(){
+- index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }
+- index.html :: else if(!s.meshHi.visible && d < 2200){ s.meshHi.visible = true; s.meshLo.visible = false; }
+- index.html :: s.meshLo.castShadow = true; s.meshLo.visible = false;
+- index.html :: function ratioNow(){ return pixelRatioFor(DEVICE.cls, window.devicePixelRatio, degradeStep, innerWidth); }
+- index.html :: MAT.world = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true}));
+- index.html :: mat.customProgramCacheKey = function(){ return 'annals-world'; };
+- index.html :: transition:opacity .5s}
+- index.html :: else if(l.cls==='dist') op = R < 950 ? 1 : 0;
+- index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;
+- index.html :: if(W.sheepMesh && CAM.radius < 2200){
+- index.html :: function tick(dt, nowMs){
+- index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
 
-The near ground is a quadtree over the 9000 m world square, one level per tier:
+Rules of this part: SS-01 to SS-16 (full text under "Rules").
 
-| level | depth | quad side (m) | geomErr (m) | split distance at H 720 (m) | drawn |
-|---|---|---|---|---|---|
-| T4 | 3 | 1125 | 45.3 | 2401 | no: scaffolding, the existing ground only |
-| T3 | 4 | 562.5 | 13.2 | 700 | no: scaffolding, the existing ground only |
-| T2 | 5 | 281.25 | 2.83 | 150 | yes: a ground quad |
-| T1 | 6 | 140.625 | 0.75 | 40 | yes: a ground quad, or a detail piece (part 5) |
-| T0 | 7 | 70.3125 | 0.17 | 9 | yes: the leaf, never splits |
+## 2. Streaming queue, budget, residency and device classes (`/stream`, `/device_classes`)
 
-A quad's id is its quadtree path from the world root, one digit 0..3 per step (x half + 2 times z half). A quad's level
-is chosen by its own projected error, not by R:
+Date: 2026-12-30. It owns `/stream` and `/device_classes`. It follows the street bible (rules SB-04 to SB-13, SB-39, SB-46 and SB-48, and its "## Phone (mobile block)", criteria SM1, SM2, SM4, SM5 and SM8) and the rulings ST8 and ST9. Every code location is listed verbatim under "## Code locations".
 
-```
-sse(q) = geomErr(level(q)) * H / (2 * d(q) * tan(fov / 2))
-split q   when sse(q) >  target_px            (16 px)
-merge q's children back into q when sse(q) < 0.85 * target_px   (13.6 px)
-```
+### What this section builds
 
-- **H** is the CSS viewport height, `innerHeight`, never multiplied by the pixel ratio, so a ladder rung that lowers the
-  pixel ratio never changes a quad's level.
-- **fov** is `camera.fov`, 46 degrees. At H 720, `H / (2 tan 23°)` is 848.1, so a quad splits while
-  `d < 53.0 * geomErr` metres; at H 1440 every split distance doubles. Each level's error is its tier's `R_min` divided
-  by 53.0, so at H 720 a quad of level Tk splits at about the near edge of Tk.
-- **d(q)** is the distance from `camera.position` to the nearest point of the quad's box: its x,z square, with y from the
-  least to the greatest `hAt` over its grid corners. Take d after `camera.updateMatrixWorld()`, clamped below at
-  `camera.near`. `CAM.radius` is not d: the eye is held at least 3.5 m above the ground and looks at the focus plus
-  2.5 m, so the quad under the eye is usually much nearer than R.
+The stream is the part of the STREET block that turns "which street quads should exist near the eye this frame" into built, resident, culled scene meshes, without Workers and without ever letting a frame build more than a fixed amount. It owns four things:
 
-```
-index.html :: camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 2, CAM_FAR);
-index.html :: camera.near = clamp(R*0.02, 0.5, 50);
-index.html :: const gy = hAt(px,pz) + 3.5;
-index.html :: const pitch = clamp(lerp(0.30, 1.42, smooth(CAM.t)) + CAM.pitchOff, 0.14, 1.50);
-```
+1. the per-frame build queue (how many quad jobs and how many triangles a frame may build);
+2. residency (a JavaScript `Map` used as an LRU, with hard caps on resident triangles and bytes);
+3. culling (each quad group and each instanced pool sets its own `visible` from a bounding sphere);
+4. the device classes, which set the per-frame caps and the presentation scales for each kind of device.
 
-**What a drawn ground quad holds.** `street_quad`'s own ink is the trodden band: along the centre of every street,
-road and bridge-deck segment (resampled every 8 m, as part 6 cuts them) whose midpoint lies in the quad, a worn band
-half the ribbon's width, coloured the low tone of the ribbon's ramp times 0.85, lifted 0.01 m above the ribbon surface,
-with a tone jitter of plus or minus 3 per cent per 8 m segment. The jitter comes from `st:street_quad:quad.id:0` with
-`quad.id` the id of the quad's T2 ancestor (the quad itself at T2): that one record holds a value for every segment of
-the T2 quad, indexed by the segment's place in the T2 quad's draw order (part 6), and a T1 or T0 quad reads each of its
-segments' values from it by that index. The band is therefore laid alike at every level, so a split or merge changes
-nothing that is seen; finer levels only carry it with finer ground sampling. Ground quads receive shadow and cast none.
+It does not own the tiling, the quad size, the refine target or the hysteresis pairs (those live in `/tiers`), nor what a quad contains (facades, ground, crowds and the rest live in their own sections). It calls their builders through one job interface: `count(quad)` returns the exact number of triangles a quad's build will emit, without making geometry; `build(quad, from, budget)` emits whole pieces in key order starting at piece `from` until the next piece would pass `budget`, and returns the pieces done and the triangles emitted.
 
-**How the levels behave.**
+### The numbers
 
-- T3 and T4 quads draw nothing new, so the far quiet holds even where a high quad's box comes within reach of the eye.
-- The ground quadtree runs only while the T2 row is on; detail pieces run only while the T1 row is on. When a row
-  departs, its quads are released to the cache under the stream rules of part 3.
-- A split is complete only when all four children are built; until then the parent stays drawn, so a quad is never left
-  as a hole. A merge hides the children only after the parent is built and drawn again.
-- Level swaps of the ground itself are instant, with no fade: both levels lie on the same `hAt` corners and the
-  geometric difference is below the 16 px target by construction.
-- A level adds, removes and recolours nothing. A finer quad reads the records of its T2 ancestor (the band) and of its
-  detail piece (street ground), and carries only finer sampling of ink its parent already draws; the T0-only elements
-  follow the T0 row (1.2) through the pieces' fine meshes, whatever the level.
-- Split order is by descending sse, then quad id, so the build order is a pure function of camera and viewport.
-- Heights never invent relief: every level samples `hAt`, bilinear over the 11.72 m grid corners (part 7).
-
-## 2. The fade (`/fade`)
-
-New ink eases in over **250 ms of `ST.t`**, by an ordered **dither**. The longest ease after a class crosses its
-threshold is 250 ms (the R6 ceiling), and `/fade/ms` is that 250.
-
-- **Clock.** The fade value of an arriving thing is `f = clamp((ST.t - t_arrive) * 1000 / 250, 0, 1)`. `ST.t`
-  accumulates frame `dt` only, so the ease runs the same under a fixed frame step as under the live loop; no wall-clock
-  or ambient random source is involved.
-- **When it starts.** `t_arrive` is the `ST.t` of the row's arrival, or the frame a near mesh is first attached while its
-  row is already on (for example, when a streamed piece brings its facades and kerbs). Nothing starts a fade while its
-  row is off, so nothing fades in below its threshold.
-- **How it draws.** A fragment discard against a 4x4 ordered (Bayer) matrix on `gl_FragCoord.xy`: discard when
-  `f <= bayer(x, y)`. The pattern has no randomness and is identical on every run.
-- **The material.** The fading material is a street material, never `MAT.world`, which is shared by the terrain, trees,
-  agents and more. Build it with `patchWorldMaterial` on a fresh `MeshLambertMaterial({vertexColors:true})`, then chain
-  a second `onBeforeCompile` that calls the world patch first and then injects the discard and a `uFade` uniform. Give
-  it its own `customProgramCacheKey` (`'annals-street-fade'`). Its geometry carries the world patch's attributes
-  (`aGlow`, `aAut`), as everything built through `gbToGeometry` does.
-- **One fading material per group.** Each fading group (a piece's near meshes, or a pool) takes its own clone of the
-  fade material, so it has its own `uFade` and shares the program. At `f = 1` the group swaps back to the plain street
-  material, so finished ink pays no discard.
-- **Departure** is instant: at `out_R` the class is hidden that frame; the hysteresis keeps it from flickering back.
-- **Shadows.** The cast shadow is not dithered (the shadow pass uses the default depth material); a caster's shadow
-  appears at full strength on arrival, which is accepted.
-- **Names.** A name the street view adds is shown no earlier than `t_arrive` of the ink it names, and eases on its own
-  250 ms CSS opacity transition, never the labels' shared 0.5 s one.
-- **Every street ease is this one.** The cloud deck, the near caravan strings and every pool use the same 250 ms; no
-  street ease is longer, so 250 ms is the longest ease after a class crosses its threshold.
-- **Settling.** The street's pending count includes every fade still running, so a settled frame shows all ink at full.
-
-```
-index.html :: MAT.world = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true}));
-index.html :: function patchWorldMaterial(mat){
-index.html :: mat.customProgramCacheKey = function(){ return 'annals-world'; };
-index.html :: function gbToGeometry(gb){
-index.html :: transition:opacity .5s}
-```
-
-## 3. Streaming (`/stream`)
-
-The near ground and the near detail arrive piece by piece. The refine pass of part 1 says which ground quads the camera
-wants, and the detail disc of part 5 says which detail pieces it wants. This part owns everything after that: the build
-queue, the budget, the `Map` LRU, culling and the shared pools. There are no workers: one main-thread queue is sliced
-per drawn frame by counts (jobs started, triangles built), never by elapsed time.
-
-| key | value | meaning |
+| field | value | meaning |
 |---|---|---|
-| `max_jobs_frame` | 6 | jobs started per drawn frame, at most (desktop) |
-| `tri_cap_frame` | 48000 | triangles built per drawn frame, at most (desktop) |
-| `resident_tris` | 480000 | triangles held by built quads and pieces, drawn or cached, at most (desktop) |
-| `lru` | `map` | one JS `Map` keyed by id; insertion order is recency |
-| `cull` | `sphere` | `Frustum.intersectsSphere` on a conservative sphere per quad, piece and pool |
+| `/stream/max_jobs_frame` | 6 | quad jobs started or continued in one frame, desktop and tablet (ST9's ceiling) |
+| `/stream/tri_cap_frame` | 24000 | triangles built in one frame, desktop and tablet |
+| `/stream/resident_tris` | 480000 | triangles held by all resident street entries together, any class |
+| `/stream/lru` | `map` | residency is one `Map` keyed by `quad.id`, insertion order = recency |
+| `/stream/cull` | `sphere` | visibility from `Frustum.intersectsSphere` on each entry's bounding sphere |
 
-Derived constants, computed once and never stored apart:
+Why these values. The near tiers may add at most 300000 triangles to the main pass over the street-off count of the same view (T2: 200000; SB-39). Resident triangles include quads built but out of the frustum this frame, so the resident cap is 1.6 times the largest drawn allowance: 480000. A street piece built through the sim's own geometry form carries position, colour, glow, autumn tint and normal (13 floats, 52 bytes a vertex, 156 bytes a non-indexed triangle), so 480000 resident triangles weigh about 74.9 MB, inside the 96 MB resident byte cap with room left for instance buffers. At 24000 triangles a frame, a desktop fills the full T0 allowance in 13 frames (about 0.2 s at 60 fps) and a phone, at half the cap and a 30 fps frame cap, in 25 frames (about 0.8 s), well inside what the reveal ease can carry.
 
-- **Job bound** `Q_JOB = tri_cap_frame / max_jobs_frame = 8000` triangles, the same on every device class.
-- **Bytes per triangle** 156: `gbToGeometry` writes a non-indexed geometry with position, colour, `aGlow`, `aAut` and
-  computed normals, 13 floats per vertex, 3 vertices per triangle. **Bytes per pool slot** 76: a 16-float instance
-  matrix and a 3-float instance colour.
-- **Class resident triangles** `resident_tris * class.resident_bytes / desktop.resident_bytes`: 480000 desktop and
-  tablet, 240000 phone. The cap in force is the lower of that figure and the view tier's resident figure in part 18
-  (600000 at T0 and T1, 300000 at T2).
+### Where it runs in a frame
 
-```
-index.html :: g.setAttribute('aAut', new THREE.Float32BufferAttribute(gb.a, 3));
-index.html :: g.computeVertexNormals();
-```
+The stream advances once per drawn frame, from `tick`, after `updateLOD()` has run (the camera has moved and the settlements have taken their high or low mesh) and before `renderer.render(scene, camera)`. Because `tick` is only called on a drawn frame, the phone's 30 fps frame cap paces the queue too: three jobs a drawn frame, never three jobs a skipped rAF. The stream never reads a clock: no `nowMs`, no `performance.now`, no `Date.now`. A frame's budget is a count of jobs and a count of triangles, so the same seed, camera state and class always build the same quads in the same order.
 
-### 3.1 Where the step runs
+One stream step, in order:
 
-One street step runs per drawn frame inside `tick`, from `STREET.frame(dt)` after `updateLOD()` and before the render.
-Because it lives inside `tick`, it stops whenever the loop parks (hidden page, lost context) and whenever no scene is
-ready (a forge). Nothing catches up on resume: the per-frame caps hold on the first frame back.
+1. **Release check.** If the street view is off, or the camera radius is at or past the street band's release bound (`/tiers/hysteresis`; at the latest R 2200), run the release (below) and stop.
+2. **Wanted set.** Walk the quad tiling around `CAM.focus` within the street reach times the class's `draw_dist_frac`, refining by the screen-space rule of `/tiers/refine` with H = CSS `innerHeight` (never device pixels, so neither the pixel ratio nor the frame ladder moves the wanted set). The leaves are the wanted quads. Each wanted quad gets an excess value e = projected error in px minus the refine target.
+3. **Touch.** Every wanted quad already resident is moved to the recent end of the `Map` (`delete` then `set`) and marked drawn.
+4. **Queue.** The pending list is rebuilt from scratch every frame: every wanted quad that is not resident, plus any job left half-built from an earlier frame whose quad is still wanted. A half-built job whose quad is no longer wanted is dropped and its partial arrays released. Order: the half-built job first (at most one exists, see slicing), then by e descending, then by `quad.id` ascending as a string. Nothing else orders the queue.
+5. **Admission and build** (below).
+6. **Swaps** (below): parents and children change places only whole.
+7. **Eviction** (below), if any cap is exceeded.
+8. **Cull** (below).
 
-```
-index.html :: function glxIdle(){ return document.hidden || GLX.lost; }
-```
+### Admission and build
 
-Order inside the step:
+Per frame the stream keeps two counters from zero: `jobs` and `built`. It walks the ordered queue:
 
-1. **Flush check** (3.8). If it flushes, the step ends.
-2. **Frustum.** Call `camera.updateMatrixWorld()`, then build the street's own `THREE.Frustum` from
-   `camera.projectionMatrix` times `camera.matrixWorldInverse`. The shared frustum is built before the camera's rotation
-   is refreshed, so it lags one frame; the street never reuses it.
-3. **Wanted set.** Run the refine pass and the detail disc under the admission budget (3.3).
-4. **Drawn set.** Resolve coverage (3.5) from the wanted leaves and what is resident.
-5. **Touch.** Re-insert every drawn quad and piece into the LRU in ascending id order.
-6. **Jobs.** Start jobs from the queue under the per-frame caps, evicting as needed.
-7. **Cull.** Set `visible` on drawn meshes and on pools.
-8. **Counters.** Publish the frame's counters.
+- Stop when `jobs` equals the class's `max_jobs_frame`.
+- Take the job's exact triangle count `n = count(quad)` (minus what it already built, for a half-built job).
+- Make room first: if `resident + n` would pass `resident_tris`, or its bytes would pass the class's `resident_bytes`, evict (rule below) until it fits; if it cannot fit because every remaining entry is pinned, stop admitting for this frame: the view stays coarse where it is.
+- If `built + n <= tri_cap_frame`, build it whole: `jobs += 1`, `built += n`.
+- If `built + n > tri_cap_frame` and `jobs > 0`, stop: the job waits at the head for the next frame. The stream never skips a large job to start a smaller one behind it; strict order keeps the build sequence a function of the wanted set alone.
+- If `jobs == 0` and `n > tri_cap_frame` on its own, slice it: build whole pieces in key order up to `tri_cap_frame`, keep the partial arrays and the piece cursor on the job, `jobs = 1`, and stop. The job continues at the head of the next frame. A sliced quad is not resident, not drawn and not counted resident until its last slice is built.
 
-```
-index.html :: const _frust = new THREE.Frustum(), _pm = new THREE.Matrix4();
-```
+So every frame satisfies `jobs <= max_jobs_frame` and `built <= tri_cap_frame` exactly, with no overshoot. A finished job becomes one scene group under the street root, `visible = false` until its swap, entered at the recent end of the `Map` with its triangle count, its byte count and the identity of the `meshHi` of every settlement its bounds touch.
 
-### 3.2 The queue and its jobs
+Each build takes all its choices from the cached keyed stream `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`, so a quad evicted and built again produces the same arrays. No builder calls `archVariant` or `buildArch` with `W.rng.det`, and near detail is never appended into a settlement's `meshHi`; it is its own mesh.
 
-The queue is rebuilt each frame from the wanted set: every wanted ground quad, detail piece or fine mesh that is not
-resident, plus every resident one marked stale. Order, each tie resolved by the next key: level, coarse first (a detail
-piece counts as level T1, its fine mesh as level T0), so a parent exists before its children are needed; screen error,
-largest first; id, ascending as a string. A stale detail piece whose walls changed goes to the head (3.7). The queue
-carries no state between frames except what is resident and the one partial build below; it never orders by arrival time and never reads frame timing.
+### Swaps without holes
 
-**Jobs.** A ground quad or detail piece is built by one or more jobs of at most `Q_JOB` (8000) triangles each, cut only
-between buildings, way segments or paving cells, in the piece's own draw order (ground first). Let `J` and `T` be the
-class's `max_jobs_frame` and `tri_cap_frame` (with the street rung, 3.9). Jobs start from the head of the queue while
-`jobs_started < J` and `tris_built + Q_JOB <= T`, and each job ends in the frame it starts. A quad or piece is attached
-only when its last job has ended, so nothing half-built is drawn; a partial build that stops being wanted is dropped.
-Content per piece is bounded by 600 triangles per building and 90000 per piece; ground and trodden band are laid first
-and never dropped, and a piece that would pass 90000 drops its last buildings in draw order.
+The coarse world under the street is always there (meshes, ground and roads the sim already draws), and street detail is added over it. Within the street detail, a parent quad and its four children change places only whole:
 
-A job reads only the seed, the world (read-only) and its keys. Every choice comes from the keyed stream of its class:
-`street_quad` by the `quad.id` of the T2 ancestor and `street_ground` by the `quad.id` of the detail piece (a finer quad
-reads those records), `facade_detail` and `marble_facade` by `b.xz`, day term 0 for all four,
-each cached per key as a derived record. The same keys always give the same piece, so a rebuilt piece is identical to
-the one it replaces. A job records the piece's triangle count, byte count, sphere and the near-mesh identity of every
-settlement it touches.
+- refine: the parent stays drawn until all four children are resident; then, in one frame, the children are marked drawn and the parent is not;
+- coarsen: the children stay drawn until the parent is resident; then the parent is drawn and the children are not;
+- while a swap waits, the waiting side is pinned.
 
-```
-index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
-```
+A quad is never left with a hole where neither it nor its replacement draws.
 
-**Room before building.** Before a job starts, the LRU makes room: while resident triangles plus 8000 pass the cap in
-force, or resident bytes plus 8000 x 156 pass the class's `resident_bytes`, it evicts. If nothing can be evicted, no
-further job starts that frame and the view stays coarse.
+### Residency: the Map LRU
 
-### 3.3 Admission budget
+Residency is one `Map` from `quad.id` to an entry `{group, tris, bytes, sphere, hi}`. The `Map`'s insertion order is the recency order: touching an entry deletes and re-sets it; eviction walks from the head (least recent). Two running totals are kept exactly: resident triangles (sum of `tris`) and resident bytes (sum over every attribute array of `array.byteLength`, plus the index if any, plus `instanceMatrix.array.byteLength` and `instanceColor.array.byteLength` for instanced pools).
 
-- `calls_budget = min(class calls_cap, tier calls allowance)` and `tris_budget = min(class tris_cap, tier tris
-  allowance)`. The tier allowance is the bible's caps table: T0 and T1 +30 calls and +300000 triangles; T2 +16 and
-  +150000. Beyond T2 nothing is wanted.
-- **Leaves** are the drawn ground quads, detail pieces and fine meshes together. They stay at or under
-  `floor(calls_budget / 2)`: 15 on the desktop class at T0 and T1, 8 at T2, and 8 on the phone class. The other half of the calls goes to the
-  shared pools and the near classes outside the stream.
-- Leaves are taken in this order: the ground quad holding `CAM.focus`; then, while the T1 row is on, detail pieces
-  meeting the detail disc, nearest the focus first (ties by id); then, while the T0 row is on, the fine mesh of each
-  admitted piece, in the same order; then ground-quad splits in screen-error order (ties by id). They are attached in
-  that order while their drawn triangles stay at or under `floor(2 * tris_budget / 3)`:
-  200000 on the desktop class at T0 and T1, 100000 at T2 and on the phone class.
-- A leaf that would pass either bound is not admitted: the view stays coarser, never empty, and the refused job is not
-  pending. Once the queue drains, every admitted leaf is resident, since 200000 drawn triangles sit inside every
-  resident cap.
+Caps: resident triangles never exceed `/stream/resident_tris` (480000) and resident bytes never exceed the class's `resident_bytes`. Because room is made before a build and a build is refused when room cannot be made, neither total ever passes its cap, even for one frame.
 
-### 3.4 The LRU
+Pinned entries are never evicted: an entry drawn this frame, a parent kept as the fallback for children not yet all resident, and children waiting for their parent. When eviction meets only pinned entries it stops, and admission stops with it: a full cache keeps the view coarse and never leaves a quad undrawn.
 
-Built quads and pieces live in one `Map` from id to entry (mesh, triangles, bytes, owned instance records, sphere,
-settlement identities, level). Insertion order is recency.
+Eviction of an entry: remove its group from the scene, call `geometry.dispose()` on every geometry it owns, call `dispose()` on every `InstancedMesh` it owns (that is what frees the instance matrix and colour buffers; the sim's scene disposal never calls it), subtract its totals, and delete it from the `Map`. The shared `MAT.world` and `MAT.road` materials are never disposed by street code.
 
-- **Touch.** Delete the key, then set it again. Drawn entries are touched every frame in ascending id order, so recency
-  never depends on draw-list order.
-- **Evict.** Walk from the first key. Skip an entry that is in this frame's drawn set or is the drawn fallback for some
-  wanted leaf; evict the first that is neither. Repeat until the triangle and byte totals sit under the caps, or nothing
-  is evictable.
-- **Eviction work.** Detach the mesh, `dispose()` its geometry, and drop the instance records it owned; the pools they
-  sat in are refilled (3.6). A pool with no drawn instance is detached. `disposeScene` never calls
-  `InstancedMesh.dispose()`, so a flush or forge does it for every pool.
-- **Detached when not drawn.** A resident entry outside the drawn set is detached from the scene but keeps its geometry
-  until evicted, so cached entries add no scene objects.
+### Instanced pools
 
-```
-index.html :: function disposeScene(){
-```
+Pools (props, figures) are built at full capacity with every slot coloured at creation, spare slots included, before `count` is lowered; every pool drawn with `MAT.world` carries `instanceColor`; one pool per prop type. A class's `instance_frac` lowers `count` (the draw range) on the street's own presentation copy, in the order the key gave; it never reorders instances and never touches an instance any `W` field addresses by index. Pool bytes count at full capacity.
 
-### 3.5 Coverage: coarse, never empty
+### Culling by sphere
 
-Refinement of ground quads is all-or-nothing per parent. A resident ancestor stays drawn in place of its whole subtree
-until every wanted leaf under it is resident; then, in one frame, the ancestor is detached and the children attached.
-A resident descendant is never drawn beside its drawn ancestor. A drawn detail piece stands in for the ground quads it
-covers, which stay cached and detached. Where nothing street-made is resident, the world shows as it is today (terrain,
-near meshes, roads): the street is an overlay, so a missing quad is never a hole and never black, and a full cache
-stays coarse.
+After the swaps the stream calls `camera.updateMatrixWorld()` and builds its own frustum from `camera.projectionMatrix` times `camera.matrixWorldInverse` (its own `Frustum` and `Matrix4`, never the sim's shared `_frust`, which can carry last frame's rotation). Then:
 
-### 3.6 Culling and pools
+- each drawn quad group: `visible = frust.intersectsSphere(entry.sphere)`; the sphere is fixed at build, centred on the quad at ground height and wide enough for the quad's half diagonal plus its tallest piece;
+- each instanced pool: `visible = count > 0 && frust.intersectsSphere(pool.sphere)`, where the pool's sphere encloses every live instance and is recomputed only when its live instances change (r128 builds an `InstancedMesh` with `frustumCulled` false and would otherwise cull only by the base geometry's sphere);
+- every entry not drawn this frame: `visible = false`.
 
-- **Sphere per quad or piece.** At build time each gets a `THREE.Sphere` centred at `(cx, hAt(cx,cz), cz)` with radius
-  `0.7072*size + (hmax - hmin)/2 + 20`: the half-diagonal, plus half the height span over its `hAt` corners, plus 20 m for
-  raised detail, after the tree chunks' conservative sphere.
-- **Sphere per pool.** It encloses the pool's placed instances, grown by the shape's own radius, and is recomputed when
-  the pool's records change, never per frame.
-- **Visibility.** Each step sets `visible = frustum.intersectsSphere(sphere)` on every drawn quad, piece and pool with at
-  least one live instance. Pools keep `frustumCulled = false`, the r128 `InstancedMesh` default; otherwise the renderer
-  would check only the prototype's own sphere.
-- **One pool per prop shape for the whole world**, never per quad or per settlement, to keep draw calls and program
-  switches down. Instance records are held by their owners (part 8); a pool is refilled from its live records, nearest
-  the focus first, whenever that set changes. Capacity is fixed at creation and the same on every class; a full pool
-  drops the farthest records first.
-- **Written at creation.** `instanceColor` exists before `count` is set, and every slot, spare capacity included, is
-  written at creation with a zero-scale matrix and a neutral colour; `needsUpdate` is set after writes.
-- **Instance fraction.** An owner draws every keyed choice for all `n` of its items, so stream use is the same on every
-  class, and writes only the first `ceil(n * instance_frac)` in keyed order. **Draw distance** is scaled per class by
-  `draw_dist_frac`, applied by each class to its own range.
-- A device class thins presentation copies only; it never reorders anything that a `W` field addresses by index.
+A hidden group also drops out of the shadow pass. Rocks, sheep and birds stay as the sim draws them; the stream adds no cull to them and copies none of their randomness.
 
-```
-index.html :: for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);
-index.html :: mesh.userData.sphere = new THREE.Sphere(new THREE.Vector3(ccx, hAt(ccx,ccz), ccz), chunkW*0.75 + 300);
-```
+### Release and far quiet
 
-### 3.7 Staleness
+Release runs when the street view is turned off, when the camera radius reaches the street band's release bound (at the latest R 2200), and when the world is forged anew. It clears the queue (dropping any half-built job), evicts every entry through the eviction path (pins do not hold during a release), disposes every pool, and leaves the street root with no children. From the release bound outward no stream step runs, so from R 2200 the main pass's calls, triangles, geometries and scene objects equal those with the street view off. Detail returns only once the radius is back inside the band's own lower bound (`/tiers/hysteresis`). A forge replaces `W` and the scene; the stream treats a new `W` as a release and starts empty.
 
-A settlement rebuild replaces `s.meshHi` with a new mesh, one settlement per 700 ms, from `W.rebuildQueue`. A ground
-quad or detail piece stores the `s.meshHi` object it saw for every settlement it touches (a settlement whose centre lies
-within 2 s.R of it), and a detail piece also stores `W.roadsMesh`.
+### A town rebuilt
 
-- When a recorded `meshHi` is no longer that settlement's `s.meshHi`, the walls have changed. A ground quad stays drawn
-  and is queued again at its normal place; a detail piece is disposed that frame (its doors would no longer match the
-  walls) and queued at the head.
-- When only `W.roadsMesh` is replaced (a new lane), the piece is queued and its old mesh is drawn until the new one is
-  ready.
-- While a settlement only waits in `W.rebuildQueue`, its old walls are still drawn and the old detail still matches.
+A settlement's high mesh is replaced whole when it leaves `W.rebuildQueue`. Each entry remembers the `meshHi` object of each settlement its bounds touch; at the touch step, an entry whose remembered `meshHi` is no longer the settlement's current one is stale: it is evicted (pins do not hold for a stale entry; its parent or the coarse world covers it) and its quad, still wanted, re-enters the queue. The stream reads `s.meshHi` and never writes it.
 
-The street reads `W.rebuildQueue`, `s.meshHi` and `W.roadsMesh` only. It never appends to `meshHi`, never writes the
-queue and never forces a rebuild.
+### Hidden tab and lost context
 
-```
-index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);
-index.html :: if(W.rebuildQueue && W.rebuildQueue.size && nowMs - (W.lastRebuildMs||0) > 700){
-index.html :: W.roadsMesh = mesh;
-```
+The sim's frame loop parks while the tab is hidden or the GL context is lost, and `tick` is not called, so the queue makes no step and builds nothing until frames resume. On a restored context three re-uploads geometry from the CPU-side arrays, so the stream keeps every resident entry's arrays (it never frees them after upload) and nothing is regenerated. An entry found without its arrays is evicted and built again from its key, which gives identical arrays. The world and the sim are never regenerated.
 
-### 3.8 Flush and context loss
+### The counts it keeps
 
-The cache is emptied in one frame, before render, when the street row is off, when `CAM.radius >= 2200` (far quiet), or
-when the world object differs from the one the cache was built for (a forge). Emptying detaches and disposes every
-quad, piece and pool and clears the `Map`; afterwards the scene holds nothing street-made, so a far view, or a view with
-the street off, draws exactly as today. Between R 805 and 2200 nothing is wanted; resident entries stay cached and
-detached.
+Each frame the stream records four integers for the street's stats: quads started or continued this frame (`jobs`), triangles built this frame (`built`), resident triangles and resident bytes. They are exact counts, a pure function of seed, sim day, camera state and class, and they are the values the per-view caps in `/caps` bound (`quads_per_frame <= max_jobs_frame`, `built_tris_per_frame <= tri_cap_frame`, `resident_tris <= /stream/resident_tris`).
 
-The step does not run while the loop is parked. On `webglcontextrestored` three re-uploads CPU-side geometry and
-instance buffers itself, as for the sim's own meshes, so the cache is kept; because every piece is a pure function of
-its keys, a flush followed by a refill is always a correct fallback. The world and the sim are never regenerated.
+### Device classes
 
-```
-index.html :: cv.addEventListener('webglcontextrestored', () => {
-```
+The classes are the sim's device classes as it chooses them once, before the GL context exists: `?dc=desktop`, `?dc=tablet` or `?dc=phone` forces a class; otherwise a coarse pointer with the window's short side at most 600 CSS px chooses phone, and anything else desktop. Tablet is never chosen on its own and takes desktop settings. Host hints (device memory at most 2, at most 4 cores) only lower a phone's starting ladder rung; they never change the class. A device class is not a radius tier.
 
-### 3.9 The street rung
+Rule of the classes: delay, never drop. A class scales how much is drawn and how far (instance fraction, draw distance, weather step, per-frame build caps); it never removes a street class and never touches `W.rng`, the seed or the sim. The per-frame caps are a function of the class only, never of `degradeStep` or the ladder, so the counts of a class are reproducible.
 
-The street sheds its own pace before the sim's ladder holds shadows off (step 3). It reads `degradeStep` and never
-writes it, `LAD` or `DEV`:
-
-- `degradeStep >= 1`: `J = ceil(max_jobs_frame / 2)` and `T = tri_cap_frame / 2`; on the phone that is one 8000-triangle
-  job per frame.
-- `degradeStep >= 2`: `tris_budget` is scaled by 0.75, so fewer leaves are admitted.
-
-The rung scales pace and count only; it never removes a class and never changes a piece's content.
-
-```
-index.html :: if(W && W.terrainMesh) W.terrainMesh.castShadow = degradeStep < 2;
-index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;
-```
-
-### 3.10 Counters
-
-Each step publishes plain integers for the frame: `quads_per_frame` (jobs started), `built_tris_per_frame`,
-`resident_tris`, `resident_bytes`, `evicted`, `queue_len` and `drawn_quads` (leaves drawn), and a digest of the pending
-order followed by the LRU key order. Once the queue is empty, the drawn set is a pure function of camera pose, CSS
-viewport size, device class and the sim state read; it does not depend on frame rate or on the path the camera took.
-
-## 4. Device classes (`/device_classes`)
-
-The classes are the sim's `DEVICE` classes, chosen once before the renderer exists and fixed for the session: `?dc=`
-forces a class; otherwise a coarse pointer with a short side of at most 600 CSS px is a phone and everything else is
-desktop. Tablet is reachable only through `?dc=tablet` and takes desktop settings. A class scales pace, counts and
-distance only; it never changes the seed, a key, a piece's content or any sim state, and the fingerprint and the
-street-off view are identical under `?dc=desktop`, `?dc=tablet` and `?dc=phone`.
-
-```
-index.html :: function chooseDevice(){
-index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');
-index.html :: // Presentation only: never the seed, the seeded streams or instance counts. Tablet takes desktop settings.
-index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);
-index.html :: const frameCapFor = (cls, step) => cls === 'phone' ? (step > 3 ? 20 : 30) : 0;
-index.html :: const shadowRes = DEVICE.phone ? 1024 : 2048;
-```
-
-| key | desktop | tablet | phone |
+| field | desktop | tablet | phone |
 |---|---|---|---|
-| inputs | `?dc=desktop`, or auto when not a phone | `?dc=tablet` only | `?dc=phone`, or auto: coarse pointer and short side <= 600 CSS px |
-| pixel_ratio | 2 | 2 | 1.6 |
+| pixel_ratio (class ceiling; any ladder step at or past 1 gives 1) | 2 | 2 | 1.6 |
 | max_jobs_frame | 6 (= `/stream`) | 6 | 3 |
-| tri_cap_frame | 48000 (= `/stream`) | 48000 | 24000 |
-| resident_bytes | 96000000 | 96000000 | 48000000 |
-| calls_cap (street-added draw calls per frame) | 30 | 30 | 16 |
-| tris_cap (street-added triangles per frame) | 300000 | 300000 | 150000 |
+| tri_cap_frame | 24000 (= `/stream`) | 24000 | 12000 (half) |
+| resident_bytes | 96000000 | 96000000 | 96000000 |
+| calls_cap (draw calls the street adds to the main pass) | 24 | 24 | 24 |
+| tris_cap (triangles the street adds to the main pass) | 300000 | 300000 | 150000 |
 | ladder_floor_fps | 42 | 42 | 27 |
 | ladder_floor_step | 0 | 0 | 2 |
 | instance_frac | 1 | 1 | 0.5 |
 | draw_dist_frac | 1 | 1 | 0.7 |
-| weather_step | 1 | 1 | 0.5 |
+| weather_step (default step of the weather row) | 1 | 1 | 0.5 |
 
-- **Pixel ratio** is the class ceiling of the sim's pure `pixelRatioFor`; the live value is
-  `min(devicePixelRatio, ceiling)`, 1.6 at widths up to 760 CSS px, and 1 at any degradeStep >= 1. Tier choice uses CSS
-  pixels, so the ratio never moves a quad.
-- **Phone frame cap.** The phone draws at a 30 fps cap, so its pieces fill at 3 jobs x 30 frames = 90 jobs a second
-  against desktop's 360. That is delay, never loss: the settled drawn set holds the same pieces, and only the number of
-  leaves admitted differs.
-- **Resident bytes.** Every class sits under the 100000000-byte phone ceiling: desktop 480000 x 156 = 74880000 bytes of
-  built geometry, leaving 21120000 for pool slots; phone 240000 x 156 = 37440000, leaving 10560000.
-- **Floors.** `ladder_floor_fps` is the device-run floor (a median at or above it is the evidence) and
-  `ladder_floor_step` the deepest degradeStep that run may reach. The sim's ladder steps the phone down below 28 fps;
-  that stays, one fps above the phone floor of 27, so it sheds load before the floor is crossed. The phone's floor step 2
-  allows pixel ratio 1 and terrain casting off and keeps the sun's shadows; the street rung acts at steps 1 and 2.
-  These values stand until the owner's device runs settle them.
+Notes on the values.
+
+- `resident_bytes`: the phone ceiling is the one byte cap for every class (SM8: each class stays at or under it). It is 96 MB, under the 100 MB phone proposal, and it covers the full `resident_tris` of 480000 at about 156 bytes a triangle plus pools. A phone reaches far less of it in practice, since its draw distance is 0.7 of the desktop's and its pools hold half.
+- `calls_cap` and `tris_cap` are what the street may add over the street-off count of the same view in its nearest tiers (T0, T1). At T2 the per-view allowance in `/caps` (+16 calls, +200000 triangles) is tighter and binds; from R 2200 the street adds nothing. The phone keeps the full call allowance because a class draws every street class (delay, never drop); its triangle allowance is half, from half the instances and 0.7 of the reach.
+- `ladder_floor_fps` and `ladder_floor_step` are the floors a class must hold on a real device: desktop at least 42 fps with `degradeStep` 0 over a 60 s descent; phone a median of at least 27 fps at its 30 fps frame cap over a 5-minute descent and idle, with `degradeStep` never past 2. The sim's ladder itself steps a phone down below 28 fps and a desktop below 42; the floors here do not change it.
+- Phone counts are taken at a 390x664 viewport, pixel ratio 1.6, with `?dc=phone`; desktop counts at the desktop viewport with `?dc=desktop`. Counts under `?dc=desktop` and `?dc=phone` leave the simDays(400) fingerprint and the street-off identity unchanged.
+- All class values are proposals until the owner's real-device runs settle them (the desktop run for the desktop flip, the real-phone run for the phone flip, filed separately); `max_jobs_frame` 6 and 3 and the half triangle cap are fixed by ST9 and ST8 and do not move.
+
+### Code locations
 
 ```
+index.html :: const _frust = new THREE.Frustum(), _pm = new THREE.Matrix4();
+index.html :: _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+index.html :: for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);
+index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }
+index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);
+index.html :: W.rebuildQueue.delete(s);
+index.html :: g.setAttribute('aAut', new THREE.Float32BufferAttribute(gb.a, 3));
+index.html :: g.computeVertexNormals();
+index.html :: function disposeScene(){
+index.html :: updateLOD();
+index.html :: renderer.render(scene, camera);
+index.html :: if(glxIdle()){ GLX.parked = true; return; }
+index.html :: function glxIdle(){ return document.hidden || GLX.lost; }
+index.html :: cv.addEventListener('webglcontextrestored', () => {
+index.html :: let DEVICE = null;
+index.html :: // Presentation only: never the seed, the seeded streams or instance counts. Tablet takes desktop settings.
+index.html :: const q = new URLSearchParams(location.search).get('dc');
+index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');
+index.html :: const rung = !forced && cls === 'phone' && (mem > 0 && mem <= 2 || cores > 0 && cores <= 4) ? 1 : 0;
+index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);
 index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};
-index.html :: if(fps < (LADDER.floor[cls] || 42) && L.step < (LADDER.top[cls] || 3)){
-index.html :: async deviceReport(o){
+index.html :: const frameCapFor = (cls, step) => cls === 'phone' ? (step > 3 ? 20 : 30) : 0;
+index.html :: if(cap && nowMs - DEV.drawn < 1000/cap - 4) return;
 ```
 
-**Evidence of speed.** Counts are deterministic integers taken for every class under the counting clock (60 frames a
-second of virtual time, degradeStep 0): calls, triangles, geometries, quads and triangles built per frame, and resident
-triangles; never wall-clock times. The phone class is counted at 390x664 with pixel ratio 1.6, forced with `?dc=phone`.
-The tablet class is counted at the desktop frame, 1280x720 at device scale factor 1, forced with `?dc=tablet`; it takes
-desktop settings, so its figures are held to the desktop rows of `/caps`.
-The street default flips on desktops only after the owner's desktop descent shows fps >= 42 with degradeStep 0 over
-60 s (`tools/street-probe.js --device`, filed as `docs/street/device/<date>.json`). The phone flip needs a separate
-run on a real phone: `ANNALS.deviceReport()` over a 5-minute descent and idle, median fps >= 27 at the 30 fps cap,
-degradeStep never past 2, in the same file shape, filed as `docs/street/device-phone/<date>.json` and never under
-`docs/street/device/`. The owner may flip desktops first.
+Rules of this part: SS-17 to SS-34 (full text under "Rules").
 
-## 5. Facades, marble and the landmark (`/facades`)
+## 3. Near facades, street surface and ground (`/facades`, `/surface`, `/ground`)
 
-| class | what it draws | row | key |
+Date: 2026-12-30. Owns `/facades`, `/surface` and `/ground`.
+
+Three layers bring the last 150 m of a descent to life: detail on the house fronts, wear and stonework on the streets, and a fine ground sheet between them. All three are presentation only. They read the world and write nothing back. Quad tiling, refinement, the build queue, fades and culling belong to the streaming rules; this section says what a quad job builds.
+
+### What a quad job yields
+
+| mesh | material | holds | bands |
 |---|---|---|---|
-| `facade_detail` | jambs, lintels, planks, sills, shutters, plinths, wall courses | T1 (in 150, out 172) | `st:facade_detail:b.xz:0` |
-| `marble_facade` | marble-pale wall skin and trim, Epēshu only | T1 | `st:marble_facade:b.xz:0` |
-| `landmark_facade` | the Blue Temple of Thobrauk, Epēshu only | T2 (in 700, out 805) | none (no chance) |
+| solid | the quad's own instance of the street fade material (the world patch chained with the dither, program key `annals-street-fade`) | ground sheet; facade detail, marble skin and thresholds | sheet T0..T2, the rest T0..T1 |
+| surface | a second instance of the street fade material with polygon offset -5, -5 | ruts, kerbs, market paving | T0..T1 |
 
-Nothing here exists with the street row off. All of it is presentation inside the STREET block.
+Both are merged, non-indexed triangle soups built with the sim's own builder, with the same attributes (position, color, aGlow, aAut) and outward winding, so season, snow, wet and lamp-glow shading work unchanged. Empty meshes are not created. Each mesh carries its own bounding sphere for culling. Nothing here is instanced; if a pooled InstancedMesh on MAT.world is ever added for these pieces, every slot carries instanceColor. The landmark is one further mesh, built once per world.
 
-### 5.1 Capturing the walls that are really drawn
+### Capturing the variant
 
-The settlement mesh picks a cached archetype variant for each building at every rebuild and does not store it. Detail
-must therefore take the variant at the moment it is appended. Two hook lines do this (part 22): H01, directly below the
-head of `buildSettlementMeshes`, opens a fresh capture map for the settlement and marks its near pieces stale; H02
-replaces the variant pick with the same statement followed by `STREET.capture(s, b, v)`, which stores
-`{x, z, t, tier, ry, sc, dims, gb}` under `b.xz` (`Math.round(b.x)+','+Math.round(b.z)`) in that settlement's map (a
-`WeakMap` keyed by the settlement record). The base height is recomputed in the block as `buildingGroundY(b.x, b.z)`,
-a pure read of `hAt`. The capture draws no chance, writes no field of `b`, `v` or `W`, and runs whether or not the street
-view is on, so turning the row on later needs no rebuild. Street code never calls `archVariant` or `buildArch`. A record
-with no capture yet (grown since the last rebuild) gets no detail until its settlement is rebuilt.
+A building record does not store which of the four cached variants stands on it, and each rebuild of a settlement picks again. Detail that must meet the walls therefore takes the variant at the moment it is appended:
 
-```
 index.html :: const v = archVariant(b.t, b.tier, rng);
-index.html :: const gy = buildingGroundY(b.x, b.z);
-index.html :: return mn + 0.06;
-index.html :: const key = t*10+tier;
-```
 
-Local geometry is authored in the variant's own frame and placed with `gbAppend(piece, local, b.x, gy, b.z, b.ry, b.sc)`,
-the same transform the wall takes.
+One hook line directly after it calls `STREET.capture(s, b, v)`. The block keeps, for each settlement, a Map from the building's stable id `b.xz` (its x and z rounded to whole metres) to `{t, tier, ry, sc, v}`, where `v` is the variant record `{gb, dims}`; the hook at the top of the settlement build (`STREET.rebuilt(s)`) starts a fresh map for that settlement. The call draws no random number and changes nothing in the sim, and it runs whether the street view is on or off, so the map is current when the view is switched on. A building with no entry gets no facade.
 
-```
-index.html :: function gbAppend(dst, src, x, y, z, ry, s){
-```
+A quad is stale once its settlement is queued for rebuild:
 
-### 5.2 Facade detail
+index.html :: const s = W.rebuildQueue.values().next().value;
 
-**Which buildings.** Every captured record except WALL, TOWER and GRANARY whose variant holds a door or window quad, in
-every admitted detail piece.
+Its old facades still match the old walls while the settlement waits. As soon as `s.meshHi` is a different object they are hidden, and the quad is queued again. Replaced and evicted geometries are disposed.
 
-**Finding the openings.** `buildArch` returns only `{gb, dims}`, but doors and windows are the only quads in the
-unjittered `PAL.door` and `PAL.window` colours. Scan `v.gb.c` in runs of six vertices; each run of an exact match is one
-opening. Take its box from `v.gb.p` and its outward face from the triangle normal. Cache the result per variant.
+### Reading a variant
 
-```
+`dims` gives only `sx`, `sz`, `h` and `col`; wall height and openings are read from the variant's vertices. The layouts below follow from the order of pushes here:
+
 index.html :: function buildArch(t, tier, rng){
-index.html :: door: 0x4a3826, window: 0x2f2b26,
 index.html :: function addDoor(gb, x, wallZ, hgt){
 index.html :: function gbWindow(gb, x, y, z, w, h, nx, nz, glowPhase){
-```
+index.html :: door: 0x4a3826, window: 0x2f2b26,
 
-**Wall box.** The first 30 vertices of `v.gb` are the first box appended: they give the wall footprint (centred on
-z = 1.4 for the temple-tower) and the wall height `wh`. The first vertex colour is the wall base colour.
+- Body box: the first 30 vertices (four sides and a top). Its extents give the wall planes and the wall height `wh`. GRANARY: vertices 120..149, after its four posts. KEEP: 0..29 and 30..59. TAVERN at tier 2 or 3: 0..29 and the upper storey 30..59. TEMPLE: the nave 0..29 and the tower 60..89.
+- Openings: every six-vertex run whose colour equals `hexRGB(PAL.door)` or `hexRGB(PAL.window)` exactly. Neither colour is jittered, so the match is exact. Each run gives a rectangle and the axis it faces.
+- Gable ends: triangles lying in an end plane of any body box with every y at or above that box's top (the TEMPLE's are on its nave, a tavern's on its upper storey). Hip roofs have none.
+- WALL and TOWER are skipped. Any other archetype is handled by the rules above.
 
-**Elements** (metres, in the variant's frame; "proud" is the depth out from the wall). Boxes have no underside.
+Detail is generated in the variant's local frame and placed with the same transform as the walls (`b.x`, ground height `gy`, `b.z`, `b.ry`, `b.sc`), so it sits flush:
 
-| element | size and place |
+index.html :: function gbAppend(dst, src, x, y, z, ry, s){
+index.html :: function buildingGroundY(x,z){
+
+### Facade detail (every settlement, T0..T1)
+
+Key `st:facade_detail:b.xz:day` with day 0 and `b.xz = Math.round(b.x)+','+Math.round(b.z)`. A fresh stream is made from the key each time, and values are drawn in one fixed order: door style, shutter state, shutter dye, stone tone, corner-stone count, beam ends.
+
+index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
+
+Every piece stands 0.06 m or more off the wall, in front of the baked doors and windows (0.04 and 0.045 m) and clear of the opening rectangles, so lit windows stay visible.
+
+| building tier | pieces |
 |---|---|
-| door jambs | two, 0.12 wide, 0.10 proud, floor to door top |
-| door lintel | door width + 0.4 wide, 0.18 high, 0.14 proud, at door top |
-| plank lines (T0 only) | 3 or 4 flat strips 0.03 wide, 0.05 out from the wall, `PAL.door` x 0.75 |
-| window sill | window width + 0.2, 0.08 high, 0.12 proud |
-| window lintel | window width + 0.2, 0.10 high, 0.08 proud |
-| shutter (T0 only) | flat leaf 0.30 wide, window height, 0.06 out, beside the window; chance 0.33 x instance_frac |
-| plinth | 0 to 0.35 high, 0.05 proud, wall base x 0.80 |
-| eaves course (building tiers 2, 3) | at wh - 0.14, 0.12 high, 0.05 proud |
-| door-head course (building tier 3) | at door top + 0.18, 0.12 high, 0.05 proud |
-| withy bands (building tier 1) | at 0.9 and 1.7, 0.08 high, 0.03 proud, `PAL.wattle` x 0.80 |
+| 1, wattle | corner posts, timber lintel over each opening, field-stone plinth, plank door or hide hanging |
+| 2, plaster | darkened plaster plinth, timber lintel and sill, plank shutters dyed from PAL.canopyA, beam ends under the long eaves |
+| 3, stone | dressed-stone lintel, sill and jambs, corner stones, two course lines, bronze-bound plank door, stone plinth |
 
-A plinth or course is a front face and a top face per segment, cut wherever a door or window of that face overlaps its
-height, with 0.10 clearance. Trim colour is `PAL.timber` at building tiers 1 and 2 and `PAL.stoneWall2` x 1.08 at tier 3.
+Lintels and sills are three quads (front, top, underside); jambs and shutter leaves one quad each; a door set about 22 triangles.
 
-**The T0 level.** A T0 piece (70.3125 m) carries the content of its quarter of the parent T1 piece, read from the same
-records (the buildings by `b.xz`, the street ground from the parent's record, part 6), with finer ground sampling and
-nothing else. It adds, removes and recolours nothing, so a swap between the levels is instant. The elements marked T0
-only (plank lines and shutters) and the kerb joints of part 6 are not quad content: they lie in the piece's fine mesh
-(5.5), which follows the T0 presence row (in 40, out 46) whatever the quad level, and eases in over `/fade/ms` when
-the row arrives.
+The plinth hides the line where ground meets wall. Wall bases are often a little below the drawn ground, so its top stands `clamp(g - gy, 0, 0.8) + 0.35` above the base, where `g = max(hAt, drawn terrain height)` at the wall's midpoint; its foot is at -0.2.
 
-**Draws.** Eight values per building, in this order: d0 plank count (below 0.5 three, else four), d1 shutter side, d2 to
-d7 the shutter chance for window index mod 6. Values are cached per key; a rebuild may pick another variant, and the
-choices stay with the plot.
+GRANARY stands on posts and has no openings: it gets no plinth, corner posts or door set, only course lines and corner stones at tier 3.
 
-### 5.3 Marble
+A building stays within 360 triangles. Over that, pieces drop in this order: shutters, beam ends, corner stones, course lines, sills. A capital of about 390 houses and halls then costs near 70,000 triangles when all of it is refined.
 
-**Which houses.** Epēshu is the settlement whose `templeName` is the Blue Temple of Thobrauk; its footprint is its own
-`s.buildings`. Every building-tier-3 record there turns marble-pale, except WALL, TOWER, KEEP and GRANARY. Other
-settlements are unchanged, and the capital wall keeps its present pale tint.
+### Marble-pale houses (Epēshu only, T0..T1)
 
-```
-index.html :: if(d.templeName) s.templeName = d.templeName; if(d.cityLabels) s.cityLabels = d.cityLabels;
-index.html :: templeName:'the Blue Temple of Thobrauk',
-index.html :: const cw = wallColFor(tier, rng), cr = roofColFor(tier, rng);
-```
+A building is marble-pale when all of these hold: `W.seed` is `epeshu`; `b.tier` is 3; it is not a WALL or TOWER piece; it lies within `s.R` (265 m today) of the centre of the settlement named Epēshu. The wall circuit plays no part.
 
-**Palette.** The sim has no marble colour. Use marble `#e6e4de`, second tone `#d9d8d3`, trim `#f2f0ea`: cooler and clearly
-paler than plaster and both wall stones. These stand until the owner's glance (part 26).
+index.html :: {name:'Epēshu', kind:'capital'
 
-**Skin.** The wall is not rebuilt. Copy each triangle of `v.gb` that is upright (face normal |ny| < 0.1) and whose colour
-is wall base x f, each channel within 1e-6, with f one of 1, 0.95, 0.97, 0.91 (box faces); 0.96, 0.864 (gable ends);
-0.94, 0.893, 0.9118, 0.8554, 0.846 (temple-tower upper work). Push the copy 0.02 m along its normal and colour it
-marble x jitter x f. This takes in walls, gables, the temple-tower shaft and the stone lower storey of a tavern; roofs,
-timber, plaster upper storeys and chimneys do not match. A smithy's marble is further multiplied by 0.8 for its soot.
-Door and window quads sit 0.04 and 0.045 out, so they stay in front of the skin and no holes are cut.
+The stone is a skin in the near mesh: one quad over each body wall and one triangle over each gable end, 0.02 m outward, so doors, windows and timbers stay in front. Key `st:marble_facade:b.xz:day`, day 0: one of three tones (0xdcd7ca, 0xd3cfc4, 0xe4ddcd) with a jitter of 0.02; course lines 0xbfbbb1; a smithy takes its tone at 0.85 to keep its soot. On these buildings the stone frames of facade detail use the same tones. At most 24 triangles a building.
 
-Jambs, lintels, sills and courses of a marble house take the trim colour; its plinth takes the second tone. Draws: m0
-(below 0.6 first tone, else second), m1 jitter 1 +/- 0.03.
+The shared variant cache, the tier palette and the far meshes are untouched, so other cities keep their colours and the sim's draws do not shift:
 
-The marble exists only in the near mesh. It never passes through `wallColFor` or the shared variant cache, and `meshHi`
-colours are never rewritten.
+index.html :: const key = t*10+tier;
+index.html :: function wallColFor(tier, rng){
 
-### 5.4 The Blue Temple of Thobrauk
+The capital's wall runs are already tinted marble-pale by the sim; nothing is added to them:
 
-The one landmark facade. The Wood Quay label point lies over open sea, and the sim's generic temple-tower stands inland
-and is left where it is. The temple is new geometry on the water at the quay's northern edge.
+index.html :: const base = tier>=3 ? shade(hexRGB(PAL.wallStone), 1.18) : hexRGB(PAL.wallStone);
 
-```
-index.html :: {name:'Wood Quay', dx:-95, dz:-150},
+### The Blue Temple of Thobrauk (seed epeshu, T0..T2)
+
+The one landmark facade. Its name is already on the map record:
+
+index.html :: templeName:'the Blue Temple of Thobrauk'
+index.html :: {name:'Wood Quay', dx:-95, dz:-150
+
+The Wood Quay label point stands over open water, with dry ground only in a small knob to its east, and there is no dry site to its north. The temple therefore rests on a built quay platform of timber piles and stone deck at the quay's northern edge. The platform is masonry and timber; the heightfield is not touched.
+
+- Centre: Epēshu centre + (-95, -166) m, 16 m north of the label. The long axis bears 20 degrees east of north (`ry = -0.349066`). Local `u` runs east and `v` north after that turn.
+- Deck: 22 x 22 m, 0.6 thick, top at `SEA_Y + 2.2`. Piles: a 5 x 5 grid at 5.25 m, 0.5 m square, down to `hAt - 0.5`.
+- Parapet: 1.1 m high, 0.5 thick, open 4 m on the west for sea steps and 3 m on the east for the gangway.
+- Hall, L-shaped: long arm `u` 2..8, `v` -8..8, walls 6.0 m, gable roof rising 2.0; short arm `u` -4..2, `v` 3.5..8, walls 5.0 m, roof rising 1.4. The court opens south-west to the water.
+- A round altar drum (radius 1.1, height 1.0) at `u` -0.8, `v` 1.2, in the angle of the L.
+- Marble-pale walls (0xdcd7ca), a 0.7 m band of blue glazed brick (0x2f5d8c) under the eaves, blue-glazed roofs (0x375a7e), a door on the long arm facing the court, slit windows that glow at night.
+- Gangway: 2.4 m planks from `u` 11 eastward in 1 m steps until `hAt` reaches the deck height, on posts every 4 m; on the present ground it lands at about `u` 20, by the lane on the knob. If no step reaches it within `u` 40, no gangway is built.
+
 index.html :: const SEA_Y = 0;
-index.html :: W.waterMask = new Uint8Array(N*N);
-index.html :: function hAt(x,z){
-```
+index.html :: function gbBoxRot(gb, ax, az, bx, bz, y0, h, w, colSide, colTop){
 
-**Site.** Centre x = `s.x + quay.dx`, z = `s.z + quay.dz - 30` (north is -z). Floor height = the greater of `SEA_Y + 1.6`
-and 0.1 above the highest `hAt` of a 5 by 5 spread over the precinct. A stone footing runs from the floor down to 0.5
-below the lowest of those heights. No chance and no building list enter the placement, so it never moves as the city
-grows. The site stands until the owner's glance (part 26).
+It takes no random draw: design, colours and lamp phases are constants. At most 900 triangles, casting and receiving shadow. It belongs to the street row and is shown in T0..T2. The sim's own temple piece stays where generation put it, inland; moving it would change the seeded world.
 
-**Form** (local metres from the precinct centre at floor height; +z south):
+### Street surface (T0..T1)
 
-- Precinct 24 x 24, floor pale green `#b9c8a2`; parapet 1.1 high and 0.5 thick, open on the south side from x 8.5 to 11.5.
-- Hall, L-shaped. Long wing: centre (-4, -1), 5 wide, 18 deep, walls 6, gable rise 2.6, ridge north-south. Short arm:
-  centre (2, 5.5), 7 wide, 5 deep, walls 5, gable rise 2.2, ridge east-west. The angle opens north-east.
-- A round stone drum in the angle: centre (2, -2), radius 1.6, height 1.2, 9 sides.
-- Four columns, radius 0.28, height 4, at (-0.9, -6), (-0.9, -2), (0.5, 2.3), (3.5, 2.3).
-- A lintelled double door 2.2 x 2.8 on the south face of the short arm.
-- Window slits 0.45 x 1.5, five on the west wall of the long wing and three on its east, in `PAL.window` with glow phase
-  0.7, so the shared shader lights them at night.
-- Walls `#e6e4de`, trim `#f2f0ea`, roofs deep blue `#2f5d8c`, ridges `#244a73`, footing `PAL.stoneWall2`.
-- Plank causeway 2.4 wide in `PAL.timber` on posts: from local (10, 12) walk south-east in 2 m steps, at most 80 m, to the
-  first point with `waterMask` 0 and `hAt` of at least 0.6; the planks slope from the floor to 0.3 above that point. If
-  none is found, there is no causeway.
+Key `st:street_ground:quad.id:day`, day 0. Streets and ways are already drawn as ribbons lifted above `hAt`; surface pieces are laid on the very same triangles. The quad job runs the ribbon builder into a scratch builder and reads the result (18 vertices per stretch: left edge, middle, right edge):
 
-One mesh, at most 1200 triangles, casting and receiving shadow, drawn while the T2 row is on.
-
-### 5.5 Detail pieces and the detail disc
-
-- **Detail piece.** A T1-level quad of the street quadtree: a square of side 140.625 m (9000 / 64) on the grid aligned to
-  the world square, id its six-step quadtree path. Facade and surface detail exist only on detail pieces, on their T0
-  quarters and in their fine meshes.
-- **Which pieces.** While the T1 row is on, every piece meeting the disc of radius `draw_dist_frac * (1.5R + 30)` round
-  `CAM.focus` is wanted, nearest first. Pieces count among the stream's leaves (part 3.3): at most
-  `floor(calls_budget / 2)` leaves together with the ground quads (15 on the desktop class), attached nearest first
-  while the leaves' drawn triangles stay within `floor(2 * tris_budget / 3)` (200000 on the desktop class). Farther
-  wanted pieces wait, coarse.
-- **One mesh per piece.** Trodden band, facade detail, marble skin and street ground merge into one `gbToGeometry` mesh,
-  so a piece is one draw call. It receives shadow and casts none; its `visible` comes from the piece sphere.
-- **Fine mesh.** The T0-only elements of a piece (the plank lines and shutters of its buildings, the joints of its
-  kerbs) form a second mesh of the piece, its fine mesh, id the piece id followed by `f`. It is wanted only while the
-  T0 row is on and the piece or its T0 quarters are drawn, whatever the quad level under the eye. It is built in jobs
-  of at most 8000 triangles from the records the piece reads (no new key and no new draw), queued as level T0, held in
-  the LRU beside its piece and evicted with it, and counted as one leaf toward the bounds of part 3.3. It holds at most
-  24000 triangles, dropping its last items in draw order past that, takes the street detail material, receives shadow
-  and casts none. It is its own fading group: it eases in over `/fade/ms` from the T0 row's arrival, or from the frame
-  it is first attached while the row is on, and is hidden the frame the row departs.
-- **Material.** The street detail material: vertex-colour Lambert with the world shader patch (snow, wetness, night) and
-  the street fade, `polygonOffset` factor -4, units -4 (the ribbon uses -3), under its own program cache key.
-- **Instancing.** None here. Any `InstancedMesh` that shares `MAT.world` carries `instanceColor` with every slot written
-  at creation.
-- **Limits.** 600 triangles per building, 90000 per piece; built in jobs of at most 8000 triangles, the mesh appearing
-  when the last job ends; staleness as in part 3.7; a new world empties every facade and surface cache.
-
-```
-index.html :: W.roadsMesh = mesh;
-index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);
-```
-
-**Device classes** change reach and grain only: the disc takes `draw_dist_frac`; kerb stones, paving flags and the
-shutter chance take `instance_frac`. No element is removed and the temple is the same everywhere.
-
-## 6. Street surface (`/surface`)
-
-`street_ground` lies on what the sim already draws: streets (lift 0.55, mid strip 0.60), roads outside settlements
-(lift 0.50) and bridge decks. It follows the T1 row, in every settlement of every seed.
-
-```
 index.html :: function ribbonInto(gb, ptsIn, w, ramp, yOff){
-index.html :: const pts = resample(ptsIn, 8);
 index.html :: s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));
 index.html :: const flush = ()=>{ if(run.length>1) ribbonInto(gb, run, rd.major?7.8:6.0, PAL.roadDirt, 0.50); run = []; };
-index.html :: if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){ skip=true; break; }
-index.html :: gbBoxRot(gb, ex.x, ex.z, ey.x, ey.z, deckY-0.7, 0.7, 5.8, stone, shade(stone,1.08));
+
+Ways between towns are cut into runs exactly as the sim cuts them (bridge points and the inner part of each settlement left out):
+
+index.html :: for(const s of W.settlements){ if(dist2d(p.x,p.z,s.x,s.z) < s.R*0.86){ skip=true; break; } }
+
+The ribbons draw with a depth offset of -3; a lift of a few centimetres alone would lose to it at a grazing view. Surface pieces use one street-owned material with vertex colours, patched like the world material, with offset factor and units of -5. If a reforge disposes it, it is made again.
+
 index.html :: MAT.road  = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide,
-```
+index.html :: polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3}));
+index.html :: if(o.material && o.material !== MAT.world && o.material !== MAT.road) mats.add(o.material);
 
-**Segments.** Resample each polyline every 8 m as `ribbonInto` does; roads break into the same runs as `buildRoads` (no
-bridge points, nothing within 0.86 s.R of a settlement). A segment belongs to the piece that holds its midpoint. Segments
-over river, lake or sea cells get no detail; bridge decks take their own ruts at deck height.
+| piece | where | shape |
+|---|---|---|
+| ruts | every street and way ribbon | two strips 0.22 m wide at 0.75 m either side of the centreline, 0.02 m above the ribbon, its colour at 0.72 |
+| kerbs | capital and town streets 4.2 m wide or more | stone 0.24 m wide and 0.12 m high, top and two sides, centred 0.12 m inside each edge |
+| thresholds | every door with facade detail | a slab 1.4 x 0.45 m, top at `min(max(g, gy), gy + 0.4) + 0.08`; goes in the solid mesh |
+| market paving | the reserved square: capital radius 26 m, towns 15 m | flags 1.6 x 1.1 m with 0.06 m joints, corners at `hAt + 0.62`, PAL.roadCobble tones |
 
-**Ruts.** Two strips 0.18 wide at 0.75 m either side of the centreline, in 2 m lengths, each length left out with chance
-0.25. Colour is the low tone of the ribbon's ramp x 0.70. Ruts run on streets, roads and bridge decks, so a bridge far
-from any town still has its ground.
+index.html :: place(s.x, s.z, s.kind==='capital'?26:s.kind==='town'?15:7); // reserve the square
 
-**Kerbs** (streets only). Capital: stones 0.22 wide, top 0.12 above the ribbon, `PAL.stoneWall2`. Town: 0.16 wide, top
-0.08, the low `PAL.rock` tone. Village: none, only beaten earth and ruts. Stones are 2 / instance_frac m long, laid end
-to end, with +/- 5 per cent tone, set just inside each edge of the ribbon. A stone whose centre is within half width plus
-0.1 m of another street of the same settlement is left out, which keeps junctions open. **Kerb joints** (T0 only, in the
-piece's fine mesh under the T0 row): at each stone end a strip 0.04 m wide over the stone's top and street-side face,
-0.005 m proud, the stone's own tone x 0.75.
+Villages keep trodden earth and have no flags. Nothing is laid on water cells or where `hAt` is below 0.2, nor on bridge spans. A kerb stretch whose midpoint lies on another ribbon or inside paving is left out, so junctions stay open. Fords and their stones are a class of their own and are not built here. A quad's surface mesh is rebuilt when the roads mesh is replaced:
 
-**Market paving.** In towns and capitals, square flags on a world-aligned grid, side 2 / sqrt(instance_frac) m with 0.06
-joints, wherever the cell centre is within 0.30 s.R of the centre. Capital: one of the two `PAL.roadCobble` tones by draw.
-Town: `PAL.roadDirt` x 1.10, six flags in ten laid by draw. Leave out wet cells, cells whose corner heights differ by
-more than 0.6 m, and cells under a street ribbon.
+index.html :: W.roadsMesh = mesh;
 
-```
-index.html :: // market ward: shops and taverns by the square, shop density decays outward
-```
+Tones: eight are drawn once per quad; a rut or kerb stretch takes tone `(round(mx) + 3*round(mz)) & 7` from its midpoint, so the choice does not depend on the order of streets. Paving draws one value per grid position of the quad in row-major order, laid or not.
 
-**Doorsteps.** For each door found in 5.2: a slab door width + 0.5 wide and 0.9 deep, from 0.2 below the building base
-up to 0.06 above the higher of the base and `hAt` in front of the door. Building bases sit at the lowest of five
-heights, so a door can be part buried; the step still shows above the ground. Colour `PAL.stoneWall`, or marble trim at
-an Epēshu marble house.
+### Sub-cell ground (near ground, T0..T2)
 
-**Draw order** per piece: street segments by settlement, street, segment; then road segments; then paving cells by z
-then x. Sixteen values per segment (eight rut lengths, eight kerb tones) and one per cell, drawn whether used or not,
-make one record under `st:street_ground:quad.id:0` with `quad.id` the detail piece's id, drawn in one pass from a fresh
-stream on a miss and cached. Every build reads that record, a segment's or cell's values by its index in the piece's
-draw order: a T0 quarter reads its parent's record and lays the same ruts, kerb tones and paving, and a rebuild over
-unchanged streets lays the same stones.
+The only height source is `hAt`, bilinear between the corners of the existing grid (nominally 11.72 m; samples are `W_SIZE/(N-1)`, 11.73 m, apart). Nothing is displaced, noised, carved or added as new relief. Beyond the world edge `hAt` merely repeats the edge value, so nothing is laid there.
 
-## 7. Ground heights (`/ground`)
+index.html :: function hAt(x,z){
+index.html :: const N = 768;                  // heightfield grid (CELL ≈ 11.72 m, unchanged)
 
-`/ground/rule` is `hAt`: street ground follows the existing height function `hAt` for its height, as set out below.
+The drawn terrain is a coarser mesh (576 vertices a side, 15.65 m) and can stand above or below `hAt` between its vertices:
 
-Every street-ground height comes from the existing heightfield: `hAt(x,z)`, the bilinear reading of the sim's 768 by
-768 grid corners (nominal 11.72 m apart; 11.73 m as computed, 9000/767). On a street, road or bridge ribbon the ground is
-the ribbon's own surface (the triangle covering the point, built from `hAt` at the points resampled every 8 m; on a
-bridge the deck height `br.y`) plus the layer's fixed lift; off the ribbons it is `hAt` plus the layer's fixed lift.
+index.html :: const RES = 576;
+index.html :: const geo = new THREE.PlaneGeometry(W_SIZE, W_SIZE, RES-1, RES-1);
 
-| layer | lift |
-|---|---|
-| trodden band | 0.01 m above the ribbon surface |
-| ruts | 0.02 m on a ribbon, 0.015 m on a bridge deck |
-| kerb tops | 0.12 m (capital) or 0.08 m (town) above the ribbon |
-| kerb joints | 0.005 m proud of the kerb top and street-side face |
-| market paving | 0.08 m above `hAt` |
-| doorstep tops | 0.06 m above the higher of the building base and `hAt` at the door |
+`meshY(x,z)` is that triangle interpolation of `hAt` at the terrain vertices. With `t = W_SIZE/(RES-1)`, take the cell and fractions `fx`, `fz`; corners `a` (i,j), `b` (i,j+1), `c` (i+1,j+1), `d` (i+1,j). If `fx + fz <= 1` the height is `a + (d-a)*fx + (b-a)*fz`, else `c + (b-c)*(1-fx) + (d-c)*(1-fz)`.
 
-A lift is a drawing choice, not height data. No noise, displacement, smoothing, height map or finer height grid is added
-anywhere; `W.H` is never written; the drawn terrain mesh (15.65 m cells) is neither read as a height source nor altered.
-No relief is invented: seed epeshu lies wholly inside the `EPESHU_HF` window [1060,1240]..[1860,2040] of the Epēshu
-height data, and a procedural seed, which has no such data, uses its own heightfield as it stands. Outside that window there is
-no height data and none is made up.
+The near ground sheet (class street_quad, key `st:street_quad:quad.id:day`, day 0):
 
-```
-index.html :: const N = 768;
-```
+1. Cut the quad into sub-cells 2.9335 m square, a quarter of the grid spacing and aligned to its corners.
+2. Lay a sub-cell only if it is dry, lies within 6 m of a building footprint (centre distance at most `max(sx,sz)*sc/2 + 6`) or of a ribbon edge, and `abs(meshY - hAt) <= 0.35` at all four corners. Elsewhere the terrain shows through as today.
+3. Corner height `max(hAt, meshY) + 0.08`. The sheet lies under the ribbons.
+4. Colour PAL.trample with a jitter of 0.04, one value per sub-cell in row-major order, drawn whether or not it is laid.
 
-Where the drawn terrain rises above a ribbon, the ribbon and its detail are both hidden there, as the ribbon is today;
-that is not repaired by adding height.
+index.html :: trample:     [0x9a8a62, 0xa4926c],
+index.html :: W.waterMask = new Uint8Array(N*N);   // 1 river, 2 lake, 3 sea
 
-## 8. Props (`/props`)
+Even if every sub-cell within the capital's 265 m were laid, the sheet would stay near 50,000 triangles. At nearness T2 the solid mesh is the sheet alone.
 
-The small repeated things of the street view: folk, ford stones, halt fittings, gate fittings, way bars and banners.
-Every one is instanced; all are presentation, read the sim and write only street-owned meshes.
+### Device classes
 
-**Pools.** One `InstancedMesh` per pool serves the whole world. Instance records (position, yaw, size, colour) are held
-by their owners: a settlement holds its folk; a gate its leaves, piers, lamps and watch; a crossing its ford stones; a
-halt site its fittings; a tidings entry its barrier or banners. Dropping an owner drops its records, and the pool is
-refilled from the live records, nearest the focus first, whenever that set changes.
+Phone, tablet and desktop build the same facades, surface and ground from the same keys. A class scales only the reach at which quads are refined and shown (`draw_dist_frac`); it removes no class of detail, and neither marble skin nor the landmark is thinned. After a lost graphics context the meshes are built again from the keys and the captured variants.
 
-| pool | class | shape | slots | triangles each, at most | day term | casts shadow |
-|---|---|---|---|---|---|---|
-| `folk` | `crowd` (also the gate watch) | legs, tunic, head, shoulder bundle: four boxes | 192 | 48 | floor(W.clock.day) | yes |
-| `ford_stone` | `ford_stones` | flat six-sided stone | 128 | 24 | 0 | no |
-| `halt_rail` | `caravan_halt` | tether rail on two posts | 48 | 36 | floor(W.clock.day) | yes |
-| `halt_jar` | `caravan_halt` | water jar | 160 | 32 | floor(W.clock.day) | yes |
-| `halt_bundle` | `caravan_halt` | roped bale | 96 | 24 | floor(W.clock.day) | yes |
-| `gate_leaf` | `town_gate` | plank leaf with two bands | 16 | 48 | none (no draw) | yes |
-| `gate_pier` | `town_gate` | stone gate pier with cap | 16 | 24 | none (no draw) | yes |
-| `gate_lamp` | `town_gate` | lamp bowl and flame | 16 | 24 | none (no draw) | no |
-| `way_bar` | `shut_way` | barred frame with waymark | 32 | 48 | none (no draw) | yes |
-| `levy_banner` | `muster_day` | pole and hanging cloth | 64 | 24 | none (no draw) | yes |
+### Known limits
 
-With every slot filled the ten pools hold 26048 triangles in 768 slots (76 bytes of matrix and colour per slot) and add
-at most ten draw calls and ten scene objects to the colour pass. The near caravan pools (part 10) follow the same rules.
+- Where the drawn terrain rises above a street ribbon, the ruts and kerbs are hidden with it. Curing that would need new relief, which is ruled out.
+- Marble skin ends at R 150; farther off, the houses wear their ordinary stone.
 
-**Geometry and material.** Each pool's base shape is built once with the sim's own box builder and turned into one
-geometry, origin at its foot. All pools but `gate_lamp` share one street material, made the way the world material is
-made, with the street fade and its own program cache key. `gate_lamp` takes an unlit material of its own, so it reads at
-the dark hour, when the sim's windows stay unlit. Every pool carries `instanceColor`, allocated at full capacity by
-writing every slot before `mesh.count` is lowered.
+## Rules
 
-```
+- **SS-35** Near facades are street-owned, render-only geometry: never appended into meshHi, never a change to a building record or to sim state. WALL and TOWER pieces get none. Every settlement gets the generic facade detail. (SB-11, SB-14, SB-23)
+- **SS-36** The facade reads the variant that built the walls, handed to the block at append time. Street code never calls archVariant or buildArch with a W.rng stream. (SB-11, SB-13)
+- **SS-37** A quad whose settlement enters W.rebuildQueue is stale; its facades are not drawn against a different meshHi; evicted or replaced meshes are disposed. (SB-11, SB-08)
+- **SS-38** Every choice of facade, marble tone, surface tone and ground colour comes from the class key with day 0, in a fixed draw order, so a rebuild gives identical geometry. (SB-12, SB-13)
+- **SS-39** facade_detail and street_ground draw in T0 and T1 only; the near ground sheet and the landmark in T0 to T2; nothing in this section draws at R >= 2200. (SB-01, SB-02, SB-04)
+- **SS-40** Facade detail stays within 360 triangles a building, marble skin within 24, the landmark within 900; over the cap, pieces drop in the fixed order. (SB-07, SB-39)
+- **SS-41** Marble-pale applies only to tier-3 buildings, other than WALL and TOWER, within s.R of Epēshu's centre on seed epeshu, as a skin in the near mesh; ARCH_CACHE, wallColFor and meshHi keep their colours. (SB-33, SB-23)
+- **SS-42** The Blue Temple of Thobrauk is the one landmark facade: constant render-only geometry on a built quay platform at Wood Quay's northern edge, on seed epeshu only; the sim's inland temple piece is not moved. (SB-34, SB-23)
+- **SS-43** Street surface pieces are laid on the triangles the ribbons themselves are made of, with fixed small lifts and a draw-order offset; water, bridge spans and crossing kerbs are skipped. (SB-22, SB-40)
+- **SS-44** Street ground takes its height from hAt alone, interpolating the 11.72 m grid corners; no new relief anywhere, and nothing beyond the world edge. (SB-22)
+- **SS-45** Every device class builds the same facade, surface and ground geometry; a class scales reach only and removes nothing. (SB-46)
+- **SS-46** This section uses merged meshes only. Any InstancedMesh later added on MAT.world for these pieces carries instanceColor on every slot. (SB-10)
+
+Rules of this part: SS-35 to SS-46 (full text under "Rules").
+
+## 4. Instanced props and crowds (`/props`, `/crowds`)
+
+Date: 2026-12-30. Owns `/props` and `/crowds`.
+
+This section covers the small repeated things of the street view (folk, ford stones, halt fittings, gate fittings, way
+bars, the gate-watch and levy banners) and the daily crowds of the market quarter. All of it is presentation: it reads
+the sim and writes only street-owned meshes, and all of it lives inside the STREET block.
+
+### Pools
+
+One InstancedMesh per prop type serves the whole world. A settlement, halt, ford or gate site holds only instance
+records (position, yaw, size, colour). A pool is refilled from the live records, nearest the focus first (ties by key,
+then item number), whenever the set of wanted records changes.
+
+| pool | class | shape | slots | triangles each, at most | day term | casts shadow | bands | row |
+|---|---|---|---|---|---|---|---|---|
+| `folk` | `crowd` | legs, tunic, head, shoulder bundle: four boxes | 192 | 48 | floor(W.clock.day) | yes | T0..T1 | roads and folk |
+| `ford_stone` | `ford_stones` | flat six-sided stone | 128 | 24 | 0 | no | T0..T1 | street |
+| `halt_rail` | `caravan_halt` | tether rail on two posts | 48 | 36 | floor(W.clock.day) | yes | T0..T1 | street |
+| `halt_jar` | `caravan_halt` | water jar | 160 | 32 | floor(W.clock.day) | yes | T0..T1 | street |
+| `halt_bundle` | `caravan_halt` | roped bale | 96 | 24 | floor(W.clock.day) | yes | T0..T1 | street |
+| `gate_leaf` | `town_gate` | plank leaf with two bands | 16 | 48 | none | yes | T0..T1 | street |
+| `gate_pier` | `town_gate` | stone gate pier with cap | 16 | 24 | none | yes | T0..T1 | street |
+| `gate_lamp` | `town_gate` | lamp bowl and flame | 16 | 24 | none | no | T0..T1 | street |
+| `way_bar` | `shut_way` | barred frame with waymark | 32 | 48 | none | yes | T0..T2 | street |
+| `gate_watch` | `shut_way` | standing figure with a staff: four boxes | 16 | 48 | none | yes | T0..T2 | street |
+| `levy_banner` | `muster_day` | pole and hanging cloth | 64 | 24 | none | yes | T0..T2 | street |
+
+With every slot filled the 11 pools hold 26816 triangles in 784 slots (59584 bytes of instance matrices and
+colours). They add at most 11 draws and 11 scene objects to the colour pass, and these count against the street's
+call, triangle and object ceilings. Shadow-pass draws are counted apart from the colour pass.
+
+The beasts, carts and drovers of the caravan strings are not in this table; their shapes and places belong to the
+caravan rules, and any pool made for them follows the pool rules of this section.
+
+The pools fix slot counts and triangle ceilings only. The size of a gate opening, the swing of its leaves and the place
+of each halt, ford and tidings prop come from the rules for those things.
+
+#### Geometry and material
+
+Each pool's base shape is built once with the sim's own builder and turned into one geometry, origin at its foot.
+
 index.html :: function gbBox(gb, cx, y0, cz, sx, sy, sz, colSide, colTop, opts){
+index.html :: function gbToGeometry(gb){
+
+All pools but `gate_lamp` share one street material: a vertex-coloured Lambert material made and patched as the world
+material is, with the street's arrival dither and its own program cache key. The dither does not fade the cast shadow.
+`gate_lamp` takes an unlit material of its own, so it reads at the dark hour.
+
+index.html :: MAT.world = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true}));
+
+Every pool carries `instanceColor`. Allocate it at full capacity by writing every slot, then lower `mesh.count`. After
+each refill set `needsUpdate` on the matrix and colour buffers.
+
 index.html :: // every InstancedMesh sharing MAT.world MUST carry instanceColor: the
-```
 
-**Culling, attachment and disposal.** r128 leaves `frustumCulled` false on an `InstancedMesh`; keep it, and set `visible`
-from the pool sphere after `camera.updateMatrixWorld()`. A pool is added to the scene when its drawn count first rises
-above zero and removed when it returns to zero. The sim's teardown never frees instance buffers and cannot see a detached
-pool, so the street's reset runs beside it and calls `dispose()` on each pool mesh, geometry and material.
+#### Culling, attachment and disposal
 
-**Keys and layouts.** Every keyed choice uses the street's keyed stream with `cls` the class id. A layout is drawn from a
-fresh stream in one pass: item k takes draws `k*n` to `k*n+n-1`, with `n` fixed per class, whether or not the item is
-kept; a rejected item never shifts its neighbours, and a larger count only appends. The finished layout is cached under
-its key (a `Map` of at most 32 entries, oldest dropped); the stream itself is not kept. Idle motion comes from `ST.t` and
-the item's drawn phase.
+- r128 builds an InstancedMesh with `frustumCulled` false. Keep it, and set `visible` from a sphere round the placed
+  instances, grown by the shape's own radius. Call `camera.updateMatrixWorld()` before building the frustum.
 
-| class | id | draws | what the draws set |
-|---|---|---|---|
-| `crowd` | `s.idx` | 16 per figure | four candidate spots of three draws each; yaw, height, tunic colour, sway phase |
-| `ford_stones` | `crossing.id` | 4 per stone | along-offset, side-offset, radius, yaw |
-| `caravan_halt` | `route.key` | u0, u1, two counts, then 4 per fitting | dwell (part 10), jar and bale counts, then angle, reach, yaw, colour per fitting |
+index.html :: for(const ch of W.chunks) ch.visible = _frust.intersectsSphere(ch.userData.sphere);
 
-`town_gate`, `shut_way` and `muster_day` draw nothing: their places come from the gate edge or the tidings site.
+- A pool is added to the scene when its drawn count first rises above zero and removed when it returns to zero. With
+  the street view off, or at R >= 2200, the scene holds no street pool.
+- The sim's teardown never frees instance buffers and cannot see a detached pool, so the street reset runs beside it
+  and calls `dispose()` on each pool mesh, geometry and material, and empties the layout cache.
 
-**The props.**
+index.html :: function disposeScene(){
 
-- **Ford stones.** Stepping stones every 1.2 m along the way from bank to bank at a ford (part 10), each shifted by up to
-  0.15 m along and across, radius 0.35 to 0.55 m, top 0.15 m above `hAt`.
-- **Halt fittings.** Two tether rails, three to seven water jars and two to four bales within 6 m of the halt site and
-  clear of the way by at least 1 m. The counts come from the third and fourth draws of the day's record, after the dwell
-  draws u0 and u1 and ahead of the per-item draws. The clearance steps of the folk apply.
-- **Gate fittings.** Two leaves, two piers, three lamps (one on each pier, one by the way) and two watchmen from the folk
-  pool at each gatehouse (part 11). Leaf swing and lamp light follow the drawn dark hour; the way past a shut leaf stays
-  open.
-- **Way bars and banners.** One barred frame for each shut way in force, and for each muster day in force
-  `clamp(ceil(s.pop / 600), 1, 4)` banners on poles round its site (two where the site is not a settlement), at the
-  snapped place of the tidings (part 17). With no tidings in force the two pools stay detached.
+- After a lost and restored WebGL context the pools are rebuilt from their keys. The world is not remade.
 
-**Bands, rows and device classes.** Folk, halt fittings, ford stones and gate fittings follow the T1 row; way bars and
-banners follow the T2 row; no pool draws at R >= 805. Folk follow the "roads and folk" row as well as the street row; the
-other pools follow the street row. Wanted instances are those within `draw_dist_frac * (R + 30)` m of the focus; of each
-owner's `n`, the first `ceil(n * instance_frac)` in keyed order are drawn. Capacity is the same on every class, and a
-full pool drops the farthest records first.
+index.html :: cv.addEventListener('webglcontextrestored', () => {
 
-## 9. Crowds (`/crowds`)
+### Keys and layouts
 
-`/crowds` is `{key: "st:crowd:s.idx:day", scale: "s.pop"}`: the settlement field that scales the crowd count is
-`s.pop`. The count rule, the ward and the placing steps are below.
+Every keyed choice uses the sim's stream with `cls` the class id: `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`.
 
-**Who and how many.** Only capitals and towns. The id is `s.idx`, the settlement's index in `W.settlements`
-(settlements are appended and keep their place); the key is `st:crowd:s.idx:day` with day `floor(W.clock.day)`, the same
-rule every day. There is no named market day. Wanted folk: `n = clamp(round(s.pop * 0.03), 6, 96)`; a town of 420 has
-13, a capital of 2500 has 75.
+index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
 
-```
+A layout is drawn from a fresh stream in one pass. Each item takes a fixed number of draws in a fixed order, whether
+or not it is kept, so a rejected item never shifts its neighbours and a larger count only appends. The finished layout
+is cached under the key (a `Map`, at most 32 entries, oldest dropped); the stream itself is not kept. Idle motion comes
+from `ST.t` and the item's drawn phase.
+
+| class | id | day | draws | what the draws set |
+|---|---|---|---|---|
+| `crowd` | settlement index | `Math.floor(W.clock.day)` | 16 per figure | four candidate spots of three draws each; yaw, height, tunic colour, sway phase |
+| `ford_stones` | route key | 0 | 4 per stone | along-offset, side-offset, radius, yaw |
+| `caravan_halt` | route key | props: `Math.floor(W.clock.day)`; the shared dwell draws: `Math.floor(t_in)` | 8 skipped, then per site 2 counts and 4 per piece | jar count, bale count; angle, reach, yaw, colour |
+
+The route key is the sim's own `W.routes` key `i+'>'+j`: the source settlement's index, then the destination's. A ford or halt site shared by several
+routes belongs to the lowest key among them, so it is laid once. Sites and stones are taken in order along that route.
+A halt's record for one (route, day) key is built once through the record cache: draws 1 and 2 are the dwell's u0 and u1 (the halt rule), draws 3 to 8 stay unused, and the props take the draws after the eighth. The dwell reads the record at `day = Math.floor(t_in)`, the clock day a caravan reaches the halt; the props read it at `day = Math.floor(W.clock.day)`, the current clock day. Both name one record: the props on show today are laid from the same record whose dwells hold the caravans that reach the halt today, and both change together at the day's turn.
+
+index.html :: W.routes.set(i+'>'+j, {pts:res, cum, dist:cum[cum.length-1]});
+
+`town_gate`, `shut_way` and `muster_day` draw nothing from a stream: their places come from the gate site or the
+tidings geometry.
+
+### Crowds
+
+#### Who and how many
+
+- Every settlement has folk. The id is `W.settlements.indexOf(s)`; settlements are appended and never removed, so it
+  holds.
+
 index.html :: W.settlements.push(s);
-```
 
-**Where they stand.** The ward is the disc of radius `0.30 * s.R` round the centre, the same measure the sim uses to lay
-shops there. It is a trade rule and keeps no ground clear, so every spot is checked. Each figure tries its four
-candidates in order and takes the first that passes every step:
+- Wanted folk: `n = clamp(round(s.pop * 0.03), 6, 96)`. A town of 420 has 13; a capital of 2500 has 75; most villages
+  have 6 to 9.
+- The settlement field that scales the crowd count is `s.pop`, written in code exactly so; `/crowds/scale` holds that
+  expression, `"s.pop"`, and `/crowds/count` holds the count's figures (per_head 0.03, min 6, max 96, ward_frac 0.3 and
+  the placement measures below).
+- The key is `st:crowd:s.idx:day` (s.idx is the settlement's index in `W.settlements`), in full `makeStream(W.seed+':st:crowd:'+s.idx+':'+day)`. Every day is keyed
+  alike; no day of the week or month is singled out for market.
 
-1. A candidate is a street spot when its first draw is below 0.7: a point along the `s.streets` segments inside the ward
-   (the second draw picks the point by length, the third the sideways offset, up to 0.4 of the street's width).
+#### Where they stand
+
+The market quarter (the ward) is the disc of radius `0.30 * s.R` round the centre, the measure the sim uses to lay
+shops there. The sim keeps no ground clear inside it, so every spot is checked against what stands there.
+
+index.html :: // market ward: shops and taverns by the square, shop density decays outward
+index.html :: if(dd < 0.30){
+
+Each figure tries its four candidates in order and takes the first that passes:
+
+1. A candidate is a street spot when its first draw is below 0.7: a point along the `s.streets` segments inside the
+   ward (the second draw picks the point by length, the third the sideways offset, up to 0.4 of the street's width).
    Otherwise it is an open spot, uniform over the ward disc (radius from the square root of the second draw, bearing
-   from the third). With no street inside the ward, every candidate is an open spot.
+   from the third). With no street inside the ward every candidate is an open spot.
+
+index.html :: s.streets.push({pts:path, w: s.kind==='village'?4.2:5.2});
+index.html :: s.streets.push({pts:lane, w:3.2});
+
 2. It lies inside the ward.
 3. It is dry: `W.waterMask` is zero at the nearest grid cell.
-4. It is clear of every entry of `s.buildings`, walls and towers included: outside the rectangle of the building's
-   captured width and depth (turned by `ry`, scaled by `sc`) grown by 0.5 m. A record with no captured size counts as a
-   disc of radius `5.5 * sc` metres.
+
+index.html :: function idx(ix,iz){ return iz*N + ix; }
+index.html :: function worldToGrid(x){ return clamp((x/W_SIZE + 0.5) * (N-1), 0, N-1); }
+
+4. It is clear of every entry of `s.buildings`, walls and towers included. With `dx`, `dz` from the building to the
+   spot, `lx = dx*cos(ry) - dz*sin(ry)` and `lz = dx*sin(ry) + dz*cos(ry)`; the spot is refused when `lx` and `lz`
+   both lie within the type's plan extents below, times `sc`, grown by 0.5 m. The extents are the largest each type
+   can be built, so no shape draw is needed.
+
+index.html :: function gbAppend(dst, src, x, y, z, ry, s){
+index.html :: function buildArch(t, tier, rng){
+
+| type | half width (local x), m | local z, m |
+|---|---|---|
+| HOUSE | 3.2 | -3.8..3.8 |
+| LONGHOUSE | 3.0 | -7.5..7.5 |
+| SHOP | 3.3 | -3.9..3.9 |
+| SMITHY | 3.3 | -4.0..4.0 |
+| MILL | 3.1 | -3.9..3.9 |
+| GRANARY | 2.0 | -2.0..2.0 |
+| TAVERN | 4.85 | -5.5..5.5 |
+| TEMPLE | 3.5 | -7.5..6.9 |
+| WAREHOUSE | 4.25 | -8.0..8.0 |
+| TOWER | 2.5 | -2.5..2.5 |
+| WALL | 7.0 | -1.15..1.15 |
+| KEEP | 8.9 | -6.9..6.9 |
+
 5. It is at least 2.2 m from every stall and the well in `s.props`.
+
+index.html :: s.props.push({t:'stall', x:s.x+Math.cos(a)*rad, z:s.z+Math.sin(a)*rad, ry:rr(R,0,6.28), col:pick(R,PAL.canopyA)});
+
 6. It is at least 0.8 m from every figure already placed.
 
-A figure whose four candidates all fail is left out. Height is `hAt(x, z) + 0.6` for a street spot (on the raised
-street ribbon) and `hAt(x, z) + 0.06` for an open one.
+A spot within half a street's width of any `s.streets` segment stands on the street ribbon, at `hAt(x, z) + 0.6`,
+whichever kind of candidate it was; any other stands at `hAt(x, z) + 0.06`.
 
-```
-index.html :: if(dd < 0.30){
-index.html :: s.streets.push({pts:path, w: s.kind==='village'?4.2:5.2});
-index.html :: function idx(ix,iz){ return iz*N + ix; }
-index.html :: s.props.push({t:'stall', x:s.x+Math.cos(a)*rad, z:s.z+Math.sin(a)*rad, ry:rr(R,0,6.28), col:pick(R,PAL.canopyA)});
-```
+index.html :: s.streets.forEach(st => ribbonInto(gb, st.pts, st.w, ramp, 0.55));
+index.html :: function hAt(x,z){
 
-**Look and motion.** A figure is 1.5 to 1.8 m tall: legs, a tunic, a head and a shoulder bundle, one shape for all. The
-instance colour is drawn from undyed wool, ochre, madder and woad tones and multiplies the shape's vertex colours, so the
-shape carries a pale tunic with darker legs, head and bundle. Feet stay where placed; the yaw sways by 0.25 radians on
-`ST.t` with the drawn phase.
+A figure whose four candidates all fail is left out. If every figure of a ward fails, stand up to six on the ward's
+street points, taken every 1 m along `s.streets` in array order, that pass steps 2 to 5; no further draw is taken.
 
-**When the layout is remade.** When the day, the wanted count `n`, or the settlement's near mesh object changes (the sim
-replaces it whenever it rebuilds the town after losses or growth). At most one ward layout is made per frame. Buildings
-farther than `0.30 * s.R + 12` m from the centre are skipped before the per-figure steps.
+#### Look and motion
 
-```
+A figure is 1.5 to 1.8 m tall: legs, a tunic, a head and a shoulder bundle, one shape for all. The instance colour is
+drawn from undyed wool, ochre, madder and woad tones and multiplies the shape's vertex colours, so the shape carries a
+pale tunic with darker legs, head and bundle. Feet stay where placed; the yaw sways by 0.25 radians on `ST.t` with the
+drawn phase.
+
+#### When the layout is remade
+
+A cached ward layout is remade when the day, the wanted count `n`, or the settlement's near mesh object changes. The sim
+replaces that object when it rebuilds a town after losses or growth.
+
+index.html :: s.meshHi = new THREE.Mesh(gbToGeometry(hi), MAT.world);
 index.html :: s.buildings.splice(s.buildings.indexOf(b), 1);
-```
 
-Folk draw only in T0 and T1 (the T1 row), with the street view on and the "roads and folk" row on, and arrive with the
-common fade. A device class scales the drawn count and the range and never removes the class.
+At most one ward layout is made per frame; it takes one job of the street build queue and counts as pending until done.
+Buildings farther than `0.30 * s.R + 12` m from the centre are skipped before the per-figure checks.
 
-## 10. Caravans on the way (`/traffic`)
+### Props
 
-Caravans in the sim are pure functions of the sim day: `d_true = clamp((day - departDay)*speed, 0, route.dist)` at
-300 m a sim day, one fixed mesh of three beasts and a drover, 10.13 m long, swollen by `clamp(R/300, 1, 6)` so it stays
-legible from altitude. They never see one another. This part makes them gain detail as the camera descends, keep their
-distance on the way, take turns at one-lane bridges and fords, wait at toll halts, and pass town gates whose leaves shut
-at the dark hour. All of it is presentation: the street moves mesh transforms and draws its own meshes; it never touches
-`departDay`, `route`, `speed` or any other sim field, and the drawn queue is a closed form of the sim day and the
-neighbours.
+- **Ford stones.** Stepping stones every 1.2 m along the way from bank to bank, each shifted by up to 0.15 m along and
+  across, radius 0.35 to 0.55 m, top 0.15 m above `hAt`.
+- **Halts.** Two tether rails, three to seven water jars and two to four bales within 6 m of the halt site and at least
+  1 m clear of the way. Each site takes draws for 2 rails, 7 jars and 4 bales; the two count draws say how many jars
+  and bales are kept. The building and water checks used for folk apply.
+- **Gate fittings.** Two leaves, two piers and two lamps at each gate site. Leaf swing and lamp light follow the drawn
+  dark hour. Only leaf transforms move, and caravans pass whether the leaves stand open or shut.
+- **Shut ways.** For a flooded ford, a rockfall pass or a bandit road, one barred frame whose waymark points to the way
+  round. For a plague, war or hunger gate, one barred frame and two of the gate-watch.
+- **Muster days.** One to four banners at a levy muster or an army afield. Other muster kinds place no prop.
+- With no herald's tidings loaded, `way_bar`, `gate_watch` and `levy_banner` stay empty and out of the scene. Tidings
+  props go only where the notice geometry falls inside the Epēshu window.
 
-**Constants.** `s0` 2 m, `T` 4 s, `v0` 1.2 m/s (a donkey's free-walk ceiling), nominal presentation speed v 1.0 m/s.
-L = 10.13 m (the mesh at scale 1, z -4.6 to 5.53), F = 5.53 m (origin to front), gap = s_e(v) =
-(s0 + vT)/sqrt(1 - (v/v0)^4) = 8.3386 m, so L + gap = 18.4686 m centre to centre. `speed` is the agent's own `a.speed`
-(300 m per sim day), used only to turn metres into sim days. The constants stand until the owner's glance (part 26).
+Every prop takes its height from `hAt` and adds no relief.
 
-### 10.1 Caravan tiers
+### Bands, rows and device classes
 
-Tiers are chosen by R, the same R the radius tiers use. The ladder is one render-side state for the whole view,
-`ST.carTier`: `out`, `far`, `mid` or `near`. Every tick the state steps down while R is below the next finer tier's
-`in_R`, then steps up while R is above the current tier's `out_R`, repeating until it holds still. It resets to `out` on
-every forge and on a context restore and is stepped again in the same frame, so a jump from R 11000 to R 120 lands in
-`near` at once.
+- Each pool draws only in the bands of the table above (T0 is R 9 to 40, T1 40 to 150, T2 150 to 700), with the
+  street's hysteresis pairs at the edges. No pool draws at R >= 2200.
+- All pools need the street view on. `folk` also follows the roads and folk row.
+- A record is wanted when it lies within `draw_dist_frac * (1.5R + 30)` m of the focus. When the focus is inside a
+  ward, that ward's nearest `ceil(6 * instance_frac)` folk are wanted even beyond that range.
+- Of each ward's or site's items, the first `ceil(count * instance_frac)` of each pool in keyed order are used. Gate
+  leaves, piers, way bars and the gate-watch are not thinned, since each carries the meaning of its place.
+- `draw_dist_frac` and `instance_frac` come from the device class and the quality ladder's street steps. They scale how
+  much is drawn and how far; they never remove a class and never change a layout. Capacity is the same on every device
+  class, and a full pool drops the farthest records first.
+
+index.html :: function chooseDevice(){
+
+Rules of this part: SS-47 to SS-58 (full text under "Rules").
+
+## 5. Caravans, crossings, toll halts and town gates (`/traffic`, `/gates`)
+
+Date: 2026-12-30. It fills `/traffic` and `/gates` and nothing else. Source of truth:
+the street bible of 2026-12-30 (rules SB-xx); the code it names is quoted verbatim under "Code anchors".
+
+Caravans in the sim are pure functions of the sim day: `d_true = clamp((W.clock.day - departDay)*speed, 0, route.dist)`
+at 300 m a sim day, one fixed mesh of three pack donkeys and a drover, 10.13 m long, swollen by `clamp(R/300, 1, 6)` so it
+stays legible from altitude. They never see one another. This section makes them gain detail as the camera descends
+(a far marker, then the current mesh at true size, then individual animals and load), keep their distance on the way,
+cross one-lane bridges and fords in turn, wait at toll halts, and pass town gates whose leaves shut at the dark hour.
+All of it is presentation: the street moves mesh transforms and draws its own meshes; it never touches `departDay`,
+`route`, `speed` or any other sim field, and every drawn offset is a closed form of the sim day and the neighbours.
+
+### Constants (`/traffic`)
+
+| name | value | meaning |
+|---|---|---|
+| `s0` | 2 m | standstill gap between two strings |
+| `T` | 4 s | time headway |
+| `v0` | 1.2 m/s | free-walk ceiling of a donkey |
+| v (nominal, not stored) | 1.0 m/s | the one presentation pace the gap is taken at |
+| L | 10.13 m | string length at scale 1 (mesh z from -4.6 to 5.53) |
+| F | 5.53 m | origin to the front of the string |
+| gap | 8.3386 m | `s_e(v) = (s0 + v*T)/sqrt(1 - (v/v0)^4)`, one constant per queue |
+| L + gap | 18.4686 m | centre to centre on a moving queue |
+| speed | `a.speed` = 300 m a sim day | used only to turn metres into sim days |
+
+The gap is the equilibrium gap of the intelligent driver model at one nominal pace. The model is never integrated per
+frame (30 and 60 frames a second would differ), the sim's 300 m a sim day is never fed in as a pace, and the model's
+noisy acceleration is never used: only the zero of its deterministic acceleration enters, as a constant.
+
+### Caravan tiers (`/traffic/tiers`)
+
+Caravan tiers are chosen by the camera radius R (`CAM.radius`), the same R as the radius tiers. They are one
+render-side ladder for the whole view, `ST.carTier`, with four states: `out`, `far`, `mid`, `near`. Every frame the
+state steps one rung finer while R is below the next finer tier's `in_R`, and one rung coarser while R is above the
+current tier's `out_R`, repeating until it holds still. It resets to `out` on every forge and every context restore
+and is stepped again in the same frame, so a jump from R 11000 to R 120 lands in `near` at once.
 
 | tier | in_R | out_R | drawn as |
 |---|---|---|---|
-| far | 620 | 680 | the far marker: the caravan's own mesh at today's place and today's swollen scale, a dot on the way; the street writes nothing to it |
-| mid | 360 | 420 | the current mesh pinned to true size (scale 1) on its drawn place |
-| near | 230 | 270 | individual animals and load from instanced pools; the caravan's own mesh scaled to 0 once the pools have eased in |
+| far | 1950 | 2150 | the far marker: the caravan's own mesh swollen by `clamp(R/300, 1, 6)` on its true place, an impostor that holds a near-constant screen size (about 25 to 30 px), with no queue offset; the street writes no transform to it |
+| mid | 330 | 370 | the current mesh at true size: the caravan's own mesh, unchanged in shape, pinned to scale 1 on its drawn place, with the keep-side offset |
+| near | 150 | 180 | individual animals and load: instanced beasts, packs or a cart, and the drover, laid along the string's footprint; the caravan's own mesh is scaled to 0 once the pools have eased in |
 
-- All six thresholds lie inside T2 [150, 700). `near` therefore holds at every R < 230, covering the whole of
-  `caravan_near`'s bands T0..T1, and the existing caravan keeps T3..T4 untouched. Each `out_R` sits below the next
-  coarser tier's `in_R` (270 < 360, 420 < 620), so the ladder never skips a rung ambiguously.
-- From R 680 outward, and so at every R >= 2200, the street writes no caravan transform: the drawing equals the street
-  view off. The settlement near/far swap is left alone.
-- Mid pins scale 1: between R 300 and 420 today's mesh would be 1 to 1.4 times true size, and true size keeps a string
-  shorter than the bridge decks and gate passages it uses.
-- No frozen view radius (9, 30, 60, 120, 200, 600, 2300, 11000) lies inside a hysteresis pair, so each of them has one
-  tier whatever the camera did before.
-- The tier state decides only what is drawn, never where: every drawn place below is a pure function of the sim day, the
-  neighbours and the current R.
+- Every threshold lies inside the street band (all at most 2150 < 2200), and each coarser tier's `in_R` lies above the
+  finer tier's `out_R` (180 < 330, 370 < 1950), so the ladder never skips a rung ambiguously.
+- `near.in_R` is 150, the T1/T2 edge: every R < 150 is `near` whatever the camera did before, so the near strings cover
+  the whole of `caravan_near`'s bands T0..T1. A camera rising out of T1 keeps the strings up to R 180 (the hysteresis
+  pair); there the near string is the caravan's drawing.
+- At and above `far.out_R` the state is `out` and the street writes no caravan transform: from R 2150 outward, and so
+  at every R >= 2200, caravans draw exactly as with the street view off. No new dot is drawn in `far`: a dot below the
+  swollen mesh that `out` keeps would lose detail on the descent, so the far tier is the marker the sim already draws.
+- The swap far to mid eases the scale from the marker's `clamp(R/300, 1, 6)` (at most 1.23 at R 370) to 1 over the
+  street fade (`/fade`, at most 250 ms of `ST.t`), and back on the way out; the swap mid to near eases the pools in
+  over the same fade. Neither swap moves a caravan's place.
+- No frozen radius (9, 30, 60, 120, 200, 600, 2300, 11000) lies inside a pair: 9 to 120 are `near`, 200 is `mid`,
+  600 is `far`, 2300 and 11000 are `out`.
+- Tier swaps are render-only, like the queue: the ladder state is render state, it decides only what is drawn, never
+  where, and no sim field reads it.
 
-### 10.2 Where a caravan is drawn
+### The caravan pass
 
-The caravan pass runs every tick in `STREET.agents()`, directly after `updateAgents()` and `updateArmies()` and before
-`updateCamera`, so the follow camera and picking see the drawn place. It works on sorted copies of the kind-caravan
-agents and recomputes every stage from `W.agents` and `W.clock.day`; no queue data survives a frame. Each stage only ever
-lowers a distance.
+The pass runs every tick directly after `updateAgents()` and `updateArmies()` and before the rebuild queue and
+`updateCamera`, so the follow camera and picking see the drawn place. It works on sorted copies of the agents of kind
+caravan and recomputes every stage from `W.agents` and `W.clock.day`; no queue data survives a frame. Only pure
+geometry is memoised: per route object, its bridge, ford and toll-halt spans (recomputed when `W.bridges`, `W.rivers`
+or the destination's `s.wall` object changes; dropping the memo at any frame changes no drawn place) and its route key.
 
-**Stage 1: holds at crossings and halts.** Every route has a list of spans, computed from geometry alone and memoised per
-route object (recomputed when `W.bridges`, `W.rivers` or the destination's `s.wall` object changes; dropping the memo
-changes no drawn place):
+It writes only `a.mesh.position`, `a.mesh.rotation.y`, `a.mesh.scale` and `a.mesh.visible` of caravans, plus meshes
+the street owns. It never writes `departDay`, `route`, `speed`, `qty`, `good`, `src`, `dst`, `robbed` or `kind`, never
+writes `W.clock`, `W.weather` or any other `W` field, and never reorders, filters or splices `W.agents`. Ships and hosts
+are not queued and keep today's drawing.
+
+Ids: `route.key = si+'>'+di`, the indices of `a.src` and `a.dst` in `W.settlements` (the same key `W.routes` uses;
+settlements are never removed). `a.key = route.key + '|' + Math.floor(a.departDay) + '|' + GOODS.indexOf(a.good)`;
+`Math.floor` keeps it through the ambush's half-day step back, which happens at most once a trip.
+
+### Where a caravan is drawn
+
+Each stage only ever lowers a distance along the route.
+
+#### Stage 1: holds at crossings and toll halts
+
+Spans on a route, from geometry alone:
 
 - **One-lane bridges.** Every `W.bridges` span whose midpoint lies within 7 m of the route polyline (the same 7 m that
-  lifts travellers onto the deck). On the route its span runs from the projected midpoint minus half the deck length
-  minus 3 m to plus the same (the deck overruns each end by 3 m). Its side is the sign of the route tangent against the
-  bridge axis b - a. Id `bridge.xz`: the rounded midpoint.
-- **Fords.** Every crossing of the route polyline with a `W.rivers` polyline (`segInt`) lying more than 7 m from every
-  bridge span: no deck lifts the way there. Span: the crossing arc plus and minus half the river width
-  (`(rv.pts[j].w || 16)/2`) plus 3 m. Side: the bank the caravan starts from (the sign of the river tangent crossed with
-  the route tangent). Id `crossing.id`: the hit rounded to whole metres.
-- **Toll halts.** Where a route enters its destination's walls: the first crossing of the route polyline with a gate
-  edge of the destination (the `s.wall` edge chosen for an `s.gates` bearing, as in part 11). Its hold point is 12 m
-  before that crossing.
-- **Waystations.** A route to an unwalled destination has a waystation instead, at the first route point within `s.R` of
-  the destination centre: fittings, and no dwell.
-- Halt and waystation sites within 12 m of an earlier site (in route-key order) merge into it; the merged site keeps the
-  lowest route key for its fittings.
+  lifts travellers onto the deck). On the route the span runs from the nearer projected end minus 3 m to the farther
+  projected end plus 3 m (the deck overruns each end by 3 m). Its side is the sign of the route tangent against the
+  bridge axis `b - a`. Id `bridge.xz`: the midpoint rounded to whole metres.
+- **Fords.** Every crossing (`segInt`) of the route polyline with a `W.rivers` polyline lying more than 7 m from every
+  bridge span, so no deck lifts the way there (the sim bridges each road once per river and skips any crossing within
+  45 m of a bridge already built, and rivers can be rebuilt later). Span: the crossing arc plus and minus
+  `(rv.pts[j].w || 16)/2 + 3` m. Side: the sign of the river tangent crossed with the route tangent. Id `ford.xz`: the
+  hit rounded to whole metres; crossings of several routes within 7 m of one another are one ford.
+- **Toll halts.** Where a route enters its walled destination: the first crossing, in route order, of the route
+  polyline with the destination's wall circuit `s.wall` (any edge, since roads also cross the circuit outside the gate
+  gaps). The hold point puts the front 12 m short of the wall line. A destination with no `s.wall`, or a route that
+  never crosses it, has no toll halt.
 
-For a bridge or ford, the hold point is eta = span start - F - s0 (front of the string s0 short of the span, never below
-0), and `t_in` = departDay + eta/speed is the sim day the true centre reaches it. The crossing set is every live caravan
-on any route that crosses the span (routes are per ordered settlement pair and share roads and bridges). It is ordered by
-`t_in`, then departDay, route key and goods index, and released in turn:
+For a bridge or ford the hold distance is `eta = max(0, span_start - F - s0)` (the front s0 short of the span), and
+`t_in = departDay + eta/speed` is the sim day the true centre reaches it. For a toll halt `eta = max(0, c - 12 - F)`
+with c the arc length of the wall crossing.
+
+**Crossing in turn.** A bridge's or ford's crossing set is every live caravan on any route that crosses it, because
+routes are one entry per ordered settlement pair and share roads and bridges; it is rebuilt from `W.agents` each frame
+and so changes only when `W.agents` does. It is ordered by arrival: `t_in`, then `departDay`, then route key, then goods
+index. Releases go in that order:
 
     r_k = max(t_in_k, last_same + (L + gap)/speed, last_other + (2*s0 + span + L)/speed)
 
-where `last_same` and `last_other` are the latest releases so far going the same way and the other way. The same way
-follows at queue spacing; the other way waits until the span is clear; nobody is passed over, because the order is
-arrival order. One-lane turn-taking draws no number; the obstacle keys `st:one_lane_bridge:bridge.xz:day` and
-`st:ford_stones:crossing.id:day` name the crossing sets, and only the ford's stepping stones are laid from the latter
-(day term 0).
+with `last_same` and `last_other` the latest releases so far going the same way and the other way. The same way
+follows at the queue spacing; the other way waits until the span is clear; nobody is passed over. Turn-taking draws no
+number from any stream.
 
-A toll halt's members are its route's caravans in arrival order. Its schedule for sim day n is the record of
-`makeStream(W.seed+':st:caravan_halt:'+route.key+':'+n)`, drawn once and cached per key, in this order: u0, u1, the jar
-count, the bale count, then four draws per fitting. A caravan reads the record of the whole sim day n on which its true
-centre reached the hold point: the halt is manned when u0 < 0.6 and then holds a dwell of 0.04 + 0.08*u1 sim days, else
-0, so a dwell never changes while a caravan waits. Release: `r_k = max(t_in_k + dwell_k, r_(k-1) + (L + gap)/speed)`. The
-fittings drawn today read the record of n = `floor(W.clock.day)`.
+**Toll halts.** Members are the route's caravans in arrival order. The halt's day schedule comes from
+`makeStream(W.seed+':st:caravan_halt:'+route.key+':'+day)` with day = `Math.floor(t_in)`, the clock day on which the
+caravan reaches the halt: two draws, u0 then u1, drawn once and cached per key. The halt is manned that day when
+u0 < 0.6 and then holds a dwell of `0.04 + 0.08*u1` sim days; otherwise the dwell is 0. Because the day term is the
+arrival day, a dwell never changes while a caravan waits. Release:
+`r_k = max(t_in_k + dwell_k, r_(k-1) + (L + gap)/speed)`.
 
-The lag at each span is a closed form of the day D:
+**The lag** at each span, with D = `W.clock.day`:
 
 - D <= t_in: drawn = d_true (no lag);
 - t_in < D < r: drawn = eta (waiting at the hold point);
@@ -1013,299 +871,369 @@ The lag at each span is a closed form of the day D:
 
 `d1` = d_true minus the largest lag over the route's spans.
 
-**Stage 2: one line at a crossing.** For each bridge and ford, per side and in release order, take u = eta - d1 (metres
-before the hold point). A follower is pushed back to at least its predecessor's u' + L + gap:
+#### Stage 2: one line at a crossing
+
+For each bridge and ford, per side and in release order, take u = eta - d1 (metres before the hold point; negative
+once past it). A follower is pushed back to at least its predecessor's u' plus L + gap:
 
     u'_k = u_k + z(u_k) * max(0, u'_j + L + gap - u_k)
 
-with z = 1 from 150 m before the hold point until the follower's rear has cleared the span (u >= -(span + 2*s0 + L)),
-fading linearly to 0 over the next 40 m, and 0 beyond. `d2` = the smallest of d1 and every span's eta - u'. Caravans of
-different routes thus keep one line where they share a crossing.
+with j the previous member on that side, and z = 1 for -(span + 2*s0 + L) <= u <= 150, z = clamp01((190 - u)/40)
+for u > 150, and z = clamp01((u + span + 2*s0 + L + 40)/40) below the first bound. `d2` = the smallest of d1 and
+every span's eta - u'. Caravans of different routes thus keep one line where they share a crossing.
 
-**Stage 3: the route queue.** Per route, a sorted copy (departDay, then goods index; never `W.agents` itself):
+#### Stage 3: the route queue
+
+Per route, a sorted copy ordered by `departDay`, then goods index, then `W.agents` index (never `W.agents` itself):
 
     d_vis[0] = d2[0];  d_vis[k] = min(d2[k], d_vis[k-1] - (L + gap))
 
-Away from crossings d2 = d_true, and this is the plain queue. The gap is the equilibrium gap of the intelligent driver
-model (IDM) at one nominal speed, a constant per queue, so the spacing never steps when a crossing holds the line. The model is
-never integrated per frame (30 and 60 frames per second would differ), never fed the sim's 300 m a sim day as v, and its
-noisy acceleration is never used: only the zero of its deterministic acceleration enters, as the constant gap.
+Away from crossings d2 = d_true and this is the bible's queue exactly. One constant gap per queue keeps the spacing
+from stepping when a crossing holds the line.
 
-Results, for every caravan and every day: d_vis <= d_true; the drawn order on a route is departure order; drawn arc
-clearance on a route is at least gap (8.34 m), so at least s0. On bends the chord can be shorter than the arc. A caravan
-whose d_vis is below 0 (several left together) is hidden by scale 0 at its route start until its turn comes, and the pick
-hook (H06) skips it while it is hidden.
+For every caravan and every day: d_vis <= d_true; the drawn order on a route is departure order; the drawn arc
+clearance on a route is at least gap (8.34 m), so at least s0. On bends the chord can be shorter than the arc. A
+caravan whose drawn distance is below 0 (several left together) is hidden by scale 0 at its route start until its turn
+comes; it stays pickable there.
 
-**Showing the offset.** The offset is shown only in `caravan_near`'s bands, through a weight that is a pure function of
-the current R:
+#### Showing the offset
+
+The offset is shown only in `caravan_near`'s bands, through a weight that is a pure function of the current R:
 
     w(R) = 1 - smooth((R - 125)/25)        drawn distance = d_true - w(R) * (d_true - d_vis)
 
-w is 1 at R <= 125 and 0 at R >= 150. From R 150 outward caravans stand on their true places, as today; the near pools
-and the mid mesh at R 150 to 360 draw the true place too.
+w is 1 at R <= 125 and 0 at R >= 150. From R 150 outward caravans stand on their true places, as today, in every tier.
+L is the true-size length, which holds there because the swell `clamp(R/300, 1, 6)` is 1 for R <= 300.
 
-**Way side.** Caravans keep 1.2 m to the right hand of their heading, so the two directions on one road pass side by
-side. The offset is weighted by `1 - smooth((R - 300)/60)` (none above R 360, where strings are swollen markers) and
-eased to 0 over the 8 m before and after every bridge or ford span, so one-lane spans are crossed on the centre line. The
-right hand of heading (tx, tz) is (-tz, tx) normalised.
+#### Keep-side
 
-**Placement.**
+Caravans keep 1.2 m to one side of their heading, along n = (-tz, tx)/|t| for heading (tx, tz), so the two directions
+on one road pass side by side rather than through each other. The offset is weighted by `1 - smooth((R - 300)/60)`
+(none above R 360, where strings swell into markers) and eased to 0 over the 8 m before and after every bridge or ford
+span, so one-lane spans are crossed on the centre line, in turn. A string is under 1.1 m wide, so two strings 2.4 m
+apart pass clear. The offset is a mesh transform only.
+
+#### Placement
 
     p = routePos(route, drawn distance)
-    x, z = p + way-side offset
+    x, z = p + keep-side offset
     y = roadY(x, z) + 0.12 + sin(drawn distance * 0.9) * 0.05
     rotation.y = atan2(p.tx, p.tz)
 
-`routePos` is a pure read and `roadY` lifts the string onto a bridge deck. Nothing in placement reads `ST.t`, so a still
-sim draws still caravans; near beasts bob by the same term with a phase of 2.1 per slot.
+`routePos` is a pure read and `roadY` lifts the string onto a bridge deck. Nothing in placement reads `ST.t`, so a
+still sim draws still caravans; near beasts bob by the same term with a phase of 2.1 per slot.
 
-**The queue digest.** `ANNALS.street.queueHash()` returns the `xmur3` digest of every caravan's trip key, d_vis rounded to
-1 cm and hidden flag, sorted by trip key and taken before the R weight. No stage reads dt, so it is the same at any frame
-rate and after any partition of whole sim days.
+The debug API's `queueHash()` returns the block's own 32-bit FNV-1a digest (8 hex digits) over every caravan, sorted by
+`a.key`: its key, d_vis rounded to 0.01 m and whether it is shown, taken before the R weight. No stage reads dt, so it is the same at any frame rate and after any
+partition of whole sim days.
 
-### 10.3 Near strings
+### Obstacles (`/traffic/obstacles`)
 
-- **Pools.** One instanced pool per prop type: beast, pack load, cart, drover (four draw calls). Every slot's
-  `instanceColor` is written at creation, spare capacity included, and `needsUpdate` is set after writes. Pools are sized
-  for 36 strings, the spawn cap; a string beyond capacity keeps the mid drawing. `frustumCulled` stays false and
-  `visible` comes from `Frustum.intersectsSphere` on a pool sphere, after `camera.updateMatrixWorld()`.
-- **Arrival.** On entering `near` the pools ease in over the common 250 ms fade of `ST.t`; when the ease ends the
-  caravan's own mesh is set to scale 0. On leaving `near` the mesh returns at once and the pools hide. A caravan drawn by
-  the pools stays pickable through its own (zero-scaled) mesh position, which stands on the drawn place.
-- **Footprint.** A string keeps the mesh footprint, z -4.6 to 5.53, so L and the queue hold: a pack string is three
-  donkeys at z -4, 0 and 4 with a pack on each; a cart string (chance 0.25) is a draught donkey at z 4 and a two-wheeled
-  cart over z -4.0 to 1.6. The drover walks at x 0.55, z 5.4. Width stays under 1.6 m, so with the 1.2 m way-side offset
-  two strings pass clear.
-- **Keyed look.** `makeStream(W.seed+':st:caravan_near:'+a.trip+':'+Math.floor(a.departDay))`, where `a.trip` joins the
-  route key (`si+'>'+di`, from the source and destination indices in `W.settlements`), departDay and goods index with
-  `,`. The record (string kind, hide tint within 5 % of the mesh hide 0x7a6248, drover's tunic from a five-dye palette) is
-  drawn once and cached per key; the record is dropped when its caravan leaves `W.agents`. A string keeps its beasts for
-  the whole trip.
-- **Loads by goods.** grain 0xc8a860 sacks, fish 0x8f9aa0 baskets, timber 0x7a5a3a logs, ore 0x5a5650 panniers, tools
-  0xa8743c bronze bundles, cloth a keyed dye from the drover palette, wine 0x8a3a2e jars.
-- **Cost.** At most 30240 triangles for 36 strings (beast 160, load 60, cart 120, drover 60), four calls, four objects.
-  From degradeStep 2 the pools stop casting shadows; nothing is removed.
+| class | key | rule in one line |
+|---|---|---|
+| one_lane_bridge | `st:one_lane_bridge:bridge.xz:day` | the per-(bridge, day) crossing set over every route on the span; crossed in turn by arrival order; no draw |
+| ford_stones | `st:ford_stones:route.key:day` | the same turn-taking at a ford; the stones' look is keyed per route with day 0 (static near detail); no draw for the order |
+| caravan_halt | `st:caravan_halt:route.key:day` | a toll halt at the walled destination's circuit; a manned day holds a dwell of 0.04 to 0.12 sim days |
 
-### 10.4 Rows, device classes and the sim
+Each hold is a closed form of the day and the neighbours and is visual only: arrivals, ambushes and the inspector keep
+using `departDay` and the true place.
 
-- The "roads and folk" row governs `caravan_near` and `caravan` (and the ship and host meshes, part 15): off, the pass
-  sets every such mesh to scale 0 and hides the pools at every R, and the pick hook skips those meshes. That row is the
-  only write above far's `out_R`.
-- Device classes never move caravan thresholds and never thin strings: each string is a sim agent, and there are at most
-  36.
-- Ships and hosts are not queued and keep today's drawing.
-- Nothing here writes sim state; the `simDays(400)` fingerprint is identical with the street view on, off and never
+### Near strings
+
+- **Pools.** One instanced pool per prop type: beast, load, cart, drover (four draw calls, four objects). Sizes: 108
+  beasts and 108 loads (three per string), 36 carts and 36 drovers, for the 36 strings the sim spawns at most. Every
+  slot's `instanceColor` is written at creation, spare capacity included, before `count` is lowered, and
+  `needsUpdate` is set after writes. The pools draw on their own material: the world patch chained with the street
+  dither, under its own program cache key, so they fade without fading the world. `frustumCulled` stays false and
+  `visible` comes from `Frustum.intersectsSphere` on a pool sphere bounding the drawn strings, after
+  `camera.updateMatrixWorld()`. A string beyond capacity keeps the mid drawing.
+- **Arrival.** On entering `near` the pools ease in over the street fade; when the ease ends the caravan's own mesh is
+  set to scale 0. On leaving `near` the mesh returns at once and the pools hide.
+- **Footprint.** A string keeps the mesh footprint, z -4.6 to 5.53, so L and the queue hold. A pack string is three
+  donkeys at z -4, 0 and 4 with a pack on each. A cart string (probability 0.25) is a draught donkey at z 4 and a
+  two-wheeled cart over z -4.0 to 1.6 with its load on the bed. The drover walks at x 0.55, z 5.4. A string is laid
+  rigidly along the heading, as the mesh is.
+- **Keyed look.** `makeStream(W.seed+':st:caravan_near:'+a.key+':'+day)`, with day the clock day on which the caravan
+  set out: `Math.floor(a.departDay)` (spawnAgent stamps `departDay` with the clock day). The record (string kind, hide
+  tint within 5% of the mesh hide 0x7a6248, the drover's tunic from a five-dye palette, the cloth dye) is drawn once and
+  cached per key; a cached stream is never drawn from again; the record is dropped when its caravan leaves `W.agents`.
+  A string keeps its beasts for the whole trip.
+- **Loads by goods.** grain 0xc8a860 sacks, fish 0x8f9aa0 baskets, timber 0x7a5a3a logs, ore 0x5a5650 panniers,
+  tools 0xa8743c bronze bundles, cloth a keyed dye from the drover palette, wine 0x8a3a2e jars.
+- **Cost.** At most 30,240 triangles for 36 strings (beast 160, load 60, cart 120, drover 60), four calls, four
+  objects. From degradeStep 2 the pools stop casting shadows; nothing is removed.
+
+### Town gates at the dark hour (`/gates`)
+
+`/gates/clock` is `render`: gate leaves follow the drawn dark hour, the render clock, never the sim day. The sim day
+and the light day are decoupled (one light day is about 188 to 214 s of dt, about 200 sim days at speed 2), so a
+sim-side gate schedule cannot exist, and the leaves never hinder a caravan.
+
+- **When.** The gate pass runs directly after `updateSkyAndLight` in the same tick (before it, it would read the previous
+  frame's sun) and recomputes the drawn dark hour exactly from the module vectors:
+  `smooth((_sunDir.dot(_tamarDir) - 0.955)/(0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6)`, since
+  `_sunDir.y = sin(sunElev)`. It never derives the dark hour from `W.clock.day` and never reads `W.eclipseUntil` (the
+  omen eclipse is a separate, recorded matter).
+- **Swing.** Shut fraction f = smooth((darkHour - 0.3)/0.2); leaf yaw = (1 - f) * 90 degrees inward from the wall line.
+  The leaves are shut (f = 1) exactly while the drawn dark hour is >= 0.5, swing between 0.3 and 0.5, and stand fully
+  open at or below 0.3. The dark hour rises over a few seconds of light-day time, so the swing reads as motion with no
+  carried state.
+- **Where.** One gatehouse per gate edge: the `s.wall` edge whose midpoint bearing is nearest an `s.gates` bearing
+  (ties to the lower edge index), the edge `buildTownWall` left open. The gatehouse is centred on the edge midpoint (the
+  gate site) and, if needed, slid along the edge to the nearest place where its 14 m width (two 3 m piers, an 8 m
+  passage hung with two 4 m leaves) stands at least 4 m clear of every route crossing that edge. Gate edges are 56 to
+  110 m long, so the way beside it stays open and caravans pass as before. If no clear place exists the gatehouse
+  stands with its leaves open. Pier bases sit on `hAt` at each pier; the capital's piers take a marble-pale stone
+  0xd6cfc0, other towns 0x9a8f7e; leaves are timber 0x6b4f33. No randomness enters.
+- **Lamps.** Two lamps (one on each pier) glow by max(darkHour, `SH.uNightG.value`) times a flicker
+  0.9 + 0.1*sin(7*`ST.t` + 2.4*k) for gate k, written into their instance colours on a street-owned unlit material.
+  Windows do not light at the dark hour (they need the sun below the horizon), so the lamps are the street's own light.
+- **Pools and presence.** Three instanced pools (piers, leaves, lamps; three draw calls in all) hold the gates of the
+  settlements whose centre lies within 2*s.R + 300 m of the camera target, refilled when that set changes, culled by a
+  pool sphere as above. Gates draw only in T0..T1 with the street view on, arriving and leaving by the T1 pair of the
+  street tier hysteresis (`/tiers/hysteresis`), easing in over the street fade; at most 192 triangles a gate (two leaves of 48, two piers of 24, two lamps of 24); each pool has 16 slots, so the eight gate sites nearest the focus are drawn.
+- **Words.** The player text is exactly 'the gates shut at the dark hour'.
+- **Canon.** Unconfirmed: one STREET constant `gatesShutAtDarkHour` (default true); an owner veto sets it false, the
+  leaves stay open, and nothing else changes.
+
+### Rows, device classes and the sim
+
+- The 'roads and folk' row governs `caravan_near` and `caravan` inside the street band only: off, the pass sets every
+  caravan mesh to scale 0 and hides the pools while the ladder is `far`, `mid` or `near`. In `out` the street writes
+  nothing, row or no row, so nothing differs at R >= 2200.
+- Device classes never move caravan or gate thresholds and never thin strings: each string is a sim agent and there
+  are at most 36. A device class scales only what it scales elsewhere; for these classes the one scale is the shadow
+  step above (pools stop casting from degradeStep 2).
+- Nothing here writes sim state, and the `simDays(400)` fingerprint is identical with the street view on, off and never
   loaded.
 
-**Accepted differences.** A leader's removal on arrival moves its followers forward at once (up to about 34 m). A
-lagging drawn caravan may show ambush dust ahead of itself, or vanish short of its destination when it arrives in the
-sim. Caravans of different routes on one stretch going the same way are spaced only at crossings. On bends the chord
-between two strings can be shorter than their arc gap.
+### Accepted differences
+
+- A leader's removal on arrival moves its followers forward at once (up to about 34 m).
+- A lagging drawn caravan may show ambush dust ahead of itself, or vanish short of its destination when it arrives in
+  the sim; an ambushed caravan steps back up to about 162 m, as the sim already moves it.
+- Caravans of different routes on one stretch going the same way are spaced only at crossings.
+- Caravans of different routes entering one town keep separate toll-halt lines.
+- On bends the chord between two strings can be shorter than their arc gap.
+
+### Code anchors
 
 ```
-index.html :: function routePos(route, d){
+index.html :: function updateAgents(){
+index.html :: const d = clamp((now - a.departDay)*a.speed, 0, a.route.dist);
+index.html :: : roadY(p.x, p.z) + 0.12 + Math.sin(d*0.9)*0.05;
 index.html :: a.mesh.position.set(p.x, y, p.z);
 index.html :: a.mesh.rotation.y = Math.atan2(p.tx, p.tz);
 index.html :: const sc = clamp(CAM.radius/300, 1, 6)
 index.html :: a.mesh.scale.setScalar(sc);
+index.html :: function routePos(route, d){
+index.html :: function roadY(x, z){
+index.html :: if(dist2d(x, z, br.a.x + dx*t, br.a.z + dz*t) < 7) y = Math.max(y, br.y);
+index.html :: AGENT_GEO.caravan = gbToGeometry(gbC);
 index.html :: for(const mz of [-4, 0, 4]){
 index.html :: gbBox(gbC, 0.55, 0, 5.4, 0.3, 1.0, 0.26,
-index.html :: _lv.copy(a.mesh.position).project(camera);
-index.html :: for(const a of W.agents.slice()){
-index.html :: if((day - a.departDay) * a.speed < a.route.dist) continue;
+index.html :: const hide = jit(rng, hexRGB(0x7a6248), 0.05), dark = hexRGB(0x4a3b2a);
+index.html :: function spawnAgent(kind, src, dst, good, qty, route, day){
+index.html :: const a = { kind, src, dst, good, qty, departDay: day, route,
+index.html :: speed: kind==='cog' ? 480 : 300, mesh, value: 0 };
 index.html :: spawnAgent('caravan', src, best.dst, g, qty, best.rt, day);
 index.html :: if(nCar >= 36) return;
-index.html :: const a = { kind, src, dst, good, qty, departDay: day, route,
 index.html :: const GOODS = ['grain','fish','timber','ore','tools','cloth','wine'];
 index.html :: W.routes.set(i+'>'+j, {pts:res, cum, dist:cum[cum.length-1]});
 index.html :: const rt = W.routes.get(si+'>'+di);
-index.html :: const seg = p.e.rev ? p.e.pts.slice().reverse() : p.e.pts.slice();
-index.html :: const SPEEDS = [0, 0.1, 1, 5, 30, 120];
+index.html :: function processArrivals(day){
+index.html :: if((day - a.departDay) * a.speed < a.route.dist) continue;
+index.html :: for(const a of W.agents.slice()){
+index.html :: function removeAgent(a){
+index.html :: if(a.kind !== 'caravan' || a.robbed) continue;
+index.html :: a.departDay += 0.5;
 index.html :: battleDust(p.x, p.z, day);
+index.html :: for(const a of [...W.agents, ...(W.armies||[])]){
+index.html :: _lv.copy(a.mesh.position).project(camera);
+index.html :: const m = CAM.follow.mesh.position;
+index.html :: function tick(dt, nowMs){
+index.html :: simAdvance(sp*dt);
+index.html :: const SPEEDS = [0, 0.1, 1, 5, 30, 120];
+index.html :: updateAgents();
+index.html :: if(W.armies) updateArmies();
+index.html :: updateCamera(dt, nowMs);
+index.html :: updateSkyAndLight(nowMs/1000);
+index.html :: renderTod = (renderTod + (dt/300) * (nightNow ? 2.9 : 1)) % 1;
+index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
+index.html :: function xmur3(str){
 index.html :: const smooth = t=>{ t=clamp01(t); return t*t*(3-2*t); };
+index.html :: const clamp01 = x=> x<0?0:(x>1?1:x);
 index.html :: W.bridges.push({ a: A, b: B,
+index.html :: function bridgeRoad(rd){
 index.html :: if(W.bridges.some(br => dist2d((br.a.x+br.b.x)/2, (br.a.z+br.b.z)/2, hit.x, hit.z) < 45)) continue;
 index.html :: const half = (rv.pts[j].w || 16)*0.5 + 9;
 index.html :: function segInt(a, b, c, d){
 index.html :: W.rivers.push({ pts: poly, main });
-index.html :: function roadY(x, z){
-index.html :: if(dist2d(x, z, br.a.x + dx*t, br.a.z + dz*t) < 7) y = Math.max(y, br.y);
-```
-
-## 11. Town gates at the dark hour (`/gates`)
-
-`/gates/clock` is `render`: gate leaves follow the drawn dark hour, the render clock, never the sim day. The sim day and
-the light day are decoupled, so a sim-side gate schedule cannot exist, and the leaves never hinder a caravan.
-
-- **When.** The gatehouse step runs in `STREET.frame`, after `updateSkyAndLight` in the same tick, and recomputes the drawn
-  dark hour exactly: `smooth((_sunDir.dot(_tamarDir) - 0.955)/(0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6)` (since
-  `_sunDir.y = sin(sunElev)`). It never reads `W.clock.day` or `W.eclipseUntil` (the omen eclipse is another thing).
-- **Swing.** Shut fraction f = smooth((darkHour - 0.3)/0.2): the leaves begin to swing at 0.3 and are fully shut while the
-  drawn dark hour is >= 0.5; leaf yaw = (1 - f) * 90 degrees from shut. The dark hour rises over a few seconds of
-  light-day time, so the swing reads as motion with no carried state.
-- **Where.** One gatehouse per gate edge: the `s.wall` edge whose midpoint bearing is nearest an `s.gates` bearing (ties
-  to the lower edge index), the edge `buildTownWall` left open. The gatehouse is centred on the edge midpoint and slid
-  along the edge, if needed, until its 14 m width (two 3 m piers, an 8 m passage with two 4 m leaves) stands at least
-  4 m clear of every route crossing that edge. Gate edges are 56 to 110 m long, so the way beside it stays open: shut
-  leaves stand beside the gate watch (two watchmen at the passage) with the way clear, and caravans pass as before. If
-  no clear place exists the gatehouse stands with its leaves open. There is no chance in any of it.
-- **Lamps.** Three lamps per gate (one on each pier, one by the way at the watch) glow by max(darkHour,
-  `SH.uNightG.value`) times a flicker 0.9 + 0.1*sin(7*`ST.t` + 2.4*k) for gate k, on a street-owned unlit material.
-  Windows do not light at the dark hour (they need the sun below the horizon), so the lamps are the street's own term.
-- **Presence.** Gates draw only in T0..T1 with the street view on, arriving and leaving by the T1 row; at most four draw
-  calls (the shared gate and folk pools) and 2000 triangles per walled settlement in range.
-- **Words.** Player text is exactly "the gates shut at the dark hour".
-- **Canon.** Unconfirmed: one STREET constant `gatesShutAtDarkHour` (default true); an owner veto sets it false, the
-  leaves stay open, and nothing else changes.
-
-```
 index.html :: s.wall = pts;
+index.html :: const gateEdges = new Set();
+index.html :: const ea = Math.atan2(e.z-s.z, e.x-s.x);
+index.html :: const ma = Math.atan2((a.z+b.z)/2 - s.z, (a.x+b.x)/2 - s.x);
 index.html :: if(best>=0 && !gateEdges.has(best)){ gateEdges.add(best); s.gates.push(ea); }
+index.html :: function hAt(x,z){
+index.html :: const _sunDir = new THREE.Vector3(), _moonDir = new THREE.Vector3(), _lightDir = new THREE.Vector3();
+index.html :: const _tamarDir = new THREE.Vector3(-0.665, 0.244, -0.706);
 index.html :: _sunDir.set(Math.cos(sunElev)*Math.cos(az), Math.sin(sunElev), Math.cos(sunElev)*Math.sin(az));
 index.html :: const darkHour = smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(sunElev*6);
-index.html :: const _tamarDir = new THREE.Vector3(-0.665, 0.244, -0.706);
 index.html :: SH.uNightG.value = night; WATERU.uNight.value = night;
-index.html :: renderTod = (renderTod + (dt/300) * (nightNow ? 2.9 : 1)) % 1;
+index.html :: const nightNow = SH.uNightG.value > 0.45;
+index.html :: if(s.meshHi.visible && d > 2400){ s.meshHi.visible = false; s.meshLo.visible = true; }
+index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;
 ```
 
-## 12. Sky: the cloud deck and the shadows row (`/sky`)
+Rules of this part: SS-59 to SS-86 (full text under "Rules").
 
-| piece | what it is | layers row | where |
+## 6. Sky: cloud deck, shadows row, weather row, fog (`/sky`, `/fog`, `/weather`)
+
+Date: 2026-12-30. Owns `/sky`, `/fog`, `/weather`.
+
+### Scope
+
+| piece | what it is | row | street tiers |
 |---|---|---|---|
-| cloud deck | a high layer of flat cloud puffs and their drifting shadows on the ground (new, street only) | clouds | the T2 row |
-| sun shadows | the sim's existing shadow map | shadows | as today (R < 1650) |
+| cloud deck (`cloud_deck`) | a high layer of flat cloud puffs and their drifting shadows on the ground; new, street only | clouds | T0 to T2 |
+| sun shadows (`sun_shadow`) | the sim's existing shadow map | shadows | as today (R < 1650) |
+| rain and snow (`precip_points`) | the sim's existing falling points | weather | the dial applies in T0 to T2 |
+| sea-fog and mist (`fog_wash`) | the atlas fog function, not yet written | weather | draws nothing |
 
-The sky sphere, Tamar's dark hour, the light and the existing distance fog are left exactly as they are. Everything here
-is presentation: it reads the sim's weather and day and writes neither.
+"T0 to T2" means while the street view is on and the tier in force is T0, T1 or T2, with the tiers' own hysteresis. In
+T3 and T4 nothing here differs from the street view being off, and nothing new draws at R >= 2200.
 
-**The weather the sky reads.** The sim holds one weather state for the whole realm: clear, overcast, rain, storm or snow,
-with a wind angle in radians, re-rolled every few days on its own history stream. STREET reads `W.weather.state`,
-`W.weather.wind` and `W.clock.day` and never assigns to any of them.
+The sky sphere, Tamar's dark hour, the light and the existing distance fog are left exactly as they are. Everything
+here is presentation: it reads the sim's weather and day, writes neither, and adds no sim state.
 
-```
+### The weather the sky reads
+
+The sim holds one weather state for the whole realm: clear, overcast, rain, storm or snow, with a wind angle in
+radians. It is re-rolled every 2 to 6 sim days on the sim's history stream. It also feeds floods, fires and battles, so
+the STREET block reads `W.weather.state`, `W.weather.wind` and `W.clock.day` and never assigns to any of them.
+
 index.html :: W.weather = { state: 'clear', until: 0, wind: 0 };
 index.html :: function tickWeather(day){
+index.html :: wt.until = day + ri(R, 2, 6);
 index.html :: wt.wind = rr(R, 0, 6.28);
-```
 
-### 12.1 Cells and keys
+### Cloud deck
+
+The deck draws only while the state is overcast, rain or storm. In clear and snow there is no deck and no cloud shadow.
+
+#### Cells and keys
 
 The deck is a grid of square cells, 512 m on a side, in a frame that drifts with the wind.
 
-- Drift offset: `ox = cos(wind) * 6 * ST.t`, `oz = sin(wind) * 6 * ST.t` (6 m per second of presentation time).
-- A world point (x, z) lies in cell `ix = floor((x - ox) / 512)`, `iz = floor((z - oz) / 512)`; `cell.id` is the text
-  `ix,iz`, and `day` is `floor(W.clock.day)`.
-- Each cell takes its record from `makeStream(W.seed+':st:cloud_deck:'+cell.id+':'+day)`.
+- Drift offset: `ox = cos(wind) * 6 * ST.t`, `oz = sin(wind) * 6 * ST.t` (6 m for each second of presentation time).
+  `wind` is the angle read when the current layout was taken up, so the field never jumps under a standing layout.
+- A world point (x, z) lies in cell `ix = floor((x - ox) / 512)`, `iz = floor((z - oz) / 512)`.
+- `cell.idx` is the text `ix,iz`. `day` is `Math.floor(W.clock.day)`.
+- Each cell takes its stream from `makeStream(W.seed+':st:cloud_deck:'+cell.idx+':'+day)`.
 
-A cell has 4 puff slots. For each slot, in order, the stream gives five numbers: presence, x within the cell, z within the
-cell, radius (90 to 220 m) and stretch (1.0 to 1.8 along the wind). All five are drawn even when the slot stays empty, so
-a change of cover adds or removes puffs without moving the others. A slot is filled when its presence number is below the
-state's cover. Records are cached by cell key in a `Map`; when the day changes, entries of older days are dropped once the
-crossover below has ended; the map is cleared on every forge.
+index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
 
-### 12.2 Cover by state
+A cell has 4 puff slots. For each slot, in order, the stream gives five numbers: presence, x within the cell, z within
+the cell, radius (90 to 220 m) and stretch (1.0 to 1.8 along the wind). All five are drawn even when the slot stays
+empty, so a change of cover adds or removes puffs without moving the others. A slot is filled when its presence number
+is below the state's cover.
+
+Cache the slot numbers in a `Map` under the whole key string. Drop the entries of older days once the crossover below
+has ended. Clear the map on every forge. After a lost context is restored, rebuild from the same keys.
+
+#### Cover by state
 
 | state | cover | shadow strength | puff colour |
 |---|---|---|---|
-| clear | 0.15 | 0.18 | 0xf2efe6 |
 | overcast | 0.75 | 0.22 | 0xb9bcc0 |
 | rain | 0.85 | 0.24 | 0x969ca6 |
 | storm | 0.95 | 0.30 | 0x6f7480 |
-| snow | 0.80 | 0.16 | 0xd6dae0 |
 
 These are starting values, set by design and tuned by eye.
 
-### 12.3 The puffs
+#### The puffs
 
-- One `InstancedMesh` on a street-owned `MeshBasicMaterial` (transparent, `depthWrite` off, fogged, front side only); it
-  never uses `MAT.world`.
-- Geometry: a 12-segment circle turned to face down; only the front side draws, so an eye above the deck sees nothing of
-  it. Height y = 1400 m.
+- One `InstancedMesh` on a street-owned `MeshBasicMaterial` (transparent, `depthWrite` off, fogged, front side only).
+  It never uses `MAT.world`, and it casts no sun shadow.
+- Geometry: a 12-segment circle turned to face down. Only the front side draws, so an eye above the deck sees nothing
+  of it.
+- Height: y = 1400 m.
 - Grid: 7 by 7 cells centred on the cell under `CAM.focus`, so at most 196 puffs, 2352 triangles, one draw call and one
   object.
 - Night: multiply the puff colour by `1 - 0.7 * SH.uNightG.value`.
-- `frustumCulled` stays false; set `visible` from a conservative sphere round the whole grid, after
+- `frustumCulled` stays false. Set `visible` from `Frustum.intersectsSphere` on a sphere round the whole grid, after
   `camera.updateMatrixWorld()`.
 
-### 12.4 Cloud shadows on the ground
+#### The shadows on the ground
 
 Cloud shadows belong to the clouds row, not the shadows row. They are a shader term, so they stay when sun shadows are
-held off.
+off or held off.
 
-- STREET keeps a 128 by 128 `DataTexture` (linear filter) covering the 3584 m grid and paints one soft disc per filled
-  slot, from the same slot numbers as the puffs, so each shadow lies straight below its cloud. It repaints only when the
-  centre cell, the day or the state changes; drift moves the uniform origin and needs no repaint.
-- STREET wraps the existing `onBeforeCompile` of `MAT.world` and `MAT.road` from inside its own block: it calls the
-  original first, then adds the uniforms `uCsMap`, `uCsOrigin`, `uCsInv`, `uCsK` and, after the colour fragment chunk,
-  multiplies `diffuseColor.rgb` by `1.0 - uCsK * mask`, the mask read from `vWPos.xz` and 0 outside the texture. No
-  existing line changes. It sets a `customProgramCacheKey` of its own on both materials and `needsUpdate = true`. The
-  street's own Lambert materials carry the same term. This term is the only thing the street ever adds to `MAT.world`
-  or `MAT.road`: never a fade uniform or a discard.
-- It is installed once per page, the first time the deck is wanted; a page that never turns the street view on never
-  installs it.
-- `uCsK` is the state's shadow strength times `1 - SH.uNightG.value`, and 0 whenever the deck is not drawn, which leaves
-  every ground pixel as before. Water has its own shader and takes no cloud shadow.
+- STREET keeps a 128 by 128 `DataTexture` (linear filter) covering the 3584 m grid and paints one soft disc for each
+  filled slot, from the same slot numbers as the puffs, so each shadow lies straight below its cloud.
+- Repaint only when the centre cell or the layout changes. Drift moves the uniform origin and needs no repaint.
+- STREET wraps the existing `onBeforeCompile` of `MAT.world` and `MAT.road` from inside its own block. The wrapper
+  calls the original first, then adds the uniforms `uCsMap`, `uCsOrigin`, `uCsInv`, `uCsK` and, after the colour
+  fragment chunk, multiplies `diffuseColor.rgb` by `1.0 - uCsK * mask`. The mask is read from `vWPos.xz` and is 0
+  outside the texture. No existing line changes, and this wrapper is the one change street code makes to `MAT.world`
+  and `MAT.road`.
+- Give both materials a `customProgramCacheKey` of their own and set `needsUpdate = true`. Install once per page, the
+  first time the deck is wanted. A page that never turns the street view on never installs it.
+- `uCsK` is the state's shadow strength times `1 - SH.uNightG.value`. It is 0 whenever the deck is not drawn, which
+  leaves every ground pixel as before.
+- Water has its own shader and takes no cloud shadow.
 
-```
+index.html :: function patchWorldMaterial(mat){
+index.html :: MAT.world = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true}));
+index.html :: MAT.road  = patchWorldMaterial(new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide,
 index.html :: .replace('#include <color_fragment>', '#include <color_fragment>\n'+
-```
 
-### 12.5 When it draws, and how it eases
+#### When it draws, and how it eases
 
-- The deck and its shadows draw when the street view is on, the clouds row is on and the T2 row is on (arrives below
-  R 700, departs at R >= 805). Otherwise the mesh is hidden and `uCsK` is 0. At R >= 2200 nothing of it exists on screen.
-- On arrival opacity and `uCsK` rise from 0 over the common 250 ms of `ST.t`; leaving is immediate.
-- A change of day or state crosses over within 250 ms of `ST.t`: the old layout fades out over 125 ms, the new one is
-  painted at zero strength and fades in over 125 ms. A further change that arrives meanwhile is taken up when the cross
-  ends.
-- Quality ladder steps do not hide the deck.
-- **Device classes** scale the deck and never remove it: `draw_dist_frac` shrinks the grid to the nearest odd number of
-  cells, at least 3 (0.7 gives 5 by 5); `instance_frac` keeps only the first `ceil(4 * instance_frac)` slots of each cell.
-  The kept puffs stand where they stand on a desktop.
+- The deck and its shadows draw when the street view is on, the clouds row is on, the tier is T0, T1 or T2 and the
+  state is overcast, rain or storm. Otherwise the mesh is hidden and `uCsK` is 0.
+- On arrival (the conditions above begin to hold) opacity and `uCsK` rise from 0 over the street fade, 0.2 s of `ST.t`. Leaving by
+  tier or by row is immediate.
+- A layout is the pair (day, state) with the wind read beside it. When the sim's day or state differs from the layout
+  in force, STREET takes up the new one: the old fades out over 0.1 s, the new is painted at zero strength and fades
+  in over 0.1 s. A change to clear or snow fades out only.
+- The sim can pass many days in one second. To keep the sky from strobing, one take-up starts no sooner than 2 s of
+  `ST.t` after the last; the newest day and state are then read. With the sim at rest the deck therefore settles on the
+  current day's layout.
 
-### 12.6 The shadows row
+#### Device classes and the street rung
 
-The sim already declares the switch and reads it each frame; nothing writes it today.
+A device class scales the deck and never removes it. `draw_dist_frac` shrinks the grid to the nearest odd number of
+cells, at least 3 (0.7 gives 5 by 5). `instance_frac` keeps only the first `ceil(4 * instance_frac)` slots of each
+cell; the kept puffs stand where they stand on a desktop. At `degradeStep >= 1` half of the kept slots (rounded up) are
+drawn, so the street sheds cloud before the sim's ladder holds shadows off. No ladder step hides the deck.
 
-```
+### Shadows row
+
+The sim declares the switch and reads it every frame. Nothing writes it today.
+
 index.html :: let shadowsOn = true;
+index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;
 index.html :: const shadowRes = DEVICE.phone ? 1024 : 2048;
-```
 
 - The row is on by default, which is today's look.
-- STREET assigns `shadowsOn = !streetOn || rowShadows`: with the street view off, shadows are as today whatever the
+- STREET assigns `shadowsOn = !streetOn || rowShadows`. With the street view off, shadows are as today whatever the
   sub-row holds. The STREET block sits inside the sim's one enclosing function, so the name is in scope.
-- While `degradeStep >= 3` the row is disabled and reads "held off for speed". It is re-read every frame, because the
-  ladder moves both ways; the stored choice of the row is kept and returns when the step falls.
+- While `degradeStep >= 3` the row is disabled and reads "held off for speed". Read `degradeStep` afresh every frame:
+  the ladder steps back up as well as down. The stored choice of the row is kept and returns when the step falls.
 - STREET never writes `degradeStep`, and leaves the shadow range, the map size and the terrain's shadow casting as they
   are.
 
-## 13. Fog (`/fog`)
+index.html :: (function(){
 
-Fog is a seeded function of (place, tidings-snapshot sim day), with no sim weather state and no clock of the real world.
-The atlas function that will compute it does not exist yet. The fog source is therefore `absent`, the helper list is
-empty, and STREET draws no fog. This is a recorded gap: nothing is invented to stand in for it.
+### Weather row (the density dial)
 
-When the atlas gains the function in its `/* FILIGREE */` block, the change that adds fog copies it byte for byte into
-the STREET namespace, together with each helper it calls, sets `/fog/source` to `filigree:<function name>` and lists the
-helpers. If a helper is a generator name that part 20 forbids, that same change lifts the ban for the copied span only.
-The copy adds no fog state to `W.weather`. The existing distance fog, which rain, storm, snow and winter draw closer,
-stays untouched.
+The sim has one `Points` object of 1500 drops or flakes, built by `buildPrecip` and moved by `precipFrame`. No draw
+range is set on it today.
 
-```
-index.html :: const fogFar = clamp(4200 + R*2.3, 5200, CAM_FAR) * (1 - 0.20*sw[3])
-```
-
-## 14. Weather density (`/weather`)
-
-The sim has one `Points` object of 1500 drops or flakes, built by `buildPrecip` and moved by `precipFrame`; no draw range
-is set on it today.
-
-```
 index.html :: function buildPrecip(){
 index.html :: const n = 1500;
 index.html :: function precipFrame(dt){
-```
 
 | step | row text | drawn points |
 |---|---|---|
@@ -1314,41 +1242,65 @@ index.html :: function precipFrame(dt){
 | 0.5 | half | 750 |
 | 0.25 | quarter | 375 |
 
-- After `precipFrame` (from `STREET.frame`), STREET calls `W.precip.geometry.setDrawRange(0, Math.round(1500 * step))`
-  whenever the wanted count differs from the current one. A forge builds a new geometry, so the check runs every frame.
-- The wanted count is 1500 when the street view is off or the T2 row is off.
-- The default step is the device class's `weather_step` (desktop full, phone half); the player's choice on the row
-  overrides it.
-- Only the draw range changes. All 1500 positions still move as before, and no new number is drawn; the points were laid
-  out at random, so any leading run of them fills the whole box.
+- After `precipFrame`, STREET calls `W.precip.geometry.setDrawRange(0, Math.round(1500 * step))` whenever the wanted
+  count differs from the one set. A forge builds a new geometry, so the comparison runs every frame.
+- The wanted count is 1500 when the street view is off or the T2 presence pair is released (out above R 840, in again
+  below R 700).
+- The default step is the device class's `weather_step` (desktop full, phone half). At `degradeStep >= 2` the default
+  drops one step (full to three-quarters, half to quarter). A step the player has chosen on the row is never changed.
+- Only the draw range changes. All 1500 positions still move as before, and no new random number is taken. The points
+  were laid out at random, so any leading run of them fills the whole box.
 - Clear and overcast show no points at any step, as today.
-- Roof masks are not built: dropping the points over roofs would make the drawn count depend on where each drop stands,
+- Roof masks are not built. Dropping the points over roofs would make the drawn count depend on where each drop stands,
   so it could not be held at the step's figure. This is a recorded gap: rain and snow still pass through roofs.
 
-## 15. Layer rows (`/layers`)
+### Fog (R13)
 
-`/layers` is `{param: "street", rows: [...]}`: one master row and four sub-rows. Top to bottom in the layers panel the
-rows stand in this order, which is also the order of `/layers/rows`: street, roads and folk, clouds, weather, shadows. Rows only; no new keys, and the keydown
-handler stays byte-identical.
+Fog is a seeded function of (place, notices-snapshot sim day), with no sim weather state and never the clock of the
+real world. The atlas function that will compute it does not exist yet. The fog source is therefore `absent`, the
+helper list is empty, and STREET draws no fog. This is a recorded gap: nothing is invented to stand in for it. The
+missing function blocks no slice: S4 goes ahead with the fog absent and records the gap, and a later fog unit makes
+the copy below once the function exists (part 12).
+
+When the atlas gains the function in its /* FILIGREE */ block, copy it byte for byte into the STREET namespace,
+together with each helper it calls, `mulberry32` included (the sim does not have it). That copy keeps its own mint key
+and is the one exception to the street's key form. It adds no fog state to `W.weather`, and it draws under the weather
+row. The existing distance fog, which rain, storm, snow and winter draw closer, stays untouched.
+
+index.html :: const fogFar = clamp(4200 + R*2.3, 5200, CAM_FAR) * (1 - 0.20*sw[3])
+
+Rules of this part: SS-87 to SS-99 (full text under "Rules").
+
+## 7. Layers rows, the hash and the herald's tidings (`/layers`, `/hash`, `/notices`)
+
+Date: 2026-12-30. Owns `/layers`, `/hash`, `/notices`. All of it is presentation only: nothing here writes sim state,
+draws on the seeded world streams or reads the device clock.
+
+### Layers rows
+
+`/layers` is `{param: "street", rows: [...]}`. Five rows: one master row and four sub-rows. Rows only; no new keys,
+and the keydown handler stays byte-identical.
 
 ```
 index.html :: window.addEventListener('keydown', e => {
 ```
 
-| row label | default | governs |
+| row label | default | classes it governs |
 |---|---|---|
-| street | off | every new street class that has no sub-row, the tidings props included |
-| roads and folk | on | `caravan_near`, `caravan`, `ship`, `army`, `crowd` |
-| clouds | on | `cloud_deck` (deck and its shadows) |
-| weather | device step | the drawn count of the precipitation points |
-| shadows | on | the sun's shadows |
+| street | off | `street_quad`, `street_ground`, `facade_detail`, `marble_facade`, `landmark_facade`, `town_gate`, `ford_stones`, `caravan_halt`, `shut_way`, `muster_day` |
+| roads and folk | on | `caravan_near`, `caravan`, `ship`, `army`, `sheep_flock`, `crowd` |
+| clouds | on | `cloud_deck` (the deck and its ground shadows) |
+| weather | device step | `precip_points`, and `fog_wash` once a fog function exists (this build draws no fog) |
+| shadows | on | `sun_shadow` |
 
-### 15.1 Where the rows sit
+Every other class (walls, names, houses, great streets, roads, ground, water, sky, woods, the one-lane bridges) has no
+row and draws as today.
 
-The STREET block builds the rows with `createElement` on the first `STREET.frame` that finds a ready scene (whatever the
-street state, since the master row is how the view is turned on) and appends them to `#ovMenu`, after `#overlayRow`, in
-their own container `#stRows`. They stay outside `#overlayRow`: its buttons are exclusive overlay modes, every one wired
-to `setOverlay`.
+#### Where the rows sit
+
+The STREET block builds the rows at boot with `createElement` and appends them to `#ovMenu`, after `#overlayRow`, in
+their own container `#stRows`. They must stay outside `#overlayRow`: its buttons are exclusive overlay modes, and
+every button in it is wired to `setOverlay`.
 
 ```
 index.html :: <div id="ovMenu" class="parch hidden">
@@ -1356,54 +1308,81 @@ index.html :: <div id="overlayRow">
 index.html :: document.querySelectorAll('#overlayRow button').forEach(b => {
 ```
 
-Each row is a `<button type="button">` showing its label, with `aria-pressed` for on and off. The block injects its own
-style element. The rows fit both menu layouts: the narrow 148px column, where a long label wraps, and the wide scrolling
-sheet of the small-screen rules. On a coarse pointer each row is at least 44 CSS px tall
-(`@media (pointer:coarse){ #stRows button{min-height:44px} }`). No row is ever a floating control.
+Each row is a `<button type="button">` showing its label, with `aria-pressed` for on and off. The block injects its
+own style element. The rows must fit both menu layouts: the narrow 148px column, where a long label wraps, and the
+wide scrolling sheet of the small-screen rules.
 
 ```
 index.html :: #ovMenu{position:fixed;top:52px;right:12px;z-index:24;padding:8px 10px;width:148px}
 index.html :: #ovMenu{max-height:60dvh;overflow-y:auto;z-index:25;width:min(308px, calc(100vw - 70px))}
 ```
 
-### 15.2 Behaviour
+On a coarse pointer each row is at least 44 CSS px tall (`@media (pointer:coarse){ #stRows button{min-height:44px} }`).
+No row is ever a floating control, and none needs a key: each is reached by tap or click from the menu button.
+
+#### Behaviour
 
 - **street.** Off until the hash says `street=1`. A tap turns it on or off and rewrites the hash with
   `history.replaceState`, adding or removing `street=1` and keeping every other param. The default stays off until the
-  owner flips it, which waits for the finished review of the street view and the owner's own device run (part 4).
+  owner flips it, which waits for the finished review of the street view and the owner's own device run.
 - **While street is off** the four sub-rows are disabled and dimmed, and every existing class draws as today: the
   sun-shadow switch is true and the rain and snow draw at full count.
 - **Sub-row choices** last for the session and survive a reforge. They are not written to the hash or to the device.
-- **roads and folk off.** Crowds and caravan strings are not drawn. The existing caravan, ship and host meshes are hidden
-  by scale 0, written each frame by `STREET.agents()` after the sim has posed them and before the camera moves; the sim's
-  own pose step restores the scale on the next frame after the row is turned on again. A hidden mesh cannot be picked:
-  the pick hook (H06) skips any agent or host the street has hidden this frame. The minimap and the full chart are
-  unchanged.
-- **clouds off.** The deck and the cloud shadows are both absent.
-- **weather.** A tap cycles four steps: full, three-quarters, half, quarter. The row reads `weather: <step>`. It starts at
-  the device class's `weather_step` and applies only while the street view and the T2 row are on (part 14).
-- **shadows.** The row writes the existing switch `shadowsOn`. Off means the sun casts no shadow at any height. While
-  `degradeStep >= 3` the button is disabled and reads `shadows: held off for speed` (part 12.6).
+- **roads and folk off.** Crowds and caravan strings are not drawn. The existing caravan, ship and host meshes are
+  hidden by scale 0, written each frame after the sim has posed them and before the camera moves. The sim's own pose
+  step restores the scale on the next frame after the row is turned on again. A host's camp is a child of its mesh and
+  hides with it. The flocks are one instanced mesh, hidden by `visible = false` and shown again by the same write. A
+  hidden mesh stays where the sim posed it and the sim's own pick can still find it there; the street adds no skip to
+  the pick loop. The minimap and the full chart
+  are unchanged.
 
 ```
 index.html :: updateAgents();
 index.html :: for(const a of [...W.agents, ...(W.armies||[])]){
+index.html :: W.sheepMesh = inst;
+index.html :: group.userData.camp = camp;
+index.html :: updateCamera(dt, nowMs);
+```
+
+- **clouds off.** The deck and the cloud shadows are both absent.
+- **weather.** A tap cycles four steps: full, three-quarters, half, quarter. The row reads `weather: <step>`. It starts
+  at the device class's `weather_step` (desktop full, phone half). The step sets the geometry's draw range to
+  `round(1500 * step)` points, with no new random draw. It applies only while `street=1` and the T2 presence pair holds (in below
+  R 700, out above R 840; the bands of `precip_points`); otherwise the draw range is the full 1500, so a far view
+  matches the street-off view. At `degradeStep >= 2` the class default drops one step; a step the player chose is
+  never changed.
+
+```
+index.html :: function precipFrame(dt){
+index.html :: const n = 1500;
 index.html :: function chooseDevice(){
 ```
 
-## 16. Hash and parser (`/hash`)
+- **shadows.** The row writes the existing switch `shadowsOn`, which nothing writes today. Off means the sun casts no
+  shadow at any height. While `degradeStep >= 3` the button is disabled and reads `shadows: held off for speed`. This
+  is re-read every frame, because the quality ladder steps both down and up. The user's choice is kept underneath and
+  returns when the step falls. The held reading follows `degradeStep` whatever the street row says.
 
-`/hash` is `{params: ["street"], consumes: ["notices"], parser: {pattern: "(?:^#|&)s=", sites: 2}, table: [...]}`. This
-work lands first (slice S0); `notices=` is read only after it.
+```
+index.html :: let shadowsOn = true;
+index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;
+```
 
-**The fault.** Both places that read the seed match `s=` anywhere, so any param ending in `s` that stands before it is
-taken as the seed: `#notices=u&s=a` reads seed `u`.
+### Hash and parser
+
+`/hash` is `{params: ["street"], consumes: ["notices"], parser: {pattern: "(?:^#|&)s=", sites: 2}, table: [...]}`.
+This work lands first (slice S0). `notices=` is read only after it.
+
+#### The fault
+
+Both places that read the seed match `s=` anywhere, so any param ending in `s` that stands before it is taken as the
+seed: `#notices=u&s=a` reads seed `u`.
 
 ```
 index.html :: const m = location.hash.match(/s=([^&]+)/);
 ```
 
-Both sites (the hashchange listener and boot) become, by hook lines H04 and H12:
+Both sites (the hashchange listener and boot) become
 
 ```js
 const m = location.hash.match(/(?:^#|&)s=([^&]+)/);
@@ -1411,7 +1390,9 @@ const m = location.hash.match(/(?:^#|&)s=([^&]+)/);
 
 Decoding stays as today, so every existing link parses the same.
 
-**Writers.** Seven places write `#s=`, and each drops every other param today:
+#### Writers
+
+Seven places write `#s=`, and each drops every other param today.
 
 ```
 index.html :: history.replaceState(null, '', '#s='+encodeURIComponent(s));
@@ -1421,22 +1402,27 @@ index.html :: seed(s){ history.replaceState(null,'','#s='+encodeURIComponent(s))
 index.html :: if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));
 ```
 
-The first literal stands for three of the seven (the reforge button, the custom-map forge and the clear button). Boot
-(H13) and the copy-link button (H03) are rewritten in place to use `STREET.hashFor(seed)`, which returns
-`'#s='+encodeURIComponent(seed)` followed by `'&'+param` for each kept param, raw and in order. The other five (the
-reforge, Epēshu, custom-map forge and clear buttons, and `ANNALS.seed`) each write `#s=<seed>` and then call `forgeWorld`
-in the same task; the forge hook H07 runs synchronously at the top of `forgeWorld`, before its first `await` and before
-the `forging` guard, and puts the kept params back with `history.replaceState`. `replaceState` fires no hashchange, so
-nothing re-enters. So a load of `#street=1` with no seed becomes `#s=epeshu&street=1`, `ANNALS.seed` from
-`#s=epeshu&street=1` leaves `#s=x&street=1` at once, and the copied link carries every param.
+The first literal covers three of the seven (the reforge button, the custom-map forge and the clear button). Two
+writers are rewritten in place: the copied link (hook H03) and the boot writer (hook H12) call `STREET.hashFor(seed)`,
+which writes `#s=<seed>` followed by every other param of the current hash, raw and in order. The other five (the
+reforge, Epēshu, custom-map and clear buttons and `ANNALS.seed`) write `#s=<seed>` and call `forgeWorld` in the same
+task; the forge hook (H06) runs first in `forgeWorld`, before its first `await`, and puts back any kept param the writer
+dropped. A row tap or a file import writes its own hash through `hashFor` and updates the kept list at once, since
+`replaceState` fires no hash change. The full hook list is in part 9.
 
-**Reading `street` and `notices`.** `STREET.readHash(h)` runs at both parse sites (H04, H12):
+So a load of `#street=1` with no seed becomes `#s=epeshu&street=1`, `ANNALS.seed` from `#s=epeshu&street=1` keeps
+`street=1`, and the copied link carries every param.
 
-- `street` is on only for `/(?:^#|&)street=1(?:&|$)/`; any other value, or none, is off.
+#### Reading `street` and `notices`
+
+- `street` is on only for `/(?:^#|&)street=1(?:&|$)/`. Any other value, or none, is off.
 - `notices` is `/(?:^#|&)notices=([^&]*)/`, decoded inside `try`, with the raw text used if decoding fails.
+- `STREET.parseHash(hash)` returns `{seed, goto, street}` from a hash string by the three rules (anchored seed,
+  today's goto match, the street match) and never throws; a value that will not decode is returned raw. The two seed
+  sites keep their own decode call.
 - Both are read at boot and in the hashchange listener, on every change, whether or not the seed changed. The listener
-  keeps today's seed and goto behaviour, except that a change to `street=` or `notices=` alone does not re-fly the goto
-  (H05, through `STREET.hashOnly`). A row tap or a file import applies its own state directly.
+  keeps today's seed and goto behaviour. A `replaceState` fires no hashchange, so a row tap or a file import applies
+  its own state directly.
 
 ```
 index.html :: window.addEventListener('hashchange', ()=>{
@@ -1444,10 +1430,12 @@ index.html :: else applyGotoFromHash();
 index.html :: const gm = location.hash.match(/goto=([^&]+)/);
 ```
 
-A street param name matches `^[a-z]+$`, does not end in `s`, and is not `s`, `goto` or `filigree`. Because the goto match
-is unanchored, no new name may end in `goto`. `street` is the only new name; `notices` is consumed, not owned.
+A street param name matches `^[a-z]+$`, does not end in `s`, and is not `s`, `goto` or `filigree`. Because the goto
+match is unanchored, no new name may end in `goto`. `street` is the only new name.
 
-**Parse table.** `seed: null` means the hash names no seed, and boot then forges `epeshu`.
+#### Parse table
+
+`seed: null` means the hash names no seed, and boot then forges `epeshu`.
 
 | hash | seed | goto | street |
 |---|---|---|---|
@@ -1461,57 +1449,74 @@ is unanchored, no new name may end in `goto`. `street` is the only new name; `no
 | `#notices=kept&s=epeshu` | epeshu | null | off |
 | `#s=a&street=0` | a | null | off |
 
-## 17. The herald's tidings (`/notices`)
+### Notices: the herald's tidings
 
 `/notices` is `{schema_source: "bible", fixture: "fixtures/tidings.json", classes: ["shut_way", "muster_day"]}`. The
+path of the committed tidings sample snapshot is written `fixtures/tidings.json`: every path this spec writes is
+relative to the street track's root `docs/street/`, which is the repository root for spec paths, so wherever the
+sample's path is asked for it is exactly `fixtures/tidings.json` (no `docs/street/` prefix, no leading `./` or slash),
+the value `/notices/fixture` and `/fixtures/tidings` hold. The
 player reads "the herald's tidings", "shut ways" and "muster days". The two classes draw only from a tidings snapshot,
-never from sim state, and only while the street view and the T2 row are on. A snapshot travels outside the release;
-nothing is pushed mid-cycle to change it.
+never from sim state, and only while `street=1` and the T2 presence pair holds (in below R 700, out above R 840). A snapshot travels outside the release; nothing is pushed
+mid-cycle to change it.
 
-### 17.1 Accepted forms
+#### Accepted forms
 
-The loader accepts two forms and turns both into one record list `{cls, kind, start_ab, end_ab, place, text, voice, at}`.
-Days are A.B. days; sim day `d` is A.B. day `494280 + d`.
+The loader accepts two forms and turns both into one record list
+`{cls, kind, start_ab, end_ab, place, text, voice, at}`. Days are A.B. days; sim day `d` is `494280 + d`.
 
-1. **The contract form**, `annals-notices/1`: `{schema, date, made, seed, sim_days, cried_ab, notices[]}`. The kind alone
-   decides the class. Shut ways: `flooded_ford`, `rockfall_pass`, `plague_gate`, `war_gate`, `hunger_gate`,
-   `bandit_road`. Muster days: `levy_muster`, `army_afield`, `bandit_hold`, `dragon_flight`, `dark_hour`.
+1. **The contract form**, `annals-notices/1`: `{schema, date, made, seed, sim_days, cried_ab, notices[]}`. The kind
+   alone decides the class.
+   - shut ways: `flooded_ford`, `rockfall_pass`, `plague_gate`, `war_gate`, `hunger_gate`, `bandit_road`
+   - muster days: `levy_muster`, `army_afield`, `bandit_hold`, `dragon_flight`, `dark_hour`
 2. **The committed sample**, `docs/street/fixtures/tidings.json`: `{date, frozen, seed, day, schema_source, shut_ways[],
-   muster_days[]}`, days in sim days, `cried_ab = 494280 + day`. A shut way `{route, from_day, to_day, kind}` gives
-   `start_ab` and `end_ab` from its two days; a muster day `{settlement, day, kind}` starts and ends on its own day.
-   `route` must match `^\d+>\d+$` and `settlement` `^\d+$`. The sample is made for seed `epeshu` at day 120: one shut way
-   on route `0>10` (days 120 to 121) and one muster day at settlement `0`, the capital.
+   muster_days[]}`, days in sim days. `cried_ab = 494280 + day`. A shut way `{route, from_day, to_day, kind}` gives
+   `start_ab` and `end_ab` from its two days. A muster day `{settlement, day, kind}` starts and ends on its own day.
+   `route` must match `^\d+>\d+$` and `settlement` `^\d+$`.
 
-Limits: at most 262144 bytes, `JSON.parse` only, at most 200 entries, each entry checked alone and a bad one dropped, a
-bad file treated as a failed load, every string set through `textContent`, nothing written to the console.
+The sample is made for seed `epeshu` at day 120: one shut way on route `0>10` and one muster day at settlement `0`,
+the capital. This file is the committed sample that SB-32 waits for (amended in part 12): it is frozen and hand-set, so
+it needs no generator, and S4 draws its shut way and muster day from it with no edit to the atlas. An atlas-side
+snapshot and its generator, if they land later, are read through the contract form and block no slice.
 
-A contract-form entry is **in force** when `end_ab` is null or `end_ab >= cried_ab`; a sample entry when
+Limits: at most 262144 bytes, `JSON.parse` only, at most 200 entries, each entry checked alone and a bad one dropped,
+a bad file treated as a failed load, every string set through `textContent`, nothing written to the console.
+
+A contract-form entry is **in force** when `end_ab` is null or `end_ab >= cried_ab`. A sample entry is in force when
 `start_ab <= cried_ab <= end_ab`. Both compare against the file's own day, never the sim's day or the device clock.
 
-### 17.2 Loading and keeping
+#### Loading and keeping
 
-- `notices=<url>`: resolved against the page, https or same-origin only, fetched with `cache:'no-cache'`. A cross-origin
-  source adds "cried from <host>" to the list.
-- "Post tidings from a file": `<input type=file accept=".json,application/json">`, the same checks, no fetch. It is shown
-  as current, kept, and the hash gets `notices=kept`.
+- `notices=<url>`: resolved against the page, https or same-origin only, fetched with `cache:'no-cache'`. A
+  cross-origin source adds "cried from <host>" to the list.
+- "Post tidings from a file": `<input type=file accept=".json,application/json">`, the same checks, no fetch. It is
+  shown as current, kept, and the hash gets `notices=kept`.
 - `notices=kept`, or `street=1` with no `notices` param: the device keep, with no fetch.
-- With the street view off and no `notices` param nothing is read, fetched or shown.
+- With `street=0` and no `notices` param nothing is read, fetched or shown.
 
 Every load that passes replaces the keep with the file's text: the Cache API cache `filigree-notices`, key
-`<sim directory>notices-kept.json`, where there is a secure context; otherwise local storage
-`filigree-notices-kept:<sim directory>`. The directory is part of the key, so the sim and the atlas never overwrite each
-other. Showing the keep is not a load. If the sim already holds a tidings line and keep from the table-map work when this
-is built, the STREET block reads that snapshot, adds the sample form to its loader and adds only the drawing: one keep and
-one line, never two.
+`<sim directory>notices-kept.json`, where there is a secure context; otherwise localStorage
+`filigree-notices-kept:<sim directory>`. The directory is part of the key, so the sim and the atlas never overwrite
+each other. Showing the keep is not a load.
 
-### 17.3 Words
+If the sim already holds a tidings line and keep from the table-map work when this is built, the STREET block reads
+that snapshot, adds the sample form to its loader and adds only the drawing. There is one keep and one line, never two.
 
-The tidings live in the chronicle sheet, one line under its head with the file button beside it, never in a new
-floating panel. The line expands to one row per entry in force.
+#### Words and where they sit
+
+The tidings are one block: a line, the file button beside it, and the list it opens. It never gets a floating panel of
+its own. It sits under the chronicle head; on the phone device class it sits in the ledger's World tab, an existing
+sheet, inserted before the ink button so the tab's closing hints and the kept-for-the-table rows stay where they are.
+The sheet's stops are not changed, so at peek and half it covers no more than it does today. The line expands to one row
+per entry in force.
 
 ```
 index.html :: <div id="chronHead">
-index.html :: function dateStr(day){
+index.html :: <div class="dtab hidden" id="tab-world">
+index.html :: <button class="ubtn act hidden" id="btnInk">Day ink</button>
+index.html :: function ord(n){
+index.html :: const SEASONS = ['Spring','Summer','Autumn','Winter'];
+index.html :: const YEAR_AB = 1373;
 ```
 
 | state | line |
@@ -1520,626 +1525,676 @@ index.html :: function dateStr(day){
 | the keep shown (load failed, or no fetch asked) | `The herald's tidings, last cried, <n> A.B.` |
 | nothing loaded or kept | `No tidings have been cried.` |
 
-`<n>` is the year of the snapshot's own `cried_ab`, `floor(cried_ab / 360) + 1`. The day of a current snapshot is printed
-with `dateStr`'s own wording. A kept snapshot is never shown as current. A shut way's row reads
+`<n>` is the year of the snapshot's own `cried_ab`, `floor(cried_ab / 360) + 1`. The day of a current snapshot is
+printed in `dateStr`'s own wording, worked from the same number: season `floor((cried_ab mod 360) / 90)`, day of season
+`(cried_ab mod 90) + 1`. A kept snapshot is never shown as current. A shut way's row reads
 `shut way: <way or route names>`; a muster day's `muster day: <place or settlement name>`.
 
-### 17.4 Placing
+#### Placing
 
-Tidings are drawn only inside the Epēshu window: seed `epeshu` on its built-in map. A sample file also needs its `seed` to
-equal the world's. Any other world lists the entries and draws nothing.
+Tidings are drawn only inside the Epēshu window: seed `epeshu` on its built-in map (`CUSTOM_MAP_LOCK` not set). A sample file also needs its `seed`
+to equal the world's. Any other world lists the entries and draws nothing.
 
 - **Sample shut way.** Take `W.routes.get(route)`; it starts at the first-named settlement `i`. The site is
   `routePos(route, Math.min(route.dist/2, W.settlements[i].R*1.1))`, turned to the way's heading.
-- **Sample muster day.** The site is the centre of `W.settlements[settlement]`.
-- **Contract geometry** is in atlas px. `x = gridToWorld((ax - 1060)*768/800 - 0.5)`, and `z` likewise from `ay - 1240`.
-  A Point uses itself, a LineString its two ends. Gate kinds snap to the nearest gatehouse of a walled town; ford, pass
-  and road kinds snap to the nearest bridge, ford or road point. An entry more than 400 m from any such site is listed
-  and not drawn. A null geometry is listed only.
+- **Sample muster day.** The site is the centre of `W.settlements[settlement]`, moved to the nearest clear ground if a
+  building stands on it.
+- **Contract geometry** is in atlas px. `x = gridToWorld((ax - 1060)*768/800 - 0.5)`, and `z` likewise from
+  `ay - 1240`. A Point uses itself, a LineString its two ends. Gate kinds snap to the nearest gate site of a walled
+  town; ford, pass and road kinds snap to the nearest bridge, ford or road point. An entry more than 400 m from any such
+  site is listed and not drawn. A null geometry is listed only.
 - An unknown route or settlement is listed by its raw id and not drawn.
 
 ```
 index.html :: function buildTradeRoutes(){
+index.html :: W.routes.set(i+'>'+j, {pts:res, cum, dist:cum[cum.length-1]});
+index.html :: function routePos(route, d){
 index.html :: function gridToWorld(i){ return (i/(N-1) - 0.5) * W_SIZE; }
 ```
 
-### 17.5 Drawing
+#### Drawing
 
 | kind | prop |
 |---|---|
 | sample `shut_way`, `flooded_ford`, `rockfall_pass`, `bandit_road` | a way barrier drawn aside, with a waymark |
 | `plague_gate`, `war_gate`, `hunger_gate` | a bar set aside at the gate, with a gate watch |
-| sample `muster_day`, `levy_muster`, `army_afield` | levy banners on poles round the site |
+| sample `muster_day`, `levy_muster`, `army_afield` | one to four levy banners (the `levy_banner` pool of part 4) |
 | `bandit_hold`, `dragon_flight`, `dark_hour` | no prop; listed only |
 
-Each entry in force with a site gives exactly one prop group, from the `way_bar`, `levy_banner` and `folk` pools (part 8).
-Caravans still pass a shut way, so every barrier leaves the way clear. Heights follow `hAt`, or the bridge deck. Places,
-counts and looks draw no number: they follow from the site, the entry and the settlement. The props follow the street
-view's fade, pooling and eviction rules, and are rebuilt after a reforge or a new load. With no entry in force there are
-no tidings objects. The device class never drops one.
+Each entry in force with a site gives exactly one prop group; a shut way's group holds its barrier, and a muster day's
+group holds one to four levy banners and no other prop. Props draw only while `street=1` and the T2 presence pair holds (in below R 700, out above R 840). Caravans still pass a shut way, so every barrier leaves
+the way clear. Heights follow `hAt`, or the bridge deck. Any cosmetic choice comes from
+`makeStream(W.seed+':st:'+cls+':'+id+':'+day)`, with `id` the entry's id (or its route or settlement) and `day` its
+`start_ab`. The props follow the street view's fade, pooling and eviction rules, and are rebuilt after a reforge or a
+new load. With no entry in force there are no tidings objects. The device class never drops one.
 
-## 18. Caps per view (`/caps`)
+Rules of this part: SS-100 to SS-116 (full text under "Rules").
 
-All figures are whole numbers taken under the measuring tool's virtual clock; none is a wall-clock time.
+## 8. Caps per view and the measuring tool (`/caps`, `/probe`)
+
+Date: 2026-12-30. Owns the street-spec.json pointers `/caps` and `/probe`.
+
+This section fixes how much the street view may draw in each of the nine frozen views, how each figure is counted, the seven members of `ANNALS.street`, and the flags that the build adds to `tools/street-probe.js`.
+
+### Conditions of a count
+
+Every figure is a count taken under the measuring tool's virtual clock. No wall-clock time enters a cap.
+
+- Views: SV1 to SV9 as frozen in `docs/street/gates/views.json`.
+- Class and frame: the desktop device class at 1280x720, pixel ratio 1.
+- Load: a cold load per view and per run, then the frozen day, tod, focus and R, then frames until the street is settled (`stats().pending === 0` and no settlement rebuild queued), 600 frames at most.
+- `off` is the run with `street=0`; `on` is the run with `street=1`, every street sub-row at its default.
+- `calls` and `tris` are the renderer's main-pass counts. The shadow pass is not in them.
+- `objects` is every object reached by a traversal of the scene, visible or hidden.
+
+index.html :: calls: renderer.info.render.calls, tris: renderer.info.render.triangles
+index.html :: W.rebuildQueue = new Set();
+
+### The six figures
 
 | figure | meaning |
 |---|---|
-| calls, tris | `renderer.info.render.calls` and `.triangles` of the settled frame, equal to `ANNALS.stats()`; the shadow pass is not in them |
-| objects | the number of nodes `scene.traverse` visits, visible or not |
-| geometries, textures | `renderer.info.memory` |
-| quads_per_frame | the most jobs started in any one frame, from camera placement to the end of the settle |
-| built_tris_per_frame | the most street triangles built in any one frame over the same span |
-| resident_tris | triangles held by built street quads and pieces at the settled frame, drawn or not; an instanced pool counts its base triangles times its live instance count |
+| calls | main-pass draw calls of the settled frame |
+| tris | main-pass triangles of the settled frame |
+| objects | scene objects in the settled frame |
+| quads_per_frame | the largest number of quad jobs run in any one tick between the camera move and the settled frame |
+| built_tris_per_frame | the largest number of triangles built in any one such tick |
+| resident_tris | triangles held by the street's quad cache at the settled frame |
 
-```
-index.html :: stats(){ return { fps: Math.round(fpsAvg), calls: renderer.info.render.calls, tris: renderer.info.render.triangles,
-```
+### Caps, desktop class, street on
 
-Two consequences follow for the build. `objects` counts hidden nodes: a view at T0 or T1 has room for 64 street nodes and
-a view at T2 for 32, so pieces and props are pooled and merged (one pooled mesh per prop type, never one per block), and a
-piece that is cached but not drawn is detached from the scene. Every visible street mesh is a draw call, and the room is
-30 calls at T0 and T1 and 16 at T2.
+| view | tier | R | calls | tris | objects | quads_per_frame | built_tris_per_frame | resident_tris |
+|---|---|---|---|---|---|---|---|---|
+| SV1 | T0 | 30 | 46 | 1187662 | 191 | 6 | 24000 | 480000 |
+| SV2 | T1 | 60 | 48 | 1281938 | 191 | 6 | 24000 | 480000 |
+| SV3 | T2 | 600 | 43 | 1132204 | 170 | 6 | 24000 | 400000 |
+| SV4 | T1 | 120 | 53 | 1496069 | 188 | 6 | 24000 | 480000 |
+| SV5 | T3 | 2300 | 39 | 1059524 | 148 | 0 | 0 | 0 |
+| SV6 | T0 | 9 | 46 | 1187662 | 191 | 6 | 24000 | 480000 |
+| SV7 | T0 | 30 | 49 | 1601344 | 166 | 6 | 24000 | 480000 |
+| SV8 | T2 | 200 | 39 | 1088184 | 173 | 6 | 24000 | 400000 |
+| SV9 | T4 | 11000 | 114 | 1773932 | 148 | 0 | 0 | 0 |
 
-`/caps` is the desktop class. The calls, tris and objects of a near or middle view are the street-off reading plus the
-tier allowance: T0 and T1 add 30 calls, 300000 tris and 64 objects; T2 adds 16, 150000 and 32; a view at R 2200 or more
-adds nothing. The street-off reading is the one taken at the `index.html` sha named in part 0.
+How the figures are formed:
 
-| view | R | tier | street-off calls / tris / objects | calls | tris | objects | jobs per frame | built tris per frame | resident tris |
-|---|---|---|---|---|---|---|---|---|---|
-| SV1 | 30 | T0 | 22 / 886726 / 150 | 52 | 1186726 | 214 | 6 | 150000 | 600000 |
-| SV2 | 60 | T1 | 25 / 981036 / 150 | 55 | 1281036 | 214 | 6 | 150000 | 600000 |
-| SV3 | 600 | T2 | 24 / 930487 / 147 | 40 | 1080487 | 179 | 6 | 150000 | 300000 |
-| SV4 | 120 | T1 | 31 / 1198896 / 147 | 61 | 1498896 | 211 | 6 | 150000 | 600000 |
-| SV5 | 2300 | T3 | 38 / 1057823 / 147 | 38 | 1057823 | 147 | 0 | 0 | 0 |
-| SV6 | 9 | T0 | 22 / 886726 / 150 | 52 | 1186726 | 214 | 6 | 150000 | 600000 |
-| SV7 | 30 | T0 | 25 / 1301344 / 126 | 55 | 1601344 | 190 | 6 | 150000 | 600000 |
-| SV8 | 200 | T2 | 22 / 886726 / 150 | 38 | 1036726 | 182 | 6 | 150000 | 300000 |
-| SV9 | 11000 | T4 | 112 / 1788719 / 147 | 112 | 1788719 | 147 | 0 | 0 | 0 |
+- calls, tris and objects are the street-off figure of the same view (`docs/street/gates/baseline.json`) plus the tier's allowance: T0 and T1 add 24 calls, 300000 triangles and 40 objects; T2 adds 16, 200000 and 24; T3 and T4 add nothing.
+- quads_per_frame is the desktop job cap of the queue.
+- built_tris_per_frame is the queue's own per-frame triangle cap, `/stream/tri_cap_frame` (24000), the cap the queue enforces.
+- resident_tris is the smaller of twice the tier's triangle allowance and the cache's global cap `/stream/resident_tris` (480000): 480000 in T0 and T1, 400000 in T2. It leaves room for built quads that the frustum hides.
 
-- **Per frame.** 6 jobs is the desktop limit. 150000 built triangles is the ceiling a view may show in one frame; the
-  queue also obeys the class's own triangle cap (48000 on desktop), and the lower figure binds.
-- **Resident.** A T0 or T1 view may hold 600000 street triangles and a T2 view 300000; the class figure of part 3 applies
-  as well, and again the lower figure binds.
-- **A full cache stays coarse.** A leaf that cannot be admitted leaves the coarse ground drawn; the refused job is dropped
-  from the queue and does not count as pending, so the view still settles.
+The off figures were measured on the index.html whose sha256 begins `1da69cd7`. Each cap means "that view's off figure plus its allowance"; if the sim itself changes and the off figures are measured again, the numbers move with them.
 
-**Far views.** SV5 (R 2300) and SV9 (R 11000) are far quiet. With the layer on they equal the street-off reading of the
-same build in calls, tris, geometries, textures and objects, and their three street figures are 0. To hold this, at
-R >= 2200 no street node is attached to the scene, the cloud deck included, and pools, materials, gatehouses and the deck
-are made on first need, never at forge or at load. The boot camera stands at R 3000, so a fresh load builds nothing before
-the camera is placed.
+### Living inside the caps
 
-```
-index.html :: t: 0.95, tT: 0.62, radius: 3000, intro: true, lastInput: 0, follow: null
-```
+- Objects: the allowance counts hidden objects too. A cached quad that the present camera does not want is detached from the scene and stays only in the cache. The street's root group, quad meshes, instanced pools, gate leaves and cloud meshes together stay within 40 objects in T0 and T1 and within 24 in T2.
+- Calls: one instanced pool per prop kind, and quad geometry merged so that the visible street costs at most 24 calls (T0, T1) or 16 (T2).
+- One quad never exceeds the per-frame triangle cap by itself; a larger one is split before it is queued.
+- Far quiet: at R >= 2200 the street holds no scene object, not even an empty root group, and on a load that has only been far it has created no geometry and no texture. In SV5 and SV9 the `on` run equals the `off` run exactly in calls, tris, geoms, textures and objects.
+- Street shadow casters do not show in `calls` or `tris`. Where they are counted, a GL draw wrapper splits the draws by framebuffer.
 
-If `index.html` changes for reasons outside the street work, the street-off reading is taken again; the far views then
-equal the new reading, and the near figures are the new reading plus the same allowance.
+### Phone class
 
-**Device classes.** Counts are measured for every class of part 4. The tablet class is measured at 1280x720, device
-scale factor 1, with `?dc=tablet`: it takes desktop settings at the desktop frame, so its nine views are held to the same
-`/caps` rows, its far views equal the street-off reading, and its jobs, built triangles and resident bytes stay within
-its own figures of part 4. The phone class is measured at 390x664 and pixel ratio 1.6 with `?dc=phone`. A portrait
-frame sees a different slice of the world, so a phone view is judged against the
-phone's own street-off reading of that view: street on minus street off stays within the view's tier allowance; the
-street-on figures stay within the class's `calls_cap` and `tris_cap`; jobs and built triangles per frame stay within its
-`max_jobs_frame` and `tri_cap_frame`, and resident bytes within its `resident_bytes`; the two far views equal the
-phone's street-off reading. Counts do not show frame rate: the default flips wait for the owner's device runs (part 4).
-The phone run calls `ANNALS.deviceReport` with a date and with `seconds` long enough to cover the 5-minute descent and the
-idle after it; the sim keeps the last 600 seconds.
+The phone class is counted at 390x664, device scale factor 3 (the sim draws at pixel ratio 1.6), touch, with `?dc=phone`, for all nine views. The class is read once at load.
 
-```
 index.html :: const q = new URLSearchParams(location.search).get('dc');
-index.html :: function pixelRatioFor(cls, dpr, step, w){
-index.html :: if(DEV.log.length > 600) DEV.log.shift();
-```
 
-## 19. Page interface and measuring tool (`/probe`)
+- What the street adds (`on` minus `off` of the same phone run) stays within `calls_cap` and `tris_cap` of
+  `/device_classes/phone` and within the tier allowance above; the smaller of the two binds.
+- Quad jobs per tick stay within `/device_classes/phone/max_jobs_frame` (3 at most) and built triangles within its `tri_cap_frame` (half the desktop's at most).
+- SV5 and SV9 `on` equal `off` exactly.
 
-### 19.1 `ANNALS.street`
+### ANNALS.street
 
-A getter on the debug object, in the manner of `sheet`. It is present once the STREET block has loaded, whether the layer
-is on or off. It is the only place street figures appear; `ANNALS.stats()` keeps its keys.
+The handle sits on the sim's debug object. The block assigns it once, the first time the view is asked for (a hash carrying `street=1`, at boot or on a hash change, or the master row turned on); before that `ANNALS.street` is absent, so a run that reads it loads with `street=1`. It has exactly seven members. None of them writes sim state, `W`, or the seeded streams.
 
-```
 index.html :: window.ANNALS = {
-index.html :: get sheet(){ return PHONE_SHEET.matches ? {stop: sheetStop} : undefined; },
-```
 
-| member | contract |
+#### on
+
+Read-only boolean: the master row's state. It is false unless the hash says `street=1` or the row was turned on.
+
+#### set(value) and set(label, value)
+
+`set(true|false)` moves the master row. `set(label, value)` moves a sub-row named by its label in `/layers/rows`: a boolean, or for "weather" one of the steps in `/weather/steps`. It acts as the row itself would and returns `stats()`. It builds nothing itself: builds run only in the tick.
+
+#### stats()
+
+A fresh plain object; reading it changes nothing. With the street off every number is 0 and every map is empty.
+
+| key | value |
 |---|---|
-| `on` | read-only boolean: the street row is on |
-| `set(patch)` | a boolean sets the street row; an object sets rows by label: `"street"`, `"roads and folk"`, `"clouds"`, `"shadows"` (booleans) and `"weather"` (one of 1, 0.75, 0.5, 0.25). It does exactly what using the row does. |
-| `stats()` | a fresh plain object, fields below |
-| `settledHash()` | a hex string over what the layer draws this frame; `""` when off |
-| `queueHash()` | a hex string over every caravan's drawn distance at the current sim day (part 10); `""` when off |
-| `parseHash(hash)` | `{seed, goto, street, notices}` as boot would read that string; a missing seed, goto or notices is `null`; seed and goto are strings, street a boolean |
-| `pinDegrade(n)` | holds the quality ladder at rung n; `null` releases it. Returns what `ANNALS.device()` returns. |
+| pending | wanted jobs not yet built, plus drawn items whose ink is still easing in |
+| objects | scene objects the street holds now |
+| jobs | quad jobs run in the last tick |
+| built_tris | triangles built in the last tick |
+| resident_tris, resident_bytes | what the quad cache holds now |
+| classes | `{<class>: count}` of items drawn in the last tick, after culling |
+| builds | `{<class>: n}` builds since the world was forged |
+| swaps | `{<threshold>: {in, out}}` since the forge; thresholds are `tier:<tier>` for each `/tiers/hysteresis` row and `caravan:<tier>` for each `/traffic/tiers` row |
+| ink | `{<item id>: a}`, a from 0 to 1, for every resident item whose tier band holds, culled or not |
+| inst_no_color | street instanced meshes that lack per-instance colour (always 0) |
+| queue | `{min_gap, dvis_over_dtrue}`: the smallest drawn gap in arc metres between a queued caravan and the one ahead (spacing minus body length; null when nobody queues), and the number of caravans drawn ahead of their true place (always 0) |
 
-**`stats()` fields.**
+A threshold counts one `in` when its finer form arrives and one `out` when it is released.
 
-| field | value |
-|---|---|
-| `pending` | jobs still to be started, plus pieces whose ease is below 1 |
-| `objects` | street nodes attached to the scene; 0 when off |
-| `jobs_frame`, `built_tris_frame` | jobs started and triangles built in the last frame stepped |
-| `resident_quads`, `resident_tris`, `resident_bytes` | what the cache holds |
-| `shadow_casters` | street meshes with `castShadow` set |
-| `classes` | `{class id: instances drawn this frame}`; empty when off and at R >= 2200 |
-| `builds` | `{class id: the most times any one piece of that class has been built since the forge}` |
-| `arriving` | `{piece id: ease 0..1}`: a piece is listed from its first drawn frame through the frame its ease reaches 1 |
-| `bands` | `{tier name: true while its near form is drawn}`, named as the presence rows and the caravan tiers name them |
-| `queue` | `{min_gap, ahead}`: the least clearance in metres between drawn caravans of one route (`null` with fewer than two), and the number drawn ahead of their true distance |
-| `clouds` | `{state, hash}`: the weather state the deck shows and a hex string over its placement |
-| `precip_drawn` | the draw range of the precipitation points |
-| `tidings` | `{barriers, musters}` drawn from the herald's tidings; both 0 with none loaded |
+#### settledHash()
 
-Every member but `set` and `pinDegrade` is a pure read: it builds nothing, moves nothing, draws from no keyed stream,
-reads no clock of the host and writes no sim field.
+Returns null while `pending > 0`. Otherwise an 8-digit hex string, made with the block's own 32-bit FNV-1a string digest over the items the present camera wants, sorted by item id: class, id, triangle count and, for instanced pools, each live instance's matrix (rounded to 0.001) and colour (rounded to 1/255). Ink, visibility, `ST.t` and cache order are left out, so one seed, day and camera give one string at any frame rate and after any route there.
 
-**The two digests.** Both are computed synchronously with the sim's own `xmur3` string hash, over lines sorted by key,
-with lengths rounded to 1 cm. `settledHash()` takes, for each drawn street piece, its id, level, instance transforms and
-colours; pieces held in the cache but not drawn are left out, so the string does not depend on the path the camera took.
-`queueHash()` takes, for each caravan, its trip key, drawn distance and whether it is hidden; it reads the sim day and
-`W.agents` only, never `ST.t`, so no frame rate can enter it. Calling `xmur3` here is a hash, not a stream: the block
-defines no generator of its own and never calls `sfc32` or `mulberry32`, and its one stream stays the key idiom of
-part 20.
 
-```
-index.html :: function xmur3(str){
-```
+#### queueHash()
 
-**`parseHash`** applies the same anchored seed expression, the same `goto` expression and the same `street` and `notices`
-expressions that boot and the hashchange listener apply (one source for each), on the string given, and changes neither
-the address nor the world.
+An 8-digit hex string by the same hash over every caravan, sorted by its stable key (route key, departDay, goods index): key, drawn arc distance rounded to 0.01 m, and whether it is shown. Level of detail and ink are left out.
 
-**`pinDegrade`.** The ladder's bindings are private to the sim's function scope, so the pin is defined inside it and
-reached through declared hook lines. `pinDegrade(n)` sets `STREET.pin` to `n` clamped as `ladderForce` clamps it (0..3,
-phone 0..4) and calls `ladderForce(pin)`, which sets `LAD.step`, `DEV.seen` and `degradeStep` (`min(n, 3)`) together and
-applies pixel ratio and terrain shadows. While pinned, H11 puts `LAD.step` back to the pin after each `ladderNext`, so
-the step-change branch never fires, and H08 re-arms a forged scene on the pin. `pinDegrade(null)` sets `pin` to `-1`
-and clears the ladder's window, so it measures afresh from the rung it holds; with `pin` at `-1` both lines behave
-exactly as the originals. A caller releases the pin before using `ANNALS.ladder`.
+#### parseHash(str)
 
-```
-index.html :: function ladderNext(L, ms, cls){
+Pure. Runs a hash string through the same parser the boot path uses and returns `{seed, goto, street}`, each value written as the rows of `/hash/table` write it. It never touches `location` or history.
+
+index.html :: const m = location.hash.match(/s=([^&]+)/);
+
+#### pinDegrade(n)
+
+Pins the quality ladder at rung n: the ladder step, the last step seen and `degradeStep` are set together and held, through a reseed and a forge, until `pinDegrade(null)` frees them. n is clamped as the forced rung is today. Returns `ANNALS.device()`.
+
+index.html :: LAD.step = DEV.seen = clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3); LAD.s = LAD.t; LAD.g = 0;
 index.html :: function ladderArm(h){ LAD = ladderNew(DEVICE.rung, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }
-index.html :: function ladderForce(n){
 index.html :: ladder(n){ ladderForce(n); return this.device(); },
-```
 
-### 19.2 The measuring tool
+### The measuring tool
 
-`tools/street-probe.js` serves the repository itself and runs the sim under a virtual clock with seeded page chance, so
-its counts and digests repeat exactly. It is extended in place: its existing flags, focus, day and time-of-day tokens and
-output fields keep their meanings, and the frozen views and baseline are not measured anew by this work.
+`tools/street-probe.js` is extended and never broken. Every existing flag, output field and exit code keeps its meaning, and a run that uses only the old flags on a street-off page yields the same figures as `baseline.json`.
 
-**Added flags** (`/probe/flags_added`):
+#### New flags
 
-| flag | does |
-|---|---|
-| `--hash-table` | passes each row of `/hash/table` through `parseHash` and writes `[{hash, ok, got}]`; also confirms that `ANNALS.seed` from `#s=epeshu&street=1` keeps `street=1` |
-| `--queue-hash <t>` | at SV4, pumps t frames at 60 a second (t/2 at 30), then reads `queueHash()`; 600 is 10 s of presentation time |
-| `--phone <SVn,..\|all>` | loads each listed view at 390x664, device scale factor 3, mobile and touch, with `?dc=phone` |
-| `--class <desktop\|tablet\|phone>` | adds `?dc=<class>` to the page address for every figure and for the fingerprint; `tablet` keeps the desktop frame (1280x720, scale factor 1) |
-| `--cpu <k>` | slows the processor k times; recorded, with no limit on it |
-| `--tidings <path>` | loads the page with `notices=` naming that fixture and counts what is drawn, and again without it |
-| `--sky` | measures the cloud deck, the shadows row and the weather steps |
-| `--fog-pairs <n>` | compares the street fog function with the atlas one on n fixed pairs; while the atlas has none it writes `present: false` with both equalities `null` |
+| flag | value | does | writes |
+|---|---|---|---|
+| --queue-hash | t, in sixtieths of a virtual second (600 is 10 s) | at SV4, for each `--vfps` rate, settles, pumps `round(t*vfps/60)` frames, reads `queueHash()` | /vfps/h30, /vfps/h60; /spacing/{min_gap,dvis_over_dtrue} |
+| --hash-table | none | runs `parseHash` over every `/hash/table` row of street-spec.json; then, on a `street=1` page, drives `ANNALS.seed` and each page control that rewrites the hash, and checks that `street=1` survives | /hash_table ([{hash, ok, got}]), /writer_roundtrip |
+| --phone | SV ids by comma, or `all` | counts each listed view under the phone conditions above | /phone/<SVn>/{off,on} |
+| --class | desktop or phone | adds `?dc=<class>` to the page address for every metric and the fingerprint | /class |
+| --cpu | k | slows the processor by k in the browser; recorded, never capped | /cpu |
+| --tidings | fixture file | loads the herald's tidings sample and counts what it draws | /tidings/{barriers,musters,off_zero,atlas_equal} |
+| --sky | none | cloud deck, shadows row and weather dial readings | /sky/clouds, /sky/shadows_row, /sky/weather_dial |
+| --check | a check name | takes the measurements the name calls for (part 10) and prints exactly one line | nothing; stdout only |
+| --fog-pairs | n | compares the fog copy with its source on n fixed (place, day) pairs; reports absence when there is no source | /fog/{present,src_equal,pairs_equal} |
 
-**New values of existing flags.** `--layers` takes `street=0`, `street=1` or both, comma-separated; `street=1` appends
-`&street=1` to the hash. With one value the figures keep their old place under `/views/<SVn>`; with both they go under
-`/views/<SVn>/off` and `/on`. `street=0` holds when `ANNALS.street` is absent or `stats().objects` is 0. `--metrics`
-also takes `classes`, `appear`, `swaps`, `jobs` and `resident`.
+`--queue-hash`, `--hash-table`, `--phone`, `--class` and `--cpu` arrive with slice S0; `--tidings`, `--sky` and `--fog-pairs` with S4. A flag is accepted from the slice that adds it, and an unknown flag stays a usage error.
 
-**Settle.** Each view pumps its full 600 frames, street on or off, so both readings are taken at the same virtual instant
-(sheep, birds and eases in the same places). The tool reads `stats()` after each frame, keeps the maxima of `jobs_frame`
-and `built_tris_frame`, and notes the first frame at which `pending` was 0 and the sim's rebuild queue empty. A view still
-pending at the last frame is a fault.
+#### Wider values on old flags
 
-**Flyaway readings.** `geoms_first` and `geoms_return` are the geometry counts parked at SV1 after the first and the
-second flight out to R 11000 and back. `geoms_reseed` is the count parked there after a reseed to tamar1374 and back
-followed by one such flight, so that all three follow a like history. `resident_max` is the most `resident_tris` of any
-frame. A forge releases every street geometry and calls `InstancedMesh.dispose()` on every pool.
+- `--layers` takes `street=0`, `street=1` or `street=0,street=1`. `street=1` and `street=0` add that parameter to the hash. `street=0` passes its assertion when `ANNALS.street` is absent or `stats().objects === 0`. With the two-value form each view is loaded twice and written as `/views/<SVn>/off/...` and `/views/<SVn>/on/...`; with one value or none the output shape is as before.
+- `--metrics` also takes `classes`, `appear`, `swaps`, `jobs` and `resident`.
 
-**Output paths.**
+| metric | reads | writes |
+|---|---|---|
+| classes | `stats().classes` at the settled frame | /views/<SVn>/on/classes |
+| jobs | the per-tick maxima of `jobs` and `built_tris`, read after every pumped frame | /views/<SVn>/on/{quads_per_frame,built_tris_per_frame}; over all path runs /paths/jobs_max, /paths/built_tris_max |
+| resident | `stats().resident_tris` | /views/<SVn>/on/resident_tris; /paths/flyaway/resident_max |
+| appear | `ink`, frame by frame at 1/60 s while each `on` view settles. A violation is an item going from absent or below 0.1 to 0.9 or more in one step; the slowest ease runs from first sight to full ink | /appear/violations, /appear/slowest_ms |
+| swaps | at SV1's centre, for each threshold, R is swept from 1.1 x out_R to 0.9 x in_R and back, 60 steps each way on a log scale | /swaps/<threshold>/{in,out} |
 
-| path in the `--out` file | content |
-|---|---|
-| `/views/<SVn>/off`, `/views/<SVn>/on` | `calls, tris, geoms, textures, objects`; under `on` also `quads_per_frame, built_tris_per_frame, resident_tris, classes` |
-| `/phone/<SVn>/off`, `/phone/<SVn>/on` | the same figures for the phone class |
-| `/views/SV1/on/stats_keys` | the keys of `ANNALS.stats()`, in order |
-| `/appear/violations`, `/appear/slowest_ms` | pieces first seen at ease 0.9 or more; the longest ease in virtual ms |
-| `/swaps/<tier name>/in`, `/out` | how often each tier swapped on a single crossing each way |
-| `/paths/oscillate/builds/<class>` | from `stats().builds` |
-| `/paths/flyaway/{geoms_first,geoms_return,geoms_reseed,resident_max}` | as above |
-| `/paths/jobs_max`, `/paths/built_tris_max` | the per-frame maxima over every path run |
-| `/vfps/h30`, `/vfps/h60` | `queueHash()` at each frame rate |
-| `/spacing/min_gap`, `/spacing/dvis_over_dtrue` | `queue.min_gap` and `queue.ahead` at SV4 |
-| `/hash_table`, `/writer_roundtrip` | the parse rows; a boolean |
-| `/inst_no_color` | instanced meshes on `MAT.world` lacking `instanceColor`, counted from the scene |
-| `/sky/clouds/{same_day_equal,next_day_differs,deck_matches_weather}` | booleans from `stats().clouds` |
-| `/sky/shadows_row/{held_text,disabled,off_kills_shadow,default_on_equal}` | the row under `pinDegrade(3)`, row off at SV1, and the default against street off |
-| `/sky/weather_dial/{exact,counts}` | `precip_drawn` at the four steps, each `round(1500 x step)` |
-| `/tidings/{barriers,musters,off_zero,atlas_equal}` | drawn counts; zero without tidings; `null` with no atlas sample |
-| `/fog/{present,src_equal,pairs_equal}` | as under `--fog-pairs` |
-| `/console_errors` | page errors |
+With `jobs` on, the settle loop reads `stats()` after every frame. With `--paths` the tool also writes `/paths/oscillate/builds/<class>` (the growth of `builds` over the walk) and `/paths/flyaway/{geoms_first,geoms_return,geoms_reseed}`. It further writes `/views/SV1/on/stats_keys` (the keys of `ANNALS.stats()`, unchanged by the street) and `/inst_no_color`.
 
-The owner-run device pass (`--device`) is described in part 4; it is never part of the sandbox counts.
+Rules of this part: SS-117 to SS-128 (full text under "Rules").
 
-## 20. Determinism (`/determinism`)
+## 9. Determinism, the STREET block, hook lines and static checks (`/determinism`, `/block`, `/hook_lines`, `/static`)
 
-The street view is presentation over a sim that must not notice it. A world forged from a seed, run for any number of
-days, yields the same sim state whether the street view is on, off or was never loaded, on every device class, at every
-frame rate.
+Date: 2026-12-30. Source of truth: the street bible (`docs/street/street-bible.md` and `docs/street/street-bible.json`,
+sha256 `9e776316ca72c43c80429bfbfebe1ad22eafe6d4f3f71c6945b2e4030397c05e`), rules SB-02, SB-03, SB-04, SB-07, SB-08,
+SB-09, SB-11, SB-12 to SB-17, SB-20, SB-25 to SB-30, SB-33, SB-41, SB-42, SB-45, SB-46, SB-48, and its Determinism,
+Clocks, Layers and hash, and Phone sections. Code read: `index.html` sha256
+`1da69cd70155e3d26c1e610f17586b699fe4467d2520c516c5faa1d53c8a765e`. This section fills `/determinism`, `/block`,
+`/hook_lines` and `/static` of `street-spec.json`.
 
-**Sources.** `allowed_sources` is `["keyed-hash", "sim-read-only"]` and `new_sim_state` is `[]`.
+The street view is presentation over a sim that must not notice it. Everything below exists so that a world forged
+from a seed and run for any number of days holds the same sim state whether the street view is on, off or was never
+asked for, on every device class and at every frame rate.
 
-- **keyed-hash**: a value drawn from the street key idiom. This is the only chance street code has.
-- **sim-read-only**: a value read, never written, from sim or render state: `W` and its fields (clock, settlements,
-  buildings, streets, gates, bridges, routes, agents, armies, weather), `CAM`, `camera`, `renderTod`, `degradeStep`,
-  `DEVICE`, `LAD`, `_sunDir`, `_tamarDir`.
-- No new sim state: `W` gains no field, `W.clock` and `W.weather` are never written, and nothing street-made is saved,
-  hashed into the fingerprint or read back by sim code. All street state lives inside the `STREET` closure.
+### 9.1 Determinism contract (`/determinism`)
 
-**The key idiom.** `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`: the sim's own `xmur3 -> sfc32` stream. The block holds
-exactly one call of `makeStream`, inside one helper, and that call is this literal text.
+#### 9.1.1 Sources
 
-- `cls` is the class id from the bible's class table.
-- `id` is the class's id expression, a string with no `:` in it, stable for the life of the world: never an object
-  identity, never an array index the sim can shift. `b.xz` is `Math.round(b.x)+','+Math.round(b.z)` (the `s.buildings`
-  order is not stable); `s.idx` is the settlement's index in `W.settlements`; `a.trip` joins route key, `departDay` and
-  goods index with `,`; `route.key` is the `W.routes` key; `crossing.id` is the crossing's rounded `x,z`; `quad.id` is the
-  quadtree path (for `street_quad` that of the T2 ancestor, for `street_ground` that of the detail piece; finer quads
-  read those records); `cell.id` is the sky cell's integer pair; `bridge.xz` is the bridge's rounded midpoint.
-- `day` is `0` for `street_quad`, `street_ground`, `facade_detail`, `marble_facade` and `ford_stones` (they never change
-  by the day); `Math.floor(a.departDay)` for a caravan string (a string keeps its beasts for the whole trip);
-  `Math.floor(W.clock.day)` for `crowd`, `caravan_halt` (its record of a given whole day) and `cloud_deck`.
-- **Cached per key, as a derived record.** On a miss the helper makes a fresh stream from the key, the class builder
-  draws its whole record from it in a fixed code order, and the stream is dropped; the cache maps key to record. A
-  half-drawn stream is never kept, so a record rebuilt after an eviction or a lost context is identical to the first one.
-  Draw order inside a record never depends on frame timing, visibility or the order in which pieces stream in. The
-  record cache is bounded with the LRU (evicting a piece evicts its records) and cleared at a forge.
+`allowed_sources` is `["keyed-hash", "sim-read-only"]`; `new_sim_state` is `[]`.
 
-**Presentation time.** `ST.t` is the one street clock: `ST.t += dt` as the first statement of `STREET.frame(dt)`, so it
-advances under `ANNALS.step` as under the frame loop. Eases (250 ms), drift and sway phases read `ST.t`. A drawn
-position is a pure function of keys, sim-read state, `ST.t` and the camera. No other value carried from one frame to the
-next decides where anything stands: the caravan queue is recomputed from scratch each frame, and the driver model enters
-only through its equilibrium gap, never integrated per frame. The streaming queue and the LRU carry state between frames,
-but they decide only how fine the ground is drawn and when, never where anything stands. The town gate leaves read the
-drawn dark hour recomputed inside `STREET.frame` from the same frame's sun (part 11).
+- **keyed-hash**: a value drawn from the street key idiom (1.2). It is the only randomness street code has.
+- **sim-read-only**: a value read, never written, from sim or render state the sim already keeps: `W` and its fields
+  (clock, settlements, buildings, streets, gates, bridges, routes, agents, armies, weather, precipitation), `CAM`,
+  `camera`, `renderTod`, `degradeStep`, `DEVICE`, `LAD`, `LADDER`, `_sunDir`, `_tamarDir`, `forging`, `scene`.
+- No new sim state: `W` gains no field; `W.clock`, `W.weather` and every other `W` field are never written; nothing
+  street-made is saved, folded into the sim fingerprint or read back by sim code. All street state lives inside the
+  `STREET` closure (section 2).
 
-**Writes.** Street code writes only these eight:
+#### 9.1.2 The key idiom
 
-1. Street-owned objects: its meshes, geometries, materials, textures, instanced pools, the DOM rows it builds in
-   `#ovMenu`, the tidings line in the chronicle sheet, and its closure state; adding and removing its own objects to and
-   from `scene`.
-2. Inside `STREET.agents()` only: `a.mesh.position`, `a.mesh.rotation.y` and `a.mesh.scale` of members of `W.agents` (the
-   caravan queue; scale 0 hides a queued-out caravan or a row-hidden caravan or ship) and the scale of a host's mesh in
-   `W.armies` (scale 0 while the roads-and-folk row is off). It runs after `updateAgents()` and `updateArmies()`, which
-   rewrite those transforms every frame, and before `updateCamera`, so the follow camera tracks the drawn caravan and
-   nothing accumulates.
-3. The draw range of the existing precipitation points (`W.precip.geometry.setDrawRange`), the weather row's step.
-4. `shadowsOn`, the shadows row.
-5. The location hash, through `history.replaceState`, always keeping every param (part 16).
-6. The ladder pin, through `ladderForce`, only on an explicit `ANNALS.street.pinDegrade(n)`.
-7. `camera.updateMatrixWorld()` before its frustum work (matrices only).
-8. The cloud-shadow term on `MAT.world` and `MAT.road` (part 12.4), installed once, chained after their patch, under its
-   own program cache key, zero whenever the deck is not drawn.
+`key_idiom` is `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`, the sim's own `xmur3 -> sfc32` stream (its
+`makeStream` is listed under Code locations); the sim has no mulberry32 and street code brings no generator of its own. The block holds exactly one call of `makeStream`, inside the one record helper
+`rec(cls, id, day, build)`, and that call is this literal text. The bible writes the same key as
+`st:<class>:<id expr>:day`.
 
-It never writes `W.clock`, `W.weather`, `departDay`, `route`, `speed`, `qty`, `robbed` or any other `W` field, never calls
-a mutating method on a `W` path, and never reorders, filters or splices `W.agents` (`processArrivals` draws the sim's
-history stream in array order); the queue sorts its own copy.
+- `cls` is the class id of the bible's class table (`street_quad`, `street_ground`, `facade_detail`, `marble_facade`,
+  `caravan_near`, `crowd`, `ford_stones`, `caravan_halt`, `cloud_deck`).
+- `id` is the class's id expression, a string with no `:` in it, stable for the life of the world, never an object
+  identity and never an array index that a splice or growth can shift:
+  - `b.xz` is `Math.round(b.x)+','+Math.round(b.z)` (the order of `s.buildings` is not stable: decay and fire splice
+    it, growth appends to it);
+  - `s.idx` is the settlement's index in `W.settlements` (settlements are never removed);
+  - `route.key` is the route's `W.routes` key, the settlement pair `i+'>'+j` as the sim writes it
+    (its `W.routes.set` line is listed under Code locations); a route object carries no key, so
+    the block builds a `WeakMap` from route object to key by reading `W.routes` once per forge;
+  - `a.key` is `route.key+'|'+Math.floor(a.departDay)+'|'+GOODS.indexOf(a.good)` (an agent carries no id field;
+    `Math.floor` keeps the key through the ambush's half-day step back, so a caravan keeps one record for its whole trip);
+  - `quad.id` is the street quad's tree path and `cell.idx` the integer cell pair of a sky cell, both pure functions of
+    position.
+- `day` follows the bible's Keys table as amended in part 12 (SB-12): `0` for static near detail (`street_quad`,
+  `street_ground`, `facade_detail`, `marble_facade`, `ford_stones`); `Math.floor(W.clock.day)` for `crowd` and
+  `cloud_deck`; `Math.floor(a.departDay)` for `caravan_near`, the clock day the caravan set out, so a string keeps one
+  look for its whole trip; `Math.floor(t_in)` for the `caravan_halt` dwell, the clock day the caravan reaches the halt.
+  The halt props of part 4 share the dwell's record and read it at `day = Math.floor(W.clock.day)`: the record of the
+  current clock day, whose dwells hold the caravans that reach the halt that day. The fog field has no key this run: `fog.source` is `"absent"`, and its future
+  copy is the one exception to this idiom (SB-25).
 
-**Forbidden names** (`/determinism/forbidden`). The block never contains any of these strings (a plain substring ban),
-and a hook line never adds one that the line it replaces did not already hold:
+#### 9.1.3 The record cache
+
+- Cached per key, as a derived record. On a miss `rec` makes a fresh stream from the key, the class builder draws its
+  whole record from it in a fixed code order, the record is stored under `cls+':'+id+':'+day` and the stream is
+  dropped. A half-drawn stream is never kept, so a record built again after an eviction or a lost GL context is
+  identical to the first one.
+- Draw order inside a record never depends on frame timing, visibility, the camera or the order in which quads stream
+  in. Two records never share a stream.
+- The cache is bounded with the quad LRU (evicting a quad evicts its records) and is cleared at a forge.
+
+#### 9.1.4 Presentation time and the dark hour
+
+- `ST.t` is the one street clock: `ST.t += dt;` is the first statement of `STREET.frame(dt)` and the only write of
+  `ST.t` anywhere. It advances under `ANNALS.step` as under the frame loop, and a parked (hidden or context-lost) loop
+  does not advance it. Eases (at most 250 ms of `ST.t`), drift and dwell phases read `ST.t`.
+- A drawn position is a pure function of keys, sim-read state, `ST.t` and the camera. No value carried from one frame
+  to the next decides where anything stands: the caravan queue is recomputed from scratch each frame from the closed
+  form of SB-16, and the following-gap model enters only through its equilibrium gap (SB-17), never integrated per
+  frame. The streaming queue and the LRU carry state between frames, but they decide only how fine a quad is drawn,
+  never where anything stands.
+- The town gate leaves read the drawn dark hour, recomputed inside `STREET.frame` from the same frame's sun with the
+  sim's own formula: `smooth((_sunDir.dot(_tamarDir) - 0.955) / (0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6)`.
+  This equals the local `darkHour` of `updateSkyAndLight`, because that function sets `_sunDir.y` to
+  `Math.sin(sunElev)` with `sunElev` inside `[-pi/2, pi/2]`; `STREET.frame` runs after `updateSkyAndLight`, so it is
+  that frame's value. It is never derived from `W.clock.day` and never from the omen eclipse.
+
+#### 9.1.5 Writes
+
+Street code writes only these:
+
+1. Street-owned objects: its meshes, geometries, materials, textures, instanced pools, the rows it adds to the existing
+   layers menu, its closure state, and adding and removing its own objects to and from `scene`.
+2. In `STREET.agents()` only: `a.mesh.position`, `a.mesh.rotation.y`, `a.mesh.scale` and `a.mesh.visible` of members of
+   `W.agents` (the caravan queue; scale 0 hides a caravan queued out of sight), and the scale or visible flag of agent
+   and host meshes while the roads-and-folk row is off. `updateAgents()` and `updateArmies()` rewrite those transforms
+   every frame and run just before, and `updateCamera` runs after, so a followed caravan is tracked where it is drawn
+   and nothing accumulates.
+3. The draw range of the existing rain and snow points (`W.precip.geometry.setDrawRange`), the weather row's step.
+4. `shadowsOn`, the shadows row (the sim never writes it; default on).
+5. The location hash, only through `history.replaceState`, always keeping every param (9.3).
+6. The ladder pin, only through `ladderForce` on an explicit `pinDegrade(n)`, and through the two ladder hooks.
+7. `camera.updateMatrixWorld()` before any frustum work (matrices only).
+8. The cloud-shadow wrapper of `MAT.world` and `MAT.road` (part 6): installed once from inside the block on the first
+   want of the deck, calling the original `onBeforeCompile` first, adding only the `uCs*` uniforms with `uCsK` 0 whenever
+   the deck is not drawn, and giving each material a program cache key of its own.
+9. `W.sheepMesh.visible` while the roads-and-folk row is off (the flocks), restored by the same write.
+10. The inspector sheet, only through the sim's own `showInspector` when a tap offers a choice (hook H13, part 11).
+
+It never writes `W.clock`, `W.weather`, `departDay`, `route`, `speed`, `qty`, `good`, `src`, `dst`, `robbed`, `kind` or any
+other `W` field, never calls a mutating collection method on a `W` path, and never reorders, filters or splices
+`W.agents` (`processArrivals` walks a copy in array order and draws `W.rng.hist` per arrival); the queue sorts its own
+copy. Beyond that one cloud-shadow wrapper it never gives `MAT.world` or `MAT.road` a uniform or a shader change: the dithered
+ease lives on the street's own fade material with its own program cache key.
+
+#### 9.1.6 Forbidden names (`/determinism/forbidden`)
+
+The block never contains any of these strings (a plain substring ban), and a hook line never holds one more often than
+the line it replaces:
 
 | name | why |
 |---|---|
-| `W.rng` | the sim's generators (gen, hist, det, amb) and their render debts; one draw shifts every later one |
-| `Math.random` | unseeded |
-| `Date.now`, `Date(`, `Date.parse`, `Intl.DateTimeFormat` | wall clock |
-| `performance.now`, `nowMs` | high-resolution timer and its frame value |
-| `crypto.getRandomValues` | unseeded |
-| `requestIdleCallback`, `requestAnimationFrame`, `setTimeout`, `setInterval` | a second loop paced by the wall clock; street work runs only from the two frame hooks and from user and load events |
-| `new Worker` | no workers: the build queue is time-sliced on the main thread |
-| `mulberry32` | the atlas fog copy is absent; the name may enter only with that byte-identical copy (part 13) |
+| `W.rng` | gen, det, hist and amb belong to the sim and its render debts; one extra draw shifts every later one |
+| `Math.random`, `crypto.getRandomValues` | unseeded |
+| `Date.now`, `Date(`, `Date.parse`, `Intl.DateTimeFormat` | the wall clock (a kept tidings snapshot shows its own A.B. date) |
+| `performance.now`, `nowMs` | the high-resolution timer and its frame value |
+| `requestIdleCallback`, `requestAnimationFrame`, `setTimeout`, `setInterval` | a second loop paced by the wall clock; street work runs only from the two frame hooks |
+| `new Worker` | no workers: the build queue is time-sliced on the main thread (SB-07) |
+| `mulberry32` | the fog copy is absent this run; the name enters only with that byte-identical copy (SB-25) |
 | `W.eclipseUntil` | the omen eclipse is not the dark hour |
-| `calcAcc(` | the driver model's acceleration with unseeded noise; only the equilibrium gap of the deterministic one enters |
-| `archVariant(`, `ARCH_CACHE` | the shared variant cache is keyed `t*10+tier` for every town and drawn from the sim's det stream; the facade variant comes from the capture hook |
+| `calcAcc(` | the acceleration with random noise; only the deterministic equilibrium gap enters |
+| `archVariant(`, `buildArch(`, `ARCH_CACHE` | the shared variant cache is keyed `t*10+tier` for every town and drawn from `W.rng.det`; the facade variant comes from the capture hook |
 
-The 97 recorded render, sim and gen debts of the bible stay where they are; street code copies none of them.
+An identifier that merely ends in `Date` must not be followed by `(` inside the block.
 
-**Invariance.** The `simDays(400)` fingerprint (its `sha256` field) is identical with the street view on, off and never
-loaded, under `?dc=desktop`, `?dc=tablet` and `?dc=phone`, and across a `WEBGL_lose_context` round trip. Runs go at speed 0 from a
-fixed start day, with integer chunks or cumulative targets. "Never loaded" means no street mesh, material, texture,
-pool or stream record was ever built; the capture hooks still record CPU-side variant references in a `WeakMap` keyed by
-settlement, which draws no chance and touches no sim value. On `webglcontextrestored` street resources rebuild from their
-keys alone; the world is never regenerated.
+#### 9.1.7 Debts
 
-## 21. The STREET block (`/block`)
+The 97 recorded occurrences of the five clock and random tokens (gen 2, sim 5, render 29 by (fn, token) pair;
+`determinism.debts` of the bible) stay where they are. Street code reads none of their results and copies none of the
+unseeded rain, sheep, hearth or lightning patterns; the omen eclipse stays a recorded debt that only a separate owner
+decision fixes.
+
+#### 9.1.8 Invariance
+
+- The `simDays(400)` fingerprint (its `sha256` field; never the `walk` field of the frozen street-off record, which is
+  the hash of the views file) is identical with the street view on, off and never asked for, on `epeshu` and
+  `tamar1374`, under `?dc=desktop` and `?dc=phone`, and across a `WEBGL_lose_context` round trip. Runs go at speed 0
+  from a fixed start day, with integer chunks or cumulative targets. Street-off values today: `epeshu`
+  `b705111ebff601eefe53d09736a6d2b1d7b15a9df02e41966a162f81459b0828`, `tamar1374`
+  `4bf38ca44d17cf0e3e9da1d2bc38be3722fa54fea745421b61f2cfa39f6217e2`.
+- "Never asked for" means the hash never carried `street=1` and the master row was never turned on: `ANNALS.street` is
+  then absent (`undefined`), and no street mesh, material, texture, pool or record exists. The capture hooks still
+  record CPU-side variant references in a `WeakMap` keyed by settlement; that bookkeeping draws nothing and touches no
+  sim value.
+- On `webglcontextrestored` three re-uploads street geometry and textures from their CPU-side copies; anything evicted
+  is built again from its keys alone. The world is never regenerated.
+
+### 9.2 The STREET block (`/block`)
 
 `placement` is `// ---------- boot ----------` and `namespace` is `STREET`.
 
-The street namespace object is `STREET`, and its field `STREET.t` is presentation time. Inside the closure the object
-the block returns is bound to the short local name `ST` (`ST === STREET`), so every `ST.t` in this spec is `STREET.t`.
+- One block: `/* STREET */` and `/* /STREET */`, each on its own line at column 0, and the close marker on the line
+  directly above `// ---------- boot ----------`.
+- That spot is inside the sim closure (which owns `W`, `LAD`, `DEV`, `degradeStep`, `shadowsOn`, `forging`, `scene`,
+  `camera`), after `window.ANNALS = {` and every function the street reads, and before boot runs `initRenderer()`,
+  `initUI()` and the first forge. Every hook line therefore resolves `STREET` lexically, and no hook runs before the
+  block is evaluated (`ladderArm()` inside `initRenderer` is the earliest caller, and it runs from boot).
+- The block's only top-level binding is `const STREET`. Everything else lives in its closure, so nothing collides with
+  the sim's names.
+- Evaluating the block builds nothing: no GPU resource, no row, no record, and no `ANNALS.street`. The instrument
+  handle `window.ANNALS.street` (members `on`, `set`, `stats`, `settledHash`, `queueHash`, `parseHash`, `pinDegrade`)
+  is assigned inside the block, once, the first time the view is asked for (a hash carrying `street=1`, at boot or on a
+  hash change, or the master row turned on). GPU resources are built lazily by the first `STREET.frame` that finds the
+  view wanted, `W.sceneReady`, `scene` present and no forge running. Before the view is first asked for, the block may
+  build only the master row in the existing layers menu.
 
-```
+The skeleton that lands in the first slice (later slices fill its closure and never change the surface):
+
+```js
 /* STREET */
 const STREET = (() => {
-  ...
+  const ST = {t: 0, want: false, on: false, asked: false, keep: [], goto: null, hashOnly: false, pin: -1, pending: 0};
+  const recs = new Map();
+  let caps = new WeakMap(), stale = new WeakSet();
+  const xz = b => Math.round(b.x)+','+Math.round(b.z);
+  function rec(cls, id, day, build){
+    const k = cls+':'+id+':'+day;
+    let r = recs.get(k);
+    if(r === undefined){ r = build(makeStream(W.seed+':st:'+cls+':'+id+':'+day)); recs.set(k, r); }
+    return r;
+  }
+  function fnv8(str){
+    let h = 2166136261;
+    for(let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+  function dec(v){ try { return decodeURIComponent(v); } catch(e){ return v; } }
+  function split(h){
+    const s = String(h || ''), m = s.match(/(?:^#|&)s=([^&]+)/), g = s.match(/goto=([^&]+)/);
+    const keep = s.replace(/^#/, '').split('&').filter(x => x && x.indexOf('s=') !== 0);
+    return {seed: m ? dec(m[1]) : null, goto: g ? dec(g[1]) : null, street: /(?:^#|&)street=1(?:&|$)/.exec(s) !== null, keep};
+  }
+  function parseHash(h){ const q = split(h); return {seed: q.seed, goto: q.goto, street: q.street}; }
+  function hashFor(seed){ return '#s='+encodeURIComponent(seed)+ST.keep.map(p => '&'+p).join(''); }
+  function stats(){
+    return {pending: ST.pending, objects: 0, jobs: 0, built_tris: 0, resident_tris: 0, resident_bytes: 0,
+      classes: {}, builds: {}, swaps: {}, ink: {}, inst_no_color: 0, queue: {min_gap: null, dvis_over_dtrue: 0}};
+  }
+  const API = {
+    get on(){ return ST.want; },
+    set(a, b){ if(b === undefined) ST.want = !!a; return stats(); },
+    stats,
+    settledHash(){ return ST.pending > 0 ? null : fnv8(''); },
+    queueHash(){ return fnv8(''); },
+    parseHash,
+    pinDegrade(n){
+      ST.pin = (n === null || n === undefined) ? -1 : clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3);
+      if(ST.pin >= 0) ladderForce(ST.pin);
+      return window.ANNALS.device();
+    }
+  };
+  function ask(){ if(!ST.asked){ ST.asked = true; window.ANNALS.street = API; } }
+  function readHash(h){
+    const q = split(h);
+    ST.keep = q.keep; ST.hashOnly = q.goto === ST.goto; ST.goto = q.goto;
+    ST.want = q.street;
+    if(ST.want) ask();
+  }
+  function release(){ recs.clear(); caps = new WeakMap(); stale = new WeakSet(); ST.on = false; ST.pending = 0; }
+  return {
+    get pin(){ return ST.pin; },
+    get hashOnly(){ return ST.hashOnly; },
+    readHash, hashFor,
+    onForge(seed){
+      const have = split(location.hash).keep;
+      if(ST.keep.some(p => have.indexOf(p) < 0)) history.replaceState(null, '', hashFor(seed));
+      if(forging) return;
+      release();
+    },
+    rebuilt(s){ caps.set(s, new Map()); stale.add(s); },
+    capture(s, b, v){ let c = caps.get(s); if(!c) caps.set(s, c = new Map()); c.set(xz(b), {t: b.t, tier: b.tier, ry: b.ry, sc: b.sc, v}); },
+    pick(best, cx, cy){ return false; },
+    agents(){ if(!ST.on || forging || !W || !W.sceneReady) return; },
+    frame(dt){
+      ST.t += dt;
+      if(!ST.want && !ST.on) return;
+      if(forging || !W || !W.sceneReady || !scene) return;
+      ST.on = ST.want;
+      if(!ST.on) return;
+      camera.updateMatrixWorld();
+    }
+  };
 })();
 /* /STREET */
-// ---------- boot ----------
 ```
 
-- One block, each marker on its own line at column 0, the close marker directly above the boot comment line.
-- That spot is inside the sim's enclosing function (the closure that owns `W`, `LAD`, `DEV`, `degradeStep`, `shadowsOn`,
-  `forging`, `scene`, `camera`), after `window.ANNALS = {` and every function the street reads, and before boot runs
-  `initRenderer()`, `initUI()` and the first forge. So every hook line resolves `STREET` lexically, and no hook can run
-  before the block has been evaluated (`ladderArm()` in `initRenderer` is the earliest, and it runs after).
-- The block's only top-level binding is `const STREET`; everything else is inside its closure, so nothing collides with
-  the sim's names.
-- Evaluating the block builds nothing that needs the renderer or the scene. It sets `window.ANNALS.street` (part 19) and
-  returns the surface below. The layer rows are built on the first `STREET.frame` that finds `W.sceneReady` and no forge
-  running; listeners on `renderer.domElement` and every GPU resource are built lazily, on the first such frame with the
-  street view on.
-- The block gzips (level 9) to at most 32768 bytes.
+Surface the hook lines use (members of the returned object):
 
-```
-index.html :: (function(){
-index.html :: (function boot(){
-```
+| member | behaviour | street off, never asked for |
+|---|---|---|
+| `pin` | the pinned ladder rung, or `-1` | `-1` |
+| `hashOnly` | after `readHash`: `true` when the `goto` param is unchanged since the previous read | as stated |
+| `readHash(h)` | parses `h` with `(?:^#\|&)s=` (first `s` wins), keeps every other param raw and in order, sets `hashOnly`, records whether `street=1` is wanted and, if so, assigns the instrument handle | builds nothing |
+| `hashFor(seed)` | `'#s='+encodeURIComponent(seed)`, then `'&'+param` for each kept param, raw and in order | `'#s='+encodeURIComponent(seed)` when nothing is kept |
+| `onForge(seed)` | if the current hash lacks a kept param, `history.replaceState(null, '', hashFor(seed))`; then, unless `forging` is already true, releases every street resource (scene removal, geometry, material and texture disposal, `InstancedMesh.dispose()`), the record cache and the capture maps | writes nothing when nothing is kept |
+| `rebuilt(s)` | starts a fresh capture map for `s`; its near meshes go stale | CPU bookkeeping only |
+| `capture(s, b, v)` | stores `{t, tier, ry, sc, v}` under `b.xz` in `s`'s map; draws nothing, writes nothing on `b` or `v` | CPU bookkeeping only |
+| `pick(best, cx, cy)` | with the view on, offers a choice when two or more shown caravans or hosts lie within 22 px of the tap and returns true; otherwise returns false | returns false |
+| `agents()` | the caravan queue and row transforms (9.1.5, item 2) | returns at once |
+| `frame(dt)` | `ST.t += dt`, then streaming, culling, eases, clouds, crowds and gate leaves | `ST.t += dt`, then returns |
 
-**Surface the hook lines use** (members of the returned object):
+### 9.3 Hook lines (`/hook_lines`)
 
-| member | behaviour (street off and never loaded in brackets) |
-|---|---|
-| `pin` | the pinned rung, set only by `pinDegrade` (`-1`) |
-| `hashOnly` | `true` after `readHash` when neither the seed (absent or equal to `W.seed`) nor `goto` changed since the last read |
-| `readHash(h)` | parses `h` (`(?:^#\|&)s=`, first `s` wins), keeps every non-seed param raw and in order, sets `hashOnly`, records the wanted street state and tidings source; builds nothing |
-| `hashFor(seed)` | `'#s='+encodeURIComponent(seed)` then `'&'+param` for each kept param, raw and in order |
-| `onForge(seed)` | if the hash lacks a kept param, `history.replaceState(null, '', hashFor(seed))`; then, unless `forging` is already true, releases every street resource (scene removal, geometry, material and texture disposal, `InstancedMesh.dispose()`), clears the record cache and the capture maps |
-| `rebuilt(s)` | starts a fresh capture map for `s` and marks its near pieces stale |
-| `capture(s, b, v)` | stores `{x, z, t, tier, ry, sc, dims: v.dims, gb: v.gb}` under `b.xz` in `s`'s map; draws nothing, writes nothing on `b` or `v` |
-| `unpicked(a)` | `true` only while the street has hidden `a`'s mesh this frame (a queued-out caravan, or any caravan, ship or host with the roads-and-folk row off); a caravan drawn by the near pools is not hidden (`false`) |
-| `agents()` | the caravan pass and the roads-and-folk scale writes (returns at once) |
-| `t` | presentation time in seconds, the sum of every frame's `dt`, advanced only by `frame(dt)` (`0`) |
-| `frame(dt)` | `ST.t += dt`, then the street step (the clock, the one-time row build and, after a switch-off, the flush and the restore of `shadowsOn` and the full draw range; nothing else) |
+Thirteen lines, all outside the block, each carrying `/*ST-HOOK*/`. They land together with the block skeleton in the
+first slice; later slices edit only inside the block, so from then on the set of tagged lines is exactly this list.
 
-## 22. Hook lines (`/hook_lines`)
-
-Thirteen lines, all outside the block, each carrying `/*ST-HOOK*/`. They land together with the block skeleton in slice
-S0 (later slices edit only inside the block), so from S0 on the set of tagged lines is exactly this list.
-
-**Applying them.** First each replacing hook swaps the one whole line equal to its `replaces` (whole-line equality,
-indentation included; the two seed parse sites differ only by indentation); then each inserting hook (`replaces` null)
-goes on a new line directly below the one line containing its `anchor`, at the indentation shown. A replacing hook keeps
-the original line's indentation.
+Applying them: first each replacing hook swaps the one whole line equal to its `replaces` (whole-line equality,
+indentation included: the two seed parse lines differ only by indentation, so the two-space boot text is also a
+substring of the four-space listener line, and only whole-line matching tells them apart); then each inserting hook
+(`replaces` null) goes on a new line directly below the one line that contains its `anchor`, at the indentation shown.
+A replacing hook keeps the indentation of the line it replaces. Every anchor occurs on exactly one line of
+`index.html`, carries no tag and is not part of its hook line; no hook line and no replaced line holds a street or
+filigree anchor literal.
 
 | id | kind | where | purpose |
 |---|---|---|---|
-| H01 | insert below `function buildSettlementMeshes(s){` | settlement mesh build | new capture map; near pieces of `s` go stale |
-| H02 | replace the variant pick | settlement mesh build | capture variant and dims at append time, no chance |
-| H03 | replace the copy-link URL line | link button | the copied link keeps every param |
-| H04 | replace the hashchange seed parse | hashchange listener | anchored seed parse; read `street=` and the rest |
-| H05 | replace the goto fall-through | hashchange listener | a change to `street=` or `notices=` alone does not re-fly the goto |
-| H06 | replace the pick loop's clip check | canvas pick | a caravan, ship or host the street has hidden cannot be picked |
-| H07 | insert below `async function forgeWorld(seed){` | forge entry, before the `forging` guard | restore kept params after the five forge-preceded writers; release street resources |
-| H08 | replace `ladderArm` | ladder | a pin survives the re-arm after every forge |
-| H09 | insert below `  if(W.armies) updateArmies();` | tick | caravan queue and row transforms, before `updateCamera` |
-| H10 | insert below `  updateLOD();` | tick | streaming, culling, eases, clouds, crowds, gate leaves, weather range; after `updateSkyAndLight` and `updateLOD`, before `renderer.render` |
-| H11 | replace the `ladderNext` call | frame loop | hold `LAD.step` at the pin while pinned |
-| H12 | replace the boot seed parse | boot | anchored seed parse; read the params |
-| H13 | replace the boot writer | boot | a hash with no `s=` gains it and keeps the rest |
+| H01 | insert below `function buildSettlementMeshes(s){` | settlement mesh build | fresh capture map; the settlement's near meshes go stale (SB-11) |
+| H02 | replace the variant pick | settlement mesh build | capture variant and placement at append time, no randomness (SB-11, SB-12) |
+| H03 | replace the copy-link line | link button | the copied link keeps every param (SB-30) |
+| H04 | replace the listener's seed parse | hash change listener | anchored seed parse; read `street=` and the rest (SB-30) |
+| H05 | replace the goto fall-through | hash change listener | a change that leaves the seed and `goto` alone does not fly the camera again |
+| H06 | insert below `async function forgeWorld(seed){` | forge entry, before the `forging` guard | restore kept params after the five writers that forge at once; release street resources |
+| H07 | replace `ladderArm` | ladder | a pin survives the re-arm after every forge (SB-28) |
+| H08 | insert below `  if(W.armies) updateArmies();` | `tick` | caravan queue and row transforms, before `updateCamera` (SB-16) |
+| H09 | insert below `  updateLOD();` | `tick` | streaming, culling, eases, clouds, crowds, gate leaves; after `updateSkyAndLight` and the sim's frustum work, before `updateLabels` and `renderer.render` |
+| H10 | replace the `ladderNext` call | frame loop | hold `LAD.step` at the pin while pinned (SB-28) |
+| H11 | replace the boot seed parse | boot | anchored seed parse; read the params |
+| H12 | replace the boot writer | boot | a hash with no `s=` gains it and keeps the rest |
+| H13 | replace the agent branch of the tap pick | `doPick` | with the street view on, two or more shown caravans or hosts within 22 px offer a choice (part 11); otherwise the sim's own pick |
 
-The lines in file order, each followed by what it replaces or the line it goes directly below (exact text):
-
-**H01**, inserted directly below the one line containing `function buildSettlementMeshes(s){`:
+The lines, in file order (exact final text):
 
 ```
   STREET.rebuilt(s);   /*ST-HOOK*/
-```
-
-**H02** replaces the whole line
-
-```
-    const v = archVariant(b.t, b.tier, rng);
-```
-
-with
-
-```
     const v = archVariant(b.t, b.tier, rng); STREET.capture(s, b, v);   /*ST-HOOK*/
-```
-
-**H03** replaces the whole line
-
-```
-    const url = location.href.split('#')[0] + '#s=' + encodeURIComponent(W.seed);
-```
-
-with
-
-```
     const url = location.href.split('#')[0] + STREET.hashFor(W.seed);   /*ST-HOOK*/
-```
-
-**H04** replaces the whole line
-
-```
-    const m = location.hash.match(/s=([^&]+)/);
-```
-
-with
-
-```
     const m = location.hash.match(/(?:^#|&)s=([^&]+)/); STREET.readHash(location.hash);   /*ST-HOOK*/
-```
-
-**H05** replaces the whole line
-
-```
-    else applyGotoFromHash();   // same world, new &goto= target: just fly there, no reforge
-```
-
-with
-
-```
     else if(!STREET.hashOnly) applyGotoFromHash();   /*ST-HOOK*/ // same world, new &goto= target: just fly there, no reforge
-```
-
-**H06** replaces the whole line
-
-```
-    if(_lv.z > 1 || _lv.z < -1) continue;
-```
-
-with
-
-```
-    if(_lv.z > 1 || _lv.z < -1 || STREET.unpicked(a)) continue;   /*ST-HOOK*/
-```
-
-**H07**, inserted directly below the one line containing `async function forgeWorld(seed){`:
-
-```
+  if(best){ if(STREET.pick(best, cx, cy)) return; if(best.kind === 'army') inspectArmy(best); else inspectAgent(best); return; }   /*ST-HOOK*/
   STREET.onForge(seed);   /*ST-HOOK*/
-```
-
-**H08** replaces the whole line
-
-```
-function ladderArm(h){ LAD = ladderNew(DEVICE.rung, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }
-```
-
-with
-
-```
 function ladderArm(h){ LAD = ladderNew(STREET.pin < 0 ? DEVICE.rung : STREET.pin, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }   /*ST-HOOK*/
-```
-
-**H09**, inserted directly below the one line containing `  if(W.armies) updateArmies();`:
-
-```
   STREET.agents();   /*ST-HOOK*/
-```
-
-**H10**, inserted directly below the one line containing `  updateLOD();`:
-
-```
   STREET.frame(dt);   /*ST-HOOK*/
-```
-
-**H11** replaces the whole line
-
-```
-    ladderNext(LAD, raw, DEVICE.cls);
-```
-
-with
-
-```
     ladderNext(LAD, raw, DEVICE.cls); if(STREET.pin >= 0) LAD.step = STREET.pin;   /*ST-HOOK*/
-```
-
-**H12** replaces the whole line
-
-```
-  const m = location.hash.match(/s=([^&]+)/);
-```
-
-with
-
-```
   const m = location.hash.match(/(?:^#|&)s=([^&]+)/); STREET.readHash(location.hash);   /*ST-HOOK*/
-```
-
-**H13** replaces the whole line
-
-```
-  if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));
-```
-
-with
-
-```
   if(!m) history.replaceState(null, '', STREET.hashFor(seed));   /*ST-HOOK*/
 ```
 
-**Notes.**
+Notes:
 
-- **The seven seed writers.** Boot (H13) and the copy-link button (H03) are rewritten in place. The other five each write
-  `#s=<seed>` and then call `forgeWorld` in the same task; H07 runs synchronously at the top of `forgeWorld`, before its
-  first `await` and the `forging` guard, and puts the kept params back. The reforge and clear buttons share one identical
-  writer line, so a per-line rewrite could not name either alone; H07 covers all five with one line.
-- **The pick hook.** H06 adds `STREET.unpicked(a)` to the clip check of the canvas pick loop, which walks
-  `[...W.agents, ...(W.armies||[])]`. With the street view off it returns `false`, so the line behaves as the original.
-- **Order inside `tick`.** H09 sits after `updateAgents()` and `updateArmies()` and before `updateCamera`; H10 after
-  `updateCamera`, `updateSkyAndLight` and `updateLOD` and before `updateLabels` and `renderer.render`. Because
-  `ANNALS.step` and `simDays` drive the same `tick`, both hooks run there too.
-- **Street off.** With the street view off and no pin, every hook is either the original statement or a call that returns
-  at once, except that the forge hook still keeps the hash params (the point of it) and the frame hook builds the layer
-  rows once and, after a switch-off, flushes the cache and restores today's shadows and full rain count.
-- No hook or replaced line holds a street anchor literal or a filigree anchor literal; every anchor occurs on exactly one
-  line of `index.html`.
+- **The seven seed writers.** Boot (H12) and the copy-link button (H03) are rewritten in place. The other five
+  (the reforge button, the Epēshu button, the custom-map forge, the clear button and `ANNALS.seed`) each write
+  `#s=<seed>` and then call `forgeWorld` in the same task. H06 runs synchronously at the top of `forgeWorld`, before
+  its first `await` and before the `forging` guard, and puts the kept params back. The reforge, custom-map and clear
+  buttons share one identical writer line, so a per-line rewrite could not name any one of them alone; H06 covers all
+  five with one line. `replaceState` fires no hash change, so nothing re-enters.
+- **The hash cases.** `#s=epeshu`, `#s=a&goto=B`, `#goto=B&s=a` and `#notices=u&s=a` read seed `epeshu`, `a`, `a`, `a`
+  and stay byte-identical; `#s=a&street=1` reads `a` and asks for the street view; `#street=1` becomes
+  `#s=epeshu&street=1`; `#notices=u` becomes `#s=epeshu&notices=u`; `ANNALS.seed('x')` from `#s=epeshu&street=1`
+  leaves `#s=x&street=1` at once. With no kept param every writer behaves exactly as today.
+- **The ladder pin.** `pinDegrade(n)` sets `pin` to `clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3)` and calls
+  `ladderForce(pin)`, which sets `LAD.step`, `DEV.seen` and `degradeStep` together and applies pixel ratio and terrain
+  shadows. H10 lets the ladder keep its own timing but puts `LAD.step` back to the pin each frame, so the step-change
+  branch never fires; H07 re-arms a forged scene on the pin. `pinDegrade(null)` sets `pin` to `-1` and the ladder moves
+  freely again. With `pin` at `-1` both lines behave exactly as the originals.
+- **Order inside `tick`.** H08 sits after `updateAgents()` and `updateArmies()` and before `updateCamera`; H09 sits
+  after `updateCamera`, `updateSkyAndLight` and `updateLOD` and before `updateLabels` and `renderer.render`. Because
+  `ANNALS.step` and `simDays` drive the same `tick`, both hooks run there too, and `ST.t` advances by their `dt`.
+- **Street off.** With the street view never asked for and no pin, every hook is either the original statement or a
+  call that returns at once; the forge hook writes nothing because nothing is kept apart from params already in the
+  hash; the capture hooks only keep CPU references.
 
-```
-index.html :: function frame(nowMs){
-index.html :: function tick(dt, nowMs){
-```
+### 9.4 Static checks (`/static`)
 
-## 23. Static checks (`/static`)
+Fourteen checks, run from the repository root after every change a street run makes to `index.html`. Each prints `OK`
+(some add a count) and exits 0. `STREET_BASE` is the commit the street run started from; ST-K06, ST-K07 and ST-K12
+read it through git. The exact commands are in `/static/checks[].cmd`; each reads the hook list, the forbidden list,
+the key idiom and the placement from `docs/street/street-spec.json`.
 
-Thirteen checks, run from the repository root after every street change to `index.html`. Each prints `OK` (some add a
-count) and exits 0. `STREET_BASE` is the commit the street run started from; the checks that need it read its
-`index.html` with `git show`. The exact commands are in `/static/checks[].cmd` of the JSON.
+| id | what it holds |
+|---|---|
+| ST-K01 | one block, each marker once and on its own line, in order, directly above the placement line; one top-level binding `const STREET` |
+| ST-K02 | no forbidden name in the block; no hook line adds one |
+| ST-K03 | the key idiom is the block's one stream; `makeStream(` once; no generator of its own |
+| ST-K04 | no write to a `W` path or to `W`, except the one declared `W`-path write, `W.sheepMesh.visible =` (Writes, item 9), which the command admits by an allow-list of exact matches; no write to `departDay`, `route`, `speed`, `qty`, `good`, `src`, `dst`, `robbed` or `kind` in the block |
+| ST-K05 | the tagged lines are exactly the declared hook lines (at most 16, none in the block); indentation kept; `anchor` set exactly when `replaces` is null; no anchor literal on a hook or replaced line |
+| ST-K06 | with the block removed and the hooks reverted, `index.html` equals the same normalisation of `index.html` at `STREET_BASE`: nothing else changed |
+| ST-K07 | in the normalised file each `replaces` is one whole line and each `anchor` sits on one line; each inserted hook is directly below its anchor |
+| ST-K08 | the keydown listener text still hashes to the frozen street-off keydown digest `5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21` |
+| ST-K09 | outside the block `(?:^#\|&)s=` occurs exactly twice, both on hook lines, and the unanchored seed match is gone |
+| ST-K10 | every street and filigree anchor literal is still found outside the block |
+| ST-K11 | every inline script block compiles |
+| ST-K12 | the atlas, `docs/filigree/` and `tools/filigree-*` are untouched since `STREET_BASE` |
+| ST-K13 | the block gzips (level 9) to at most 32768 bytes (code weight, SM10) |
+| ST-K14 | `ANNALS.street` is assigned and `ST.t` named only inside the block; the block writes `ST.t` exactly once, as `ST.t += dt` |
 
-| id | what it holds | prints |
-|---|---|---|
-| ST-K01 | One STREET block: each marker occurs once, open before close, the line after the close marker holds /block/placement, and the block's only top-level binding is const STREET. | prints OK, exit 0 |
-| ST-K02 | No name in /determinism/forbidden appears in the block, and no hook line adds one beyond the line it replaces. | prints OK, exit 0 |
-| ST-K03 | The key idiom is the block's one and only stream: /determinism/key_idiom occurs once, makeStream( occurs once, and the block defines no generator of its own (no function, const, let, var, property or method named xmur3, sfc32 or mulberry32) and calls neither sfc32 nor mulberry32. Calling the sim's xmur3 as the string hash of settledHash and queueHash is allowed. | prints OK, exit 0 |
-| ST-K04 | The block writes no sim state: no assignment, increment or mutating call on a W path, no assignment to W, and no assignment to departDay, route, speed, qty or robbed anywhere in the block. | prints OK, exit 0 |
-| ST-K05 | Hook census: at most 16 declared; the lines carrying /*ST-HOOK*/ are exactly the declared hook lines, none inside the block; replaced hooks keep the original indentation; anchor is set exactly when replaces is null; no hook or replaced line holds a street or filigree anchor literal. | prints OK 13, exit 0 |
-| ST-K06 | Pure addition: index.html with the block removed and every hook reverted (an inserted hook deleted, a replaced hook restored) equals the same normalisation of index.html at STREET_BASE, the commit the street run started from. | prints OK, exit 0 |
-| ST-K07 | Hook placement: in the normalised index.html every replaced line occurs as a whole line exactly once and every inserted hook's anchor on exactly one line; each inserted hook sits directly below its anchor line, the anchor carries no tag and is not part of the hook line. | prints OK, exit 0 |
-| ST-K08 | The keydown handler is byte-identical: sha256 of the text from window.addEventListener('keydown' to its closing ");" equals the frozen baseline keydown digest. | prints OK, exit 0 |
-| ST-K09 | Seed parse: outside the block the anchored pattern (?:^#\|&)s= occurs exactly twice, each time on a hook line, and the unanchored seed match is gone. | prints OK, exit 0 |
-| ST-K10 | Every street and filigree anchor literal is still found in index.html outside the block. | prints OK, exit 0 |
-| ST-K11 | Every inline script block of index.html compiles. | prints OK followed by the block count, exit 0 |
-| ST-K12 | The atlas, docs/filigree and tools/filigree-* are untouched since STREET_BASE (tracked and untracked). | prints OK, exit 0 |
-| ST-K13 | Code weight: the block, markers included, gzips to at most 32768 bytes. | prints OK followed by the gzip byte count (<= 32768), exit 0 |
+## Code locations
 
-## 24. Checks per slice (`/checks`)
+index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
+index.html :: rng: { gen: makeStream(seed+':gen'), det: makeStream(seed+':det'), amb: makeStream(seed+':amb') },
+index.html :: function archVariant(t, tier, rng){
+index.html :: const ARCH_CACHE = new Map();
+index.html :: function buildSettlementMeshes(s){
+index.html :: const v = archVariant(b.t, b.tier, rng);
+index.html :: W.routes.set(i+'>'+j, {pts:res, cum, dist:cum[cum.length-1]});
+index.html :: const GOODS = ['grain','fish','timber','ore','tools','cloth','wine'];
+index.html :: const a = { kind, src, dst, good, qty, departDay: day, route,
+index.html :: window.addEventListener('hashchange', ()=>{
+index.html :: const m = location.hash.match(/s=([^&]+)/);
+index.html :: else applyGotoFromHash();   // same world, new &goto= target: just fly there, no reforge
+index.html :: const url = location.href.split('#')[0] + '#s=' + encodeURIComponent(W.seed);
+index.html :: history.replaceState(null, '', '#s='+encodeURIComponent(s));
+index.html :: history.replaceState(null, '', '#s=epeshu');
+index.html :: seed(s){ history.replaceState(null,'','#s='+encodeURIComponent(s)); return forgeWorld(String(s)); }
+index.html :: if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));
+index.html :: async function forgeWorld(seed){
+index.html :: if(forging) return;
+index.html :: function disposeScene(){
+index.html :: function ladderArm(h){ LAD = ladderNew(DEVICE.rung, h); DEV.seen = LAD.step; degradeStep = Math.min(LAD.step, 3); }
+index.html :: } else { DEV.drawn = -1e9; if(LAD.t) ladderArm(LAD.h); }   // re-armed after every forge
+index.html :: ladderNext(LAD, raw, DEVICE.cls);
+index.html :: LAD.step = DEV.seen = clamp(n|0, 0, LADDER.top[DEVICE.cls] || 3); LAD.s = LAD.t; LAD.g = 0;
+index.html :: if(W.armies) updateArmies();
+index.html :: updateCamera(dt, nowMs);
+index.html :: updateSkyAndLight(nowMs/1000);
+index.html :: updateLOD();
+index.html :: renderer.render(scene, camera);
+index.html :: for(let i=0;i<(n||1);i++) tick(1/60, performance.now());
+index.html :: tick(0.0001, performance.now());
+index.html :: _sunDir.set(Math.cos(sunElev)*Math.cos(az), Math.sin(sunElev), Math.cos(sunElev)*Math.sin(az));
+index.html :: const _tamarDir = new THREE.Vector3(-0.665, 0.244, -0.706);
+index.html :: W.eclipseUntil = performance.now() + 20000;
+index.html :: W.precip = new THREE.Points(g, W.precipMat);
+index.html :: cv.addEventListener('webglcontextrestored', () => {
+index.html :: // ---------- boot ----------
 
-A check is one command, run from the repository root, and one expected output. Its stdout, trimmed, is compared with
+Rules of this part: SS-129 to SS-146 (full text under "Rules").
+
+## 10. Checks per slice and fixtures (`/checks`, `/fixtures`)
+
+Date: 2026-12-30. Owns `/checks` and `/fixtures`.
+
+A check is one command, run from the repo root, and one expected output. Its stdout, trimmed, is compared with
 `expect`: an exact string, `re:<regex>`, `==N`, `<=N` or `>=N` (the output is one number), or `json:<value>` (the output
-parses to the same JSON, keys sorted). A slice is done only when all of its checks print what is expected. Slice S4 closes
-the build, so every slice's checks are run again with it.
+parses to the same JSON, keys sorted). A slice is done only when every one of its checks prints what is expected. Slice
+S4 closes the build, so the checks of all five slices are run again with it.
 
-**The slices.** S0, the instrument: the block skeleton, all thirteen hook lines, the anchored parser and the param-keeping
-writers, `ANNALS.street`, the ladder pin and the measuring tool's additions. S1, streaming: tiers and rows, the fade, the
-queue, LRU, culling, pools and the trodden band. S2, near detail: facades, marble, the Blue Temple, the street surface. S3,
-life: crowds, caravan tiers and the queue, fords, one-lane bridges, halts, town gates. S4, sky and layers: the cloud deck,
-the shadows and weather rows, the roads-and-folk row and the herald's tidings.
+### Fixtures
 
-**The measuring tool's `--check <name>`.** Added in slice S0. It takes the measurements the name calls for, through the
-same code paths as the tool's other flags; prints exactly one line to stdout (progress and fault detail go to stderr);
-accepts `--cdn-dir` and `--port` beside it (a sandbox without the public script hosts appends them; a static name ignores
-them); writes nothing inside the repository; on a failed comparison prints the first faults on that one line, which then
-does not match `expect`; and on a setup fault (port, browser, script host) exits 3 with the reason on stderr. Allow each
-browser command 600000 ms; runs inside one name may use parallel pages, since each page is a fresh load. Three checks are
-plain shell, so they hold before the tool has been extended. A name whose subject arrives in a later slice is added by
-the work that adds the subject.
+All paths are under `docs/street/`.
 
-**The reference record** is `docs/street/state/3-build/off-ref.json` when that file exists (the baseline measured again
-after an outside change to the sim, on `index.html` with the block and its hook lines taken out), else
+| key | path | holds |
+|---|---|---|
+| views | `gates/views.json` | the nine frozen views SV1 to SV9 (seed, day, x, z, R, tod, yaw) |
+| baseline | `gates/baseline.json` | street-off counts per view, the 400-day fingerprints of both seeds, the stats keys, the keydown sha |
+| tidings | `fixtures/tidings.json` | on seed epeshu: one shut way (land route `0>10`, days 120 to 121) and one muster day (settlement `0`, day 120) |
+
+The three files are frozen. A check reads them and never rewrites them. `fixtures/tidings.json` is also the committed
+tidings sample of part 7, the one S4 draws from; it is not a stand-in for an atlas file.
+
+**Reference record.** `docs/street/state/3-build/off-ref.json` when that file exists (the street-off figures measured
+again, after an outside change to the sim, on index.html with the STREET block and its hook lines taken out), else
 `gates/baseline.json`. It gives `views.<SVn>.{calls,tris,geoms,textures,objects}`, `fingerprint.<seed>.plain` and
-`keydown_sha`. A run's sim hash is its `fingerprint.sha256` field; `fingerprint.<seed>.walk` in the baseline is the sha of
-the views file and is never compared with a sim hash.
+`keydown_sha`. A run's sim hash is its `fingerprint.sha256` field. The baseline's `fingerprint.<seed>.walk` is the sha
+of the views file and is never compared with a sim hash.
 
-**Shared checks** (every slice, S0 to S4):
+### The measuring tool
+
+`tools/street-probe.js` serves the repo itself and runs the sim under a virtual clock with seeded page randomness, so
+its counts and hashes repeat exactly. A view is loaded by the rule frozen in the views file: cold load, speed 0,
+`simDays` to the view's day, the season filter snapped, the camera held and placed, frames pumped until
+`ANNALS.street.stats().pending` is 0 or 600 frames have run.
+
+Slice S0 adds `--layers street=1`, the phone class (`--class phone`: 390x664, pixel ratio 1.6, `?dc=phone`) and one
+flag for these checks, `--check <name>`:
+
+- it takes the measurements the name calls for, through the same code paths as the tool's other flags, and reads each
+  figure at the same place those flags write it (the JSON paths named below);
+- it prints exactly one line to stdout; progress and fault detail go to stderr;
+- it accepts `--cdn-dir` and `--port` beside it (a sandbox without the public CDNs appends them); a static name ignores them;
+- it writes nothing inside the repository;
+- a failed comparison prints the first faults on that one line, which then does not match `expect`;
+- a setup fault (port, browser, CDN) exits 3 with the reason on stderr.
+
+Each command finishes within 600000 ms; runs inside one name may use parallel pages, since each page is a cold load.
+Each name is added by the work that adds its subject, so a slice never calls a name that does not exist yet. Three
+checks are plain shell and need no tool at all.
+
+The twelve shared names must already pass at S0, before any street piece is drawn. So from S0 on `ANNALS.street.stats()` reports
+`jobs`, `built_tris` and `resident_tris` (each 0 until its part is built); the measuring tool turns the per-tick maxima
+of the first two into `quads_per_frame` and `built_tris_per_frame`.
+
+### Shared checks (every slice, S0 to S4)
 
 ```
 street.fingerprint
@@ -2180,7 +2235,56 @@ street.stats_keys
   expect: json:["fps","calls","tris","buildings","trees","seed","realm","treasury","pop","agents","chron"]
 ```
 
-**Slice S0, the instrument**: the shared checks, and
+#### What each shared name does
+
+"Both seeds" means epeshu and tamar1374. "The nine views" means every entry of the views file. The class is desktop
+unless a line says phone.
+
+- **fingerprint.** Per seed, `--fingerprint --days 400` five ways: no street param, `street=0`, `street=1`, `street=1` with
+  `--walk docs/street/gates/views.json`, and `street=1` under the phone class. All ten sha256 values equal the
+  reference's `fingerprint.<seed>.plain`. Prints `equal`. The walk advances by cumulative targets
+  (`simDays(target - world.clock.day)`), so it lands on the same day as the single call. The hash covers the clock,
+  settlements, agents (kind, departDay, route, speed), chronicle and treasury.
+- **off_identity.** The nine views with `street=0`: calls, tris, geoms, textures and objects equal the reference exactly,
+  and `ANNALS.street` is absent or reports 0 objects. Under the phone class, `street=0` equals a load with no street
+  param, view by view. At SV5 and SV9 (R 2300 and 11000), `street=1` equals `street=0` on all five counts, on both
+  classes. Prints `equal`.
+- **caps.** The nine views with `street=1`, settled. Every key present in `/caps/<SVn>/on` of
+  `docs/street/street-spec.json` (calls, tris, objects, quads_per_frame, built_tris_per_frame, resident_tris) reads at or
+  under its value, and SV5 and SV9 read the same calls, tris, geoms and objects on as off. A reading that is absent counts
+  as over. The nine views are then loaded under the phone class: what the street adds to each view (its phone reading with
+  `street=1` minus its phone reading with `street=0`) is at or under the smaller of `/device_classes/phone/calls_cap`
+  (`tris_cap`) and the view's tier allowance. Prints `within`.
+  `renderer.info` leaves out the shadow pass, so shadow casters are not in these counts.
+- **static_clock.** Counts the lines of the block, from `/* STREET */` through `/* /STREET */`, that hold a clock token, an
+  unseeded random token or the frame timestamp name. Prints `noblock` unless there is exactly one block.
+- **static_rng.** Counts the block lines that name the sim's generator object, or call `makeStream` without `:st:` on the
+  same line. The one keyed-stream helper therefore writes its key inline:
+  `makeStream(W.seed+':st:'+cls+':'+id+':'+day)`. Comment lines in the block count too.
+- **instance_color.** SV1, SV4 and SV7 with `street=1`, then once more after a reseed. Counts instanced meshes on
+  `MAT.world` or owned by the street view that have no `instanceColor`, or one shorter than their capacity, plus slots
+  of street-owned instanced meshes that still read (0,0,0) anywhere up to capacity (field `/inst_no_color`). Prints the sum.
+- **fil_anchors.** Reads the `const ANCHORS` list of `.claude/workflows/filigree-1-research.js` (the entries for index.html
+  with flag 1; read only). Counts the literals that index.html no longer holds plus those found inside the block. An
+  empty list counts as one fault.
+- **untouched.** Counts files under `maps-site/`, `docs/filigree/` and `tools/filigree-*` that carry a street block or hook
+  marker. Street work never edits those trees; other work does, so no frozen digest of them is kept here.
+- **console.** Both seeds, `street=0` and `street=1`, desktop and phone: load, wait for `ANNALS.ready`, visit the camera
+  points of SV1 to SV8, run `simDays(400)`. Prints the number of console and page errors (`/console_errors`), the aborted
+  font hosts left out.
+- **hooks.** Takes the block out, then looks at every remaining line holding `/*ST-HOOK*/`. Counts: a marked line that
+  equals no `/hook_lines` entry exactly; an entry present twice; an inserted hook (`replaces` null) whose `anchor` text is
+  not on exactly one line of what remains, or is on neither the nearest unmarked line above the hook nor the one below; more
+  than 16 entries; and one more if the near-plane line is no longer present exactly once. An entry not yet built is not a
+  fault.
+- **keydown.** sha256 of the handler, from its `addEventListener` call to the matching `});`, against the reference's
+  `keydown_sha`. Prints `equal`. The layer rows add no key.
+- **stats_keys.** Prints `Object.keys(ANNALS.stats())` as JSON, read with `street=1`; if `street=0` gives another list,
+  prints both. Street figures live under `ANNALS.street`.
+
+### Slice S0: the instrument
+
+Shared checks, and:
 
 ```
 street.hash_table
@@ -2188,7 +2292,15 @@ street.hash_table
   expect: pass
 ```
 
-**Slice S1, streaming**: the shared checks, and
+- **hash_table.** Every row of `/hash/table` goes through `ANNALS.street.parseHash` and gives the row's seed, goto and
+  street (`/hash_table`). Each of the seven `#s=` writers is then driven from a hash that carries `street=1`, through its
+  own control or call (Reforge, Forge Epēshu, the custom-map forge, Clear, Copy link with the clipboard write captured,
+  `ANNALS.seed`, and a boot from `#street=1`), and each keeps `street=1` (`/writer_roundtrip`). Outside the STREET block
+  index.html holds no unanchored seed match, and the anchored `(?:^#|&)s=` stands at exactly two sites. Prints `pass`.
+
+### Slice S1: streaming
+
+Shared checks, and:
 
 ```
 street.fade
@@ -2202,9 +2314,28 @@ street.paths
   expect: pass
 ```
 
-**Slice S2, near detail**: the shared checks only; the new near meshes are held by caps, instance_color, fingerprint and the static pair.
+- **fade.** `/appear/violations` is empty (no class goes from under 0.1 to 0.9 or more of its ink in one 1/60 s virtual
+  step, none shows ink outside its band, and no name arrives before its own ink) and `/appear/slowest_ms` is at most
+  `/fade/ms`, which is at most 250.
+- **swaps.** On a scripted radius sweep from 11000 to 9 and back, `/swaps` lists an entry for each row of
+  `/tiers/hysteresis`, and every entry listed reads in 1, out 1.
+- **paths.** `--paths descent,oscillate,flyaway`. Oscillating R 170 to 230 and 2150 to 2450 builds each class at most
+  twice (`/paths/oscillate/builds/<class>`). After two fly-aways and a reseed, `/paths/flyaway/geoms_return` and
+  `geoms_reseed` equal `geoms_first`, `resident_max` is at most `/stream/resident_tris`, and resident bytes are at most
+  `/device_classes/desktop/resident_bytes`. Per frame, `/paths/jobs_max` is at most `/stream/max_jobs_frame` (6 or fewer)
+  and `/paths/built_tris_max` at most `/stream/tri_cap_frame`. The paths are run again under the phone class against
+  `/device_classes/phone/max_jobs_frame`, `tri_cap_frame` and `resident_bytes`. Last, at SV1 with `street=1`, the
+  drawing context is lost and restored (`WEBGL_lose_context`): once settled, calls, tris, objects and the class counts
+  read as before, and the seed and clock day are untouched. Prints `pass`.
 
-**Slice S3, life**: the shared checks, and
+### Slice S2: near detail
+
+The shared checks only. The new near meshes, the marble-pale houses and the Blue Temple of Thobrauk on Wood Quay are held
+by caps, instance_color, fingerprint and the static pair.
+
+### Slice S3: life
+
+Shared checks, and:
 
 ```
 street.vfps
@@ -2218,7 +2349,20 @@ street.caravan_tiers
   expect: pass
 ```
 
-**Slice S4, sky and layers**: the shared checks, and
+- **vfps.** `--vfps 30,60 --queue-hash 600` at SV4: the hash of the drawn queue positions (`ANNALS.street.queueHash`) is
+  taken after the same 10 s of virtual time at each rate (600 sixtieths of a second). `/vfps/h30` and `/vfps/h60` are
+  equal and not empty; the command prints `equal`. The queue is a closed form of the day, so frame rate cannot move it.
+- **spacing.** At the day of SV4 and each of the nine days after it, over every pair of neighbours drawn from one route
+  queue anywhere in the world, the least clear gap along the route (`/spacing/min_gap`, the 10.13 m string length taken
+  off) is at least `/traffic/s0`, and the number of strings drawn ahead of their true place
+  (`/spacing/dvis_over_dtrue`) is 0. On the same days, strings heading opposite ways never stand on the SV4 bridge span
+  together. No pair on any of the days is a fault. Prints `pass`.
+- **caravan_tiers.** `/traffic/tiers` holds far, mid and near, each with 0 < in_R < out_R <= 2200. A radius sweep from
+  2300 to 9 and back at SV4 records one entry per tier under `/swaps/caravan:<tier>`, each in 1, out 1. Prints `pass`.
+
+### Slice S4: sky and layers
+
+Shared checks, and:
 
 ```
 street.clouds
@@ -2238,419 +2382,378 @@ street.folk_row
   expect: pass
 ```
 
-**What each name does.** "Both seeds" means epeshu and tamar1374; "the nine views" means every entry of the views file.
+- **clouds.** Prints `/sky/clouds`. Two loads on one sim day lay out the deck alike. The layout for the next sim day
+  differs (read from the keyed layout, cloudy or not). The deck is drawn when `W.weather.state` is overcast, rain or
+  storm and not otherwise, read at SV3, at SV8 and on one clear day.
+- **shadows_row.** Prints `/sky/shadows_row`. With the ladder pinned at degradeStep 3 (`ANNALS.street.pinDegrade`) the row
+  is disabled and reads "held off for speed", and both lift when the pin does. Switched off at SV1, no shadow-pass draw
+  is made (counted by a GL draw wrapper split by framebuffer). Left at its default, the sun casts at SV1 and SV5 exactly
+  when it casts with `street=0`.
+- **weather_dial.** Prints `/sky/weather_dial`: the precipitation draw range at the steps 1, 0.75, 0.5 and 0.25, in that
+  order, set through `ANNALS.street.set`, with `exact` true when each equals round(1500 x step).
+- **tidings.** Loads `fixtures/tidings.json` through `notices=`, on seed epeshu at day 120, with the camera parked at each
+  notice's place inside T1. Prints the way barriers drawn (`/tidings/barriers`), the muster sites drawn
+  (`/tidings/musters`), `off_zero` (nothing is drawn when no tidings are loaded) and `atlas_ok` (false only when an atlas
+  sample exists and differs, `/tidings/atlas_equal`; with no sample it is true).
+- **folk_row.** SV1 and SV4 with `street=1`, the "roads and folk" row turned off and on through `ANNALS.street.set`. A
+  count is the number of submitted objects of a class anywhere in the world; a hidden or zero-scale instance does not
+  count. Row off: in `/views/<SVn>/on/classes` the counts of caravan, caravan_near, ship, army, sheep_flock and crowd, and
+  of any load or cart drawn for them, are 0. Row on: both views are within `/caps/<SVn>/on`, the crowd count at SV1 is
+  above 0, and caravan plus caravan_near at SV4 is above 0. The 400-day fingerprint of both seeds equals the reference
+  with the row off and on. Halts, fords and town gates follow the street master row, not this one. Prints `pass`.
 
-- **fingerprint.** Per seed, `--fingerprint --days 400` six ways: no street param, `street=0`, `street=1`, `street=1`
-  with `--walk docs/street/gates/views.json`, `street=1` under the phone class and `street=1` under the tablet class.
-  All twelve sha256 values equal the
-  reference's `fingerprint.<seed>.plain`. The walk advances by cumulative targets (`simDays(target - world.clock.day)`),
-  so it lands on the same day as the single call.
-- **off_identity.** The nine views with `street=0`: calls, tris, geoms, textures and objects equal the reference exactly.
-  Under the phone and tablet classes, `street=0` equals a load with no street param, view by view. At SV5 and SV9,
-  `street=1` equals `street=0` on all five counts, on all three classes.
-- **caps.** The nine views with `street=1`, settled. Every key present in `/caps/<SVn>/on` reads at or under its value,
-  and SV5 and SV9 on equal off. A reading that is absent counts as over. The nine views are read again under the tablet
-  class (`?dc=tablet`, 1280x720, scale factor 1) and held to the same rows.
-- **static_clock.** Counts the lines of the block that hold a clock or unseeded chance token or the frame timestamp name;
-  prints `noblock` unless there is exactly one block.
-- **static_rng.** Counts the block lines that name the sim's generator object, or call `makeStream` without `:st:` on the
-  same line; the one keyed-stream helper therefore writes its key inline. Comments in the block count too.
-- **instance_color.** SV1, SV4 and SV7 with `street=1`, then once more after a reseed: instanced meshes in the scene with
-  no `instanceColor`, plus slots of street-owned instanced meshes, up to capacity, that still read (0,0,0).
-- **fil_anchors.** Reads the `const ANCHORS` list of `.claude/workflows/filigree-1-research.js` (entries for `index.html`
-  with flag 1; read only) and counts the literals that `index.html` no longer holds plus those found inside the block. An
-  empty list counts as one fault.
-- **untouched.** Counts files under `maps-site/`, `docs/filigree/` and `tools/filigree-*` that carry a street block or hook
-  marker.
-- **console.** Both seeds, `street=0` and `street=1`, desktop, tablet and phone: load, wait for `ANNALS.ready`, visit the camera
-  points of SV1 to SV8, run `simDays(400)`; prints the number of console and page errors, the aborted font hosts left out.
-- **hooks.** Takes the block out, then counts: a marked line that equals no `/hook_lines` entry exactly; an entry present
-  twice; an inserted hook whose `anchor` text is on neither the nearest unmarked line above nor the one below; more than
-  16 entries. An entry not yet built is not a fault.
-- **keydown.** sha256 of the handler, from its `addEventListener` call to the matching `});`, against the reference's
-  `keydown_sha`. The layer rows add no key.
-- **stats_keys.** Prints `Object.keys(ANNALS.stats())` as JSON, read with `street=1`; if `street=0` gives another list,
-  prints both.
-- **hash_table** (S0). Every row of `/hash/table` goes through `ANNALS.street.parseHash` and gives the row's seed, goto
-  and street; from `#s=epeshu&street=1`, `ANNALS.seed` keeps `street=1`; `index.html` holds no unanchored seed match, and
-  the anchored `(?:^#|&)s=` stands at exactly two sites.
-- **fade** (S1). No class goes from under 0.1 to 0.9 or more opacity in one 1/60 s virtual step, and the slowest ease is
-  at most `/fade/ms`.
-- **swaps** (S1). On a scripted radius sweep down and back, at least one threshold is listed and every one reads in 1,
-  out 1.
-- **paths** (S1). `--paths descent,oscillate,flyaway`. Oscillating R 170 to 230 and 2150 to 2450 builds each class at most
-  twice. After two fly-aways and a reseed, `geoms_return` and `geoms_reseed` equal `geoms_first`, and `resident_max` is at
-  most `/stream/resident_tris`. Per frame, `jobs_max` is at most `/stream/max_jobs_frame` and `built_tris_max` at most
-  `/stream/tri_cap_frame`; the paths run again under the phone and tablet classes, each against its own two figures of
-  `/device_classes`.
-- **vfps** (S3). `--vfps 30,60 --queue-hash 600` at SV4: the two digests are equal and not empty.
-- **spacing** (S3). At the day of SV4, over every pair of neighbours drawn from one route queue anywhere in the world, the
-  least clear gap (the 10.13 m string length taken off) is at least `/traffic/s0`, and no string is drawn ahead of its
-  true place. No pair at all is a fault.
-- **caravan_tiers** (S3). `/traffic/tiers` holds far, mid and near, each with 0 < in_R < out_R <= 2200; a radius sweep from
-  2300 to 9 and back at SV4 records one entry per tier under `/swaps/caravan:<tier>`, each in 1, out 1.
-- **clouds** (S4). Two loads on one sim day place the deck alike, the next day places it otherwise, and the deck's cover
-  follows `W.weather.state` at SV3 and SV8.
-- **shadows_row** (S4). With the ladder pinned at degradeStep 3 the row is disabled and reads "held off for speed";
-  switched off at SV1 the shadow pass stops; left at its default the sun casts as it does today.
-- **weather_dial** (S4). The draw range at the steps 1, 0.75, 0.5 and 0.25, in that order, with `exact` true when each
-  equals round(1500 x step).
-- **tidings** (S4). Loads `fixtures/tidings.json` and prints way barriers drawn, muster sites drawn, `off_zero` (nothing is
-  drawn when no tidings are loaded) and `atlas_ok` (false only when an atlas sample exists and differs).
-- **folk_row** (S4). SV1 and SV4 with `street=1`, the "roads and folk" row set through `ANNALS.street.set`. Row off: the
-  drawn counts of caravan, caravan_near, ship, army and crowd, with any load or cart drawn for them, are 0 (a hidden or
-  zero-scale instance does not count). Row on: both views are within their caps, the crowd count at SV1 is above 0, and
-  caravan plus caravan_near at SV4 is above 0. The 400-day fingerprint of both seeds equals the reference with the row
-  off and on. Halts, fords and town gates follow the street master row, not this one.
+### Code the checks lean on
 
 ```
+index.html :: function makeStream(s){ const h = xmur3(s); return sfc32(h(),h(),h(),h()); }
+index.html :: window.addEventListener('keydown', e => {
+index.html :: window.ANNALS = {
+index.html :: stats(){ return { fps: Math.round(fpsAvg), calls: renderer.info.render.calls, tris: renderer.info.render.triangles,
 index.html :: simDays(n){
+index.html :: ladder(n){ ladderForce(n); return this.device(); },
+index.html :: camera.near = clamp(R*0.02, 0.5, 50);
+index.html :: // every InstancedMesh sharing MAT.world MUST carry instanceColor: the
+index.html :: const m = location.hash.match(/s=([^&]+)/);
+index.html :: history.replaceState(null, '', '#s=epeshu');
+index.html :: history.replaceState(null, '', '#s='+encodeURIComponent(s));
+index.html :: const url = location.href.split('#')[0] + '#s=' + encodeURIComponent(W.seed);
+index.html :: seed(s){ history.replaceState(null,'','#s='+encodeURIComponent(s)); return forgeWorld(String(s)); }
+index.html :: if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));
+index.html :: W.routes.set(i+'>'+j, {pts:res, cum, dist:cum[cum.length-1]});
+index.html :: W.sheepMesh = inst;
+index.html :: const sc = clamp(CAM.radius/300, 1, 6)
+index.html :: const wantShadow = R < 1650 && degradeStep < 3 && shadowsOn;
+index.html :: const n = 1500;
 ```
 
-## 25. Fixtures (`/fixtures`)
+Rules of this part: SS-147 to SS-162 (full text under "Rules").
 
-All paths are under `docs/street/`. The three files are frozen: a check reads them and never rewrites them.
+## 11. Phone and touch
 
-The committed tidings sample snapshot fixture's path is `fixtures/tidings.json`, exactly as `/fixtures/tidings` holds
-it; units, checks and the measuring tool name every fixture by its `/fixtures` path in that form.
+The phone criteria below are met by the parts named; the values live at `/device_classes`.
 
-| key | path | holds |
+| criterion | how it is met |
+|---|---|
+| Classes mirror the sim's device table | `/device_classes` holds desktop, tablet and phone with their selection inputs (`?dc=` forces; otherwise a coarse pointer with the short side at most 600 CSS px is phone), then max_jobs_frame, tri_cap_frame, resident_bytes, calls_cap, tris_cap, ladder_floor_fps, ladder_floor_step, instance_frac, draw_dist_frac and weather_step (part 2). Desktop: 6 jobs and 24000 triangles a frame, equal to `/stream`. Phone: 3 jobs, 12000 triangles (half), pixel ratio 1.6, instance_frac 0.5, draw_dist_frac 0.7, weather step 0.5. |
+| Scale, never remove | A class lowers instance counts, reach, weather step and cloud slots; every street class still draws. The weather row keeps its four steps (full, three-quarters, half, quarter); its default follows the class (desktop full, phone half). The `simDays(400)` fingerprint and the street-off identity are the same under `?dc=desktop` and `?dc=phone`. |
+| Quality ladder | The street builds on the sim's ladder as it stands: the desktop steps down below a 42 fps median over 4 s and back up above 50 fps for 30 s; the phone, capped at 30 fps, steps down when more than 20% of frames in 4 s miss the 33 ms deadline and up when under 2% miss for 30 s (a failed step-up doubles the wait). Per-frame build caps depend on the class only; `ANNALS.street.pinDegrade(n)` holds a step for counting. |
+| Lost context | On `webglcontextrestored` street geometry re-uploads from its CPU-side arrays and anything evicted is built again from its keys; the world and the sim are never regenerated (part 2, 9.1.8). |
+| Hidden and idle | While the tab is hidden the sim's frame loop parks, so the queue takes no step and nothing is built; idle frames stay inside the class's frame cap; `dt` accounting is the sim's own, so sim days per second are unchanged. |
+| Touch | Taps use the sim's pick: the nearest caravan or host centre within 26 px, falling through to the ground pick when none. With the street view on, two or more shown ones within 22 px offer a choice in the existing inspector sheet, nearest first (hook H13); building picks keep the sim's 9 m ground radius, at least 22 px wherever facade detail draws (about 39 px at R 180 on a 390x664 phone). Camera gestures are the sim's own, with its hint per pointer type (the touch line of the help panel, quoted in full below this table). No street function is keyboard-only; the street rows sit in the existing layers menu, at least 44 CSS px tall on a coarse pointer, never floating. |
+| Phone counts for every view | The nine views SV1 to SV9 are counted at 390x664, device scale factor 3, pixel ratio 1.6, with `?dc=phone` (`--phone all`, `--class phone`; part 8). |
+| Resident caps | Every class keeps resident bytes at or under 96000000 (the phone ceiling). A full cache keeps coarser quads drawn and never leaves a hole. |
+| Overlays on phones | The herald's tidings sit under the chronicle head, or in the ledger's World tab on the phone class; the pick choice uses the inspector sheet. The street adds no floating panel and no sheet of its own, so no street sheet covers more than half the screen. |
+| Code weight | The block gzips (level 9) to at most 32768 bytes; street data is made from the seed, never shipped. |
+| Device runs | Owner-run, never in the sandbox. Desktop: at least 42 fps with `degradeStep` 0 over a 60 s descent (`node tools/street-probe.js --device`, filed as `docs/street/device/<date>.json`); the precondition for the desktop default flip. Phone: a real phone runs `ANNALS.deviceReport()` over a 5-minute descent and idle, median at least 27 fps at the 30 fps cap with `degradeStep` never past 2, filed as `docs/street/device-phone/<date>.json` and never under `docs/street/device/`; the precondition for the phone flip only, so desktops may flip first. The owner flips the street default only after the street review (POLISH item Street 4) finds nothing open and the device run of that class is filed. |
+
+The touch hint the sim already shows, unchanged by the street view:
+
+index.html :: by touch: one finger orbits · pinch zooms · two fingers pan · tap inspects · double-tap travels
+
+## 12. Prerequisites (`/prerequisites`)
+
+Data and decisions the build needs that are still open; each blocks the slice named.
+
+| item | blocks | POLISH item |
 |---|---|---|
-| views | `gates/views.json` | the nine frozen views SV1 to SV9 (seed, day, x, z, R, tod, yaw); SV7 is on seed tamar1374 |
-| baseline | `gates/baseline.json` | street-off counts per view, the 400-day fingerprints of both seeds, the stats keys, the keydown sha |
-| tidings | `fixtures/tidings.json` | one shut way (route `0>10`, days 120 to 121) and one muster day (settlement `0`, day 120) on seed epeshu |
+| Lenient start: docs/filigree/gates/3-build.json shows a full, unforced pass, the Filigree 3 box is checked, and no Filigree 3 stuck unit, Filigree 4 punch or Filigree data item is open | S0 | Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN) |
+| Stable street ids (buildings, gates, agents and routes carry no id field): b.xz = Math.round(b.x)+','+Math.round(b.z); a.key = route.key+'\|'+Math.floor(a.departDay)+'\|'+GOODS.indexOf(a.good); route.key = the W.routes key i+'>'+j; s.idx = the index in W.settlements; built with the slice S0 hooks H01 and H02 | S1 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
+| Marble-pale palette value for the stone tier inside Epēshu (proposed 0xdcd7ca, 0xd3cfc4, 0xe4ddcd; owner to confirm) | S2 | Street data (S3) — Marble-pale palette value for ST12 |
+| Landmark placement: the sim's temple piece stands inland, 262.1 m from the Wood Quay label; the Blue Temple of Thobrauk facade goes on Wood Quay's northern edge as render-only geometry placed by street code (proposed centre: Epēshu + (-95, -166)) | S2 | Street data (S3) — Blue Temple site at the northern edge of Wood Quay |
+| Caravan queue presentation constants s0 2 m, T 4, v0 1.2 m/s and the nominal pace 1.0 (owner to confirm) | S3 | Street data (S3) — Caravan queue presentation constants s0, T, v0 and nominal v |
+| SV2 dark-hour view: the frozen tod 0.7195 fits the day-120 formula but draws darkHour 0.411 at clock day 194.4 (overlap 0.687 to 0.717); a central ruling and a re-freeze of the view | S3 | Street data (S3) — SV2 dark tod against the drawn dark hour |
+| Canon: do the gates shut at the dark hour? An owner veto sets the STREET constant gatesShutAtDarkHour false and the leaves stay open | S3 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
+| Hash parser fix: seed anchored at both parse sites, all seven #s= writers keep the other params (slice S0 hooks H03, H04, H05, H06, H11, H12); the precondition for reading notices= | S4 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
+| Ladder pin inside the sim closure, holding LAD.step, DEV.seen and degradeStep together through a forge (slice S0 hooks H07 and H10 and ANNALS.street.pinDegrade), for the shadows-row checks | S4 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
 
-## 26. Prerequisites (`/prerequisites`)
+Two items the bible lists for S4 block no slice and are not in `/prerequisites`:
 
-Data the build needs that the bible lists as open or missing, the slice each one holds back, and the queue entry that
-carries it.
+- **The R13 fog function** in the atlas /* FILIGREE */ block (filigree unit U22). S4 goes ahead with `fog.source`
+  `"absent"`, draws no fog and records the gap (part 6, ruling ST11). Once the function exists, a later fog unit,
+  queued after S4, copies it; that unit alone waits on it.
+- **The R12 tidings sample.** The committed sample is `docs/street/fixtures/tidings.json` (part 7): frozen, seed
+  `epeshu`, sim day 120, one shut way and one muster day. S4 draws from it and waits on no atlas edit (ST1). An
+  atlas-side snapshot and its generator, if they land, are read through the contract form and block nothing.
 
-| item | holds back | queue entry |
+### Amendments to the bible
+
+The spec departs from the street bible (sha256 above) in these places; the bible text is to be read as amended here.
+
+| bible | was | amended to |
 |---|---|---|
-| ST15 filigree hold (lenient): docs/filigree/gates/3-build.json passed full and unforced, the Filigree 3 box checked, no open Filigree 3 stuck unit, Filigree 4 punch or Filigree data item | S0 | Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN) |
-| pinDegrade inside the sim function scope, holding LAD.step, DEV.seen and degradeStep together through a forge (hook lines H08 and H11 and ANNALS.street.pinDegrade) | S0 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
-| Stable building id b.xz and the archetype variant captured at append time (hook lines H01 and H02) | S2 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
-| Marble-pale palette value for ST12 | S2 | Street data (S3) — Marble-pale palette value for ST12 |
-| Blue Temple site at the northern edge of Wood Quay | S2 | Street data (S3) — Blue Temple site at the northern edge of Wood Quay |
-| Caravan queue presentation constants s0, T, v0 and nominal v | S3 | Street data (S3) — Caravan queue presentation constants s0, T, v0 and nominal v |
-| SV2 dark tod against the drawn dark hour | S3 | Street data (S3) — SV2 dark tod against the drawn dark hour |
-| Ford and caravan-halt sites (no sim entity; derived from route and river crossings, gate edges and route ends) | S3 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
-| ST18 parser fix (slice S0) landed before notices= is read | S4 | Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN) |
-| R13 fog function in the atlas /* FILIGREE */ block (filigree unit U22) | S4 | Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN) |
-| Committed atlas tidings sample snapshot (maps-site/notices/sample.json, seed epeshu, fixed simDays) and its generator | S4 | Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN) |
-| Sim-side tidings loader and device keep from the table-map work (filigree S-s04-31, unit U28) | S4 | Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN) |
-| Filigree tidings contract ratified (the table-map sheet spec that carries it was not yet accepted on 2026-12-26) | S4 | Filigree 2 · Planning → sheet spec (USER REQUEST) |
+| SB-12 and its Keys table | `day` is `Math.floor(W.clock.day)` for the daily classes `crowd`, `caravan_near`, `caravan_halt` dwell and `cloud_deck` | `day` is `Math.floor(W.clock.day)` for `crowd` and `cloud_deck`; `Math.floor(a.departDay)` for `caravan_near` (the clock day the caravan set out, stable through the ambush's half-day step back); `Math.floor(t_in)` for the `caravan_halt` dwell (the clock day the caravan reaches the halt); the halt props share the dwell's record and read it at `Math.floor(W.clock.day)`, the record of that day's arrivals; `0` for static near detail as before |
+| SB-32 | no sample is committed, so `shut_way` and `muster_day` have nothing to draw until the sample and its generator exist | the committed sample is `docs/street/fixtures/tidings.json` (frozen, hand-set, no generator needed); `shut_way` and `muster_day` draw from it in S4 |
+| Prerequisites table, R13 and R12 rows | both block S4 | neither blocks a slice: the fog waits only for a later fog unit, and the tidings sample is committed |
 
-- **Owner data items.** Four items are carried as `Street data (S3) — <item>` entries. Three of them this spec settles
-  with figures that stand until the owner's glance: the marble palette (marble `#e6e4de`, second tone `#d9d8d3`, trim
-  `#f2f0ea`, part 5.3), the Blue Temple site (a precinct centred 30 m north of the Wood Quay label point on a stone
-  footing, part 5.4) and the caravan queue constants (`s0` 2 m, `T` 4 s, `v0` 1.2 m/s, nominal v 1.0 m/s, part 10). The
-  fourth stays open: the frozen view SV2 was chosen for the dark hour by a scan at `seasonWeights(120)`, while the view
-  draws at clock day 194.4, where the drawn dark hour is 0.411 at tod 0.7195, below the 0.5 at which the gate leaves are
-  fully shut. The frozen view is not changed by this spec.
-- **Declared here.** The ladder pin, the building capture, the ford and halt sites and the parser fix are built by
-  slice work in the street run itself (parts 10, 16, 19, 22).
-- **Until the table-map work lands**, `/fog/source` stays `absent` and the street draws no fog; the street build uses
-  `docs/street/fixtures/tidings.json` in place of the atlas sample; and the STREET block carries its own tidings loader
-  and keep.
+Rules of this part: SS-170 to SS-172 (full text under "Rules").
 
-## 27. Rules (`/rules`)
+## Rules
 
-Every rule carries a stable id and the bible rules it traces.
+Stable ids; each rule names the bible rules it carries.
 
-- **SS-01** The radius tiers are T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400) and T4 [2400, 11001), with R_min <= R < R_max, in metres of CAM.radius. They are contiguous over the whole zoom range 9..11000. (traces SB-01, SB-04)
-- **SS-02** A frame's tier is a pure function of R. No device class, ladder step, pixel ratio, viewport size or sim day moves a band. (traces SB-01, SB-07, SB-42)
-- **SS-03** Each new class follows the presence row of its tier_max: T0 (in 40, out 46), T1 (in 150, out 172) or T2 (in 700, out 805). The caravan strings are the exception and use /traffic/tiers. A row arrives when R < in_R, departs when R >= out_R, and otherwise keeps its state. (traces SB-02, SB-06)
-- **SS-04** A row's in_R equals its tier's R_max, and its out_R lies in the next band out, so a class is drawn at every R inside its bands and never arrives beyond them. (traces SB-02, SB-06)
-- **SS-05** A row is set from R alone (on = R < in_R) in five cases: the first street frame, a seed change or forge, street turning on, a context restore, and any one-frame change of ln R larger than ln(out_R / in_R). (traces SB-06, SB-16)
-- **SS-06** Row state lives in ST, outside meshHi and every settlement record. A settlement rebuild never resets it, and near meshes re-attached after a rebuild take the current state. (traces SB-06, SB-12)
-- **SS-07** Every in_R and out_R is at most 805 m. No new class draws at R >= 2200, and the rows never read or write the settlement hi/lo state or its 2200/2400 pair. (traces SB-04)
-- **SS-08** A street quad splits when geomErr * H / (2 * d * tan(fov / 2)) > 16 px. H is innerHeight in CSS px, fov is camera.fov (46 degrees), and d is the eye distance to the nearest point of the quad's hAt-bounded box, taken after camera.updateMatrixWorld() and clamped below at camera.near. (traces SB-07)
-- **SS-09** Children merge back when their parent's sse falls below 13.6 px (0.85 of the target), so a quad does not flicker at the split distance. (traces SB-07)
-- **SS-10** Quad levels: T4 quads are 1125 m (depth 3 of the 9000 m world square) with geomErr 45.3 m, T3 562.5 m with 13.2 m, T2 281.25 m with 2.83 m, T1 140.625 m with 0.75 m and T0 70.3125 m with 0.17 m. T3 and T4 quads are undrawn scaffolding and T0 is the leaf. A drawn ground quad holds street_quad's own ink, the trodden band of every way segment whose midpoint lies in it, laid alike at every level so a split or merge changes nothing that is seen. (traces SB-07, SB-04)
-- **SS-11** A split is complete only when all four children are built; until then the parent draws. A merge hides the children only after the parent draws again. No quad is ever left as a hole. (traces SB-07, SB-09)
-- **SS-12** The ground quadtree runs only while the T2 row is on; the detail pieces run only while the T1 row is on. (traces SB-04, SB-02)
-- **SS-13** Splits are ordered by descending sse, then by quad id, so the build order depends only on the camera and the viewport. (traces SB-07, SB-14)
-- **SS-14** Arriving ink eases in by an ordered 4x4 dither over 250 ms of ST.t, with f = clamp((ST.t - t_arrive) * 4, 0, 1) in seconds; 250 ms is the longest ease after a class crosses its threshold. The ease reads no wall-clock source and no random source. (traces SB-05, SB-14)
-- **SS-15** A fade starts only on arrival, or when a near mesh is attached while its row is on. Nothing fades in while its row is off. Departure is instant at out_R, and level swaps of the ground itself are instant. (traces SB-05)
-- **SS-16** The dither is a discard injected by a second onBeforeCompile, chained after the world patch on a separate street material with its own program cache key ('annals-street-fade'). Each fading group takes its own clone for its uFade, and swaps back to the plain street material at f = 1. MAT.world is never given a fade uniform. (traces SB-05)
-- **SS-17** Cast shadows are not dithered and appear at full strength on arrival. (traces SB-05)
-- **SS-18** A street-added name is shown no earlier than its ink's t_arrive. It eases on its own 250 ms opacity transition, never the labels' shared 0.5 s one. (traces SB-05)
-- **SS-19** The street pending count includes every running fade, so a settled frame shows all ink at full. (traces SB-05, SB-14)
-- **SS-20** /stream is {max_jobs_frame: 6, tri_cap_frame: 48000, resident_tris: 480000, lru: "map", cull: "sphere"}. There are no workers. One main-thread queue is sliced per drawn frame by jobs started and triangles built, never by elapsed time. (traces SB-08, SB-14)
-- **SS-21** Jobs are slices of a build: a ground quad or a detail piece is built by one or more jobs of at most 8000 triangles each (tri_cap_frame / max_jobs_frame of /stream, the same bound on every device class), cut only between buildings, segments or cells. A job starts only while jobs_started < J and tris_built + 8000 <= T and ends in the frame it starts. A quad or piece is attached only when its last job has ended; nothing half-built is drawn, and a partial build that stops being wanted is dropped. (traces SB-08)
-- **SS-22** The queue is rebuilt each frame from the wanted set: non-resident wanted ground quads, detail pieces and fine meshes plus stale resident ones, ordered by level ascending (a detail piece counts as level T1, a fine mesh as level T0), screen error descending, then id ascending. It carries no frame timing; a partial build decides only when a quad appears, never what it holds. (traces SB-07, SB-13, SB-14)
-- **SS-23** Admission: calls_budget = min(class calls_cap, tier calls allowance) and tris_budget = min(class tris_cap, tier tris allowance), the tier allowance being +30 calls and +300000 triangles at T0 and T1 and +16 and +150000 at T2. Drawn leaves (ground quads, detail pieces and fine meshes together) stay at or under floor(calls_budget/2): 15 on the desktop class at T0 and T1, 8 at T2, 8 on the phone class. Leaves are taken in this order: the ground quad holding CAM.focus; then, while the T1 row is on, detail pieces meeting the detail disc, nearest the focus first; then, while the T0 row is on, the fine mesh of each admitted piece in the same order; then ground-quad splits in screen-error order. They are attached in that order while their drawn triangles stay at or under floor(2*tris_budget/3) (200000 on the desktop class at T0 and T1). A leaf that would pass either bound is not admitted and leaves the view coarser, never empty; the other half of the calls is kept for the shared pools and the near classes outside the stream. (traces SB-38, SB-07, SB-04)
-- **SS-24** Built quads and pieces live in one Map keyed by id. Drawn ones are touched each frame (delete, then set) in ascending id order. Eviction walks from the first key, skips what is drawn and every drawn fallback, and runs until resident triangles and bytes are under their caps (resident triangles: the lower of the class figure and the view tier's /caps resident_tris). Before a job starts there must be room for 8000 more triangles; otherwise no further job starts that frame. (traces SB-09)
-- **SS-25** Eviction detaches the mesh, disposes its geometry and drops the instance records it owned, whose pools are refilled; a pool with no drawn instance is detached, and a flush or a forge calls InstancedMesh.dispose() on every pool. A resident quad or piece outside the drawn set is detached from the scene. (traces SB-09, SB-11)
-- **SS-26** Refinement of ground quads is all-or-nothing per parent. A resident ancestor draws for its whole subtree until every wanted leaf under it is resident, and a descendant never draws beside it. A drawn detail piece stands in for the ground quads it covers, which stay cached and detached. With nothing street-made resident, today's world shows through. A full cache stays coarse, never empty and never black. (traces SB-09, SB-02)
-- **SS-27** The street builds its own frustum after camera.updateMatrixWorld(), never the shared one. Each quad and piece gets a conservative sphere (cx, hAt(cx,cz), cz) with radius 0.7072*size + (hmax-hmin)/2 + 20. Each pool gets a sphere round its placed instances, grown by the shape's own radius, recomputed when its records change. visible is set from intersectsSphere, and pools keep frustumCulled = false. (traces SB-10)
-- **SS-28** There is one shared InstancedMesh pool per prop shape for the whole world, never one per quad or per settlement. Capacity is fixed at creation and the same on every class; instanceColor is present and every slot up to capacity is written at creation (zero scale, neutral colour) with needsUpdate set. A pool is refilled from its live records, nearest the focus first, when that set changes. A record set draws all n keyed choices and writes the first ceil(n*instance_frac) in keyed order. (traces SB-11, SB-42)
-- **SS-29** A ground quad or detail piece records the s.meshHi object of every settlement it touches, and a detail piece also W.roadsMesh. When a recorded meshHi is replaced, a ground quad stays drawn and is re-queued, while a detail piece is disposed that frame and re-queued at the head, since its doors would no longer match the walls; when only W.roadsMesh changes, the piece stays drawn until its replacement is ready. The street never appends to meshHi and never writes W.rebuildQueue. (traces SB-12, SB-08)
-- **SS-30** When the street row is off, at CAM.radius >= 2200, or when the world object changes, the cache is flushed in that frame before render: every quad, piece and pool is disposed and the Map is cleared, leaving nothing street-made in the scene. (traces SB-04, SB-09)
-- **SS-31** The step runs inside tick, between updateLOD() and the render. It parks with the loop when the page is hidden or the context is lost, and does no catch-up on resume. On context restore the CPU-side cache is kept; a flush and keyed refill is always a correct fallback. The world is never regenerated. (traces SB-42, SB-14)
-- **SS-32** Quad and piece content comes only from makeStream(W.seed+':st:'+cls+':'+id+':'+day), cached per key (street_quad by the quad id of the T2 ancestor, street_ground by that of the detail piece, finer quads reading those records; facade_detail and marble_facade by b.xz; day 0 for all four). The stream decides when and whether, never where. It reads camera, CSS viewport, degradeStep, W.rebuildQueue, s.meshHi and hAt. It writes only street-owned objects and never names W.rng, Math.random, Date.now, performance.now or nowMs. Once the queue is empty, the drawn set is a pure function of camera pose, viewport and device class. (traces SB-13, SB-14, SB-15)
-- **SS-33** Each step publishes integer counters (quads_per_frame, built_tris_per_frame, resident_tris, resident_bytes, evicted, queue_len, drawn_quads) and a digest of the pending order followed by the LRU key order. (traces SB-08, SB-38)
-- **SS-34** /device_classes mirrors the sim's DEVICE classes (desktop, tablet, phone), chosen once per session. Desktop and tablet use the /stream pace. The phone uses 3 jobs and 24000 triangles per frame, with resident bytes 48000000. Each class carries the values in the table above. A class scales pace, counts and distance only. It never changes a key, a quad's content, the seed or the sim, and fingerprint and street-off identity hold under every ?dc=. (traces SB-42, SB-39, SB-08)
-- **SS-35** Resident memory is 156 bytes per built triangle and 76 per pool slot. A class's resident triangles are resident_tris * class.resident_bytes / desktop.resident_bytes. Every class's resident_bytes is at most 100000000. (traces SB-09, SB-42)
-- **SS-36** The street rung reads degradeStep and never writes it. At >= 1, J = ceil(max_jobs_frame/2) and T = tri_cap_frame/2. At >= 2, tris_budget is scaled by 0.75. This acts before the sim holds shadows off. (traces SB-32, SB-42)
-- **SS-37** Counts are integers under the counting clock for every class, the phone at 390x664, pixel ratio 1.6, ?dc=phone. The desktop flip needs the owner's 60 s desktop descent at fps >= 42 with degradeStep 0 (docs/street/device/<date>.json). The phone flip needs a separate real-phone ANNALS.deviceReport() over a 5-minute descent and idle: median fps >= 27 at the 30 fps cap, degradeStep <= 2, filed as docs/street/device-phone/<date>.json. The sim ladder's phone step-down point of 28 stays one fps above the phone floor of 27. (traces SB-39, SB-38)
-- **SS-38** The building variant is captured where buildSettlementMeshes picks it, by the replacing hook line 'const v = archVariant(b.t, b.tier, rng); STREET.capture(s, b, v);', which stores {x, z, t, tier, ry, sc, dims, gb} under b.xz in that settlement's capture map; the base height is recomputed in the block as buildingGroundY(b.x, b.z), a pure read of hAt. The capture draws no randomness, writes no field of b, v or W, and runs whether or not the street view is on. Street code never calls archVariant or buildArch. (traces SB-12, SB-14, SB-15)
-- **SS-39** facade_detail stands while the T1 row is on (arrives below R 150, departs at R >= 172) on every captured building with a door or window quad, WALL, TOWER and GRANARY excepted, in every admitted detail piece that meets the disc of radius draw_dist_frac * (1.5R + 30) round the focus. (traces SB-02, SB-05, SB-46)
-- **SS-40** Doors and windows are placed from the captured variant's own door-colour and window-colour quads, scaled, turned and moved exactly as gbAppend places the variant, so detail always matches the walls drawn. (traces SB-12)
-- **SS-41** Every facade and surface choice comes from makeStream(W.seed+':st:'+cls+':'+id+':0') with cls facade_detail, marble_facade or street_ground, in a fixed draw order; b.xz is the rounded x,z of the record, never its index; the day term is always 0. (traces SB-13, SB-14)
-- **SS-42** Inside Epēshu, tier 3 records other than WALL, TOWER, KEEP and GRANARY get a marble-pale skin and trim in the near mesh only; wallColFor, ARCH_CACHE and meshHi colours are untouched, the capital wall keeps its tint, and no other settlement turns pale. (traces SB-26, SB-28)
-- **SS-43** The Blue Temple of Thobrauk stands on a stone footing centred 30 m north of the Wood Quay label point: a pale-green precinct, an L-shaped marble hall with deep-blue roofs, a round drum in the angle and a plank causeway to the shore. It uses no randomness, reads only the label, templeName and the heightfield, and moves nothing that world generation made. (traces SB-27, SB-28, SB-45)
-- **SS-44** The landmark is drawn while the T2 row is on (arrives below R 700, departs at R >= 805) as one mesh of at most 1200 triangles that casts and receives shadow. (traces SB-02, SB-04, SB-38)
-- **SS-45** street_ground draws ruts on streets, roads outside settlements and bridge decks, kerbs on capital and town streets, flag paving in the market quarter of towns and capitals, and doorsteps, while the T1 row is on, in every settlement of every seed. (traces SB-02, SB-03, SB-28)
-- **SS-46** Every street-ground height comes from the existing heightfield: hAt(x,z), the bilinear reading of the sim's 768 by 768 grid corners (nominal 11.72 m apart; 11.73 m as computed, 9000/767). On a street, road or bridge ribbon the ground is the ribbon's own surface (the triangle covering the point, built from hAt at the points resampled every 8 m; on a bridge the deck height br.y) plus the layer's fixed lift; off the ribbons it is hAt plus the layer's fixed lift. Lifts: ruts 0.02 m on a ribbon and 0.015 m on a bridge deck, kerb tops 0.12 m (capital) or 0.08 m (town) above the ribbon, market paving 0.08 m above hAt, doorstep tops 0.06 m above the higher of the building base and hAt at the door. A lift is a drawing choice, not height data. No noise, displacement, smoothing, height map or finer height grid is added anywhere; W.H is never written; the drawn terrain mesh (15.65 m cells) is neither read as a height source nor altered. No relief is invented: seed epeshu lies wholly inside the EPESHU_HF window [1060,1240]..[1860,2040], and a procedural seed, which has no DEM, uses its own heightfield as it stands (R22). (traces SB-24, SB-25, SB-28)
-- **SS-47** Each detail piece (a T1-level quad, side 140.625 m) is one merged, non-instanced mesh on the street detail material holding its trodden band, facade detail, marble skin and street ground. Pieces count among the drawn leaves of the stream (at most floor(calls_budget/2) leaves, 15 on the desktop class) and are attached nearest the focus first while the leaves' drawn triangles stay within floor(2*tris_budget/3) (200000 on the desktop class). Any InstancedMesh on MAT.world carries instanceColor, written for every slot at creation. (traces SB-11, SB-10, SB-38)
-- **SS-48** A piece is built by queue jobs of at most 8000 triangles and appears only when its last job ends; when a recorded meshHi is replaced the piece mesh is disposed that frame and queued at the head, when only W.roadsMesh is replaced the old mesh stays until the new one is ready, and a new world empties every facade and surface cache. (traces SB-08, SB-09, SB-12, SB-42)
-- **SS-49** Device classes scale and never remove: the detail disc takes draw_dist_frac, kerb stones lengthen to 2/instance_frac m, paving cells to 2/sqrt(instance_frac) m and the shutter chance takes instance_frac; the landmark is the same on every class. (traces SB-42)
-- **SS-50** Facades, surface and landmark follow the street row and write only their own meshes; with street=0 none is built or drawn, and once the T2 row has departed none of them is drawn. (traces SB-04, SB-15, SB-33, SB-43)
-- **SS-51** Every street prop and figure is instanced: one InstancedMesh per pool for the whole world, never one per quad or per settlement. Instance records are held by their owners (a settlement for folk, a gate for its fittings and watch, a crossing for ford stones, a halt site for halt fittings, a tidings entry for barriers and banners); dropping an owner drops its records and refills the pool. (traces SB-11, SB-09)
-- **SS-52** Every pool carries instanceColor, written for every slot up to capacity at creation and before mesh.count is lowered; needsUpdate is set after each write of matrices or colours. Pools use the street's own materials, not MAT.world. (traces SB-11, SB-05)
-- **SS-53** A pool keeps frustumCulled false and takes its visible flag from Frustum.intersectsSphere on a sphere round its placed instances, after camera.updateMatrixWorld(). A pool with no drawn instance is detached from the scene, so at R >= 2200 and with the street view off the scene holds no street pool. (traces SB-10, SB-04)
-- **SS-54** A reforge calls dispose() on every pool mesh, geometry and material and empties the layout cache; after a lost WebGL context the pools are rebuilt from their keys. The world is never regenerated for a prop. (traces SB-09, SB-42)
-- **SS-55** Every keyed choice for a prop or figure uses makeStream(W.seed+':st:'+cls+':'+id+':'+day). Each item takes a fixed number of draws in a fixed order, and the finished layout is cached per key, so a layout is a function of its key and the sim state read, never of frame history. (traces SB-13, SB-14)
-- **SS-56** Crowds are keyed daily as st:crowd:s.idx:day, where s.idx is the settlement's index in W.settlements and day is floor(W.clock.day). There is no named market day. (traces SB-13, SB-23)
-- **SS-57** A capital or town has clamp(round(s.pop * 0.03), 6, 96) wanted folk in its ward; a village has none. (traces SB-23)
-- **SS-58** Folk stand only within 0.30 * s.R of the centre, on dry ground, clear of every building record, wall piece and market stall; a figure whose four candidate spots all fail is left out. (traces SB-23)
-- **SS-59** Folk and props are placed with y from hAt and add no relief. Street code writes only its own pool transforms and colours and no field of W. (traces SB-15, SB-23)
-- **SS-60** Folk draw only in T0 and T1 (the T1 row), with the street view on and the roads and folk row on. Arrival uses the street's common fade. (traces SB-02, SB-43, SB-05)
-- **SS-61** A device class scales the drawn count to ceil(wanted * instance_frac) and the range to draw_dist_frac * (R + 30); it never removes a class, and the kept instances are a prefix of the same keyed order. (traces SB-42)
-- **SS-62** Caravan tiers are a render-side ladder on the camera radius R (CAM.radius): out, far, mid, near. Each frame the state steps down while R is below the next finer tier's in_R and steps up while R is above the current tier's out_R (far 620/680, mid 360/420, near 230/270), repeating until it is stable; it resets to out on every forge and every context restore and is then stepped in the same frame. All six thresholds lie inside T2 [150, 700), so caravan_near keeps the whole of T0..T1 and the existing caravan keeps T3..T4. (traces SB-06, SB-01, SB-02)
-- **SS-63** Out and far: above far's out_R (and while the state is out or far) the street writes no caravan transform at all, so from R 680 outward, and at every R >= 2200, the caravan draws exactly as with the street view off. The far tier is today's swollen marker, a dot on the way at that nearness. (traces SB-06, SB-04)
-- **SS-64** Mid: the caravan's own mesh is drawn at true size (scale 1, where today it swells to clamp(R/300, 1, 6)), on the place the placement pipeline gives; it is the current mesh, unchanged in shape. (traces SB-06)
-- **SS-65** Near: individual animals and load from instanced pools, one pool per prop type (beast, pack load, cart, drover; four draw calls), every slot's instanceColor written at creation including spare capacity, pools sized for 36 strings (the spawn cap), frustumCulled left false and visible set from Frustum.intersectsSphere on a pool sphere after camera.updateMatrixWorld(). On entering near the pools ease in over /fade/ms (250 ms) of ST.t and the caravan's own mesh is then set to scale 0; on leaving near the mesh returns at once and the pools are hidden. A string beyond pool capacity keeps the mid drawing. (traces SB-06, SB-11, SB-10, SB-05)
-- **SS-66** Near strings keep the mesh footprint (z -4.6 to 5.53, L 10.13 m): pack string (three donkeys at z -4, 0 and 4, packs on each) or, with probability 0.25, cart string (a draught donkey at z 4 and a two-wheeled cart over z -4.0 to 1.6); the drover walks at x 0.55, z 5.4. Choices come from makeStream(W.seed+':st:caravan_near:'+a.trip+':'+Math.floor(a.departDay)) with a.trip the route key, departDay and goods index joined with ','; the drawn record (string kind, hide tint, tunic colour) is drawn once and cached per key, never drawn again from a kept stream, and dropped when its caravan leaves W.agents. (traces SB-13, SB-14)
-- **SS-67** The caravan pass runs every tick after updateAgents and updateArmies and before updateCamera. It writes only a.mesh position, rotation.y and scale of caravans, plus street-owned meshes; it never writes W.clock, departDay, route, speed, qty, robbed or any other W field, and never reorders, filters or splices W.agents: it works on sorted copies of the kind-caravan agents. (traces SB-15, SB-14)
-- **SS-68** Stage 1, holds: every caravan's held distance d1 = d_true minus the largest lag over the one-lane bridges, fords and toll halts on its route, each lag a closed form of the sim day and the crossing set: zero before the caravan reaches the hold point, growing while it waits there until its release, then closing at 0.5 times its sim rate until it meets the true place. (traces SB-21)
-- **SS-69** Toll halts hold a dwell on a schedule keyed on (seed, route, day) through st:caravan_halt:route.key:day, the day term being the whole sim day (a value of floor(W.clock.day)) on which the caravan reached the hold point, so a dwell never changes while it is held; the fittings drawn today read the record of floor(W.clock.day). The halt rule is presentation only. (traces SB-21, SB-13)
-- **SS-70** Stage 2, lines at a crossing: for each bridge and ford, per direction and in release order, a follower's distance before the hold point is pushed back to at least its predecessor's plus L + gap, weighted 1 from 150 m before the hold point until the follower's rear clears the span, then fading to 0 over the next 40 m; caravans of different routes therefore keep one line at a crossing. (traces SB-21, SB-20)
-- **SS-71** Stage 3, the route queue: per route, a sorted copy (departDay, then goods index); d_vis[0] = d2[0], d_vis[k] = min(d2[k], d_vis[k-1] - (L + gap)), with L = 10.13 m and gap the equilibrium gap s_e(v) = (s0 + vT)/sqrt(1 - (v/v0)^4) at the nominal presentation speed v = 1.0 m/s, s0 = 2 m, T = 4 s, v0 = 1.2 m/s: gap 8.3386 m, 18.4686 m centre to centre, one constant per queue. Away from crossings d2 = d_true, which is the bible's queue exactly. (traces SB-20, SB-22)
-- **SS-72** The IDM is never integrated per frame and never fed the sim's 300 m per sim-day as v; only its deterministic equilibrium gap enters, as a constant; the noisy acceleration is never used. The sim rate a.speed enters only to turn metres into sim days for holds and releases. (traces SB-22)
-- **SS-73** Every stage is non-increasing in distance, so d_vis <= d_true for every caravan, the drawn order on a route equals departure order, and drawn arc clearance on a route is at least gap >= s0. A caravan whose drawn distance is below 0 is hidden by scale 0 at the route start, and the pick hook skips it while it is hidden. (traces SB-20, SB-43)
-- **SS-74** The offset is shown only in caravan_near's bands: drawn distance = d_true - w(R)*(d_true - d_vis), with w(R) = 1 - smooth((R - 125)/25), so w is 1 at R <= 125, 0 at R >= 150, and a pure function of the current R; at R 150 and beyond caravans stand on their true places, as today. (traces SB-20, SB-06)
-- **SS-75** Way side: caravans keep 1.2 m to the right hand of their heading, weighted by 1 - smooth((R - 300)/60) and eased to 0 over the 8 m before and after every bridge or ford span, so the two directions pass side by side and cross one-lane spans on the centre line; lateral offset is a mesh transform only. (traces SB-20, SB-15)
-- **SS-76** Placement: p = routePos(route, drawn distance); position = p plus the way-side offset; y = roadY(x, z) + 0.12 + sin(drawn distance*0.9)*0.05; rotation.y = atan2(p.tx, p.tz); near beasts bob by the same term with phase 2.1 per slot. Nothing in placement reads ST.t, so a still sim draws still caravans. (traces SB-20, SB-15)
-- **SS-77** No queue data survives a frame: sets, releases and distances are recomputed each tick from W.agents and W.clock.day. Only pure geometry is memoised (route spans of bridges, fords and toll halts, route keys from W.settlements indices), keyed on the route object and the W.bridges, W.rivers and destination s.wall objects; dropping the memo at any frame changes no drawn place. (traces SB-20, SB-14)
-- **SS-78** The debug API's queueHash() is the xmur3 digest of every caravan's trip key, drawn distance d_vis rounded to 1 cm and hidden flag, sorted by trip key, taken before the R weighting; it is the same at any frame rate and any partition of whole sim days, because no stage reads dt. (traces SB-14, SB-16)
-- **SS-79** Accepted differences: a leader's removal on arrival moves its followers forward at once; a lagging drawn caravan may show ambush dust ahead of itself or vanish short of its destination; caravans of different routes on one stretch the same way are spaced only at crossings; on bends the chord gap can fall below the arc gap. (traces SB-21)
-- **SS-80** Rows and devices: with the roads and folk row off the pass sets every caravan mesh to scale 0 and hides the pools at every R (the row is the only write above far's out_R), and the pick hook skips those meshes; device classes never move caravan thresholds or thin strings, since each string is a sim agent; from degradeStep 2 the near pools stop casting shadows. (traces SB-43, SB-42)
-- **SS-81** The simDays(400) fingerprint is identical with the street view on, off and never loaded: nothing here writes sim state, and ships and hosts are not queued. (traces SB-15)
-- **SS-82** Gates run on the render clock: the gatehouse step runs after updateSkyAndLight in the same tick and recomputes the drawn dark hour exactly as smooth((_sunDir.dot(_tamarDir) - 0.955)/(0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6); it never reads W.clock.day or W.eclipseUntil. (traces SB-18, SB-17)
-- **SS-83** Leaf swing is a closed form of the dark hour: shut fraction f = smooth((darkHour - 0.3)/0.2), so the leaves begin to swing at 0.3 and are fully shut while the drawn dark hour is >= 0.5; leaf yaw = (1 - f)*90 degrees from shut. (traces SB-18, SB-05)
-- **SS-84** Gatehouse: one per gate edge (the s.wall edge whose midpoint bearing is nearest an s.gates bearing, ties to the lower edge index), centred on the edge midpoint and slid along the edge, if needed, until its 14 m width stands at least 4 m clear of every route crossing the edge; two 3 m piers, two 4 m leaves, two watchmen and three lamps (one on each pier, one by the way). If no clear place exists the gatehouse stands with leaves open. No randomness. Caravans never wait for it: the way beside it stays open. (traces SB-19, SB-18)
-- **SS-85** Gate lamps glow by max(darkHour, SH.uNightG.value) times a flicker 0.9 + 0.1*sin(7*ST.t + 2.4*k) for gate k, on a street-owned unlit material; windows stay as they are. (traces SB-18, SB-14)
-- **SS-86** Player text is exactly 'the gates shut at the dark hour'. Canon is unconfirmed: a single STREET constant gatesShutAtDarkHour (default true) left false by an owner veto keeps the leaves open and changes nothing else. (traces SB-18)
-- **SS-87** Town gates draw only in T0..T1 with the street view on, arriving and leaving by the T1 pair of /tiers/hysteresis; at most four draw calls and 2,000 triangles per walled settlement in range; the near caravan pools cost at most four calls and 30,240 triangles. (traces SB-02, SB-04, SB-38)
-- **SS-88** The cloud deck and its shadows are keyed render only: each cell draws from makeStream(W.seed+':st:cloud_deck:'+cell.id+':'+day) with day = floor(W.clock.day), cached per key; drift comes from ST.t and the sim wind angle. (traces SB-13, SB-29)
-- **SS-89** Cloud cover and shadow strength follow W.weather.state over clear, overcast, rain, storm and snow; STREET never writes W.weather, W.clock or any other sim field. (traces SB-29, SB-15)
-- **SS-90** The deck and its shadows draw only with the street view on, the clouds row on and the T2 row on (arrives below R 700, departs at R >= 805); nothing of them shows at R >= 2200. (traces SB-04, SB-43, SB-29)
-- **SS-91** The deck eases in over /fade/ms (250 ms) of ST.t on arrival, and a change of day or state crosses over within 250 ms (125 ms out, 125 ms in). (traces SB-05)
-- **SS-92** Puffs are one instanced mesh on a street material, culled by setting visible. Cloud shadows are a shader term installed once on MAT.world and MAT.road from inside STREET, chained after their existing patch, with its own program cache key and zero strength whenever the deck is not drawn; the street's own Lambert materials carry the same term. No fade uniform or discard ever goes on MAT.world. (traces SB-05, SB-10, SB-29)
-- **SS-93** Device classes scale the grid by draw_dist_frac and the puffs per cell by instance_frac, and never remove the deck. (traces SB-42)
-- **SS-94** The shadows row drives shadowsOn, defaults on, and leaves shadows as today while the street view is off. (traces SB-32, SB-43)
-- **SS-95** While degradeStep >= 3 the shadows row reads "held off for speed", re-read live, and keeps its stored choice. (traces SB-32)
-- **SS-96** The weather row has the steps 1, 0.75, 0.5 and 0.25 and changes only the draw range of the 1500 precipitation points (1500, 1125, 750, 375), with no new random numbers; the default step follows the device class. (traces SB-30, SB-42, SB-43)
-- **SS-97** The full count is drawn when the street view is off or the T2 row is off. (traces SB-04, SB-30, SB-43)
-- **SS-98** Roof masks are not built; this is a recorded gap. (traces SB-30)
-- **SS-99** Fog source is absent: STREET draws no fog and adds no W.weather fog state until the atlas function exists, then copies it and its helpers byte for byte into the STREET namespace; the existing distance fog is untouched. (traces SB-31)
-- **SS-100** Layer rows are one master row 'street' (default off) and sub-rows 'roads and folk', 'clouds', 'weather', 'shadows'; no new keys, and the keydown handler is byte-identical. (traces SB-33)
-- **SS-101** The rows are built in #ovMenu outside #overlayRow, styled for both menu layouts, at least 44 CSS px tall on a coarse pointer, never floating. (traces SB-33)
-- **SS-102** With street off the sub-rows are disabled and every existing class draws as today. (traces SB-43, SB-04)
-- **SS-103** 'roads and folk' off omits crowds and caravan strings and hides caravan, ship and host meshes by scale 0; the pick hook skips any mesh the street has hidden, so a hidden caravan, ship or host cannot be picked. (traces SB-43, SB-15)
-- **SS-104** The weather row has four steps that set only the draw range of the 1500 points, starts at the device class's step, and applies only with street on and the T2 row on. (traces SB-30, SB-42, SB-04, SB-02)
-- **SS-105** The shadows row writes shadowsOn, defaults on, and is disabled reading 'held off for speed' while degradeStep >= 3, re-read live. (traces SB-32)
-- **SS-106** Both seed parse sites anchor to (?:^#|&)s=, and existing links parse as before. (traces SB-34)
-- **SS-107** All seven #s= writers keep every other hash param, boot and the copied link included. (traces SB-34)
-- **SS-108** 'street' is the only new hash param, on only for street=1, read at boot and on every hashchange. (traces SB-34, SB-33)
-- **SS-109** notices= is read only after the anchored parser is in place. (traces SB-34, SB-35)
-- **SS-110** shut_way and muster_day draw only from a tidings snapshot, in the annals-notices/1 form or the committed sample form, never from sim state. (traces SB-35, SB-45)
-- **SS-111** A snapshot is at most 256 KB and 200 entries, each checked alone, strings set through textContent, nothing written to the console. (traces SB-35)
-- **SS-112** The sim keeps the last snapshot that passed; a kept one reads 'last cried, <n> A.B.' from its own cried_ab, is never shown as current, and no date comes from the device clock; with none the line reads 'No tidings have been cried.'. (traces SB-35, SB-14)
-- **SS-113** With street off and no notices param nothing about tidings is read, fetched or shown. (traces SB-35, SB-43)
-- **SS-114** Tidings draw only in the Epēshu window, snapped to a sim gate, bridge, ford, road or settlement; another world lists them and draws nothing. (traces SB-35, SB-24)
-- **SS-115** Tidings props are presentation only: caravans still pass, the way stays clear, no W field is written, and their places and counts draw no number. (traces SB-35, SB-15)
-- **SS-116** Player text says 'the herald's tidings', 'shut ways' and 'muster days', and sits in the chronicle sheet, never a new floating panel. (traces SB-37, SB-35)
-- **SS-117** With the street layer on, at the desktop class, every frozen view SV1 to SV9 reads at or under its /caps entry in calls, tris, objects, quads_per_frame, built_tris_per_frame and resident_tris. The figures are whole-number counts under the virtual clock, never wall-clock times. (traces SB-38)
-- **SS-118** Far quiet: SV5 and SV9 with the layer on equal the street-off reading of the same build in calls, tris, geometries, textures and objects, and read 0 for quads_per_frame, built_tris_per_frame and resident_tris after a fresh load. At R >= 2200 no street object is attached to the scene, and no street pool, geometry or material is made before a piece first needs it. (traces SB-04, SB-38)
-- **SS-119** With the layer off, every view equals the street-off reference exactly, stats().objects is 0, nothing is queued or built, and the keys of ANNALS.stats() are unchanged. Street figures are reported only under ANNALS.street. (traces SB-02, SB-33, SB-38)
-- **SS-120** quads_per_frame and built_tris_per_frame are the largest number of quad jobs started, and of street triangles built, in any one frame from camera placement to the end of the settle. resident_tris is the triangles held by all built street pieces, drawn or not, at the settled frame. (traces SB-08, SB-09, SB-38)
-- **SS-121** The build queue obeys both the view figure in /caps and the device class budget, so the lower of the two binds. When a piece would pass the resident limit and nothing can be evicted, the coarse piece stays drawn and the refused job does not count as pending. (traces SB-08, SB-09)
-- **SS-122** Every device class is measured. A class other than desktop adds no more than the view's tier allowance over its own street-off reading of the same view, stays within that class's calls_cap, tris_cap, max_jobs_frame, tri_cap_frame and resident_bytes, and leaves the far views identical to its street-off reading. (traces SB-38, SB-39, SB-42)
-- **SS-123** Counts are the only sandbox evidence of cost. The desktop default flip waits for the owner's desktop device run and the phone flip for the owner's separate real-phone run; neither run stands in for the other. (traces SB-39)
-- **SS-124** ANNALS.street exists as soon as the STREET block has loaded, on or off, and has the members on, set, stats, settledHash, queueHash, parseHash and pinDegrade. (traces SB-33)
-- **SS-125** Reading on, stats, settledHash, queueHash or parseHash builds nothing, moves nothing, draws from no seeded stream, reads no wall clock and writes no sim field. (traces SB-14, SB-15)
-- **SS-126** stats().pending counts quad jobs still to be started plus pieces whose ease is below 1; a settled view reads 0 within its settle frames. (traces SB-05, SB-08)
-- **SS-127** settledHash() is a function of what the layer draws in the current frame only: two runs with the same seed, sim day, camera and device class give the same string, whatever pieces the cache holds out of sight. (traces SB-13, SB-14, SB-16)
-- **SS-128** queueHash() is a function of the sim day and the caravans alone: after the same presentation time at 30 and at 60 virtual frames a second it gives the same non-empty string. (traces SB-20, SB-22)
-- **SS-129** parseHash(hash) runs the same anchored expressions that boot and the hash-change listener run, on the string given, and changes neither the address nor the world. (traces SB-34)
-- **SS-130** pinDegrade(n) holds the ladder rung, the last-seen rung and degradeStep together at n, through frames and through a forge, until pinDegrade(null) releases them. (traces SB-32, SB-42)
-- **SS-131** Every measured view pumps its full 600 frames with the layer on as with it off, so that both readings are taken at the same virtual time. (traces SB-16, SB-38)
-- **SS-132** The measuring tool is extended, never broken: each existing flag and output field keeps its meaning, the added flags are those in /probe/flags_added, and views, baseline and fingerprints stay as they are. (traces SB-38, SB-39)
-- **SS-133** A forge releases every street geometry and instanced buffer, so the geometry count after a reseed round trip returns to what it was before. (traces SB-09)
-- **SS-134** Street shadow casters are reported in stats().shadow_casters, apart from calls and tris, which leave out the shadow pass. (traces SB-38)
-- **SS-135** Every street value is keyed-hash or sim-read-only; the street adds no sim state, writes no W field and keeps all its state in the STREET closure. (traces SB-13, SB-15, SB-29)
-- **SS-136** The block's one makeStream call is makeStream(W.seed+':st:'+cls+':'+id+':'+day) inside one helper; ids are :-free strings stable for the world's life (b.xz = rounded x,z, s.idx = index in W.settlements); the day term is 0, floor(a.departDay) or floor(W.clock.day) by class as the bible sets it. (traces SB-13)
-- **SS-137** The key cache stores derived records, never a half-drawn stream: a miss draws the whole record from a fresh stream in fixed code order; the cache is evicted with its quad and cleared at a forge, so a rebuild after eviction or context loss is identical. (traces SB-09, SB-13, SB-42)
-- **SS-138** ST.t += dt in STREET.frame is the only street clock; a drawn position is a pure function of keys, sim-read state, ST.t and the camera; the queue keeps no cache across frames and the IDM is never integrated. (traces SB-14, SB-17, SB-20, SB-22)
-- **SS-139** The block never contains a name in /determinism/forbidden; a hook line never adds one. (traces SB-14, SB-22, SB-26, SB-31, SB-40, SB-08)
-- **SS-140** Street writes are only the eight listed under /determinism; W.agents is never reordered, filtered or spliced; MAT.world and MAT.road receive only the cloud-shadow term, never a fade uniform or discard. (traces SB-15, SB-20, SB-05, SB-30, SB-32)
-- **SS-141** The town gate leaves read the dark hour recomputed in STREET.frame from _sunDir and _tamarDir of the same frame; never W.clock.day, never the omen eclipse. (traces SB-18, SB-17)
-- **SS-142** The simDays(400) fingerprint sha256 is identical with the street view on, off and never loaded, under ?dc=desktop, ?dc=tablet and ?dc=phone, and across a context loss, at speed 0 with integer chunks. (traces SB-15, SB-16, SB-42)
-- **SS-143** One /* STREET */ ... /* /STREET */ block sits directly above // ---------- boot ----------, inside the sim IIFE, with const STREET its only top-level binding; it builds nothing at evaluation and sets window.ANNALS.street. (traces SB-41)
-- **SS-144** Exactly the thirteen declared hook lines carry /*ST-HOOK*/; they land with the block skeleton in S0; replacing hooks swap one whole line and keep its indentation; inserting hooks go directly below the one line holding their anchor. (traces SB-41)
-- **SS-145** Both seed parse sites use (?:^#|&)s=; every seed writer keeps the other params (boot and copy link in place, the five forge-preceded writers through the forge hook); a change to street= or notices= alone does not re-fly the goto; the pick loop skips a mesh the street has hidden. (traces SB-34, SB-33)
-- **SS-146** The forge hook runs before the forging guard: it always keeps the hash params and releases street resources (InstancedMesh.dispose() included) only when no forge is already running. (traces SB-09, SB-34)
-- **SS-147** The capture hooks record each building's variant and dims under b.xz at append time, draw no randomness and write nothing on the building or the variant; near meshes of a rebuilt settlement go stale. (traces SB-12, SB-26)
-- **SS-148** The agents hook runs after updateAgents() and updateArmies() and before updateCamera; the frame hook runs after updateLOD() and before renderer.render, calling camera.updateMatrixWorld() before its frustum work. (traces SB-15, SB-10, SB-20)
-- **SS-149** pinDegrade(n) holds LAD.step, DEV.seen and degradeStep together through the ladder and through a forge; with no pin the ladder lines behave as the originals. (traces SB-32, SB-38)
-- **SS-150** With the street view off and no pin, every hook is the original statement or an immediate return, except the forge hook's hash keep, the frame hook's one-time build of the layer rows and its restore of today's state after a switch-off; with the street view never turned on, no street mesh, material, texture, pool or stream record is built. (traces SB-02, SB-04, SB-43)
-- **SS-151** All thirteen static checks print OK after every street change to index.html; the keydown handler stays byte-identical and the atlas, docs/filigree/ and tools/filigree-* stay untouched. (traces SB-33, SB-41)
-- **SS-152** The measuring tool tools/street-probe.js gains one value flag, --check <name>, in slice S0: it takes the measurements that name calls for, prints exactly one line to stdout (progress goes to stderr), accepts --cdn-dir and --port beside it, and writes nothing inside the repository. A name whose subject arrives in a later slice is added by the work that adds the subject. (traces SB-38, SB-16)
-- **SS-153** Every slice S0 to S4 runs the twelve shared checks; S0 adds the hash table, S1 the fade, swaps and paths checks, S3 the frame-rate, spacing and caravan-tier checks, S4 the cloud, shadows-row, weather-dial, tidings and folk-row checks. A check keeps the same command and expected output in every slice. (traces SB-15, SB-38)
-- **SS-154** A check reads only counts, hashes, booleans and static text taken at speed 0 under the virtual clock, on integer or cumulative day targets. No check reads a wall clock, an unseeded number or a frame rate; device frame rates are recorded by the owner-run device pass alone. (traces SB-16, SB-38, SB-39)
-- **SS-155** The reference record is docs/street/state/3-build/off-ref.json when that file exists, else docs/street/gates/baseline.json. Fingerprints compare with fingerprint.<seed>.plain through the sha256 field of each run, never with the walk field of the baseline. (traces SB-15, SB-16)
-- **SS-156** The 400-day fingerprint of both seeds is equal with the street view never loaded, off, on, on during the camera walk, on under the phone class and on under the tablet class. (traces SB-15, SB-42)
-- **SS-157** With street=0 the nine views repeat the reference calls, tris, geoms, textures and objects exactly, under the phone and tablet classes street=0 equals a load without the param, and at SV5 and SV9 street=1 equals street=0. (traces SB-04, SB-42, SB-43)
-- **SS-158** With street=1 every view stays within /caps/<SVn>/on for every key listed there; a missing reading counts as over the cap. (traces SB-38, SB-04)
-- **SS-159** The STREET block names no clock or unseeded random source and no sim generator, and every line that calls makeStream carries the :st: key on that same line. A missing or doubled block fails both static checks. (traces SB-13, SB-14)
-- **SS-160** Every instanced mesh in the scene carries instanceColor, and every slot of a street-owned instanced mesh is written up to its capacity. (traces SB-11)
-- **SS-161** Outside the STREET block only declared hook lines change, the keydown handler and the stats keys stay as they are, the filigree anchors resolve outside the block, and no street marker appears under maps-site, docs/filigree or tools/filigree-*. (traces SB-33, SB-41)
-- **SS-162** Both seeds load and run with no console or page error, street off and on, desktop, tablet and phone; only the aborted font hosts are left out. (traces SB-28, SB-42)
-- **SS-163** Both seed parse sites are anchored, every row of /hash/table parses as written, and a seed written through ANNALS.seed keeps street=1. (traces SB-34)
-- **SS-164** No class pops in within one virtual step, every ease ends within /fade/ms (at most 250), each tier threshold swaps once in and once out, and the three camera paths hold the build, reuse, return and per-frame budgets, the phone and tablet budgets included. (traces SB-05, SB-06, SB-08, SB-09)
-- **SS-165** Queue positions hash the same at 30 and 60 virtual frames a second, no drawn caravan stands closer than /traffic/s0 to the one ahead or passes its true place, and the far, mid and near caravan tiers each swap once in and once out. (traces SB-06, SB-20, SB-22)
-- **SS-166** Clouds repeat within a sim day, differ the next and follow the weather; the shadows row kills the shadow pass when off and reads held off for speed at degradeStep 3; the weather dial draws 1500, 1125, 750 and 375 points; the fixture tidings draw one way barrier and one muster, and none when not loaded. (traces SB-29, SB-30, SB-32, SB-35)
-- **SS-167** With the roads and folk row off the caravan, caravan_near, ship, army and crowd counts at SV1 and SV4 are 0; with it on those views are within their caps and show folk at SV1 and caravans at SV4; the fingerprint is the reference either way. (traces SB-15, SB-38, SB-43)
-- **SS-168** The T0-only elements, the plank lines and shutters of /facades and the kerb joints of /surface, follow the T0 presence row (in 40, out 46), never the quad level. They lie in each detail piece's fine mesh, wanted only while the T0 row is on, which eases in over /fade/ms from the row's arrival or from the frame it is first attached while the row is on, and is hidden the frame the row departs. A T0 quad adds, removes and recolours nothing: it carries only finer sampling of ink its parent already draws. (traces SB-02, SB-05, SB-06, SB-07)
-- **SS-169** Street draws do not depend on the quad level. street_quad draws come from the record keyed by the quad id of the containing T2 quad, one value per segment in that quad's draw order; street_ground draws from the record keyed by the quad id of the containing detail piece, sixteen per segment and one per cell in the piece's draw order. A finer quad reads its segments' and cells' values from those records by their index there, so an instant split or merge lays the same jitter, ruts, kerb tones and paving. (traces SB-07, SB-13, SB-14)
-- **SS-170** The block may call the sim's xmur3 as the string hash of settledHash and queueHash. It defines no xmur3, sfc32 or mulberry32 of its own (no function, const, let, var, property or method of those names) and never calls sfc32 or mulberry32; its one stream is the key idiom. (traces SB-13, SB-14)
-- **SS-171** The tablet class is counted like the others: forced with ?dc=tablet at 1280x720 and device scale factor 1, it is held to the desktop rows of /caps, its paths to its own per-frame figures of /device_classes, and the fingerprint, street-off identity and console hold under it. (traces SB-39, SB-42)
+- **SS-01** Radius tiers are T0 [9, 40), T1 [40, 150), T2 [150, 700), T3 [700, 2400), T4 [2400, 11001) of R = CAM.radius in metres; a view's tier is the band with R_min <= R < R_max. (traces SB-01)
+- **SS-02** Each street tier T0, T1, T2 owns one hand-rolled hysteresis pair on CAM.radius: T0 in 40 / out 48, T1 in 150 / out 180, T2 in 700 / out 840. A pair becomes held below in_R and released above out_R and keeps its state between them; THREE.LOD is never used. (traces SB-05, SB-02)
+- **SS-03** A street class rides the pair of its farthest tier (T1: street_ground, facade_detail, marble_facade, crowd, town_gate, ford_stones, caravan_halt; T2: street_quad, landmark_facade, cloud_deck, fog_wash, shut_way, muster_day); the T0 pair admits only the T0 quad level. in_R equals the band's far edge, so a class is present across its whole band and fades in only inside it. (traces SB-02, SB-03)
+- **SS-04** Far ceiling: nothing street-made is visible while CAM.radius >= 2200; crossing 2200 outward hides it all that frame with no ease and drops its queued jobs, so T3 and T4 views count exactly as with the street view off. (traces SB-04)
+- **SS-05** Pair flags, quad levels and fade ages are ST state, presentation only; a settlement rebuild never resets them (it only invalidates that settlement's street quads), a reforge clears them. (traces SB-05, SB-11)
+- **SS-06** Quads split by screen-space error: sse_px = geomErr * H / (2 * d * tan(fov/2)), H = innerHeight in CSS pixels (never device pixels), fov = camera.fov, d = eye distance to the nearest point of the quad's bounds; split when sse_px > 16 and the finer pair is held, merge when sse_px < 12.8 or the finer pair is released. (traces SB-06)
+- **SS-07** Level errors are authored constants: T0 0.25 m (leaf), T1 0.9 m, T2 3.4 m, T3 15.8 m (the settlement high mesh as the root), T4 41.5 m (the existing swap as an error, never driven by street code). (traces SB-06)
+- **SS-08** The quad that holds CAM.focus is always refined to the finest level whose pair is held, whatever its sse_px or the device class. (traces SB-02, SB-46)
+- **SS-09** Device classes never move a band, a pair, the 16 px target or a level error; they may only scale the split distance of quads other than the focus quad. (traces SB-46, SB-06)
+- **SS-10** Every arrival eases in over 200 ms of ST.t (R6 bound 250 ms), from fade value 0 on the frame its mesh is first submitted, adding each frame's dt, min(1, age/0.2) snapped to 1 within 1e-6 s; the age comes from tick's dt only. (traces SB-03, SB-13)
+- **SS-11** The fade is a screen-door dither: its own material chained after the world patch, its own program cache key, a per-material uFade uniform, a fixed 4x4 ordered matrix on gl_FragCoord; never alpha blending, never noise. (traces SB-03, SB-13)
+- **SS-12** A split or merge cross-fades on complementary patterns (incoming keeps b < uFade, outgoing keeps b >= uFade); the parent hides when the ease ends. A released pair eases out over 200 ms below 2200 and is then hidden and handed to eviction. (traces SB-03, SB-05)
+- **SS-13** A fading mesh casts no shadow until its fade value reaches 1 and stops casting when its ease-out starts. (traces SB-03)
+- **SS-14** A street-made name eases over 0.2 s in its own label class and starts only when its own ink reaches 1; the shipped label ease is untouched. (traces SB-03)
+- **SS-15** The bands, pairs, levels and fade are the same for every settlement on every seed; nothing here is specific to Epēshu. (traces SB-23)
+- **SS-16** Nothing here draws a random number or reads a wall-clock timer, writes only street mesh visibility, uniforms and castShadow, and adds no sim state. (traces SB-12, SB-13, SB-14)
+- **SS-17** No Workers: one time-sliced queue on the main thread, advanced once per drawn frame from tick after updateLOD() and before renderer.render(scene, camera); at most max_jobs_frame quad jobs started or continued a frame (6 desktop and tablet, 3 phone). (traces SB-07)
+- **SS-18** Triangle cap: the triangles built in one frame never exceed the class's tri_cap_frame (24000 desktop and tablet, 12000 phone); a job's exact count comes from a counting pass before any geometry; a job larger than the whole cap is built in whole-piece slices across frames and is not resident until its last slice. (traces SB-07)
+- **SS-19** Budgets are counts, never time: the stream reads no clock; per-frame caps depend on the device class only, never on degradeStep or the ladder. (traces SB-13, SB-39)
+- **SS-20** Queue order: rebuilt every frame from the wanted set; a half-built job first, then refine excess descending, then quad.id ascending; a job no longer wanted is dropped; a large job is never skipped for a smaller one. (traces SB-06, SB-12)
+- **SS-21** Map LRU: residency is one Map keyed by quad.id, touched by delete and set, evicted from the head; resident triangles never exceed /stream/resident_tris (480000) and resident bytes never exceed the class's resident_bytes; room is made before a build, and a build that cannot get room waits. (traces SB-08)
+- **SS-22** Eviction disposes: the group leaves the scene, every owned geometry is disposed, every owned InstancedMesh has dispose() called, totals are subtracted; the shared world and road materials are never disposed. (traces SB-08)
+- **SS-23** Never undrawn: entries drawn this frame, fallback parents and waiting children are pinned; a parent and its four children swap only whole; when only pinned entries remain, admission stops and the view stays coarse. (traces SB-08)
+- **SS-24** Cull by sphere: after camera.updateMatrixWorld(), the stream's own frustum sets each drawn quad group's and each pool's visible from intersectsSphere on its bounding sphere (a pool's sphere encloses all its live instances); the sim's shared frustum is not reused; rocks, sheep and birds are left as the sim draws them. (traces SB-09, SB-48)
+- **SS-25** Release: street off, the band's release bound (at the latest R 2200) or a new forge clears the queue, evicts every entry and disposes every pool; no step runs from the release bound outward, so calls, triangles, geometries and scene objects there equal the street-off counts. (traces SB-04, SB-05)
+- **SS-26** A town rebuilt: an entry whose remembered meshHi is no longer its settlement's current one is stale, is evicted and its quad requeued; street detail is its own mesh and is never appended into meshHi. (traces SB-11)
+- **SS-27** Keyed builds: every choice in a job comes from the cached makeStream(W.seed+':st:'+cls+':'+id+':'+day); a quad built again after eviction yields identical arrays; no builder uses W.rng, archVariant or buildArch with the sim's stream. (traces SB-12, SB-13)
+- **SS-28** Hidden and lost: no step runs while the frame loop is parked; resident arrays are kept so a restored context re-uploads them; an entry without arrays is rebuilt from its key; the world and the sim are never regenerated. (traces SB-46)
+- **SS-29** Wanted set: refine uses CSS innerHeight, never device pixels; the reach is multiplied by the class's draw_dist_frac; neither the pixel ratio nor the ladder moves the wanted set. (traces SB-06, SB-46)
+- **SS-30** Pools: built at full capacity, every slot coloured before count is lowered, instanceColor on every pool drawn with the world material, one pool per prop type; instance_frac lowers only the draw range of the street's own copy, in key order. (traces SB-10, SB-46)
+- **SS-31** Counts kept: quads this frame, triangles built this frame, resident triangles and resident bytes are exact integers, a pure function of seed, sim day, camera state and class. (traces SB-39)
+- **SS-32** Device classes are the sim's: chosen once by ?dc= or by coarse pointer and a short side at most 600 CSS px; tablet forced only, with desktop settings; host hints move only a phone's starting rung. (traces SB-46)
+- **SS-33** Class values: desktop max_jobs_frame and tri_cap_frame equal /stream's; phone at most 3 jobs and half the desktop triangle cap a frame; every class keeps resident_bytes at or under the phone's (96000000); phone counts at 390x664, pixel ratio 1.6, ?dc=phone; the values are proposals until the owner's real-device runs, except the ST8 and ST9 job and triangle bounds. (traces SB-07, SB-39, SB-46)
+- **SS-34** Delay, never drop: a class scales instance fraction, draw distance, weather step and build caps; it removes no street class and touches no W.rng, seed or sim state; floors: desktop 42 fps at step 0, phone median 27 fps at its 30 fps cap with degradeStep never past 2. (traces SB-46, SB-39)
+- **SS-35** Near facades are street-owned, render-only geometry: never appended into meshHi, never a change to a building record or to sim state. WALL and TOWER pieces get none. Every settlement gets the generic facade detail. (traces SB-11, SB-14, SB-23)
+- **SS-36** The facade reads the variant that built the walls, handed to the block at append time. Street code never calls archVariant or buildArch with a W.rng stream. (traces SB-11, SB-13)
+- **SS-37** A quad whose settlement enters W.rebuildQueue is stale; its facades are not drawn against a different meshHi; evicted or replaced meshes are disposed. (traces SB-11, SB-08)
+- **SS-38** Every choice of facade, marble tone, surface tone and ground colour comes from the class key with day 0, in a fixed draw order, so a rebuild gives identical geometry. (traces SB-12, SB-13)
+- **SS-39** facade_detail and street_ground draw in T0 and T1 only; the near ground sheet and the landmark in T0 to T2; nothing in this section draws at R >= 2200. (traces SB-01, SB-02, SB-04)
+- **SS-40** Facade detail stays within 360 triangles a building, marble skin within 24, the landmark within 900; over the cap, pieces drop in the fixed order. (traces SB-07, SB-39)
+- **SS-41** Marble-pale applies only to tier-3 buildings, other than WALL and TOWER, within s.R of Epēshu's centre on seed epeshu, as a skin in the near mesh; ARCH_CACHE, wallColFor and meshHi keep their colours. (traces SB-33, SB-23)
+- **SS-42** The Blue Temple of Thobrauk is the one landmark facade: constant render-only geometry on a built quay platform at Wood Quay's northern edge, on seed epeshu only; the sim's inland temple piece is not moved. (traces SB-34, SB-23)
+- **SS-43** Street surface pieces are laid on the triangles the ribbons themselves are made of, with fixed small lifts and a draw-order offset; water, bridge spans and crossing kerbs are skipped. (traces SB-22, SB-40)
+- **SS-44** Street ground takes its height from hAt alone, interpolating the 11.72 m grid corners; no new relief anywhere, and nothing beyond the world edge. (traces SB-22)
+- **SS-45** Every device class builds the same facade, surface and ground geometry; a class scales reach only and removes nothing. (traces SB-46)
+- **SS-46** Near facades, surface and ground use merged meshes only, each on a quad's own instance of the street fade material. Any InstancedMesh later added on MAT.world for these pieces carries instanceColor on every slot. (traces SB-10)
+- **SS-47** Every street prop and figure is instanced: one InstancedMesh per prop type for the whole world, never one per quad or per settlement. Sites and wards hold instance records only, and dropping one removes its records and refills the pool. (traces SB-10, SB-08)
+- **SS-48** Every pool carries instanceColor, written for every slot up to capacity at creation and before mesh.count is lowered; needsUpdate is set after each write of matrices or colours. Pools use the street's own materials. (traces SB-10, SB-03)
+- **SS-49** A pool keeps frustumCulled false and takes its visible flag from Frustum.intersectsSphere on a sphere round its placed instances, after camera.updateMatrixWorld(). A pool with no drawn instance is out of the scene, so at R >= 2200 and with the street view off the scene holds no street pool. (traces SB-09, SB-04)
+- **SS-50** A reforge calls dispose() on every pool mesh, geometry and material and empties the layout cache; after a lost WebGL context the pools are rebuilt from their keys. The world is never remade for a prop. (traces SB-08, SB-46)
+- **SS-51** Every keyed choice for a prop or figure uses makeStream(W.seed+':st:'+cls+':'+id+':'+day). Each item takes a fixed number of draws in a fixed order and the finished layout is cached per key, so a layout depends on its key and the sim state read, never on frame history. The street block takes no chance from any other source. (traces SB-12, SB-13)
+- **SS-52** Crowds are keyed daily as st:crowd:s.idx:day, where s.idx is the settlement's index in W.settlements and day is Math.floor(W.clock.day). No market day is named. (traces SB-35, SB-12)
+- **SS-53** Every settlement has clamp(round(s.pop * 0.03), 6, 96) wanted folk in its market quarter. (traces SB-35, SB-23)
+- **SS-54** Folk stand only within 0.30 * s.R of the centre, on dry ground, clear of every building record and wall piece, market stall and well; street footprints set whether a figure stands on the ribbon or the ground. A figure whose candidates all fail is left out. (traces SB-35)
+- **SS-55** Folk and props take y from hAt and add no relief. Street code writes only its own pool transforms and colours, and no field of W. (traces SB-14, SB-22)
+- **SS-56** Folk draw only in T0 and T1, with the street view on and the roads and folk row on; way bars, gate-watch and levy banners draw in T0 to T2; every other pool in T0 and T1. (traces SB-02, SB-29, SB-04)
+- **SS-57** A device class scales the drawn count to a prefix of ceil(count * instance_frac) in keyed order and the range to draw_dist_frac * (1.5R + 30); it never removes a class and never alters the simulation or a layout. (traces SB-46)
+- **SS-58** Way bars, the gate-watch and levy banners appear only from loaded herald's tidings and are presentation only: caravans still pass a shut way. (traces SB-31, SB-14)
+- **SS-59** Caravan tiers are one render-side ladder on the camera radius R (CAM.radius): out, far, mid, near. Each frame the state steps one rung finer while R is below the next finer tier's in_R and one rung coarser while R is above the current tier's out_R (far 1950/2150, mid 330/370, near 150/180), repeating until it holds still; it resets to out on every forge and every context restore and is stepped again in the same frame. All thresholds lie inside the street band (at most 2150), each coarser in_R above the finer out_R. (traces SB-18, SB-05, SB-01)
+- **SS-60** Out and far: in out (R above far's out_R, so at every R >= 2200) the street writes no caravan transform and caravans draw exactly as with the street view off; far draws the far marker, the caravan's own mesh swollen by clamp(R/300, 1, 6) on its true place, an impostor of near-constant screen size, with no transform written by the street. (traces SB-04, SB-18)
+- **SS-61** Mid: the current mesh, unchanged in shape, pinned to true size (scale 1) on its drawn place with the keep-side offset; the swap from far eases the scale from the marker's to 1 over the street fade (at most 250 ms of ST.t), and back on the way out. (traces SB-18, SB-03)
+- **SS-62** Near: individual animals and load from four instanced pools (beast, load, cart, drover), sized for 36 strings, every slot's instanceColor written at creation including spare capacity, on their own faded material with its own program cache key, frustumCulled false and visible from Frustum.intersectsSphere on a pool sphere after camera.updateMatrixWorld(). On entering near the pools ease in over the street fade and the caravan's own mesh is then set to scale 0; on leaving near the mesh returns at once and the pools hide; a string beyond capacity keeps the mid drawing. near.in_R = 150, so every R < 150 is near and the strings cover caravan_near's T0..T1 whole. (traces SB-18, SB-10, SB-09, SB-03, SB-02)
+- **SS-63** Tier swaps are render-only like the queue: the ladder decides what is drawn, never where; no sim field reads it; no frozen radius (9, 30, 60, 120, 200, 600, 2300, 11000) lies inside a hysteresis pair. (traces SB-05, SB-14)
+- **SS-64** The caravan pass runs every tick after updateAgents and updateArmies and before the rebuild queue and updateCamera. It writes only a.mesh position, rotation.y, scale and visible of caravans plus street-owned meshes; it never writes departDay, route, speed, qty, good, src, dst, robbed, kind, W.clock or any other W field, and never reorders, filters or splices W.agents: it works on sorted copies. (traces SB-14, SB-16)
+- **SS-65** Stage 1, holds: d1 = d_true minus the largest lag over the one-lane bridges, fords and toll halts on the route, each lag a closed form of the sim day D and the crossing set: none while D <= t_in, held at eta while t_in < D < r, then min(d_true, eta + 1.5*(D - r)*speed). (traces SB-19, SB-16)
+- **SS-66** One-lane bridges and fords are crossed in turn by arrival order from a per-(obstacle, day) set of every live caravan on any route that crosses the span, ordered by t_in, departDay, route key and goods index; releases r_k = max(t_in_k, last_same + (L + gap)/speed, last_other + (2*s0 + span + L)/speed). Turn-taking draws no number from any stream. A bridge is a W.bridges span whose midpoint lies within 7 m of the route; a ford is a route crossing of a W.rivers polyline more than 7 m from every bridge span. (traces SB-19)
+- **SS-67** Toll halts stand where a route first crosses its walled destination's circuit s.wall, holding the front 12 m short of it; the halt's day schedule is makeStream(W.seed+':st:caravan_halt:'+route.key+':'+day) with day = Math.floor(t_in), two draws cached per key: manned when u0 < 0.6, with a dwell of 0.04 + 0.08*u1 sim days, else 0; release r_k = max(t_in_k + dwell_k, r_(k-1) + (L + gap)/speed). (traces SB-19, SB-12)
+- **SS-68** Stage 2, one line at a crossing: per bridge or ford, per side and in release order, a follower's distance before the hold point is pushed back to at least its predecessor's plus L + gap, with weight 1 from 150 m before the hold point until its rear clears the span and fading to 0 over 40 m beyond either bound; d2 is the smallest of d1 and every span's pushed distance. (traces SB-19, SB-17)
+- **SS-69** Stage 3, the route queue: per route a sorted copy (departDay, then goods index, then W.agents index); d_vis[0] = d2[0], d_vis[k] = min(d2[k], d_vis[k-1] - (L + gap)) with L = 10.13 m; away from crossings this is the bible's closed form exactly. (traces SB-16)
+- **SS-70** The gap is the equilibrium gap of the intelligent driver model, s_e(v) = (s0 + vT)/sqrt(1 - (v/v0)^4) at s0 = 2 m, T = 4 s, v0 = 1.2 m/s and the nominal pace v = 1.0 m/s: 8.3386 m, 18.4686 m centre to centre, one constant per queue. The model is never integrated per frame, the sim's 300 m a sim day is never fed in as v, and its noisy acceleration is never used; a.speed only turns metres into sim days. (traces SB-17)
+- **SS-71** Every stage only lowers a distance, so d_vis <= d_true, the drawn order on a route is departure order and the drawn arc clearance on a route is at least gap (so at least s0). A caravan whose drawn distance is below 0 is hidden by scale 0 at its route start and stays pickable there. (traces SB-16)
+- **SS-72** The offset is shown only in caravan_near's bands: drawn distance = d_true - w(R)*(d_true - d_vis), w(R) = 1 - smooth((R - 125)/25), a pure function of the current R; from R 150 outward caravans stand on their true places in every tier. (traces SB-18, SB-16)
+- **SS-73** Keep-side: caravans keep 1.2 m to the side n = (-tz, tx)/|t| of their heading, weighted by 1 - smooth((R - 300)/60) and eased to 0 over the 8 m before and after every bridge or ford span, so the two directions pass side by side and one-lane spans are crossed on the centre line; the offset is a mesh transform only. (traces SB-19, SB-14)
+- **SS-74** Placement: p = routePos(route, drawn distance); position = p plus the keep-side offset; y = roadY(x, z) + 0.12 + sin(drawn distance*0.9)*0.05; rotation.y = atan2(p.tx, p.tz); near beasts bob by the same term with phase 2.1 per slot; nothing in placement reads ST.t. (traces SB-16, SB-14)
+- **SS-75** No queue data survives a frame: sets, releases and distances are recomputed each tick from W.agents and W.clock.day; only pure geometry (route spans, route keys) is memoised per route object and the W.bridges, W.rivers and s.wall objects, and dropping the memo at any frame changes no drawn place. (traces SB-14, SB-16)
+- **SS-76** The debug API's queueHash() is the block's own 32-bit FNV-1a digest over every caravan sorted by a.key (its key, d_vis rounded to 0.01 m and whether it is shown), taken before the R weight; no stage reads dt, so it is the same at any frame rate and after any partition of whole sim days. (traces SB-15, SB-16)
+- **SS-77** Near-string looks: makeStream(W.seed+':st:caravan_near:'+a.key+':'+day) with a.key = route.key + '|' + Math.floor(a.departDay) + '|' + goods index, route.key = si+'>'+di from W.settlements indices, and day = Math.floor(a.departDay), the clock day the caravan set out; string kind (pack, or cart with probability 0.25), hide tint, tunic and cloth dye are drawn once and cached per key, and dropped when the caravan leaves W.agents. A string keeps the mesh footprint (z -4.6 to 5.53). (traces SB-12, SB-13)
+- **SS-78** Accepted differences: a leader's removal on arrival moves its followers forward at once; a lagging drawn caravan may show ambush dust ahead of itself or vanish short of its destination; caravans of different routes on one stretch the same way are spaced only at crossings, and keep separate toll-halt lines; on bends the chord gap can fall below the arc gap. (traces SB-19, SB-16)
+- **SS-79** Rows and devices: the roads and folk row hides caravan meshes and pools only while the ladder is far, mid or near, never in out, so nothing differs at R >= 2200; device classes never move caravan or gate thresholds and never thin strings; from degradeStep 2 the near pools stop casting shadows, a scale and never a removal. (traces SB-29, SB-46, SB-04)
+- **SS-80** The simDays(400) fingerprint is identical with the street view on, off and never loaded: nothing here writes sim state, and ships and hosts are not queued. (traces SB-15, SB-14)
+- **SS-81** Gates run on the render clock (/gates/clock render): the gate pass runs directly after updateSkyAndLight in the same tick and recomputes the drawn dark hour exactly as smooth((_sunDir.dot(_tamarDir) - 0.955)/(0.985 - 0.955)) * clamp01(Math.asin(_sunDir.y)*6); it never derives it from W.clock.day and never reads W.eclipseUntil. (traces SB-20, SB-42, SB-41)
+- **SS-82** Leaf swing is a closed form of the drawn dark hour: shut fraction f = smooth((darkHour - 0.3)/0.2), leaf yaw = (1 - f)*90 degrees inward from the wall line, so the leaves are shut exactly while the drawn dark hour is >= 0.5 and fully open at or below 0.3; leaves write only their own transforms and never hold a caravan. (traces SB-20)
+- **SS-83** Gatehouse: one per gate edge (the s.wall edge whose midpoint bearing is nearest an s.gates bearing, ties to the lower edge index), centred on the edge midpoint and slid along the edge, if needed, until its 14 m width (two 3 m piers, an 8 m passage, two 4 m leaves) stands at least 4 m clear of every route crossing the edge; with no clear place it stands with leaves open; it brings its own frame; no randomness. (traces SB-21, SB-20)
+- **SS-84** Gate lamps (two a gate, one on each pier) glow by max(darkHour, SH.uNightG.value) times 0.9 + 0.1*sin(7*ST.t + 2.4*k) for gate k, written into instance colours on a street-owned unlit material; windows stay as they are. (traces SB-20, SB-13)
+- **SS-85** The player text is exactly 'the gates shut at the dark hour'. Canon is unconfirmed: one STREET constant gatesShutAtDarkHour (default true), set false by an owner veto, keeps the leaves open and changes nothing else. (traces SB-20, SB-36)
+- **SS-86** Presence and cost: gates draw only in T0..T1 with the street view on, arriving and leaving by the T1 pair of the street tier hysteresis and easing in over the street fade, from three instanced pools (piers, leaves, lamps) holding the gates of settlements within 2*s.R + 300 m of the camera target, culled by pool sphere, at most 192 triangles a gate, the eight gate sites nearest the focus at once; the near caravan pools cost at most four calls and 30,240 triangles. (traces SB-02, SB-04, SB-39, SB-10, SB-09)
+- **SS-87** The cloud deck and its shadows are keyed render only: each cell draws from makeStream(W.seed+':st:cloud_deck:'+cell.idx+':'+day) with day = Math.floor(W.clock.day), cached per key; drift comes from ST.t and the sim wind angle. (traces SB-24, SB-12, SB-13)
+- **SS-88** The deck and its ground shadows draw only while W.weather.state is overcast, rain or storm; the STREET block reads the weather and the day and never writes W.weather, W.clock or any other sim field. (traces SB-24, SB-14, SB-15)
+- **SS-89** The deck draws only with the street view on, the clouds row on and the tier T0, T1 or T2; nothing of it shows at R >= 2200. (traces SB-01, SB-02, SB-04, SB-29)
+- **SS-90** The deck eases in over the street fade (0.2 s of ST.t), a change of day or state crosses over in 0.2 s (0.1 s out, then 0.1 s in), and one take-up starts no sooner than 2 s of ST.t after the last. (traces SB-03, SB-24)
+- **SS-91** The puffs are one instanced mesh on a street material, culled by setting visible; the cloud shadows are a shader term installed on MAT.world and MAT.road from inside the STREET block, as the one change street code makes to those two materials, with its own program cache key and zero strength whenever the deck is not drawn. (traces SB-09, SB-24, SB-45)
+- **SS-92** Device classes scale the grid by draw_dist_frac and the slots of each cell by instance_frac, degradeStep >= 1 halves the kept slots, and nothing removes the deck. (traces SB-46)
+- **SS-93** The shadows row drives shadowsOn, defaults on, and leaves shadows as today while the street view is off. (traces SB-27, SB-29)
+- **SS-94** While degradeStep >= 3 the shadows row is disabled and reads "held off for speed", re-read live, and keeps its stored choice. (traces SB-27)
+- **SS-95** The weather row has the steps 1, 0.75, 0.5 and 0.25 and changes only the draw range of the 1500 precipitation points (1500, 1125, 750, 375), with no new random numbers. (traces SB-26)
+- **SS-96** The default weather step follows the device class and drops one step at degradeStep >= 2; a step chosen by the player is never changed. (traces SB-26, SB-46)
+- **SS-97** The full precipitation count is drawn when the street view is off or the tier is T3 or T4. (traces SB-04, SB-26)
+- **SS-98** Roof masks are not built; this is a recorded gap. (traces SB-26)
+- **SS-99** The fog source is absent: the STREET block draws no fog and adds no W.weather fog state until the atlas function exists, then copies it and its helpers byte for byte into the STREET namespace; the existing distance fog is untouched. (traces SB-25)
+- **SS-100** Layer rows are one master row 'street' (default off) and sub-rows 'roads and folk', 'clouds', 'weather', 'shadows'; no new keys, and the keydown handler is byte-identical. (traces SB-29)
+- **SS-101** The rows are built in #ovMenu outside #overlayRow, styled for both menu layouts, at least 44 CSS px tall on a coarse pointer, never floating. (traces SB-29)
+- **SS-102** With street off the sub-rows are disabled, no new class draws and every existing class draws as today. (traces SB-29, SB-15, SB-04)
+- **SS-103** 'roads and folk' off omits crowds and caravan strings, hides caravan, ship and host meshes by scale 0 and the flocks by visible=false, writes mesh transforms only, and adds no skip to the pick loop: a hidden mesh stays where the sim posed it and can still be picked there. (traces SB-29, SB-14)
+- **SS-104** The weather row has four steps (full, three-quarters, half, quarter) that set only the draw range of the 1500 points, starts at the device class's step, drops one step from that default at degradeStep >= 2 unless the player chose a step, and applies only with street on while the T2 presence pair holds (in below R 700, out above R 840). (traces SB-26, SB-46, SB-04)
+- **SS-105** The shadows row writes shadowsOn, defaults on, and is disabled reading 'held off for speed' while degradeStep >= 3, re-read live. (traces SB-27)
+- **SS-106** Both seed parse sites anchor to (?:^#|&)s=, and existing links parse as before. (traces SB-30)
+- **SS-107** All seven #s= writers keep every other hash param: boot and the copied link through STREET.hashFor (hooks H12, H03), the other five through the forge hook H06, which puts back any kept param before the forge's first await. (traces SB-30)
+- **SS-108** 'street' is the only new hash param, on only for street=1, read at boot and on every hashchange. (traces SB-30, SB-29)
+- **SS-109** notices= is read only after the anchored parser is in place. (traces SB-30, SB-31)
+- **SS-110** shut_way and muster_day draw only from a tidings snapshot, in the annals-notices/1 form or the committed sample form, never from sim state. (traces SB-31, SB-32)
+- **SS-111** A snapshot is at most 256 KB and 200 entries, each checked alone, strings set through textContent, nothing written to the console. (traces SB-31)
+- **SS-112** The sim keeps the last snapshot that passed; a kept one reads 'last cried, <n> A.B.' from its own cried_ab, is never shown as current, and no date comes from the device clock; with none the line reads 'No tidings have been cried.'. (traces SB-31, SB-13)
+- **SS-113** With street off and no notices param nothing about tidings is read, fetched or shown. (traces SB-31, SB-15)
+- **SS-114** Tidings draw only in the Epēshu window, snapped to a sim gate, bridge, ford, road or settlement; another world lists them and draws nothing. (traces SB-31, SB-23)
+- **SS-115** Tidings props are presentation only: caravans still pass, the way stays clear, and no W field is written. (traces SB-31, SB-14)
+- **SS-116** Player text says 'the herald's tidings', 'shut ways' and 'muster days'; the tidings block sits under the chronicle head, or in the ledger's World tab on the phone class, never in a new floating panel. (traces SB-36, SB-31, SB-46)
+- **SS-117** In every view, with the street on, calls, tris and objects stay at or below the view's figure in /caps, which is its street-off figure plus the tier allowance (T0, T1: 24, 300000, 40; T2: 16, 200000, 24; T3, T4: none). (traces SB-39)
+- **SS-118** In SV5 and SV9 the on run equals the off run in calls, tris, geoms, textures and objects, and quads_per_frame, built_tris_per_frame and resident_tris are 0. (traces SB-04, SB-05, SB-39)
+- **SS-119** No tick runs more than 6 quad jobs on the desktop class or 3 on the phone class, nor builds more triangles than the class's per-frame cap; no single quad exceeds that cap. (traces SB-07, SB-46)
+- **SS-120** The quad cache holds no more than the view's resident_tris figure after a cold settle, and never more than /stream/resident_tris. (traces SB-08, SB-39)
+- **SS-121** Cached quads that are not wanted are detached from the scene; far off, the street holds no scene object at all. (traces SB-04, SB-08, SB-39)
+- **SS-122** Caps are counts under the virtual clock, main pass only; shadow casters are counted apart. Frame rate is measured only on real devices and is no part of /caps. (traces SB-28, SB-39)
+- **SS-123** The phone class is counted for all nine views at 390x664 with ?dc=phone, within its own class caps and the same tier allowance over its own street-off run. (traces SB-46, SB-39)
+- **SS-124** ANNALS.street has exactly on, set, stats, settledHash, queueHash, parseHash and pinDegrade; none writes sim state or draws from the seeded streams. (traces SB-14, SB-13, SB-45)
+- **SS-125** stats().pending reaches 0 only when every wanted job is built and every ink has finished easing. (traces SB-03, SB-07)
+- **SS-126** settledHash and queueHash give one string for one seed, day and camera at 30 and at 60 frames a second. (traces SB-12, SB-13, SB-16)
+- **SS-127** pinDegrade holds the ladder step, the last step seen and degradeStep together until freed. (traces SB-28, SB-27)
+- **SS-128** The measuring tool only gains flags and values; old flags, fields and exit codes keep their meaning, and the street never changes the keys of ANNALS.stats(). (traces SB-15, SB-39)
+- **SS-129** Every street value is keyed-hash (the key idiom) or sim-read-only (read, never written, from sim or render state); the street adds no sim state, writes no W field and keeps all its own state inside the STREET closure. (traces SB-12, SB-14, SB-15, SB-46)
+- **SS-130** The block holds exactly one makeStream call, makeStream(W.seed+':st:'+cls+':'+id+':'+day), inside one record helper; cls is the bible class id, id a colon-free string stable for the life of the world (b.xz, s.idx, a.key, route.key, quad.id, cell.idx as the bible fixes them), and day is 0 for static near detail, Math.floor(W.clock.day) for crowd and cloud_deck, Math.floor(a.departDay) for caravan_near and Math.floor(t_in) for the caravan_halt dwell; the halt props read the same caravan_halt record at day = Math.floor(W.clock.day), the record of that day's arrivals (SB-12 as amended in part 12). (traces SB-12)
+- **SS-131** The key cache holds derived records, never a half-drawn stream: a miss draws the whole record from a fresh stream in a fixed code order and drops the stream; records are evicted with their quad and cleared at a forge, so a rebuild after eviction or a lost GL context is identical to the first build. (traces SB-12, SB-08, SB-11)
+- **SS-132** ST.t += dt, the first statement of STREET.frame, is the only street clock; a drawn position is a pure function of keys, sim-read state, ST.t and the camera; the caravan queue keeps no value across frames and the following-gap model enters only through its equilibrium gap, never integrated per frame. (traces SB-13, SB-16, SB-17, SB-42)
+- **SS-133** The block never contains a name in /determinism/forbidden, and a hook line never holds one more often than the line it replaces. (traces SB-13, SB-41, SB-07, SB-17, SB-20, SB-25, SB-33)
+- **SS-134** Street writes are only those listed under Writes: its own objects, transforms and visible flags of agent and host meshes in the queue pass, the draw range of the existing rain points, shadowsOn, the location hash through replaceState, the ladder pin through ladderForce, and camera.updateMatrixWorld(); W.agents is never reordered, filtered or spliced; MAT.world and MAT.road get no fade uniform and no dither; their one change is the cloud-shadow wrapper of part 6; the flocks' W.sheepMesh.visible is written only while the roads-and-folk row is off; the inspector is touched only through showInspector when a tap offers a choice. (traces SB-14, SB-16, SB-26, SB-27, SB-03, SB-28)
+- **SS-135** Town gate leaves read the dark hour recomputed inside STREET.frame from the same frame’s _sunDir and _tamarDir with the sim’s own formula; never from W.clock.day and never from the omen eclipse. (traces SB-20, SB-42)
+- **SS-136** The simDays(400) fingerprint (its sha256 field) is identical with the street view on, off and never loaded, on epeshu and tamar1374, under ?dc=desktop and ?dc=phone and across a lost and restored GL context, run at speed 0 from a fixed start day with integer chunks or cumulative targets. (traces SB-15, SB-46)
+- **SS-137** One /* STREET */ ... /* /STREET */ block sits directly above // ---------- boot ----------, inside the sim closure, with const STREET its only top-level binding; evaluating it builds no GPU resource. (traces SB-45, SB-28)
+- **SS-138** Exactly the thirteen declared hook lines carry /*ST-HOOK*/ and they land with the block skeleton in the first slice; a replacing hook swaps one whole line and keeps its indentation; an inserting hook goes on the line directly below the one line holding its anchor. (traces SB-45)
+- **SS-139** Both seed parse sites use (?:^#|&)s=; every #s= writer keeps the other params (boot and the copy link in place, the five writers that forge at once through the forge hook); a hash change that leaves the seed and goto alone does not fly the camera again. (traces SB-30, SB-29)
+- **SS-140** The forge hook runs before the forging guard: it restores kept params when there are any (and writes nothing when there are none), and releases street resources, InstancedMesh.dispose() included, only when no forge is already running. (traces SB-30, SB-08)
+- **SS-141** The capture hooks record each building’s variant reference and placement under b.xz at append time, draw no randomness and write nothing on the building or the variant; a rebuilt settlement starts a fresh capture map and its near meshes go stale. (traces SB-11, SB-12, SB-33)
+- **SS-142** The agents hook runs after updateAgents() and updateArmies() and before updateCamera; the frame hook runs after updateCamera, updateSkyAndLight and updateLOD and before updateLabels and renderer.render, and calls camera.updateMatrixWorld() before any frustum work. (traces SB-16, SB-09, SB-20)
+- **SS-143** pinDegrade(n) holds LAD.step, DEV.seen and degradeStep together through ladderForce, keeps them through the ladder’s own steps and through a forge, and pinDegrade(null) frees them; with no pin both ladder hooks behave exactly as the original lines. (traces SB-28, SB-27)
+- **SS-144** With the street view never asked for, ANNALS.street is absent, no street mesh, material, texture, pool or record exists, and every hook is the original statement or an immediate return, apart from capture bookkeeping that draws nothing; the master row in the existing layers menu is the one element built before the view is asked for. (traces SB-15, SB-02, SB-04)
+- **SS-145** The 97 recorded clock and random debts stay where they are; street code reads none of them and copies none of the unseeded rain, sheep, hearth or lightning patterns. (traces SB-41, SB-48)
+- **SS-146** The fourteen static checks print OK after every street change to index.html; the keydown listener stays byte-identical; the atlas, docs/filigree and tools/filigree-* stay untouched. (traces SB-45, SB-29, SB-41)
+- **SS-147** The measuring tool tools/street-probe.js gains one value flag, --check <name>, in slice S0. It takes the measurements the name calls for, prints exactly one line to stdout (progress goes to stderr), accepts --cdn-dir and --port beside it, and writes nothing inside the repository. A name whose subject arrives in a later slice is added by the work that adds the subject, and every flag and output field the tool already has keeps its meaning. (traces SB-39, SB-28)
+- **SS-148** Every slice S0 to S4 runs the twelve shared checks. S0 adds the hash table; S1 the fade, swap and path checks; S3 the frame-rate, spacing and caravan-tier checks; S4 the cloud, shadows-row, weather-dial, tidings and folk-row checks. A check keeps the same command and expected output in every slice, and S4 runs the checks of all five slices. (traces SB-15, SB-39)
+- **SS-149** A check reads only counts, hashes, booleans and static text, taken under the virtual clock at speed 0 on integer or cumulative day targets. No check reads a wall clock, an unseeded number or a frame rate; device frame rates come from the owner-run device pass alone. A stats() count behind a cap key (jobs, built_tris, resident_tris) reads 0 in ANNALS.street.stats() until its part is built, never absent. (traces SB-39, SB-42, SB-13)
+- **SS-150** The reference record is docs/street/state/3-build/off-ref.json when that file exists, else docs/street/gates/baseline.json. Fingerprints compare with fingerprint.<seed>.plain through the sha256 field of each run, never with the walk field of the baseline. (traces SB-15, SB-39)
+- **SS-151** The 400-day fingerprint of epeshu and tamar1374 is equal with the street view never loaded, off, on, on during the camera walk, and on under the phone class. (traces SB-15, SB-14, SB-46)
+- **SS-152** With street=0 the nine views repeat the reference calls, tris, geoms, textures and objects exactly and ANNALS.street holds no object; under the phone class street=0 equals a load without the param; at SV5 and SV9 street=1 equals street=0. (traces SB-04, SB-29, SB-46)
+- **SS-153** With street=1 every view stays within /caps/<SVn>/on for every key listed there, and a missing reading counts as over the cap. Under the phone class what the street adds to each view (its phone reading with street=1 minus its phone reading with street=0) stays, for calls and for tris, at or under the smaller of the phone class cap in /device_classes (calls_cap, tris_cap) and the view's tier allowance. (traces SB-39, SB-04, SB-46)
+- **SS-154** The STREET block names no clock or unseeded random source and no sim generator, and every line that calls makeStream carries the :st: key on that same line. A missing or doubled block fails both static checks. (traces SB-12, SB-13, SB-41)
+- **SS-155** Every instanced mesh on MAT.world or owned by the street view carries instanceColor sized to its capacity, and every slot of a street-owned instanced mesh is written up to that capacity. (traces SB-10)
+- **SS-156** Every marked line outside the STREET block is a declared hook at its declared anchor, the keydown handler, the near-plane line and the stats keys stay as they are, the filigree anchors resolve outside the block, and no street marker appears under maps-site, docs/filigree or tools/filigree-*. (traces SB-45, SB-29, SB-40)
+- **SS-157** Both seeds load and run with no console or page error, street off and on, desktop and phone; only the aborted font hosts are left out. (traces SB-23, SB-46)
+- **SS-158** Both seed parse sites are anchored, every row of /hash/table parses as written, and each of the seven #s= writers keeps street=1. (traces SB-30)
+- **SS-159** No class pops in within one virtual step, every ease ends within /fade/ms (at most 250), each tier row swaps once in and once out, the three camera paths hold the build, reuse, return, resident and per-frame budgets of both device classes, and a lost and restored drawing context brings back the same street without remaking the world. (traces SB-03, SB-05, SB-07, SB-08, SB-46)
+- **SS-160** Queue positions hash the same at 30 and 60 virtual frames a second, no drawn caravan stands closer than /traffic/s0 to the one ahead or passes its true place, opposite-bound strings never share the SV4 span, and the far, mid and near caravan tiers each swap once in and once out. (traces SB-16, SB-17, SB-18, SB-19)
+- **SS-161** Clouds repeat within a sim day, differ the next and follow the weather; the shadows row stops the shadow pass when off and reads held off for speed while degradeStep is 3 or more; the weather dial draws 1500, 1125, 750 and 375 points; the fixture tidings draw one way barrier and one muster, and nothing when not loaded. (traces SB-24, SB-26, SB-27, SB-28, SB-31)
+- **SS-162** With the roads and folk row off the caravan, caravan_near, ship, army, sheep_flock and crowd counts and their loads and carts at SV1 and SV4 are 0; with it on those views are within their caps and show folk at SV1 and caravans at SV4; the fingerprint is the reference either way. (traces SB-29, SB-15, SB-14)
+- **SS-163** Releases and start: every street run is its own polish run and cuts its own patch release; a docs-only run's changelog line starts 'docs:'; nothing street-made sits unpushed across a table-map release cut. The build begins only when the table-map build record (docs/filigree/gates/3-build.json) shows a full, unforced pass, its POLISH box is checked and no table-map stuck unit, table-map review punch or table-map data item is open; an override beginning 'strict' also needs the latest table-map review record to pass. (traces SB-44)
+- **SS-164** Out of scope: export to a virtual tabletop and party presence (no grid, scale or capture spec exists). The battle sheet is a separate owner-gated POLISH item, enabled only when the owner states its scale. (traces SB-38)
+- **SS-165** Words: new player-facing words come from the Patrinaic lexicon (reserved canon words excluded) or plain bronze-age English. Attested words a label may use: Heterban (marketplace), Khidi (bridge), Iedban (ford), Sam (cloud), Sambar (mist), Perun (rain cloud), Ietūk (gatekeeper), Khophesh (caravan, file), Lanondas (tidings), Hūzunos (onlookers). Gate, toll, caravan halt and herald stay plain English; nothing is coined; the shipped word 'cog' stays but is not spread. (traces SB-37)
+- **SS-166** Naming: each drawn street class carries one canonical source: a keyed-render class its key, a sim-read or seeded-gen class the first sim literal it reads, a tidings class its tidings class; later literals are anchors only. (traces SB-43)
+- **SS-167** Water meshes and the sky dome are never frustum-culled and are submitted at every radius; street culling never touches them, and a submitted mesh counts as drawn. (traces SB-47)
+- **SS-168** The block's digests (settledHash, queueHash) use its own 32-bit FNV-1a string digest written as 8 hex digits; the block calls no generator or seeding hash of its own (xmur3, sfc32, mulberry32) beyond its one makeStream call. (traces SB-12, SB-41)
+- **SS-169** Touch picks: with the street view on, a tap whose nearest caravan or host centre lies within the sim's 26 px and that finds two or more shown ones within 22 px offers a choice of them in the existing inspector sheet, nearest first (hook H13); one or none behaves exactly as the sim's own pick, and with the view off the pick is unchanged. Building picks keep the sim's 9 m ground radius, which is at least 22 px wherever facade detail draws. Street camera gestures are the sim's own, with a hint per pointer type, and no street function is keyboard-only. (traces SB-46)
+- **SS-170** Day terms (SB-12 as amended in part 12): day is 0 for street_quad, street_ground, facade_detail, marble_facade and ford_stones; Math.floor(W.clock.day) for crowd and cloud_deck; Math.floor(a.departDay) for caravan_near; Math.floor(t_in) for the caravan_halt dwell; the halt props read the same caravan_halt record at Math.floor(W.clock.day). a.key is route.key+'|'+Math.floor(a.departDay)+'|'+GOODS.indexOf(a.good) wherever it is written. (traces SB-12)
+- **SS-171** The committed tidings sample is docs/street/fixtures/tidings.json (SB-32 as amended in part 12): frozen, hand-set, seed epeshu, sim day 120; S4 draws shut_way and muster_day from it with no atlas edit, and an atlas-side snapshot, if one lands, is read through the contract form and blocks no slice. (traces SB-32, SB-31)
+- **SS-172** The atlas fog function blocks no slice: S4 ships with fog.source absent, draws no fog and records the gap; a later fog unit, queued after S4, makes the byte-for-byte copy once the function exists. (traces SB-25)
 
 ## Renames
 
-The ruled renames this spec follows (R10):
+Old names that stay quoted for traceability; none of the words on the left reaches player-facing text.
 
-| was | is |
-|---|---|
-| coach posts | caravan halts / waystations |
-| artillery hours, live-fire range | muster days |
-| the 1864 sheet | the old survey (Imperial / War era sheets) |
-| closures | shut ways |
-| The Tithe-Yard / The Tithe-Barn (and "harvest-tithe") | The Tribute-Yard / The Tribute-Barn ("harvest-tribute"; renamed by a table-map unit in the atlas, never by street work) |
+| was (never shown) | becomes (player-facing) | ruling |
+|---|---|---|
+| coach posts | caravan halts, waystations | R10 |
+| artillery hours, live-fire range | muster days | R10 |
+| the 1864 sheet | the old survey (Imperial and War era sheets) | R10 |
+| closures | shut ways | R10 |
+| The Tithe-Yard, The Tithe-Barn (atlas POIs; their "harvest-tithe" description too) | The Tribute-Yard, The Tribute-Barn ("harvest-tribute"), renamed by a table-map unit in the atlas, never by street code | R10 |
+| traffic signals, stoplights, traffic lights | the gates shut at the dark hour; fords and one-lane bridges crossed in turn | ST5, ST6 |
+| curfew | the gates shut at the dark hour | ST5 |
+| cars, trucks, buses, taxis | caravan strings: donkeys, carts and drovers | ST6, ST16 |
+| trains, trams, railways | none (no rail in Nīmlad) | ST16 |
+| pedestrians | folk | ST13 |
+| lane lines, zebra crossings, stop lines | ruts, kerbs and thresholds | ST16 |
+| sidewalks, asphalt, tarmac | beaten earth, paving stones, market paving | ST16 |
+| toll booths | toll halts | ST6 |
+| headlamps, neon | hearth glow at the window (shipped night glow only) | ST16 |
+| police | the gate-watch (only beside a shut way) | R12 |
+| closures feed, notices | the herald's tidings | R12 |
+| cars slider | the roads and folk row | ST7 |
 
-VOCAB_ST, the street view's extension of that list (ST16). Every label, row and line of player text uses the right-hand
-words; new words come from the Patrinaic lexicon (reserved canon words excluded) or plain bronze-age English, and minted
-names follow R9.
-
-| old term | street word |
-|---|---|
-| traffic signals, traffic lights, stoplights | the gates shut at the dark hour; one-lane bridges and fords crossed in turn; toll halts |
-| curfew | the gates shut at the dark hour |
-| cars, trucks, buses, taxis | caravans: pack donkeys, carts and drovers |
-| trains, railways, trams | caravan strings |
-| pedestrians | folk |
-| sidewalks, lane lines, zebra crossings, crosswalks, stop lines | kerbs, ruts, doorsteps and market paving |
-| toll booths | toll halts |
-| asphalt, tarmac | beaten earth, cobbles |
-| traffic (the toggle) | roads and folk |
-| police | the gate watch |
-| neon, headlights | lamps |
-| market day (named) | none: crowds are daily, with no named market day (ST13) |
-| car-following model | the queue spacing (the equilibrium gap of part 10) |
-| cog | stays in shipped prose, not spread (ST16) |
-
-Names settled at integration (the section drafts used the left-hand names):
-
-| was | is |
-|---|---|
-| `STREET.facadeCapture(b, v, gy)`, an inserted line keyed by the building record | `STREET.capture(s, b, v)`, hook H02, keyed by `b.xz` per settlement |
-| `hashWith(s)`, a helper called at all seven seed writers | `STREET.hashFor(seed)` at boot and the copy link, and the forge hook H07 for the other five |
-| quad bound `Q_TRIS` (whole-quad atomic jobs) | job bound `Q_JOB` (sliced builds) |
-| "thresholds" (in `/surface`) | doorsteps |
-| twelve hook lines H01 to H12 | thirteen, H01 to H13, the pick hook inserted as H06 |
+Code names changed while the parts were joined (no player text): `STREET.noteVariant(b, v)` became `STREET.capture(s, b, v)`; the writer helper `hashWith(s)` became `STREET.hashFor(seed)` with the forge hook H06.
 
 ## Provenance
 
-- **The source post.** It stays the owner's paraphrase: x.com was blocked, so its author, date, link and figures are
-  unread.
-- **Best candidate repository (medium confidence).** `github.com/jeantimex/tokyo`, "Procedural-Tokyo", a three.js driving
-  game. It compiles Project PLATEAU CityGML (including `tran`), GSI DEM tiles and OpenStreetMap roads and rail (OSM,
-  ODbL), plus Poly Haven CC0 textures; it streams 256 m tiles meshed in Web Workers; it has facades by use, lane lines,
-  zebra crossings and stop lines, cycling signals and cars that follow ramps; its settings panel holds clouds and a cars
-  slider. The README names BoundlessNYC as the tile pattern's origin. `tanuu5/tokyo-auto-drive` is a lookalike (a
-  single-file r128 drive demo with none of those data sources), not the post.
-- **Research sources behind the street rules** (research only, not the post's data): 3DTilesRendererJS (screen-space
-  error refinement, job queues, the LRU, the 250 ms fade ceiling; part 3 and the 3D Tiles refine idiom of part 1);
-  movsim traffic-simulation-de `js/models.js` (`IDM.prototype.calcAccDet`, the intelligent driver model whose equilibrium
-  gap sets the queue spacing of part 10; its noisy `calcAcc` is the forbidden name of part 20); Foundry VTT's FXMaster
-  (the weather-density dial and its roof masks, part 14); Watabou's town generator; npm three@0.128.0, byte-identical to
-  the vendored r128. Instanced pools stand where BatchedMesh would in later three.js releases, which r128 lacks.
-- **Bronze-age colour.** Old Assyrian caravans and the Kanesh kārum are real-world colour, not Nīmlad canon.
-- **Canon.** The campaign wiki, the Epēshu city chart and the Patrinaic lexicon (`lexicon/patrinaic.json`).
-- **Pipeline.** Street bible (sha256 `1c2cde6e...befc9`, 2026-12-27) from research files q01 to q15; ten section drafts
-  (`docs/street/spec/s01` to `s10`, 2026-12-27) merged here on 2026-12-27; rule ids renumbered in section order
-  (s01-01 is SS-01, s10-16 is SS-167); SS-168 to SS-171 were appended on 2026-12-27 to settle four contradictions
-  (the T0 row, level-independent street draws, the digest hash, the tablet class). The measuring tool is `tools/street-probe.js`; `index.html` is at sha
-  `46046ef0`.
+Date 2026-12-30. Names of the source post, its repository and its data sources appear only in this section; the post itself stays the owner's paraphrase.
 
-### Conflicts resolved at integration
+- Best candidate for the post's project: github.com/jeantimex/tokyo ("Procedural-Tokyo", a three.js driving game), medium
+  confidence. It compiles PLATEAU CityGML, the GSI DEM and OpenStreetMap roads and rail into binary 256 m tiles streamed
+  around the camera and meshed in Web Workers. This spec borrows only ideas: radius tiers, screen-space error refinement,
+  a per-frame build queue with an LRU (as in 3DTilesRendererJS), a cloud deck with ground shadows, a traffic density
+  dial (as the roads and folk and weather rows), and a queue gap from movsim's intelligent driver model. FXMaster for
+  Foundry VTT and Watabou's city generator were compared for tabletop export, which stays out of scope (ST10).
+  BatchedMesh is not used (three.js r128 has none); merged meshes and InstancedMesh pools stand in.
+- Inputs: the street bible (sha256 above), the ten part drafts of 2026-12-30 (`docs/street/spec/s01` to `s10`, .md and
+  .json), `docs/street/gates/views.json`, `docs/street/gates/baseline.json`, `docs/street/fixtures/tidings.json`, and
+  `index.html` sha256 1da69cd70155e3d26c1e610f17586b699fe4467d2520c516c5faa1d53c8a765e.
 
-Each was settled in favour of the bible, the rulings and the determinism rule.
+### Carried from the part drafts
 
-1. **Capture hook.** One draft inserted `STREET.facadeCapture(b, v, gy)` below the base line, keyed by the building
-   record; another replaced the variant pick with `STREET.capture(s, b, v)` keyed by `b.xz`. The replacing hook (H02) is
-   kept: `b.xz` is the bible's stable id (record order and identity are not stable), and the base height is recomputed by
-   the pure `buildingGroundY`.
-2. **Picking a hidden caravan.** One draft kept a queued-out caravan pickable at its route start; another made every
-   street-hidden mesh unpickable through a scale check the pick loop does not make. Resolved by one added hook line (H06,
-   `STREET.unpicked(a)` in the pick loop's clip check), inert with the street view off; the hook count is thirteen, within
-   the cap of 16, and ST-K05 expects `OK 13`. The section drafts measured the fingerprint with twelve hooks; H06 runs
-   only in the pick path, and all thirteen static checks print OK on a throwaway copy of `index.html` with the thirteen
-   hooks and a block skeleton applied.
-3. **Cloud shadows on the world material.** The sky draft wraps `MAT.world` and `MAT.road`; the determinism draft said
-   `MAT.world` never gets a uniform or `onBeforeCompile`. The cloud-shadow term is allowed as write 8 of part 20 (chained,
-   own program cache key, zero when the deck is not drawn); a fade uniform or discard on `MAT.world` stays forbidden.
-4. **Ease lengths.** The sky draft eased the deck over 0.25 s with a 0.25 s crossover, and the caravan draft allowed up to
-   250 ms; all are unified to `/fade/ms` = 250 ms, the R6 ceiling, the crossover as 125 ms out and 125 ms in.
-5. **Presence thresholds.** Plain "R < 150" and "R < 700" in the facade, prop, sky and layer drafts are replaced by the
-   hysteresis rows (T1 in 150 / out 172, T2 in 700 / out 805), as the tier draft and SB-02 require.
-6. **One quadtree.** The tier draft's street quadtree, the stream draft's 8000-triangle atomic quad jobs and the facade
-   draft's 140.625 m detail pieces of up to 90000 triangles are one structure: the detail piece is the T1 level of the
-   quadtree, every build is sliced into jobs of at most 8000 triangles, and a piece attaches when its last job ends. The
-   drafts left the content of a drawn ground quad undefined; the trodden band is set here as `street_quad`'s own ink
-   (keyed `st:street_quad:quad.id:0` on the T2 ancestor), and the T0 level is set as finer sampling of its parent's content,
-   the T0-only elements drawn in each piece's fine mesh under the T0 row.
-7. **Admission.** The stream draft bounded leaves at half the calls and half the triangles at 8000 a leaf; the facade
-   draft allowed 21 pieces in the disc and 200000 drawn triangles. One bound now holds: ground quads and pieces together
-   at most `floor(calls_budget/2)`, drawn triangles at most `floor(2*tris_budget/3)`, nearest the focus first; the
-   resident cap is the lower of the class figure and the view tier's caps figure.
-8. **Pools.** The stream draft's per-quad slot ranges give way to the prop draft's world-wide pools refilled
-   nearest-first from owner records.
-9. **Halt record.** The prop draft put the fitting counts first in the halt stream; the caravan draft drew the dwell
-   (u0, u1) first and keyed it on the arrival day. One record per whole sim day now draws u0, u1, the counts, then the
-   per-fitting draws; a dwell reads its arrival day's record and today's fittings read today's. Waystations for unwalled
-   destinations and the 12 m merge of halt sites come from the bible's `caravan_halt` label ("caravan halts, waystations
-   and toll halts").
-10. **Gate lamps.** Two per gate (prop draft) against three (gate draft): three, since the lamp flicker numbers gates and
-    the watch stands by the way; the watch is drawn from the folk pool.
-11. **Tidings draws.** The tidings draft drew cosmetic choices from a stream with day `start_ab`; the prop draft and the
-    bible (class state "notice", no key) draw nothing for shut ways and muster days. They draw nothing; the banner count
-    follows the settlement's size.
-12. **Trip key.** Joined with `|` in the caravan draft and with `,` in the determinism draft and the bible's id table:
-    `,`.
-13. **Hash writers and rows.** The hash draft rewrote all seven writers through one helper; the hook lines rewrite two
-    in place and restore params for five through the forge hook, which keeps the hook count bounded. The rows were to be
-    built at boot (layers draft) or lazily only with the street view on (block draft); they are built on the first frame
-    with a ready scene whatever the street state, since the master row is how the view is turned on, while GPU resources
-    stay lazy.
-14. **Queue digest rounding.** Six decimals (caravan draft) against 1 cm (page-interface draft): 1 cm.
-15. **Crowd key.** "settlement id" (prop draft) is the bible's `s.idx`.
-16. **The fog helper.** `mulberry32` is forbidden in the block while the fog copy is absent; ST11 requires the copy with
-    its helpers byte for byte, so the change that adds the copy lifts that ban for the copied span only.
-17. **Owner data the spec settles.** The marble palette, the temple site and the queue constants are set by this spec and
-    carried as owner-glance data items in part 26; the SV2 dark-hour time is recorded as open and the frozen view is not
-    changed.
+These notes describe the drafts as written, before the joining amendments listed after them (the skeleton and hook count verified here were later amended; see the verification below).
+
+- The queue's gap is the equilibrium of the intelligent driver model as written in movsim traffic-simulation-de
+  `js/models.js` (`IDM.prototype.calcAccDet`); `IDM.calcAcc` adds unseeded noise and is not used (q03-c11, q03-c13).
+  The constants s0, T, v0 and the nominal pace are presentation choices, not sourced (q03-c17); loaded working donkeys
+  walk 0.42 to 0.55 m/s, so v0 1.2 m/s is a free-walk ceiling (q03-c16).
+- Hand-rolled hysteresis follows the sim's own settlement hi/lo band; three.js r128 `LOD.addLevel` takes no hysteresis
+  (q14-c16 to q14-c18).
+- Evidence read: street research q02 (clocks, the dark hour), q03 (caravans and queues), q05 (gates, bridges, routes),
+  q14 (instancing, culling, dither, hysteresis), and the street bible of 2026-12-30.
+- Bible rules and sections as listed at the top; research claims behind them: q02-c01, q02-c03 to q02-c07, q02-c15,
+  q03-c02, q03-c05, q03-c21, q05-c04, q06-c08, q06-c12 to q06-c14, q06-c24, q08-c07, q08-c08, q08-c10 to q08-c20,
+  q10-c14, q11-c21, q13-c15 to q13-c17, f11-c01, f11-c03 to f11-c07, q04-c22.
+- Verified on 2026-12-30 on a throwaway copy of `index.html` (sha `1da69cd7...`) with the twelve hook lines applied and
+  the skeleton block above: thirteen static checks printed OK (ST-K06 and ST-K07 against the unmodified file, ST-K12
+  needs git and was not run there), and planted faults (an unseeded call, a `W` write, a `W.agents` sort, a
+  `departDay` write, a second stream, a second `ST.t` write, a stray edit outside the block, a tag inside the block)
+  were each refused. The street instrument's `simDays(400)` fingerprint gave `b705111e...0828` (epeshu, street view
+  never asked for and wanted on) and `4bf38ca4...17e2` (tamar1374), equal to the frozen street-off values, with
+  `ANNALS.street` absent while never asked for and no console errors. In a browser the seven hash cases, a hash change
+  adding `street=1`, `ANNALS.seed('tamar1374')` from `#s=epeshu&street=1` (leaving `#s=tamar1374&street=1`) and a pin
+  of 2 held through that forge behaved as section 3 states.
+- The keydown digest is the frozen street-off record's `keydown_sha`.
+
+### Conflicts resolved while joining the parts (bible, rulings and the determinism rule win)
+
+1. Variant capture: one capture call, `STREET.capture(s, b, v)` (hook H02), storing `{t, tier, ry, sc, v}` under `b.xz` in a per-settlement map, replaces the per-record WeakMap call of the facade part; hook H01 starts a fresh map per rebuild.
+2. Seed writers: the helper that rewrote all seven writer lines is replaced by the hook design of part 9 (H03 and H12 rewritten through `hashFor`, the other five restored by the forge hook H06), since three writers share one identical line.
+3. Picks: the layers part's claim that the pick loop skips agents at scale 0 was dropped (the sim's pick does not); a hidden mesh stays pickable where it stands. The phone criterion for a choice among close picks is met by a new hook H13 instead of a recorded gap, bringing the hooks to thirteen and the hook census check to `OK 13`.
+4. Day terms: `caravan_halt` uses the arrival clock day `Math.floor(t_in)`, `caravan_near` the departure clock day `Math.floor(a.departDay)` (stable through an ambush), `crowd` and `cloud_deck` the current `Math.floor(W.clock.day)`; a halt's dwell and props share one record per (route, day) key (draws 1 and 2 dwell, 3 to 8 unused, props after), so the block keeps its single stream call.
+5. Ids: `route.key` is the sim's own `W.routes` key `i+'>'+j` (source first), not the smaller index first; the crowd key is `st:crowd:s.idx:day` as the bible writes it; `a.key` keeps the goods index form.
+6. Gate lamps: two a gate (one on each pier), matching the pool table; at most 192 triangles a gate instead of 160 with three lamps.
+7. Fade material: the facade part's solid mesh on `MAT.world` conflicted with the fade part's own-material dither; every quad mesh and pool draws on its own instance of the street fade material.
+8. Cloud shadows against the material ban: the cloud-shadow wrapper on `MAT.world` and `MAT.road` (a must of the bible) is kept as the one permitted change; the determinism part's ban was narrowed to no fade uniform and no dither, and the wrapper added to its writes list.
+9. Eases: the cloud deck eases over the street fade (200 ms) and a day crossover takes 0.1 s out and 0.1 s in, inside the 250 ms ruling and equal to `/fade/ms`.
+10. Bands: the weather row and the tidings props follow the T2 presence pair (in below 700, out above 840), not a bare R < 700; the weather default drops one step at `degradeStep >= 2` and a player's step is kept (the sky part's rule), replacing the layers part's minimum with a device cap.
+11. Caps: built_tris_per_frame is the enforced per-frame cap 24000 (not the 300000 or 200000 outer bound) and resident_tris the binding 480000 (T0, T1) or 400000 (T2) instead of 600000; calls_cap and tris_cap mean what the street adds over the same view's street-off reading on the same class, so the phone caps check compares on minus off with the smaller of the class cap and the tier allowance.
+12. Stats keys: `ANNALS.street.stats()` reports `jobs`, `built_tris` and `resident_tris`; the measuring tool turns the per-tick maxima into the cap keys.
+13. Debug handle: `ANNALS.street` is assigned on the first ask (the determinism part), not whenever the block is present; `on` is a read-only getter; `set(a, b)` moves the master row when `b` is undefined and returns `stats()`; `parseHash` returns exactly `{seed, goto, street}` with `goto` decoded; `pinDegrade` returns `ANNALS.device()`.
+14. Digests: `settledHash` and `queueHash` use the block's own FNV-1a digest, because the static check bans any call of `xmur3`, `sfc32` or `mulberry32` inside the block; `queueHash` rounds d_vis to 0.01 m and includes the shown flag, as the caps part states.
+15. Static check commands: `.test(` became `.exec(` (same truth value) and ST-K05 expects `OK 13`; the measuring tool gains the `--check` flag in `/probe/flags_added`.
+16. Fog: absent this run (no atlas fog function yet); `mulberry32` stays forbidden in the block until the byte-identical copy lands.
+17. Rules added for bible rules no part traced: releases and start (SB-44), the out-of-scope tabletop export (SB-38), lexicon words (SB-37), naming sources (SB-43), always-submitted classes (SB-47), the block's digests (SB-12, SB-41) and touch picks (SB-46).
+
+### Verification of this document (2026-12-30)
+
+- On a throwaway copy of `index.html` with the part-9 skeleton block and the thirteen hook lines applied, the static checks printed: ST-K01 OK; ST-K02 OK; ST-K03 OK; ST-K04 OK; ST-K05 OK 13; ST-K06 OK; ST-K07 OK; ST-K08 OK; ST-K09 OK; ST-K10 OK; ST-K11 OK 3; ST-K12 skipped (git status); ST-K13 OK 1468; ST-K14 OK; street.static_clock 0; street.static_rng 0. ST-K06 and ST-K07 ran against the unmodified file in place of the git base.
+- Planted faults were refused: unseeded call (ST-K02) printed "FAIL block names Math.random"; own generator (ST-K03) printed "FAIL own generator"; W write (ST-K04) printed "FAIL write: W.clock.day ="; second ST.t write (ST-K14) printed "FAIL ST.t writes: ST.t += dt | ST.t = 0"; edit outside (ST-K06) printed "FAIL change outside the block and hooks".
+- The skeleton, run under stubs, parsed the nine `/hash/table` rows to the expected `{seed, goto, street}`, kept `street=1&notices=u` through a forge from `#s=x`, and `pinDegrade(2)` forced rung 2.
+- Every code citation literal was found in `index.html`; every inserted hook anchor occurs on exactly one line; every replaced line occurs once as a whole line.
