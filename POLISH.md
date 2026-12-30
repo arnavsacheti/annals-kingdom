@@ -1473,6 +1473,10 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   prefix outside rows 1-7), are in docs/street/attempts/; the passing street bible was kept. Before the next run,
   settle those naming-card rules in the synthesis inputs, then re-run Street 1 (`resume:true`) and Street 2. Not
   on the critical path: Street 3 also waits for the filigree hold.
+  Naming rules settled 2026-12-30 (central): rules NR-1 to NR-11 in the `naming` block of `docs/street/todo-inputs.json`
+  (the Street 1 integrator carries them verbatim as "## Naming rules (settled input)"); they follow the kept bible and
+  drop the tested-word map. The filigree density bible has moved again, so the next Street 1 re-synthesises in full;
+  run `street-1-research` with `{date}` only, then `street-2-plan`, outside any anchor build.
 - [ ] **Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)** — build
   `street-spec.json`'s units slice by slice (S0 instrument: the STREET block, the `ANNALS.street`
   hook, the default-off row and `street=1`, the probe extension, the seed-parser fix; S1 streaming:
