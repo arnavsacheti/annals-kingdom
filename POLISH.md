@@ -1188,9 +1188,9 @@ Agents never run git.
 - [ ] **Anchor later · Shengo's sea and old place links** — raised by the Anchor 3c review 2026-12-30.
   (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
   `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
-  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit: `#place=` links
-  to the five old spellings and Ūmak-nūs-Ion no longer resolve (maps-site/index.html hash handler has no alias
-  table; `docs/roads/census.json` `renames` could feed one). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
+  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit, by design: `#place=`
+  links to the five old spellings and Ūmak-nūs-Ion land on the plain chart (`docs/roads/plan.md` §1 rules out a served
+  alias table; Z1 scores it and tells the owner). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
   lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
   Gates nothing.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
