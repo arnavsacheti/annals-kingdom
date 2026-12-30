@@ -1116,7 +1116,7 @@ Agents never run git.
 - [ ] **Sim ↔ atlas continuity** — matching deep-link vocabulary both ways
   (sim `#goto=` ↔ atlas `#chart=`), so cross-links can land on the same place.
 
-- [ ] **Census second pass — orphan ○ dots & unmarkered towns** — the snapping lab
+- [x] **Census second pass — orphan ○ dots & unmarkered towns** — the snapping lab
   exposed ~28 strong unclaimed ring-dots incl. printed towns with no marker at all
   (Parli, Mūmakon, Ilongazoro, Ūgdon, Kroton, Tōron; Tasta and Nhandar visible bare
   by Gizalīs) and one marker whose label is unfindable at its coords (Pish — likely a
@@ -1140,6 +1140,16 @@ Agents never run git.
     and Drāmūz (−0.45, +0.26), so C2 no longer stops on them; the ○ point stays (−1, 0), equal to roads-check's.
     The ◉ question above is not census data work: it is deferred to "Census later · ◉ majors reveal a tier
     before lesser towns" (directly below Anchor 9r, owner-gated).
+  - Done 2026-12-30 (C1+C2, c2fde33; C3 central): `tools/census-rows.js --write` added the 18 printed towns (minor) and
+    16 markers for anchors that had none, and made Drāmūz a major city: 165 Settlements markers, gazetteer 176 → 194,
+    16 ◉ each claimed. convention_source: per-axis median of (marker − ring) over 106 matched single-ring rows of
+    `docs/roads/census.json` with a marker within 3 px; convention_offset (−1, 0), equal to roads-check's
+    convention_point; ◉ point (0, +2); Anchor 3's own markers read Paga (−0.04, −0.03) and Drāmūz (−0.45, +0.26)
+    from their glyph points. AN4 note: the five a3c-owned rows (Ītor Hāspira, Ishin, Pomos, Paril, Pish) keep their
+    markers until "Anchor 3c · The census rows" moves them, and the five renames and the Ūmak-nūs-Ion deletion wait
+    for it too. Checked by `roads-check --census --phase census` (pass), `--census-resolve` (16/16, 0 page errors),
+    plan-shas (unexpected_changed 0), the census-set (unchanged) and `docs/roads/accept/C2-mobile.json` on all five
+    profiles. The ◉ reveal-tier question stays with "Census later · ◉ majors reveal a tier before lesser towns".
 - [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
   (files += `maps-site/data/city-traits.json`): Shengo, the five trace records (Pomos, Ishin, Pish, Ītor Hāspira,
   Paril; Ūmak-nūs-Ion is deleted, not moved) and any anchor whose marker the census added or moved, onto their
