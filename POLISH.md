@@ -830,7 +830,7 @@ Agents never run git.
   exit 0 on the checking tree.
   Done 2026-12-28 on the tree after e1eb72d (R3, R5 and R6 already on it): `node tools/roads-check.js
   --census-table`, `tools/trace-roads.py all --check` and `node tools/roads-to-ways.js --self-test` exit 0.
-- [ ] **Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)**
+- [x] **Anchor 3 · Rings, not labels (anchor data; closes filigree R21: Hordon/Maeges anchor, Drāmūz marker)**
   — `tools/anchor-rings.js` moves the verdict-"move" anchors onto their printed rings at the
   measured per-glyph convention point: Summarch with every exact twin (factions seat, party rows,
   route waypoint; its literal in `maps-site/index.html`), Hordon onto its own ◉ off Maeges' dot,
@@ -845,6 +845,13 @@ Agents never run git.
   AN4, AN5, AN7 overrides read first; before "Living · the sheet-wide sea mask (tool)";
   docs/roads/census.json, maps-site/data/traced-roads.json and tools/roads-to-ways.js landed (Traced road network R3, R5, R6)
   (held in code by the Roads 0 and Roads 1 lines).
+  Done 2026-12-29 (anchor-build wf_18ad5bd6-856, A3-U1 passed on attempt 5): 37 anchors moved to their ring
+  convention points, Summarch and its twins on (542,50.01), Hordon on its own ◉, Drāmūz marker (1335,1735);
+  523/58 count 0; mobile identity green. The aliases/exceptions record bytes were copied from the reference
+  patch (T1 for those two files is copied, not verified). Central notes for later items: Anchor 6's gate must
+  also show each trio row left its baseline (an unmoved trio passes `--check --include trio`, units.json
+  bullets 16-17); `tools/build-gazetteer.js` keys Mīth's etymology on 'mith mirdanak', so the 3c rename needs it
+  re-keyed in the same unit.
 - [ ] **Anchor 4 · The two DM charts registered: one record, every reader** — one per-city placement
   record (`maps-site/data/city-registration.json`, by `tools/anchor-register.js` from the pick and
   the centrally written `epeshu-fit-at-pick.json`; fetched at boot in the existing data
@@ -1156,6 +1163,9 @@ Agents never run git.
   mobile identity with only the gazetteer rows and the AN32 data-unit byte leaves declared (the 18
   `city-anchors.json` rows and the five spellings among them); `ref_stale` step recorded. **Prerequisites**
   "Census second pass — orphan ○ dots & unmarkered towns" and Anchor 3.
+- [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
+  (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
+  term in its registration record.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
@@ -1213,9 +1223,9 @@ Agents never run git.
   cell 73.8 px N), and from 139 m on a flat shelf the shelf edge hides it at map and sim scale; the town chart draws
   no water at distPx > 25. Evidence in docs/research/sus-gimilin.owner.json (aldorus_sea_note). The sheet spec's §16
   'Known faults' and bible B-32 still call it a contradiction: fold that wording into the next spec/bible amendment.
-- [ ] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
+- [x] **Filigree data — Drāmūz marker 35 px off its anchor** — the Drāmūz marker sits 35 atlas px from its
   anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
-- [ ] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
+- [x] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
   not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [ ] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
   prominence 1.4 m, while the wiki calls these Leponnia's greatest mountains, and minor-regions.geojson spells

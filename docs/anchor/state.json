@@ -232,6 +232,45 @@
         "atlas_fn_sha": "unchanged",
         "cityCanvasSha": "unchanged"
       }
+    },
+    "A3-U1": {
+      "status": "passed",
+      "item": "Anchor 3",
+      "date": "2026-12-29",
+      "attempts": 5,
+      "why": "",
+      "failing": [],
+      "captures": {
+        "anchor": "docs/anchor/captures/A3-U1.anchor.json",
+        "anchor_before": "docs/anchor/captures/A3-U1-before.anchor.json",
+        "mobile": "docs/anchor/captures/A3-U1.json",
+        "mobile_before": "docs/anchor/captures/A3-U1-before.json",
+        "anchor_sha256": "6681fceb5e776e86b81100c93afa5ed0be8c59d0065ba2d9dd0c7ac6f83addc7",
+        "mobile_sha256": "d731a276ae424fe426421b2793f03bb6b43a45319804f1e0beb7b1ec8a234d78",
+        "tools_sha256": "13a382037bb8308188548594a9a64a719b88e468dd0d44220076a6fac17748f6"
+      },
+      "files_sha": {
+        "docs/anchor/data/aliases.json": "dbbf26a212d26eaf39d1a87de0f513e6d7efe8fe578fad681d0f1f2a407c29b3",
+        "docs/anchor/data/exceptions.json": "308029eb8ee9e59f3d7839d69bb465184b545413048dbc3c2977799c468167b2",
+        "docs/anchor/measure/deferred.json": "eb6afac1b3738b1cab8e42d2e454da559947163fa6c29649c8d8300826587c42",
+        "maps-site/data/city-anchors.json": "e58340a1c74c1c99ab35bfffc45eea4e36ac2a60c87f24be917cbab418bb7009",
+        "maps-site/data/factions.json": "d682560c2503132609077decd5c548611a2a6fa0896160d7657e91460021100a",
+        "maps-site/data/gazetteer.json": "e1317f674a5b1170ee6de88cf428869bb9ac0c308c151cd40cd724a767a4bef3",
+        "maps-site/data/maps_markers.json": "7445f5d440ffb19b08eaaa15ded2531dda8ae987a044b9682f142d5da063479b",
+        "maps-site/data/offline-manifest.json": "6940592f5b59228a078992bc4316e69eebbc43332f93ce23709c75b84a6935da",
+        "maps-site/data/party-route.json": "9685d14c3ef6a6af0fd3b3ec3db6a05653fa5c28171720f16fbfaeccef3079c7",
+        "maps-site/data/party.json": "093fabbc0488d6b8c9078e9f9ae131e0092db34ce9c74ffcea42a3125b71efd9",
+        "maps-site/index.html": "768e85b95b101fed902eb393db580eee00dec21234b80bfd6df7fb6cd466dd1a",
+        "tools/anchor-rings.js": "f8c9f640a45c001a5ed47f97dc7c2b5016d7f93834d9b1eecd55aa6f696f6cf5"
+      },
+      "rulings_overrides": {
+        "AN4": "As stated (per glyph, measured by Anchor 1b: an anchor moves to ring −(1,1) for ○ and to the ring centre for ◉), with two central clarifications (2026-12-29, from the Anchor 3 reference draft). (1) `sea` fields: Anchor 3 leaves every stored `sea` unchanged. Of the 37 anchors it moves, 36 store `sea: null` (the atlas derives a harbour's side from the water mask at the anchor, maps-site/index.html traitsFor and the city canvas), and the one non-null row, Lepon the Old, is shadowed by its maps-site/data/city-traits.json row; no offline sea rule exists, so there is nothing to re-measure. Anchors 3c and 6 follow the same rule; if one of their moved rows stores a non-null `sea` that no city-traits row shadows, the central session rules on it before that unit's expected output. (2) Settlements marker points are per glyph too: a marker sits at ring + (−1, 0) for ○ (median over 101 matched rings) and at ring + (0, +2) for ◉ (15 of 15 within 0.11 px), in whole px, residuals scored per axis (≤ 0.5 px each). Drāmūz's marker goes to (1335,1735) on its ◉ (anchor kept), Paga's to (2073,809) on its ○. Roads C1's convention_vs_a3_markers compares each Anchor 3 marker against its own glyph's point (Drāmūz against the ◉ point), not the ○ census point. (3) The table's measured points supersede the plan's approximate figures: Hordon goes to its ring centre (1124.06,1688.02), not (1124,1690), which is its marker point; Summarch translates by (+19,−7.99) to its ring centre (542,50.01), not the dossier's (+18.75,−8.25).",
+        "AN5": "As stated, except Ūmak-nūs-Ion: deleted, not kept off-dot (owner answer umak_nus_ion of 2026-12-27, \"Delete it\", docs/research/roads-and-census.owner.json: a duplicate on Iimak-nūs-Ion's lettering). Anchor 3c deletes both Ūmak-nūs-Ion records (its maps_markers.json marker and its city-anchors.json anchor, so its card and plan go with them; docs/roads/census.json removals); no docs/anchor/data/exceptions.json keep row is written for it, and the census group lists it as a removal, never as an exception. Iimak-nūs-Ion stays and keeps r010. Penthelon, Kolens and Sjefenhold stay kept off-dot with written reasons."
+      },
+      "pins": {
+        "atlas_fn_sha": "unchanged",
+        "cityCanvasSha": "unchanged"
+      }
     }
   },
   "items": {
@@ -276,8 +315,20 @@
         "AN5": "As stated, except Ūmak-nūs-Ion: deleted, not kept off-dot (owner answer umak_nus_ion of 2026-12-27, \"Delete it\", docs/research/roads-and-census.owner.json: a duplicate on Iimak-nūs-Ion's lettering). Anchor 3c deletes both Ūmak-nūs-Ion records (its maps_markers.json marker and its city-anchors.json anchor, so its card and plan go with them; docs/roads/census.json removals); no docs/anchor/data/exceptions.json keep row is written for it, and the census group lists it as a removal, never as an exception. Iimak-nūs-Ion stays and keeps r010. Penthelon, Kolens and Sjefenhold stay kept off-dot with written reasons."
       },
       "seq": 4
+    },
+    "Anchor 3": {
+      "status": "passed",
+      "date": "2026-12-29",
+      "units": [
+        "A3-U1"
+      ],
+      "rulings_overrides": {
+        "AN4": "As stated (per glyph, measured by Anchor 1b: an anchor moves to ring −(1,1) for ○ and to the ring centre for ◉), with two central clarifications (2026-12-29, from the Anchor 3 reference draft). (1) `sea` fields: Anchor 3 leaves every stored `sea` unchanged. Of the 37 anchors it moves, 36 store `sea: null` (the atlas derives a harbour's side from the water mask at the anchor, maps-site/index.html traitsFor and the city canvas), and the one non-null row, Lepon the Old, is shadowed by its maps-site/data/city-traits.json row; no offline sea rule exists, so there is nothing to re-measure. Anchors 3c and 6 follow the same rule; if one of their moved rows stores a non-null `sea` that no city-traits row shadows, the central session rules on it before that unit's expected output. (2) Settlements marker points are per glyph too: a marker sits at ring + (−1, 0) for ○ (median over 101 matched rings) and at ring + (0, +2) for ◉ (15 of 15 within 0.11 px), in whole px, residuals scored per axis (≤ 0.5 px each). Drāmūz's marker goes to (1335,1735) on its ◉ (anchor kept), Paga's to (2073,809) on its ○. Roads C1's convention_vs_a3_markers compares each Anchor 3 marker against its own glyph's point (Drāmūz against the ◉ point), not the ○ census point. (3) The table's measured points supersede the plan's approximate figures: Hordon goes to its ring centre (1124.06,1688.02), not (1124,1690), which is its marker point; Summarch translates by (+19,−7.99) to its ring centre (542,50.01), not the dossier's (+18.75,−8.25).",
+        "AN5": "As stated, except Ūmak-nūs-Ion: deleted, not kept off-dot (owner answer umak_nus_ion of 2026-12-27, \"Delete it\", docs/research/roads-and-census.owner.json: a duplicate on Iimak-nūs-Ion's lettering). Anchor 3c deletes both Ūmak-nūs-Ion records (its maps_markers.json marker and its city-anchors.json anchor, so its card and plan go with them; docs/roads/census.json removals); no docs/anchor/data/exceptions.json keep row is written for it, and the census group lists it as a removal, never as an exception. Iimak-nūs-Ion stays and keeps r010. Penthelon, Kolens and Sjefenhold stay kept off-dot with written reasons."
+      },
+      "seq": 5
     }
   },
-  "seq": 4,
+  "seq": 5,
   "anchor4_window": "A"
 }
