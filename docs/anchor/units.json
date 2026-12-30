@@ -837,6 +837,7 @@
             "reg.epeshu.print_to_art_rms <= [sweep at s] + 0.10 (atlas px); measured by node tools/anchor-measure.js --probe P4",
             "reg.consumer_spread = 0 (atlas px across overlay, wash, 19+9 POI halos, worldPOICoord, cityMaxZ, capAt, fly dest); measured by node tools/anchor-measure.js --probe consumers",
             "reg.halo_to_badge <= 0.5 (screen px at z9); measured by node tools/anchor-measure.js --probe consumers",
+            "contract: both POI layers (buildWorldPOIs and buildPOILayer) size their divIcon to the 26-px border-box .poi-mk, iconSize [26,26] and iconAnchor [13,13], and move their tooltip offset to [0,-13] so its gap to the ring is unchanged; the faction badge's 22-px icon is not a POI and stays (finding shift:poi-halo-2px-offset; central ruling 2026-12-30)",
             "seam.band1_visible <= [sheet after-clip band 1 at s and chosen DP] * 1.10 + 0.5 (atlas px2 (today 666.5 at the box)); measured by node tools/anchor-measure.js --probe P13",
             "seam.band2_visible <= [sheet after-clip band 2 at s and chosen DP] * 1.10 + 0.5 (atlas px2); measured by node tools/anchor-measure.js --probe P13",
             "clip.polygon_vs_record_screen <= 1 (screen px at rest and every rAF of flyTo, pinch, descend('Epēshu')); measured by node tools/anchor-measure.js --probe P14",

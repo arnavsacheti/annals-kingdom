@@ -1,5 +1,18 @@
 --- a/maps-site/index.html
 +++ b/maps-site/index.html
+@@ -2336,10 +2336,10 @@
+   function buildPOILayer(canon,pois,cpx){
+     var g=L.layerGroup();
+     pois.forEach(function(p){
+-      var icon=L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
++      var icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],
+         html:'<div class="poi-mk">'+p.n+'</div>'});
+       var mk=L.marker(cpx(p.x,p.y),{icon:icon,title:p.name,riseOnHover:true});
+-      mk.bindTooltip(esc(p.name),{direction:'top',offset:[0,-11],className:'mk-tip',opacity:1});
++      mk.bindTooltip(esc(p.name),{direction:'top',offset:[0,-13],className:'mk-tip',opacity:1});
+       mk.on('click',function(){openPOI(canon,p);});
+       p._pmk=mk; g.addLayer(mk);
+     });
 @@ -2476,7 +2476,8 @@
    // data/city-traits.json (traits) or add a real chart + call registerCityOverlay — no
    // code changes needed here.
@@ -38,6 +51,20 @@
    // capAt: the deepest zoom a place allows; Z_OPEN_MAX outside every catchment, the city's own inside one.
    // An unplanned city is capped as the plan it will get (GEN_SIZE square); capAt never generates.
    function capAt(x,y){
+@@ -2596,11 +2599,11 @@
+     var box=cityBox(a,reg.w,reg.h),pr=reg.poiRef||{w:reg.w,h:reg.h},g=L.layerGroup();
+     reg.pois.forEach(function(p){
+       var ll=px(box.x0+(p.x/pr.w)*box.fw, box.y0+(p.y/pr.h)*box.fh);
+-      var icon=L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],
++      var icon=L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,13],
+         html:'<div class="poi-mk">'+p.n+'</div>'});
+       var mk=L.marker(ll,{icon:icon,title:p.name,pane:'pCityPOI',riseOnHover:true});
+       mk.bindTooltip(esc(p.name)+provStar(p.prov),
+-        {direction:'top',offset:[0,-11],className:'mk-tip',opacity:1});
++        {direction:'top',offset:[0,-13],className:'mk-tip',opacity:1});
+       mk.on('click',function(){openWorldPOI(name,p);});
+       p._wmk=mk; g.addLayer(mk);
+     });
 @@ -2649,6 +2652,22 @@
      wo.setOpacity(overlayOpacity(map.getZoom()));
      return wo;
