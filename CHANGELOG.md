@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.12] — 2026-12-30
+- Eighteen more towns on the atlas (census second pass). Every town the printed atlas
+  draws with a ring but the atlas left unmarked now has a marker on its ring: Ernbury,
+  Ūgdon, Herītor, Mūmakon, Tōron, Hauk, Tolēmi, Therel, Nīs, Rhelbe, Guzhub, Tasta,
+  Nhandar, Hemer, Krot, Auloron, Mānūs and Rābamīth. Sixteen towns that could be flown to
+  but had no marker of their own (among them Sokundo, Kanae, Aldorūs and Rēketis) now have
+  one, and each opens its town's card. Drāmūz is marked as a major city, the sixteenth.
+  The search index grows from 176 to 194 places.
+- New tool `tools/census-rows.js` (`--plan`, `--write`, `--self-test`) writes those rows
+  from the traced census.
+
 ## [0.12.0-alpha.11] — 2026-12-30
 - The two DM city charts are registered on the atlas (Anchor 4). Epēshu's painted chart
   now sits on its printed double ring at 0.60 of its old size, fitted to the printed coast.
