@@ -1150,7 +1150,7 @@ Agents never run git.
     for it too. Checked by `roads-check --census --phase census` (pass), `--census-resolve` (16/16, 0 page errors),
     plan-shas (unexpected_changed 0), the census-set (unchanged) and `docs/roads/accept/C2-mobile.json` on all five
     profiles. The ◉ reveal-tier question stays with "Census later · ◉ majors reveal a tier before lesser towns".
-- [ ] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
+- [x] **Anchor 3c · The census rows (anchor data)** — `tools/anchor-rings.js --include census`
   (files += `maps-site/data/city-traits.json`): Shengo, the five trace records (Pomos, Ishin, Pish, Ītor Hāspira,
   Paril; Ūmak-nūs-Ion is deleted, not moved) and any anchor whose marker the census added or moved, onto their
   rings with their twins; the five renames of `docs/roads/census.json` `renames`, each named old → new and applied
@@ -1173,9 +1173,26 @@ Agents never run git.
   mobile identity with only the gazetteer rows and the AN32 data-unit byte leaves declared (the 18
   `city-anchors.json` rows and the five spellings among them); `ref_stale` step recorded. **Prerequisites**
   "Census second pass — orphan ○ dots & unmarkered towns" and Anchor 3.
+  Done 2026-12-30 (anchor-build wf_61a551d0-411, A3c-U1 passed on attempt 1): census rows and twins on their
+  rings, the five renames applied to marker, anchor and gazetteer, both Ūmak-nūs-Ion records deleted, the 18
+  census towns added as anchors; town set N 153, plan-shas 153 rows, samples frozen; roads-check `--census --phase
+  3c` and `--census-resolve --names 3c` exit 0; old-name grep 0; mobile identity green with the 64 declared keys.
+  Central: `docs/mobile/controls.json` keeps its B0 inventory with the census applied (Ilongazor, Neth, Bēgrokh Amar
+  re-keyed, Ūmak-nūs-Ion dropped; a full desktop re-take lists only the 64 controls today's tiered atlas shows at
+  its opening zoom and would drop 135 town buttons from the phone reach checks); `mobile_ref_stale` noted after
+  Anchor 3c (mobile `ref_stale` already true since C2). Review: no blocker or major; one minor (Shengo's stored sea side) and two
+  nits (old `#place=` links, plan-shas setView rows) raised as "Anchor later · Shengo's sea and old place links".
 - [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
   (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
   term in its registration record.
+- [ ] **Anchor later · Shengo's sea and old place links** — raised by the Anchor 3c review 2026-12-30.
+  (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
+  `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
+  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit: `#place=` links
+  to the five old spellings and Ūmak-nūs-Ion no longer resolve (maps-site/index.html hash handler has no alias
+  table; `docs/roads/census.json` `renames` could feed one). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
+  lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
+  Gates nothing.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
@@ -1237,7 +1254,7 @@ Agents never run git.
   anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [x] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
   not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
-- [ ] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
+- [x] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
   prominence 1.4 m, while the wiki calls these Leponnia's greatest mountains, and minor-regions.geojson spells
   the name differently (sheet-spec §16 and §20 s06 item 5). Data item per R21; blocks slice B's print checks.
   Owner answers 2026-12-28 (docs/research/sus-gimilin.owner.json): canon spelling Sūs Gimīlīn (fix
@@ -1246,6 +1263,8 @@ Agents never run git.
   raise the mountain" is checked and the bible/spec name its real summit. Anchor data: none (the work is the sim
   heightfield and index.html, minor-regions.geojson, the offline manifests and the filigree bible/spec; central note
   2026-12-28).
+  Done 2026-12-30: "Sūs Gimīlīn · raise the mountain" is checked; the bible's B-06 names the real summit (1,200 m,
+  prominence 1246.03, U4) and the sheet spec's principal[2] carries it (U5); minor-regions.geojson spells Sūs Gimīlīn.
 - [x] **Filigree bible — apply the owed items (central)** — the 25 items (22 bible, 3 workflow text; the POLISH count of 21 predates Job 2's later fix rounds) sheet-spec §20 records as owed to the
   density bible and to Job 2's fixed /hook and /capture text (owner answer "spec leads, bible follows"): one
   Filigree 1 amendment run (scratch copy with `amend`) that re-runs the blank-hex gate, then the /hook and
@@ -1257,7 +1276,7 @@ Agents never run git.
   gate is in gates/history/. W1-W3 plus W4 (owner answer italic_floor: 12 px for every phone name) edit
   filigree-2-plan.js text only (README §8 (a)-(d) and street-drift pass). Next: Street 1 resume and Street 2
   re-check, then Street 3 waits only for its own filigree hold.
-- [ ] **Sūs Gimīlīn · raise the mountain (sim heightfield, USER REQUEST)** — owner answers 2026-12-28
+- [x] **Sūs Gimīlīn · raise the mountain (sim heightfield, USER REQUEST)** — owner answers 2026-12-28
   (docs/research/sus-gimilin.owner.json): add Leponnia's greatest mountain where the atlas letters SŪS GIMĪLĪN, about
   1,200 m and snow-capped (the sim's snowcap starts at 820 m), summit near atlas px (1600,1735), in the heightfield
   every reader shares, deterministically; fix the geojson spelling; then re-record what it moves (sim fingerprints,
@@ -1270,7 +1289,10 @@ Agents never run git.
   U4 done 2026-12-28 (497ff75): a scratch Job 1 amend run applied 8 items (B-06 principal Sūs Gimīlīn 1200 m prom 1246.03;
   34 window-run peaks, 88 promoted tops; blank-hex gate pass). U5 done 2026-12-28: sheet-spec principal[2], counts 88,
   the anchor pattern, P26 and the Job 2 side files re-recorded by exact-text edits; gates/2-plan.json artifacts re-stamped
-  (restamps[] records the previous shas). Open: U6 street re-pin (after the running anchor builds), U7 close-out.
+  (restamps[] records the previous shas). U6 done 2026-12-30 (the street re-pin above: views re-frozen, baseline
+  index_sha = index.html, SV7 unchanged, caps re-derived, Street 2 SG2.8 pass). U7 done 2026-12-30:
+  docs/mobile/README.md notes that the epeshu B0/R1 values predate the massif; the live Pages index.html is
+  byte-identical to the branch's and passes `node tools/raise-massif.js --check` (summit 1,200 m, massif and lair records).
 - [x] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
   U5 spec edits (2026-12-28): (1) eight promoted tops now sit on 64 px block edges cut through the Sūs Gimīlīn flank
   (block 48,54 would print 1182 one cell west of the 1200 summit; 48,52 and 50,52 print ~1078/1080 side by side); B-07
@@ -1474,7 +1496,7 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
 - [ ] **Street data (S3) — SV2 dark tod against the drawn dark hour**
   - From Street 2 (2026-12-27): see the open notes in docs/street/gates/2-plan.json and street-spec.md.
-- [ ] **Street re-pin — Street 1 and Street 2 on the amended filigree bible (central; before Street 3)** — the
+- [x] **Street re-pin — Street 1 and Street 2 on the amended filigree bible (central; before Street 3)** — the
   filigree bible amendment (2026-12-28) changed density-bible.json, so Street 2 refuses until Street 1 re-runs
   (street-2-plan: "the filigree density bible changed since Street 1"). First attempt 2026-12-28 (`resume:true`,
   all 18 questions resumed, re-synthesis + 2 follow-up rounds, ~105 agents) failed SG1.4 class agreement at 4/8
@@ -1487,6 +1509,13 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   (the Street 1 integrator carries them verbatim as "## Naming rules (settled input)"); they follow the kept bible and
   drop the tested-word map. The filigree density bible has moved again, so the next Street 1 re-synthesises in full;
   run `street-1-research` with `{date}` only, then `street-2-plan`, outside any anchor build.
+  Done 2026-12-30. Street 1 (full re-synthesis on the settled naming rules, views re-frozen after the massif moved
+  SV3 and SV8): blank-street gate pass, both appliers name the tier on 8/8 views, class agreement >= 5/6 on 8/8 views
+  (min 6/6), 100% refs, checklist 27/27. Street 2: cold-engineer gate pass, 31 units (S0 5 / S1 8 / S2 5 / S3 8 /
+  S4 5), blind readers 100% and 97.1%, 35 probes, all 17 SG2 criteria. Its first launch died in preflight on a
+  relayed copy of R10/R18 that did not match the stamped text (the files matched); a fresh launch held. The 18 minor
+  contradictions and 52 per-section open notes it lists are in docs/street/gates/2-plan.json gaps for Street 3.
+  baseline.json index_sha equals index.html; SV7 unchanged (Sūs Gimīlīn U6 accepted).
 - [ ] **Street 3 · Implementation → the street view (USER REQUEST, MULTI-RUN)** — build
   `street-spec.json`'s units slice by slice (S0 instrument: the STREET block, the `ANNALS.street`
   hook, the default-off row and `street=1`, the probe extension, the seed-parser fix; S1 streaming:

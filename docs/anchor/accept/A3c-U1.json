@@ -1,0 +1,163 @@
+{
+  "unit": "A3c-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG2": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG3": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG4": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG5": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG6": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG7": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG8": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG9": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG10": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only",
+    "UG11": "A3c-U1 serves boot-fetched maps-site/data files (city-anchors, maps_markers, city-traits, gazetteer): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/A3c-U1-mobile.json against captures/A3c-U1-before.json; this anchor file holds the anchor-measure and anchor-rings targets only"
+  },
+  "checks": [
+    {
+      "key": "anchor.moved_ring_dist_max",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "atlas px, worst scored row from its glyph's convention point (anchor-3-rows.json convention: ○ ring + (-1,-1), ◉ ring centre): the 37 bare-set rows of Anchor 3, the trio rows once applied, and the census group of anchor-3-rows.json: Shengo and the five trace records (Ītor Hāspira, Ishin, Pomos, Paril, Pish) moved, and the 18 added rows (from null) each at its ring's ○ anchor convention point (ring + (-1,-1)); a scored row with no anchor makes the key null, which fails; node tools/anchor-measure.js --probe rings (a --probe rings key in the anchor capture: anchor-rings --check never prints it, or the merged score fails score.capture_clash; the capture is taken with --unit A3c-U1, or a file name whose stem is A3c-U1, so rings_include census scores the census group)",
+      "finding": "AN4"
+    },
+    {
+      "key": "anchor.unmoved_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "rows the tool does not move whose value differs from the pre-Anchor-3 baseline (the five renamed rows compare by their new key; the trio and Epēshu stay held); node tools/anchor-rings.js --check --include census; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN5"
+    },
+    {
+      "key": "anchor.offring_unlisted",
+      "op": "==",
+      "value": 0,
+      "unit": "rows > 3 atlas px from a ring not in held ∪ keeps ∪ deferred (with --include census the census rows are no longer held: Shengo and the five trace rows sit off their rings until moved); keeps: the docs/anchor/data/exceptions.json rows of kind keep_off_dot (Kolens, Penthelon, Sjefenhold), never a keep row for Ūmak-nūs-Ion (AN5 override: both its records are deleted); node tools/anchor-rings.js --check --include census; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN5"
+    },
+    {
+      "key": "anchor.exception_without_reason",
+      "op": "==",
+      "value": 0,
+      "unit": "rows of docs/anchor/data/exceptions.json (every kind) without a non-empty reason; node tools/anchor-rings.js --check --include census; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN5"
+    },
+    {
+      "key": "anchor.shared_ring",
+      "op": "==",
+      "value": 0,
+      "unit": "rings claimed by two anchors (r040: Paril and Mūmakon until Paril moves to its own ring); node tools/anchor-rings.js --check --include census; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN5"
+    },
+    {
+      "key": "alias.unresolved",
+      "op": "==",
+      "value": 0,
+      "unit": "exact copies of a moved town's old coordinate neither moved nor listed in docs/anchor/data/aliases.json, scanned over maps-site/index.html, maps-site/data/** and the root index.html only; road geometry is never a twin (AN23); node tools/anchor-rings.js --check --include census; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN7"
+    },
+    {
+      "key": "summarch.old_literal_pair_count",
+      "op": "==",
+      "value": 0,
+      "unit": "occurrences of the 523/58 pair in maps-site/index.html and maps-site/data/{factions,party,party-route}.json (0 since Anchor 3; held); node tools/anchor-rings.js --check --include census; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN7"
+    },
+    {
+      "key": "anchor-rings.check_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-rings.js --check --include census: 0 iff every key it prints holds, two runs are byte-identical and every moved row sits at its convention point, every census rename applied and Ūmak-nūs-Ion removed; it prints exactly anchor.unmoved_changed, anchor.offring_unlisted, anchor.exception_without_reason, anchor.shared_ring, alias.unresolved and summarch.old_literal_pair_count, never anchor.moved_ring_dist_max; recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-rings.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths of docs/anchor/measure/expected/A3c-U1.json \"outputs\" (the twelve paths node tools/anchor-rings.js --plan --include census lists, town-set@3c.json included) whose sha256 differs after node tools/anchor-rings.js --write --include census on a fresh copy whose outputs are reset to the snapshot (T1); recorded by anchor-build's helper into docs/anchor/captures/A3c-U1.tools.json",
+      "finding": "AN3"
+    },
+    {
+      "key": "town_set.N",
+      "op": "==",
+      "value": 153,
+      "unit": "generated towns in the live census of the tree (town-set@3c.json, the set node tools/anchor-rings.js --write --include census writes (read from it when this file was authored, never typed; AN33): 136 at town-set@1a, minus Ūmak-nūs-Ion, plus the 18 added; the five renames keep the count); node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN33"
+    },
+    {
+      "key": "town_set.split",
+      "op": "==",
+      "value": {
+        "village": 133,
+        "town": 17,
+        "ruin": 3
+      },
+      "unit": "kind split of the live census (133 village / 17 town / 3 ruin; the renames change no kind; town-set@3c.json, the set node tools/anchor-rings.js --write --include census writes (read from it when this file was authored, never typed; AN33)); node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN33"
+    },
+    {
+      "key": "town_set.sha",
+      "op": "==",
+      "value": "ad8ae1d44e5895655fa3023d9cc67523a392558e4f6db180a6f6b99dc6551537",
+      "unit": "sha256 of the live census's sorted name list, equal to town_set.sha of town-set@3c.json, the set node tools/anchor-rings.js --write --include census writes (read from it when this file was authored, never typed; AN33) (the 23 added names, Ūmak-nūs-Ion removed, the five renamed); node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN33"
+    },
+    {
+      "key": "town_set.static_vs_live_mismatch",
+      "op": "==",
+      "value": 0,
+      "unit": "names where the static derivation (city-anchors.json keys plus maps-site/index.html literals, minus the canon-registered Epēshu and Summarch) and the live CITY_ANCHORS set differ; node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN33"
+    },
+    {
+      "key": "town_set.added_without_plan_sha",
+      "op": "==",
+      "value": 0,
+      "unit": "names of the live set not in town-set@1a.json (the 18 added and the five renamed: 23) without a plan-shas row per DPR class (the renamed re-seed by name as listed rows); node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json (the unit's own run: --census-set --probe plan-shas --only-added)",
+      "finding": "AN33"
+    },
+    {
+      "key": "plan_shas_at_3c_rows",
+      "op": "==",
+      "value": 153,
+      "unit": "towns with plan shas (all 153 on desktop and iphone13; emitted only by a full run when town-set@3c.json is the newest set, town-set@3c.json, the set node tools/anchor-rings.js --write --include census writes (read from it when this file was authored, never typed; AN33)); node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN33"
+    },
+    {
+      "key": "samples_frozen",
+      "op": "==",
+      "value": 2,
+      "unit": "samples.json holds both samples (12 profile towns; taps: 5 towns, 4 villages, every ruin) drawn from town-set@3c.json with its sha; written once by node tools/anchor-measure.js --freeze-samples, read back by node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN33"
+    },
+    {
+      "key": "plan_shas.trio_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "trio entries (Tamaron, Sokundo, Kanae) whose plan sha differs from A3c-U1-before; node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN6"
+    },
+    {
+      "key": "plan_shas.unexpected_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "entries whose plan sha differs from A3c-U1-before outside the rows whose anchor or name changed (the six moved, the five renamed, the 18 added, Ūmak-nūs-Ion) and the rows sharing their points; node tools/anchor-measure.js --probe plan-shas --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN3"
+    },
+    {
+      "key": "static.sim_fingerprint_changed",
+      "op": "==",
+      "value": 0,
+      "unit": "epeshu and tamar1374 fingerprint and rng_next leaves differing from A3c-U1-before (index.html untouched at A3c; Mīth's sim name is renamed later, in S1); node tools/anchor-measure.js --probe sim-fingerprint --ref docs/anchor/captures/A3c-U1-before.anchor.json",
+      "finding": "AN3"
+    }
+  ]
+}

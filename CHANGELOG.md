@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.13] — 2026-12-30
+- The census towns become full towns (Anchor 3c). The eighteen towns added in the last
+  release now open their own generated town when you fly in, like every other atlas town.
+  Shengo, Pomos, Ishin, Pish, Ītor Hāspira and Paril move onto their printed rings. Five
+  names now follow the printed atlas: Mīth Mīrdak (was Mīth Mirdānak), Ilongazor,
+  Phumkhar, Neth and Bēgrokh Amar. The duplicate Ūmak-nūs-Ion marker, which sat on
+  Iimak-nūs-Ion's lettering, is gone. The atlas now holds 153 towns.
+- docs: Street 1 — street bible (blank-street gate pass).
+- docs: Street 2 — street spec (cold-engineer gate pass).
+- docs: the Sūs Gimīlīn mountain item is closed out; the drafted road layer (Roads R9) is
+  kept as a held patch until the registration review.
+
 ## [0.12.0-alpha.12] — 2026-12-30
 - Eighteen more towns on the atlas (census second pass). Every town the printed atlas
   draws with a ring but the atlas left unmarked now has a marker on its ring: Ernbury,

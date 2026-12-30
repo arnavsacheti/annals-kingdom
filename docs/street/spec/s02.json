@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-30",
   "sid": "s02",
   "fragment": {
     "/stream": {
       "max_jobs_frame": 6,
-      "tri_cap_frame": 48000,
+      "tri_cap_frame": 24000,
       "resident_tris": 480000,
       "lru": "map",
       "cull": "sphere"
@@ -13,17 +13,17 @@
       "desktop": {
         "inputs": {
           "dc": "desktop",
-          "auto": "chosen when the phone rule does not hold",
-          "source": "index.html :: function chooseDevice(){",
-          "rule_source": "index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');",
-          "pixel_ratio_source": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);",
-          "ladder_source": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
+          "auto": "the default whenever the phone rule does not hold",
+          "counted_with": "?dc=desktop",
+          "rule": "index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');",
+          "pixel_ratio_rule": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);",
+          "ladder_rule": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
         },
         "pixel_ratio": 2,
         "max_jobs_frame": 6,
-        "tri_cap_frame": 48000,
+        "tri_cap_frame": 24000,
         "resident_bytes": 96000000,
-        "calls_cap": 30,
+        "calls_cap": 24,
         "tris_cap": 300000,
         "ladder_floor_fps": 42,
         "ladder_floor_step": 0,
@@ -34,22 +34,24 @@
       "phone": {
         "inputs": {
           "dc": "phone",
-          "auto": "coarse pointer and short side of the viewport at most 600 CSS px",
+          "auto": "a coarse pointer and the short side of the window at most 600 CSS px",
           "min_side_css_px": 600,
           "frame_cap_fps": 30,
           "counted_viewport": "390x664",
           "counted_pixel_ratio": 1.6,
-          "source": "index.html :: function chooseDevice(){",
-          "rule_source": "index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');",
-          "pixel_ratio_source": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);",
-          "frame_cap_source": "index.html :: const frameCapFor = (cls, step) => cls === 'phone' ? (step > 3 ? 20 : 30) : 0;",
-          "ladder_source": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
+          "counted_with": "?dc=phone",
+          "host_hint": "device memory at most 2 or at most 4 cores lowers only the starting ladder rung, never the class",
+          "rule": "index.html :: const cls = forced ? q : (matchMedia('(pointer:coarse)').matches && Math.min(innerWidth, innerHeight) <= 600 ? 'phone' : 'desktop');",
+          "host_hint_rule": "index.html :: const rung = !forced && cls === 'phone' && (mem > 0 && mem <= 2 || cores > 0 && cores <= 4) ? 1 : 0;",
+          "pixel_ratio_rule": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);",
+          "frame_cap_rule": "index.html :: const frameCapFor = (cls, step) => cls === 'phone' ? (step > 3 ? 20 : 30) : 0;",
+          "ladder_rule": "index.html :: const LADDER = {arm: 4000, win: 4000, up: 50, hold: 30000, floor: {phone: 28}, top: {phone: 4}};"
         },
         "pixel_ratio": 1.6,
         "max_jobs_frame": 3,
-        "tri_cap_frame": 24000,
-        "resident_bytes": 48000000,
-        "calls_cap": 16,
+        "tri_cap_frame": 12000,
+        "resident_bytes": 96000000,
+        "calls_cap": 24,
         "tris_cap": 150000,
         "ladder_floor_fps": 27,
         "ladder_floor_step": 2,
@@ -60,16 +62,17 @@
       "tablet": {
         "inputs": {
           "dc": "tablet",
-          "auto": "never chosen automatically; forced only",
-          "source": "index.html :: function chooseDevice(){",
-          "settings_source": "index.html :: // Presentation only: never the seed, the seeded streams or instance counts. Tablet takes desktop settings.",
-          "pixel_ratio_source": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);"
+          "auto": "never chosen on its own; forced only, with desktop settings",
+          "counted_with": "?dc=tablet",
+          "rule": "index.html :: const q = new URLSearchParams(location.search).get('dc');",
+          "settings_rule": "index.html :: // Presentation only: never the seed, the seeded streams or instance counts. Tablet takes desktop settings.",
+          "pixel_ratio_rule": "index.html :: return Math.min(dpr || 1, step >= 1 ? 1 : cls === 'phone' || w <= 760 ? 1.6 : 2);"
         },
         "pixel_ratio": 2,
         "max_jobs_frame": 6,
-        "tri_cap_frame": 48000,
+        "tri_cap_frame": 24000,
         "resident_bytes": 96000000,
-        "calls_cap": 30,
+        "calls_cap": 24,
         "tris_cap": 300000,
         "ladder_floor_fps": 42,
         "ladder_floor_step": 0,
@@ -82,147 +85,138 @@
   "rules": [
     {
       "id": "s02-01",
-      "text": "/stream is {max_jobs_frame: 6, tri_cap_frame: 48000, resident_tris: 480000, lru: \"map\", cull: \"sphere\"}. There are no workers. One main-thread queue is sliced per drawn frame by jobs started and triangles built, never by elapsed time.",
+      "text": "No Workers: one time-sliced queue on the main thread, advanced once per drawn frame from tick after updateLOD() and before renderer.render(scene, camera); at most max_jobs_frame quad jobs started or continued a frame (6 desktop and tablet, 3 phone).",
       "traces": [
-        "SB-08",
-        "SB-14"
+        "SB-07"
       ]
     },
     {
       "id": "s02-02",
-      "text": "Q_TRIS = tri_cap_frame / max_jobs_frame = 8000 bounds everything one quad holds: ground triangles plus filled slots times prototype triangles. Over-bound props are dropped in stream order; the ground is never dropped. A job starts only while jobs_started < J and tris_built + Q_TRIS <= T. A job builds one whole quad within its frame.",
+      "text": "Triangle cap: the triangles built in one frame never exceed the class's tri_cap_frame (24000 desktop and tablet, 12000 phone); a job's exact count comes from a counting pass before any geometry; a job larger than the whole cap is built in whole-piece slices across frames and is not resident until its last slice.",
       "traces": [
-        "SB-08"
+        "SB-07"
       ]
     },
     {
       "id": "s02-03",
-      "text": "The queue is rebuilt each frame from the wanted set: non-resident wanted leaves plus stale resident quads, ordered by level ascending, screen error descending, then quad.id ascending. It carries no frame timing.",
+      "text": "Budgets are counts, never time: the stream reads no clock; per-frame caps depend on the device class only, never on degradeStep or the ladder.",
       "traces": [
-        "SB-07",
         "SB-13",
-        "SB-14"
+        "SB-39"
       ]
     },
     {
       "id": "s02-04",
-      "text": "The refine pass admits splits only while wanted leaves stay <= floor(calls_budget/2) and leaves*Q_TRIS <= tris_budget/2. Here calls_budget and tris_budget are the minimum of the class cap and the bible's tier allowance. An unadmitted split leaves the quad whole and coarser.",
+      "text": "Queue order: rebuilt every frame from the wanted set; a half-built job first, then refine excess descending, then quad.id ascending; a job no longer wanted is dropped; a large job is never skipped for a smaller one.",
       "traces": [
-        "SB-38",
-        "SB-07",
-        "SB-04"
+        "SB-06",
+        "SB-12"
       ]
     },
     {
       "id": "s02-05",
-      "text": "Built quads live in one Map keyed by quad.id. Drawn quads are touched each frame (delete, then set) in ascending quad.id order. Eviction walks from the first key, skips drawn quads and drawn fallbacks, and runs until resident triangles and bytes are under the class caps. Before a job starts there must be room for Q_TRIS more; otherwise no further job starts that frame.",
+      "text": "Map LRU: residency is one Map keyed by quad.id, touched by delete and set, evicted from the head; resident triangles never exceed /stream/resident_tris (480000) and resident bytes never exceed the class's resident_bytes; room is made before a build, and a build that cannot get room waits.",
       "traces": [
-        "SB-09"
+        "SB-08"
       ]
     },
     {
       "id": "s02-06",
-      "text": "Eviction detaches the mesh, disposes its geometry, zero-scales and frees its pool slots, and calls InstancedMesh.dispose() on any pool it empties. A resident quad outside the drawn set is detached from the scene.",
+      "text": "Eviction disposes: the group leaves the scene, every owned geometry is disposed, every owned InstancedMesh has dispose() called, totals are subtracted; the shared world and road materials are never disposed.",
       "traces": [
-        "SB-09",
-        "SB-11"
+        "SB-08"
       ]
     },
     {
       "id": "s02-07",
-      "text": "Refinement is all-or-nothing per parent. A resident ancestor draws for its whole subtree until every wanted leaf under it is resident, and a descendant never draws beside it. With no resident ancestor, today's world shows through. A full cache stays coarse, never empty and never black.",
+      "text": "Never undrawn: entries drawn this frame, fallback parents and waiting children are pinned; a parent and its four children swap only whole; when only pinned entries remain, admission stops and the view stays coarse.",
       "traces": [
-        "SB-09",
-        "SB-02"
+        "SB-08"
       ]
     },
     {
       "id": "s02-08",
-      "text": "The street builds its own frustum after camera.updateMatrixWorld(), never the shared one. Each quad gets a conservative sphere (cx, hAt(cx,cz), cz) with radius 0.7072*size + (hmax-hmin)/2 + 20. Each pool gets a sphere enclosing its tenant quads, recomputed on tenant change. visible is set from intersectsSphere, and pools keep frustumCulled = false.",
+      "text": "Cull by sphere: after camera.updateMatrixWorld(), the stream's own frustum sets each drawn quad group's and each pool's visible from intersectsSphere on its bounding sphere (a pool's sphere encloses all its live instances); the sim's shared frustum is not reused; rocks, sheep and birds are left as the sim draws them.",
       "traces": [
-        "SB-10"
+        "SB-09",
+        "SB-48"
       ]
     },
     {
       "id": "s02-09",
-      "text": "There is one shared InstancedMesh pool per prop type, never one per quad. Capacity is ceil(desktop capacity * instance_frac). instanceColor is present, and every slot is written at creation (zero scale, neutral colour) with needsUpdate set. Slot ranges are taken lowest-free-first. A job draws all n keyed choices and writes the first ceil(n*instance_frac).",
+      "text": "Release: street off, the band's release bound (at the latest R 2200) or a new forge clears the queue, evicts every entry and disposes every pool; no step runs from the release bound outward, so calls, triangles, geometries and scene objects there equal the street-off counts.",
       "traces": [
-        "SB-11",
-        "SB-42"
+        "SB-04",
+        "SB-05"
       ]
     },
     {
       "id": "s02-10",
-      "text": "A quad records the s.meshHi object of every settlement it touches. When one changes, the quad is stale: it stays drawn, is re-queued, and is swapped for its replacement in one frame. The street never appends to meshHi and never writes W.rebuildQueue.",
+      "text": "A town rebuilt: an entry whose remembered meshHi is no longer its settlement's current one is stale, is evicted and its quad requeued; street detail is its own mesh and is never appended into meshHi.",
       "traces": [
-        "SB-12",
-        "SB-08"
+        "SB-11"
       ]
     },
     {
       "id": "s02-11",
-      "text": "When the street row is off, at CAM.radius >= 2200, or when the world object changes, the cache is flushed in that frame before render: every quad and pool is disposed and the Map is cleared, leaving nothing street-made in the scene.",
+      "text": "Keyed builds: every choice in a job comes from the cached makeStream(W.seed+':st:'+cls+':'+id+':'+day); a quad built again after eviction yields identical arrays; no builder uses W.rng, archVariant or buildArch with the sim's stream.",
       "traces": [
-        "SB-04",
-        "SB-09"
+        "SB-12",
+        "SB-13"
       ]
     },
     {
       "id": "s02-12",
-      "text": "The step runs inside tick, between updateLOD() and the render. It parks with the loop when the page is hidden or the context is lost, and does no catch-up on resume. On context restore the CPU-side cache is kept; a flush and keyed refill is always a correct fallback. The world is never regenerated.",
+      "text": "Hidden and lost: no step runs while the frame loop is parked; resident arrays are kept so a restored context re-uploads them; an entry without arrays is rebuilt from its key; the world and the sim are never regenerated.",
       "traces": [
-        "SB-42",
-        "SB-14"
+        "SB-46"
       ]
     },
     {
       "id": "s02-13",
-      "text": "Quad content comes only from makeStream(W.seed+':st:'+cls+':'+quad.id+':0'), cached per key. The stream decides when and whether, never where. It reads camera, CSS viewport, degradeStep, W.rebuildQueue, s.meshHi and hAt. It writes only street-owned objects and never names W.rng, Math.random, Date.now, performance.now or nowMs. Once the queue is empty, the drawn set is a pure function of camera pose, viewport and device class.",
+      "text": "Wanted set: refine uses CSS innerHeight, never device pixels; the reach is multiplied by the class's draw_dist_frac; neither the pixel ratio nor the ladder moves the wanted set.",
       "traces": [
-        "SB-13",
-        "SB-14",
-        "SB-15"
+        "SB-06",
+        "SB-46"
       ]
     },
     {
       "id": "s02-14",
-      "text": "Each step publishes integer counters (quads_per_frame, built_tris_per_frame, resident_tris, resident_bytes, evicted, queue_len, drawn_quads) and a digest of the pending order followed by the LRU key order.",
+      "text": "Pools: built at full capacity, every slot coloured before count is lowered, instanceColor on every pool drawn with the world material, one pool per prop type; instance_frac lowers only the draw range of the street's own copy, in key order.",
       "traces": [
-        "SB-08",
-        "SB-38"
+        "SB-10",
+        "SB-46"
       ]
     },
     {
       "id": "s02-15",
-      "text": "/device_classes mirrors the sim's DEVICE classes (desktop, tablet, phone), chosen once per session. Desktop and tablet use the /stream pace. The phone uses 3 jobs and 24000 triangles per frame, with resident bytes 48000000. Each class carries the values in the table above. A class scales pace, counts and distance only. It never changes a key, a quad's content, the seed or the sim, and fingerprint and street-off identity hold under every ?dc=.",
+      "text": "Counts kept: quads this frame, triangles built this frame, resident triangles and resident bytes are exact integers, a pure function of seed, sim day, camera state and class.",
       "traces": [
-        "SB-42",
-        "SB-39",
-        "SB-08"
+        "SB-39"
       ]
     },
     {
       "id": "s02-16",
-      "text": "Resident memory is 156 bytes per built triangle and 76 per pool slot. A class's resident triangles are resident_tris * class.resident_bytes / desktop.resident_bytes. Every class's resident_bytes is at most 100000000.",
+      "text": "Device classes are the sim's: chosen once by ?dc= or by coarse pointer and a short side at most 600 CSS px; tablet forced only, with desktop settings; host hints move only a phone's starting rung.",
       "traces": [
-        "SB-09",
-        "SB-42"
+        "SB-46"
       ]
     },
     {
       "id": "s02-17",
-      "text": "The street rung reads degradeStep and never writes it. At >= 1, J = ceil(max_jobs_frame/2) and T = tri_cap_frame/2. At >= 2, tris_budget is scaled by 0.75. This acts before the sim holds shadows off.",
+      "text": "Class values: desktop max_jobs_frame and tri_cap_frame equal /stream's; phone at most 3 jobs and half the desktop triangle cap a frame; every class keeps resident_bytes at or under the phone's (96000000); phone counts at 390x664, pixel ratio 1.6, ?dc=phone; the values are proposals until the owner's real-device runs, except the ST8 and ST9 job and triangle bounds.",
       "traces": [
-        "SB-32",
-        "SB-42"
+        "SB-07",
+        "SB-39",
+        "SB-46"
       ]
     },
     {
       "id": "s02-18",
-      "text": "Counts are integers under the counting clock for every class, the phone at 390x664, pixel ratio 1.6, ?dc=phone. The desktop flip needs the owner's 60 s desktop descent at fps >= 42 with degradeStep 0 (docs/street/device/<date>.json). The phone flip needs a separate real-phone ANNALS.deviceReport() over a 5-minute descent and idle: median fps >= 27 at the 30 fps cap, degradeStep <= 2, filed as docs/street/device-phone/<date>.json. The sim ladder's phone step-down point of 28 stays one fps above the phone floor of 27.",
+      "text": "Delay, never drop: a class scales instance fraction, draw distance, weather step and build caps; it removes no street class and touches no W.rng, seed or sim state; floors: desktop 42 fps at step 0, phone median 27 fps at its 30 fps cap with degradeStep never past 2.",
       "traces": [
-        "SB-39",
-        "SB-38"
+        "SB-46",
+        "SB-39"
       ]
     }
   ]

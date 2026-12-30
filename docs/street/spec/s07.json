@@ -1,5 +1,5 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-30",
  "sid": "s07",
  "fragment": {
   "/layers": {
@@ -127,132 +127,133 @@
    "id": "s07-01",
    "text": "Layer rows are one master row 'street' (default off) and sub-rows 'roads and folk', 'clouds', 'weather', 'shadows'; no new keys, and the keydown handler is byte-identical.",
    "traces": [
-    "SB-33"
+    "SB-29"
    ]
   },
   {
    "id": "s07-02",
    "text": "The rows are built in #ovMenu outside #overlayRow, styled for both menu layouts, at least 44 CSS px tall on a coarse pointer, never floating.",
    "traces": [
-    "SB-33"
+    "SB-29"
    ]
   },
   {
    "id": "s07-03",
-   "text": "With street off the sub-rows are disabled and every existing class draws as today.",
+   "text": "With street off the sub-rows are disabled, no new class draws and every existing class draws as today.",
    "traces": [
-    "SB-43",
+    "SB-29",
+    "SB-15",
     "SB-04"
    ]
   },
   {
    "id": "s07-04",
-   "text": "'roads and folk' off omits crowds and caravan strings, hides caravan, ship and host meshes by scale 0, and hidden meshes cannot be picked.",
+   "text": "'roads and folk' off omits crowds and caravan strings, hides caravan, ship and host meshes by scale 0 and the flocks by visible=false, writes mesh transforms only, and hidden meshes cannot be picked.",
    "traces": [
-    "SB-43",
-    "SB-15"
+    "SB-29",
+    "SB-14"
    ]
   },
   {
    "id": "s07-05",
-   "text": "The weather row has four steps that set only the draw range of the 1500 points, starts at the device class's step, and applies only with street on and R < 700.",
+   "text": "The weather row has four steps (full, three-quarters, half, quarter) that set only the draw range of the 1500 points, starts at the device class's step, and applies only with street on and R < 700.",
    "traces": [
-    "SB-30",
-    "SB-42",
-    "SB-04",
-    "SB-02"
+    "SB-26",
+    "SB-46",
+    "SB-04"
    ]
   },
   {
    "id": "s07-06",
    "text": "The shadows row writes shadowsOn, defaults on, and is disabled reading 'held off for speed' while degradeStep >= 3, re-read live.",
    "traces": [
-    "SB-32"
+    "SB-27"
    ]
   },
   {
    "id": "s07-07",
    "text": "Both seed parse sites anchor to (?:^#|&)s=, and existing links parse as before.",
    "traces": [
-    "SB-34"
+    "SB-30"
    ]
   },
   {
    "id": "s07-08",
-   "text": "All seven #s= writers keep every other hash param, boot and the copied link included.",
+   "text": "All seven #s= writers keep every other hash param, boot and the copied link included, and each rewritten line is unique.",
    "traces": [
-    "SB-34"
+    "SB-30"
    ]
   },
   {
    "id": "s07-09",
    "text": "'street' is the only new hash param, on only for street=1, read at boot and on every hashchange.",
    "traces": [
-    "SB-34",
-    "SB-33"
+    "SB-30",
+    "SB-29"
    ]
   },
   {
    "id": "s07-10",
    "text": "notices= is read only after the anchored parser is in place.",
    "traces": [
-    "SB-34",
-    "SB-35"
+    "SB-30",
+    "SB-31"
    ]
   },
   {
    "id": "s07-11",
    "text": "shut_way and muster_day draw only from a tidings snapshot, in the annals-notices/1 form or the committed sample form, never from sim state.",
    "traces": [
-    "SB-35",
-    "SB-45"
+    "SB-31",
+    "SB-32"
    ]
   },
   {
    "id": "s07-12",
    "text": "A snapshot is at most 256 KB and 200 entries, each checked alone, strings set through textContent, nothing written to the console.",
    "traces": [
-    "SB-35"
+    "SB-31"
    ]
   },
   {
    "id": "s07-13",
    "text": "The sim keeps the last snapshot that passed; a kept one reads 'last cried, <n> A.B.' from its own cried_ab, is never shown as current, and no date comes from the device clock; with none the line reads 'No tidings have been cried.'.",
    "traces": [
-    "SB-35",
-    "SB-14"
+    "SB-31",
+    "SB-13"
    ]
   },
   {
    "id": "s07-14",
    "text": "With street off and no notices param nothing about tidings is read, fetched or shown.",
    "traces": [
-    "SB-35",
-    "SB-43"
+    "SB-31",
+    "SB-15"
    ]
   },
   {
    "id": "s07-15",
    "text": "Tidings draw only in the Epēshu window, snapped to a sim gate, bridge, ford, road or settlement; another world lists them and draws nothing.",
    "traces": [
-    "SB-35",
-    "SB-24"
+    "SB-31",
+    "SB-23"
    ]
   },
   {
    "id": "s07-16",
    "text": "Tidings props are presentation only: caravans still pass, the way stays clear, and no W field is written.",
    "traces": [
-    "SB-35",
-    "SB-15"
+    "SB-31",
+    "SB-14"
    ]
   },
   {
    "id": "s07-17",
-   "text": "Player text says 'the herald's tidings', 'shut ways' and 'muster days', and sits in the chronicle sheet, never a new floating panel.",
+   "text": "Player text says 'the herald's tidings', 'shut ways' and 'muster days'; the tidings block sits under the chronicle head, or in the ledger's World tab on the phone class, never in a new floating panel.",
    "traces": [
-    "SB-37",
-    "SB-35"
+    "SB-36",
+    "SB-31",
+    "SB-46"
    ]
   }
  ]
