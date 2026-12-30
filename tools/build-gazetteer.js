@@ -19,6 +19,7 @@ const ETYM = {
   'tamaron':        { etym: 'moon-town',                lex: 'tamar' },
   'aldorus':        { etym: 'the height',               lex: 'aldor' },
   'mith mirdanak':  { etym: 'the town of the artisans', lex: 'mīth' },
+  'mith mirdak':    { etym: 'the town of the artisans', lex: 'mīth' },
   'patrinor':       { etym: 'Patrin-land',              lex: 'patrin' },
   'magosh':         { etym: 'of the city-states',       lex: 'māgos' },
   'nimlad':         { etym: 'earth, the world',         lex: 'nīmlad' },
