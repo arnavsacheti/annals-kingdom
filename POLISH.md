@@ -1181,18 +1181,10 @@ Agents never run git.
   re-keyed, Ūmak-nūs-Ion dropped; a full desktop re-take lists only the 64 controls today's tiered atlas shows at
   its opening zoom and would drop 135 town buttons from the phone reach checks); `mobile_ref_stale` noted after
   Anchor 3c (mobile `ref_stale` already true since C2). Review: no blocker or major; one minor (Shengo's stored sea side) and two
-  nits (old `#place=` links, plan-shas setView rows) raised as "Anchor later · Shengo's sea and old place links".
+  nits (old `#place=` links, plan-shas setView rows) raised as "Census follow-up · Shengo's sea and old place links (central)".
 - [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
   (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
   term in its registration record.
-- [ ] **Anchor later · Shengo's sea and old place links** — raised by the Anchor 3c review 2026-12-30.
-  (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
-  `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
-  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit, by design: `#place=`
-  links to the five old spellings and Ūmak-nūs-Ion land on the plain chart (`docs/roads/plan.md` §1 rules out a served
-  alias table; Z1 scores it and tells the owner). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
-  lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
-  Gates nothing.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
@@ -1218,6 +1210,15 @@ Agents never run git.
   five old deep links land on the plain chart with 0 page errors. **Prerequisites** Anchor 3c and the sim line
   above checked. Lands before Filigree 3, whose U10 edits the same tool ("Traced road network" is checked only
   after this line, and Filigree 3 refuses slices B-D until then).
+- [ ] **Census follow-up · Shengo's sea and old place links (central)** — raised by the Anchor 3c review 2026-12-30;
+  not an anchor deferred row, so it gates no anchor review.
+  (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
+  `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
+  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit, by design: `#place=`
+  links to the five old spellings and Ūmak-nūs-Ion land on the plain chart (`docs/roads/plan.md` §1 rules out a served
+  alias table; Z1 scores it and tells the owner). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
+  lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
+  Gates nothing.
 
 ### Filigree for the Table (cont.): build and review
 
