@@ -1237,7 +1237,7 @@ Agents never run git.
   anchor. Closed when "Anchor 3 · Rings, not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
 - [x] **Filigree data — Hordon/Maeges anchor** — Hordon was given Maeges' dot. Closed when "Anchor 3 · Rings,
   not labels" is checked (sheet spec S-s10-10). Blocks Filigree 3 slice B.
-- [ ] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
+- [x] **Filigree data — Sūs Gimīlīn summit** — B-06 gives Sūs Gimīlīn a triangle on a 143 m summit of
   prominence 1.4 m, while the wiki calls these Leponnia's greatest mountains, and minor-regions.geojson spells
   the name differently (sheet-spec §16 and §20 s06 item 5). Data item per R21; blocks slice B's print checks.
   Owner answers 2026-12-28 (docs/research/sus-gimilin.owner.json): canon spelling Sūs Gimīlīn (fix
@@ -1246,6 +1246,8 @@ Agents never run git.
   raise the mountain" is checked and the bible/spec name its real summit. Anchor data: none (the work is the sim
   heightfield and index.html, minor-regions.geojson, the offline manifests and the filigree bible/spec; central note
   2026-12-28).
+  Done 2026-12-30: "Sūs Gimīlīn · raise the mountain" is checked; the bible's B-06 names the real summit (1,200 m,
+  prominence 1246.03, U4) and the sheet spec's principal[2] carries it (U5); minor-regions.geojson spells Sūs Gimīlīn.
 - [x] **Filigree bible — apply the owed items (central)** — the 25 items (22 bible, 3 workflow text; the POLISH count of 21 predates Job 2's later fix rounds) sheet-spec §20 records as owed to the
   density bible and to Job 2's fixed /hook and /capture text (owner answer "spec leads, bible follows"): one
   Filigree 1 amendment run (scratch copy with `amend`) that re-runs the blank-hex gate, then the /hook and
@@ -1257,7 +1259,7 @@ Agents never run git.
   gate is in gates/history/. W1-W3 plus W4 (owner answer italic_floor: 12 px for every phone name) edit
   filigree-2-plan.js text only (README §8 (a)-(d) and street-drift pass). Next: Street 1 resume and Street 2
   re-check, then Street 3 waits only for its own filigree hold.
-- [ ] **Sūs Gimīlīn · raise the mountain (sim heightfield, USER REQUEST)** — owner answers 2026-12-28
+- [x] **Sūs Gimīlīn · raise the mountain (sim heightfield, USER REQUEST)** — owner answers 2026-12-28
   (docs/research/sus-gimilin.owner.json): add Leponnia's greatest mountain where the atlas letters SŪS GIMĪLĪN, about
   1,200 m and snow-capped (the sim's snowcap starts at 820 m), summit near atlas px (1600,1735), in the heightfield
   every reader shares, deterministically; fix the geojson spelling; then re-record what it moves (sim fingerprints,
@@ -1271,7 +1273,9 @@ Agents never run git.
   34 window-run peaks, 88 promoted tops; blank-hex gate pass). U5 done 2026-12-28: sheet-spec principal[2], counts 88,
   the anchor pattern, P26 and the Job 2 side files re-recorded by exact-text edits; gates/2-plan.json artifacts re-stamped
   (restamps[] records the previous shas). U6 done 2026-12-30 (the street re-pin above: views re-frozen, baseline
-  index_sha = index.html, SV7 unchanged, caps re-derived, Street 2 SG2.8 pass). Open: U7 close-out.
+  index_sha = index.html, SV7 unchanged, caps re-derived, Street 2 SG2.8 pass). U7 done 2026-12-30:
+  docs/mobile/README.md notes that the epeshu B0/R1 values predate the massif; the live Pages index.html is
+  byte-identical to the branch's and passes `node tools/raise-massif.js --check` (summit 1,200 m, massif and lair records).
 - [x] **Filigree data — the massif's flank tops and relief draft (central, before slice A's relief checks)** — from the
   U5 spec edits (2026-12-28): (1) eight promoted tops now sit on 64 px block edges cut through the Sūs Gimīlīn flank
   (block 48,54 would print 1182 one cell west of the 1200 summit; 48,52 and 50,52 print ~1078/1080 side by side); B-07
