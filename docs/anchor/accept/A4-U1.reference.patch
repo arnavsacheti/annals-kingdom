@@ -1,0 +1,225 @@
+--- a/maps-site/index.html
++++ b/maps-site/index.html
+@@ -2476,7 +2476,8 @@
+   // data/city-traits.json (traits) or add a real chart + call registerCityOverlay — no
+   // code changes needed here.
+   var CITY_ANCHORS={}, CITY_ANCHORS_FOLD={}, CITY_TRAITS={}, CITYREG={};
+-  var CITYVIEW={name:null,overlay:null,poiLayer:null,poiOn:false,wash:null,stubs:null};
++  var CITYREC={};                           // key -> data/city-registration.json record {dx,dy,s,clip,seaFill}
++  var CITYVIEW={name:null,overlay:null,poiLayer:null,poiOn:false,wash:null,sea:null,stubs:null};
+   var overlayCache=new Map();               // name -> L.imageOverlay (LRU, cap 6)
+ 
+   function log2(x){return Math.log(x)/Math.LN2;}
+@@ -2496,12 +2497,12 @@
+     return CITY_TRAITS[key]||(a?{kind:a.kind,harbor:a.harbor,sea:a.sea}:null);}
+ 
+   // footprint square in world px; the image (w×h) is aspect-fit into a 2r side box.
+-  function cityBox(a,w,h){var r=footR(a.kind),mx=Math.max(w,h);
++  function cityBox(a,w,h){var r=footR(a.kind)*(a.s||1),mx=Math.max(w,h);
+     var hw=r*w/mx, hh=r*h/mx;
+     return {hw:hw,hh:hh,x0:a.atlasX-hw,y0:a.atlasY-hh,x1:a.atlasX+hw,y1:a.atlasY+hh,
+             fw:2*hw,fh:2*hh};}
+   // native resolution sets the city's own deepest zoom (1 image px ≈ 1 screen px).
+-  function cityMaxZ(a,w,h){var r=footR(a.kind),mx=Math.max(w,h);
++  function cityMaxZ(a,w,h){var r=footR(a.kind)*(a.s||1),mx=Math.max(w,h);
+     return Math.min(Z_STREET,NZ+log2(mx/(2*r)));}
+ 
+   function baseOpacity(z){if(z<=6.2)return 1;if(z>=8)return 0.12;
+@@ -2517,8 +2518,10 @@
+     return null;
+   }
+   // ---- Anchor 2: the camera stays where the reader leaves it ----
+-  // placedAnchor: the one placement record every reader takes (pass-through until Anchor 4 fills it).
+-  function placedAnchor(key){return CITY_ANCHORS[key];}
++  // placedAnchor: the one placement record every reader takes. A registered chart's anchor is shifted by its record
++  // and scaled by s; every other key gets the raw anchor object. CITY_ANCHORS itself is never written.
++  function placedAnchor(key){var a=CITY_ANCHORS[key],r=CITYREC[key];if(!a||!r)return a;
++    return {atlasX:a.atlasX+r.dx,atlasY:a.atlasY+r.dy,kind:a.kind,harbor:a.harbor,sea:a.sea,s:r.s};}
+   // capAt: the deepest zoom a place allows; Z_OPEN_MAX outside every catchment, the city's own inside one.
+   // An unplanned city is capped as the plan it will get (GEN_SIZE square); capAt never generates.
+   function capAt(x,y){
+@@ -2649,6 +2652,22 @@
+     wo.setOpacity(overlayOpacity(map.getZoom()));
+     return wo;
+   }
++  // the print sea in the wash box (data/city-registration.json seaFill), above the wash in its pane: where the clip
++  // cuts the chart's land over print sea, the sea shows in the print's own colour, not the land-toned wash
++  function seaMake(f,cb){var b=f.box,w=b[2]-b[0],h=b[3]-b[1],c='rgb('+f.rgb.join(',')+')';
++    // the print fades to 0.12 from z8 while the fill stays whole: past the chart box the fill fades out to its own box edge
++    // (x and y ramps multiplied), so the box edge never shows against the faded print
++    function ramp(id,len,a0,a1,vert){var s=function(o,op){return '<stop offset="'+o+'" stop-color="#fff" stop-opacity="'+op+'"/>';};
++      return '<linearGradient id="g'+id+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="'+(vert?0:len)+'" y2="'+(vert?len:0)+'">'+
++        s(0,0)+s(Math.max(0,a0/len),1)+s(Math.min(1,a1/len),1)+s(1,0)+'</linearGradient>'+
++        '<mask id="'+id+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+w+'" height="'+h+'"><rect width="'+w+'" height="'+h+'" fill="url(#g'+id+')"/></mask>';}
++    // the same-colour hairline reaches under the chart's antialiased clip edge, so no print shows between fill and chart
++    var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><defs>'+
++      ramp('mx',w,cb.x0-b[0],cb.x1-b[0],false)+ramp('my',h,cb.y0-b[1],cb.y1-b[1],true)+'</defs><g mask="url(#mx)"><g mask="url(#my)">'+
++      '<path fill="'+c+'" fill-rule="evenodd" stroke="'+c+'" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="'+f.d+'"/></g></g></svg>';
++    return L.imageOverlay('data:image/svg+xml;base64,'+btoa(svg),L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])),
++      {pane:'pCityWash',zIndex:2,interactive:false,opacity:overlayOpacity(map.getZoom())}).addTo(map);}
++  function seaOpacityUpdate(){if(!CHART.on&&CITYVIEW.sea)CITYVIEW.sea.setOpacity(overlayOpacity(map.getZoom()));}
+   function washRefresh(key){                 // sampled tone landed while on screen
+     if(CITYVIEW.name!==key||!CITYVIEW.wash)return;
+     map.removeLayer(CITYVIEW.wash);
+@@ -2696,9 +2715,10 @@
+     if(CITYVIEW.overlay&&map.hasLayer(CITYVIEW.overlay))map.removeLayer(CITYVIEW.overlay);
+     if(CITYVIEW.poiLayer&&map.hasLayer(CITYVIEW.poiLayer))map.removeLayer(CITYVIEW.poiLayer);
+     if(CITYVIEW.wash&&map.hasLayer(CITYVIEW.wash))map.removeLayer(CITYVIEW.wash);
++    if(CITYVIEW.sea&&map.hasLayer(CITYVIEW.sea))map.removeLayer(CITYVIEW.sea);
+     if(CITYVIEW.stubs&&map.hasLayer(CITYVIEW.stubs))map.removeLayer(CITYVIEW.stubs);
+     CITYVIEW.name=null;CITYVIEW.overlay=null;CITYVIEW.poiLayer=null;CITYVIEW.poiOn=false;
+-    CITYVIEW.wash=null;CITYVIEW.stubs=null;CITYVIEW.url=null;
++    CITYVIEW.wash=null;CITYVIEW.sea=null;CITYVIEW.stubs=null;CITYVIEW.url=null;
+     if(!key)return;
+     var reg=CITYREG[key],a=placedAnchor(key); if(!reg||!a)return;
+     CITYVIEW.name=key;CITYVIEW.url=reg.url;
+@@ -2711,7 +2731,10 @@
+     }
+     ov.setOpacity(overlayOpacity(map.getZoom()));
+     ov.addTo(map); CITYVIEW.overlay=ov;
++    var rec=CITYREC[key];
++    ov.getElement().style.clipPath=(rec&&rec.clip)||'';   // percent of the img box: rides its zoom transform
+     CITYVIEW.wash=washMake(key,reg,a);
++    if(rec&&rec.seaFill)CITYVIEW.sea=seaMake(rec.seaFill,cityBox(a,reg.w,reg.h));
+     var st=buildCityStubs(reg); if(st){CITYVIEW.stubs=st;st.addTo(map);}
+     var wp=buildWorldPOIs(key,reg,a);
+     if(wp){CITYVIEW.poiLayer=wp;
+@@ -3756,13 +3779,15 @@
+   }
+ 
+   // ---- one-time DOM + data wiring for the meshed world ----
+-  function meshedWorldInit(anchors,traits){
++  function meshedWorldInit(anchors,traits,reg){
+     if(anchors)for(var k in anchors){if(k==='_readme')continue;
+       CITY_ANCHORS[k]=anchors[k];}
+     // two extra anchors sourced from maps_markers (spec §A.2)
+     CITY_ANCHORS['Summarch']={atlasX:542,atlasY:50.01,kind:'town',harbor:false,sea:null};
+     CITY_ANCHORS['Penthelon']={atlasX:1962,atlasY:644,kind:'village',harbor:true,sea:null}; // footprint on the charted Five Fingers shore (wiki marker floats in the lake)
+     for(var kk in CITY_ANCHORS)CITY_ANCHORS_FOLD[fold(kk)]=kk;
++    var rc=reg&&reg.charts;                 // placement records: read through placedAnchor from the first worldCityUpdate on
++    if(rc)for(var rk in rc){var ck=cityAnchorKey(rk);if(ck)CITYREC[ck]=rc[rk];}
+     if(traits)for(var t in traits){if(t==='_readme')continue;CITY_TRAITS[t]=traits[t];}
+ 
+     // real charts (canon) — Epēshu's 19 POIs reproject through the footprint transform.
+@@ -4257,6 +4282,7 @@
+   // meshed world: opacity/tier-d/watermark ride the LIVE 'zoom' (smooth crossfade);
+   // nearest-city / instantiate / GC / setMaxZoom only on zoomend+moveend (never mid-fly).
+   map.on('zoom zoomend moveend',worldOpacityUpdate);
++  map.on('zoom zoomend moveend',seaOpacityUpdate);   // the sea fill rides overlayOpacity like the wash
+   map.on('zoomend moveend',worldCityUpdate);
+ 
+   // ---- coarse-pointer tap resolver (R7): glyph centres within 22 px decide. One opens its
+@@ -4420,7 +4446,8 @@
+     getJSON('data/sea-lanes.json'),
+     getJSON('data/named-ways.json'),
+     getJSON('data/minor-regions.geojson'),
+-    getJSON('data/gazetteer.json')
++    getJSON('data/gazetteer.json'),
++    getJSON('data/city-registration.json')
+   ]).then(function(res){
+     var markers=res[0]||[], wiki=res[1]||[], reviews=res[2]||[],
+         route=res[3]||[], realms=res[4];
+@@ -4435,7 +4462,7 @@
+     Object.keys(DETAIL).forEach(function(k){DETAILFOLD[fold(k)]=k;});
+     Object.keys(LOCART).forEach(function(k){LOCARTFOLD[fold(k)]=LOCART[k];});
+ 
+-    meshedWorldInit(res[10],res[11]);      // anchors + traits + real overlays (before handleHash)
++    meshedWorldInit(res[10],res[11],res[16]);   // anchors + traits + placement records + real overlays (before handleHash)
+     buildApprPolys(route,res[13],res[12]); // approach bearings: anchors + polylines ready, before any gen
+ 
+     buildMarkers(markers);
+@@ -4567,6 +4594,9 @@
+       hasOverlay:function(lbl){return !!(OVERLAYS&&OVERLAYS[lbl]&&map.hasLayer(OVERLAYS[lbl]));},
+       // meshed world (spec MW): descend into a city + the generator's overlay hook
+       descend:function(n,poi){return flyIntoCity(n,poi||0);},
++      cityRecord:function(n){var k=cityAnchorKey(n),p=k&&placedAnchor(k);if(!p)return null;
++        var r=CITYREG[k],w=r?r.w:GEN_SIZE,h=r?r.h:GEN_SIZE,b=cityBox(p,w,h);
++        return {box:[b.x0,b.y0,b.x1,b.y1],s:p.s||1,z_native:cityMaxZ(p,w,h),hasDrawn:false};},
+       registerCityOverlay:registerCityOverlay,
+       tiers:function(){return {a:tierZoom('a'),b:tierZoom('b'),c:tierZoom('c'),d:Z_TIER_D};},
+       get sheet(){return PHONE.matches?SHEET:undefined;},   // the standard sheets live on phones only
+--- /dev/null
++++ b/maps-site/data/city-registration.json
+@@ -0,0 +1,30 @@
++{
++ "_readme": "Anchor 4 placement records, derived centrally by docs/anchor/data/register-rows.js into docs/anchor/measure/anchor-4-rows.json and copied here by tools/anchor-register.js --write: never edit by hand. Atlas px, y down. Per chart: dx, dy = the chart centre east and south of its city anchor; s = share of the FOOT_R footprint; clip = clip-path of the chart image, percent of its registered box (print land ∩ chart land, marching squares, Chaikin ×2, Douglas-Peucker 0.25 atlas px, holes filled); seaFill = the print sea around the chart, drawn in pCityWash: box in atlas px, d an even-odd SVG path in atlas px from the box's top-left corner (its coast is the clip's own where the print limits the chart), rgb the print's measured sea. One record for every era.",
++ "charts": {
++  "Epēshu": {
++   "dx": -1,
++   "dy": 4,
++   "s": 0.6,
++   "clip": "polygon(65.9918% 0%, 100% 0%, 100% 100%, 7.5271% 100%, 6.721% 99.6795%, 2.041% 97.321%, 1.9486% 95.6105%, 1.5422% 94.853%, 0.271% 94.0189%, 0.271% 90.917%, 2.6774% 90.4021%, 6.7009% 88.4803%, 10.4691% 81.538%, 10.7143% 79.5066%, 15.2852% 77.2749%, 17.0182% 75.6598%, 17.7957% 74.5346%, 19.9602% 74.3421%, 21.4447% 72.8616%, 29.72% 72.8616%, 32.83% 75.9008%, 36.4505% 77.5816%, 40.1431% 77.6927%, 41.0382% 78.8775%, 41.8106% 79.2452%, 47.1171% 79.2624%, 47.9567% 78.8775%, 48.3832% 78.0824%, 48.3832% 74.8022%, 47.9701% 74.0197%, 46.6989% 73.1855%, 46.6687% 70.0383%, 46.2506% 69.212%, 37.6394% 61.1866%, 36.7998% 60.8017%, 34.8888% 60.6514%, 34.2137% 59.5966%, 25.6025% 51.5713%, 24.4707% 50.9421%, 24.3095% 49.1612%, 24.0173% 48.5477%, 20.8805% 45.5929%, 25.0111% 39.9289%, 29.1847% 31.9045%, 30.1352% 29.0164%, 30.5579% 23.8081%, 30.105% 19.7015%, 29.1999% 17.5358%, 25.1525% 11.8389%, 29.0047% 9.9922%, 29.9367% 8.7825%, 33.7167% 8.6369%, 37.6024% 6.7871%, 38.6402% 5.5539%, 55.782% 5.5273%, 56.5544% 5.1595%, 57.4495% 3.9748%, 61.1422% 3.8637%, 64.7626% 2.1829%, 65.4108% 1.5788%, 65.5888% 0.7212%)",
++   "seaFill": {
++    "box": [
++     1210.375,
++     1392.375,
++     1259.875,
++     1445.625
++    ],
++    "rgb": [
++     176,
++     168,
++     129
++    ],
++    "d": "M4.625 53.25L9.375 53.25L7.8906 53.1118L7.7305 53.0117L7.6328 52.8281L7.665 50.8281L7.8906 50.6382L8.959 50.5794L9.1489 49.8594L9.3281 49.665L9.8906 49.6489L10.9219 50.165L11.3691 50.6299L13.3906 50.6489L14.4219 51.165L14.8691 51.6299L16.3809 51.6299L17.6279 50.3848L17.6382 49.3906L18.165 48.3281L19.6299 46.8809L19.6299 44.8691L18.8945 44.1281L16.3906 44.1118L15.3281 43.585L14.8902 43.1105L13.891 43.0954L13.4219 42.5537L12.3617 42.519L12.1406 42.125L10.7798 41.3892L10.7529 40.8555L10.6348 40.6191L10.2651 40.3589L10.2651 39.3911L10.9648 39.2305L12.1348 38.6309L13.2305 36.4648L13.3018 35.8311L14.6309 35.1348L15.1348 34.6309L15.3608 34.2798L15.9902 34.2197L16.4219 33.7578L18.8281 33.7578L19.7324 34.7061L20.7852 35.2305L21.8589 35.2651L22.1191 35.6348L22.3438 35.7495L23.8867 35.7549L24.1309 35.6348L24.2549 35.3867L24.2549 34.3633L24.1348 34.1191L23.7651 33.8589L23.7563 32.877L23.6348 32.6191L21.1309 30.1152L20.8867 29.9951L20.3311 29.9482L20.1348 29.6191L17.6309 27.1152L17.3018 26.9189L17.2549 26.3633L17.1699 26.1719L16.2578 25.25L16.1348 24.6191L15.855 24.4707L14.7798 23.3892L14.2651 22.3589L14.2578 18.4219L14.8608 17.7798L15.6348 17.6309L15.7798 16.3608L17.3311 14.8018L17.5 14.7188L18.6201 14.1426L18.8911 13.7651L19.9902 13.7197L21.1201 13.1426L21.4219 12.7578L26.4063 12.7495L26.6309 12.6348L26.8911 12.2651L27.9648 12.2305L29.0176 11.7061L29.2061 11.5176L29.2578 11.25L29.2459 10.8641L30.6299 9.3809L30.6382 8.3906L31.1299 7.8809L31.1489 6.8594L32.165 4.8281L32.6299 4.3809L32.6299 2.8691L31.165 1.4219L30.6543 0.3906L30.875 0L0 0L0 50.125L1.0195 50.7383L1.291 51.5794L1.8906 51.6489L2.8652 52.6279L3.3906 52.6489ZM42.375 0L34.875 0L35.7673 1.0625L36.3594 1.1382L36.498 1.2192L36.8691 1.6299L38.8594 1.6382L39.373 2.1309L39.8281 1.665L40.5326 1.5195L40.6382 0.8906L40.7969 0.6865L41.8594 0.1489ZM49.5 1.625L49.5 0L49.125 0L49.1201 1.3809ZM15.9219 29.7578L16.9922 30.4219L16.5195 31.2852L16.3281 31.9922L15.2578 31.3281L15.7305 30.4648Z"
++   }
++  },
++  "Summarch": {
++   "dx": 0.875,
++   "dy": -0.133,
++   "s": 1
++  }
++ }
++}
+--- a/maps-site/data/offline-manifest.json
++++ b/maps-site/data/offline-manifest.json
+@@ -3939,6 +3939,10 @@
+    "path": "data/city-anchors.json"
+   },
+   {
++   "bytes": 4151,
++   "path": "data/city-registration.json"
++  },
++  {
+    "bytes": 26976,
+    "path": "data/city-traits.json"
+   },
+@@ -4003,7 +4007,7 @@
+    "path": "data/wiki-places.json"
+   },
+   {
+-   "bytes": 276830,
++   "bytes": 280100,
+    "path": "index.html"
+   },
+   {
+@@ -17025,7 +17029,7 @@
+  ],
+  "groups": {
+   ".": {
+-   "bytes": 294866,
++   "bytes": 298136,
+    "files": 2
+   },
+   "art": {
+@@ -17037,8 +17041,8 @@
+    "files": 740
+   },
+   "data": {
+-   "bytes": 692720,
+-   "files": 18
++   "bytes": 696871,
++   "files": 19
+   },
+   "tiles": {
+    "bytes": 7295882,
+@@ -17062,7 +17066,7 @@
+  "schema": 1,
+  "tileset": "1",
+  "total": {
+-  "bytes": 38498605,
+-  "files": 3414
++  "bytes": 38506026,
++  "files": 3415
+  }
+ }
