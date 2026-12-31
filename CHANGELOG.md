@@ -4,6 +4,22 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.16] — 2026-12-31
+- The table map arrives on the atlas, as an opt-in layer: switch on ❦ The table map in the
+  layers list (it stays off on a fresh load, and links can carry it with `&filigree=1`). Over
+  the Leponnia heartland it redraws the chart as a hand-inked survey in sheets that change
+  with the zoom (country, region, valley):
+  - the ground: hill shading lit from the north-west, contour lines on the valley sheet, the
+    pooled coast and the traced rivers;
+  - the ink: the coast road in rust, the warded woods as a green wash, homestead dots on the
+    valley sheet, and every ridge, knoll and peak with its name and height, placed so that no
+    two names overlap. Aldorūs carries the one town shield.
+  The 793 names the chart had to invent for unnamed hills, woods and homesteads are composed
+  from Patrinaic roots, marked as invented in the gazetteer, and listed for the DM in
+  `docs/filigree/names-for-owner.md`. The city and stack sheets (painted-city grain, fog and
+  the overlay sheets) follow in later releases.
+- With the table map off, the atlas is unchanged and loads none of its files.
+
 ## [0.12.0-alpha.15] — 2026-12-31
 - The roads of the printed atlas are on the map. A new layer, ⋯ Roads of the chart, draws the
   atlas's dotted roadways (75 traced roads) in their own dotted ink. It is off on a fresh
