@@ -1542,11 +1542,13 @@ Agents never run git.
   frame entry below needs a measurement no probe makes: the longest straight frame seam over print land, z7.3 to
   z_native, desktop and 390x664@3, table map on and off, and at night. `probe_registry.rule` ("a probe exists before
   the accept file that cites it is made red") puts it in a measuring unit of its own. Unit `AFP-U1` (runner
-  anchor-build, kind tool): `tools/anchor-measure.js --probe frame-seam` (states off, flat, flatbare, on and bare;
-  a texture-free alpha per frame sample; keys `frame.*`), `--probe frame-cost` (advisory phone frame timing, AN25)
-  and the `__am.filBusy` hook. **Done when** the self-test (frameRuns cases 1-9) exits 0; write-vs-expected 0; with
-  every mask removed the probe sees today's seam (`frame.<c>.bare_max_straight_run_px` ≥ 100 for both cities);
-  coverage, chart presence, the keep, band and interior counts and Summarch's land rule read clean; two runs equal.
+  anchor-build, kind tool): `tools/anchor-measure.js --probe frame-seam` (states off, flat and flatbare in black and
+  white, on and bare, with labels and markers hidden; the chart layers' coverage per frame sample, free of texture;
+  two control masks; keys `frame.*`), `--probe frame-cost` (advisory phone frame timing, AN25) and the `__am`
+  filBusy, filData and frameBusy hooks. **Done when** the self-test (frameRuns cases 1-12) exits 0; write-vs-expected
+  0; with every mask removed the probe sees today's seam (`frame.<c>.bare_max_straight_run_px` ≥ 100 for both
+  cities); its control ramp reads soft and its control inset hard through every chart layer; coverage, chart
+  presence, the table layers, the keep, band and interior counts and Summarch's land rule read clean; two runs equal.
   **Prerequisites** Anchor 4 and "Anchor later · Summarch scale" (both checked). It may run while Filigree 4 is open
   when `anchor-drift --hold` is clear: it holds while a `Filigree 4 punch c` line is open and the newest Filigree 4
   gate has not passed, and while a mobile or street tool runs.
