@@ -77,8 +77,8 @@
       "role": "member"
     }
   ],
-  "pass": false,
-  "reason": "1 surviving blocker/major finding(s); docs/anchor/accept/A2-U1.json on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out): 1 failing key(s); scored in code, not by votes",
+  "pass": true,
+  "reason": "no surviving blocker or major; every mechanical gate green",
   "inputs": {
     "units_sha256": "82fb232905a0c8badc9cacbc634b2b5acf301f73b231dfb26aa48f48faa363f2",
     "diff": {
@@ -133,7 +133,7 @@
     },
     "evidence": {
       "path": "docs/anchor/review/registration.evidence.json",
-      "sha256": "a99358b7753f36e5e032358007c444f150650a1d917ab6eb4ec904cb9494ce73"
+      "sha256": "ae8fad03567b79ab19b70825e78d78da11fe3add19047b875187152f40f84214"
     },
     "rulings_overrides": [
       "AN5",
@@ -145,9 +145,7 @@
   },
   "scoring": {
     "accept_jobs": 20,
-    "accept_red": [
-      "A2-U1.anchor.fresh"
-    ],
+    "accept_red": [],
     "compare_anchor": {
       "ref": "docs/anchor/captures/ALS-U1.anchor.json",
       "exit": 0,
@@ -203,9 +201,7 @@
       "probe": 0
     },
     "out_of_lane": [],
-    "mechanical": [
-      "docs/anchor/accept/A2-U1.json on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out): 1 failing key(s)"
-    ]
+    "mechanical": []
   },
   "lenses": {
     "L1": {
@@ -226,12 +222,12 @@
       "lens": "camera",
       "model": "opus",
       "effort": "high",
-      "found": 1,
+      "found": 3,
       "capped": 0,
       "no_evidence": 0,
       "dupe": 0,
-      "survived": 0,
-      "refuted": 1,
+      "survived": 3,
+      "refuted": 0,
       "not_real": 0,
       "unverified": 0,
       "died": 0
@@ -243,8 +239,8 @@
       "found": 1,
       "capped": 0,
       "no_evidence": 0,
-      "dupe": 1,
-      "survived": 0,
+      "dupe": 0,
+      "survived": 1,
       "refuted": 0,
       "not_real": 0,
       "unverified": 0,
@@ -279,7 +275,7 @@
       "died": 0
     }
   },
-  "code_candidates": 1,
+  "code_candidates": 0,
   "verify": {
     "reproduce": {
       "model": "sonnet",
@@ -299,119 +295,148 @@
     "model": "opus",
     "effort": "high"
   },
-  "rounds": 0,
-  "agents": 16,
-  "blockers_majors": [
-    {
-      "uid": "code.C1",
-      "severity": "major",
-      "lens": "code",
-      "title": "A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out) at gen.setview_probe_complete: 1 key(s)",
-      "where": "gen.setview_probe_complete",
-      "fix": "Do not restore 135, which would undo the owner's census. Re-derive A2-U1's gen.setview_probe_complete target as AN33 requires: N from the newest town-set file (docs/anchor/measure/town-set@3c.json, 153) minus the live gen.setview.twins ([], since Maeges no longer shares Hordon's anchor after Anchor 3). Then record the lane's rebased A2-U1 check centrally (rebound to the A3c-U1 census declaration) and re-run the lane score.",
-      "done_when": "Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].",
-      "unit_hint": "A2-U1"
-    }
-  ],
+  "rounds": 1,
+  "agents": 28,
+  "blockers_majors": [],
   "survivors": [
     {
-      "uid": "code.C1",
-      "lens": "code",
-      "title": "A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out) at gen.setview_probe_complete: 1 key(s)",
-      "where": "gen.setview_probe_complete",
-      "severity_guess": "major",
-      "votes": null,
+      "uid": "L2.r0.1",
+      "lens": "L2",
+      "title": "A cold POI descent holds the melded plan swap through the whole fly although the plan landed at rest, so the plan art and POI badges jump under the reader on arrival",
+      "where": "maps-site/index.html:2795 (FLY.on raised at flyIntoCity entry), 2822 (mask wait before take-off), 2862 (registerCityOverlay defers while FLY.on), 3763 (worldCityUpdate a no-op while FLY.on)",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": true,
+        "severity": true
+      },
       "evidence": {
-        "kind": "metric",
-        "ref": "docs/anchor/review/registration.evidence.json accepts.A2-U1.anchor.fresh: [{\"key\":\"gen.setview_probe_complete\",\"op\":\"==\",\"expected\":\"135\",\"got\":\"153\"}]"
+        "kind": "diff",
+        "ref": "maps-site/index.html:2795, 2822, 2862 and 3763. flyIntoCity sets FLY.on=true before the POI path waits for the mask (sampleCityMask(key,go) plus setTimeout(go,1200)). Nothing animates during that wait. When the mask lands, ensureCityGen's callback (queued first) registers the melded plan, but registerCityOverlay skips the hot-swap because FLY.on is true, and its worldCityUpdate() returns at once. go() then flies 1.4 s over the stale synthetic overlay that the eager ensureCityOverlay(key) drew, and the swap happens only at landing, when worldCityUpdate sees CITYVIEW.url differ. Size of the jump: docs/anchor/captures/review-registration.anchor.json cam.poi_plan_shift_screen_px_max = 616.88 (detail.P2.desktop['Ion Ephel'].plan_shift 6.82 atlas px at the landed zoom; Hordon 440.94). P7's pending check reads only the overlay key, not its url, so no gate sees this."
       },
-      "repro_cmd": "T=$(mktemp -d); node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1.json $T/A2-U1.anchor.fresh.json && node tools/anchor-drift.js --score $T/A2-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json --ref <each rebound name>=docs/anchor/captures/ALS-U1.anchor.json",
-      "fix": "Do not restore 135, which would undo the owner's census. Re-derive A2-U1's gen.setview_probe_complete target as AN33 requires: N from the newest town-set file (docs/anchor/measure/town-set@3c.json, 153) minus the live gen.setview.twins ([], since Maeges no longer shares Hordon's anchor after Anchor 3). Then record the lane's rebased A2-U1 check centrally (rebound to the A3c-U1 census declaration) and re-run the lane score.",
+      "repro_cmd": "sed -n '2795p;2822p;2862p;3763p' /tmp/claude-0/s/848456082722/scratchpad/wt-a3/maps-site/index.html && node -e 'const d=require(\"/tmp/claude-0/s/848456082722/scratchpad/wt-a3/docs/anchor/captures/review-registration.anchor.json\");console.log(d.cam.poi_plan_shift_screen_px_max,JSON.stringify(d.detail.P2.desktop))'",
+      "fix": "In flyIntoCity's go(), before the flyTo is issued and while the map is still at rest, add `if(CITYVIEW.name===key&&CITYREG[key]&&CITYVIEW.url!==CITYREG[key].url){CITYVIEW.name=null;ensureCityOverlay(key);}`. Alternatively, raise FLY.on/FLY.dest only inside the rAF that calls map.flyTo, so registerCityOverlay hot-swaps during the mask wait.",
       "unit_hint": "A2-U1",
-      "severity": "major",
-      "severity_source": "code",
-      "reproduce_out": "",
-      "refute_why": "",
-      "severity_why": "",
-      "final": "major",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Read lines 2795/2822/2862/3763; ran the real functions from maps-site/index.html in a stubbed node vm (no browser). Mask lands at rest at 300ms: MELDED registered, SYNTHETIC still shown (FLY.on); take-off and flight show SYNTHETIC; swap only at landing. Capture: max 616.88px, Ion Ephel 6.82 atlas px; that is P2's mask-released-after-take-off case. Caveat: from below z8 the POI layer is added only ",
+      "refute_why": "The finding stands, and this lane's diff introduced it. In the cold POI path FLY.on is set at 2795 before the mask wait (2822). A melded plan that lands during that still wait skips the hot-swap (2862), and worldCityUpdate returns early (3763). Nothing else swaps until landing, when the url check in",
+      "severity_why": "The code confirms that FLY.on is already set during the cold POI mask wait, so the melded plan landing at rest is deferred to moveend against AN8 and plan 2.x item 7 (\"immediate swap at rest\"), but the effect is a transient visible pop on a cold POI descent with a correct final view, plan and card, ",
+      "final": "minor",
       "judge": {
-        "severity": "major",
-        "why": "The lane re-score fails A2-U1 on a target that was frozen too early: the 135 was typed from town-set@1a (136 minus the twin Maeges). The registration capture reads the current town set (town-set@3c, N 153 = 136 − Ūmak-nūs-Ion + 18 census towns, per the AN5 override and owner census answers) with gen"
+        "severity": "minor",
+        "why": "In a cold POI descent FLY.on is raised before the still mask wait, so a melded plan that lands while the map is at rest skips the hot-swap, and the plan art and POI badges jump by up to 616.88 screen px on arrival. That is a visible defect, but no cap, landing or placement ruling is broken."
       },
-      "done_when": "Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].",
+      "done_when": "Re-running the registration capture gives cam.poi_plan_shift_screen_px_max == 0 for the mask-lands-before-take-off case (detail.P2.desktop plan_shift 0 for Ion Ephel and Hordon) and cam.melded_swap_pending_after_settle == 0.",
+      "same_as": ""
+    },
+    {
+      "uid": "L2.r0.2",
+      "lens": "L2",
+      "title": "The cap ignores the kept catchment: in the 3-4 footR hysteresis band the active city's plan stays drawn while capAt returns Z_OPEN_MAX, so the cap ratchets to the current zoom and the reader cannot zoom back into the plan on screen",
+      "where": "maps-site/index.html:2527-2528 (capAt uses nearestCity, enter radius only), 2538-2549 (catchCity keeps CATCH to 4·footR / on screen), 2776-2782 (worldCityUpdate draws act's plan but caps with capAt(centre))",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "diff",
+        "ref": "maps-site/index.html:2528 `var near=nearestCity(x,y); if(!near)return Z_OPEN_MAX;` against 2776-2782 `var act=catchCity(cp.x,cp.y); ... var allowed=Math.max(capAt(cp.x,cp.y),z); ... ensureCityOverlay((reg&&z>6.5)?act.name:null);`. With the centre between 3 and 4 footR of the active town, or with its box still on screen, act keeps the town's plan drawn, but capAt is 8, so allowed = max(8,z) = z. A reader at z10 who zooms out to 9 there has maxZoom set to 9 and cannot zoom back to 10 over the plan that is still drawn. Also, when catchCity keeps A while a different town B is nearest, the overlay is A's while the cap is B's cityMaxZ (a village's deeper cap lets the reader zoom past A's native resolution). The sweep and catchment probes only score cap_below_zoom and swap counts, so neither case is measured (cam.cap_below_zoom = 0, cam.catchment_swaps_10_oscillations = 0)."
+      },
+      "repro_cmd": "sed -n '2527,2531p;2538,2550p;2776,2782p' /tmp/claude-0/s/848456082722/scratchpad/wt-a3/maps-site/index.html",
+      "fix": "Have capAt accept the active catchment: in worldCityUpdate pass act, so the cap is cityMaxZ(act.a, reg.w, reg.h) when act is set and Z_OPEN_MAX when it is null. The drawn plan and the cap then always name the same city, and capAt stays the single helper that worldCityUpdate and every fly use.",
+      "unit_hint": "A2-U1",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Node harness (no browser) ran the tree's cityMaxZ/nearestCity/capAt/catchCity/worldCityUpdate with a stub map, synthetic towns. At 3.5 footR, z10: drawn=A, capAt=8, maxZoom=10; zoom to 9 gives maxZoom=9, and a request for 10 stays 9 with A still drawn. Two cities (B village nearest, A kept): drawn=A, maxZoom=10.830 (B's) over A's native 10.193, reaching z10.8. Caveat: plan.md Anchor 2 says allowed",
+      "refute_why": "The code matches the plan. Anchor 2 defines capAt(x,y) by position: Z_OPEN_MAX outside, cityMaxZ inside. Anchor 7 calls it 'inside a town's 3·footR'. The band's cap equals the pre-track cap (diff line 255: cap from nearestCity at 3·footR), and before the track the reader was eased down to 8, so the ",
+      "severity_why": "The code confirms that in the 3-4 footR band (or when a different town is nearest) the drawn plan and capAt can disagree, so zooming out lowers maxZoom until the reader pans back, but it never drops below the current zoom and follows the plan's point-wise capAt text, so it is a limited visible incon",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "In the 3-4 footR hysteresis band, and wherever catchCity keeps A while B is nearest, the plan drawn comes from catchCity but the cap comes from capAt's nearest city. The cap therefore ratchets down to the reader's zoom over a plan that is still drawn, or lets a village's deeper cap zoom past A's nat"
+      },
+      "done_when": "A capture probe zooms z10→9→10 at 3.5 footR of a town whose plan stays drawn, and a two-city probe has a village nearest while A is kept. It reports cam.cap_plan_mismatch == 0 (maxZoom equals the drawn plan's cityMaxZ whenever a plan is drawn at z>6.5), and cam.cap_below_zoom stays 0.",
+      "same_as": ""
+    },
+    {
+      "uid": "L3.r0.1",
+      "lens": "L3",
+      "title": "A 1.2 s wall-clock race picks the camera destination for a POI deep link (synthetic plan or melded plan)",
+      "where": "maps-site/index.html:2822 (flyIntoCity: sampleCityMask(key,go); setTimeout(go,1200)), with ensureCityGenNow at :2790 and go() computing dest via worldPOICoord at :2800-2815",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "diff",
+        "ref": "maps-site/index.html:2822 (added by A2-U1 in /tmp/claude-0/s/848456082722/scratchpad/a5/members.diff, hunk '+    if(poiN&&q&&!q.s&&reg.prov===\\'invented\\'){sampleCityMask(key,go);setTimeout(go,1200);}')"
+      },
+      "repro_cmd": "sed -n '2787,2823p' /tmp/claude-0/s/848456082722/scratchpad/wt-a3/maps-site/index.html",
+      "fix": "Keep the 1.2 s fallback but make the late sampleCityMask callback re-aim: when it fires after go() has already run (go.done), recompute worldPOICoord(key,poiN) and, if the destination moved, flyTo or panTo the new destination at the same target zoom, unless the arrival token was cut.",
+      "unit_hint": "A2-U1",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Read flyIntoCity: go() latches on first of mask callback or setTimeout 1200; dest=worldPOICoord from CITYREG then. ensureCityGenNow has registered the mask-less plan, so tiles slower than 1.2 s fly to synthetic coords; the melded plan swaps in later, no re-aim. Node stub of genCityCanvas (no mask vs tile mask): 15 of 152 cities move POIs, 412-874 px of 2048 among 8 shown (Kanae Quays, Tarap Waters",
+      "refute_why": "Before the lane, a POI flight always took its target from the synthetic plan: 168.62 screen px of drift at HEAD, per A2-U1.json cam.poi_dest_drift. A2-U1 now waits up to 1.2 s for the mask, and that fallback is the accept's own reference patch. When the timeout wins, the flight does exactly what it ",
+      "severity_why": "If the mask tiles take over 1.2 s, go() aims at the synthetic plan's POI and the melded plan later moves the marker without re-centring (a visible off-target landing on slow links), but the right card still opens, generation determinism and pins are untouched, and it is only a residual fallback of a",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "When the tiles take longer than 1.2 s, go() aims the camera at the synthetic plan's POI coordinates and never re-aims after the melded plan lands, so the landing point depends on tile load speed. The reproduction shows 15 of 152 cities whose POIs move 412-874 px of 2048. The 1.2 s fallback is the ac"
+      },
+      "done_when": "A probe with the mask delayed past 1.2 s lands with cam.poi_dest_drift_screen_px == 0 against the melded plan's POI coordinate, and cam.poi_flights_unmeasured == 0.",
+      "same_as": ""
+    },
+    {
+      "uid": "L2.r1.1",
+      "lens": "L2",
+      "title": "A trackpad two-finger pan during any fly fires moveend without stopping the fly. FLY.on clears mid-fly, worldCityUpdate runs on a mid-flight frame, and the fly then overrides the reader's pan and lands anyway",
+      "where": "maps-site/index.html:1324 (trackpad branch map.panBy(...,{animate:false})) with maps-site/index.html:2557 (map.on('zoomend moveend', FLY.on=false)) and 2763 (worldCityUpdate gated only on FLY.on)",
+      "severity_guess": "minor",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": true
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep prints 1324: `if(!e.ctrlKey&&!wheelish){map.panBy([e.deltaX,e.deltaY],{animate:false});return;}`, 2557: `map.on('zoomend moveend',function(){FLY.on=false;});`, 2763: `if(CHART.on||FLY.on)return;` and no map.stop() anywhere. The vendored Leaflet 1.9.4 panBy body has 0 `_stop` calls: with animate:false it does _rawPanBy and then fire('move').fire('moveend') and never cancels _flyToFrame, unlike setView or a drag. On a Mac trackpad, any two-finger scroll or leftover momentum scroll during the 0.9-1.4 s flyCam or flyIntoCity fly does three things. (1) Each wheel event is a panBy whose moveend sets FLY.on=false while the flyTo is still animating. (2) That moveend runs worldCityUpdate at the mid-flight centre and zoom, so the eager destination plan is dropped (ensureCityOverlay(null) at z<=6.5, or CATCH lost once the box is off screen) or a passing city's plan is swapped in, and the cap is reset mid-fly. This breaks 'no swap mid-fly' and P7's 'pCity img count never 0 at z>=6.8': the 'move' handler no longer re-adds FLY.dest once FLY.on is false, so the plan pops in only at landing. (3) The next fly frame overwrites the reader's pan and the camera lands on the fly target anyway: the arrival token cut by the wheel only silences the 1.7 s timer, not the fly. P8 does not catch this because it uses a drag, and Leaflet's drag calls _stop()."
+      },
+      "repro_cmd": "cd /tmp/claude-0/s/848456082722/scratchpad/wt-a3 && grep -n \"map.panBy(\\[e.deltaX\\|FLY.on=false;});\\|if(CHART.on||FLY.on)return\\|map.stop()\" maps-site/index.html; grep -o 'panBy:function([^)]*){.\\{0,520\\}' maps-site/vendor/leaflet@1.9.4/dist/leaflet.js | grep -c _stop",
+      "fix": "In the trackpad pan branch (index.html:1324), call map.stop() before map.panBy when FLY.on is set. Also make wheel and keydown input during a fly call map.stop() via arrivalCut, so a wheel or keyboard takeover ends the fly the way a drag does, and FLY.on is cleared only by the moveend that ends it.",
+      "unit_hint": "A2-U1",
+      "severity": "minor",
+      "severity_source": "vote",
+      "reproduce_out": "Node script on vendored Leaflet (stubbed map, real flyTo/panBy): panBy animate:false mid-fly fired moveend (FLY.on true->false) with a fly frame still queued; the next frame overwrote the pan and the fly landed on target z8. Code confirms: index.html:1324 has no map.stop(); 2557 clears FLY.on; 2763 gates only on FLY.on, so worldCityUpdate runs mid-flight (2788 can drop the plan at z<=6.5) and the ",
+      "refute_why": "This predates the lane and the lane does not make it worse. The diff leaves the trackpad panBy branch alone (it shipped earlier, CHANGELOG:392) and keeps map.on('zoomend moveend',worldCityUpdate) as context. Before the lane, worldCityUpdate was gated only on CHART.on, so a mid-fly trackpad pan alrea",
+      "severity_why": "The code confirms that a trackpad panBy (animate:false, no _stop) fires moveend mid-fly and clears the new FLY.on guard so worldCityUpdate can drop or swap the plan until landing, but it needs a scroll during a roughly 1 s fly, corrects itself at landing, fails no measured accept scenario, and the f",
+      "final": "minor",
+      "judge": {
+        "severity": "minor",
+        "why": "A trackpad two-finger pan uses panBy(animate:false), which fires moveend without stopping Leaflet's fly. FLY.on clears mid-flight, worldCityUpdate can drop or swap the eager plan on a mid-fly frame, and the fly then overrides the reader's pan. The fly-overrides-pan part predates the lane, but the la"
+      },
+      "done_when": "A P8 variant that dispatches a non-ctrl wheel event (deltaX≠0) halfway through a flyIntoCity reports the camera centre equal to the panned centre after 2 s (no fly landing), cam.midfly_overlay_dropped_frames == 0 and cam.jump_after_input == 0.",
       "same_as": ""
     }
   ],
   "unverified": [],
-  "dropped": [
-    {
-      "uid": "L3.r0.1",
-      "lens": "L3",
-      "title": "A2-U1's generation pin gen.setview_probe_complete is hard-coded to 135 (the town-set@1a count minus the Maeges twin), so it fails on the fresh M1 now that the census set has 153 towns",
-      "why": "fuzzy dupe"
-    },
-    {
-      "uid": "L2.r0.1",
-      "lens": "L2",
-      "title": "The only red camera check is a stale count in A2-U1's accept file, not a plan-generation regression: gen.setview_probe_complete expects 135, the fresh M1 reads 153 out of 153",
-      "where": "docs/anchor/accept/A2-U1.json check gen.setview_probe_complete (== 135); docs/anchor/review/registration.evidence.json accepts.A2-U1.anchor.fresh.failing",
-      "severity_guess": "nit",
-      "votes": {
-        "reproduce": true,
-        "refute": false,
-        "severity": false
-      },
-      "why": "refuted",
-      "refute_why": "The 135 is a value A2-U1's accept file declares, derived under AN33 from town-set@1a (136 less twin Maeges), and it passed on its own capture (A2-U1.anchor.history: pass). The fresh capture reads 153/"
-    }
-  ],
+  "dropped": [],
   "gaps": [
     "node tools/living-drift.js --staged exits 2 (reported, not scored: the living track owns it)",
-    "rulings overrides in force: AN5, AN4, AN9, AN11, AN7"
+    "rulings overrides in force: AN5, AN4, AN9, AN11, AN7",
+    "find loop stopped at its cap with survivors from L2"
   ],
-  "outputs": [],
-  "polish_inserts": [
-    "- [ ] **Anchor 5 (fix 1) · A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-** — Do not restore 135, which would undo the owner's census. Re-derive A2-U1's gen.setview_probe_complete target as AN33 requires: N from the newest town-set file (docs/anchor/measure/town-set@3c.json, 153) minus the live gen.setview.twins ([], since Maeges no longer shares Hordon's anchor after Anchor 3). Then record the lane's rebased A2-U1 check centrally (rebound to the A3c-U1 census declaration) and re-run the lane score. (major; review docs/anchor/review/registration.json code.C1; unit hint A2-U1; lane registration).\n  - Done when: Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].; the lane's mechanical gates pass; a re-run of Anchor 5's review leaves no blocker or major.\n  - Prerequisites: the central session appends unit A5-F1 to docs/anchor/units.json and authors its accept and red records. Goes directly above \"Anchor 5 · Registration review\"; runner anchor-build item \"Anchor 5 (fix 1)\"."
-  ],
-  "fix_units": [
+  "outputs": [
     {
-      "item": "Anchor 5 (fix 1)",
-      "polish_title": "Anchor 5 (fix 1) · A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-",
-      "kind": "app",
-      "runner": "anchor-build",
-      "depends_on": [],
-      "depends_on_window_a": [],
-      "depends_on_by_window": {
-        "A": [],
-        "B": [],
-        "C": []
-      },
-      "conditional": false,
-      "owner_input": null,
-      "rulings": [],
-      "model": "opus",
-      "effort": "high",
-      "units": [
-        {
-          "id": "A5-F1",
-          "title": "A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out) at gen.setview_probe_complete: 1 key(s)",
-          "files": [
-            "maps-site/index.html",
-            "maps-site/data/offline-manifest.json"
-          ],
-          "accept": "docs/anchor/accept/A5-F1.json",
-          "mobile_accept": "docs/anchor/accept/A5-F1-mobile.json",
-          "creates_tool": false,
-          "expected_output": null,
-          "byte_leaves": "code",
-          "acceptance": [
-            "Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].",
-            "the lane's mechanical gates pass on a fresh capture",
-            "a re-run of the Anchor 5 review leaves no blocker or major"
-          ],
-          "from_review": "docs/anchor/review/registration.json#code.C1"
-        }
-      ]
+      "path": "docs/anchor/measure/final-registration.json",
+      "sha256": "0c08ceaa9e02fbfdb7b14f0eea57f6efedd9d34bf05489381b68afc720e35724"
     }
-  ]
+  ],
+  "polish_inserts": [],
+  "fix_units": []
 }

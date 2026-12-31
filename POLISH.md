@@ -1222,11 +1222,20 @@ Agents never run git.
   lane rows of the new `docs/anchor/review/rebase.json` to fresh re-scores only (from 135 to 153, derivation recorded;
   a stale `from` or an unmatched row fails the job); A2-U1 fresh with the row passes (0 failing, references rebound to
   ALS-U1.anchor.json) and its history score passes (0 failing).
-- [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
+- [x] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
   five profiles, data-tool `--check`); 0 surviving blocker/major (majors become `Anchor 5 (fix K)`
   above it). **Prerequisites** Anchors 2, 3, 3c; Anchor 4 only if it ran in Window A.
+  Done 2026-12-31 (anchor-review wf_dead3496-2ab, Window A; members Anchors 2, 3, 4, 3c and Summarch scale): passed,
+  0 blocker/major, 4 minor; every accept file green on its own capture and on M1 (A2-U1's setView count through the
+  fix 1 rebase row), compare drift 0 against ALS-U1 (anchor and atlas), pins unchanged, page errors 0 on five
+  profiles, `anchor-rings --check` (default and census) and `anchor-register --check`/`--self-test` exit 0. Record
+  `docs/anchor/review/registration.json`; output `docs/anchor/measure/final-registration.json`. The first pass failed
+  on fix 1; the second only because the writer agent misreported the output's length by one (the file was exact), so
+  the output and record steps now take that length from node. The minors are queued below as "Registration
+  follow-up · fly-in landing minors"; gaps: the living staged check (the living track owns it), the finder loop
+  stopped at its cap with L2 survivors.
 - [ ] **Census · the sim says Mīth Mīrdak (sim surface)** — unit S1 of `docs/roads/units.json`: `index.html`:8194
   `name:'Mīth Mirdānak'` becomes `name:'Mīth Mīrdak'`, its `etym` kept as 'the town of the artisans' (owner answer
   `mith_gloss`), then `build-offline-manifest.js --sim`. Central S2 in the same session re-pins B0's epeshu
@@ -1247,6 +1256,16 @@ Agents never run git.
   five old deep links land on the plain chart with 0 page errors. **Prerequisites** Anchor 3c and the sim line
   above checked. Lands before Filigree 3, whose U10 edits the same tool ("Traced road network" is checked only
   after this line, and Filigree 3 refuses slices B-D until then).
+- [ ] **Registration follow-up · fly-in landing minors (from Anchor 5)** — the registration review's four surviving
+  minors (record `docs/anchor/review/registration.json`), none breaking a cap, landing or placement ruling:
+  (1) L2.r0.1: in a cold POI descent `FLY.on` rises before the still-mask wait, so a melded plan landing at rest skips
+  the hot-swap and the plan art and POI badges jump (up to ~617 screen px) on arrival; (2) L2.r0.2: in the 3-4 footR
+  hysteresis band the drawn plan comes from `catchCity` but the cap from `capAt`'s nearest city, so the cap can ratchet
+  under a plan still drawn; (3) L3.r0.1: when tiles take over 1.2 s, `go()` aims at the synthetic plan's POI and never
+  re-aims after the melded plan lands (15 of 152 towns' POIs move 412-874 px of 2048); (4) L2.r1.1: a trackpad pan
+  (`panBy` without `map.stop()`) during a fly lets the fly override the pan and `worldCityUpdate` swap plans mid-flight
+  (the override predates the lane). Fixes as the judge proposed them, after the drawn lane (Anchor 9) so its
+  references hold; gates nothing.
 - [ ] **Census follow-up · Shengo's sea and old place links (central)** — raised by the Anchor 3c review 2026-12-30;
   not an anchor deferred row, so it gates no anchor review.
   (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep

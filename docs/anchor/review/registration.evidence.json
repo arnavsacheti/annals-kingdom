@@ -88,38 +88,40 @@
     "A2-U1.anchor.fresh": {
       "file": "docs/anchor/accept/A2-U1.json",
       "tools": null,
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1.json $T/A2-U1.anchor.fresh.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1.json $T/A2-U1.anchor.fresh.json",
       "cmd": "node tools/anchor-drift.js --score $T/A2-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
       "id": "A2-U1.anchor.fresh",
-      "exit": 1,
-      "pass": false,
-      "failing_n": 1,
-      "failing": [
-        {
-          "key": "gen.setview_probe_complete",
-          "op": "==",
-          "expected": "135",
-          "got": "153"
-        }
-      ],
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
       "rebound": [
         "R1",
-        "B0",
-        "A2-U1-before"
+        "B0"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A2-U1.json",
         "kept": 19,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [
+          {
+            "derived": "AN33: N(town-set@3c) = 153 read from docs/anchor/measure/town-set@3c.json, minus the live gen.setview.twins [] (Maeges left Hordon’s anchor in Anchor 3) = 153",
+            "from": 135,
+            "key": "gen.setview_probe_complete",
+            "op": "==",
+            "to": 153
+          }
+        ],
         "removed": 0,
         "removed_keys": [],
         "tools": "",
         "tools_keys": [],
         "tools_sha256": "",
         "total": 19,
-        "len": 136,
-        "sum": "6505c085"
+        "len": 469,
+        "sum": "ee0008e8"
       }
     },
     "A2-U1.mobile.history": {
@@ -139,7 +141,7 @@
     "A2-U1.mobile.fresh": {
       "file": "docs/anchor/accept/A2-U1-mobile.json",
       "tools": null,
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1-mobile.json $T/A2-U1.mobile.fresh.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1-mobile.json $T/A2-U1.mobile.fresh.json",
       "cmd": "node tools/anchor-drift.js --score $T/A2-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.json",
       "id": "A2-U1.mobile.fresh",
@@ -148,14 +150,14 @@
       "failing_n": 0,
       "failing": [],
       "rebound": [
-        "A2-U1-before",
-        "B0",
-        "R1"
+        "A2-U1-before"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A2-U1-mobile.json",
         "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 20,
         "removed_keys": [
           "atlas.iphone13.first_load.bytes",
@@ -183,8 +185,8 @@
         "tools_keys": [],
         "tools_sha256": "",
         "total": 20,
-        "len": 968,
-        "sum": "5e8bde7f"
+        "len": 1064,
+        "sum": "5928fd14"
       }
     },
     "A3-U1.anchor.history": {
@@ -204,7 +206,7 @@
     "A3-U1.anchor.fresh": {
       "file": "docs/anchor/accept/A3-U1.json",
       "tools": "docs/anchor/captures/A3-U1.tools.json",
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3-U1.json $T/A3-U1.anchor.fresh.json docs/anchor/captures/A3-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3-U1.json $T/A3-U1.anchor.fresh.json docs/anchor/captures/A3-U1.tools.json",
       "cmd": "node tools/anchor-drift.js --score $T/A3-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
       "id": "A3-U1.anchor.fresh",
@@ -214,13 +216,14 @@
       "failing": [],
       "rebound": [
         "R1",
-        "B0",
-        "A3-U1-before"
+        "B0"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A3-U1.json",
         "kept": 6,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 9,
         "removed_keys": [
           "anchor.unmoved_changed",
@@ -251,8 +254,8 @@
         ],
         "tools_sha256": "13a382037bb8308188548594a9a64a719b88e468dd0d44220076a6fac17748f6",
         "total": 15,
-        "len": 799,
-        "sum": "5b599da5"
+        "len": 895,
+        "sum": "a4947812"
       }
     },
     "A3-U1.mobile.history": {
@@ -272,7 +275,7 @@
     "A3-U1.mobile.fresh": {
       "file": "docs/anchor/accept/A3-U1-mobile.json",
       "tools": null,
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3-U1-mobile.json $T/A3-U1.mobile.fresh.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3-U1-mobile.json $T/A3-U1.mobile.fresh.json",
       "cmd": "node tools/anchor-drift.js --score $T/A3-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.json",
       "id": "A3-U1.mobile.fresh",
@@ -281,14 +284,14 @@
       "failing_n": 0,
       "failing": [],
       "rebound": [
-        "A3-U1-before",
-        "B0",
-        "R1"
+        "A3-U1-before"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A3-U1-mobile.json",
         "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 25,
         "removed_keys": [
           "atlas.iphone13.first_load.bytes",
@@ -321,8 +324,8 @@
         "tools_keys": [],
         "tools_sha256": "",
         "total": 25,
-        "len": 1197,
-        "sum": "f5a0b964"
+        "len": 1293,
+        "sum": "371c6949"
       }
     },
     "A4-U1.anchor.history": {
@@ -342,7 +345,7 @@
     "A4-U1.anchor.fresh": {
       "file": "docs/anchor/accept/A4-U1.json",
       "tools": "docs/anchor/captures/A4-U1.tools.json",
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A4-U1.json $T/A4-U1.anchor.fresh.json docs/anchor/captures/A4-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A4-U1.json $T/A4-U1.anchor.fresh.json docs/anchor/captures/A4-U1.tools.json",
       "cmd": "node tools/anchor-drift.js --score $T/A4-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
       "id": "A4-U1.anchor.fresh",
@@ -352,13 +355,14 @@
       "failing": [],
       "rebound": [
         "R1",
-        "B0",
-        "A4-U1-before"
+        "B0"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A4-U1.json",
         "kept": 21,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 3,
         "removed_keys": [
           "anchor-register.check_exit",
@@ -380,8 +384,8 @@
         ],
         "tools_sha256": "f94c3f523a57afbdf3fa0ccae07416338cc5d0429e21e54c1c1f6c060980c295",
         "total": 24,
-        "len": 674,
-        "sum": "21209dec"
+        "len": 770,
+        "sum": "b26e92e7"
       }
     },
     "A4-U1.mobile.history": {
@@ -401,7 +405,7 @@
     "A4-U1.mobile.fresh": {
       "file": "docs/anchor/accept/A4-U1-mobile.json",
       "tools": null,
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A4-U1-mobile.json $T/A4-U1.mobile.fresh.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A4-U1-mobile.json $T/A4-U1.mobile.fresh.json",
       "cmd": "node tools/anchor-drift.js --score $T/A4-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.json",
       "id": "A4-U1.mobile.fresh",
@@ -410,14 +414,14 @@
       "failing_n": 0,
       "failing": [],
       "rebound": [
-        "A4-U1-before",
-        "B0",
-        "R1"
+        "A4-U1-before"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A4-U1-mobile.json",
         "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 45,
         "removed_keys": [
           "atlas.iphone13.first_load.bytes",
@@ -470,8 +474,8 @@
         "tools_keys": [],
         "tools_sha256": "",
         "total": 45,
-        "len": 2023,
-        "sum": "b6ae281a"
+        "len": 2119,
+        "sum": "d89c5def"
       }
     },
     "A3c-U1.anchor.history": {
@@ -491,7 +495,7 @@
     "A3c-U1.anchor.fresh": {
       "file": "docs/anchor/accept/A3c-U1.json",
       "tools": "docs/anchor/captures/A3c-U1.tools.json",
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3c-U1.json $T/A3c-U1.anchor.fresh.json docs/anchor/captures/A3c-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3c-U1.json $T/A3c-U1.anchor.fresh.json docs/anchor/captures/A3c-U1.tools.json",
       "cmd": "node tools/anchor-drift.js --score $T/A3c-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
       "id": "A3c-U1.anchor.fresh",
@@ -501,13 +505,14 @@
       "failing": [],
       "rebound": [
         "R1",
-        "B0",
-        "A3c-U1-before"
+        "B0"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A3c-U1.json",
         "kept": 11,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 8,
         "removed_keys": [
           "anchor.unmoved_changed",
@@ -536,8 +541,8 @@
         ],
         "tools_sha256": "575a745f2e4f77c203ea09da90cadd0b8c75584269fca5fca2ce97e0a9563da7",
         "total": 19,
-        "len": 742,
-        "sum": "e82be2eb"
+        "len": 838,
+        "sum": "01dee6ea"
       }
     },
     "A3c-U1.mobile.history": {
@@ -557,7 +562,7 @@
     "A3c-U1.mobile.fresh": {
       "file": "docs/anchor/accept/A3c-U1-mobile.json",
       "tools": null,
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3c-U1-mobile.json $T/A3c-U1.mobile.fresh.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3c-U1-mobile.json $T/A3c-U1.mobile.fresh.json",
       "cmd": "node tools/anchor-drift.js --score $T/A3c-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.json",
       "id": "A3c-U1.mobile.fresh",
@@ -566,14 +571,14 @@
       "failing_n": 0,
       "failing": [],
       "rebound": [
-        "A3c-U1-before",
-        "B0",
-        "R1"
+        "A3c-U1-before"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/A3c-U1-mobile.json",
         "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 25,
         "removed_keys": [
           "atlas.iphone13.first_load.bytes",
@@ -606,8 +611,8 @@
         "tools_keys": [],
         "tools_sha256": "",
         "total": 25,
-        "len": 1198,
-        "sum": "83e5e2c7"
+        "len": 1294,
+        "sum": "8c180d76"
       }
     },
     "ALS-U1.anchor.history": {
@@ -627,7 +632,7 @@
     "ALS-U1.anchor.fresh": {
       "file": "docs/anchor/accept/ALS-U1.json",
       "tools": "docs/anchor/captures/ALS-U1.tools.json",
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/ALS-U1.json $T/ALS-U1.anchor.fresh.json docs/anchor/captures/ALS-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/ALS-U1.json $T/ALS-U1.anchor.fresh.json docs/anchor/captures/ALS-U1.tools.json",
       "cmd": "node tools/anchor-drift.js --score $T/ALS-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
       "id": "ALS-U1.anchor.fresh",
@@ -637,13 +642,14 @@
       "failing": [],
       "rebound": [
         "R1",
-        "B0",
-        "ALS-U1-before"
+        "B0"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/ALS-U1.json",
         "kept": 12,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 8,
         "removed_keys": [
           "anchor-register.check_exit",
@@ -669,8 +675,8 @@
         ],
         "tools_sha256": "09f5e03738ba3ec0e7e77fe9cd5d071b58478066817bab513e0222e762ee2d6d",
         "total": 20,
-        "len": 809,
-        "sum": "6a9b6928"
+        "len": 905,
+        "sum": "3b688d37"
       }
     },
     "ALS-U1.mobile.history": {
@@ -690,7 +696,7 @@
     "ALS-U1.mobile.fresh": {
       "file": "docs/anchor/accept/ALS-U1-mobile.json",
       "tools": null,
-      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/ALS-U1-mobile.json $T/ALS-U1.mobile.fresh.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/ALS-U1-mobile.json $T/ALS-U1.mobile.fresh.json",
       "cmd": "node tools/anchor-drift.js --score $T/ALS-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
       "rebind_to": "docs/anchor/captures/ALS-U1.json",
       "id": "ALS-U1.mobile.fresh",
@@ -699,14 +705,14 @@
       "failing_n": 0,
       "failing": [],
       "rebound": [
-        "ALS-U1-before",
-        "B0",
-        "R1"
+        "ALS-U1-before"
       ],
       "filter": {
         "ok": true,
         "file": "docs/anchor/accept/ALS-U1-mobile.json",
         "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
         "removed": 20,
         "removed_keys": [
           "atlas.iphone13.first_load.bytes",
@@ -734,8 +740,8 @@
         "tools_keys": [],
         "tools_sha256": "",
         "total": 20,
-        "len": 939,
-        "sum": "97053f58"
+        "len": 1035,
+        "sum": "49999763"
       }
     }
   },
@@ -993,7 +999,5 @@
     },
     "infra_error": ""
   },
-  "mechanical": [
-    "docs/anchor/accept/A2-U1.json on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out): 1 failing key(s)"
-  ]
+  "mechanical": []
 }
