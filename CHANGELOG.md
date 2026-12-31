@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.14] — 2026-12-31
+- Summarch's painted city chart moves 5 atlas px north so its centre sits inside the printed
+  double ring, at the same size. Its river now runs closer to the printed one (about 5.9 px off
+  instead of 9.6); its places and deep links move with it. The DM's painted river still takes a
+  different course from the print's, and that difference is accepted.
+
 ## [0.12.0-alpha.13] — 2026-12-30
 - The census towns become full towns (Anchor 3c). The eighteen towns added in the last
   release now open their own generated town when you fly in, like every other atlas town.
