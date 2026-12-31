@@ -134,7 +134,7 @@ if (A.cycle != null) {
   if (!Number.isInteger(A.cycle) || A.cycle < 1) die('args.cycle must be an integer 1..2')
   if (A.cycle > 2) die('review cycle cap reached (R16): escalate to the owner')
 }
-const PORT = A.port ?? 8544
+const PORT = A.port ?? 18544   // seeds the capture tool's free-port search; 8544 is the owner's own server
 if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) die('args.port must be an integer 1024..65535')
 
 // ---- constants (design: workflow-4-review.md) ----
@@ -214,16 +214,16 @@ const PRE = obj({
   missing: SA})
 const CAPT = obj({metrics_path: S, shots_dir: S, metrics_sha256: S, shield_near_river_town: {type: ['number', 'null']}, infra_error: S})
 const NB = {type: ['boolean', 'null']}, NN = {type: ['number', 'null']}, NI = {type: ['integer', 'null']}
-const PHONE_M = obj({min_label_gap_px: NN, overlaps: NN, hscroll: NB, min_name_px: NN, min_italic_px: NN, wrong_taps: NN, chrome_cover: NN, viewport: obj({w: NN, h: NN, dpr: NN})})
+const PHONE_M = obj({min_label_gap_px: NN, overlaps: NN, hscroll: NB, min_name_px: NN, min_italic_px: NN, wrong_taps: NN, chrome_cover: NN, views_failed: SA, viewport: obj({w: NN, h: NN, dpr: NN})})
 const MET = obj({   // exactly what METRICS_JS prints, plus the file's sha256
   sha256: S, digest: S,
-  views: {type: 'object', additionalProperties: obj({dense: obj({named: I, heights: N, counts: NMAP}), sparse: obj({named: I, heights: N})})},
+  views: {type: 'object', additionalProperties: obj({dense: obj({named: I, heights: N, counts: NMAP}), sparse: obj({named: I, heights: N})})}, uncaptured: SA,
   cells: {type: 'object', additionalProperties: obj({dense: NMAP})},
   names_dense: {type: 'object', additionalProperties: SA}, names_sparse: {type: 'object', additionalProperties: SA},
   stack: obj({node_identity_kept: NB, reload: NB, roundtrip_equal: NB, moveend_keeps_params: NB}),
   tiles_refetched: NN, appear_violations: NI, below_minzoom_visible: NI, loaf_p95_ms: NN,
   phone: PHONE_M, phone_land: PHONE_M,
-  net: obj({toggle_off_requests: NN, max_asset_bytes: NN, max_asset_path: S}),
+  net: obj({toggle_off_requests: NN, max_asset_bytes: NN, max_asset_path: S, lowres_exempt: SA}),
   probes: {type: 'object', additionalProperties: obj({sheet: S, for: SA, counts: NMAP, captured: B})},
   probe_exempt: {type: 'object', additionalProperties: {type: 'object', additionalProperties: S}},
   city: obj({pins_at_rest: NN, block_labels: NN}),
@@ -271,7 +271,7 @@ const shotPath = ref => {   // tolerant of any separator after the image name; '
 // Gate measurements come from a fixed script over metrics.json, never from an agent's own summary; the digest catches a mistranscribed return.
 function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(canon).sort((a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0 }) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v }
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
-const MET_KEYS = ['views', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'phone_land', 'net', 'probes', 'probe_exempt', 'city', 'console_errors', 'infra_error']
+const MET_KEYS = ['views', 'uncaptured', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'phone_land', 'net', 'probes', 'probe_exempt', 'city', 'console_errors', 'infra_error']
 const metDigest = m => fnv(JSON.stringify(canon(Object.fromEntries(MET_KEYS.map(k => [k, m[k]])))))
 // the reader gets literal copies: a function's own source (${canon}) is instrumented inside the workflow runtime and calls helpers the reader does not have
 const CANON_SRC = `function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(canon).sort((a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0 }) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v }`
@@ -287,24 +287,25 @@ const rj = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e
   const n = x => typeof x === 'number' && isFinite(x) ? x : null, b = x => typeof x === 'boolean' ? x : null
   const nm = x => { const r = {}; for (const [k, v] of Object.entries(o(x))) if (n(v) !== null) r[k] = v; return r }
   const txt = ls => ls.map(l => String(o(l).text == null ? '' : o(l).text)).filter(Boolean)
-  const views = {}, names_dense = {}, names_sparse = {}, cells = {}
+  const views = {}, names_dense = {}, names_sparse = {}, cells = {}, uncaptured = []
   for (const [v, x] of Object.entries(o(m.views))) {
+    if (!o(x).dense || !o(x).sparse) uncaptured.push(v)
     const d = o(o(x).dense), sp = o(o(x).sparse), dl = L(d.labels) || [], sl = L(sp.labels) || []
     views[v] = {dense: {named: dl.length, heights: n(d.heights) || 0, counts: nm(d.counts)}, sparse: {named: sl.length, heights: n(sp.heights) || 0}}
     names_dense[v] = txt(dl); names_sparse[v] = txt(sl)
   }
   for (const [f, x] of Object.entries(o(m.cells))) cells[f] = {dense: nm(o(x).dense)}
   const tl = Object.values(o(m.tiles)), ap = o(m.appear), st = o(m.stack), ph = o(m.phone), ct = o(m.city), nt = o(m.net)
-  const phoneOf = (x, vp) => { const p = o(x), v = o(vp); return {min_label_gap_px: n(p.min_label_gap_px), overlaps: n(p.overlaps), hscroll: b(p.hscroll), min_name_px: n(p.min_name_px), min_italic_px: n(p.min_italic_px), wrong_taps: n(p.wrong_taps), chrome_cover: n(p.chrome_cover), viewport: {w: n(v.w), h: n(v.h), dpr: n(v.dpr)}} }
+  const phoneOf = (x, vp) => { const p = o(x), v = o(vp); return {min_label_gap_px: n(p.min_label_gap_px), overlaps: n(p.overlaps), hscroll: b(p.hscroll), min_name_px: n(p.min_name_px), min_italic_px: n(p.min_italic_px), wrong_taps: n(p.wrong_taps), chrome_cover: n(p.chrome_cover), views_failed: (L(p.views_failed) || []).map(String), viewport: {w: n(v.w), h: n(v.h), dpr: n(v.dpr)}} }
   const probes = {}, probe_exempt = {}
   for (const q0 of L(pd.views) || []) { const q = o(q0), id = String(q.id || ''); if (!id) continue; const d = o(o(pm.views)[id]).dense; probes[id] = {sheet: String(q.sheet || ''), for: (L(q.for) || []).map(String), counts: nm(o(d).counts), captured: !!(d && typeof d === 'object')} }
-  for (const [sh, x] of Object.entries(o(pd.exempt))) { probe_exempt[sh] = {}; for (const [c, w] of Object.entries(o(x))) probe_exempt[sh][c] = String(w) }
-  const out = {views, cells, names_dense, names_sparse,
+  for (const [sh, x] of Object.entries(o(pd.exempt))) { probe_exempt[sh] = {}; for (const [c, w] of Object.entries(o(x))) probe_exempt[sh][c] = String(w).trim().slice(0, 80) }   // a marker: the full reason stays in gates/probes.json
+  const out = {views, uncaptured: uncaptured.sort(), cells, names_dense, names_sparse,
     stack: {node_identity_kept: b(st.node_identity_kept), reload: b(st.reload), roundtrip_equal: b(st.roundtrip_equal), moveend_keeps_params: b(st.moveend_keeps_params)},
     tiles_refetched: tl.length && tl.every(x => n(o(x).base_requests) !== null) ? tl.reduce((t, x) => t + o(x).base_requests, 0) : null,
     appear_violations: L(ap.violations) ? ap.violations.length : null, below_minzoom_visible: L(ap.below_minzoom_visible) ? ap.below_minzoom_visible.length : null,
     loaf_p95_ms: n(o(m.loaf).p95_ms), phone: phoneOf(ph, m.phone_viewport), phone_land: phoneOf(land.phone, land.phone_viewport),
-    net: {toggle_off_requests: n(nt.toggle_off_requests), max_asset_bytes: n(nt.max_asset_bytes), max_asset_path: nt.max_asset_path == null ? '' : String(nt.max_asset_path)},
+    net: {toggle_off_requests: n(nt.toggle_off_requests), max_asset_bytes: n(nt.max_asset_bytes), max_asset_path: nt.max_asset_path == null ? '' : String(nt.max_asset_path), lowres_exempt: (L(nt.lowres_exempt) || []).map(String)},
     probes, probe_exempt,
     city: {pins_at_rest: n(ct.pins_at_rest), block_labels: n(ct.block_labels)},
     console_errors: [m, land, pm].flatMap(x => (L(x.console_errors) || []).map(String)),
@@ -587,7 +588,7 @@ const g410 = (() => {
   const rules0 = pre.sheet_rules || {}, per = {}, bad = [], seen = {}, dense = v => ((met.views[v] || {}).dense || {}).counts || null
   for (const v of Object.keys(VIEW_SHEET)) {
     const sheet = sheetOf(v) || VIEW_SHEET[v], rules = rules0[sheet], n = dense(v)
-    if (!rules || !n) { per[v] = {sheet, missing: !rules ? '/sheets/' + sheet : 'dense counts (view not captured)'}; bad.push(v); continue }
+    if (!rules || !n || (met.uncaptured || []).includes(v)) { per[v] = {sheet, missing: !rules ? '/sheets/' + sheet : 'dense counts (view not captured)'}; bad.push(v); continue }
     const drawn = (rules.forbidden || []).filter(c => (n[c] || 0) > 0).map(c => c + '=' + n[c])
     per[v] = {sheet, forbidden_drawn: drawn}
     const u = seen[sheet] = seen[sheet] || {}
@@ -597,7 +598,7 @@ const g410 = (() => {
   // a must class passes when a gate view of its sheet draws it, else a probe of that sheet on a real instance (gates/probes.json), else a data exemption (no instance can share a frame with the sheet)
   const probes = met.probes || {}, exempt = met.probe_exempt || {}, must = {}
   for (const [id, q] of Object.entries(probes)) {
-    if (!q.captured) continue
+    if (!q.captured) { per[id] = {sheet: q.sheet, probe: true, missing: 'probe not captured'}; bad.push(id); continue }
     const drawn = ((rules0[q.sheet] || {}).forbidden || []).filter(c => (q.counts[c] || 0) > 0).map(c => c + '=' + q.counts[c])
     per[id] = {sheet: q.sheet, probe: true, forbidden_drawn: drawn}
     if (drawn.length) bad.push(id)
@@ -621,17 +622,17 @@ const NAME_FLOOR_PX = 12, CHROME_MAX = 0.12   // owner answer italic_floor (2026
 const g411 = [['phone', 390, 664, 3, 'phone_portrait'], ['phone_land', 844, 340, 3, 'phone_landscape']].map(([k, w, h, dpr, prof]) => {
   const p = met[k] || {}, vp = p.viewport || {}, sp = pre.spacing || {}, min = Number((sp[prof] || {}).min_gap_px ?? (sp.default || {}).coarse ?? 8)
   const small = v => v === undefined || (v !== null && !(v >= NAME_FLOOR_PX))   // null = no name of that kind on the page
-  const bad = [p.overlaps !== 0 && 'overlaps=' + p.overlaps, p.hscroll !== false && 'hscroll=' + p.hscroll,
+  const bad = [(p.views_failed || []).length > 0 && 'views not loaded: ' + p.views_failed.join(','), p.overlaps !== 0 && 'overlaps=' + p.overlaps, p.hscroll !== false && 'hscroll=' + p.hscroll,
     !(typeof p.min_label_gap_px === 'number' && p.min_label_gap_px >= min) && 'min_label_gap_px=' + p.min_label_gap_px + ' < ' + min,
     small(p.min_name_px) && 'min_name_px=' + p.min_name_px, small(p.min_italic_px) && 'min_italic_px=' + p.min_italic_px,
     p.min_name_px == null && p.min_italic_px == null && 'no names on the phone page',
-    !(p.wrong_taps === 0 || (k === 'phone_land' && p.wrong_taps === null)) && 'wrong_taps=' + p.wrong_taps,
+    p.wrong_taps !== 0 && 'wrong_taps=' + p.wrong_taps,
     !(typeof p.chrome_cover === 'number' && p.chrome_cover <= CHROME_MAX) && 'chrome_cover=' + p.chrome_cover,
     !(vp.w === w && vp.h === h && vp.dpr === dpr) && 'viewport=' + J(vp)].filter(Boolean)
   return {page: k, profile: prof, min_gap_px: min, measured: p, failing: bad, ok: !bad.length}
 })
 const BYTES_MAX = Number(((pre.perf || {}).bytes || {}).single_asset_without_lowres_max) || 512000, nt = met.net || {}
-const g412 = {toggle_off_requests: nt.toggle_off_requests, max_asset_bytes: nt.max_asset_bytes, max_asset_path: nt.max_asset_path, cap: BYTES_MAX,
+const g412 = {toggle_off_requests: nt.toggle_off_requests, max_asset_bytes: nt.max_asset_bytes, max_asset_path: nt.max_asset_path, lowres_exempt: nt.lowres_exempt || [], cap: BYTES_MAX,
   ok: nt.toggle_off_requests === 0 && typeof nt.max_asset_bytes === 'number' && nt.max_asset_bytes <= BYTES_MAX}
 const n66 = g44.filter(x => x.present >= 6).length, nUnder4 = g44.filter(x => x.present < 4).length
 const ofLens = id => f => f.lens === id || (!!pidOf(f) && lensOfPrior(pidOf(f)) === id)   // a re-reported prior item also counts for the lens that first raised it
@@ -649,10 +650,10 @@ criteria.push(
   C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images)', {bad_reads: badReads}, '0 reads outside the two images', badReads.length === 0),
   C('G4.9', 'coverage: >=75% of every fan-out', coverage.map(([what, ok, frac]) => ({what, ok, frac})), '>=75% of every fan-out', coverage.every(x => x[1])),
   C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
-    'every class in forbidden = 0 and every must class > 0 on V1, V2/V4 (region), V3/V5 (valley), V6 (city); V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok),
+    'every view and probe captured; every forbidden class = 0 on V1-V6 and the probes; every must class drawn on a gate view of its sheet, else a probe of that sheet, else exempt with a data reason; V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok),
   C('G4.11', 'phone pages 390x664@3 and 844x340@3 (touch, dense, every view): label gap, overlaps, scroll, name sizes, wrong-card taps, chrome cover', g411,
     '0 overlaps, no horizontal scroll, gap >= /spacing/<profile>/min_gap_px, every name >= 12 px, 0 wrong taps, chrome cover <= 12%, viewports as asked', g411.every(x => x.ok)),
-  C('G4.12', 'bytes: filigree requests with the toggle off; the largest single asset over the views\' first loads (transfer bytes; none has a low-res step)', g412,
+  C('G4.12', 'bytes: fetches of table-map files (data/filigree-*, Elder Chart tiles, notices) on every view\'s first load with the toggle off; the largest single asset over the views\' first loads that ships without a small first step (an image with a -720 sibling is exempt and listed)', g412,
     '0 requests with the toggle off; largest asset <= /perf/bytes/single_asset_without_lowres_max', g412.ok)
 )
 const failing = criteria.filter(c => !c.pass).map(c => c.id)
@@ -701,10 +702,11 @@ if (wrote !== wantIds) { log('punch-list item ids differ from the computed list:
 const shotItems = items.filter(x => x.evidence.kind === 'shot'), noImg = shotItems.filter(x => !shotPath(x.evidence.ref)).map(x => x.id)
 if (noImg.length) { log('shot evidence naming no image: ' + noImg.join(', ')); gaps.push(`shot-evidence punch items whose ref names no image (nothing copied to cited/): ${noImg.join(', ')}`) }
 const citedSrc = [...new Set(shotItems.map(x => shotPath(x.evidence.ref)).filter(Boolean))]
+const citedPairs = citedSrc.map(src => [src, (src.startsWith(SHOTS + '/') ? src.slice(SHOTS.length + 1) : src.split('/').pop()).replace(/\//g, '-')])   // shots/land/V2-... and shots/V2-... must not collide
 const pr = await agent(P(`Housekeeping, mechanical. Write nothing except what is named here.
-1. Create ${CAPDIR}/cited/ and copy into it ONLY these images (flat, keep each basename; skip a path that does not exist): ${J(citedSrc)}. Remove any other file already in ${CAPDIR}/cited/.
+1. Create ${CAPDIR}/cited/ and copy into it ONLY these images, each under the name given (pairs [source path, file name in cited/]; skip a source that does not exist): ${J(citedPairs)}. Remove any other file already in ${CAPDIR}/cited/.
 2. ${PREVIEW ? 'Remove nothing else (this is a preview run; older cycles keep their shots/).' : `Remove the shots/ directory of every OLDER review cycle (${OUTABS}/review-c<j>/shots/ for j < ${CYCLE}). Never remove ${SHOTS}, any metrics.json or any cited/ directory.`}
-3. count_ok = the number of files now in ${CAPDIR}/cited/ equals the number of listed images that exist (${citedSrc.length} listed).
+3. count_ok = the number of files now in ${CAPDIR}/cited/ equals the number of listed sources that exist (${citedPairs.length} listed).
 Return {cited:[absolute paths now in ${CAPDIR}/cited/], removed:[directories removed], count_ok}.`),
   {label: 'shot pruner', phase: 'Punch list', schema: PRUNE, ...M('mech')})
 if (!pr) { log('agent died: shot pruner'); gaps.push('shot pruner died: cited/ not built, older shots/ not pruned') }

@@ -164,14 +164,22 @@ function pageLib(cfg) {
   fc.filPanes = () => [...document.querySelectorAll('.leaflet-pane')].filter(p => /^pFil/.test(fc.paneOf(p) || ''))
   const inView = r => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight
   fc.labelEls = grouped => {   // every drawn filigree name: an element in a pFil pane carrying its own text, seen (opacity > 0.5) and in view
-    const out = [], lbs = [...document.querySelectorAll('.fil-lb')]
+    const out = [], lbs = [...document.querySelectorAll('.fil-lb')], root = lbs.map((_, i) => i)
+    const find = i => root[i] === i ? i : (root[i] = find(root[i]))
+    if (grouped) {   // one block's lines sit in one .fil-lb per z threshold (a peak's name and its height): same left edge and width, stacked
+      const rs = lbs.map(e => e.getBoundingClientRect())
+      for (let i = 0; i < lbs.length; i++) for (let j = i + 1; j < lbs.length; j++) {
+        const a = rs[i], b = rs[j]
+        if (Math.abs(a.left - b.left) < 0.5 && lbs[i].style.width === lbs[j].style.width && Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom) < 1.5) root[find(j)] = find(i)
+      }
+    }
     for (const pane of fc.filPanes()) for (const el of pane.querySelectorAll('*')) {
       const own = el.tagName.toLowerCase() === 'text' || [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
       if (!own || !shown(el) || fc.opacity(el) <= 0.5) continue
       const r = el.getBoundingClientRect(); if (!inView(r)) continue
       const cs = getComputedStyle(el)
       out.push({text: el.textContent.replace(/\s+/g, ' ').trim(), l: r.left, t: r.top, r: r.right, b: r.bottom, fs: parseFloat(cs.fontSize), italic: cs.fontStyle === 'italic' || cs.fontStyle.startsWith('oblique'), pane: fc.paneOf(el)})
-      if (grouped) { const lb = el.closest('.fil-lb'); out[out.length - 1].g = lb ? 'lb' + lbs.indexOf(lb) : 'el' + out.length }   // the lines of one name (a peak and its height) are one label
+      if (grouped) { const lb = el.closest('.fil-lb'); out[out.length - 1].g = lb ? 'lb' + find(lbs.indexOf(lb)) : 'el' + out.length }   // the lines of one name (a peak and its height) are one label
     }
     return out
   }
@@ -522,26 +530,27 @@ async function appearRead(P, v, spec) {
 async function loafRun(P, v, runs) {
   return P.page.evaluate(async ([x, y, z, runs]) => {
     const M = window.ATLAS.map, fc = window.__fc, frames = [], loafs = []
-    const wait = ev => new Promise(r => { M.once(ev, r); setTimeout(r, 5000) })   // never hang on an event that does not come
+    let timeouts = 0
+    const wait = ev => new Promise(r => { let done = false; M.once(ev, () => { done = true; r() }); setTimeout(() => { if (!done) { timeouts++; r() } }, 5000) })   // never hang on an event that does not come
     const step = async dz => {   // a step past the map's zoom limits is a no-op in Leaflet and fires no zoomend: skip it
       const z0 = M.getZoom(), z1 = Math.max(M.getMinZoom(), Math.min(M.getMaxZoom(), z0 + dz))
-      if (Math.abs(z1 - z0) < 1e-6) return
-      const w = wait('zoomend'); M.setZoom(z1); await w
+      if (Math.abs(z1 - z0) < 1e-6) return false
+      const w = wait('zoomend'); M.setZoom(z1); await w; return true
     }
     for (let k = 0; k < runs; k++) {
       fc.setView(x, y, z); await new Promise(r => setTimeout(r, 300))
       const t0 = performance.now(); let last = t0, go = true
       const tick = t => { frames.push(t - last); last = t; if (go) requestAnimationFrame(tick) }
       requestAnimationFrame(t => { last = t; requestAnimationFrame(tick) })
-      for (let i = 0; i < 3; i++) await step(0.5)
-      for (let i = 0; i < 3; i++) await step(-0.5)
+      let up = 0; for (let i = 0; i < 3; i++) if (await step(0.5)) up++
+      for (let i = 0; i < up; i++) await step(-0.5)   // back down as many steps as went up, so the pan is timed at the view's own zoom
       { const w = wait('moveend'); M.panBy([M.getSize().x / 2, 0]); await w }
       await new Promise(r => setTimeout(r, 200)); go = false
       const t1 = performance.now()
       for (const e of fc.loaf) if (e.t >= t0 && e.t <= t1) loafs.push(e.d)
     }
     fc.setView(x, y, z)
-    return {frames, loafs, names: window.ATLAS.filigree.names().length, dom_nodes: document.querySelectorAll('*').length}
+    return {frames, loafs, timeouts, names: window.ATLAS.filigree.names().length, dom_nodes: document.querySelectorAll('*').length}
   }, [v.x, v.y, v.zoom, runs])
 }
 
@@ -645,7 +654,7 @@ async function main() {
       const c = await P.page.evaluate(() => window.ATLAS.filigree.count())
       for (const [k, n] of Object.entries(c)) offCounts[k] = (offCounts[k] || 0) + n
     }
-    const netViews = {}, reqSets = {}; let firstAsset = null
+    const netViews = {}, reqSets = {}, lowresExempt = new Set(); let firstAsset = null
     const loafAcc = {}, loafViews = {}
 
     // desktop pages: every view x mode x theme x dpr; the metrics are read on the first theme and dpr
@@ -664,7 +673,9 @@ async function main() {
               const f = P.fin.slice()
               netViews[v.id] = netViews[v.id] || {}
               netViews[v.id][mode] = {bytes: f.reduce((s, r) => s + r.bytes, 0), requests: f.length}
-              const big = f.slice().sort((a, b) => b.bytes - a.bytes)[0]   // the largest single asset over every view's first load
+              const lowres = r => { const pth = new URL(r.url).pathname, s7 = pth.replace(/(\.(jpe?g|png|webp))$/i, '-720$1'); return s7 !== pth && fs.existsSync(path.join(REPO, decodeURIComponent(s7))) }
+              for (const r of f) if (lowres(r)) lowresExempt.add(new URL(r.url).pathname)
+              const big = f.filter(r => !lowres(r)).sort((a, b) => b.bytes - a.bytes)[0]   // the largest single asset over every view's first load that ships without a small first step (a -720 sibling, as the DM charts' coarse-pointer plate)
               if (!firstAsset || (big && big.bytes > firstAsset.bytes)) firstAsset = big ? {bytes: big.bytes, path: new URL(big.url).pathname} : {bytes: 0, path: null}
             }
           }
@@ -687,7 +698,7 @@ async function main() {
             const a = loafAcc[mode] = loafAcc[mode] || {frames: [], loafs: []}
             a.frames.push(...L.frames); a.loafs.push(...L.loafs)
             loafViews[v.id] = loafViews[v.id] || {}
-            loafViews[v.id][mode] = {frame_p95_ms: rnd(p95(L.frames)), loafs: L.loafs.length, loaf_max_ms: rnd(L.loafs.length ? Math.max(...L.loafs) : 0), names: L.names, dom_nodes: L.dom_nodes}
+            loafViews[v.id][mode] = {frame_p95_ms: rnd(p95(L.frames)), loafs: L.loafs.length, loaf_max_ms: rnd(L.loafs.length ? Math.max(...L.loafs) : 0), timeouts: L.timeouts, names: L.names, dom_nodes: L.dom_nodes}
           }
           if (hexes && v === views[0]) {
             M.cells = M.cells || {}
@@ -708,10 +719,12 @@ async function main() {
         const P = await openPage(env, desk(o.dprs[0]), o.themes[0], rec, v.id + ' ' + mode + ' (net pair)')
         try { if (await load(P, env, v, mode)) { reqSets[v.id + '|' + mode] = new Set(P.urls); if (mode === 'sparse') await noteOff(P) } } finally { await P.ctx.close() }
       }
-      const on = reqSets[v.id + '|dense'] || new Set(), off = reqSets[v.id + '|sparse'] || new Set()
-      const extra = new Set([...on].filter(u => !off.has(u)))
-      M.net = {views: netViews, max_asset_bytes: firstAsset ? firstAsset.bytes : null, max_asset_path: firstAsset ? firstAsset.path : null,
-        toggle_off_requests: [...off].filter(u => extra.has(u)).length}
+      // toggle off: a fetch of anything the table map owns (its data, the Elder Chart's tiles, the notices) on any view's first load with filigree=0
+      const FIL_PATH = /^\/maps-site\/(data\/filigree-|tiles-(imperial|war)\/|notices\/)/
+      const offSets = Object.keys(reqSets).filter(k => k.endsWith('|sparse')).map(k => reqSets[k])
+      const offFil = [...new Set(offSets.flatMap(st => [...st].filter(u => { try { return FIL_PATH.test(new URL(u).pathname) } catch (e) { return false } })))].sort()
+      M.net = {views: netViews, max_asset_bytes: firstAsset ? firstAsset.bytes : null, max_asset_path: firstAsset ? firstAsset.path : null, lowres_exempt: [...lowresExempt].sort(),
+        toggle_off_requests: offSets.length ? offFil.length : null, toggle_off_paths: offFil.slice(0, 20), toggle_off_loads: offSets.length}
     }
 
     // tiles + stack: one page loaded with the switch off; every switch is turned on in turn
@@ -793,7 +806,7 @@ async function main() {
       const prof = {w: o.phone.w, h: o.phone.h, dpr: o.phone.dpr, touch: true}
       M.phone_viewport = {w: prof.w, h: prof.h, dpr: prof.dpr}
       const mode = o.modes.includes('dense') ? 'dense' : o.modes[0]
-      const ph = {min_label_gap_px: null, overlaps: 0, hscroll: false, min_name_px: null, min_italic_px: null, wrong_taps: hexes ? 0 : null, chrome_cover: 0, dom_nodes: 0}
+      const ph = {min_label_gap_px: null, overlaps: 0, hscroll: false, min_name_px: null, min_italic_px: null, wrong_taps: null, chrome_cover: 0, dom_nodes: 0, views_failed: []}
       const minN = (a, b) => a == null ? b : b == null ? a : Math.min(a, b)
       const counts = {}, frames = {}
       for (const v of views) {
@@ -801,7 +814,7 @@ async function main() {
         log(label)
         const P = await openPage(env, prof, o.themes[0], rec, label)
         try {
-          if (!(await load(P, env, v, mode))) { rec.push('[' + label + '] ATLAS.ready or ATLAS.filigree never came'); continue }
+          if (!(await load(P, env, v, mode))) { rec.push('[' + label + '] ATLAS.ready or ATLAS.filigree never came'); ph.views_failed.push(v.id); continue }
           const r = await phoneRead(P)
           ph.overlaps += r.overlaps; ph.hscroll = ph.hscroll || r.hscroll
           ph.min_label_gap_px = minN(ph.min_label_gap_px, r.min_label_gap_px); ph.min_name_px = minN(ph.min_name_px, r.min_name_px); ph.min_italic_px = minN(ph.min_italic_px, r.min_italic_px)
@@ -816,6 +829,7 @@ async function main() {
         } finally { await P.ctx.close() }
       }
       ph.min_label_gap_px = rnd(ph.min_label_gap_px); ph.chrome_cover = rnd(ph.chrome_cover, 4)
+      if (ph.views_failed.length) { ph.min_label_gap_px = null; ph.overlaps = null; ph.hscroll = null; ph.chrome_cover = null }   // a view not read leaves the worst case unknown, never 0
       if (want('counts')) {
         ph.counts = counts   // /fixtures/capture_phone_counts: per view, not the worst case
         // parity reference: the desktop page's count inside the phone page's frame, so a feature the phone's narrower frame leaves out is not a dropped class
