@@ -1,0 +1,194 @@
+{
+  "unit": "AFP-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG2": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG3": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG4": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG5": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG6": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG7": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG8": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG9": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG10": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)",
+    "UG11": "Anchor later · Frame seam probe extends tools/anchor-measure.js only; it serves nothing and edits no app file (anchor file; the acceptance lens checks app_tree_sha_changed = 0)"
+  },
+  "checks": [
+    {
+      "key": "anchor-measure.self_test_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code; the self-test adds the frameRuns cases 1-12 of the contract below; node tools/anchor-measure.js --self-test (its exit code, recorded by anchor-build's helper into docs/anchor/captures/<unit id>.tools.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.epeshu.bare_max_straight_run_px",
+      "op": ">=",
+      "value": 100,
+      "unit": "screen px, the known positive: the longest straight hard frame seam over print land in Epēshu's bare-hard series (beta, the bare chart coverage with every frame mask removed), rungs z7.3, 8.0 and 8.69, desktop and iphone13, table map off, day; about 302 today, estimate; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.summarch.bare_max_straight_run_px",
+      "op": ">=",
+      "value": 100,
+      "unit": "screen px, the known positive: the longest straight hard frame seam over print land in Summarch's bare-hard series (beta, the bare chart coverage with every frame mask removed), rungs z7.3, 8.0 and 8.3, desktop and iphone13, table map off, day; about 444 today, estimate; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.epeshu.coverage_missing_px",
+      "op": "==",
+      "value": 0,
+      "unit": "screen px: kept land-frame grid samples of any series that no view measured; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.coverage_missing_px",
+      "op": "==",
+      "value": 0,
+      "unit": "screen px: kept land-frame grid samples of any series that no view measured; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.views_without_chart",
+      "op": "==",
+      "value": 0,
+      "unit": "views where no kept sample is measured after one retry a quarter view along the edge: no chart layer under the frame; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.epeshu.keep_changed_px",
+      "op": "==",
+      "value": 0,
+      "unit": "px inside the trace-masks keep shapes eroded by max(2 CSS px, one 1/12 atlas px texel) and within 2.6 atlas px of the frame that differ by more than 8 on any channel between on and bare, desktop at Z_FLAG and z_native, table map off and on; 0 today: bare equals on; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.summarch.keep_changed_px",
+      "op": "==",
+      "value": 0,
+      "unit": "px inside the trace-masks keep shapes eroded by max(2 CSS px, one 1/12 atlas px texel) and within 2.6 atlas px of the frame that differ by more than 8 on any channel between on and bare, desktop at Z_FLAG and z_native, table map off and on; 0 today: bare equals on; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.epeshu.keep_px_measured",
+      "op": ">",
+      "value": 0,
+      "unit": "px that keep_changed_px counts over; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.keep_px_measured",
+      "op": ">",
+      "value": 0,
+      "unit": "px that keep_changed_px counts over; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.epeshu.band_px_measured",
+      "op": ">",
+      "value": 0,
+      "unit": "px within 2.6 atlas px inward of the frame and outside the eroded keep shapes that feather_changed_px counts over; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.band_px_measured",
+      "op": ">",
+      "value": 0,
+      "unit": "px within 2.6 atlas px inward of the frame and outside the eroded keep shapes that feather_changed_px counts over; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.epeshu.interior_changed_px",
+      "op": "==",
+      "value": 0,
+      "unit": "px deeper than 2.6 atlas px inside the chart box that differ by more than 8 on any channel between on and bare, same views as keep_changed_px; 0 today; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.summarch.interior_changed_px",
+      "op": "==",
+      "value": 0,
+      "unit": "px deeper than 2.6 atlas px inside the chart box that differ by more than 8 on any channel between on and bare, same views as keep_changed_px; 0 today; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.epeshu.interior_px_measured",
+      "op": ">",
+      "value": 0,
+      "unit": "px that interior_changed_px counts over; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.interior_px_measured",
+      "op": ">",
+      "value": 0,
+      "unit": "px that interior_changed_px counts over; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.sea_px",
+      "op": "==",
+      "value": 0,
+      "unit": "Summarch base-series frame samples whose print 0.25 atlas px outward is water in the z5 print model's waterMask: the record has no seaFill, and the AF-U1 land rule reads no seaFill as land; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.epeshu.table_chart_layers",
+      "op": ">=",
+      "value": 1,
+      "unit": "count: table-map chart layers picked at the desktop Z_FLAG 8.69 table-on view, each an element whose parent is a div.fil-g in pFilCityPool or pFilCity and whose client rect equals the chart box within 1 CSS px; 4 today (built_grain, park_void, arterial, contour_hair at the city sheet), estimate; Summarch lies outside FIL_WIN and has none; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.epeshu.table_clip_layers_unpicked",
+      "op": "==",
+      "value": 0,
+      "unit": "count, over every table-series view: elements inside pFilCityPool or pFilCity whose inline style.clipPath equals the chart img's non-empty inline clipPath string but which were not picked as chart layers; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN11"
+    },
+    {
+      "key": "frame.epeshu.control_ramp_run_px",
+      "op": "==",
+      "value": 0,
+      "unit": "screen px: the probe's own control mask, a smoothstep ramp over the first 1.5 atlas px inward of every edge, set as a PNG data-URL mask on every chart layer over the desktop 8.69 walk (Epēshu with the table map on), read through the same states and run rule; the original masks restored after; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.control_ramp_run_px",
+      "op": "==",
+      "value": 0,
+      "unit": "screen px: the probe's own control mask, a smoothstep ramp over the first 1.5 atlas px inward of every edge, set as a PNG data-URL mask on every chart layer over the desktop 8.3 walk (Epēshu with the table map on), read through the same states and run rule; the original masks restored after; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.epeshu.control_inset_run_px",
+      "op": ">=",
+      "value": 100,
+      "unit": "screen px: the same walk with a control mask whose alpha is 0 within 0.4 atlas px of every edge and 1 beyond, a hard straight inset the probe must see through a mask; about 302 expected, estimate; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "frame.summarch.control_inset_run_px",
+      "op": ">=",
+      "value": 100,
+      "unit": "screen px: the same walk with a control mask whose alpha is 0 within 0.4 atlas px of every edge and 1 beyond, a hard straight inset the probe must see through a mask; about 444 expected, estimate; node tools/anchor-measure.js --probe frame-seam",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-measure.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/AFP-U1.json, {\"outputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1); the unit write_cmd node tools/anchor-measure.js --write AFP-U1, run by anchor-build inside the copy with --cdn-dir",
+      "finding": "AN3"
+    }
+  ]
+}

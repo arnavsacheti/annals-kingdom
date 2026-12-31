@@ -177,7 +177,7 @@ const LENSES = [
     reads: 'the spec\'s spacing and appear sections', rulings: ['R2', 'R6']},
   {id: 'F09', role: 'audit', check: 'Performance',
     lens: 'Performance. metrics.json loaf.p95_ms (Long Animation Frames on the scripted zoom sweep) against the spec\'s perf caps; label counts per view against the label caps.',
-    reads: 'the spec\'s perf section', rulings: ['R6']},
+    reads: 'the spec\'s perf section, and docs/filigree/owner-answers.json sheet_entry_bytes: the owner kept the cheap byte cuts and re-set the sheet-entry phone cap to the measured figure recorded there (cap_bytes); that figure supersedes the frozen /perf/bytes/sheet_entry_phone_max', rulings: ['R6']},
   {id: 'F10', role: 'audit', check: 'Navigator',
     lens: 'Navigator. The one-question plate (V7) label count is at or under its cap; "Where can we go this week?" is answerable in at most 2 clicks from the default atlas; search and #place deep links stay filigree-free.',
     reads: 'the spec\'s plates section; maps-site/index.html at the anchors var THEMES= and var DEFAULT_ON=', rulings: ['R18']},
@@ -217,14 +217,15 @@ const NB = {type: ['boolean', 'null']}, NN = {type: ['number', 'null']}, NI = {t
 const PHONE_M = obj({min_label_gap_px: NN, overlaps: NN, hscroll: NB, min_name_px: NN, min_italic_px: NN, wrong_taps: NN, chrome_cover: NN, views_failed: SA, viewport: obj({w: NN, h: NN, dpr: NN})})
 const MET = obj({   // exactly what METRICS_JS prints, plus the file's sha256
   sha256: S, digest: S,
-  views: {type: 'object', additionalProperties: obj({dense: obj({named: I, heights: N, counts: NMAP}), sparse: obj({named: I, heights: N})})}, uncaptured: SA,
+  views: {type: 'object', additionalProperties: obj({dense: obj({named: I, heights: N, counts: NMAP, counts_footprint: NMAP, has_footprint: B}), sparse: obj({named: I, heights: N})})}, uncaptured: SA,
   cells: {type: 'object', additionalProperties: obj({dense: NMAP})},
   names_dense: {type: 'object', additionalProperties: SA}, names_sparse: {type: 'object', additionalProperties: SA},
   stack: obj({node_identity_kept: NB, reload: NB, roundtrip_equal: NB, moveend_keeps_params: NB}),
   tiles_refetched: NN, appear_violations: NI, below_minzoom_visible: NI, loaf_p95_ms: NN,
   phone: PHONE_M, phone_land: PHONE_M,
   net: obj({toggle_off_requests: NN, max_asset_bytes: NN, max_asset_path: S, lowres_exempt: SA}),
-  probes: {type: 'object', additionalProperties: obj({sheet: S, for: SA, counts: NMAP, captured: B})},
+  probes: {type: 'object', additionalProperties: obj({sheet: S, for: SA, counts: NMAP, counts_footprint: NMAP, has_footprint: B, captured: B})},
+  windows: {type: 'object', additionalProperties: obj({hexes: {type: 'array', items: obj({cell: S, ground_class: S})}, counts: NMAP})},
   probe_exempt: {type: 'object', additionalProperties: {type: 'object', additionalProperties: S}},
   city: obj({pins_at_rest: NN, block_labels: NN}),
   console_errors: SA, infra_error: S})
@@ -271,7 +272,7 @@ const shotPath = ref => {   // tolerant of any separator after the image name; '
 // Gate measurements come from a fixed script over metrics.json, never from an agent's own summary; the digest catches a mistranscribed return.
 function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(canon).sort((a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0 }) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v }
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
-const MET_KEYS = ['views', 'uncaptured', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'phone_land', 'net', 'probes', 'probe_exempt', 'city', 'console_errors', 'infra_error']
+const MET_KEYS = ['views', 'uncaptured', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'phone_land', 'net', 'probes', 'probe_exempt', 'windows', 'city', 'console_errors', 'infra_error']
 const metDigest = m => fnv(JSON.stringify(canon(Object.fromEntries(MET_KEYS.map(k => [k, m[k]])))))
 // the reader gets literal copies: a function's own source (${canon}) is instrumented inside the workflow runtime and calls helpers the reader does not have
 const CANON_SRC = `function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(canon).sort((a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0 }) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v }`
@@ -291,14 +292,16 @@ const rj = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e
   for (const [v, x] of Object.entries(o(m.views))) {
     if (!o(x).dense || !o(x).sparse) uncaptured.push(v)
     const d = o(o(x).dense), sp = o(o(x).sparse), dl = L(d.labels) || [], sl = L(sp.labels) || []
-    views[v] = {dense: {named: dl.length, heights: n(d.heights) || 0, counts: nm(d.counts)}, sparse: {named: sl.length, heights: n(sp.heights) || 0}}
+    views[v] = {dense: {named: dl.length, heights: n(d.heights) || 0, counts: nm(d.counts), counts_footprint: nm(d.counts_footprint), has_footprint: !!(d.counts_footprint && typeof d.counts_footprint === 'object')}, sparse: {named: sl.length, heights: n(sp.heights) || 0}}
     names_dense[v] = txt(dl); names_sparse[v] = txt(sl)
   }
   for (const [f, x] of Object.entries(o(m.cells))) cells[f] = {dense: nm(o(x).dense)}
   const tl = Object.values(o(m.tiles)), ap = o(m.appear), st = o(m.stack), ph = o(m.phone), ct = o(m.city), nt = o(m.net)
   const phoneOf = (x, vp) => { const p = o(x), v = o(vp); return {min_label_gap_px: n(p.min_label_gap_px), overlaps: n(p.overlaps), hscroll: b(p.hscroll), min_name_px: n(p.min_name_px), min_italic_px: n(p.min_italic_px), wrong_taps: n(p.wrong_taps), chrome_cover: n(p.chrome_cover), views_failed: (L(p.views_failed) || []).map(String), viewport: {w: n(v.w), h: n(v.h), dpr: n(v.dpr)}} }
   const probes = {}, probe_exempt = {}
-  for (const q0 of L(pd.views) || []) { const q = o(q0), id = String(q.id || ''); if (!id) continue; const d = o(o(pm.views)[id]).dense; probes[id] = {sheet: String(q.sheet || ''), for: (L(q.for) || []).map(String), counts: nm(o(d).counts), captured: !!(d && typeof d === 'object')} }
+  for (const q0 of L(pd.views) || []) { const q = o(q0), id = String(q.id || ''); if (!id) continue; const d = o(o(pm.views)[id]).dense; probes[id] = {sheet: String(q.sheet || ''), for: (L(q.for) || []).map(String), counts: nm(o(d).counts), counts_footprint: nm(o(d).counts_footprint), has_footprint: !!(o(d).counts_footprint && typeof o(d).counts_footprint === 'object'), captured: !!(d && typeof d === 'object')} }
+  const windows = {}
+  for (const [v, x] of Object.entries(o(m.windows))) windows[v] = {hexes: (L(o(x).hexes) || []).map(h => ({cell: String(Array.isArray(o(h).cell) ? o(h).cell.join(',') : o(h).cell == null ? '' : o(h).cell), ground_class: String(o(h).ground_class || '')})), counts: nm(o(x).counts)}
   for (const [sh, x] of Object.entries(o(pd.exempt))) { probe_exempt[sh] = {}; for (const [c, w] of Object.entries(o(x))) probe_exempt[sh][c] = String(w).trim().slice(0, 80) }   // a marker: the full reason stays in gates/probes.json
   const out = {views, uncaptured: uncaptured.sort(), cells, names_dense, names_sparse,
     stack: {node_identity_kept: b(st.node_identity_kept), reload: b(st.reload), roundtrip_equal: b(st.roundtrip_equal), moveend_keeps_params: b(st.moveend_keeps_params)},
@@ -306,7 +309,7 @@ const rj = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e
     appear_violations: L(ap.violations) ? ap.violations.length : null, below_minzoom_visible: L(ap.below_minzoom_visible) ? ap.below_minzoom_visible.length : null,
     loaf_p95_ms: n(o(m.loaf).p95_ms), phone: phoneOf(ph, m.phone_viewport), phone_land: phoneOf(land.phone, land.phone_viewport),
     net: {toggle_off_requests: n(nt.toggle_off_requests), max_asset_bytes: n(nt.max_asset_bytes), max_asset_path: nt.max_asset_path == null ? '' : String(nt.max_asset_path), lowres_exempt: (L(nt.lowres_exempt) || []).map(String)},
-    probes, probe_exempt,
+    probes, probe_exempt, windows,
     city: {pins_at_rest: n(ct.pins_at_rest), block_labels: n(ct.block_labels)},
     console_errors: [m, land, pm].flatMap(x => (L(x.console_errors) || []).map(String)),
     infra_error: unread.length ? 'unreadable: ' + unread.join(', ') : [m, land, pm].map(x => x.infra_error == null ? '' : String(x.infra_error)).find(Boolean) || ''}
@@ -385,7 +388,7 @@ const died = label => done({reason: 'agent died: ' + label, rounds, cycle: CYCLE
 // ---- Capture ----
 phase('Capture')
 const capt = await crit(P(`You own the browser for this review; you are its only capture step. Run the committed harness three times, one after the other, from ${REPO}:
-1. node tools/filigree-capture.js --views '${OUTABS}/gates/views.json' --cells '${OUTABS}/gates/hexes.json' --modes dense,sparse --themes day,night --dpr 1,2 --phone 390x664@3 --metrics labels,counts,tiles,stack,appear,loaf,phone,city,edges,fog,net --port ${PORT} --out '${CAPDIR}/'
+1. node tools/filigree-capture.js --views '${OUTABS}/gates/views.json' --cells '${OUTABS}/gates/hexes.json' --modes dense,sparse --themes day,night --dpr 1,2 --phone 390x664@3 --metrics labels,counts,tiles,stack,appear,loaf,phone,city,edges,fog,net,windows --port ${PORT} --out '${CAPDIR}/'
 2. node tools/filigree-capture.js --views '${OUTABS}/gates/views.json' --cells '${OUTABS}/gates/hexes.json' --modes dense --phone 844x340@3 --metrics labels,phone --port ${PORT} --out '${CAPDIR}/land/'
 3. node tools/filigree-capture.js --views '${OUTABS}/gates/probes.json' --modes dense --metrics counts --port ${PORT} --out '${CAPDIR}/probes/'
 - The tool starts and stops its own server on a free port (--port only seeds the search; a busy port is never reused): never start or stop a server yourself, and never use port 8544.
@@ -568,13 +571,18 @@ coverage.push(['lenses run in round 0 (every lens is a brief check; a dead finde
 const isBM = f => f.severity === 'blocker' || f.severity === 'major'
 const nBlock = survivors.filter(f => f.severity === 'blocker').length, nMajor = survivors.filter(f => f.severity === 'major').length
 const sheetOf = v => ((pre.views.find(x => x.id === v) || {}).sheet || '')
+// owner answer valley_density_scoring (2026-12-31): a valley view is counted on the hexes whose centres lie in its frame
+// (windows metric, a page showing those hexes whole), against six per land hex of their ground classes
+const winTargets = w => { const t = {}; for (const h of (w && w.hexes) || []) for (const c of ((pre.ground_classes[h.ground_class] || {}).six || [])) t[c] = (t[c] || 0) + 1; return t }
 const g43 = VIEWS_OPEN.map(v => {
-  const sheet = sheetOf(v), want = pre.targets.per_view[sheet] || {}, vw = met.views[v] || null
-  const counts = vw ? vw.dense.counts : {}
+  const sheet = sheetOf(v), vw = met.views[v] || null, byWin = sheet === 'valley', win = byWin ? (met.windows || {})[v] || null : null
+  const want = byWin ? winTargets(win) : pre.targets.per_view[sheet] || {}
+  const counts = byWin ? (win ? win.counts : {}) : vw ? vw.dense.counts : {}
   const short = Object.entries(want).filter(([c, n]) => !((counts[c] || 0) >= n)).map(([c, n]) => `${c} ${counts[c] || 0}<${n}`)
   const dn = vw ? vw.dense.named : 0, sn = vw ? vw.sparse.named : 0
-  const ok = !!vw && Object.keys(want).length > 0 && !short.length && dn > 0 && sn <= dn / 3
-  return {view: v, sheet, ok, short, dense_named: dn, sparse_named: sn, targets: Object.keys(want).length ? 'ok' : 'no bible target for this sheet'}
+  const ok = !!vw && (!byWin || !!win) && Object.keys(want).length > 0 && !short.length && dn > 0 && sn <= dn / 3
+  return {view: v, sheet, ok, short, dense_named: dn, sparse_named: sn, rule: byWin ? 'hexes in frame, six per land hex' : 'bible per_view',
+    hexes: win ? win.hexes.length : null, targets: !byWin || win ? (Object.keys(want).length ? 'ok' : 'no target') : 'windows metric missing'}
 })
 const g44 = pre.hexes.map(h => {
   const ans = pre.hex_answers[h.id] || null, gc = ans ? ans.ground_class : '', g = pre.ground_classes[gc] || null
@@ -587,11 +595,15 @@ const g44 = pre.hexes.map(h => {
 const VIEW_SHEET = {V1: 'country', V2: 'region', V3: 'valley', V4: 'region', V5: 'valley', V6: 'city'}   // fallback when views.json lacks a sheet
 const g410 = (() => {
   const rules0 = pre.sheet_rules || {}, per = {}, bad = [], seen = {}, dense = v => ((met.views[v] || {}).dense || {}).counts || null
+  // owner answer city_sheet_refusals (2026-12-31): the city sheet's forbidden classes are judged inside the painted footprint only
+  const forbOf = (sheet, counts, d) => sheet !== 'city' ? counts : d && d.has_footprint ? d.counts_footprint : null
   for (const v of Object.keys(VIEW_SHEET)) {
     const sheet = sheetOf(v) || VIEW_SHEET[v], rules = rules0[sheet], n = dense(v)
     if (!rules || !n || (met.uncaptured || []).includes(v)) { per[v] = {sheet, missing: !rules ? '/sheets/' + sheet : 'dense counts (view not captured)'}; bad.push(v); continue }
-    const drawn = (rules.forbidden || []).filter(c => (n[c] || 0) > 0).map(c => c + '=' + n[c])
-    per[v] = {sheet, forbidden_drawn: drawn}
+    const nf = forbOf(sheet, n, (met.views[v] || {}).dense)
+    if (!nf) { per[v] = {sheet, missing: 'counts_footprint (city-sheet forbidden classes are judged inside the painted footprint)'}; bad.push(v); continue }
+    const drawn = (rules.forbidden || []).filter(c => (nf[c] || 0) > 0).map(c => c + '=' + nf[c])
+    per[v] = {sheet, forbidden_drawn: drawn, forbidden_on: sheet === 'city' ? 'painted footprint' : 'whole view'}
     const u = seen[sheet] = seen[sheet] || {}
     for (const [c, k] of Object.entries(n)) if (k > 0) u[c] = (u[c] || 0) + k
     if (drawn.length) bad.push(v)
@@ -600,8 +612,10 @@ const g410 = (() => {
   const probes = met.probes || {}, exempt = met.probe_exempt || {}, must = {}
   for (const [id, q] of Object.entries(probes)) {
     if (!q.captured) { per[id] = {sheet: q.sheet, probe: true, missing: 'probe not captured'}; bad.push(id); continue }
-    const drawn = ((rules0[q.sheet] || {}).forbidden || []).filter(c => (q.counts[c] || 0) > 0).map(c => c + '=' + q.counts[c])
-    per[id] = {sheet: q.sheet, probe: true, forbidden_drawn: drawn}
+    const qf = forbOf(q.sheet, q.counts, q)
+    if (!qf) { per[id] = {sheet: q.sheet, probe: true, missing: 'counts_footprint'}; bad.push(id); continue }
+    const drawn = ((rules0[q.sheet] || {}).forbidden || []).filter(c => (qf[c] || 0) > 0).map(c => c + '=' + qf[c])
+    per[id] = {sheet: q.sheet, probe: true, forbidden_drawn: drawn, forbidden_on: q.sheet === 'city' ? 'painted footprint' : 'whole view'}
     if (drawn.length) bad.push(id)
   }
   for (const sheet of Object.keys(seen)) {
@@ -642,7 +656,7 @@ const st = met.stack
 criteria.push(
   C('G4.1', 'surviving blocker/major findings (reproduced, not refuted, severity-rated)', {blocker: nBlock, major: nMajor, unverified: unverified.length, dead_lenses: [...deadLens]}, '0', nBlock + nMajor === 0),
   C('G4.2', 'per open view V2-V5: blind judges preferring dense, each listing >=3 DOM-verified omissions', {per_view: Object.fromEntries(VIEWS_OPEN.map(v => [v, omissionsByView[v].judges_qualified])), died: deadJudges.map(x => 'agent died: ' + x)}, '>=2 of 3 judges on every view', VIEWS_OPEN.every(v => omissionsByView[v].angry)),
-  C('G4.3', 'dense counts per class >= bible targets.per_view[sheet]; sparse named <= dense named / 3', g43, 'every open view', g43.every(x => x.ok)),
+  C('G4.3', 'dense counts per class >= bible targets.per_view[sheet]; a valley view counts on the hexes centred in its frame (windows metric) against six per land hex of their ground classes (owner answer valley_density_scoring); sparse named <= dense named / 3', g43, 'every open view', g43.every(x => x.ok)),
   C('G4.4', 'fixtures (dense): classes of the six present', {cells_6of6: n66, cells_under_4: nUnder4, cells: g44}, '>=10/12 cells 6/6, none <4', n66 >= 10 && nUnder4 === 0),
   C('G4.5', 'read-aloud (F04) surviving findings; the F04 finder must have run', {surviving: nF04, finder_dead: f04Dead}, '0 surviving, finder alive', nF04 === 0 && !f04Dead),
   C('G4.6', 'stack pull', {tiles_refetched: met.tiles_refetched, ...st}, 'tiles_refetched=0, node identity kept, no reload, hash round-trip, moveend keeps params',
@@ -650,7 +664,7 @@ criteria.push(
   C('G4.7', 'appear effect', {appear_violations: met.appear_violations, below_minzoom_visible: met.below_minzoom_visible}, 'both 0', met.appear_violations === 0 && met.below_minzoom_visible === 0),
   C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images and their own crop folder)', {bad_reads: badReads}, '0 reads outside the two images and the judge\'s own crop folder', badReads.length === 0),
   C('G4.9', 'coverage: >=75% of every fan-out', coverage.map(([what, ok, frac]) => ({what, ok, frac})), '>=75% of every fan-out', coverage.every(x => x[1])),
-  C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
+  C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes; a city sheet\'s forbidden classes are counted inside the painted footprint, counts_footprint, owner answer city_sheet_refusals), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
     'every view and probe captured; every forbidden class = 0 on V1-V6 and the probes; every must class drawn on a gate view of its sheet, else a probe of that sheet, else exempt with a data reason; V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok),
   C('G4.11', 'phone pages 390x664@3 and 844x340@3 (touch, dense, every view): label gap, overlaps, scroll, name sizes, wrong-card taps, chrome cover', g411,
     '0 overlaps, no horizontal scroll, gap >= /spacing/<profile>/min_gap_px, every name >= 12 px, 0 wrong taps, chrome cover <= 12%, viewports as asked', g411.every(x => x.ok)),
