@@ -889,7 +889,9 @@ Agents never run git.
 - [ ] **Anchor 4r · Registration on real phones (OWNER-RUN, optional)** — OWNER-RUN, optional: on an
   iPhone and an Android phone check Epēshu and Summarch at z7.3 and the cap, the clip edge during a
   pinch, the fill tone, no ease-out after a pan, and the print under z11.5; notes in
-  `docs/anchor/devices.json`. **Done when** notes recorded; findings above Anchor 5. Gates nothing;
+  `docs/anchor/devices.json`; once "Anchor later · DM chart frames blend into the atlas" is checked, also pinch
+  z7.3 → z9 over both feathered frames, table map on and off, noting stutter or a hard frame edge (frame-cost is
+  advisory only). **Done when** notes recorded; findings above Anchor 5. Gates nothing;
   a polish run leaves it unchecked. **Prerequisites** Anchor 4. May share Mobile 15's session.
 
 - [x] **Atlas: re-measure the map after the web fonts swap in** — the atlas sizes its Leaflet map
@@ -1527,7 +1529,19 @@ Agents never run git.
     On pass the owner may flip the table map on by default (R18).
   - Known, deferred: the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the printed road until Anchor 6 rewrites it (owner answers `approach_bearings` and `trio_recut`), so it is not a Filigree 4 finding; a punch line raising it is closed by pointing to Anchor 6.
   - Known, deferred: the week question turns on ' ⋯ Roads of the chart' by owner answer `roads_card` (docs/research/roads-and-census.owner.json, 2026-12-27); W1 re-checks it; it is not a Filigree 4 finding.
-- [ ] **Anchor later · The DM charts' frames blend into the atlas (USER FLAG, central plan then anchor-build)** —
+- [ ] **Anchor later · Frame seam probe (tool, for the DM chart frames)** — central plan 2026-12-31. The DM chart
+  frame entry below needs a measurement no probe makes: the longest straight frame seam over print land, z7.3 to
+  z_native, desktop and 390x664@3, table map on and off, and at night. `probe_registry.rule` ("a probe exists before
+  the accept file that cites it is made red") puts it in a measuring unit of its own. Unit `AFP-U1` (runner
+  anchor-build, kind tool): `tools/anchor-measure.js --probe frame-seam` (states off, flat, flatbare, on and bare;
+  a texture-free alpha per frame sample; keys `frame.*`), `--probe frame-cost` (advisory phone frame timing, AN25)
+  and the `__am.filBusy` hook. **Done when** the self-test (frameRuns cases 1-9) exits 0; write-vs-expected 0; with
+  every mask removed the probe sees today's seam (`frame.<c>.bare_max_straight_run_px` ≥ 100 for both cities);
+  coverage, chart presence, the keep, band and interior counts and Summarch's land rule read clean; two runs equal.
+  **Prerequisites** Anchor 4 and "Anchor later · Summarch scale" (both checked). It may run while Filigree 4 is open
+  when `anchor-drift --hold` is clear: it holds while a `Filigree 4 punch c` line is open and the newest Filigree 4
+  gate has not passed, and while a mobile or street tool runs.
+- [ ] **Anchor later · DM chart frames blend into the atlas (USER FLAG, central plan then anchor-build)** —
   found 2026-12-31 while checking Filigree 3 slice C. At city zoom both painted DM charts still read as pasted
   rectangles on the faded atlas, the shift the owner flagged in the anchoring request. Summarch (no clip; `s` 1,
   `dy` -5) shows its whole cream square, legend box and compass on the blurred print. At `#view=542,45,8.3` the
@@ -1547,6 +1561,12 @@ Agents never run git.
     `anchor-drift --staged` exits 0, and the mobile keys it moves are declared before the build.
   - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`, and anchor-drift --hold holds the anchor
     track while it is started and unchecked). Plan it as one anchor unit with an accept file, written centrally.
+    Central plan 2026-12-31 (`units.json` item "Anchor later · DM chart frames blend into the atlas", unit `AF-U1`;
+    title shortened so `anchor-build` can take it): also Filigree 4 checked with no `Filigree 4 punch c` line open (the
+    unit edits the four table-map chart layers that review judges) and "Anchor later · Frame seam probe" checked (a
+    probe exists before the accept file that cites it is made red). The feather is a seeded PNG alpha mask worn as
+    inline CSS `mask-image` by the chart img and those four layers, held at the legend box, compass and badges, plus
+    one band tint img in `pCityWash` (rulings.json overrides.AN11, 2026-12-31).
 - [x] **Atlas · Tile seams at fractional zoom (central, after the table map)** — found 2026-12-31. On the
   default overview (desktop 1280x800 at dpr 1, zoom 2.4, tile container scaled 1.3195), a 1-px light line runs
   where tile columns 2/2/* and 2/3/* meet. Screen column x=1013 averages 224 luminance against 162 on either side
@@ -1894,7 +1914,8 @@ after the mobile sim lane and before Filigree 3; Street 3 and Street 4 stay here
   chunk requests ≤ the derived cap, ≤ 4 in flight; 28/28 taps; 0 bytes below z_native − 0.25;
   overlay below z_native unchanged against the pre-unit capture; mobile identity with only the AN32
   code-unit byte leaves declared. **Prerequisites** Anchors 7t, 7 and 4 (and 4f in Window C); any
-  "Anchor later · DM chart budget" entry present above it.
+  "Anchor later · DM chart budget" entry present above it; "Anchor later · DM chart frames blend into the atlas"
+  checked (the drawn DM layer keeps its frame feather: `frame.*` holds in A8-U1 and A8-U2, plan 2026-12-31).
 - [ ] **Anchor 9 · Drawn-city review** — `anchor-review` lane `drawn` over Anchors 6, 7a, 7t, 7, 8
   (and 4 if it ran in Window B or C, or in Window A after Anchor 5 ran); freezes `docs/anchor/measure/bands.json` for Living 2 (with
   the AN26 crossfade-source default). **Done when** geometry reproduces live; every budget sweep
