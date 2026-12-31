@@ -1333,6 +1333,11 @@ function swOn(){
   // detectRetina bumps the requested URL zoom by 1 on HiDPI, so cap maxNativeZoom
   // one below the deepest on-disk zoom on retina to avoid 404 tiles at max zoom.
   var ATTR='Agrakh Nīmilkad Utheg · the Tale of the Allhammers';
+  // at a fractional zoom Leaflet scales the tile container and neighbouring tiles leave a sub-pixel gap that shows as a
+  // light line; each atlas tile is drawn 1 CSS px larger so it underlaps its neighbour (URLs, bounds and grid unchanged),
+  // blended normally: Leaflet's plus-lighter tile blend would add the overlap twice and draw it bright
+  var SeamTiles=L.TileLayer.extend({_initTile:function(t){L.TileLayer.prototype._initTile.call(this,t);
+    var s=this.getTileSize();t.style.width=(s.x+1)+'px';t.style.height=(s.y+1)+'px';t.style.mixBlendMode='normal';}});
   function makeBase(path,deepZoom,key){   // key: the query key of the version (t, or the Elder Chart's e, S-s04-04)
     var o={
       minNativeZoom:0,maxNativeZoom:RETINA?deepZoom-1:deepZoom,maxZoom:Math.ceil(Z_STREET)+(RETINA?1:0),
@@ -1340,7 +1345,7 @@ function swOn(){
       attribution:ATTR};
     // set only when asked: an undefined key would override Leaflet's own mobile default
     if(navigator.connection&&navigator.connection.saveData&&matchMedia('(pointer:coarse)').matches)o.updateWhenIdle=true;
-    return L.tileLayer(path+'{z}/{x}/{y}.jpg?'+(key||'t')+'='+TILES_V,o);
+    return new SeamTiles(path+'{z}/{x}/{y}.jpg?'+(key||'t')+'='+TILES_V,o);
   }
   var BASES={
     modern:makeBase('tiles/',5),

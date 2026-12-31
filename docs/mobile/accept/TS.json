@@ -1,0 +1,227 @@
+{
+ "unit": "TS",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "TS-before",
+ "allowed_declared": [
+  "atlas.desktop.first_load.by_cat.html_other.bytes",
+  "atlas.desktop.first_load.bytes",
+  "atlas.desktop.first_load.max_asset.bytes",
+  "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+  "atlas.desktop2x.first_load.bytes",
+  "atlas.desktop2x.first_load.max_asset.bytes",
+  "atlas.iphone13.first_load.by_cat.html_other.bytes",
+  "atlas.iphone13.first_load.bytes",
+  "atlas.iphone13.first_load.max_asset.bytes",
+  "atlas.landscape.first_load.by_cat.html_other.bytes",
+  "atlas.landscape.first_load.bytes",
+  "atlas.landscape.first_load.max_asset.bytes",
+  "atlas.pixel7.first_load.by_cat.html_other.bytes",
+  "atlas.pixel7.first_load.bytes",
+  "atlas.pixel7.first_load.max_asset.bytes"
+ ],
+ "declared_change_keys": [
+  "atlas.desktop.first_load.by_cat.html_other.bytes",
+  "atlas.desktop.first_load.bytes",
+  "atlas.desktop.first_load.max_asset.bytes",
+  "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+  "atlas.desktop2x.first_load.bytes",
+  "atlas.desktop2x.first_load.max_asset.bytes",
+  "atlas.iphone13.first_load.by_cat.html_other.bytes",
+  "atlas.iphone13.first_load.bytes",
+  "atlas.iphone13.first_load.max_asset.bytes",
+  "atlas.landscape.first_load.by_cat.html_other.bytes",
+  "atlas.landscape.first_load.bytes",
+  "atlas.landscape.first_load.max_asset.bytes",
+  "atlas.pixel7.first_load.by_cat.html_other.bytes",
+  "atlas.pixel7.first_load.bytes",
+  "atlas.pixel7.first_load.max_asset.bytes"
+ ],
+ "declared_first_view_growth": {
+  "bytes": 256,
+  "requests": 0
+ },
+ "checks": [
+  {
+   "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 435852,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.desktop.first_load.bytes",
+   "op": "<=",
+   "value": 683240,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.desktop.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 159405,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 436416,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.bytes",
+   "op": "<=",
+   "value": 2009317,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 159405,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 436416,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.iphone13.first_load.bytes",
+   "op": "<=",
+   "value": 816803,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.iphone13.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 159405,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 436416,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.landscape.first_load.bytes",
+   "op": "<=",
+   "value": 683804,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.landscape.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 159405,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+   "op": "<=",
+   "value": 436416,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.pixel7.first_load.bytes",
+   "op": "<=",
+   "value": 747898,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.pixel7.first_load.max_asset.bytes",
+   "op": "<=",
+   "value": 159405,
+   "unit": "B",
+   "finding": "TS",
+   "why": "the seam fix adds 248 B of page code (gzip) to maps-site/index.html; bounded at TS-before + 256 B"
+  },
+  {
+   "key": "atlas.iphone13.first_load.requests",
+   "op": "==",
+   "value": 49,
+   "unit": "count",
+   "finding": "TS",
+   "why": "no new request: the fix is code inside index.html"
+  },
+  {
+   "key": "atlas.pixel7.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "TS",
+   "why": "no new request: the fix is code inside index.html"
+  },
+  {
+   "key": "atlas.landscape.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "TS",
+   "why": "no new request: the fix is code inside index.html"
+  },
+  {
+   "key": "atlas.desktop.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "TS",
+   "why": "no new request: the fix is code inside index.html"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.requests",
+   "op": "==",
+   "value": 164,
+   "unit": "count",
+   "finding": "TS",
+   "why": "no new request: the fix is code inside index.html"
+  }
+ ],
+ "note": "Central (POLISH 'Atlas · Tile seams at fractional zoom'): makeBase's atlas tiles are drawn 1 CSS px larger with mix-blend-mode normal, so neighbours underlap at fractional zoom instead of leaving a light line. URLs, bounds, grid and requests unchanged. Declared: only the page-code byte leaves (+248 B gzip on every profile), bounded at TS-before + 256 B; every other key equals TS-before. UG8 is waived for the whole-chart resample (see waive). Seams themselves are measured by tools/atlas-seams.js (docs/mobile/captures/TS-seams-before.json red, TS-seams.json green).",
+ "waive": {
+  "UG8": "Every base tile is drawn 1 CSS px larger (the POLISH fix), so the whole chart resamples by 1/256 on the two desktop profiles: shot_diff 0.103 (desktop) and 0.109 (desktop2x) on whole-chart, layers and place-card; 75% of differing pixels move by 2 levels or less, and the largest moves are the removed seams. Masks are capped at 35% of the viewport, so a whole-chart change is declared here. The seams themselves are measured by tools/atlas-seams.js (docs/mobile/captures/TS-seams-before.json fails, TS-seams.json passes); every other desktop metric still equals TS-before by the undeclared-key rule."
+ }
+}

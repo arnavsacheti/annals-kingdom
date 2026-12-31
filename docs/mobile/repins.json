@@ -1,0 +1,24 @@
+{
+ "rule": "The mobile gates pin some things to B0, the track's start (UG3 atlas_fn_sha, UG4 markers and anchors). A later track that changes one on purpose re-pins it here, never in B0: an entry names the B0 value it replaces, the value it accepts, and the commits and reason. Nothing else is accepted: a pin not listed here still equals B0.",
+ "atlas_fn_sha": {
+  "genCityCanvas": {
+   "from": "e02f117c31ef6dd03d6a7d927c345115176a48123824bfaac0ad33479bc56366",
+   "to": "5b7fd0b8e04b94cb0a2c6f4e466920847818af1b063bed9b2c147a284c58def1",
+   "by": "Filigree 3 slice C (444cc07, U23) and slice D (1fedf6e)",
+   "why": "U23 adds the 'bare' parameter: the table map draws a plan without its title cartouche and hearsay watermark; when it is absent (every other caller) the plan is drawn as before. Slices C and D rename the Tithe-Yard and Tithe-Barn to the Tribute-Yard and Tribute-Barn, the rename UG4 assigns to Filigree 3."
+  }
+ },
+ "markers": {
+  "FILIGREE": {
+   "count": 1,
+   "by": "Filigree 3 (d7f4443 onward)",
+   "why": "The table map's code lives inside one /* FILIGREE */ ... /* /FILIGREE */ region, by the sheet spec. UG4's 'occur 0 times' kept mobile units from building it before Filigree 3; once Filigree 3 has passed, the region occurs exactly once."
+  }
+ },
+ "anchors_lifted": {
+  "maps-site/index.html :: !/^#view=/.test(location.hash)": {
+   "by": "Filigree 3 slice A U00 (d7f4443)",
+   "why": "U00 replaced the moveend hash writer's guard with filWrite; Filigree 3 and Filigree 4 lift the same literal in their own bodies."
+  }
+ }
+}
