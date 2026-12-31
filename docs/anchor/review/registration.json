@@ -1,0 +1,417 @@
+{
+  "job": "anchor-review",
+  "date": "2026-12-31",
+  "item": "Anchor 5",
+  "title": "Anchor 5 · Registration review",
+  "lane": "registration",
+  "window": "A",
+  "anchor4_member": true,
+  "pick": 0.6,
+  "members": [
+    {
+      "item": "Anchor 2",
+      "line": 757,
+      "seq": 2,
+      "units": [
+        "A2-U1"
+      ]
+    },
+    {
+      "item": "Anchor 3",
+      "line": 833,
+      "seq": 5,
+      "units": [
+        "A3-U1"
+      ]
+    },
+    {
+      "item": "Anchor 4",
+      "line": 855,
+      "seq": 6,
+      "units": [
+        "A4-U1"
+      ]
+    },
+    {
+      "item": "Anchor 3c",
+      "line": 1153,
+      "seq": 7,
+      "units": [
+        "A3c-U1"
+      ]
+    },
+    {
+      "item": "Anchor later · Summarch scale",
+      "line": 1185,
+      "seq": 8,
+      "units": [
+        "ALS-U1"
+      ]
+    }
+  ],
+  "regression": [],
+  "units": [
+    {
+      "id": "A2-U1",
+      "item": "Anchor 2",
+      "role": "member"
+    },
+    {
+      "id": "A3-U1",
+      "item": "Anchor 3",
+      "role": "member"
+    },
+    {
+      "id": "A4-U1",
+      "item": "Anchor 4",
+      "role": "member"
+    },
+    {
+      "id": "A3c-U1",
+      "item": "Anchor 3c",
+      "role": "member"
+    },
+    {
+      "id": "ALS-U1",
+      "item": "Anchor later · Summarch scale",
+      "role": "member"
+    }
+  ],
+  "pass": false,
+  "reason": "1 surviving blocker/major finding(s); docs/anchor/accept/A2-U1.json on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out): 1 failing key(s); scored in code, not by votes",
+  "inputs": {
+    "units_sha256": "82fb232905a0c8badc9cacbc634b2b5acf301f73b231dfb26aa48f48faa363f2",
+    "diff": {
+      "path": "/tmp/claude-0/s/848456082722/scratchpad/a5/members.diff",
+      "sha256": "891747a32575d129e5ff1d943e23bb6be8ebe2592e1b34a47d9b09ef267a29d6",
+      "bytes": 215656,
+      "files": [
+        "POLISH.md",
+        "docs/anchor/data/aliases.json",
+        "docs/anchor/data/exceptions.json",
+        "docs/anchor/measure/deferred.json",
+        "docs/anchor/measure/plan-shas@3c.json",
+        "docs/anchor/measure/samples.json",
+        "docs/anchor/measure/town-set@3c.json",
+        "docs/anchor/state.json",
+        "maps-site/data/city-anchors.json",
+        "maps-site/data/city-registration.json",
+        "maps-site/data/city-traits.json",
+        "maps-site/data/factions.json",
+        "maps-site/data/gazetteer.json",
+        "maps-site/data/maps_markers.json",
+        "maps-site/data/offline-manifest.json",
+        "maps-site/data/party-route.json",
+        "maps-site/data/party.json",
+        "maps-site/index.html",
+        "tools/anchor-register.js",
+        "tools/anchor-rings.js"
+      ]
+    },
+    "captures": {
+      "anchor": {
+        "path": "docs/anchor/captures/review-registration.anchor.json",
+        "sha256": "876a34c480d224f732d4cff78d57cde9bc5d33a377ee03c52bb2fceb7dbc721e",
+        "name": "M1"
+      },
+      "mobile": {
+        "path": "docs/anchor/captures/review-registration.json",
+        "sha256": "b400769d74f047930ddc7a7d42655a34b126b88b9039d22381aeb9b8a274f47a",
+        "profiles": "iphone13,pixel7,landscape,desktop,desktop2x",
+        "errors": 0
+      },
+      "probe_errors": {
+        "exit": 0,
+        "count": 0
+      }
+    },
+    "references": {
+      "latest_anchor": "docs/anchor/captures/ALS-U1.anchor.json",
+      "latest_mobile": "docs/anchor/captures/ALS-U1.json",
+      "pins": "docs/anchor/captures/A2-U1-before.json",
+      "city": "docs/anchor/captures/A2-U1-before.json"
+    },
+    "evidence": {
+      "path": "docs/anchor/review/registration.evidence.json",
+      "sha256": "a99358b7753f36e5e032358007c444f150650a1d917ab6eb4ec904cb9494ce73"
+    },
+    "rulings_overrides": [
+      "AN5",
+      "AN4",
+      "AN9",
+      "AN11",
+      "AN7"
+    ]
+  },
+  "scoring": {
+    "accept_jobs": 20,
+    "accept_red": [
+      "A2-U1.anchor.fresh"
+    ],
+    "compare_anchor": {
+      "ref": "docs/anchor/captures/ALS-U1.anchor.json",
+      "exit": 0,
+      "n": 0
+    },
+    "compare_atlas": {
+      "ref": "docs/anchor/captures/ALS-U1.json",
+      "exit": 0,
+      "n": 0
+    },
+    "pins": {
+      "fn_changed": [],
+      "fn_missing": [],
+      "clock_P": 1,
+      "clock_W": 2,
+      "panes_changed": [],
+      "create_pane_ref": "1",
+      "create_pane_now": "1",
+      "city_changed": [],
+      "city_missing": []
+    },
+    "anchors": {
+      "lists": 3,
+      "literals": 71,
+      "unresolved": []
+    },
+    "tool_checks": [
+      {
+        "cmd": "node tools/anchor-rings.js --check",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-rings.js --check --include census",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-register.js --check",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-register.js --self-test",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-rings.js --self-test",
+        "exit": 0
+      }
+    ],
+    "manifest_exit": 0,
+    "street_drift_exit": 0,
+    "page_errors": {
+      "atlas": 0,
+      "probe": 0
+    },
+    "out_of_lane": [],
+    "mechanical": [
+      "docs/anchor/accept/A2-U1.json on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out): 1 failing key(s)"
+    ]
+  },
+  "lenses": {
+    "L1": {
+      "lens": "truth",
+      "model": "opus",
+      "effort": "high",
+      "found": 0,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 0,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L2": {
+      "lens": "camera",
+      "model": "opus",
+      "effort": "high",
+      "found": 1,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 0,
+      "refuted": 1,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L3": {
+      "lens": "pins",
+      "model": "opus",
+      "effort": "high",
+      "found": 1,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 1,
+      "survived": 0,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L4": {
+      "lens": "identity",
+      "model": "opus",
+      "effort": "high",
+      "found": 0,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 0,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    },
+    "L5": {
+      "lens": "voice",
+      "model": "opus",
+      "effort": "high",
+      "found": 0,
+      "capped": 0,
+      "no_evidence": 0,
+      "dupe": 0,
+      "survived": 0,
+      "refuted": 0,
+      "not_real": 0,
+      "unverified": 0,
+      "died": 0
+    }
+  },
+  "code_candidates": 1,
+  "verify": {
+    "reproduce": {
+      "model": "sonnet",
+      "effort": "medium"
+    },
+    "refute": {
+      "model": "opus",
+      "effort": "high"
+    },
+    "severity": {
+      "model": "sonnet",
+      "effort": "low"
+    },
+    "rule": "survive on >= 2 of 3 votes"
+  },
+  "judge": {
+    "model": "opus",
+    "effort": "high"
+  },
+  "rounds": 0,
+  "agents": 16,
+  "blockers_majors": [
+    {
+      "uid": "code.C1",
+      "severity": "major",
+      "lens": "code",
+      "title": "A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out) at gen.setview_probe_complete: 1 key(s)",
+      "where": "gen.setview_probe_complete",
+      "fix": "Do not restore 135, which would undo the owner's census. Re-derive A2-U1's gen.setview_probe_complete target as AN33 requires: N from the newest town-set file (docs/anchor/measure/town-set@3c.json, 153) minus the live gen.setview.twins ([], since Maeges no longer shares Hordon's anchor after Anchor 3). Then record the lane's rebased A2-U1 check centrally (rebound to the A3c-U1 census declaration) and re-run the lane score.",
+      "done_when": "Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].",
+      "unit_hint": "A2-U1"
+    }
+  ],
+  "survivors": [
+    {
+      "uid": "code.C1",
+      "lens": "code",
+      "title": "A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out) at gen.setview_probe_complete: 1 key(s)",
+      "where": "gen.setview_probe_complete",
+      "severity_guess": "major",
+      "votes": null,
+      "evidence": {
+        "kind": "metric",
+        "ref": "docs/anchor/review/registration.evidence.json accepts.A2-U1.anchor.fresh: [{\"key\":\"gen.setview_probe_complete\",\"op\":\"==\",\"expected\":\"135\",\"got\":\"153\"}]"
+      },
+      "repro_cmd": "T=$(mktemp -d); node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop);fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:keep}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1.json $T/A2-U1.anchor.fresh.json && node tools/anchor-drift.js --score $T/A2-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json --ref <each rebound name>=docs/anchor/captures/ALS-U1.anchor.json",
+      "fix": "Do not restore 135, which would undo the owner's census. Re-derive A2-U1's gen.setview_probe_complete target as AN33 requires: N from the newest town-set file (docs/anchor/measure/town-set@3c.json, 153) minus the live gen.setview.twins ([], since Maeges no longer shares Hordon's anchor after Anchor 3). Then record the lane's rebased A2-U1 check centrally (rebound to the A3c-U1 census declaration) and re-run the lane score.",
+      "unit_hint": "A2-U1",
+      "severity": "major",
+      "severity_source": "code",
+      "reproduce_out": "",
+      "refute_why": "",
+      "severity_why": "",
+      "final": "major",
+      "judge": {
+        "severity": "major",
+        "why": "The lane re-score fails A2-U1 on a target that was frozen too early: the 135 was typed from town-set@1a (136 minus the twin Maeges). The registration capture reads the current town set (town-set@3c, N 153 = 136 − Ūmak-nūs-Ion + 18 census towns, per the AN5 override and owner census answers) with gen"
+      },
+      "done_when": "Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].",
+      "same_as": ""
+    }
+  ],
+  "unverified": [],
+  "dropped": [
+    {
+      "uid": "L3.r0.1",
+      "lens": "L3",
+      "title": "A2-U1's generation pin gen.setview_probe_complete is hard-coded to 135 (the town-set@1a count minus the Maeges twin), so it fails on the fresh M1 now that the census set has 153 towns",
+      "why": "fuzzy dupe"
+    },
+    {
+      "uid": "L2.r0.1",
+      "lens": "L2",
+      "title": "The only red camera check is a stale count in A2-U1's accept file, not a plan-generation regression: gen.setview_probe_complete expects 135, the fresh M1 reads 153 out of 153",
+      "where": "docs/anchor/accept/A2-U1.json check gen.setview_probe_complete (== 135); docs/anchor/review/registration.evidence.json accepts.A2-U1.anchor.fresh.failing",
+      "severity_guess": "nit",
+      "votes": {
+        "reproduce": true,
+        "refute": false,
+        "severity": false
+      },
+      "why": "refuted",
+      "refute_why": "The 135 is a value A2-U1's accept file declares, derived under AN33 from town-set@1a (136 less twin Maeges), and it passed on its own capture (A2-U1.anchor.history: pass). The fresh capture reads 153/"
+    }
+  ],
+  "gaps": [
+    "node tools/living-drift.js --staged exits 2 (reported, not scored: the living track owns it)",
+    "rulings overrides in force: AN5, AN4, AN9, AN11, AN7"
+  ],
+  "outputs": [],
+  "polish_inserts": [
+    "- [ ] **Anchor 5 (fix 1) · A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-** — Do not restore 135, which would undo the owner's census. Re-derive A2-U1's gen.setview_probe_complete target as AN33 requires: N from the newest town-set file (docs/anchor/measure/town-set@3c.json, 153) minus the live gen.setview.twins ([], since Maeges no longer shares Hordon's anchor after Anchor 3). Then record the lane's rebased A2-U1 check centrally (rebound to the A3c-U1 census declaration) and re-run the lane score. (major; review docs/anchor/review/registration.json code.C1; unit hint A2-U1; lane registration).\n  - Done when: Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].; the lane's mechanical gates pass; a re-run of Anchor 5's review leaves no blocker or major.\n  - Prerequisites: the central session appends unit A5-F1 to docs/anchor/units.json and authors its accept and red records. Goes directly above \"Anchor 5 · Registration review\"; runner anchor-build item \"Anchor 5 (fix 1)\"."
+  ],
+  "fix_units": [
+    {
+      "item": "Anchor 5 (fix 1)",
+      "polish_title": "Anchor 5 (fix 1) · A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-",
+      "kind": "app",
+      "runner": "anchor-build",
+      "depends_on": [],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [],
+      "model": "opus",
+      "effort": "high",
+      "units": [
+        {
+          "id": "A5-F1",
+          "title": "A2-U1 anchor accept fails on M1 (references rebound to the capture of the member item that ran last; AN32 bounds, write-vs-expected checks and docs/anchor/captures/A2-U1.tools.json keys left out) at gen.setview_probe_complete: 1 key(s)",
+          "files": [
+            "maps-site/index.html",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/A5-F1.json",
+          "mobile_accept": "docs/anchor/accept/A5-F1-mobile.json",
+          "creates_tool": false,
+          "expected_output": null,
+          "byte_leaves": "code",
+          "acceptance": [
+            "Re-scoring the rebased A2-U1 anchor file with `node tools/anchor-drift.js --score` against docs/anchor/captures/review-registration.anchor.json reports no failing key. In that capture gen.setview_probe_complete == gen.setview_probe_expected == 153, town_set.N == 153 and gen.setview.differing == [].",
+            "the lane's mechanical gates pass on a fresh capture",
+            "a re-run of the Anchor 5 review leaves no blocker or major"
+          ],
+          "from_review": "docs/anchor/review/registration.json#code.C1"
+        }
+      ]
+    }
+  ]
+}

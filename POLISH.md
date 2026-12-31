@@ -1211,6 +1211,17 @@ Agents never run git.
   findings. Central with it: A3-U1's `summarch.ringdot_to_plan_centre` bound becomes the ring-hold radius (≤ 5) under
   overrides.AN7 so the registration review's re-score holds the owner placement; the rows regeneration also cleared
   the `anchor-register --check` drift Anchor 3c's city-anchors.json left at the tip.
+- [x] **Anchor 5 (fix 1) · A2-U1's setView count re-derived for the census (central)** — The registration review
+  (anchor-review wf_dead3496-2ab, 2026-12-31; review docs/anchor/review/registration.json code.C1, major) failed one
+  key on the fresh re-score: A2-U1's `gen.setview_probe_complete == 135` (town-set@1a 136 minus the Maeges twin) met
+  153 on M1. The app is right: M1 holds `gen.setview_probe_complete` = `gen.setview_probe_expected` = `town_set.N` = 153,
+  twins [], differing []; Anchor 3c's census (owner: full towns) raised the set after A2-U1 landed. Not restored to 135.
+  **Done when** the lane's fresh re-score of A2-U1 holds the AN33 re-derivation (N(town-set@3c) 153 minus the live twins
+  [] = 153) and passes, while A2-U1's history score on its own capture still holds 135; a re-run of Anchor 5's review
+  leaves no blocker or major. Done 2026-12-31, central (no app change, so no unit A5-F1): anchor-review applies the
+  lane rows of the new `docs/anchor/review/rebase.json` to fresh re-scores only (from 135 to 153, derivation recorded;
+  a stale `from` or an unmatched row fails the job); A2-U1 fresh with the row passes (0 failing, references rebound to
+  ALS-U1.anchor.json) and its history score passes (0 failing).
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
