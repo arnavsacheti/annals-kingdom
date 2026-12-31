@@ -1485,7 +1485,7 @@ Agents never run git.
     row on during the question and off after, sea lanes and named ways on during it, 1 `traced-roads.json` request,
     0 page errors. The tool now finds the week card by its title: U31's question cards carry no `data-theme`.
 
-- [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: G4.10 also
+- [x] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: G4.10 also
   takes the must-class reading Filigree 3's final gate used (`docs/filigree/README.md`, slice D note): a must class
   passes if a gate view of its sheet draws it, else a probe on a real instance; exempt only where no instance can
   share a frame with the sheet. F08
@@ -1497,6 +1497,15 @@ Agents never run git.
   - Done when: parse; drift ok; a Job 4 `preview:true` run after Filigree 3 passes; the phone
     criterion is scored on synthetic pass and fail metrics; review clean.
   - Blocked by: Filigree 3.
+  - Done (2026-12-31): G4.10 per sheet with probes (`docs/filigree/gates/probes.json`) and data exemptions, G4.11
+    on 390x664@3 and 844x340@3, G4.12 bytes, MET_KEYS and the digest extended. A `preview:true` run after Filigree 3
+    (`docs/filigree/preview/`) scored every criterion; synthetic pass and fail metrics give the expected verdict
+    for each rule. Two reviews: the first found the toggle-off count 0 by construction, the Epēshu chart failing
+    the byte cap although it ships a -720 first step, and phone views that failed to load passing; all fixed in
+    `tools/filigree-capture.js` (the toggle-off list is the atlas's own `filKeep` list plus the Elder Chart tiles
+    and the notices; an image with a -720 sibling is exempt and listed; a failed phone view makes the block
+    unknown) and re-reviewed clean. Real capture: 0 toggle-off fetches over 7 loads; largest asset 268,249 B
+    (`filigree-relief.png`). Each sparse judge may enlarge its own two images in its own crop folder (G4.8).
 
 - [ ] **Filigree 4 · Review → punch list (USER REQUEST)** — review the finished sheets against
   plate one (not a normal VTT map), the city against Azlen (painted, or a UI?), the stack (pull the

@@ -135,7 +135,7 @@ if (A.cycle != null) {
   if (A.cycle > 2) die('review cycle cap reached (R16): escalate to the owner')
 }
 const PORT = A.port ?? 18544   // seeds the capture tool's free-port search; 8544 is the owner's own server
-if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) die('args.port must be an integer 1024..65535')
+if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535 || PORT === 8544) die('args.port must be an integer 1024..65535, never 8544')
 
 // ---- constants (design: workflow-4-review.md) ----
 const BOUND = 260
@@ -648,7 +648,7 @@ criteria.push(
   C('G4.6', 'stack pull', {tiles_refetched: met.tiles_refetched, ...st}, 'tiles_refetched=0, node identity kept, no reload, hash round-trip, moveend keeps params',
     met.tiles_refetched === 0 && st.node_identity_kept === true && st.reload === false && st.roundtrip_equal === true && st.moveend_keeps_params === true),
   C('G4.7', 'appear effect', {appear_violations: met.appear_violations, below_minzoom_visible: met.below_minzoom_visible}, 'both 0', met.appear_violations === 0 && met.below_minzoom_visible === 0),
-  C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images and their own crop folder)', {bad_reads: badReads}, '0 reads outside the two images', badReads.length === 0),
+  C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images and their own crop folder)', {bad_reads: badReads}, '0 reads outside the two images and the judge\'s own crop folder', badReads.length === 0),
   C('G4.9', 'coverage: >=75% of every fan-out', coverage.map(([what, ok, frac]) => ({what, ok, frac})), '>=75% of every fan-out', coverage.every(x => x[1])),
   C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
     'every view and probe captured; every forbidden class = 0 on V1-V6 and the probes; every must class drawn on a gate view of its sheet, else a probe of that sheet, else exempt with a data reason; V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok),

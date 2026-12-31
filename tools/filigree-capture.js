@@ -170,7 +170,7 @@ function pageLib(cfg) {
       const rs = lbs.map(e => e.getBoundingClientRect())
       for (let i = 0; i < lbs.length; i++) for (let j = i + 1; j < lbs.length; j++) {
         const a = rs[i], b = rs[j]
-        if (Math.abs(a.left - b.left) < 0.5 && lbs[i].style.width === lbs[j].style.width && Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom) < 1.5) root[find(j)] = find(i)
+        if (Math.abs(a.left - b.left) < 0.5 && lbs[i].style.width === lbs[j].style.width && (g => g > -0.5 && g < 1.5)(Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom))) root[find(j)] = find(i)   // stacked, never overlapping
       }
     }
     for (const pane of fc.filPanes()) for (const el of pane.querySelectorAll('*')) {
@@ -720,7 +720,7 @@ async function main() {
         try { if (await load(P, env, v, mode)) { reqSets[v.id + '|' + mode] = new Set(P.urls); if (mode === 'sparse') await noteOff(P) } } finally { await P.ctx.close() }
       }
       // toggle off: a fetch of anything the table map owns (its data, the Elder Chart's tiles, the notices) on any view's first load with filigree=0
-      const FIL_PATH = /^\/maps-site\/(data\/filigree-|tiles-(imperial|war)\/|notices\/)/
+      const FIL_PATH = /^\/maps-site\/(data\/(filigree-|rivers\.json$|sim-roads\.json$)|tiles-(imperial|war)\/|notices\/)/   // the atlas's own filKeep list plus the Elder Chart tiles and the notices
       const offSets = Object.keys(reqSets).filter(k => k.endsWith('|sparse')).map(k => reqSets[k])
       const offFil = [...new Set(offSets.flatMap(st => [...st].filter(u => { try { return FIL_PATH.test(new URL(u).pathname) } catch (e) { return false } })))].sort()
       M.net = {views: netViews, max_asset_bytes: firstAsset ? firstAsset.bytes : null, max_asset_path: firstAsset ? firstAsset.path : null, lowres_exempt: [...lowresExempt].sort(),
