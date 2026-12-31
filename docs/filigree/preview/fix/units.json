@@ -1,0 +1,802 @@
+[
+ {
+  "id": "T0",
+  "stage": 1,
+  "items": [
+   "P1-01",
+   "P1-16",
+   "P1-10",
+   "P1-09",
+   "P1-11",
+   "P1-02",
+   "G4.11"
+  ],
+  "files": [
+   "tools/filigree-check.js"
+  ],
+  "lane": "C (tools/filigree-check.js)",
+  "after": [],
+  "model": "sonnet",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "Add seven read-only subcommands to tools/filigree-check.js (pattern of the existing rivers_overlap/imhof_F01 handlers; each prints one JSON line {ok,...} and exits 1 when not ok): names_canon (minted names in maps-site/data/filigree-names.json equal to a wiki title, to an alias parsed from maps-site/data/wiki-places.json content \"Other Names\" line (split on commas/and, strip \"(P)\" tags, take text after the last \" as \" in a sentence), or to an alias tail under any of the heads Marosh/Mount/High/Old; plus landform names headed \"Mārosh \"; fields canon_equal, alias_tail, marosh_heads); homographs (names in which a root from a fixed English-homograph list [path,bash,pith,undo,...] stands alone as a whole word; field standalone); paths_dry (every blazed_path branch mint coords: both segments sampled at k/n, n=max(1,int(2*dist)) against filigree-mask.png 2x (wet = red>0 && green==0); field wet_paths, worst); halts_shore (filigree-halts.json: no drawn halt whose sources include sea_lane_end; no card toward equal to its own footprint town; every landing has land and water within SHORE_PX 4; fields lane_ends_drawn, toward_self, landings_off_shore); coast_road_span (filigree-road.json coast_road: min x <= 1146.2, reaches the window edge x>=1859.5, every traced-roads.json epeshu~lepon and mago~nhagi vertex inside the window within 1.5 atlas px of the line; fields west, east_edge, off_line_vertices); city_clip (every filigree-labels.json label with a city: its chart point (filigree-city.json chart px) lies inside city-registration.json charts[city] clip polygon, using the page transform; field lettered_outside_clip); label_gap (recompute each label box per step k for fine and coarse exactly as tools/filigree-labels.js off() does: d=(ring? ring*s : mr)+2+e, anchors NE/E/SE/NW/W/SW/N/S/CN/CS/CE/CW with \"+e\" rings, s=2^(k/20-4), point = ring centre or x,y, mr by class tri 4.5 dot 1.5 home 2 reserve 0, city mr from the record; report pairs whose axis gap < the profile gap (8 coarse, 6 fine); fields coarse_under, fine_under, worst[]; ok when coarse_under=0). Reference implementation of label_gap: /tmp/claude-0/s/848456082722/scratchpad/f4fix/work/gaps.js. Today names_canon, homographs, paths_dry, halts_shore, coast_road_span, city_clip and label_gap must all report not ok (they encode the punch items); write that in your report.",
+  "accept_cmds": [
+   "node tools/filigree-check.js names_canon   # today: ok false (marosh_heads 105, canon_equal >= 1)",
+   "node tools/filigree-check.js homographs   # today: ok false",
+   "node tools/filigree-check.js paths_dry   # today: ok false, wet_paths 20",
+   "node tools/filigree-check.js halts_shore   # today: ok false, lane_ends_drawn 4",
+   "node tools/filigree-check.js coast_road_span   # today: ok false, west 1216.1",
+   "node tools/filigree-check.js city_clip   # today: ok false (Whitestreet)",
+   "node tools/filigree-check.js label_gap   # today: ok false, coarse_under > 0 (z 5.1: 0.10, 0.34, 0.93)",
+   "node --check tools/filigree-check.js"
+  ],
+  "keep_green_cmds": [
+   "node tools/filigree-check.js rivers_overlap",
+   "node tools/filigree-check.js imhof_F01",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-check.js elder_keep",
+   "node tools/filigree-check.js keep_off",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "T1a",
+  "stage": 1,
+  "items": [
+   "P1-13",
+   "G4.3 (windows metric)",
+   "G4.11 (phone.close)",
+   "P1-15 (counts_footprint)"
+  ],
+  "files": [
+   "tools/filigree-capture.js"
+  ],
+  "lane": "T (tools/filigree-capture.js)",
+  "after": [],
+  "model": "sonnet",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "In tools/filigree-capture.js: (1) P1-13: at the anchor \"tiles + stack: one page loaded with the switch off\" run the pass on the first view with zoom >= 3.4 whose sheet is region (V2), not views[0]; set compare (0.5) and a non-default era before the hash round-trip; switch each row off again after on; add stack.view and stack.elder_tiles (Elder tiles added). (2) phone.close: in phoneRead keep every label pair under the profile min gap (8) with both texts, panes and rects, per view (ph.close[view] sorted, top 40); keep min_label_gap_px unchanged. Pattern: /tmp/claude-0/s/848456082722/scratchpad/f4fix/cap/tools/fc.js lines with __close. (3) counts_footprint: for every view and probe whose settled sheets include city, also record views.<V>.<mode>.counts_footprint = ATLAS.filigree.count(cityBox) for each painted footprint meeting the view (union of counts). (4) windows (new --metrics key): for each valley view, the hexes whose centres lie in its frame; open a page of viewport 1792x1360 centred on that hex window at the view zoom; record windows.<V> = {bbox, hexes:[{cell, ground_class}], counts: count(bbox), targets: six per land hex from density-bible ground_classes}; ground classes as tools/mint-names.js tests (see /tmp/claude-0/s/848456082722/scratchpad/f4fix/work/hexclass.js). Keep every existing metrics key and shape (the review workflow reads them). No change to defaults other than adding windows to the accepted --metrics list.",
+  "accept_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node --check tools/filigree-capture.js",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2 --modes dense --metrics stack,tiles --out /tmp/fil4fix/T1a-stack && node -e 'const m=require(\"/tmp/fil4fix/T1a-stack/metrics.json\");console.log(JSON.stringify([m.stack.view,m.stack.elder_tiles>0,m.stack.node_identity_kept,m.stack.reload,m.stack.roundtrip_equal,m.stack.moveend_keeps_params,Object.values(m.tiles).every(t=>t.base_requests===0)]))'   # [\"V2\",true,true,false,true,true,true]",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --phone 390x664@3 --metrics labels,phone --out /tmp/fil4fix/T1a-phone && node -e 'const m=require(\"/tmp/fil4fix/T1a-phone/metrics.json\");console.log(JSON.stringify(m.phone.close.V2[0]))'   # today: Old Ghazdauk / Mārosh Tulus, d 3",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/probes.json --only PC1 --modes dense --metrics counts --out /tmp/fil4fix/T1a-fp && node -e 'const m=require(\"/tmp/fil4fix/T1a-fp/metrics.json\");console.log(JSON.stringify(m.views.PC1.dense.counts_footprint))'   # an object of class counts",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V3,V5 --modes dense --metrics counts,windows --out /tmp/fil4fix/T1a-win && node -e 'const m=require(\"/tmp/fil4fix/T1a-win/metrics.json\");for(const v of [\"V3\",\"V5\"]){const w=m.windows[v];console.log(v,JSON.stringify(Object.entries(w.targets).filter(([c,n])=>!((w.counts[c]||0)>=n))))}'   # V3 [] and V5 [] (measured: W3c, W5c ok)"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47960 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "T1b",
+  "stage": 3,
+  "items": [
+   "P1-20",
+   "P1-04/P1-06 (name_contrast metric)",
+   "P1-08 (sheet_entry metric)"
+  ],
+  "files": [
+   "tools/filigree-capture.js"
+  ],
+  "lane": "T (tools/filigree-capture.js)",
+  "after": [
+   "T1a",
+   "D4"
+  ],
+  "model": "sonnet",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "In tools/filigree-capture.js: (1) P1-20 at \"async function loafRun(P, v, runs) {\": keep each LoAF entry scripts[].sourceURL/sourceFunctionName; mark the gesture window (a zoom or pan under way) vs settle (after zoomend/moveend); report loaf.settle {p95_ms,max_ms}, loaf.gesture {frame_p95_ms, loafs:{filigree,all}} for on (dense) and off (sparse); run loaf on the phone profile too (phone.loaf); keep the old keys p95_ms, max_ms, frame_p95_ms, gesture_loafs, by_mode, views. (2) city.name_contrast (with --metrics city): at each city-sheet view, for each arrived city name (rank 8, built_grain/arterial/landform city names), hide the name elements, screenshot their box, and report the share of box pixels whose contrast with the label ink (day label_ink; theme ink at night) is under 4.5:1; also for the phone page; fields per name and max_under_share. (3) net.sheet_entry (with --metrics net and --phone): on one phone_portrait page, zoom stepwise from the country band into region, valley and city at the gate views and record the bytes of table-map files (data/filigree-*, rivers.json, sim-roads.json) fetched on entering each sheet. Keep every existing key.",
+  "accept_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node --check tools/filigree-capture.js",
+   "node tools/filigree-capture.js --port 47961 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --phone 390x664@3 --metrics loaf --out /tmp/fil4fix/T1b-loaf && node -e 'const m=require(\"/tmp/fil4fix/T1b-loaf/metrics.json\");console.log(JSON.stringify([m.loaf.settle,m.loaf.gesture,!!m.phone&&m.phone.loaf!=null]))'   # non-null settle and gesture, phone loaf true",
+   "node tools/filigree-capture.js --port 47961 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --themes day,night --phone 390x664@3 --metrics city --out /tmp/fil4fix/T1b-city && node -e 'const m=require(\"/tmp/fil4fix/T1b-city/metrics.json\");console.log(JSON.stringify(m.city.name_contrast.max_under_share))'   # today about 0.4 (the P1-04/06 baseline)",
+   "node tools/filigree-capture.js --port 47961 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --modes dense,sparse --phone 390x664@3 --metrics net --out /tmp/fil4fix/T1b-net && node -e 'const m=require(\"/tmp/fil4fix/T1b-net/metrics.json\");console.log(JSON.stringify(m.net.sheet_entry))'   # bytes per sheet entry (the P1-08 baseline)"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47961 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47961 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "T1c",
+  "stage": 4,
+  "items": [
+   "P1-22"
+  ],
+  "files": [
+   "tools/filigree-capture.js"
+  ],
+  "lane": "T (tools/filigree-capture.js)",
+  "after": [
+   "T1b"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "P1-22 in tools/filigree-capture.js at \"async function appearRead(P, v, spec) {\": run appear for one view of every sheet in the run (V1, V2, V3, V6) instead of the first view only (drop the !M.appear latch); step 0.05 across each class threshold +-0.5 (not 0.25 over the band); per animation frame from the settle sample each filigree group pane computed opacity and the inked px of its canvases, and each name group opacity; report per view: ease duration, name opacity vs its ink opacity (ink_before_name), any opacity > 0 below the threshold, lateness from the first painted frame after zoomend (not a fixed 300 ms wall clock). Keep the top-level appear {steps, violations[], below_minzoom_visible[]} as the merge over views (the review workflow reads appear.violations and appear.below_minzoom_visible), add appear.by_view. Expect the stricter instrument to show violations until W4 (P1-12) lands: report them, do not tune the instrument to hide them.",
+  "accept_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node --check tools/filigree-capture.js",
+   "node tools/filigree-capture.js --port 47962 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V6 --modes dense --metrics appear --out /tmp/fil4fix/T1c-appear && node -e 'const m=require(\"/tmp/fil4fix/T1c-appear/metrics.json\");console.log(JSON.stringify([Object.keys(m.appear.by_view).sort(),m.appear.step,Array.isArray(m.appear.violations)]))'   # [[\"V1\",\"V2\",\"V3\",\"V6\"],0.05,true]",
+   "python3 -I -c \"import json;d=json.load(open('docs/filigree/sheet-spec.json'));m=json.load(open('docs/filigree/preview/review-c1/metrics.json'));print(d['sheets']['country']['band'],m['appear'])\"; grep -n \"z += 0.25\\|!M.appear\\|s.t300\\[cls\\] > 0\" tools/filigree-capture.js   # P1-22 own reproduce check: must no longer reproduce"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47962 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "# D.appear_V2 may report violations until W4; record them",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "D1",
+  "stage": 1,
+  "items": [
+   "P1-01",
+   "P1-16",
+   "P1-10"
+  ],
+  "files": [
+   "tools/mint-names.js"
+  ],
+  "lane": "M (tools/mint-names.js)",
+  "after": [],
+  "model": "sonnet",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "Code only (D4 regenerates). In tools/mint-names.js: (P1-01) at \"case 'landform_name'\": keep head = pick(r, L.heads) exactly (the stem draw and all other records stay byte-identical); when head === 'Mārosh ' re-pick from the other three heads on a keyed sub-stream stream(key + '|head'). In function blocklist(): parse each wiki-places.json page content \"Other Names\" line into aliases (split on commas and \" and \", strip parenthetical tags like \" (P)\", for a sentence take the text after the last \" as \" and drop the final period) and add them; for an alias headed Mārosh/Mount/High/Old also add its tail under every head. (P1-16) a generator-level ENGLISH_HOMOGRAPH set (at least path, bash, pith, undo; check the lexicon roots of 4-10 letters against a short fixed English word list kept in the tool): passes() rejects a name in which such a root stands alone as a whole word; compounds (Pithzōr, Pithnūr) stay. Leave const VETO = [ untouched (owner list). (P1-10) in the blazed_path place (anchor: const m = nearest(tx, ty) || [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];) sample both segments end-waypoint-end every 0.5 atlas px against filigree-mask.png (2x; wet = red>0 && green==0; ink may be crossed) with k/n, n=max(1,int(2*dist)); on a wet sample try the next edge pair or waypoint in the same seeded order; record the hex in unplaced_paths if none is dry. Do not run the tool: it writes repo data, and D4 regenerates in order once D1-D3 are coded.",
+  "accept_cmds": [
+   "node --check tools/mint-names.js",
+   "grep -n \"Math.random\\|Date.now\" tools/mint-names.js   # none",
+   "# the data effect (P1-01, P1-16, P1-10 reproduce checks, names_canon, homographs, paths_dry, two-run byte identity) is accepted in D4, which regenerates; D1 runs no generator (no tool writes maps-site/data while a capture may run)"
+  ],
+  "accept_in": "D4",
+  "keep_green_cmds": [
+   "node -e 'const fs=require(\"fs\");const n=JSON.parse(fs.readFileSync(\"maps-site/data/filigree-names.json\",\"utf8\")).names;const t=fs.readFileSync(\"docs/filigree/names-for-owner.md\",\"utf8\");console.log(JSON.stringify({names:n.length,missing:n.filter(r=>!r.name||!t.includes(r.name)).length,unmarked:n.filter(r=>r.prov!==\"invented\").length}))'   # names > 0, missing 0, unmarked 0",
+   "grep -n \"Math.random\\|Date.now\" tools/mint-names.js   # none",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move (filigree data only; manifest bytes move by KB, keep-row text unchanged)",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "D2",
+  "stage": 1,
+  "items": [
+   "P1-09",
+   "P1-11"
+  ],
+  "files": [
+   "tools/filigree-bake.js"
+  ],
+  "lane": "B (tools/filigree-bake.js)",
+  "after": [],
+  "model": "sonnet",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "Code only (D4 regenerates). In tools/filigree-bake.js function halts(H, T, sim, fp, road): (P1-09) resolve a sea_lane_end node footprint by its end name l.ends[k] (fp.find(z => fold(z.name) === fold(end))) as route_end does by of, so a lane end at a named town is held (\"the town is the waystation\"); set toward to the other end (l.ends[1-k]); draw a landing only where land and water both lie within SHORE_PX; number ids over drawn and held nodes together in the same y,x order so drawn fords keep H2, H3, H7. Do not edit maps-site/data/sea-lanes.json (its end points are an R21 data item for the central queue). (P1-11) where the bake reads coast_road (anchor: const r = (t.routes || []).find(q => q && q.id === 'coast_road');) splice traced-roads.json edge epeshu~lepon pts[0..11] (Lepon 1146.1,1427.1 to 1215.3,1452.7) before the route and mago~nhagi pts[17..] after it, clipped to the window (Liang-Barsky at x 1860), dropping duplicate vertices within 1.5 px; do not edit tools/trace-roads.py or traced-roads.json. Keep every other output byte-identical except road, reserves (road cut), halts and what follows from them.",
+  "accept_cmds": [
+   "node --check tools/filigree-bake.js",
+   "node tools/filigree-bake.js --check   # read-only; ok true (principal 3, ridges 31, promoted 69)",
+   "# the data effect (P1-09, P1-11 reproduce checks, halts ids H2/H3/H7, halts_shore, coast_road_span) is accepted in D4, which regenerates; D2 runs no generator"
+  ],
+  "accept_in": "D4",
+  "keep_green_cmds": [
+   "node tools/filigree-check.js rivers_overlap",
+   "node tools/filigree-rivers.js --check",
+   "grep -n \"Math.random\\|Date.now\" tools/filigree-bake.js   # none",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "D3",
+  "stage": 1,
+  "items": [
+   "G4.11",
+   "P1-02",
+   "P1-04 (only if Q1 = c)"
+  ],
+  "files": [
+   "tools/filigree-labels.js"
+  ],
+  "lane": "L (tools/filigree-labels.js)",
+  "after": [],
+  "model": "opus",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "Code only (D4 regenerates). In tools/filigree-labels.js: (G4.11) in function place(l, fresh) a must-stand name (kept or at its bound) tries the profile gap on its base anchors and then on every ring (I.ext[i] <= I.placeRing) before any gap-0 try (today: best = tries.find(a => !blocked(l, a, 0)) runs before the rings, and each ring tries gap 0 before the next ring at the profile gap); gap-0 tries then go base first, then rings. In function solve(bad, seq) swap the loops to for (const G of [P.gap, 0]) for (const RR of I.solveRings). The last-resort \"first anchor clear of marks, shipped labels and other room on any ring of EXT\" tries the profile gap first. After each profile run write every placed pair under the profile gap per step into a new top-level tight:{fine:[...],coarse:[...]} (ids, k range, gap) - not failures. (P1-02) in the city pass (blocks.push({id: n.class + '|' + c.key ...) test each city name chart point against maps-site/data/city-registration.json charts[city].clip (the same transform the page uses) and hold a point outside the clip: no block, a held:[{id, why:'chart point outside the registered clip'}] entry. Do not edit filigree-city.json or the clip. (P1-04 only if the owner answered Q1 = c) lower the chart-ground bar (dim(...) > 0.5) to 0.2 and prefer the least-ink anchor for city names. Keep the pass deterministic (no clock, no chance). Do not run the tool: D4 regenerates in order.",
+  "accept_cmds": [
+   "node --check tools/filigree-labels.js",
+   "# the data effect (tight.coarse empty, label_gap, city_clip, Whitestreet held, two-run byte identity) is accepted in D4, which regenerates; D3 runs no generator"
+  ],
+  "accept_in": "D4",
+  "keep_green_cmds": [
+   "grep -n \"Math.random\\|Date.now\" tools/filigree-labels.js   # none",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "D4",
+  "stage": 2,
+  "items": [
+   "P1-01",
+   "P1-16",
+   "P1-10",
+   "P1-09",
+   "P1-11",
+   "P1-02",
+   "G4.11"
+  ],
+  "files": [
+   "maps-site/data/filigree-road.json",
+   "maps-site/data/filigree-reserves.json",
+   "maps-site/data/filigree-reserves.png",
+   "maps-site/data/filigree-reserves-1x.png",
+   "maps-site/data/filigree-halts.json",
+   "maps-site/data/filigree-sim-roads (if the bake writes it)",
+   "maps-site/data/filigree-structures.json (unchanged expected)",
+   "maps-site/data/filigree-names.json",
+   "maps-site/data/filigree-elder.json",
+   "docs/filigree/names-for-owner.md",
+   "maps-site/data/gazetteer.json",
+   "maps-site/data/filigree-labels.json",
+   "maps-site/data/offline-manifest.json"
+  ],
+  "lane": "G (generated data)",
+  "after": [
+   "D1",
+   "D2",
+   "D3",
+   "T0"
+  ],
+  "model": "sonnet",
+  "effort": "medium",
+  "size": "S",
+  "prompt_brief": "Regenerate the filigree data in the spec /generators order with the D1-D3 tool code, never by hand: node tools/filigree-bake.js; node tools/mint-names.js; node tools/build-gazetteer.js; node tools/filigree-labels.js; node tools/build-offline-manifest.js --atlas. Do NOT re-run filigree-dem.js or filigree-rivers.js (inputs unchanged; their --check must stay ok). Run the whole chain twice and compare sha256 of every output (byte-identical). Run the notices and handq determinism steps only into /tmp (do not overwrite docs/filigree/shots). Report every output file whose sha changed and why, plus the full T0 check list. No page capture may run while you regenerate.",
+  "accept_cmds": [
+   "mkdir -p /tmp/fil4fix && node tools/filigree-bake.js && node tools/mint-names.js && node tools/build-gazetteer.js && node tools/filigree-labels.js && node tools/build-offline-manifest.js --atlas && sha256sum maps-site/data/filigree-*.json maps-site/data/filigree-*.png maps-site/data/gazetteer.json maps-site/data/offline-manifest.json docs/filigree/names-for-owner.md > /tmp/fil4fix/D4-a.sha",
+   "node tools/filigree-bake.js && node tools/mint-names.js && node tools/build-gazetteer.js && node tools/filigree-labels.js && node tools/build-offline-manifest.js --atlas && sha256sum -c --quiet /tmp/fil4fix/D4-a.sha   # second run byte-identical",
+   "grep -n 'Mārosh Aegus' docs/filigree/names-for-owner.md; grep -o '.\\{60\\}Mārosh Aegus.\\{120\\}' maps-site/data/wiki-places.json; python3 -I -c 'import json;print(sum(n[\"name\"].startswith(\"Mārosh \") for n in json.load(open(\"maps-site/data/filigree-names.json\"))[\"names\"]))'   # P1-01 own reproduce check: must no longer reproduce",
+   "python3 -I -c \"import json;d=json.load(open('maps-site/data/filigree-names.json'));print([(n['name'],n['gloss'],n['cell']) for n in d['names'] if {'Path','Bash'}&set(n['name'].split())]);print([l['text'] for l in json.load(open('maps-site/data/filigree-labels.json'))['labels'] if l['text'] in ('Old Path','High Bash')])\"   # P1-16 own reproduce check: must no longer reproduce",
+   "python3 -c \"import json,math;from PIL import Image;p=Image.open('maps-site/data/filigree-mask.png').convert('RGB').load();wet=lambda x,y:(lambda c:c[0]>0 and c[1]==0)(p[min(1599,max(0,int((x-1060)*2))),min(1599,max(0,int((y-1240)*2)))]);run=lambda a,b:sum(wet(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n) for n in [max(1,int(2*math.dist(a,b)))] for k in range(n))/2;M=[q for q in json.load(open('maps-site/data/filigree-names.json'))['names'] if q['class']=='blazed_path' and q.get('branch')=='mint'];W=sorted(((sum(run(a,b) for a,b in zip(q['coords'],q['coords'][1:])),q['name'],q['cell']) for q in M),reverse=True);print(len(M),'minted;',sum(w[0]>=1 for w in W),'run 1 atlas px or more over print water;',sum(w[0]>3 for w in W),'over 3 px');print(W[:6])\"   # P1-10 own reproduce check: must no longer reproduce",
+   "python3 -I -c \"import json,math;from PIL import Image;p=Image.open('maps-site/data/filigree-mask.png').convert('RGB').load();wet=lambda x,y:(lambda c:c[0]>0 and c[1]==0)(p[int((x-1060)*2),int((y-1240)*2)]);G={g['name']:g for g in json.load(open('maps-site/data/gazetteer.json')) if g['kind']=='Settlements'};[print(h['id'],h['x'],h['y'],'in print water' if wet(h['x'],h['y']) else 'on land','| atlas px to water',min(math.hypot(a,b)/2 for a in range(-80,81) for b in range(-80,81) if wet(h['x']+a/2,h['y']+b/2)),'| atlas px from',s['toward'],round(math.dist((h['x'],h['y']),(G[s['toward']]['x'],G[s['toward']]['y'])),1),'| card: bound for',s['toward']) for h in json.load(open('maps-site/data/filigree-halts.json'))['halts'] if h['kind']=='landing' for s in h['sources'] if s['type']=='sea_lane_end']\"   # P1-09 own reproduce check: must no longer reproduce",
+   "python3 -I -c \"import json;t=json.load(open('maps-site/data/traced-roads.json'));r=json.load(open('maps-site/data/filigree-road.json'))['coast_road'];print('rust x',min(p[0] for p in r),max(p[0] for p in r));[print(e['id'],'dotted vertices in F11 [1120,1152)x[1408,1440):',sum(1120<=x<1152 and 1408<=y<1440 for x,y in e['pts']),'| vertices west of rust:',sum(x<1216 for x,y in e['pts']),'| east of rust:',sum(1760<x<1860 for x,y in e['pts'])) for e in t['edges'] if e['id'] in ('epeshu~lepon','mago~nhagi')]\"   # P1-11 own reproduce check: must no longer reproduce",
+   "python3 -I -c \"import json;h=json.load(open('maps-site/data/filigree-halts.json'));print([x['id'] for x in h['halts']])\"   # H2, H3, H7 (plus any new ford the extended coast road makes, numbered in the same y,x order)",
+   "python3 -I -c \"import json;L=json.load(open('maps-site/data/filigree-labels.json'));print(len(L['failures']),len(L['tight']['coarse']),[l['text'] for l in L['labels'] if l['text']=='Whitestreet'])\"   # 0 0 [] (tight.coarse > 0: report the pairs, owner question Q5)",
+   "node tools/filigree-check.js names_canon",
+   "node tools/filigree-check.js homographs",
+   "node tools/filigree-check.js paths_dry",
+   "node tools/filigree-check.js halts_shore",
+   "node tools/filigree-check.js coast_road_span",
+   "node tools/filigree-check.js city_clip",
+   "node tools/filigree-check.js label_gap",
+   "node tools/build-offline-manifest.js --check   # atlas: ok"
+  ],
+  "keep_green_cmds": [
+   "node tools/filigree-bake.js --check   # ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 69",
+   "node tools/filigree-rivers.js --check",
+   "node tools/filigree-check.js rivers_overlap",
+   "node tools/filigree-check.js imhof_F01",
+   "node -e 'const fs=require(\"fs\");const n=JSON.parse(fs.readFileSync(\"maps-site/data/filigree-names.json\",\"utf8\")).names;const t=fs.readFileSync(\"docs/filigree/names-for-owner.md\",\"utf8\");console.log(JSON.stringify({names:n.length,missing:n.filter(r=>!r.name||!t.includes(r.name)).length,unmarked:n.filter(r=>r.prov!==\"invented\").length}))'   # names > 0, missing 0, unmarked 0",
+   "node -e 'const fs=require(\"fs\");const r=f=>JSON.parse(fs.readFileSync(\"maps-site/data/\"+f,\"utf8\"));const n=r(\"filigree-names.json\").names,g=r(\"gazetteer.json\"),inv=g.filter(e=>e.prov===\"invented\"),have=new Set(inv.map(e=>e.name));console.log(JSON.stringify({records:n.length,invented:inv.length,missing:n.filter(x=>!have.has(x.name)).length}))'   # records > 0, invented = records, missing 0",
+   "node tools/build-offline-manifest.js --check   # atlas: ok",
+   "grep -n \"Math.random\\|Date.now\" tools/mint-names.js tools/filigree-bake.js tools/filigree-labels.js   # no hit in a generation path",
+   "node tools/filigree-check.js names_canon",
+   "node tools/filigree-check.js homographs",
+   "node tools/filigree-check.js paths_dry",
+   "node tools/filigree-check.js halts_shore",
+   "node tools/filigree-check.js coast_road_span",
+   "node tools/filigree-check.js city_clip",
+   "node tools/filigree-check.js label_gap",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move: offline-manifest byte totals change by kilobytes; the atlas keep row stays \"about 42 MB\" (41,629,945 B today, 2 significant digits)",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W1",
+  "stage": 1,
+  "items": [
+   "P1-14",
+   "P1-17",
+   "P1-18",
+   "P1-19",
+   "P1-02 (voids)"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [],
+  "model": "sonnet",
+  "effort": "medium",
+  "size": "S",
+  "prompt_brief": "Mechanical edits in maps-site/index.html (FILIGREE block only): (P1-14) in function filElderClip(){ make the condition on=FIL.on&&c!=null&&map.getZoom()>=FIL_RANK_Z[2]-1e-9&&filElderOn()&&!CHART.on (the guard goes before filElderOn() so the reviewer's old anchor string no longer occurs). (P1-17) add @media (pointer:coarse){.fil-rows .fil-eld input[type=range]{height:44px}} next to .fil-rows .fil-eld input[type=range]{. (P1-18) in function filOvMark(g,id,r,kind,nm,open){ add m.on('keydown',...) for Enter and Space (preventDefault, open()) only while FIL.ov[id].op>0.5, mirroring the shipped mk.on('keydown' handler; same in function filTideSign(G,n,c){ calling filTideCard(n) with its own fade test. (P1-19) bind moveend only (not zoomend moveend) for filSettle (map.on('zoomend moveend',filSettle) and its map.off), filCityRest and filElderSync (map[f]('zoomend moveend',filElderSync)); leave filElderClip's move zoom viewreset resize. (P1-02 page part) in function filVoids(g,c,data) count a park_void only when at least half of its kept sample points lie inside the chart clip (today any one point: if(bx)g.feat({cls:'park_void'). No new pane, no edit to genCityCanvas.",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "grep -cF 'var E=FIL.eld, c=FIL.st.compare, on=FIL.on&&c!=null&&filElderOn()&&!CHART.on' maps-site/index.html   # P1-14 anchor check: 0 (the old line is gone)",
+   "grep -cF '@media (pointer:coarse){.fil-rows .fil-eld input[type=range]{height:44px}}' maps-site/index.html   # P1-17: 1 (the anchor line itself stays; the reviewer's anchor check is satisfied by the coarse rule and the 44 px measure below)",
+   "awk '/function filOvMark\\(/,/^  }/' maps-site/index.html | grep -c \"on('keydown'\"; awk '/function filTideSign\\(/,/^  }/' maps-site/index.html | grep -c \"on('keydown'\"   # P1-18: 1 and 1 (the marker line stays; the handler follows it)",
+   "grep -n \"map.on('zoomend moveend',filSettle)\" maps-site/index.html; grep -n '\"runs_per_settle\": 1' docs/filigree/sheet-spec.json; d=$(mktemp -d); (cd $d && npm pack -s leaflet@1.9.4 >/dev/null && tar xzf leaflet-1.9.4.tgz && grep -n -A14 '_moveEnd: function' package/dist/leaflet-src.js)   # P1-19 own reproduce check: must no longer reproduce",
+   "grep -c \"zoomend moveend',filSettle\\|zoomend moveend',filCityRest\\|'zoomend moveend',filElderSync\" maps-site/index.html   # 0",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e (playwright, port 47963, own PORT=47963 node server.js): open #view=1440,1520,7&filigree=1 at 1280x800, focus the first .fil-ov marker, press Enter then Space: #panel aria-hidden false each time; open #view=1448.6,1527.5,5.10&filigree=1&layers=old_survey,t&compare=0.5, set map._zoom=3.2 and fire zoom: curBase container style.clipPath === \"\"; touch context 390x664 and 844x340 with the drawer open and the Elder Chart checked: the range input is 44 px tall   # all true",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics counts --out /tmp/fil4fix/W1-v6 && node -e 'console.log(require(\"/tmp/fil4fix/W1-v6/metrics.json\").views.V6.dense.counts.park_void)'   # >= 1"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47963 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move (all edits run only with the table map on; the coarse CSS selects a row shown only with it on)",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W2",
+  "stage": 3,
+  "items": [
+   "P1-15"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W1",
+   "D4",
+   "T1a",
+   "owner Q4",
+   "central C2 (G4.10 reads counts_footprint)",
+   "no other lane-P unit running"
+  ],
+  "model": "sonnet",
+  "effort": "high",
+  "size": "S",
+  "owner_gate": "Q4 = a",
+  "prompt_brief": "Only after the owner answered Q4 = a and the central session switched G4.10 to counts_footprint. In maps-site/index.html delete var FIL_PAST_OPEN=..., function filPast(...) and both !filPast(g,z,sh) terms in function filSettle(); delete the block that wraps the on() of 'structures','caravan_halts','blazed_paths' with <=Z_OPEN_MAX+1e-9 (and its comment), leaving each item's own out() (filSheetAt(x,y,z)==='city') and their placement off the footprints (S-s01-09, S-s01-14). This reverts central fix-D13; say so in the report.",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/probes.json --modes dense --metrics counts,labels --out /tmp/fil4fix/W2-probes && node -e 'const m=require(\"/tmp/fil4fix/W2-probes/metrics.json\"),c=m.views.PC1.dense.counts,f=m.views.PC1.dense.counts_footprint;console.log(JSON.stringify([c.homestead>0,c.blazed_path>0,c.caravan_halt>0,c.cover_wash>0,[\"blazed_path\",\"caravan_halt\",\"town_shield\",\"homestead\",\"structure\",\"cover_wash\",\"reserve_wash\",\"block_label\",\"rest_pin\"].every(k=>!(f[k]>0))]))'   # [true,true,true,true,true]",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V3,V6 --modes dense --metrics counts --out /tmp/fil4fix/W2-v && node -e 'const m=require(\"/tmp/fil4fix/W2-v/metrics.json\"),f=m.views.V6.dense.counts_footprint;console.log(JSON.stringify([m.views.V3.dense.counts.cover_wash>0,[\"blazed_path\",\"caravan_halt\",\"town_shield\",\"homestead\",\"structure\",\"cover_wash\",\"reserve_wash\"].every(k=>!(f[k]>0))]))'   # [true,true]"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47964 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W3",
+  "stage": 4,
+  "items": [
+   "P1-07"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W1",
+   "D4",
+   "T1b",
+   "W2 if Q4 is answered by then (lane P is strictly sequential; W2 otherwise slots in after W7)"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "L",
+  "prompt_brief": "P1-07 in maps-site/index.html function filWash(o){ (used by cover, shade, light, reserve and water washes): stop keeping one canvas the size of the whole window (1600x1600 source as an L.svgOverlay over FIL_WIN, 6400x6400 CSS px at z 7). At each settle draw only filMargin(filInView()) intersected with FIL_WIN, at min(source density, device px), into one canvas and reset the overlay bounds to that box; nothing in a zoom frame (the zoom animation transforms the overlay); keep the decoded source ImageData cached and the hex scans (filHexFeats) unchanged. Keep washes, pooled edge and night recolour identical in pixels inside the view. Then time V3 against toggle off with the T1b loaf metric; if excess over toggle-off remains, profile it and name the next cost in the report (do not fix it here: split flag).",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V3 --modes dense,sparse --metrics loaf --out /tmp/fil4fix/W3-loaf && node -e 'const l=require(\"/tmp/fil4fix/W3-loaf/metrics.json\").loaf,on=l.by_mode.dense.frame_p95_ms,off=l.by_mode.sparse.frame_p95_ms;console.log(JSON.stringify({on,off,ok:on<=off+4,settle:l.settle,gesture:l.gesture}))'   # ok true, settle p95 <= 100, max <= 200, gesture filigree loafs 0",
+   "# P1-07 metric check (fresh capture): loaf.by_mode.dense.frame_p95_ms must no longer exceed its cap"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47965 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W4",
+  "stage": 5,
+  "items": [
+   "P1-12",
+   "P1-21"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W3",
+   "T1c"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "(P1-12) canvas-painted groups (filWash layers after W3, the contour canvas, the fog canvas, cover and reserve washes) report ready when their first paint of the settle is on the canvas; function filArrive(g){ for such a group waits for ready, then eases 200 ms; its paired name group starts 50 ms after its ink; under reduced motion all at once on ready; filLive hide-at-once unchanged. (P1-21) an Elder ready flag set on the Elder layer load (or the first full tileload set for the view); function filElderOn(){ and function filLiveOp(z){ read ready instead of map.hasLayer; on ready ease the live base from b to b x (1 - m) over <= 250 ms (instant under reduced motion); on an era swap remove the old Elder layer only after the new one has loaded (function filElderSync(){).",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V6 --modes dense --metrics appear --out /tmp/fil4fix/W4-appear && node -e 'const a=require(\"/tmp/fil4fix/W4-appear/metrics.json\").appear;console.log(JSON.stringify([a.violations.length,a.below_minzoom_visible.length,Object.values(a.by_view).every(v=>v.ink_before_name!==false)]))'   # [0,0,true]",
+   "node /tmp/claude-0/s/848456082722/scratchpad/f12.vLFe/p.js 4.3 4.75 1448.6 1527.5 | grep -E \"Reserve/|Name/4\" # per-frame [ms: pane opacity, canvas inked px]: reserve wash opacity 1 at 265 ms with 0 px, ink at 636 ms; names full by 314 ms. Args 5.6 6.0 show cover ink at 1842 ms   # P1-12 own reproduce check: must no longer reproduce",
+   "node /tmp/claude-0/s/848456082722/scratchpad/f12r2.Ni2w/e.js # Elder Chart on, zoom 3.2 -> 3.45, Elder tiles delayed 1.5 s: at 5 ms print=0.5 with elderTilesLoaded=false; loaded only at 1522 ms. Code: grep -n \"function filLiveOp\\|function filElderOn\\|curBase.setOpacity(filLiveOp(z));\" maps-site/index.html   # P1-21 own reproduce check: must no longer reproduce"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47966 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W5",
+  "stage": 6,
+  "items": [
+   "P1-03"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W4"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "P1-03 in function filFog(g,c): choose the day or night fill per pixel from the chart's real coverage (registration clip and chart alpha, sampled beside filFogInk), not from inBox (cc=over&&ib?cd:cn), and blend the two over a soft edge of several atlas px (smoothstep of distance to the coverage edge); soften the knockout (blur the grown ink to a graded alpha, still 0 on the ink) so holes have pooled round edges. Fog stays a seeded function of place and the notices snapshot day (R13).",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --themes day,night --dpr 1 --out /tmp/fil4fix/W5-shots && python3 -I -c \"from PIL import Image;im=Image.open('/tmp/fil4fix/W5-shots/shots/V6-dense-night-dpr1.jpg').convert('RGB').crop((190,80,430,520));w,h=im.size;p=im.load();print(max(abs(p[x+1,y][0]-p[x,y][0]) for y in range(h) for x in range(40,w-1) if x<70))\"   # largest red step near the old box edge <= 6 (was 19); check the shots path the tool writes",
+   "# P1-03 shot check (re-read by the next review cycle's reproduce verifier on its fresh shot): /tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-night-dpr1.jpg#190,80,240,440"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47967 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W6",
+  "stage": 7,
+  "items": [
+   "P1-05"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W5"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M",
+  "prompt_brief": "P1-05: one shared path helper (quadratic curve through segment midpoints) used by function filHills(g,c,j) and function filHair(g) in place of lineTo chords, kept inside the same clips and knockouts; inside a painted footprint on the city sheet stroke alpha 0.45 (hair) and 0.6 (index). Do not touch filigree-contours.json. contour_hair counting (one per hex at the hair nearest the hex centre) unchanged.",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V3,V6 --modes dense --metrics counts --out /tmp/fil4fix/W6-c && node -e 'const m=require(\"/tmp/fil4fix/W6-c/metrics.json\");console.log(JSON.stringify([m.views.V3.dense.counts.contour_hair,m.views.V6.dense.counts.contour_hair]))'   # [15, >=1] as before",
+   "node tools/filigree-check.js imhof_F01",
+   "# P1-05 shot check (re-read by the next review cycle's reproduce verifier on its fresh shot): /tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-day-dpr1.jpg#450,140,540,440"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47968 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move (no edit to genCityCanvas)",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W7",
+  "stage": 8,
+  "items": [
+   "P1-04",
+   "P1-06"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W6",
+   "T1b",
+   "owner Q1"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M",
+  "owner_gate": "Q1",
+  "prompt_brief": "Implement the owner's Q1 answer for city names (city names (U21, S-s03-11..15) in filBlocks; function filGrain(g,c)). (a) a feathered patch of the chart's own open-ground cream (read through the existing samplers, never by editing genCityCanvas) under each arrived city name: name box + 4 CSS px, soft edge, alpha about 0.65, drawn on the settled zoom from filNameBoxes() in the grain canvas of pFilCity, below fog and names, badges kept clear, no halo or stroke; (b) erase the filigree built_grain under city name boxes (pad 2, soft 2) in filGrain only; (c) nothing in the page (D3 did the bake side). No new pane.",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --themes day,night --phone 390x664@3 --metrics city --out /tmp/fil4fix/W7-city && node -e 'console.log(require(\"/tmp/fil4fix/W7-city/metrics.json\").city.name_contrast.max_under_share)'   # <= 0.10 day, night and phone",
+   "# P1-04 shot check (re-read by the next review cycle's reproduce verifier on its fresh shot): /tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-day-dpr1.jpg#440,345,250,100",
+   "# P1-06 shot check (re-read by the next review cycle's reproduce verifier on its fresh shot): /tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-phone-390x664.jpg#0,800,730,280"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47969 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "does not move (genCityCanvas untouched; else a central re-pin in docs/mobile/repins.json)",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "D5",
+  "stage": 9,
+  "items": [
+   "P1-08 (bake side)"
+  ],
+  "files": [
+   "tools/filigree-bake.js",
+   "maps-site/data/filigree-relief.png",
+   "maps-site/data/filigree-mask*.png",
+   "maps-site/data/filigree-cover*.png",
+   "maps-site/data/filigree-reserves*.png",
+   "maps-site/data/filigree-contours.json",
+   "maps-site/data/offline-manifest.json"
+  ],
+  "lane": "B (tools/filigree-bake.js) + G",
+  "after": [
+   "D4",
+   "owner Q2"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M (Q2 b) / L split (Q2 a)",
+  "owner_gate": "Q2",
+  "prompt_brief": "Per the owner's Q2 answer. (b) cheap cuts in the bake writers: relief at 4 bits in only its two live channels, cover/reserves without the unused blue channel, mask PNGs optimised, contour points delta-encoded (integer 0.1 px deltas) with a version field; deterministic, byte-identical twice; filigree-bake.js --check still ok. (a) per-window chunks of rasters and contours (split into D5a rasters, D5b contours). Commit together with W8 (the page must read the new formats).",
+  "accept_cmds": [
+   "node tools/filigree-bake.js --check",
+   "node tools/build-offline-manifest.js --atlas && node tools/build-offline-manifest.js --check",
+   "python3 -I -c \"import json,gzip;n=json.load(open('docs/filigree/preview/review-c1/metrics.json'))['net']['views'];print({v:x['dense']['bytes']-x['sparse']['bytes'] for v,x in n.items()});print({f:(len(open('maps-site/data/filigree-'+f,'rb').read()),len(gzip.compress(open('maps-site/data/filigree-'+f,'rb').read(),9))) for f in ['mask-1x.png','relief.png','cover-1x.png','contours.json']})\"   # P1-08 own reproduce check: must no longer reproduce"
+  ],
+  "keep_green_cmds": [
+   "node tools/filigree-bake.js --check   # ok true: outside_window 0, height_mismatch 0, principal 3, ridges 31, promoted 69",
+   "node tools/filigree-rivers.js --check",
+   "node tools/filigree-check.js rivers_overlap",
+   "node tools/filigree-check.js imhof_F01",
+   "node -e 'const fs=require(\"fs\");const n=JSON.parse(fs.readFileSync(\"maps-site/data/filigree-names.json\",\"utf8\")).names;const t=fs.readFileSync(\"docs/filigree/names-for-owner.md\",\"utf8\");console.log(JSON.stringify({names:n.length,missing:n.filter(r=>!r.name||!t.includes(r.name)).length,unmarked:n.filter(r=>r.prov!==\"invented\").length}))'   # names > 0, missing 0, unmarked 0",
+   "node -e 'const fs=require(\"fs\");const r=f=>JSON.parse(fs.readFileSync(\"maps-site/data/\"+f,\"utf8\"));const n=r(\"filigree-names.json\").names,g=r(\"gazetteer.json\"),inv=g.filter(e=>e.prov===\"invented\"),have=new Set(inv.map(e=>e.name));console.log(JSON.stringify({records:n.length,invented:inv.length,missing:n.filter(x=>!have.has(x.name)).length}))'   # records > 0, invented = records, missing 0",
+   "node tools/build-offline-manifest.js --check   # atlas: ok",
+   "grep -n \"Math.random\\|Date.now\" tools/mint-names.js tools/filigree-bake.js tools/filigree-labels.js   # no hit in a generation path",
+   "node tools/filigree-check.js names_canon",
+   "node tools/filigree-check.js homographs",
+   "node tools/filigree-check.js paths_dry",
+   "node tools/filigree-check.js halts_shore",
+   "node tools/filigree-check.js coast_road_span",
+   "node tools/filigree-check.js city_clip",
+   "node tools/filigree-check.js label_gap",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "MOVES: manifest bytes fall by up to about 1 MB and the atlas keep row may read \"about 41 MB\"; needs a docs/mobile/accept/<unit>.json with declared_change_keys for the atlas keep size and manifest bytes, and a central before/after tools/mobile-capture.js --atlas run",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ },
+ {
+  "id": "W8",
+  "stage": 9,
+  "items": [
+   "P1-08 (page side)"
+  ],
+  "files": [
+   "maps-site/index.html"
+  ],
+  "lane": "P (maps-site/index.html)",
+  "after": [
+   "W7",
+   "D5",
+   "owner Q2"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "size": "M (Q2 b) / L split (Q2 a)",
+  "owner_gate": "Q2",
+  "prompt_brief": "Per Q2: read D5's formats; in filWash({src:{1:...,2:...}}) fetch exactly one resolution per device pixel ratio (never both on one page); fetch contours only from the valley sheet; keep var FIL_DATA='data/filigree-', FIL_HEX=32, literal (the label bake reads FIL_HEX). (a) also a chunk loader for the view plus its quarter-screen margin. Same commit as D5.",
+  "accept_cmds": [
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --modes dense,sparse --phone 390x664@3 --metrics net --out /tmp/fil4fix/W8-net && node -e 'const n=require(\"/tmp/fil4fix/W8-net/metrics.json\").net;console.log(JSON.stringify([n.sheet_entry,n.max_asset_bytes<=512000,n.toggle_off_requests]))'   # sheet_entry within the cap the owner set; true; 0",
+   "python3 -I -c \"import json,gzip;n=json.load(open('docs/filigree/preview/review-c1/metrics.json'))['net']['views'];print({v:x['dense']['bytes']-x['sparse']['bytes'] for v,x in n.items()});print({f:(len(open('maps-site/data/filigree-'+f,'rb').read()),len(gzip.compress(open('maps-site/data/filigree-'+f,'rb').read(),9))) for f in ['mask-1x.png','relief.png','cover-1x.png','contours.json']})\"   # P1-08 own reproduce check: must no longer reproduce"
+  ],
+  "keep_green_cmds": [
+   "while pgrep -f \"tools/filigree-capture.js|tools/mobile-capture.js --atlas|anchor-measure\" >/dev/null || [ -e /tmp/annals-mobile-capture.lock ]; do sleep 20; done   # before any browser run",
+   "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'   # expect OK 1",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-check/A-edge >&2 && cat /tmp/filigree-check/A-edge/metrics.json   # expect: interior_mean - band_mean is >= 4 and <= 10 in edges.V4, and infra_error is null",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes sparse --metrics counts --out /tmp/filigree-check/A-off >&2 && cat /tmp/filigree-check/A-off/metrics.json   # expect: every value of filigree_counts_when_off is 0 (or it has no keys), panes_when_off as a set equals /hook/pre_filigree_panes, and console_errors is empty",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-check/B-shield >&2 && cat /tmp/filigree-check/B-shield/metrics.json   # expect: views.<V>.dense.counts.town_shield = 1 for V1, V2, V3 and V4, and every entry of class town_shield in their labels lies within 48 atlas px of x 1448.6, y 1527.5",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city --out /tmp/filigree-check/C-city >&2 && cat /tmp/filigree-check/C-city/metrics.json   # expect: city.pins_at_rest = 0 and city.block_labels = 0 and city.street_names_below = 0 and city.street_names_above > 0 and city.label_count <= 24",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics fog --out /tmp/filigree-check/C-fog >&2 && cat /tmp/filigree-check/C-fog/metrics.json   # expect: fog.opacity > 0 and fog.same_day_equal true and fog.diff_day_differs true",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V6 --modes dense --metrics edges --out /tmp/filigree-check/C-edge >&2 && cat /tmp/filigree-check/C-edge/metrics.json   # expect: edges.V6.interior_mean - edges.V6.band_mean >= 4",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack,tiles --out /tmp/filigree-check/D-stack >&2 && cat /tmp/filigree-check/D-stack/metrics.json   # expect: stack.node_identity_kept true, stack.reload false, stack.roundtrip_equal true, stack.moveend_keeps_params true, and base_requests = 0 under every key of tiles (",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --out /tmp/filigree-check/D-appear >&2 && cat /tmp/filigree-check/D-appear/metrics.json   # expect: appear.steps > 0 and appear.violations is empty and appear.below_minzoom_visible is empty",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net --out /tmp/filigree-check/D-net >&2 && cat /tmp/filigree-check/D-net/metrics.json   # expect: net.toggle_off_requests = 0 and console_errors is empty",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-check/D-phone >&2 && cat /tmp/filigree-check/D-phone/metrics.json   # expect: phone.overlaps = 0 and phone.hscroll false and phone.min_name_px null or >= 12 and phone.min_italic_px null or >= 12 and phone.wrong_taps = 0",
+   "node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --port 47970 --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'   # expect: in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone pag",
+   "node tools/filigree-check.js elder_keep   # elder_entries 0",
+   "node tools/filigree-check.js keep_off   # filigree_requests 0",
+   "node tools/street-drift.js   # exit 0",
+   "node tools/living-drift.js   # exit 0",
+   "node tools/living-drift.js --hold   # \"ok\":true, busy [] at preflight",
+   "node tools/anchor-drift.js --hold   # \"ok\":true, lock not held at preflight"
+  ],
+  "mobile_baseline": "MOVES with D5 (see D5)",
+  "rules": "Never run git. Never start or stop anything on port 8544 (every capture gets its own --port 479NN and --cdn-dir /tmp/claude-0/s/848456082722/scratchpad/cdn). Before any browser run wait for the capture lock (see accept_cmds[0] pattern). Stop only processes you start. Never edit .claude/, POLISH.md, CHANGELOG.md, VERSION, docs/filigree/sheet-spec.json (frozen), docs/filigree/gates/*. Never hand-edit generated JSON: regenerate with the tools. Determinism: no Math.random/Date.now in bake or mint tools; keyed seeded streams only; two runs byte-identical. Player-facing text in the chronicle voice (bronze-age Nimlad, the Kembar), never Christian-medieval words. Report what you changed, the commands you ran and their output."
+ }
+]

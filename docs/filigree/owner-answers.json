@@ -41,5 +41,30 @@
     "asked": "Slice A (relief, rivers, coast) waits by R11 until 'Traced road network' and 'Census second pass' are checked, which sit behind Anchor 3, Anchor 4, the census rows, Anchor 5 and the Mīth Mīrdak rename. R11 lets the owner override the wait for slice A only. Start slice A now?",
     "answer": "Start slice A now",
     "meaning": "Filigree 3 runs slice A with overridePrereqs:true in its own worktree, alongside the anchor track; slices B-D still wait for both items (R11). Because tools/anchor-drift.js --hold holds every anchor item while Filigree 3 is started and unchecked in the tree it reads, slice A's ledger and gate stay off the branch until the anchor items that precede Filigree 3 (through Anchor 5) have landed; the anchor lane's results are merged into the Filigree worktree between runs, never during one."
+  },
+  "answered_4": "2026-12-31",
+  "city_name_ground": {
+    "asked": "Q1 (P1-04, P1-06): city quarter names sink into the dense painted streets (about 40% of each name box under 4.5:1; 2.8:1 on phones); no halo allowed. Which treatment?",
+    "answer": "Soft cream patch (Recommended)",
+    "consequence": "a feathered patch of the chart's own open-ground cream under each arrived city name (name box + 4 CSS px, soft edge, alpha about 0.65), below the fog and the names, badges kept clear; recorded as a sheet-spec erratum (8.6)",
+    "source": "docs/filigree/preview/punch-list.md (review c1 preview); fix plan questions Q1-Q4"
+  },
+  "sheet_entry_bytes": {
+    "asked": "Q2 (P1-08): entering the region sheet fetches 0.85 MB and the valley sheet 1.45 MB against the proposed 150 KB per entry on a phone. Which?",
+    "answer": "Cheap cuts + new cap (Recommended)",
+    "consequence": "relief at 4 bits, one copy per device pixel ratio, unused PNG channels dropped, contour points delta-encoded, contours only from the valley sheet (about 0.4-0.5 MB a valley entry); /perf/bytes/sheet_entry_phone_max re-set to the measured figure by erratum and given to the F09 finder",
+    "source": "docs/filigree/preview/punch-list.md (review c1 preview); fix plan questions Q1-Q4"
+  },
+  "valley_density_scoring": {
+    "asked": "Q3 (G4.3): the bible's valley numbers were set on the 4x4 hexes round Aldorus; V3 is smaller and V5 an inland plateau. How should G4.3 score a valley view?",
+    "answer": "Count the hexes in frame (Recommended)",
+    "consequence": "each valley view is counted on the hexes whose centres lie in its frozen frame, on a page showing those hexes whole, against six per land hex of their ground classes",
+    "source": "docs/filigree/preview/punch-list.md (review c1 preview); fix plan questions Q1-Q4"
+  },
+  "city_sheet_refusals": {
+    "asked": "Q4 (P1-15): past z 8 near Epeshu the city sheet removes valley details from the whole view. Which reading?",
+    "answer": "Only inside the city (Recommended)",
+    "consequence": "city-sheet forbidden classes are judged inside the painted footprint only; central fix-D13 is reverted and G4.10 counts forbidden classes inside the footprint (S-s01-02, S-s01-14)",
+    "source": "docs/filigree/preview/punch-list.md (review c1 preview); fix plan questions Q1-Q4"
   }
 }
