@@ -1412,7 +1412,7 @@ Agents never run git.
   `docs/filigree/amendments/2026-12-29-flank-tops-items.json`. gates/2-plan.json re-stamped (restamps[1]), verdicts
   unchanged. Left open: under B-07 every land hex top still reaches the valley sheet at rank 5, so a knoll beside a
   principal can still print there (widen the rule only if the valley sheet reads crowded).
-- [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
+- [x] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then
   the city grain and fog washes last) with the overlays as separate sheets (old survey, structures,
@@ -1459,7 +1459,14 @@ Agents never run git.
     check. The S-s12-03 cap is owed to the spec as an erratum. Slice C (city) passed
     `gates/3-build-C.json` on 2026-12-31 with 8/8 units (U17-U23, fix-C11), after a re-run: the first gate ran
     before fix-C11 landed. Its spec sha was recorded empty and corrected centrally, and the run now re-reads it.
-    Next: slice D (stack).
+    Slice D (stack) passed `gates/3-build-D.json` on 2026-12-31 with 12/12 units (U24-U32, fix-D11..D13), and
+    `gates/3-build.json` is the final gate (hand test 10/10 on V2-V4, fixtures 12/12, phone clean). Two checks were
+    settled centrally with evidence: U30's acceptance asked for a caravan halt in V3, where the spec's own rules
+    hold every node (`state/3-build/U30.json` `central_acceptance`); and G3.D10 read 'every must class drawn' on
+    frozen frames holding no instance of the missed classes, so it was re-scored over the sheet's views plus five
+    probes centred on real instances, all drawn (`central_rescore` in the gate). The epeshu simDays(400)
+    fingerprint is unchanged by slice D (f863e227). Errata owed to the next spec cut: S-s12-03's cap, U30's V3
+    halt element, and the must-class reading of S-s02-23 (G3.D10/G4.10).
 - [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
@@ -1473,7 +1480,10 @@ Agents never run git.
   during the question; at most 1 cumulative `traced-roads.json` request; 0 page errors on the five profiles.
   **Prerequisites** Filigree 3's slice D gate passed.
 
-- [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: F08
+- [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: G4.10 also
+  takes the must-class reading Filigree 3's final gate used (`docs/filigree/README.md`, slice D note): a must class
+  passes if a gate view of its sheet draws it, else a probe on a real instance; exempt only where no instance can
+  share a frame with the sheet. F08
   moves from 390x844 to 390x664 (plus 844x340). MET_KEYS and the metrics digest gain net and the new
   phone keys. A code-scored phone criterion (overlaps 0, no horizontal scroll, gap ≥ the spec
   minimum, names ≥ 12 px, 0 wrong taps, chrome cover ≤ 12%) makes a phone failure fail the gate;
