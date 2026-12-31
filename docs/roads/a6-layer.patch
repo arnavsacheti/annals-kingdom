@@ -1,0 +1,33 @@
+--- a/maps-site/index.html
++++ b/maps-site/index.html
+@@ -1800,7 +1800,7 @@
+   function layerOff(label){var ly=OVERLAYS&&OVERLAYS[label];if(ly&&map.hasLayer(ly))map.removeLayer(ly);}
+   var CO_LABELS=['⚑ The Company',' ⚑ Origin homelands',' ⋯ Origin trails','⛊ Faction seats'];
+   var WW_LABELS=['≈ Ways & Waters',' ⛵ Sea lanes',' ⌖ Named ways',' ⋯ Roads of the chart'];
+-  // the fresh-load default: everything on save the roads of the chart, fetched only when first shown
++  // the fresh-load default: everything on save the roads of the chart, drawn only when first shown
+   var DEFAULT_ON=['⌂ Settlements',' ⌂ Lesser settlements','✦ Major Regions','◆ Minor Regions',
+     '≈ Bodies of Water','▲ Mountains & Hills','⚑ Realm Boundaries','⚔ Party Route',
+     '⚑ The Company',' ⚑ Origin homelands',' ⋯ Origin trails','⛊ Faction seats',
+@@ -2109,7 +2109,7 @@
+   }
+ 
+   // ---- roads of the chart: the atlas' dotted roadways, empty until first shown ----
+-  // filled from the file on the layer's own first overlayadd, so no fresh load fetches it
++  // drawn from the boot's TRACED on the layer's own first overlayadd
+   function drawRoadsOfChart(g,data){
+     if(!data||!data.edges)return;
+     data.edges.forEach(function(ed){
+@@ -4475,9 +4475,9 @@
+     // ---- Ways & Waters (spec WW): master + three toggleable sublayers ----
+     var seaLanes=buildSeaLanes(res[12]);
+     var namedWays=buildNamedWays(res[13]);
+-    var roadsOfChart=L.layerGroup(),roadsFetched=false;
+-    map.on('overlayadd',function(e){if(e.layer===roadsOfChart&&!roadsFetched){roadsFetched=true;
+-      getJSON('data/traced-roads.json').then(function(d){if(!d){roadsFetched=false;return;}drawRoadsOfChart(roadsOfChart,d);});}});
++    var roadsOfChart=L.layerGroup(),roadsDrawn=false;
++    map.on('overlayadd',function(e){if(e.layer===roadsOfChart&&!roadsDrawn){roadsDrawn=true;
++      drawRoadsOfChart(roadsOfChart,TRACED);}});
+     var wwMaster=L.layerGroup();          // master handle (toggles lanes+ways together)
+     wwMaster.addTo(map);
+     if(seaLanes)seaLanes.addTo(map);      // default ON

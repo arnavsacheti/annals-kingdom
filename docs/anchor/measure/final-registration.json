@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-31",
+  "item": "Anchor 5",
+  "lane": "registration",
+  "window": "A",
+  "pick": 0.6,
+  "M1": {
+    "anchor": {
+      "path": "docs/anchor/captures/review-registration.anchor.json",
+      "sha256": "876a34c480d224f732d4cff78d57cde9bc5d33a377ee03c52bb2fceb7dbc721e"
+    },
+    "atlas": {
+      "path": "docs/anchor/captures/review-registration.json",
+      "sha256": "b400769d74f047930ddc7a7d42655a34b126b88b9039d22381aeb9b8a274f47a",
+      "profiles": [
+        "iphone13",
+        "pixel7",
+        "landscape",
+        "desktop",
+        "desktop2x"
+      ]
+    }
+  },
+  "members": [
+    {
+      "item": "Anchor 2",
+      "line": 757,
+      "seq": 2,
+      "units": [
+        "A2-U1"
+      ]
+    },
+    {
+      "item": "Anchor 3",
+      "line": 833,
+      "seq": 5,
+      "units": [
+        "A3-U1"
+      ]
+    },
+    {
+      "item": "Anchor 4",
+      "line": 855,
+      "seq": 6,
+      "units": [
+        "A4-U1"
+      ]
+    },
+    {
+      "item": "Anchor 3c",
+      "line": 1153,
+      "seq": 7,
+      "units": [
+        "A3c-U1"
+      ]
+    },
+    {
+      "item": "Anchor later · Summarch scale",
+      "line": 1185,
+      "seq": 8,
+      "units": [
+        "ALS-U1"
+      ]
+    }
+  ],
+  "regression": [],
+  "pins": {
+    "fn_changed": [],
+    "fn_missing": [],
+    "clock_P": 1,
+    "clock_W": 2,
+    "panes_changed": [],
+    "create_pane_ref": "1",
+    "create_pane_now": "1",
+    "city_changed": [],
+    "city_missing": []
+  },
+  "compare": {
+    "anchor": {
+      "ref": "docs/anchor/captures/ALS-U1.anchor.json",
+      "exit": 0,
+      "n": 0
+    },
+    "atlas": {
+      "ref": "docs/anchor/captures/ALS-U1.json",
+      "exit": 0,
+      "n": 0
+    }
+  },
+  "tool_checks": [
+    {
+      "cmd": "node tools/anchor-rings.js --check",
+      "exit": 0
+    },
+    {
+      "cmd": "node tools/anchor-rings.js --check --include census",
+      "exit": 0
+    },
+    {
+      "cmd": "node tools/anchor-register.js --check",
+      "exit": 0
+    },
+    {
+      "cmd": "node tools/anchor-register.js --self-test",
+      "exit": 0
+    },
+    {
+      "cmd": "node tools/anchor-rings.js --self-test",
+      "exit": 0
+    }
+  ],
+  "review": "docs/anchor/review/registration.json",
+  "note": "M1 serves only this review and Filigree 3 slice C; later items compare against their own before-captures."
+}

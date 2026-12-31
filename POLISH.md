@@ -10,7 +10,7 @@ non-conflicting item instead.
 
 ## Queue
 
-- [ ] **Traced road network (USER FLAG)** — extract the atlas's dotted lines (canon:
+- [x] **Traced road network (USER FLAG)** — extract the atlas's dotted lines (canon:
   dotted = major roadways, solid black = rivers) into splines: render as the true
   road layer, snap the named ways to them, and feed approach bearings. Lab groundwork
   banked in scratchpad: road_dots.npy (856 solid-dot candidates), traced-roads-v3.json
@@ -35,6 +35,24 @@ non-conflicting item instead.
     bearings move into Anchor 6's one re-cut (owner answers `approach_bearings`, `trio_recut`). Answer to sheet-spec
     §16 open item 5: the coast road is `maps-site/data/traced-roads.json`, `routes.find(r=>r.id==='coast_road').pts`.
     Checked (R10) only after the sim and closeout lines below Anchor 5 are checked.
+  - R8 + R9 landed 2026-12-31: the lazy road layer ' ⋯ Roads of the chart' (75 traced roads, fetched only on its
+    first showing; the Roads card turns it on) replaces 'District borders', whose boot fetch of
+    `minor-regions.geojson` is gone (one request and 918 B on the wire fewer per first load; the plan's "4,312 B" is
+    the file's raw size, the capture counts the gzip transfer). Accept `docs/roads/accept/R9-mobile.json` (red on
+    `R9-before`, green on a rehearsal and on the landed tree, five profiles, 0 page errors); lazy probe, plan shas
+    and manifest checks in `docs/roads/evidence/R9-acceptance.json`. R10 next.
+  - Done 2026-12-31 (R10, central; `docs/roads/evidence/R10-checkoff.json`): R1-R9 passed, Anchor 1b, the sim line
+    and the closeout are checked. `trace-roads.py all --check` and `eval` → `roads-check --roads` exit 0 (162 rings,
+    81 nodes, 75 roads). The coast road for sheet-spec §16 item 5 is `maps-site/data/traced-roads.json`,
+    `routes.find(r=>r.id==='coast_road').pts`. The approach bearings and the named-ways rewrite move to Anchor 6:
+    `docs/roads/a6-reference.patch` (context refreshed onto this tree, +/− lines unchanged) feeds the traced roads
+    into `buildApprPolys`, and `docs/roads/a6-layer.patch` fills the road layer from that boot copy instead of its
+    lazy fetch; with both applied, `roads-check --lazy-probe --phase a6` passes on five profiles (one fetch at boot,
+    75 roads, 0 page errors). Old links to the five former spellings open the plain chart (no alias, plan §1).
+    Freeze: the road-data sha is sha256(traced-roads.json) + sha256(`roads-to-ways.js --plan` output), so any later
+    change to `traced-roads.json`, `tools/trace-roads.py`, `docs/roads/census.json` or `tools/roads-to-ways.js` after
+    Anchor 6m sets prediction_stale and re-runs 6m; freeze the tracer once 6m has run. `docs/mobile/state.json`
+    keeps the `ref_stale` R5's landing set. No Filigree 3 ledger is on the branch, so slices B-D may now run.
 
 ### Filigree for the Table (USER REQUEST): the table map in four jobs, strictly in order
 
@@ -1211,12 +1229,32 @@ Agents never run git.
   findings. Central with it: A3-U1's `summarch.ringdot_to_plan_centre` bound becomes the ring-hold radius (≤ 5) under
   overrides.AN7 so the registration review's re-score holds the owner placement; the rows regeneration also cleared
   the `anchor-register --check` drift Anchor 3c's city-anchors.json left at the tip.
-- [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
+- [x] **Anchor 5 (fix 1) · A2-U1's setView count re-derived for the census (central)** — The registration review
+  (anchor-review wf_dead3496-2ab, 2026-12-31; review docs/anchor/review/registration.json code.C1, major) failed one
+  key on the fresh re-score: A2-U1's `gen.setview_probe_complete == 135` (town-set@1a 136 minus the Maeges twin) met
+  153 on M1. The app is right: M1 holds `gen.setview_probe_complete` = `gen.setview_probe_expected` = `town_set.N` = 153,
+  twins [], differing []; Anchor 3c's census (owner: full towns) raised the set after A2-U1 landed. Not restored to 135.
+  **Done when** the lane's fresh re-score of A2-U1 holds the AN33 re-derivation (N(town-set@3c) 153 minus the live twins
+  [] = 153) and passes, while A2-U1's history score on its own capture still holds 135; a re-run of Anchor 5's review
+  leaves no blocker or major. Done 2026-12-31, central (no app change, so no unit A5-F1): anchor-review applies the
+  lane rows of the new `docs/anchor/review/rebase.json` to fresh re-scores only (from 135 to 153, derivation recorded;
+  a stale `from` or an unmatched row fails the job); A2-U1 fresh with the row passes (0 failing, references rebound to
+  ALS-U1.anchor.json) and its history score passes (0 failing).
+- [x] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
   five profiles, data-tool `--check`); 0 surviving blocker/major (majors become `Anchor 5 (fix K)`
   above it). **Prerequisites** Anchors 2, 3, 3c; Anchor 4 only if it ran in Window A.
-- [ ] **Census · the sim says Mīth Mīrdak (sim surface)** — unit S1 of `docs/roads/units.json`: `index.html`:8194
+  Done 2026-12-31 (anchor-review wf_dead3496-2ab, Window A; members Anchors 2, 3, 4, 3c and Summarch scale): passed,
+  0 blocker/major, 4 minor; every accept file green on its own capture and on M1 (A2-U1's setView count through the
+  fix 1 rebase row), compare drift 0 against ALS-U1 (anchor and atlas), pins unchanged, page errors 0 on five
+  profiles, `anchor-rings --check` (default and census) and `anchor-register --check`/`--self-test` exit 0. Record
+  `docs/anchor/review/registration.json`; output `docs/anchor/measure/final-registration.json`. The first pass failed
+  on fix 1; the second only because the writer agent misreported the output's length by one (the file was exact), so
+  the output and record steps now take that length from node. The minors are queued below as "Registration
+  follow-up · fly-in landing minors"; gaps: the living staged check (the living track owns it), the finder loop
+  stopped at its cap with L2 survivors.
+- [x] **Census · the sim says Mīth Mīrdak (sim surface)** — unit S1 of `docs/roads/units.json`: `index.html`:8194
   `name:'Mīth Mirdānak'` becomes `name:'Mīth Mīrdak'`, its `etym` kept as 'the town of the artisans' (owner answer
   `mith_gloss`), then `build-offline-manifest.js --sim`. Central S2 in the same session re-pins B0's epeshu
   fingerprint in the live pins only (`docs/mobile/baseline.json`, `docs/mobile/final.json`; capture history is never
@@ -1227,7 +1265,20 @@ Agents never run git.
   byte-identical); `street-drift.js` and the `--check --sim` manifest check exit 0; `maps-site/**` unchanged; S2's
   UG3-only accept `docs/roads/accept/S2-sim.json` green. **Prerequisites** Anchor 3c and "Anchor 5 · Registration
   review" checked (S1's preflight refuses otherwise); never during a Street 3/4 or Filigree 3 run.
-- [ ] **Roads and census · closeout (central)** — unit Z1 of `docs/roads/units.json`: the dead `'mith mirdanak'` ETYM
+  Done 2026-12-31 (central): `index.html` names the village 'Mīth Mīrdak' (etym 'the town of the artisans' kept);
+  `build-offline-manifest.js --sim`, its `--check --sim`, the syntax check (OK 3) and `street-drift` pass; 'Mirdānak' 0,
+  'Mīth Mīrdak' and 'Aldorūs' once each; `maps-site/**` untouched. Sim captures S1-before and S1 (five profiles, 0
+  errors): epeshu 3ceec42f… → 406a48b4… on every profile, tamar1374 432a933b… and both seeds' `rng_next` identical.
+  `roads-check --name-proof` passed (`docs/roads/evidence/S1-name-proof.json`): the after record with the old name put
+  back equals the before sha on all five profiles. S2 resolved centrally, without re-pinning: B0 and `final.json` hold
+  the pre-massif epeshu record (fingerprint 250ed457, older `rng_next` and stats) by the Sūs Gimīlīn U7 rule
+  (`docs/mobile/README.md` §2: history; mobile-build re-takes its reference when the index sha drifts), so a
+  fingerprint-only re-pin would leave a record matching no tree and a UG3 score against B0 fails on the older
+  `rng_next` and stats whatever S2 writes; the pre-S1 sha is in 0 live pins and 0 mobile accept files; `ref_stale`
+  stays true; the README note now names this rename too. `docs/anchor/measure/baseline.json` keeps the pre-S1 sha as
+  Anchor 1b's measurement record (no scorer reads it as a pin; never rewritten). Street 3 re-measures its baseline
+  at preflight (`index_sha`).
+- [x] **Roads and census · closeout (central)** — unit Z1 of `docs/roads/units.json`: the dead `'mith mirdanak'` ETYM
   key leaves `tools/build-gazetteer.js` (the gazetteer stays byte-identical), and the census is scored after Anchor
   3c. The result note tells the owner that old links naming Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth
   Amar now open the plain chart (no served alias; `docs/roads/plan.md` §1). **Done when**
@@ -1236,6 +1287,22 @@ Agents never run git.
   five old deep links land on the plain chart with 0 page errors. **Prerequisites** Anchor 3c and the sim line
   above checked. Lands before Filigree 3, whose U10 edits the same tool ("Traced road network" is checked only
   after this line, and Filigree 3 refuses slices B-D until then).
+  Done 2026-12-31 (central): the dead `'mith mirdanak'` key left `tools/build-gazetteer.js` (`'mith mirdak'` stays);
+  the rebuilt gazetteer is byte-identical (193 places); `roads-check --census --phase 3c` exits 0
+  (`docs/roads/evidence/Z1-census-3c.json`); `--census-resolve --names 3c` exits 0 with 34 names, none unresolved, 0
+  page errors (`Z1-census-resolve-3c.json`); `build-offline-manifest --check --atlas` exits 0. Old links naming
+  Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth Amar now open the plain chart: each lands on the same view as a
+  plain boot with 0 page errors (`Z1-old-links.json`); no alias is served (`docs/roads/plan.md` §1).
+- [ ] **Registration follow-up · fly-in landing minors (from Anchor 5)** — the registration review's four surviving
+  minors (record `docs/anchor/review/registration.json`), none breaking a cap, landing or placement ruling:
+  (1) L2.r0.1: in a cold POI descent `FLY.on` rises before the still-mask wait, so a melded plan landing at rest skips
+  the hot-swap and the plan art and POI badges jump (up to ~617 screen px) on arrival; (2) L2.r0.2: in the 3-4 footR
+  hysteresis band the drawn plan comes from `catchCity` but the cap from `capAt`'s nearest city, so the cap can ratchet
+  under a plan still drawn; (3) L3.r0.1: when tiles take over 1.2 s, `go()` aims at the synthetic plan's POI and never
+  re-aims after the melded plan lands (15 of 152 towns' POIs move 412-874 px of 2048); (4) L2.r1.1: a trackpad pan
+  (`panBy` without `map.stop()`) during a fly lets the fly override the pan and `worldCityUpdate` swap plans mid-flight
+  (the override predates the lane). Fixes as the judge proposed them, after the drawn lane (Anchor 9) so its
+  references hold; gates nothing.
 - [ ] **Census follow-up · Shengo's sea and old place links (central)** — raised by the Anchor 3c review 2026-12-30;
   not an anchor deferred row, so it gates no anchor review.
   (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep

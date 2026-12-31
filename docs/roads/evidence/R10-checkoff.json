@@ -1,0 +1,66 @@
+{
+ "unit": "R10",
+ "date": "2026-12-31",
+ "tree_parent": "9c402c3",
+ "trace_all_check": {
+  "pass": true,
+  "rings": {
+   "pass": true,
+   "differs": [],
+   "rings": 162,
+   "double": 16,
+   "plain": 146
+  },
+  "graph": {
+   "pass": true,
+   "differs": [],
+   "nodes": 81,
+   "edges": 75,
+   "bytes": 39412
+  }
+ },
+ "roads_eval": {
+  "exit": 0,
+  "pass": true,
+  "failing": []
+ },
+ "lazy_probe_a6": {
+  "mode": "lazy-probe",
+  "pass": true,
+  "failing": [],
+  "phase": "a6",
+  "profiles": [
+   "iphone13",
+   "pixel7",
+   "landscape",
+   "desktop",
+   "desktop2x"
+  ],
+  "traced_roads_requests_cumulative": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "road_row_on": [
+   false,
+   false,
+   true,
+   true,
+   false
+  ],
+  "row_toggle": true,
+  "road_polylines": 75,
+  "minor_regions_requests": 0,
+  "page_errors": 0
+ },
+ "patches": {
+  "docs/roads/a6-reference.patch": "context refreshed onto this tree; +/- lines byte-identical to the RC0-U2b commit's; patch --dry-run -p1 exit 0 on HEAD",
+  "docs/roads/a6-layer.patch": "touches only maps-site/index.html; patch --dry-run -p1 exit 0 on HEAD; with a6-reference then a6-layer applied: inline-script syntax OK 1, one getJSON('data/traced-roads.json') inside the boot Promise.all"
+ },
+ "filigree3_ledger": "none on the branch (docs/filigree/state/3-build.json and docs/filigree/state/3-build/ absent)",
+ "mobile_state_ref_stale": true,
+ "anchor_plan_preview_chain_ok": true,
+ "living_self_test": 0
+}

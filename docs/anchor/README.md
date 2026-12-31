@@ -264,7 +264,11 @@ The other args are optional; an unknown one is refused.
 re-scores green twice, on its unit's own captures (the anchor file with `captures/<unit id>.tools.json` as the second
 `--capture`) and on a fresh capture the review takes (less its AN32 bounds, its write-vs-expected checks and every key
 of the unit's `.tools.json`, which a fresh capture cannot hold; the review re-proves those live: each data tool's
-`--check` and the `--self-test` of every tool a lane unit creates must exit 0); each member capture must still have the
+`--check` and the `--self-test` of every tool a lane unit creates must exit 0). On the fresh capture only, the rows of
+`docs/anchor/review/rebase.json` for the lane replace a member target that a later member legitimately moved (central
+AN33 re-derivations, e.g. a town count the census raised: each row names the accept file, key, op, `from`, the new value
+and its derivation; a row whose `from` is not the accept's value, or that matches no kept check, fails the job); the
+history score keeps the accept as written. Each member capture must still have the
 sha its `state.json` row records (`units.<id>.captures.*_sha256`), else the review is not ready; `anchor-measure --compare`
 against the capture of the member item that ran last (highest `items.<item>.seq`) shows 0 drift on deterministic keys; pins unchanged; zero page errors on all five profiles (`--probe errors` exits 0 with count 0). Then five blind single-lens
 finders, reproduce, refute, and an opus/high judge. Surviving blockers and majors become `Anchor N (fix K)` items directly

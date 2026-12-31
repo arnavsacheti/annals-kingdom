@@ -1,0 +1,105 @@
+{
+ "unit": "R9",
+ "note": "R9 acceptance record (central evidence). Browser runs used --cdn-dir <D> (npm packs of docs/anchor/README.md §7 step 2) and --server spawn / port 0; the R9 capture and the probe outputs stay in the temp tree.",
+ "atlas_sha256_before": "012a6e4f072b1164e09205226535b22ceedf14c6285c2a72c4bf290ef55909c4",
+ "atlas_sha256_after": "cac550c33d9146fe27eea58acf0921ae0dd725405db4809534aa306bf97dd37d",
+ "manifest_sha256_after": "b07ede65168436399856a81064db95fd9197ed936ea38347db90d1d037ecf449",
+ "applied": "docs/roads/held/R9-draft.patch, maps-site/index.html hunks only (its preimage blob 9379938 equals the tree; patch -p1 --forward --fuzz=0 applied all 9 hunks with no offset), then node tools/build-offline-manifest.js --atlas",
+ "preflight": {
+  "atlas_sha_equals_R9_before": true,
+  "data_shas_equal_R8_record": true,
+  "lane_window": {
+   "a2_a3_u1_accept_files": 6,
+   "anchor5_checked": 1,
+   "pass": true
+  }
+ },
+ "static": {
+  "syntax": "OK 1",
+  "removed_names": 0,
+  "literals": {
+   "THEMES": 1,
+   "DEFAULT_ON": 1,
+   "gazetteer": 1,
+   "traced_roads": 1,
+   "traced_after_then": true,
+   "createPane_before": 1,
+   "createPane_after": 1,
+   "buildApprPolys": 1
+  },
+  "themes_roads": {
+   "added": [
+    "layerOn(' ⋯ Roads of the chart')"
+   ],
+   "removed": [],
+   "added_after": "layerOn(' ⌖ Named ways')"
+  },
+  "roads_card_text_sha256": {
+   "before": "6ee0c0e97b856548f3735c519ce94ae1f91f37d117728368b5c6111c4ad41c1c",
+   "after": "6ee0c0e97b856548f3735c519ce94ae1f91f37d117728368b5c6111c4ad41c1c"
+  }
+ },
+ "pins": {
+  "cmd": "node tools/anchor-measure.js --probe pins --ref docs/roads/captures/R9-before.anchor.json --cdn-dir <D>",
+  "exit": 0,
+  "atlas_fn_sha_changed": 0,
+  "clock_tokens_multiset_changed": 0,
+  "opacity_fn_source_sha_changed": 0
+ },
+ "lazy_probe": {
+  "cmd": "node tools/roads-check.js --lazy-probe --phase pre-a6 --cdn-dir <D>",
+  "exit": 0,
+  "mode": "lazy-probe",
+  "pass": true,
+  "failing": [],
+  "phase": "pre-a6",
+  "profiles": [
+   "iphone13",
+   "pixel7",
+   "landscape",
+   "desktop",
+   "desktop2x"
+  ],
+  "traced_roads_requests_cumulative": [
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "road_row_on": [
+   false,
+   false,
+   true,
+   true,
+   false
+  ],
+  "row_toggle": true,
+  "road_polylines": 75,
+  "minor_regions_requests": 0,
+  "page_errors": 0
+ },
+ "mobile": {
+  "capture_cmd": "node tools/mobile-capture.js --atlas --unit R9 --out $T/R9.json --shots-dir $T/shots --server spawn --cdn-dir <D>",
+  "capture_sha256": "cfa0c3be7d6db8bf448054e32ec916adff0c20403ecc1c772be0bcc43ce7f851",
+  "score_cmd": "node tools/anchor-drift.js --score docs/roads/accept/R9-mobile.json --capture $T/R9.json --ref R9-before=docs/roads/captures/R9-before.json",
+  "exit": 0,
+  "pass": true,
+  "failing": [],
+  "accept_sha256": "7e07220c2cfa98d4be628ead4a38b6d5c7d0370a9e68a3a90f63368f0c105a98"
+ },
+ "plan_shas": {
+  "cmd": "node tools/anchor-measure.js --probe plan-shas --ref docs/roads/captures/R9-before.anchor.json --cdn-dir <D>",
+  "exit": 0,
+  "unexpected_changed": 0,
+  "trio_changed": 0,
+  "ungenerated": 0,
+  "rows": 153
+ },
+ "unchanged_sha256": {
+  "maps-site/data/minor-regions.geojson": "c496660c33740e563b3abed60bb50409396b4b2819def42c9b274511d9566b4d",
+  "maps-site/data/named-ways.json": "025079434272730d9bbd3f5c98409b617c2d944db4281ba8bea93e64c7b58a9d",
+  "maps-site/data/traced-roads.json": "fd386559244fa68d4dc98591c263ba8d8c371848588bbe46ce601a8632b3bbee",
+  "index.html": "7712ce4d395d0f08f60ef55df93b7fa754c7aa0c9646df7d922e107a762a68e1"
+ }
+}
