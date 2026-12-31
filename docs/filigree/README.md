@@ -465,6 +465,12 @@ recall on V4. Both tools now follow one rule:
 - a name is outside the mask only while 0.8 of its drawn text is clear (the share `tools/filigree-handq.js` already
   used); knolls count as named heights where they are lettered (the valley sheet).
 
+The second gate run then failed two checks on its own plumbing. The capture tool had no `panes` metric, though every
+slice gate asks for it; it now writes `panes` (the fullest view's filigree panes in document order, as /paint_order ids
+after /paint/panes) and `panes_by_view`. And parallel gate agents shared one `--port`: one reused the other's server and
+lost it mid-capture. The tool now never reuses a busy port. The pane check ranks `names_heights` last, after `city_grain`
+and `fog`, as /paint/order_note says the drawn stack does (names ride pFilName 476 above the fog and the painted city).
+
 The thresholds are unchanged. S-s12-03 in `sheet-spec.json` still reads the uncapped rule. Editing the spec would
 re-queue every built unit (its sha is pinned), so the cap is owed to the next spec cut as an erratum.
 

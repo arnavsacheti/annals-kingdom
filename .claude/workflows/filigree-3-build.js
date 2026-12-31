@@ -840,8 +840,10 @@ function sliceCriteria(sl, g) {
   const PANE_OVER = ['muster_days', 'shut_ways', 'notices']
   const panes = () => {
     if (!gc) return [dead('gate capture'), false]
-    const ids = pre.paint_order_ids || [], seq = gc.panes || []
-    if (!ids.length) return [{spec_gap: '/paint_order missing from sheet-spec.json (a Job 2 defect)'}, false]
+    const ids0 = pre.paint_order_ids || [], seq = gc.panes || []
+    if (!ids0.length) return [{spec_gap: '/paint_order missing from sheet-spec.json (a Job 2 defect)'}, false]
+    // /paint/order_note: names ride pFilName above the fog and the painted city, so the drawn stack ends with names_heights
+    const ids = ids0.includes('names_heights') ? ids0.filter(x => x !== 'names_heights').concat('names_heights') : ids0
     const rank = new Map(ids.map((x, i) => [x, i]))
     const paint = seq.filter(x => rank.has(x)), idx = x => seq.indexOf(x)
     const bad = []

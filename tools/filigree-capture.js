@@ -19,7 +19,12 @@ const SHOT_MAX = 300 * 1024
 const NZ = 4                                     // one atlas px = 2^(z-4) CSS px (/label_ranks/unit)
 const LEAFLET_PANES = new Set(['mapPane', 'tilePane', 'overlayPane', 'shadowPane', 'markerPane', 'tooltipPane', 'popupPane'])
 const SLOW4G = {offline: false, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8, latency: 150}
-const ALL_METRICS = ['labels', 'counts', 'tiles', 'stack', 'appear', 'loaf', 'phone', 'net', 'city', 'edges', 'fog']
+const ALL_METRICS = ['labels', 'counts', 'tiles', 'stack', 'appear', 'loaf', 'phone', 'net', 'city', 'edges', 'fog', 'panes']
+// each filigree pane as its /paint_order id (overlay panes by their own names), after the spec's /paint/panes table
+const PANE_IDS = {pFilElderInk: 'old_survey', pFilCover: 'cover', pFilShade: 'relief', pFilLight: 'relief', pFilContour: 'contours', pFilWater: 'water',
+  pFilRoad: 'rust_road', pFilReserve: 'reserves', pFilHome: 'homesteads', pFilCityTone: 'city_grain', pFilCityPool: 'city_grain', pFilCity: 'city_grain',
+  pFilFog: 'fog', pFilPath: 'blazed_paths', pFilStruct: 'structures', pFilHalt: 'caravan_halts', pFilMark: 'names_heights', pFilName: 'names_heights',
+  pFilMuster: 'muster_days', pFilShut: 'shut_ways', pFilNotice: 'notices', pFilNotices: 'notices'}
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const log = (...a) => process.stderr.write('[filigree-capture] ' + a.join(' ') + '\n')
 const now = () => performance.now()
@@ -90,9 +95,9 @@ async function spawnServer(port) {
 }
 async function startServer(o) {
   if (await portFree(o.port)) return {port: o.port, how: 'spawned', child: await spawnServer(o.port)}
-  if (await serves(o.port)) return {port: o.port, how: 'reused', child: null}
-  const p = await freePort()   // the port answers with another tree: measure this one on a port of our own
-  return {port: p, how: 'spawned (port ' + o.port + ' serves another tree)', child: await spawnServer(p)}
+  // a busy port is never reused: its owner may stop it mid-run (parallel captures share one --port), so take a port of our own
+  const p = await freePort()
+  return {port: p, how: 'spawned (port ' + o.port + ' busy)', child: await spawnServer(p)}
 }
 
 // ------------------------------------------------------------------ browser
@@ -353,6 +358,11 @@ async function viewRead(P, discs) {
   // a name counts as outside the mask only when NAME_SHARE (0.8) of its drawn text is clear, as tools/filigree-handq.js asks
   r.visible_landform_labels_outside_mask = r.labels.filter(l => l.class === 'landform_name' && (l.clear == null ? !inDiscs(l.x, l.y, discs) : l.clear >= 0.8)).map(l => l.text)
   return r
+}
+async function paneOrder(P) {   // the filigree panes in document order (bottom to top), as ids, repeats collapsed
+  const names = await P.page.evaluate(() => [...document.querySelectorAll('.leaflet-pane')].map(p => window.__fc.paneOf(p)).filter(n => /^pFil/.test(n || '')))
+  const ids = names.map(n => PANE_IDS[n] || n)
+  return {names, ids: ids.filter((x, i) => i === 0 || x !== ids[i - 1])}
 }
 async function panesNow(P) {
   return P.page.evaluate(() => {
@@ -655,6 +665,11 @@ async function main() {
           if (mode === 'sparse') await noteOff(P)
           await withMask(P, discs, () => shot(P, path.join(o.out, v.id + '-' + mode + '-' + theme + '-dpr' + dpr + '.jpg')))
           if (!first) continue
+          if (want('panes') && mode === o.modes[0]) {
+            const po = await paneOrder(P)
+            M.panes_by_view = M.panes_by_view || {}; M.panes_by_view[v.id] = po
+            if (!M.panes || po.ids.length > M.panes.length) M.panes = po.ids   // the fullest view's order
+          }
           if (want('edges') && mode === o.modes[0]) { M.edges = M.edges || {}; M.edges[v.id] = await edgesRead(P, v, spec) }
           if (want('city') && mode === o.modes[0] && !M.city && (v.sheet === 'city' || v === views[views.length - 1])) M.city = await cityRead(P, v)
           if (want('appear') && mode === o.modes[0] && !M.appear) M.appear = await appearRead(P, v, spec)
