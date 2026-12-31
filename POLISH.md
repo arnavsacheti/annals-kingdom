@@ -10,7 +10,7 @@ non-conflicting item instead.
 
 ## Queue
 
-- [ ] **Traced road network (USER FLAG)** — extract the atlas's dotted lines (canon:
+- [x] **Traced road network (USER FLAG)** — extract the atlas's dotted lines (canon:
   dotted = major roadways, solid black = rivers) into splines: render as the true
   road layer, snap the named ways to them, and feed approach bearings. Lab groundwork
   banked in scratchpad: road_dots.npy (856 solid-dot candidates), traced-roads-v3.json
@@ -41,6 +41,18 @@ non-conflicting item instead.
     the file's raw size, the capture counts the gzip transfer). Accept `docs/roads/accept/R9-mobile.json` (red on
     `R9-before`, green on a rehearsal and on the landed tree, five profiles, 0 page errors); lazy probe, plan shas
     and manifest checks in `docs/roads/evidence/R9-acceptance.json`. R10 next.
+  - Done 2026-12-31 (R10, central; `docs/roads/evidence/R10-checkoff.json`): R1-R9 passed, Anchor 1b, the sim line
+    and the closeout are checked. `trace-roads.py all --check` and `eval` → `roads-check --roads` exit 0 (162 rings,
+    81 nodes, 75 roads). The coast road for sheet-spec §16 item 5 is `maps-site/data/traced-roads.json`,
+    `routes.find(r=>r.id==='coast_road').pts`. The approach bearings and the named-ways rewrite move to Anchor 6:
+    `docs/roads/a6-reference.patch` (context refreshed onto this tree, +/− lines unchanged) feeds the traced roads
+    into `buildApprPolys`, and `docs/roads/a6-layer.patch` fills the road layer from that boot copy instead of its
+    lazy fetch; with both applied, `roads-check --lazy-probe --phase a6` passes on five profiles (one fetch at boot,
+    75 roads, 0 page errors). Old links to the five former spellings open the plain chart (no alias, plan §1).
+    Freeze: the road-data sha is sha256(traced-roads.json) + sha256(`roads-to-ways.js --plan` output), so any later
+    change to `traced-roads.json`, `tools/trace-roads.py`, `docs/roads/census.json` or `tools/roads-to-ways.js` after
+    Anchor 6m sets prediction_stale and re-runs 6m; freeze the tracer once 6m has run. `docs/mobile/state.json`
+    keeps the `ref_stale` R5's landing set. No Filigree 3 ledger is on the branch, so slices B-D may now run.
 
 ### Filigree for the Table (USER REQUEST): the table map in four jobs, strictly in order
 
