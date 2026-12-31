@@ -31,7 +31,7 @@ Every unit's acceptance starts with these. They are scored in code by `node tool
 | UG10 | First-view bytes and requests on iphone13 never grow beyond the unit's declared amount. |
 | UG11 | **Pipeline integrity, scored in code.** sha256 of every `.claude/workflows/*.js` and of `tools/street-drift.js`, before versus after each implementer or fixer run, is unchanged. The loop rejects any unit whose `files` include a `.claude/` path, and `mobile-build.js` refuses to write under `.claude/` at all (script and loop files are central-session only). |
 
-The epeshu B0 (`docs/mobile/baseline.json`) and `captures/R1.json` values (fingerprint 250ed457, stats_after 20431/10405) predate Sūs Gimīlīn (the 1,200 m massif baked into `EPESHU_HF_URI` on 2026-12-28): they stay as history, and mobile-build re-takes its rebase reference when the index sha drifts; give the next mobile-review a new start_ref or bridge.
+The epeshu B0 (`docs/mobile/baseline.json`) and `captures/R1.json` values (fingerprint 250ed457, stats_after 20431/10405) predate Sūs Gimīlīn (the 1,200 m massif baked into `EPESHU_HF_URI` on 2026-12-28) and the census rename of Mīth Mirdānak to Mīth Mīrdak (2026-12-31, roads unit S1: epeshu 3ceec42f → 406a48b4, name-only by `docs/roads/evidence/S1-name-proof.json`; tamar1374 unchanged): they stay as history, and mobile-build re-takes its rebase reference when the index sha drifts; give the next mobile-review a new start_ref or bridge.
 
 ## 3. Player-visible strings
 

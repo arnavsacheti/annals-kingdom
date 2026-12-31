@@ -1236,7 +1236,7 @@ Agents never run git.
   the output and record steps now take that length from node. The minors are queued below as "Registration
   follow-up · fly-in landing minors"; gaps: the living staged check (the living track owns it), the finder loop
   stopped at its cap with L2 survivors.
-- [ ] **Census · the sim says Mīth Mīrdak (sim surface)** — unit S1 of `docs/roads/units.json`: `index.html`:8194
+- [x] **Census · the sim says Mīth Mīrdak (sim surface)** — unit S1 of `docs/roads/units.json`: `index.html`:8194
   `name:'Mīth Mirdānak'` becomes `name:'Mīth Mīrdak'`, its `etym` kept as 'the town of the artisans' (owner answer
   `mith_gloss`), then `build-offline-manifest.js --sim`. Central S2 in the same session re-pins B0's epeshu
   fingerprint in the live pins only (`docs/mobile/baseline.json`, `docs/mobile/final.json`; capture history is never
@@ -1247,6 +1247,19 @@ Agents never run git.
   byte-identical); `street-drift.js` and the `--check --sim` manifest check exit 0; `maps-site/**` unchanged; S2's
   UG3-only accept `docs/roads/accept/S2-sim.json` green. **Prerequisites** Anchor 3c and "Anchor 5 · Registration
   review" checked (S1's preflight refuses otherwise); never during a Street 3/4 or Filigree 3 run.
+  Done 2026-12-31 (central): `index.html` names the village 'Mīth Mīrdak' (etym 'the town of the artisans' kept);
+  `build-offline-manifest.js --sim`, its `--check --sim`, the syntax check (OK 3) and `street-drift` pass; 'Mirdānak' 0,
+  'Mīth Mīrdak' and 'Aldorūs' once each; `maps-site/**` untouched. Sim captures S1-before and S1 (five profiles, 0
+  errors): epeshu 3ceec42f… → 406a48b4… on every profile, tamar1374 432a933b… and both seeds' `rng_next` identical.
+  `roads-check --name-proof` passed (`docs/roads/evidence/S1-name-proof.json`): the after record with the old name put
+  back equals the before sha on all five profiles. S2 resolved centrally, without re-pinning: B0 and `final.json` hold
+  the pre-massif epeshu record (fingerprint 250ed457, older `rng_next` and stats) by the Sūs Gimīlīn U7 rule
+  (`docs/mobile/README.md` §2: history; mobile-build re-takes its reference when the index sha drifts), so a
+  fingerprint-only re-pin would leave a record matching no tree and a UG3 score against B0 fails on the older
+  `rng_next` and stats whatever S2 writes; the pre-S1 sha is in 0 live pins and 0 mobile accept files; `ref_stale`
+  stays true; the README note now names this rename too. `docs/anchor/measure/baseline.json` keeps the pre-S1 sha as
+  Anchor 1b's measurement record (no scorer reads it as a pin; never rewritten). Street 3 re-measures its baseline
+  at preflight (`index_sha`).
 - [ ] **Roads and census · closeout (central)** — unit Z1 of `docs/roads/units.json`: the dead `'mith mirdanak'` ETYM
   key leaves `tools/build-gazetteer.js` (the gazetteer stays byte-identical), and the census is scored after Anchor
   3c. The result note tells the owner that old links naming Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth
