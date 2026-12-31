@@ -3,7 +3,7 @@
   "date": "2026-12-31",
   "mode": "full",
   "forced_by": null,
-  "rounds": 1,
+  "rounds": 0,
   "criteria": [
     {
       "id": "G3.B1",
@@ -83,11 +83,10 @@
             "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31/V3-dense-day-dpr1.jpg",
             "heights_outside": 11,
             "A": {
-              "acc_pct": 80,
+              "acc_pct": 90,
               "recall_pct": 100,
               "wrong": [
-                "V3-T1-1",
-                "V3-T6-1"
+                "V3-T1-1"
               ],
               "blind": [],
               "leak": false,
@@ -117,9 +116,11 @@
               "dead": false
             },
             "B": {
-              "acc_pct": 100,
+              "acc_pct": 90,
               "recall_pct": 100,
-              "wrong": [],
+              "wrong": [
+                "V4-T1-1"
+              ],
               "blind": [],
               "leak": false,
               "dead": false
@@ -207,21 +208,27 @@
           "block_random_hits": 0
         },
         "capture": {
-          "console_errors": [
-            "[V1 sparse day dpr1] Failed to load resource: net::ERR_CONNECTION_REFUSED",
-            "[V1 sparse day dpr1] Failed to load resource: net::ERR_CONNECTION_REFUSED"
-          ],
+          "console_errors": [],
           "infra_error": ""
         }
       },
       "threshold": "true",
-      "pass": false
+      "pass": true
     },
     {
       "id": "G3.B8",
       "desc": "pane z-order is a subsequence of the paint order (names above relief, old survey under, notices on top)",
       "measured": {
-        "panes": [],
+        "panes": [
+          "cover",
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "names_heights"
+        ],
         "paint_order": [
           "relief",
           "contours",
@@ -229,14 +236,14 @@
           "rust_road",
           "reserves",
           "homesteads",
-          "names_heights",
           "city_grain",
-          "fog"
+          "fog",
+          "names_heights"
         ],
         "violations": []
       },
       "threshold": "true",
-      "pass": false
+      "pass": true
     },
     {
       "id": "G3.B9",
@@ -289,11 +296,11 @@
     },
     {
       "path": "docs/filigree/shots/gate-B-2026-12-31/metrics.json",
-      "sha256": "8f8d496f52ae4f37b2322aa4af8481fc4ea3cb7e0a507601c59202aed3a68366"
+      "sha256": "9fc1d37e93d1b2e7958ce6fa53bc0f1d16a2850d79de3694c2f7bab165b72104"
     },
     {
       "path": "docs/filigree/shots/gate-B-2026-12-31-phone/metrics.json",
-      "sha256": "e4af92d4fff429f7471b72ecfcf10f40405136d0e9aa791981963f94b70abe8f"
+      "sha256": "138927fdfa94f5dd2db01ee90286d89ef1bca4cd38c84f44922baf228db16379"
     }
   ],
   "rulings_used": {
@@ -320,11 +327,7 @@
     "R21": "default",
     "R22": "default"
   },
-  "gaps": [
-    "G3.B8 still fails after its fix unit; no new fix unit (dedup B|G3.B8)",
-    "G3.B7 failed",
-    "G3.B8 failed"
-  ],
+  "gaps": [],
   "slice": "B",
-  "pass": false
+  "pass": true
 }
