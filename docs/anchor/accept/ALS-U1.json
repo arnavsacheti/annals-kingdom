@@ -1,0 +1,169 @@
+{
+  "unit": "ALS-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG2": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG3": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG4": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG5": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG6": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG7": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG8": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG9": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG10": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG11": "ALS-U1 serves the boot-fetched maps-site/data/city-registration.json (and the offline manifest the --write regenerates): its mobile gates, identity and AN32 byte leaves are scored by docs/anchor/accept/ALS-U1-mobile.json against captures/ALS-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only"
+  },
+  "checks": [
+    {
+      "key": "anchor-register.check_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code of node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>); pre-unit 1: maps-site/data/city-registration.json is not the record of docs/anchor/measure/anchor-4-rows.json (re-derived centrally 2026-12-30 by docs/anchor/data/register-rows.js from owner-answers.json summarch_placement; rulings.json overrides.AN7)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.record_current",
+      "op": "==",
+      "value": 1,
+      "unit": "bool as 0/1, printed by node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>): maps-site/data/city-registration.json is JSON.stringify(rows.record, null, 1) + newline of docs/anchor/measure/anchor-4-rows.json (re-derived centrally 2026-12-30 by docs/anchor/data/register-rows.js from owner-answers.json summarch_placement; rulings.json overrides.AN7); pre-unit 0 (the record still holds Summarch dx 0.875, dy -0.133)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths of docs/anchor/measure/expected/ALS-U1.json \"outputs\" (maps-site/data/city-registration.json and maps-site/data/offline-manifest.json) whose sha256 differs after node tools/anchor-register.js --write on a fresh copy whose outputs are reset to the snapshot (T1); pre-unit 2",
+      "finding": "AN3"
+    },
+    {
+      "key": "summarch.ringdot_to_plan_centre",
+      "op": "between",
+      "value": [
+        4.98,
+        5
+      ],
+      "unit": "atlas px, the printed double ring (542, 50) to the centre of the live Summarch chart box (placedAnchor through the record; P4 chartChamfers): 4.99 at the owner placement dx 0, dy -5 from the anchor (542, 50.01), inside the ring-hold radius 5 (owner answer summarch_placement of 2026-12-30, \"Nudge 5 px north, same size\"; rulings.json overrides.AN7); the band proves the record moved by exactly (0, -5) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0.8836 at dx 0.875, dy -0.133); node tools/anchor-measure.js --probe P4",
+      "finding": "AN7"
+    },
+    {
+      "key": "summarch.coast_rms_art_to_print",
+      "op": "<=",
+      "value": 5.9203,
+      "unit": "atlas px, rms distance from the Summarch chart's coast to the printed shore, chart to atlas, at the live placement (--probe summarch-coast reads the live overlay box). Bound = the sweep figure at s 1, dx 0, dy -5 + 0.05 = 5.8703 + 0.05 (docs/anchor/evidence/summarch-scale/sweep.json rows[s = 1].held.a2p.rms, box [528,31.9807,556,58.0393]; the sweep reproduces the pre-unit 9.5695 exactly) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 9.5695). Stays above 5 by the river-side mismatch AN7 accepts: deferred.json summarch-coast stays tripped, which is not a failure of this unit; node tools/anchor-measure.js --probe summarch-coast",
+      "finding": "AN7"
+    },
+    {
+      "key": "summarch.coast_rms_print_to_art",
+      "op": "<=",
+      "value": 5.6402,
+      "unit": "atlas px, rms distance from the printed shore to the chart's coast, atlas to chart, at the live placement. Bound = sweep 5.5902 + 0.05 (sweep.json rows[s = 1].held.p2a.rms) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 9.5521); node tools/anchor-measure.js --probe summarch-coast",
+      "finding": "AN7"
+    },
+    {
+      "key": "anchor-register.inputs_stale",
+      "op": "==",
+      "value": 0,
+      "unit": "files of rows.inputs whose sha256 is not the one the rows record, printed by node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>) (0 once the rows are re-derived centrally: the rows of 2026-12-29 predate Anchor 3c's city-anchors.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.cross_mismatch",
+      "op": "==",
+      "value": 0,
+      "unit": "cross-checks that fail (the Epēshu pick and held re-fit, the city anchors, the Summarch literal, and the Summarch record against owner-answers.json summarch_placement), printed by node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.record_invalid",
+      "op": "==",
+      "value": 0,
+      "unit": "record shape faults (Summarch s 1 with no clip and no seaFill; the Epēshu clip and sea fill), printed by node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.two_runs_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "bool as 0/1: a second render in a mktemp -d copy differs, printed by node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.manifest_current",
+      "op": "==",
+      "value": 1,
+      "unit": "bool as 0/1: node tools/build-offline-manifest.js --atlas --check passes (the --write regenerates the manifest with the record), printed by node tools/anchor-register.js --check (writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object {\"anchor-register\": {inputs_stale, cross_mismatch, record_invalid, record_current, two_runs_differ, manifest_current}}, exits 0 iff no problem, record_current 1 and two_runs_differ 0; recorded by anchor-build into docs/anchor/captures/ALS-U1.tools.json, nested as anchor-register.<key>) (reported there, not gated by its exit code)",
+      "finding": "AN3"
+    },
+    {
+      "key": "reg.consumer_spread",
+      "op": "==",
+      "value": 0,
+      "unit": "atlas px, the largest spread between the consumers of each DM chart's record (overlay box, wash centre and size at both washMake call sites, the 19 Epēshu and 9 Summarch POI halos, worldPOICoord, cityMaxZ, capAt and the fly destination), every one through placedAnchor (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0); node tools/anchor-measure.js --probe consumers",
+      "finding": "AN10"
+    },
+    {
+      "key": "reg.halo_to_badge",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "screen px at z9, the worst distance from a POI halo's centre to its painted badge (19 Epēshu and 9 Summarch POIs: the Summarch halos move with the record) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0); node tools/anchor-measure.js --probe consumers",
+      "finding": "AN10"
+    },
+    {
+      "key": "placedAnchor_vs_CITY_ANCHORS_mismatch",
+      "op": "==",
+      "value": 0,
+      "unit": "keys where the live placedAnchor is not CITY_ANCHORS plus the record on disk (placedWant) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0); node tools/anchor-measure.js --probe consumers",
+      "finding": "AN10"
+    },
+    {
+      "key": "deeplink.poi_err_summarch",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "atlas px between where #chart=Summarch&poi=n lands and the registered POI n, through the record (the POI destination follows the nudge) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0); node tools/anchor-measure.js --probe deeplinks",
+      "finding": "AN10"
+    },
+    {
+      "key": "deeplink.poi_err",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "atlas px between where #chart=Epēshu&poi=n lands and the registered POI n, through the record (Epēshu unchanged) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0); node tools/anchor-measure.js --probe deeplinks",
+      "finding": "AN10"
+    },
+    {
+      "key": "reg.epeshu.art_to_print_rms",
+      "op": "<=",
+      "value": 2.5594,
+      "unit": "atlas px, Epēshu's chart coast to the printed coast at the placement the app shows (Epēshu unchanged: A4-U1's bound, 2.4594 + 0.10) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 2.4594); node tools/anchor-measure.js --probe P4",
+      "finding": "AN9"
+    },
+    {
+      "key": "reg.epeshu.print_to_art_rms",
+      "op": "<=",
+      "value": 5.0542,
+      "unit": "atlas px, the printed coast to Epēshu's chart coast (Epēshu unchanged: A4-U1's bound, 4.9542 + 0.10) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 4.9542); node tools/anchor-measure.js --probe P4",
+      "finding": "AN9"
+    },
+    {
+      "key": "cityMaxZ.epeshu_err",
+      "op": "<=",
+      "value": 0.001,
+      "unit": "zoom levels, |cityMaxZ(placedAnchor('Epēshu')) - (4 + log2(3072 / (52 × s)))| at the record's s 0.6 (Epēshu unchanged) (pre-unit value in docs/anchor/captures/A4-U1.anchor.json and A3c-U1.anchor.json, the latest captures: 0); node tools/anchor-measure.js --probe bands",
+      "finding": "AN15"
+    },
+    {
+      "key": "identity_outside_footprints_failing",
+      "op": "==",
+      "value": 0,
+      "unit": "keys and pixels failing on the five profiles outside the tool-derived footprint union (every registered footprint × the wash factor, before and after: Summarch's moves 5 atlas px north inside it) against ALS-U1-before (identity, never a target); node tools/anchor-measure.js --probe identity --ref docs/anchor/captures/ALS-U1-before.anchor.json",
+      "finding": "AN3"
+    }
+  ]
+}
