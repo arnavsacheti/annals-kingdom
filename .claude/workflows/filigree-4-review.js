@@ -159,7 +159,7 @@ const LENSES = [
     reads: `the brief ${BRIEF} pages 4 and 6 (Azlen: page 4 is 'The painted city', page 6 the pooled edges and the appear effect; Read them with pages:"4" and pages:"6"); the spec's city_rule`, rulings: ['R4', 'R7', 'R13', 'R19']},
   {id: 'F03', role: 'audit', check: 'Stack pull',
     lens: 'Can you pull the old survey, the shut ways and the muster days without a redraw? From metrics.json: base tiles refetched per overlay toggle (tiles.<toggle>.base_requests), base DOM node identity across toggles (stack.node_identity_kept, a stamped data-probe), no reload (stack.reload), hash round-trip (stack.roundtrip_equal), moveend keeps params (stack.moveend_keeps_params). Then read the overlay and hash code.',
-    reads: 'the spec\'s overlays, hash and toggle sections; maps-site/index.html at the anchors function handleHash, function setEra and !/^#view=/.test(location.hash)', rulings: ['R10', 'R12', 'R14', 'R18']},
+    reads: 'the spec\'s overlays, hash and toggle sections; maps-site/index.html at the anchors function handleHash, function setEra and function filWrite (the hash writer U00 built)', rulings: ['R10', 'R12', 'R14', 'R18']},
   {id: 'F04', role: 'audit', check: 'Every name read aloud',
     lens: 'Read every dense label aloud (every name in metrics.json views.<V>.dense.labels). For each: syllabify it under the Patrinaic seams; apply the NAME repeat rule (anchor NAME.used.has(n) in index.html); at most 12 letters per word; no cluster of 4 consonants; no reserved canon word. Anything unsayable is cut or rewritten, and the fix targets the generator source (tools/mint-names.js, its veto list, the roots tool), never the generated JSON.',
     reads: `${REPO}/lexicon/patrinaic.json, ${REPO}/tools/pgd2lexicon.js, ${REPO}/tools/mint-names.js, ${OUTABS}/names-for-owner.md; index.html at the anchors const NAME = , NAME.used.has(n) and const PATRINAIC_ROOTS`, rulings: ['R9', 'R10']},
@@ -327,7 +327,7 @@ Put that object under "anchors". Then read the following and write nothing. An a
 missing = the paths of these required inputs that are absent or do not parse: ${OUTABS}/gates/views.json, ${OUTABS}/gates/hexes.json, ${OUTABS}/gates/1-hex-answers.json, ${OUTABS}/density-bible.json, ${OUTABS}/sheet-spec.json.`),
   {label: 'preflight', phase: 'Preflight', schema: PRE, ...M('mech')})
 if (!pre) return done({reason: 'agent died: preflight'})
-const lost = anchorsLost(pre.anchors)
+const lost = anchorsLost(pre.anchors).filter(x => x !== 'maps-site/index.html :: !/^#view=/.test(location.hash)')   // Filigree 3's U00 replaced the moveend writer guard (Job 3 lifts it the same way); Job 4 runs only after gates/3-build.json passed
 if (lost.length) die('anchor lost: ' + lost.join('; '))
 if (!pre.build_pass) {   // before the missing-inputs check: a premature full run always names the gate it waits for
   if (MODE === 'full' && !PREVIEW && !FORCE) die('review must wait for the finished sheet (gates/3-build.json pass)')
