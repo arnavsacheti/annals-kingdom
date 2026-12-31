@@ -1181,18 +1181,36 @@ Agents never run git.
   re-keyed, Ūmak-nūs-Ion dropped; a full desktop re-take lists only the 64 controls today's tiered atlas shows at
   its opening zoom and would drop 135 town buttons from the phone reach checks); `mobile_ref_stale` noted after
   Anchor 3c (mobile `ref_stale` already true since C2). Review: no blocker or major; one minor (Shengo's stored sea side) and two
-  nits (old `#place=` links, plan-shas setView rows) raised as "Anchor later · Shengo's sea and old place links".
-- [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
+  nits (old `#place=` links, plan-shas setView rows) raised as "Census follow-up · Shengo's sea and old place links (central)".
+- [x] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
   (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
-  term in its registration record.
-- [ ] **Anchor later · Shengo's sea and old place links** — raised by the Anchor 3c review 2026-12-30.
-  (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
-  `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
-  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit: `#place=` links
-  to the five old spellings and Ūmak-nūs-Ion no longer resolve (maps-site/index.html hash handler has no alias
-  table; `docs/roads/census.json` `renames` could feed one). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
-  lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
-  Gates nothing.
+  term in its registration record. Owner answer 2026-12-30 (`summarch_placement` in `docs/anchor/owner-answers.json`,
+  asked with `docs/anchor/evidence/summarch-scale/summarch-scales.jpg`): **"Nudge 5 px north, same size"**. No scale
+  fixes the probe on the ring: Summarch's print window has no sea, so the probe compares the painted river (across the
+  city's south half) with the printed solid black line north and west of the ring; held on its ring, the best any s in
+  0.50–1.50 reaches is 5.77 atlas px (sweep in `docs/anchor/evidence/summarch-scale/`). Summarch stays at s 1 with no
+  clip and no sea fill; its record moves from the ring-tie residual (dx +0.875, dy −0.133) to the ring-held fit at s 1
+  (dx 0, dy −5 from the anchor (542, 50.01): chart centre 4.99 atlas px from the ring, inside the ring-hold radius 5),
+  where summarch-coast reads 5.87 art→print and 5.59 print→art (from 9.57 and 9.55). Central, 2026-12-30:
+  `rulings.json` overrides.AN7; `docs/anchor/data/register-rows.js` reads the answer (ring-hold guard, the tie kept as
+  provenance) and `docs/anchor/measure/anchor-4-rows.json` is re-derived; `tools/anchor-register.js` checks the record
+  against the answer; the `units.json` item with unit `ALS-U1`, its accept files, red record and expected output. Unit
+  `ALS-U1` (runner anchor-build item "Anchor later · Summarch scale"): `node tools/anchor-register.js --write`
+  (city-registration.json from the rows; offline manifest regenerated). **Done when** `anchor-register --check` and
+  `--self-test` exit 0; write-vs-expected 0; `reg.consumer_spread` 0 and `reg.halo_to_badge` ≤ 0.5 (the 9 Summarch
+  POIs move with the record); summarch-coast ≤ 5.92 art→print and ≤ 5.64 print→art; the Summarch deep link and POI
+  destination through the record (`deeplink.poi_err_summarch` ≤ 0.5); Epēshu keys unchanged; mobile identity with
+  only the Summarch footprint and the AN32 data-unit byte leaves declared. The summarch-coast row stays tripped above
+  5 by the river-side mismatch the AN7 override accepts: that is not a failure, this entry is checked under the owner
+  answer, and the row is not raised again. **Prerequisites** Anchors 3c and 4; the central 2026-12-30 commit above.
+  Done 2026-12-31 (anchor-build wf_2202c3b7-e94, ALS-U1 passed on attempt 1): the record moves Summarch to dx 0,
+  dy −5, s 1; `anchor-register --check` and `--self-test` exit 0, write-vs-expected 0; summarch-coast 5.87 art→print
+  and 5.59 print→art, the chart centre 4.99 atlas px from the ring; `reg.consumer_spread` 0, `reg.halo_to_badge` 0,
+  `deeplink.poi_err_summarch` 0; Epēshu unchanged; mobile identity green with the 10 declared data byte leaves. Red
+  failed exactly its six targets; the rehearsal on the patched copy passed both accept files. Review: six lenses, no
+  findings. Central with it: A3-U1's `summarch.ringdot_to_plan_centre` bound becomes the ring-hold radius (≤ 5) under
+  overrides.AN7 so the registration review's re-score holds the owner placement; the rows regeneration also cleared
+  the `anchor-register --check` drift Anchor 3c's city-anchors.json left at the tip.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on
@@ -1218,6 +1236,15 @@ Agents never run git.
   five old deep links land on the plain chart with 0 page errors. **Prerequisites** Anchor 3c and the sim line
   above checked. Lands before Filigree 3, whose U10 edits the same tool ("Traced road network" is checked only
   after this line, and Filigree 3 refuses slices B-D until then).
+- [ ] **Census follow-up · Shengo's sea and old place links (central)** — raised by the Anchor 3c review 2026-12-30;
+  not an anchor deferred row, so it gates no anchor review.
+  (1) minor: Shengo moved ~56 atlas px onto r157 but `city-anchors.json` and its shadowing `city-traits.json` row keep
+  `sea {side:'E',distPx:2}`; the print's sea lies south (first sea pixel 6.5 px S, 38.5 px E), so the generated quay
+  and 'The Waterside' sit in an inland inlet. Central ruling owed under AN4 before any edit. (2) nit, by design: `#place=`
+  links to the five old spellings and Ūmak-nūs-Ion land on the plain chart (`docs/roads/plan.md` §1 rules out a served
+  alias table; Z1 scores it and tells the owner). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
+  lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
+  Gates nothing.
 
 ### Filigree for the Table (cont.): build and review
 

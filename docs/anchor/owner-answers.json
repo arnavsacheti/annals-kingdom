@@ -17,5 +17,27 @@
     "answer": "On its printed ring",
     "question": "Placed where its coast fits the printed coast best, the city chart lands 12-19 atlas px south of the printed city ring (forum 15-21 px from the ring). Held on the ring instead, the coast is off by about 3.4 px (0.6x) to 8.5 px (1.0x), hidden by trimming the chart to the printed coast. Where should the chart sit?",
     "rule": "rulings.json overrides.AN9: the best coast fit whose anchor point stays inside the printed double-ring glyph (radius 5 atlas px); tools/anchor-measure.js heldFitAt"
+  },
+  "summarch_placement": {
+    "answered": "2026-12-30",
+    "answer": "Nudge 5 px north, same size",
+    "question": "Summarch's painted chart (image just sent) misses the print by ~9.6 atlas px, and the check that gates the Anchor 5 review allows 5. No size fixes it: the print has no sea there, so the check compares rivers. The painted river crosses the city's south half, while the print's solid black line runs north and west of the ring. Held on its ring (your Epēshu rule), the best any size reaches is 5.8 px. What should Summarch do?",
+    "s": 1,
+    "dx": 0,
+    "dy": -5,
+    "rms": {
+      "before": {
+        "art_to_print": 9.5695,
+        "print_to_art": 9.5521,
+        "at": "record dx 0.875, dy -0.133 (the ring tie residual, Anchor 4)"
+      },
+      "after": {
+        "art_to_print": 5.8703,
+        "print_to_art": 5.5902,
+        "at": "dx 0, dy -5, s 1 (the ring-held best fit at s 1.00)"
+      }
+    },
+    "from": "docs/anchor/evidence/summarch-scale/sweep.json@859fe11b8a8befe9e18b7f9bd0c4896200290c72e375265cc2129a07b61acefc (s 0.70-1.30; sweep-extra.json s 0.50-0.65 and 1.40-1.50; summarch-scales.jpg the image the owner saw)",
+    "rule": "rulings.json overrides.AN7: Summarch stays at s 1 with no clip and no sea fill; its chart centre is the ring-held coast fit at s 1 (the whole-pixel move that keeps the chart centre inside its printed double-ring glyph, radius 5 atlas px about the ring at 542, 50, the Epēshu rule of overrides.AN9), dx 0, dy -5 from its anchor (542, 50.01); summarch-coast stays above 5 by the river-side mismatch AN7 accepts; docs/anchor/data/register-rows.js reads s, dx and dy from here"
   }
 }

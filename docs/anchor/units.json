@@ -1064,6 +1064,79 @@
       ]
     },
     {
+      "item": "Anchor later · Summarch scale",
+      "polish_title": "Anchor later · Summarch scale",
+      "kind": "data",
+      "runner": "anchor-build",
+      "depends_on": [
+        "Anchor 3c",
+        "Anchor 4"
+      ],
+      "depends_on_window_a": [],
+      "depends_on_by_window": {
+        "A": [],
+        "B": [],
+        "C": []
+      },
+      "conditional": false,
+      "owner_input": null,
+      "rulings": [
+        "AN3",
+        "AN7",
+        "AN10",
+        "AN11",
+        "AN24",
+        "AN30",
+        "AN32"
+      ],
+      "model": "sonnet",
+      "effort": "medium",
+      "units": [
+        {
+          "id": "ALS-U1",
+          "title": "node tools/anchor-register.js --write: Summarch's record at the owner placement (s 1, dx 0, dy -5: owner answer summarch_placement of 2026-12-30, rulings.json overrides.AN7) from the centrally re-derived docs/anchor/measure/anchor-4-rows.json; the offline manifest regenerated with it",
+          "files": [
+            "maps-site/data/city-registration.json",
+            "maps-site/data/offline-manifest.json"
+          ],
+          "accept": "docs/anchor/accept/ALS-U1.json",
+          "mobile_accept": "docs/anchor/accept/ALS-U1-mobile.json",
+          "creates_tool": true,
+          "expected_output": "docs/anchor/measure/expected/ALS-U1.json",
+          "write_cmd": "node tools/anchor-register.js --write",
+          "byte_leaves": "data",
+          "acceptance": [
+            "scope: maps-site/data/city-registration.json (Summarch's dx and dy only, 0.875 and -0.133 to 0 and -5; the Epēshu record, the _readme and every other byte unchanged) and maps-site/data/offline-manifest.json (the record's byte count only), both written by the write_cmd, never by hand",
+            "contract: node tools/anchor-register.js --write copies record of docs/anchor/measure/anchor-4-rows.json as JSON.stringify(rows.record, null, 1) + \"\\n\" and regenerates maps-site/data/offline-manifest.json (tools/build-offline-manifest.js --atlas); the rows were re-derived centrally on 2026-12-30 by docs/anchor/data/register-rows.js from docs/anchor/owner-answers.json summarch_placement (rulings.json overrides.AN7), and tools/anchor-register.js, the rows, the owner answers, maps-site/index.html and CITY_ANCHORS are central and read only here",
+            "anchor-register.check_exit = 0 (exit code of --check: inputs_stale, cross_mismatch and record_invalid 0, record_current 1, two_runs_differ 0; recorded by anchor-build's helper into docs/anchor/captures/ALS-U1.tools.json with the keys --check prints); measured by node tools/anchor-register.js --check",
+            "anchor-register.record_current = 1 (bool as 0/1: maps-site/data/city-registration.json is the current record of the rows); measured by node tools/anchor-register.js --check",
+            "anchor-register.write_vs_expected_bytes_differ = 0 (output paths whose sha256 differs from the \"outputs\" of docs/anchor/measure/expected/ALS-U1.json, {\"outputs\": {path: sha256}, \"inputs\": {path: sha256}}, after the unit write_cmd on a fresh copy whose outputs are reset to the snapshot (T1)); measured by node tools/anchor-register.js --write (mktemp copy) + sha256",
+            "gate: node tools/anchor-register.js --self-test exits 0 (the unit's files hold no tools/*.js, so its tools capture holds no self_test key: the acceptance lens runs it, and the Anchor 5 review re-runs it as A4-U1's tool) (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "summarch.ringdot_to_plan_centre between [4.98, 5] (atlas px, the printed double ring at (542, 50) to the live Summarch chart box centre: 4.99 at dx 0, dy -5, inside the ring-hold radius 5; 0.8836 before); measured by node tools/anchor-measure.js --probe P4",
+            "summarch.coast_rms_art_to_print <= 5.9203 (atlas px, the sweep figure at s 1, dx 0, dy -5 (docs/anchor/evidence/summarch-scale/sweep.json rows[s 1].held.a2p.rms 5.8703) + 0.05; 9.5695 before); measured by node tools/anchor-measure.js --probe summarch-coast",
+            "summarch.coast_rms_print_to_art <= 5.6402 (atlas px, sweep 5.5902 + 0.05; 9.5521 before); measured by node tools/anchor-measure.js --probe summarch-coast",
+            "gate: the deferred.json row summarch-coast stays tripped (rms > 5 atlas px by the river-side mismatch rulings.json overrides.AN7 accepts): not a failure of this unit, and the POLISH entry is checked under the owner answer; the unit never writes docs/anchor/measure/deferred.json (no anchor-measure --write, --probe S13, S22 or P10)",
+            "reg.consumer_spread = 0 (atlas px across both DM charts' consumers through placedAnchor: overlay box, wash at both washMake call sites, the 19 Epēshu and 9 Summarch POI halos, worldPOICoord, cityMaxZ, capAt, fly destination); measured by node tools/anchor-measure.js --probe consumers",
+            "reg.halo_to_badge <= 0.5 (screen px at z9: the 9 Summarch POI halos move with the record onto their painted badges); measured by node tools/anchor-measure.js --probe consumers",
+            "placedAnchor_vs_CITY_ANCHORS_mismatch = 0 (keys where the live placedAnchor is not CITY_ANCHORS plus the record on disk); measured by node tools/anchor-measure.js --probe consumers",
+            "deeplink.poi_err_summarch <= 0.5 (atlas px between where #chart=Summarch&poi=n lands and the registered POI n, through the record); measured by node tools/anchor-measure.js --probe deeplinks",
+            "deeplink.poi_err <= 0.5 (atlas px for #chart=Epēshu&poi=n, unchanged); measured by node tools/anchor-measure.js --probe deeplinks",
+            "reg.epeshu.art_to_print_rms <= 2.5594 (atlas px, Epēshu unchanged: A4-U1's bound; 2.4594 before); measured by node tools/anchor-measure.js --probe P4",
+            "reg.epeshu.print_to_art_rms <= 5.0542 (atlas px, Epēshu unchanged: A4-U1's bound; 4.9542 before); measured by node tools/anchor-measure.js --probe P4",
+            "cityMaxZ.epeshu_err <= 0.001 (zoom vs 4+log2(3072/(52*s)), Epēshu unchanged); measured by node tools/anchor-measure.js --probe bands",
+            "identity_outside_footprints_failing = 0 (keys and pixels on the five profiles outside the tool-derived footprint union (every registered footprint x the wash factor, Summarch's before and after) against ALS-U1-before); measured by node tools/anchor-measure.js --probe identity --ref docs/anchor/captures/ALS-U1-before.anchor.json",
+            "mobile.byte_leaves_out_of_bound = 0 (declared byte leaves outside their bound on all five profiles (data unit: first_load.{bytes, by_cat.data.bytes, max_asset.bytes} and repeat_visit.bytes <= ref + max(256 B, 1.10 x rehearsal delta), 20 leaves; max_asset because node tools/anchor-drift.js --byte-leaves ALS-U1 finds the regenerated offline manifest could exceed the largest asset; request counts unchanged); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/ALS-U1-mobile.json",
+            "declare.surplus_keys = 0 (keys --declare emits outside allowed_declared); measured by node tools/anchor-measure.js --declare ALS-U1 --before docs/anchor/captures/ALS-U1-before.json --after <copy>/ALS-U1-rehearsal.json --accept docs/anchor/accept/ALS-U1-mobile.json",
+            "mobile_identity_failing_keys = 0 (count (declared set = the one locked in .red.json): only the AN32 data leaves move); measured by node tools/mobile-capture.js --atlas --accept docs/anchor/accept/ALS-U1-mobile.json --shots-dir docs/anchor/shots/ALS-U1",
+            "gate: shots_dir_outside_docs_anchor_shots = 0 (count); checked by path check on the capture meta (no capture or tools key holds it: the acceptance lens checks it, never an accept-file key)",
+            "gate: the Summarch literal (542, 50.01), its twins and (545,80), CITY_ANCHORS and the Epēshu record unchanged (AN7, AN10); one record for every era (AN24); no scale, clip or sea fill on Summarch",
+            "gate: atlas_fn_sha, TILES_V, panes, clock tokens and cityCanvasSha unchanged (no app file and no generated plan moves)",
+            "gate: allowed_declared = the AN32 leaves of a data unit (node tools/anchor-drift.js --byte-leaves ALS-U1, concrete keys, five profiles) and nothing else"
+          ]
+        }
+      ]
+    },
+    {
       "item": "Anchor 5",
       "polish_title": "Anchor 5 · Registration review",
       "kind": "review",
