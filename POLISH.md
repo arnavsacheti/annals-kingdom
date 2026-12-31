@@ -1456,7 +1456,10 @@ Agents never run git.
     fix-B12). Its earlier gate runs failed only on the instrument, now fixed (see "Instrument note" in
     `docs/filigree/README.md`): hand-test disc caps, controls treated as cover, and names counted by
     clear text; the capture `panes` metric; no reuse of a busy port; names ranked last in the pane
-    check. The S-s12-03 cap is owed to the spec as an erratum. Next: slice C (city), then D (stack).
+    check. The S-s12-03 cap is owed to the spec as an erratum. Slice C (city) passed
+    `gates/3-build-C.json` on 2026-12-31 with 8/8 units (U17-U23, fix-C11), after a re-run: the first gate ran
+    before fix-C11 landed. Its spec sha was recorded empty and corrected centrally, and the run now re-reads it.
+    Next: slice D (stack).
 - [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
