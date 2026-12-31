@@ -471,6 +471,11 @@ after /paint/panes) and `panes_by_view`. And parallel gate agents shared one `--
 lost it mid-capture. The tool now never reuses a busy port. The pane check ranks `names_heights` last, after `city_grain`
 and `fog`, as /paint/order_note says the drawn stack does (names ride pFilName 476 above the fog and the painted city).
 
+Slice C's passing gate run (2026-12-31) recorded an empty sha for `sheet-spec.json`: its preflight confirmed
+`spec_sha_ok` but returned no `spec_sha256`. The record was corrected centrally from `gates/2-plan.json` (the spec is
+unchanged), with a `note` on that artifact. The run now re-reads a missing or malformed spec sha through a `sha256sum`
+relay, and stops as blocked if both reads fail, rather than recording ''.
+
 The thresholds are unchanged. S-s12-03 in `sheet-spec.json` still reads the uncapped rule. Editing the spec would
 re-queue every built unit (its sha is pinned), so the cap is owed to the next spec cut as an erratum.
 

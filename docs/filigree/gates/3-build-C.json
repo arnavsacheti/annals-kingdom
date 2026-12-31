@@ -3,7 +3,7 @@
   "date": "2026-12-31",
   "mode": "full",
   "forced_by": null,
-  "rounds": 1,
+  "rounds": 0,
   "criteria": [
     {
       "id": "G3.C1",
@@ -66,14 +66,12 @@
       "id": "G3.C6",
       "desc": "spec checks C",
       "measured": {
-        "ok": 4,
+        "ok": 5,
         "of": 5,
-        "failing": [
-          "C:C.phone_parity = portrait 390x664@3: V6 cover_wash parity_ref 2, phone count 0 (class threshold 6, coarse bound 6.5 <= zoom 8.69); landscape 844x340@3 passes; infra_error null"
-        ]
+        "failing": []
       },
       "threshold": "all ok",
-      "pass": false
+      "pass": true
     },
     {
       "id": "G3.C7",
@@ -210,15 +208,16 @@
   "artifacts": [
     {
       "path": "docs/filigree/sheet-spec.json",
-      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c"
+      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "note": "central correction 2026-12-31: the preflight confirmed spec_sha_ok true (equal to gates/2-plan.json) but returned no spec_sha256, so the run recorded an empty value; filled from gates/2-plan.json; sheet-spec.json unchanged"
     },
     {
       "path": "docs/filigree/shots/gate-C-2026-12-31/metrics.json",
-      "sha256": "d4e153835943d46e32197843c97faced3241cb806248aed1dd5ee6d1260de744"
+      "sha256": "7f52fc00e5eaeca91592a44a8c2f0d0ed5255f76f3e4f100b6e6aefcad06af95"
     },
     {
       "path": "docs/filigree/shots/gate-C-2026-12-31-phone/metrics.json",
-      "sha256": "cf89170f0a6a1d6ee9ba3609bcbd90ff4797d2431f40fb8bbc1ae49b9a1a0489"
+      "sha256": "88b772061917c8a8fa40172ea13b0eb9f4b2f1bb5bb435fad1c4023fd1bdcab0"
     }
   ],
   "rulings_used": {
@@ -245,9 +244,7 @@
     "R21": "default",
     "R22": "default"
   },
-  "gaps": [
-    "G3.C6 failed"
-  ],
+  "gaps": [],
   "slice": "C",
-  "pass": false
+  "pass": true
 }
