@@ -1182,7 +1182,7 @@ Agents never run git.
   its opening zoom and would drop 135 town buttons from the phone reach checks); `mobile_ref_stale` noted after
   Anchor 3c (mobile `ref_stale` already true since C2). Review: no blocker or major; one minor (Shengo's stored sea side) and two
   nits (old `#place=` links, plan-shas setView rows) raised as "Census follow-up · Shengo's sea and old place links (central)".
-- [ ] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
+- [x] **Anchor later · Summarch scale** — raised by anchor-build 2026-12-29: deferred.json probe summarch-coast tripped
   (rms > 5 atlas px after the Anchor 3 translation: 9.34 art→print, 9.25 print→art); Summarch scale: a uniform-scale
   term in its registration record. Owner answer 2026-12-30 (`summarch_placement` in `docs/anchor/owner-answers.json`,
   asked with `docs/anchor/evidence/summarch-scale/summarch-scales.jpg`): **"Nudge 5 px north, same size"**. No scale
@@ -1203,6 +1203,14 @@ Agents never run git.
   only the Summarch footprint and the AN32 data-unit byte leaves declared. The summarch-coast row stays tripped above
   5 by the river-side mismatch the AN7 override accepts: that is not a failure, this entry is checked under the owner
   answer, and the row is not raised again. **Prerequisites** Anchors 3c and 4; the central 2026-12-30 commit above.
+  Done 2026-12-31 (anchor-build wf_2202c3b7-e94, ALS-U1 passed on attempt 1): the record moves Summarch to dx 0,
+  dy −5, s 1; `anchor-register --check` and `--self-test` exit 0, write-vs-expected 0; summarch-coast 5.87 art→print
+  and 5.59 print→art, the chart centre 4.99 atlas px from the ring; `reg.consumer_spread` 0, `reg.halo_to_badge` 0,
+  `deeplink.poi_err_summarch` 0; Epēshu unchanged; mobile identity green with the 10 declared data byte leaves. Red
+  failed exactly its six targets; the rehearsal on the patched copy passed both accept files. Review: six lenses, no
+  findings. Central with it: A3-U1's `summarch.ringdot_to_plan_centre` bound becomes the ring-hold radius (≤ 5) under
+  overrides.AN7 so the registration review's re-score holds the owner placement; the rows regeneration also cleared
+  the `anchor-register --check` drift Anchor 3c's city-anchors.json left at the tip.
 - [ ] **Anchor 5 · Registration review** — `anchor-review` lane `registration` over Anchors 2, 3, 3c
   (and 4 in Window A): every accept file re-scored on a fresh capture (M1), five blind lenses, an
   opus judge. **Done when** mechanical gates green (accept files, compare drift 0, page errors 0 on

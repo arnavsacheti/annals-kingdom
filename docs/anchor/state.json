@@ -344,6 +344,44 @@
         "atlas_fn_sha": "unchanged",
         "cityCanvasSha": "unchanged"
       }
+    },
+    "ALS-U1": {
+      "status": "passed",
+      "item": "Anchor later · Summarch scale",
+      "date": "2026-12-31",
+      "attempts": 1,
+      "why": "",
+      "failing": [],
+      "captures": {
+        "anchor": "docs/anchor/captures/ALS-U1.anchor.json",
+        "anchor_before": "docs/anchor/captures/ALS-U1-before.anchor.json",
+        "mobile": "docs/anchor/captures/ALS-U1.json",
+        "mobile_before": "docs/anchor/captures/ALS-U1-before.json",
+        "anchor_sha256": "78df03c47de7afe24b536976b0143f4463a6357686c832be87d4b00c6d39b4e4",
+        "mobile_sha256": "c2a30c3bd71c066c8b74da53206a63e093f358de33d5aed1121c60d073f9fe39",
+        "tools_sha256": "09f5e03738ba3ec0e7e77fe9cd5d071b58478066817bab513e0222e762ee2d6d"
+      },
+      "files_sha": {
+        "docs/anchor/data/aliases.json": "dbbf26a212d26eaf39d1a87de0f513e6d7efe8fe578fad681d0f1f2a407c29b3",
+        "docs/anchor/data/exceptions.json": "308029eb8ee9e59f3d7839d69bb465184b545413048dbc3c2977799c468167b2",
+        "maps-site/data/city-anchors.json": "b6cc76c619238d3b0f418007fefb6da6d8b6845aceee458d24d344711cfd14ce",
+        "maps-site/data/city-registration.json": "8beb7da24326923ac10ba5f9ac44edacb05b37badee06cdf7827806dac6b0373",
+        "maps-site/data/factions.json": "d682560c2503132609077decd5c548611a2a6fa0896160d7657e91460021100a",
+        "maps-site/data/gazetteer.json": "15ff52d214d155a0f7e4220f76644d89da7839bd8db0666ad54932fbefc077f0",
+        "maps-site/data/maps_markers.json": "84a12251d66c0b7e000286f65dd55af0bf73a55d255c51faab9d2540f4c8eee3",
+        "maps-site/data/offline-manifest.json": "8e7c61368e3fb95b78c720ddfaf56415181cbaa89dde8013677ea914e0d0a271",
+        "maps-site/data/party-route.json": "9685d14c3ef6a6af0fd3b3ec3db6a05653fa5c28171720f16fbfaeccef3079c7",
+        "maps-site/data/party.json": "093fabbc0488d6b8c9078e9f9ae131e0092db34ce9c74ffcea42a3125b71efd9",
+        "maps-site/index.html": "012a6e4f072b1164e09205226535b22ceedf14c6285c2a72c4bf290ef55909c4"
+      },
+      "rulings_overrides": {
+        "AN11": "As stated, plus (central ruling 2026-12-30) the sea fill fades out past the registered chart box: its alpha is the product of an x ramp and a y ramp, each 1 across the chart box and 0 at the fill box's edge, so where the print fades (baseOpacity 0.12 from z8) the fill's box edge never shows; P16 scores it as fill.edge_step_deltaE76 <= 3 at z8.6 (the unfeathered prototype reads 8.31). The record is JSON.stringify(rows.record, null, 1) + newline of the central docs/anchor/measure/anchor-4-rows.json; tools/anchor-register.js derives no geometry.",
+        "AN7": "As stated, plus Summarch's registration record (owner answer summarch_placement of 2026-12-30, \"Nudge 5 px north, same size\", docs/anchor/owner-answers.json): the record holds the owner's ring-held fit at s 1, dx 0, dy -5 from the anchor (542, 50.01), instead of the ring-tie residual (dx +0.875, dy -0.133) Anchor 4 wrote; still no scale, no clip and no sea fill, and the Summarch literal, its twins and (545,80) stay where Anchor 3 put them (the record moves the chart, its wash, its POIs and every other placedAnchor reader, never the anchor). The ring-held fit is the coast best fit among the whole-pixel moves that keep the chart centre inside Summarch's printed double-ring glyph (radius 5 atlas px about the ring at 542, 50; the Epēshu rule of overrides.AN9). No scale fixes the coast probe on the ring: every s from 0.50 to 1.50 was swept, held and free (docs/anchor/evidence/summarch-scale/); held, no s brings it under 5 (the best reads 5.77 atlas px art to print, at s 0.75), and the free fits that do (1.01 at s 1) move the chart 13 to 19 atlas px north and 6 to 10 east, off its ring, because the print has no sea in Summarch's window and the probe compares the painted river, which crosses the city's south half, with the printed river (the solid black line) north and west of the ring. At s 1, dx 0, dy -5 the probe reads 5.87 art to print and 5.59 print to art (from 9.57 and 9.55), with the chart centre 4.99 atlas px and the art's building-mass centroid (the ring tie point, kept as provenance in docs/anchor/measure/anchor-4-rows.json decisions.Summarch) 4.95 atlas px from the ring centre. docs/anchor/data/register-rows.js reads s, dx and dy from the owner answer and refuses a placement whose chart centre or tie point leaves the disc; tools/anchor-register.js refuses a Summarch record that is not the owner answer or carries a scale, clip or sea fill. summarch-coast stays tripped above 5 by this accepted river-side mismatch, and \"Anchor later · Summarch scale\" is checked under this answer once its unit ALS-U1 (node tools/anchor-register.js --write) passes; the row is not raised again. Anchor 3's bound on summarch.ringdot_to_plan_centre (docs/anchor/accept/A3-U1.json, <= 1 for the Anchor 3 translation) becomes the ring-hold radius, <= 5, so the registration review's fresh re-score of A3-U1 holds the owner's placement (4.99); A3-U1.red.json is re-locked to the new accept sha, its targets unchanged."
+      },
+      "pins": {
+        "atlas_fn_sha": "unchanged",
+        "cityCanvasSha": "unchanged"
+      }
     }
   },
   "items": {
@@ -425,9 +463,21 @@
         "AN5": "As stated, except Ūmak-nūs-Ion: deleted, not kept off-dot (owner answer umak_nus_ion of 2026-12-27, \"Delete it\", docs/research/roads-and-census.owner.json: a duplicate on Iimak-nūs-Ion's lettering). Anchor 3c deletes both Ūmak-nūs-Ion records (its maps_markers.json marker and its city-anchors.json anchor, so its card and plan go with them; docs/roads/census.json removals); no docs/anchor/data/exceptions.json keep row is written for it, and the census group lists it as a removal, never as an exception. Iimak-nūs-Ion stays and keeps r010. Penthelon, Kolens and Sjefenhold stay kept off-dot with written reasons."
       },
       "seq": 7
+    },
+    "Anchor later · Summarch scale": {
+      "status": "passed",
+      "date": "2026-12-31",
+      "units": [
+        "ALS-U1"
+      ],
+      "rulings_overrides": {
+        "AN11": "As stated, plus (central ruling 2026-12-30) the sea fill fades out past the registered chart box: its alpha is the product of an x ramp and a y ramp, each 1 across the chart box and 0 at the fill box's edge, so where the print fades (baseOpacity 0.12 from z8) the fill's box edge never shows; P16 scores it as fill.edge_step_deltaE76 <= 3 at z8.6 (the unfeathered prototype reads 8.31). The record is JSON.stringify(rows.record, null, 1) + newline of the central docs/anchor/measure/anchor-4-rows.json; tools/anchor-register.js derives no geometry.",
+        "AN7": "As stated, plus Summarch's registration record (owner answer summarch_placement of 2026-12-30, \"Nudge 5 px north, same size\", docs/anchor/owner-answers.json): the record holds the owner's ring-held fit at s 1, dx 0, dy -5 from the anchor (542, 50.01), instead of the ring-tie residual (dx +0.875, dy -0.133) Anchor 4 wrote; still no scale, no clip and no sea fill, and the Summarch literal, its twins and (545,80) stay where Anchor 3 put them (the record moves the chart, its wash, its POIs and every other placedAnchor reader, never the anchor). The ring-held fit is the coast best fit among the whole-pixel moves that keep the chart centre inside Summarch's printed double-ring glyph (radius 5 atlas px about the ring at 542, 50; the Epēshu rule of overrides.AN9). No scale fixes the coast probe on the ring: every s from 0.50 to 1.50 was swept, held and free (docs/anchor/evidence/summarch-scale/); held, no s brings it under 5 (the best reads 5.77 atlas px art to print, at s 0.75), and the free fits that do (1.01 at s 1) move the chart 13 to 19 atlas px north and 6 to 10 east, off its ring, because the print has no sea in Summarch's window and the probe compares the painted river, which crosses the city's south half, with the printed river (the solid black line) north and west of the ring. At s 1, dx 0, dy -5 the probe reads 5.87 art to print and 5.59 print to art (from 9.57 and 9.55), with the chart centre 4.99 atlas px and the art's building-mass centroid (the ring tie point, kept as provenance in docs/anchor/measure/anchor-4-rows.json decisions.Summarch) 4.95 atlas px from the ring centre. docs/anchor/data/register-rows.js reads s, dx and dy from the owner answer and refuses a placement whose chart centre or tie point leaves the disc; tools/anchor-register.js refuses a Summarch record that is not the owner answer or carries a scale, clip or sea fill. summarch-coast stays tripped above 5 by this accepted river-side mismatch, and \"Anchor later · Summarch scale\" is checked under this answer once its unit ALS-U1 (node tools/anchor-register.js --write) passes; the row is not raised again. Anchor 3's bound on summarch.ringdot_to_plan_centre (docs/anchor/accept/A3-U1.json, <= 1 for the Anchor 3 translation) becomes the ring-hold radius, <= 5, so the registration review's fresh re-score of A3-U1 holds the owner's placement (4.99); A3-U1.red.json is re-locked to the new accept sha, its targets unchanged."
+      },
+      "seq": 8
     }
   },
-  "seq": 7,
+  "seq": 8,
   "anchor4_window": "A",
   "mobile_ref_stale": {
     "after": "Anchor 3c",
