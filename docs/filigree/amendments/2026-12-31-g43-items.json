@@ -1,0 +1,148 @@
+{
+ "about": "Owed density-bible amendment for erratum E8 (docs/filigree/preview/fix/plan.md section 6; owner answer valley_density_scoring, 2026-12-31): a valley view's feature targets are the six per land hex of the hexes centred in its frame, counted on a page that shows them whole, not the fixed numbers set on the 4x4 hexes round Aldorūs. Region targets and every number are unchanged. A record only, not yet applied. The flank-tops record (2026-12-29-flank-tops-items.json) is also unapplied: the replace ops of G01-G03 do not overlap its ops, but both re-date line 3, so whichever applies second needs G00 / T00 re-pointed at the date then in the files. ops apply in order; md/json replace ops need exactly one hit of old at application time; {{DATE}} is args.date.",
+ "base": {
+  "md": "5a796cfd78db20b1151684ae1345c2ac417e54296710504210e6ca9ace2ae515",
+  "json": "e3299f78fbd21ac8e262fa5590d81546e377192ec9f6b3dfdbcbd6b229aeddd6"
+ },
+ "json_format": "JSON.stringify(obj, null, 1), no trailing newline",
+ "items": [
+  {
+   "id": "G00",
+   "source": "filigree-1 RULE (stamp the date into every artifact)",
+   "kind": "bookkeeping",
+   "target_file": "docs/filigree/density-bible.md + density-bible.json",
+   "target_anchor": "md line 3 \"Date: 2026-12-28.\"; json /date",
+   "change": "re-stamp the run date",
+   "new_text": "Date: {{DATE}}.",
+   "ops": [
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "Date: 2026-12-28. Job 1",
+     "new": "Date: {{DATE}}. Job 1"
+    },
+    {
+     "file": "json",
+     "op": "set",
+     "path": [
+      "date"
+     ],
+     "expect": "2026-12-28",
+     "value": "{{DATE}}"
+    }
+   ]
+  },
+  {
+   "id": "G01",
+   "source": "docs/filigree/preview/fix/plan.md §6 erratum E8 (G4.3, Q3); owner-answers.json valley_density_scoring (2026-12-31 \"Count the hexes in frame\"); .claude/workflows/filigree-4-review.js winTargets / g43",
+   "kind": "bible",
+   "target_file": "docs/filigree/density-bible.md + density-bible.json",
+   "target_anchor": "B-49 (md l.536, json rules[id=B-49].text): the valley view definition and the \"Valley targets are ...\" sentence",
+   "change": "a valley view is the hexes centred in its frame, scored against six per land hex of their ground classes; the 4 x 4 Aldorūs numbers become a worked example",
+   "new_text": "a valley view is the hexes whose centres lie in its frame, counted on a page that shows those hexes whole. Valley targets are not fixed per-view numbers: each valley view's target for a class is the number of hexes, among those whose centres lie in its frame, whose ground class names that class in its six (ground_classes.<id>.six: six per land hex; an exempt hex adds nothing), and the view's count of that class over those hexes, on a page that shows them whole, is at least that number (owner answer valley_density_scoring, 2026-12-31). targets.per_view.valley is a worked example, the six per land hex summed over the 4 x 4 hexes around the river town in band M (cells cx 44-47, cy 46-49); no view is scored on it.",
+   "ops": [
+    {
+     "file": "json",
+     "op": "replace",
+     "path": [
+      "rules",
+      {
+       "id": "B-49"
+      },
+      "text"
+     ],
+     "old": "a valley view is a 4 x 4 hex window (128 x 128 atlas px).",
+     "new": "a valley view is the hexes whose centres lie in its frame, counted on a page that shows those hexes whole."
+    },
+    {
+     "file": "json",
+     "op": "replace",
+     "path": [
+      "rules",
+      {
+       "id": "B-49"
+      },
+      "text"
+     ],
+     "old": "Valley targets are the six per land hex, counted on the 4 x 4 view around the river town in band M (cells cx 44-47, cy 46-49).",
+     "new": "Valley targets are not fixed per-view numbers: each valley view's target for a class is the number of hexes, among those whose centres lie in its frame, whose ground class names that class in its six (ground_classes.<id>.six: six per land hex; an exempt hex adds nothing), and the view's count of that class over those hexes, on a page that shows them whole, is at least that number (owner answer valley_density_scoring, 2026-12-31). targets.per_view.valley is a worked example, the six per land hex summed over the 4 x 4 hexes around the river town in band M (cells cx 44-47, cy 46-49); no view is scored on it."
+    },
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "| Targets: a region view is one sheet-one coast band (about 180 x 288 atlas px, about 50 hexes); a valley view is a 4 x 4 hex window (128 x 128 atlas px).",
+     "new": "| Targets: a region view is one sheet-one coast band (about 180 x 288 atlas px, about 50 hexes); a valley view is the hexes whose centres lie in its frame, counted on a page that shows those hexes whole."
+    },
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "Valley targets are the six per land hex, counted on the 4 x 4 view around the river town in band M (cells cx 44-47, cy 46-49).",
+     "new": "Valley targets are not fixed per-view numbers: each valley view's target for a class is the number of hexes, among those whose centres lie in its frame, whose ground class names that class in its six (ground_classes.<id>.six: six per land hex; an exempt hex adds nothing), and the view's count of that class over those hexes, on a page that shows them whole, is at least that number (owner answer valley_density_scoring, 2026-12-31). targets.per_view.valley is a worked example, the six per land hex summed over the 4 x 4 hexes around the river town in band M (cells cx 44-47, cy 46-49); no view is scored on it."
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "source": "docs/filigree/preview/fix/plan.md §6 erratum E8 (G4.3, Q3); owner-answers.json valley_density_scoring (2026-12-31 \"Count the hexes in frame\"); .claude/workflows/filigree-4-review.js winTargets / g43",
+   "kind": "mirror",
+   "target_file": "docs/filigree/density-bible.md",
+   "target_anchor": "## Targets intro paragraph (md l.301) and the table header (md l.303)",
+   "change": "the intro states the frame rule; the valley column is labelled a worked example, its numbers kept",
+   "new_text": "a valley view is the hexes whose centres lie in its frame, counted on a page that shows those hexes whole. Valley targets are not fixed per-view numbers: each valley view's target for a class is the number of hexes, among those whose centres lie in its frame, whose ground class names that class in its six (ground_classes.<id>.six: six per land hex; an exempt hex adds nothing), and the view's count of that class over those hexes, on a page that shows them whole, is at least that number (owner answer valley_density_scoring, 2026-12-31). targets.per_view.valley is a worked example, the six per land hex summed over the 4 x 4 hexes around the river town in band M (cells cx 44-47, cy 46-49); no view is scored on it.",
+   "ops": [
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "Targets (B-49): a region view is one sheet-one coast band (about 180 x 288 atlas px, about 50 hexes); a valley view is a 4 x 4 hex window (128 x 128 atlas px).",
+     "new": "Targets (B-49): a region view is one sheet-one coast band (about 180 x 288 atlas px, about 50 hexes); a valley view is the hexes whose centres lie in its frame, counted on a page that shows those hexes whole."
+    },
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "Valley targets are the six per land hex, counted on the 4 x 4 view around the river town in band M.\n\n| class",
+     "new": "Valley targets are not fixed per-view numbers: each valley view's target for a class is the number of hexes, among those whose centres lie in its frame, whose ground class names that class in its six (ground_classes.<id>.six: six per land hex; an exempt hex adds nothing), and the view's count of that class over those hexes, on a page that shows them whole, is at least that number (owner answer valley_density_scoring, 2026-12-31). targets.per_view.valley is a worked example, the six per land hex summed over the 4 x 4 hexes around the river town in band M (cells cx 44-47, cy 46-49); no view is scored on it.\n\n| class"
+    },
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "| valley view (4 x 4 around the river town) |",
+     "new": "| valley worked example, not a per-view target (4 x 4 around the river town) |"
+    }
+   ]
+  },
+  {
+   "id": "G03",
+   "source": "docs/filigree/preview/fix/plan.md §6 erratum E8 (G4.3, Q3); owner-answers.json valley_density_scoring (2026-12-31 \"Count the hexes in frame\"); .claude/workflows/filigree-4-review.js winTargets / g43",
+   "kind": "mirror",
+   "target_file": "docs/filigree/density-bible.md",
+   "target_anchor": "## Targets Basis paragraph (md l.320), the \"Valley: the 4 x 4 view around Aldorūs\" sentences",
+   "change": "the Aldorūs window is named as the worked example",
+   "new_text": "Valley, worked example only:",
+   "ops": [
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "Valley: the 4 x 4 view around Aldorūs (cells",
+     "new": "Valley, worked example only (a view is counted on the hexes centred in its own frame, B-49): the 4 x 4 view around Aldorūs (cells"
+    }
+   ]
+  },
+  {
+   "id": "G04",
+   "source": "precedent: the Amended bullets under ## Provenance",
+   "kind": "bookkeeping",
+   "target_file": "docs/filigree/density-bible.md",
+   "target_anchor": "## Provenance, a new bullet before \"- Amended 2026-12-28 (central amendment run\" (not at the heading, which the flank-tops T05 anchors on)",
+   "change": "record the amendment",
+   "new_text": "- Amended {{DATE}} (valley density scoring, fix plan erratum E8; owner answer valley_density_scoring of 2026-12-31, \"Count the hexes in frame\"; no re-integration, no new research and no probe change): B-49 and ## Targets score a valley view on the hexes whose centres lie in its frame, on a page that shows them whole, against six per land hex of their ground classes; the 4 x 4 numbers round Aldorūs (targets.per_view.valley, unchanged) are now a worked example. Region targets, every other rule, class, id, cite and number, every ground test, six and governing rule are unchanged, so no blank-hex answer changes.",
+   "ops": [
+    {
+     "file": "md",
+     "op": "replace",
+     "old": "- Amended 2026-12-28 (central amendment run",
+     "new": "- Amended {{DATE}} (valley density scoring, fix plan erratum E8; owner answer valley_density_scoring of 2026-12-31, \"Count the hexes in frame\"; no re-integration, no new research and no probe change): B-49 and ## Targets score a valley view on the hexes whose centres lie in its frame, on a page that shows them whole, against six per land hex of their ground classes; the 4 x 4 numbers round Aldorūs (targets.per_view.valley, unchanged) are now a worked example. Region targets, every other rule, class, id, cite and number, every ground test, six and governing rule are unchanged, so no blank-hex answer changes.\n- Amended 2026-12-28 (central amendment run"
+    }
+   ]
+  }
+ ]
+}
