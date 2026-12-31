@@ -1531,6 +1531,17 @@ Agents never run git.
     `anchor-drift --staged` exits 0, and the mobile keys it moves are declared before the build.
   - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`, and anchor-drift --hold holds the anchor
     track while it is started and unchecked). Plan it as one anchor unit with an accept file, written centrally.
+- [ ] **Atlas · Tile seams at fractional zoom (central, after the table map)** — found 2026-12-31. On the
+  default overview (desktop 1280x800 at dpr 1, zoom 2.4, tile container scaled 1.3195), a 1-px light line runs
+  where tile columns 2/2/* and 2/3/* meet. Screen column x=1013 averages 224 luminance against 162 on either side
+  (y 400-720). The tiles' own edge columns are not bright (about 179), so this is Leaflet's sub-pixel gap at
+  fractional zoom, not baked into the tiles. The pixel7 letterbox seam in the A-U10 carry may share the cause.
+  - Do: overlap each tile by 1 CSS px (the standard `_initTile` size + 1 fix, or equivalent CSS on the atlas tile
+    layer only), with no change to tile URLs, bounds or `contentBounds`.
+  - Done when: at the default view and at z2.4, z3.4 and z4.2 on desktop dpr 1 and 2 and on 390x664@3, no
+    screen column or row at a tile boundary differs from both neighbours by more than 12 luminance. Zero console
+    errors. The mobile keys it moves are declared and re-pinned by the mobile track's own rule.
+  - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`); no mobile or anchor build live.
 - [ ] **Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)**
   — after the table map (owner answer 5): Tamaron, Sokundo and Kanae onto their printed rings at the
   measured convention, with deferred twins, gazetteer and manifest; in the same one re-cut, the traced roads
