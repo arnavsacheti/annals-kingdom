@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-31",
+  "note": "Probe views for the must-class rule (G4.10; Filigree 3's G3.D10 central re-score): a must class of a sheet that no gate view of that sheet draws passes when a probe of that sheet listing it in 'for' draws it; 'exempt' names (sheet, class) pairs no frame of that sheet can hold, with the data reason. Read by tools/filigree-capture.js as a views file (id, sheet, x, y, zoom, mask).",
+  "views": [
+    {
+      "id": "PV1",
+      "sheet": "valley",
+      "x": 1649.06,
+      "y": 1604.06,
+      "zoom": 7,
+      "mask": "",
+      "for": [
+        "principal_peak"
+      ],
+      "why": "Aura-Hōth summit (filigree-labels.json principal_peak)"
+    },
+    {
+      "id": "PV2",
+      "sheet": "valley",
+      "x": 1438.44,
+      "y": 1461.44,
+      "zoom": 7,
+      "mask": "",
+      "for": [
+        "caravan_halt"
+      ],
+      "why": "H3, the Rāpornuth ford (filigree-halts.json)"
+    },
+    {
+      "id": "PV3",
+      "sheet": "valley",
+      "x": 1507.25,
+      "y": 1691.75,
+      "zoom": 7,
+      "mask": "",
+      "for": [
+        "river_fork"
+      ],
+      "why": "the R3/R3e/R3n fork (rivers.json forks)"
+    },
+    {
+      "id": "PV4",
+      "sheet": "valley",
+      "x": 1236.1,
+      "y": 1415,
+      "zoom": 7,
+      "mask": "",
+      "for": [
+        "city_tone",
+        "fog_wash"
+      ],
+      "why": "Epēshu's painted footprint at the valley band"
+    },
+    {
+      "id": "PC1",
+      "sheet": "city",
+      "x": 1224,
+      "y": 1440,
+      "zoom": 8.69,
+      "mask": "",
+      "for": [
+        "river_line"
+      ],
+      "why": "R1 at the H2 ford beside Epēshu's footprint, on the city sheet"
+    }
+  ],
+  "exempt": {
+    "city": {
+      "principal_peak": "The city sheet exists only where a view meets a painted footprint inside FIL_WIN [1060,1240,1860,2040]: Epēshu alone (Summarch lies outside). The nearest principal peak, Rhoshkhon (1460.52,1709.27), is 263 atlas px south of Epēshu's footprint; a frame meeting the footprint at z >= 7.49 reaches at most 117 atlas px past it on a 2560 px side.",
+      "river_fork": "The nearest river fork (1373.75,1699.25) is 253 atlas px south of Epēshu's footprint, beyond any city-sheet frame (as for principal_peak)."
+    }
+  }
+}

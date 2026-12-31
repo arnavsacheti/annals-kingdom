@@ -494,6 +494,14 @@ Job 4's G4.10 scores the same literal rule and needs the same reading before Job
 The thresholds are unchanged. S-s12-03 in `sheet-spec.json` still reads the uncapped rule. Editing the spec would
 re-queue every built unit (its sha is pinned), so the cap, U30's V3 halt element and the G3.D10/G4.10 must reading are owed to the next spec cut as errata.
 
+Job 4 scores that reading in code (2026-12-31, "Mobile · Filigree 4 phone gate and bytes"): its capture adds a probe run over
+`gates/probes.json` (the slice D probe views, each naming the must classes it stands for, plus the city sheet's two data exemptions),
+and G4.10 passes a must class on a gate view of its sheet, else a probe of that sheet, else an exemption. G4.11 scores both phone
+pages (390x664 and 844x340, touch): 0 overlaps, no horizontal scroll, gap ≥ `/spacing/<profile>/min_gap_px`, every name ≥ 12 px,
+0 wrong taps, chrome cover ≤ 12%. G4.12 scores bytes: 0 filigree requests with the toggle off, and the largest single asset over
+the views' first loads ≤ `/perf/bytes/single_asset_without_lowres_max`. The capture tool's phone gap and overlaps now count
+labels, not lines: a peak's name and its height figure are one `.fil-lb` box (before, every stacked pair read as a 0 px gap).
+
 **Job 4 · angry-sparse gate** (`gates/4-review-c<k>.json`). Sparse is the same view with the toggle off.
 
 | id | criterion |

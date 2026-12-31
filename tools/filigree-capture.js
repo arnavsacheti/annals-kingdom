@@ -163,14 +163,15 @@ function pageLib(cfg) {
   fc.setView = (x, y, z) => { const M = window.ATLAS.map; if (M.getMaxZoom() < z) M.setMaxZoom(z); M.setView(M.unproject([x, y], cfg.nz), z, {animate: false}) }
   fc.filPanes = () => [...document.querySelectorAll('.leaflet-pane')].filter(p => /^pFil/.test(fc.paneOf(p) || ''))
   const inView = r => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight
-  fc.labelEls = () => {   // every drawn filigree name: an element in a pFil pane carrying its own text, seen (opacity > 0.5) and in view
-    const out = []
+  fc.labelEls = grouped => {   // every drawn filigree name: an element in a pFil pane carrying its own text, seen (opacity > 0.5) and in view
+    const out = [], lbs = [...document.querySelectorAll('.fil-lb')]
     for (const pane of fc.filPanes()) for (const el of pane.querySelectorAll('*')) {
       const own = el.tagName.toLowerCase() === 'text' || [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
       if (!own || !shown(el) || fc.opacity(el) <= 0.5) continue
       const r = el.getBoundingClientRect(); if (!inView(r)) continue
       const cs = getComputedStyle(el)
       out.push({text: el.textContent.replace(/\s+/g, ' ').trim(), l: r.left, t: r.top, r: r.right, b: r.bottom, fs: parseFloat(cs.fontSize), italic: cs.fontStyle === 'italic' || cs.fontStyle.startsWith('oblique'), pane: fc.paneOf(el)})
+      if (grouped) { const lb = el.closest('.fil-lb'); out[out.length - 1].g = lb ? 'lb' + lbs.indexOf(lb) : 'el' + out.length }   // the lines of one name (a peak and its height) are one label
     }
     return out
   }
@@ -558,10 +559,12 @@ async function fogRead(P) {
 // phone (S-s12-09, S-s12-16): overlaps, gap, type sizes, scroll, chrome, nodes
 async function phoneRead(P) {
   return P.page.evaluate(() => {
-    const fc = window.__fc, L = fc.labelEls()
+    const fc = window.__fc, L = fc.labelEls(true), G = {}
+    for (const l of L) { const g = G[l.g]; if (!g) G[l.g] = {l: l.l, t: l.t, r: l.r, b: l.b}; else { g.l = Math.min(g.l, l.l); g.t = Math.min(g.t, l.t); g.r = Math.max(g.r, l.r); g.b = Math.max(g.b, l.b) } }
+    const B = Object.values(G)   // gap and overlaps are between labels, never between the lines of one label
     let overlaps = 0, gap = null
-    for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-      const a = L[i], b = L[j], dx = Math.max(0, Math.max(a.l, b.l) - Math.min(a.r, b.r)), dy = Math.max(0, Math.max(a.t, b.t) - Math.min(a.b, b.b))
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], b = B[j], dx = Math.max(0, Math.max(a.l, b.l) - Math.min(a.r, b.r)), dy = Math.max(0, Math.max(a.t, b.t) - Math.min(a.b, b.b))
       const ix = Math.min(a.r, b.r) - Math.max(a.l, b.l), iy = Math.min(a.b, b.b) - Math.max(a.t, b.t)
       if (ix > 0.5 && iy > 0.5) overlaps++
       const d = Math.hypot(dx, dy); if (gap == null || d < gap) gap = d
@@ -656,7 +659,8 @@ async function main() {
               const f = P.fin.slice()
               netViews[v.id] = netViews[v.id] || {}
               netViews[v.id][mode] = {bytes: f.reduce((s, r) => s + r.bytes, 0), requests: f.length}
-              if (v === views[0] && !firstAsset) { const big = f.slice().sort((a, b) => b.bytes - a.bytes)[0]; firstAsset = big ? {bytes: big.bytes, path: new URL(big.url).pathname} : {bytes: 0, path: null} }
+              const big = f.slice().sort((a, b) => b.bytes - a.bytes)[0]   // the largest single asset over every view's first load
+              if (!firstAsset || (big && big.bytes > firstAsset.bytes)) firstAsset = big ? {bytes: big.bytes, path: new URL(big.url).pathname} : {bytes: 0, path: null}
             }
           }
           const discs = await maskDiscs(P, v, o)

@@ -173,7 +173,7 @@ const LENSES = [
     lens: `Determinism. Never run a generator in ${REPO}: copy the repo once into a fresh temp dir (D=$(mktemp -d); tar -C ${REPO} --exclude=./.git -cf - . | tar -C $D -xf -), then run every command in the spec's generators list twice inside $D (cwd $D; any ${REPO} prefix in a command rewritten to $D) and compare the sha256sum of its outputs in $D between the two runs. A cmd evidence for a generator must itself make that temp copy first, so a verifier re-running it never writes into the repo. grep -nE '${CLOCK_GREP}' over the FILIGREE block of maps-site/index.html (between /* FILIGREE */ and /* /FILIGREE */) must find nothing. Fog is seeded (metrics.json fog.same_day_equal and fog.diff_day_differs). ANNALS.stats() must be identical across two sim loads of /?v=<int>#s=epeshu (sandbox recipe: ${DOCS}/README.md §8 (f)).`,
     reads: 'the spec\'s generators list; maps-site/index.html (FILIGREE block); index.html', rulings: ['R9', 'R13']},
   {id: 'F08', role: 'audit', check: 'Accessibility and phone ("cramped")',
-    lens: 'Accessibility and phone. At 390x844: metrics.json phone.min_label_gap_px >= the spec\'s spacing minimum, phone.overlaps = 0, phone.hscroll false; 44 px touch targets; a sane focus order; prefers-reduced-motion honoured; night mode keeps the day pixels (compare the -day- and -night- shots of the same view).',
+    lens: 'Accessibility and phone. At 390x664 (metrics.json phone) and 844x340 (the landscape capture, land/metrics.json phone): min_label_gap_px >= the spec\'s spacing minimum, overlaps = 0, hscroll false, names >= 12 px, 0 wrong taps, chrome cover <= 12% (scored in code as G4.11; report what the numbers miss); 44 px touch targets; a sane focus order; prefers-reduced-motion honoured; night mode keeps the day pixels (compare the -day- and -night- shots of the same view).',
     reads: 'the spec\'s spacing and appear sections', rulings: ['R2', 'R6']},
   {id: 'F09', role: 'audit', check: 'Performance',
     lens: 'Performance. metrics.json loaf.p95_ms (Long Animation Frames on the scripted zoom sweep) against the spec\'s perf caps; label counts per view against the label caps.',
@@ -214,6 +214,7 @@ const PRE = obj({
   missing: SA})
 const CAPT = obj({metrics_path: S, shots_dir: S, metrics_sha256: S, shield_near_river_town: {type: ['number', 'null']}, infra_error: S})
 const NB = {type: ['boolean', 'null']}, NN = {type: ['number', 'null']}, NI = {type: ['integer', 'null']}
+const PHONE_M = obj({min_label_gap_px: NN, overlaps: NN, hscroll: NB, min_name_px: NN, min_italic_px: NN, wrong_taps: NN, chrome_cover: NN, viewport: obj({w: NN, h: NN, dpr: NN})})
 const MET = obj({   // exactly what METRICS_JS prints, plus the file's sha256
   sha256: S, digest: S,
   views: {type: 'object', additionalProperties: obj({dense: obj({named: I, heights: N, counts: NMAP}), sparse: obj({named: I, heights: N})})},
@@ -221,7 +222,10 @@ const MET = obj({   // exactly what METRICS_JS prints, plus the file's sha256
   names_dense: {type: 'object', additionalProperties: SA}, names_sparse: {type: 'object', additionalProperties: SA},
   stack: obj({node_identity_kept: NB, reload: NB, roundtrip_equal: NB, moveend_keeps_params: NB}),
   tiles_refetched: NN, appear_violations: NI, below_minzoom_visible: NI, loaf_p95_ms: NN,
-  phone: obj({min_label_gap_px: NN, overlaps: NN, hscroll: NB}),
+  phone: PHONE_M, phone_land: PHONE_M,
+  net: obj({toggle_off_requests: NN, max_asset_bytes: NN, max_asset_path: S}),
+  probes: {type: 'object', additionalProperties: obj({sheet: S, for: SA, counts: NMAP, captured: B})},
+  probe_exempt: {type: 'object', additionalProperties: {type: 'object', additionalProperties: S}},
   city: obj({pins_at_rest: NN, block_labels: NN}),
   console_errors: SA, infra_error: S})
 const FIND = obj({lens: S, findings: {type: 'array', items: obj({
@@ -267,14 +271,16 @@ const shotPath = ref => {   // tolerant of any separator after the image name; '
 // Gate measurements come from a fixed script over metrics.json, never from an agent's own summary; the digest catches a mistranscribed return.
 function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(canon).sort((a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0 }) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v }
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
-const MET_KEYS = ['views', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'city', 'console_errors', 'infra_error']
+const MET_KEYS = ['views', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'phone_land', 'net', 'probes', 'probe_exempt', 'city', 'console_errors', 'infra_error']
 const metDigest = m => fnv(JSON.stringify(canon(Object.fromEntries(MET_KEYS.map(k => [k, m[k]])))))
 const METRICS_JS = `const canon = (${canon})
 const fnv = (${fnv})
-let s = ''
-process.stdin.setEncoding('utf8')
-process.stdin.on('data', d => { s += d }).on('end', () => {
-  const m = JSON.parse(s), o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, L = x => Array.isArray(x) ? x : null
+const fs = require('fs')
+const rj = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e) { return null } }
+{
+  const P = process.argv.slice(2), F = P.map(rj), unread = P.filter((p, i) => !F[i])
+  const o = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}, L = x => Array.isArray(x) ? x : null
+  const m = o(F[0]), land = o(F[1]), pm = o(F[2]), pd = o(F[3])
   const n = x => typeof x === 'number' && isFinite(x) ? x : null, b = x => typeof x === 'boolean' ? x : null
   const nm = x => { const r = {}; for (const [k, v] of Object.entries(o(x))) if (n(v) !== null) r[k] = v; return r }
   const txt = ls => ls.map(l => String(o(l).text == null ? '' : o(l).text)).filter(Boolean)
@@ -285,17 +291,24 @@ process.stdin.on('data', d => { s += d }).on('end', () => {
     names_dense[v] = txt(dl); names_sparse[v] = txt(sl)
   }
   for (const [f, x] of Object.entries(o(m.cells))) cells[f] = {dense: nm(o(x).dense)}
-  const tl = Object.values(o(m.tiles)), ap = o(m.appear), st = o(m.stack), ph = o(m.phone), ct = o(m.city)
+  const tl = Object.values(o(m.tiles)), ap = o(m.appear), st = o(m.stack), ph = o(m.phone), ct = o(m.city), nt = o(m.net)
+  const phoneOf = (x, vp) => { const p = o(x), v = o(vp); return {min_label_gap_px: n(p.min_label_gap_px), overlaps: n(p.overlaps), hscroll: b(p.hscroll), min_name_px: n(p.min_name_px), min_italic_px: n(p.min_italic_px), wrong_taps: n(p.wrong_taps), chrome_cover: n(p.chrome_cover), viewport: {w: n(v.w), h: n(v.h), dpr: n(v.dpr)}} }
+  const probes = {}, probe_exempt = {}
+  for (const q0 of L(pd.views) || []) { const q = o(q0), id = String(q.id || ''); if (!id) continue; const d = o(o(pm.views)[id]).dense; probes[id] = {sheet: String(q.sheet || ''), for: (L(q.for) || []).map(String), counts: nm(o(d).counts), captured: !!(d && typeof d === 'object')} }
+  for (const [sh, x] of Object.entries(o(pd.exempt))) { probe_exempt[sh] = {}; for (const [c, w] of Object.entries(o(x))) probe_exempt[sh][c] = String(w) }
   const out = {views, cells, names_dense, names_sparse,
     stack: {node_identity_kept: b(st.node_identity_kept), reload: b(st.reload), roundtrip_equal: b(st.roundtrip_equal), moveend_keeps_params: b(st.moveend_keeps_params)},
     tiles_refetched: tl.length && tl.every(x => n(o(x).base_requests) !== null) ? tl.reduce((t, x) => t + o(x).base_requests, 0) : null,
     appear_violations: L(ap.violations) ? ap.violations.length : null, below_minzoom_visible: L(ap.below_minzoom_visible) ? ap.below_minzoom_visible.length : null,
-    loaf_p95_ms: n(o(m.loaf).p95_ms), phone: {min_label_gap_px: n(ph.min_label_gap_px), overlaps: n(ph.overlaps), hscroll: b(ph.hscroll)},
+    loaf_p95_ms: n(o(m.loaf).p95_ms), phone: phoneOf(ph, m.phone_viewport), phone_land: phoneOf(land.phone, land.phone_viewport),
+    net: {toggle_off_requests: n(nt.toggle_off_requests), max_asset_bytes: n(nt.max_asset_bytes), max_asset_path: nt.max_asset_path == null ? '' : String(nt.max_asset_path)},
+    probes, probe_exempt,
     city: {pins_at_rest: n(ct.pins_at_rest), block_labels: n(ct.block_labels)},
-    console_errors: (L(m.console_errors) || []).map(String), infra_error: m.infra_error == null ? '' : String(m.infra_error)}
+    console_errors: [m, land, pm].flatMap(x => (L(x.console_errors) || []).map(String)),
+    infra_error: unread.length ? 'unreadable: ' + unread.join(', ') : [m, land, pm].map(x => x.infra_error == null ? '' : String(x.infra_error)).find(Boolean) || ''}
   out.digest = fnv(JSON.stringify(canon(out)))
   process.stdout.write(JSON.stringify(out) + '\\n')
-})
+}
 `
 
 // ---- Preflight ----
@@ -367,16 +380,19 @@ const died = label => done({reason: 'agent died: ' + label, rounds, cycle: CYCLE
 
 // ---- Capture ----
 phase('Capture')
-const capt = await crit(P(`You own the browser for this review; you are its only capture step. Run the committed harness ONCE, from ${REPO}:
-node tools/filigree-capture.js --views '${OUTABS}/gates/views.json' --cells '${OUTABS}/gates/hexes.json' --modes dense,sparse --themes day,night --dpr 1,2 --metrics labels,counts,tiles,stack,appear,loaf,phone,city,edges,fog --port ${PORT} --out '${CAPDIR}/'
-- Sandbox: when unpkg/cdnjs are unreachable, prepare a CDN dir the way ${DOCS}/README.md §8 (f) describes (npm pack leaflet@1.9.4 three@0.128.0 into a mktemp -d dir, extracted) and add --cdn-dir <that dir>. Never run playwright install. If port ${PORT} is not 8544, a server must already be listening there (server.js listens on 8544 only).
+const capt = await crit(P(`You own the browser for this review; you are its only capture step. Run the committed harness three times, one after the other, from ${REPO}:
+1. node tools/filigree-capture.js --views '${OUTABS}/gates/views.json' --cells '${OUTABS}/gates/hexes.json' --modes dense,sparse --themes day,night --dpr 1,2 --phone 390x664@3 --metrics labels,counts,tiles,stack,appear,loaf,phone,city,edges,fog,net --port ${PORT} --out '${CAPDIR}/'
+2. node tools/filigree-capture.js --views '${OUTABS}/gates/views.json' --cells '${OUTABS}/gates/hexes.json' --modes dense --phone 844x340@3 --metrics labels,phone --port ${PORT} --out '${CAPDIR}/land/'
+3. node tools/filigree-capture.js --views '${OUTABS}/gates/probes.json' --modes dense --metrics counts --port ${PORT} --out '${CAPDIR}/probes/'
+- The tool starts and stops its own server on a free port (--port only seeds the search; a busy port is never reused): never start or stop a server yourself, and never use port 8544.
+- Sandbox: when unpkg/cdnjs are unreachable, prepare a CDN dir the way ${DOCS}/README.md §8 (f) describes (npm pack leaflet@1.9.4 three@0.128.0 into a mktemp -d dir, extracted) and add --cdn-dir <that dir>. Never run playwright install. 
 - The views file lists every view (V1, the country sheet, through V7); capture them all, V1 included: never pass or keep a subset.
-- The harness writes ${CAPDIR}/metrics.json and the images <view>-<mode>-<theme>-dpr<k>.jpg. The images belong in ${CAPDIR}/shots/ (git-ignored bulk, at most 300 KB each): if the harness wrote them straight into ${CAPDIR}/, move them into ${CAPDIR}/shots/ without renaming them. Do not edit the harness or any other repo file.
+- Run 1 writes ${CAPDIR}/metrics.json, runs 2 and 3 write ${CAPDIR}/land/metrics.json and ${CAPDIR}/probes/metrics.json; leave each metrics.json where it was written. Every image belongs under ${CAPDIR}/shots/ (git-ignored bulk, at most 300 KB each): move run 1's images (<view>-<mode>-<theme>-dpr<k>.jpg and the phone shots) into ${CAPDIR}/shots/, run 2's into ${CAPDIR}/shots/land/ and run 3's into ${CAPDIR}/shots/probes/, without renaming them. Do not edit the harness or any other repo file.
 - Blind copies: for each of these [view, dense name, sparse name] triples ${J(VIEWS_OPEN.map((v, vi) => [v, ...BLIND_TOK(vi)]))}, copy ${CAPDIR}/shots/<view>-dense-day-dpr1.jpg to ${CAPDIR}/shots/blind/<view>-<dense name>.jpg and ${CAPDIR}/shots/<view>-sparse-day-dpr1.jpg to ${CAPDIR}/shots/blind/<view>-<sparse name>.jpg.
 Do not summarise metrics.json; a separate reader extracts the measurements. Return only:
 - metrics_path (absolute), shots_dir (absolute; ${CAPDIR}/shots), metrics_sha256 (sha256sum of metrics.json, '' when it was not written);
 - shield_near_river_town = ${String(pre.shield_class || '').trim() ? `the number of features of class "${String(pre.shield_class).trim()}" drawn on view V1 (dense, filigree=1) within 48 atlas px of the river town ${J(pre.river_town || {})}: take it from the V1 dense labels in metrics.json when that class is listed there; otherwise open V1 exactly as the harness does (its views.json entry, filigree=1) in a throwaway Playwright script run from a temp dir and read ATLAS.filigree.count([x-48, y-48, x+48, y+48])["${String(pre.shield_class).trim()}"] (0 when absent); null only when it cannot be measured` : 'null (the bible names no shield class)'};
-- infra_error = the setup failure (harness missing, non-zero exit, browser or CDN failure), '' when there is none. Map defects never set infra_error.
+- infra_error = the setup failure of any of the three runs (harness missing, non-zero exit, browser or CDN failure), '' when there is none. Map defects never set infra_error.
 On an infra error fill every other key with '' (shield_near_river_town null).`),
   {label: 'capture', phase: 'Capture', schema: CAPT, ...M('audit')})
 if (!capt) return died('capture')
@@ -384,7 +400,7 @@ const infra = e => done({pass: false, reason: 'infra', cycle: CYCLE, polish_note
 if (String(capt.infra_error ?? '').trim()) return infra(capt.infra_error)
 const SHOTS = absP(String(capt.shots_dir || '').trim() || CAPDIR + '/shots').replace(/\/+$/, '')
 const METRICS = absP(String(capt.metrics_path || '').trim() || CAPDIR + '/metrics.json')
-const readerPrompt = `Mechanical read-back; judge nothing. Write the JavaScript between the BEGIN/END lines below, byte for byte, to rd.js in a fresh temp dir (mktemp -d; use your file-writing tool or a quoted heredoc so nothing expands). Then run, from ${REPO}: sha256sum '${METRICS}' and node <that dir>/rd.js < '${METRICS}'.
+const readerPrompt = `Mechanical read-back; judge nothing. Write the JavaScript between the BEGIN/END lines below, byte for byte, to rd.js in a fresh temp dir (mktemp -d; use your file-writing tool or a quoted heredoc so nothing expands). Then run, from ${REPO}: sha256sum '${METRICS}' and node <that dir>/rd.js '${METRICS}' '${CAPDIR}/land/metrics.json' '${CAPDIR}/probes/metrics.json' '${OUTABS}/gates/probes.json'.
 Return the single JSON object that node prints, every key and value exactly as printed (do not round, reorder, trim, translate or drop anything; empty arrays and nulls stay), plus sha256 = the hash sha256sum printed. If node fails, return sha256 and infra_error = its error message, with every other key empty.
 BEGIN rd.js
 ${METRICS_JS}END rd.js`
@@ -405,7 +421,7 @@ if (met.console_errors.length) gaps.push('console errors during capture: ' + met
 const finderPrompt = (L, round) => `You are Filigree review finder ${L.id} — ${L.check}. ONE lens only; report defects only through it:
 ${L.lens}
 Review only: edit no repo file. Cycle ${CYCLE}, round ${round}.
-Read: the capture ${METRICS} (views, cells, tiles, stack, appear, loaf, phone, city, edges, fog) and the shots in ${SHOTS}/ (<view>-<mode>-<theme>-dpr<k>.jpg; dense = filigree=1, sparse = the same view with the toggle off); the sheet spec ${SPEC}; the density bible ${BIBLE}; the views ${OUTABS}/gates/views.json; ${L.reads}.
+Read: the capture ${METRICS} (views, cells, tiles, stack, appear, loaf, phone, net, city, edges, fog), the landscape phone capture ${CAPDIR}/land/metrics.json, the probe capture ${CAPDIR}/probes/metrics.json (views of ${OUTABS}/gates/probes.json) and the shots in ${SHOTS}/ (<view>-<mode>-<theme>-dpr<k>.jpg; dense = filigree=1, sparse = the same view with the toggle off; land/ and probes/ hold those runs' shots); the sheet spec ${SPEC}; the density bible ${BIBLE}; the views ${OUTABS}/gates/views.json; ${L.reads}.
 Code anchors (pattern -> path:line as re-derived this run; cite code by pattern, never by line number alone):
 ${anchorMap(pre.anchors)}
 Rulings:
@@ -565,21 +581,55 @@ const g44 = pre.hexes.map(h => {
 })
 const VIEW_SHEET = {V1: 'country', V2: 'region', V3: 'valley', V4: 'region', V5: 'valley', V6: 'city'}   // fallback when views.json lacks a sheet
 const g410 = (() => {
-  const rules0 = pre.sheet_rules || {}, per = {}, bad = [], dense = v => ((met.views[v] || {}).dense || {}).counts || null
+  const rules0 = pre.sheet_rules || {}, per = {}, bad = [], seen = {}, dense = v => ((met.views[v] || {}).dense || {}).counts || null
   for (const v of Object.keys(VIEW_SHEET)) {
     const sheet = sheetOf(v) || VIEW_SHEET[v], rules = rules0[sheet], n = dense(v)
     if (!rules || !n) { per[v] = {sheet, missing: !rules ? '/sheets/' + sheet : 'dense counts (view not captured)'}; bad.push(v); continue }
-    const drawn = (rules.forbidden || []).filter(c => (n[c] || 0) > 0).map(c => c + '=' + n[c]), absent = (rules.must || []).filter(c => !((n[c] || 0) > 0))
-    per[v] = {sheet, forbidden_drawn: drawn, must_absent: absent}
-    if (drawn.length || absent.length) bad.push(v)
+    const drawn = (rules.forbidden || []).filter(c => (n[c] || 0) > 0).map(c => c + '=' + n[c])
+    per[v] = {sheet, forbidden_drawn: drawn}
+    const u = seen[sheet] = seen[sheet] || {}
+    for (const [c, k] of Object.entries(n)) if (k > 0) u[c] = (u[c] || 0) + k
+    if (drawn.length) bad.push(v)
+  }
+  // a must class passes when a gate view of its sheet draws it, else a probe of that sheet on a real instance (gates/probes.json), else a data exemption (no instance can share a frame with the sheet)
+  const probes = met.probes || {}, exempt = met.probe_exempt || {}, must = {}
+  for (const [id, q] of Object.entries(probes)) {
+    if (!q.captured) continue
+    const drawn = ((rules0[q.sheet] || {}).forbidden || []).filter(c => (q.counts[c] || 0) > 0).map(c => c + '=' + q.counts[c])
+    per[id] = {sheet: q.sheet, probe: true, forbidden_drawn: drawn}
+    if (drawn.length) bad.push(id)
+  }
+  for (const sheet of Object.keys(seen)) {
+    const res = must[sheet] = {}
+    for (const c of rules0[sheet].must || []) {
+      const pv = Object.entries(probes).find(([, q]) => q.captured && q.sheet === sheet && q.for.includes(c) && (q.counts[c] || 0) > 0), ex = String((exempt[sheet] || {})[c] || '').trim()
+      res[c] = seen[sheet][c] > 0 ? 'gate views' : pv ? 'probe ' + pv[0] : ex ? 'exempt: ' + ex : 'absent'
+      if (res[c] === 'absent') bad.push(sheet + ':' + c)
+    }
   }
   const v1 = dense('V1') || {}, sc = String(pre.shield_class || '').trim(), hc = pre.homestead_classes || []
   const homes = hc.filter(c => (v1[c] || 0) > 0).map(c => c + '=' + v1[c])
   const near = capt.shield_near_river_town
   const shield = {class: sc, on_v1: sc ? v1[sc] || 0 : null, near_river_town: typeof near === 'number' && isFinite(near) ? near : null, river_town: (pre.river_town || {}).name || ''}
   const ok = !bad.length && hc.length > 0 && !homes.length && !!sc && shield.on_v1 === 1 && shield.near_river_town === 1
-  return {measured: {per_view: per, failing: bad, homestead_classes: hc, v1_homesteads_drawn: homes, v1_shield: shield}, ok}
+  return {measured: {per_view: per, must, failing: bad, homestead_classes: hc, v1_homesteads_drawn: homes, v1_shield: shield}, ok}
 })()
+const NAME_FLOOR_PX = 12, CHROME_MAX = 0.12   // owner answer italic_floor (2026-12-27): 12 px for every name; chrome cover: POLISH "Mobile · Filigree 4 phone gate and bytes"
+const g411 = [['phone', 390, 664, 3, 'phone_portrait'], ['phone_land', 844, 340, 3, 'phone_landscape']].map(([k, w, h, dpr, prof]) => {
+  const p = met[k] || {}, vp = p.viewport || {}, sp = pre.spacing || {}, min = Number((sp[prof] || {}).min_gap_px ?? (sp.default || {}).coarse ?? 8)
+  const small = v => v === undefined || (v !== null && !(v >= NAME_FLOOR_PX))   // null = no name of that kind on the page
+  const bad = [p.overlaps !== 0 && 'overlaps=' + p.overlaps, p.hscroll !== false && 'hscroll=' + p.hscroll,
+    !(typeof p.min_label_gap_px === 'number' && p.min_label_gap_px >= min) && 'min_label_gap_px=' + p.min_label_gap_px + ' < ' + min,
+    small(p.min_name_px) && 'min_name_px=' + p.min_name_px, small(p.min_italic_px) && 'min_italic_px=' + p.min_italic_px,
+    p.min_name_px == null && p.min_italic_px == null && 'no names on the phone page',
+    !(p.wrong_taps === 0 || (k === 'phone_land' && p.wrong_taps === null)) && 'wrong_taps=' + p.wrong_taps,
+    !(typeof p.chrome_cover === 'number' && p.chrome_cover <= CHROME_MAX) && 'chrome_cover=' + p.chrome_cover,
+    !(vp.w === w && vp.h === h && vp.dpr === dpr) && 'viewport=' + J(vp)].filter(Boolean)
+  return {page: k, profile: prof, min_gap_px: min, measured: p, failing: bad, ok: !bad.length}
+})
+const BYTES_MAX = Number(((pre.perf || {}).bytes || {}).single_asset_without_lowres_max) || 512000, nt = met.net || {}
+const g412 = {toggle_off_requests: nt.toggle_off_requests, max_asset_bytes: nt.max_asset_bytes, max_asset_path: nt.max_asset_path, cap: BYTES_MAX,
+  ok: nt.toggle_off_requests === 0 && typeof nt.max_asset_bytes === 'number' && nt.max_asset_bytes <= BYTES_MAX}
 const n66 = g44.filter(x => x.present >= 6).length, nUnder4 = g44.filter(x => x.present < 4).length
 const ofLens = id => f => f.lens === id || (!!pidOf(f) && lensOfPrior(pidOf(f)) === id)   // a re-reported prior item also counts for the lens that first raised it
 const nF04 = survivors.filter(ofLens('F04')).length, f04Dead = deadLens.has('F04') || !cap(LENSES).some(L => L.id === 'F04')
@@ -595,8 +645,12 @@ criteria.push(
   C('G4.7', 'appear effect', {appear_violations: met.appear_violations, below_minzoom_visible: met.below_minzoom_visible}, 'both 0', met.appear_violations === 0 && met.below_minzoom_visible === 0),
   C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images)', {bad_reads: badReads}, '0 reads outside the two images', badReads.length === 0),
   C('G4.9', 'coverage: >=75% of every fan-out', coverage.map(([what, ok, frac]) => ({what, ok, frac})), '>=75% of every fan-out', coverage.every(x => x[1])),
-  C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn, every /sheets/<sheet>/must class drawn; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
-    'every class in forbidden = 0 and every must class > 0 on V1, V2/V4 (region), V3/V5 (valley), V6 (city); V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok)
+  C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
+    'every class in forbidden = 0 and every must class > 0 on V1, V2/V4 (region), V3/V5 (valley), V6 (city); V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok),
+  C('G4.11', 'phone pages 390x664@3 and 844x340@3 (touch, dense, every view): label gap, overlaps, scroll, name sizes, wrong-card taps, chrome cover', g411,
+    '0 overlaps, no horizontal scroll, gap >= /spacing/<profile>/min_gap_px, every name >= 12 px, 0 wrong taps, chrome cover <= 12%, viewports as asked', g411.every(x => x.ok)),
+  C('G4.12', 'bytes: filigree requests with the toggle off; the largest single asset over the views\' first loads (transfer bytes; none has a low-res step)', g412,
+    '0 requests with the toggle off; largest asset <= /perf/bytes/single_asset_without_lowres_max', g412.ok)
 )
 const failing = criteria.filter(c => !c.pass).map(c => c.id)
 
