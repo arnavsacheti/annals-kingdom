@@ -1467,7 +1467,7 @@ Agents never run git.
     probes centred on real instances, all drawn (`central_rescore` in the gate). The epeshu simDays(400)
     fingerprint is unchanged by slice D (f863e227). Errata owed to the next spec cut: S-s12-03's cap, U30's V3
     halt element, and the must-class reading of S-s02-23 (G3.D10/G4.10).
-- [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
+- [x] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
   Filigree 3's slice D has passed, before "Mobile · Filigree 4 phone gate and bytes (script)":
@@ -1479,6 +1479,9 @@ Agents never run git.
   `theme('whole')`; the road row is on during the question and off after "whole", sea lanes and named ways on
   during the question; at most 1 cumulative `traced-roads.json` request; 0 page errors on the five profiles.
   **Prerequisites** Filigree 3's slice D gate passed.
+  - Result (2026-12-31): pass on all five profiles (`docs/roads/week-roundtrip.json`): no filigree row changed, the road
+    row on during the question and off after, sea lanes and named ways on during it, 1 `traced-roads.json` request,
+    0 page errors. The tool now finds the week card by its title: U31's question cards carry no `data-theme`.
 
 - [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: G4.10 also
   takes the must-class reading Filigree 3's final gate used (`docs/filigree/README.md`, slice D note): a must class

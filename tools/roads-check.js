@@ -639,7 +639,8 @@ async function weekRoundtrip(a) {
     for (const key of keys) {
       const P = await openAtlas(mc, env, o, key, '#view=1448.6,1527.5,5.1&filigree=1')
       try {
-        if (!await P.page.evaluate(() => !!document.querySelector('.tcard[data-theme=week]'))) return {...NO_WEEK, exit: 2}
+        // U31's question cards carry no data-theme (wireContents wires those once, at load): the week card is found by its title
+        if (!await P.page.evaluate(() => [...document.querySelectorAll('.tcard.fil-q .th')].some(e => e.textContent === 'Where can we go this week?'))) return {...NO_WEEK, exit: 2}
         const rows = () => P.page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.leaflet-control-layers label')].map(l => [l.textContent.trim(), !!(l.querySelector('input') || {}).checked])))
         const before = await rows()
         await theme(P, 'week'); const during = await rows()
