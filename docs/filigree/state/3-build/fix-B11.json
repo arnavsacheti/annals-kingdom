@@ -1,0 +1,45 @@
+{
+  "id": "fix-B11",
+  "title": "Filigree panes in paint order in the DOM: filPaneMake inserts each new pFil pane into the map pane just before the first sibling pane of higher z-index (Leaflet's and the shipped panes included), so the panes read bottom to top in the document exactly as they stack; today a pane is appended when first used, so pFilMark (475) and pFilName (476), made on the country sheet, precede pFilCover (402), pFilContour (405), pFilReserve (408) and pFilHome (409) on V2 and V3, and a DOM-order read puts names under relief and contours",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 0,
+  "depends_on": [
+    "U05",
+    "U16"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s11-13",
+    "S-s04-03"
+  ],
+  "model": "sonnet",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "PORT=8631 node server.js >/dev/null 2>&1 & S=$!; sleep 2; NODE_PATH=/opt/node22/lib/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node -e 'const pw=require(\"playwright\"),V=require(\"./docs/filigree/gates/views.json\").views.filter(v=>/^V[1-5]$/.test(v.id));(async()=>{const b=await pw.chromium.launch({args:[\"--enable-unsafe-swiftshader\"]}),o={},E=[];for(const v of V){const p=await b.newPage({viewport:{width:1280,height:800}});p.on(\"pageerror\",e=>E.push(String(e)));await p.goto(\"http://localhost:8631/maps-site/#view=\"+v.x+\",\"+v.y+\",\"+v.zoom+\"&filigree=1\");await p.waitForFunction(()=>window.ATLAS&&window.ATLAS.ready&&window.ATLAS.filigree,null,{timeout:60000});await p.waitForTimeout(2500);o[v.id]=await p.evaluate(()=>{const ps=[...window.ATLAS.map.getPane(\"mapPane\").children].filter(e=>e.classList.contains(\"leaflet-pane\")),z=e=>+getComputedStyle(e).zIndex||0,f=ps.filter(e=>/leaflet-pFil\\w+-pane/.test(e.className));return f.length>0&&f.every(e=>ps.slice(0,ps.indexOf(e)).every(q=>z(q)<=z(e)))});await p.close()}o.errors=E.length;console.log(JSON.stringify(o));await b.close()})().catch(e=>{console.log(\"ERR \"+e.message);process.exit(1)})'; kill $S",
+      "expect": "{\"V1\":true,\"V2\":true,\"V3\":true,\"V4\":true,\"V5\":true,\"errors\":0}",
+      "ok": true,
+      "out": "{\"V1\":true,\"V2\":true,\"V3\":true,\"V4\":true,\"V5\":true,\"errors\":0}"
+    }
+  ],
+  "failed_criterion": "G3.B8",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "6f865994caa420e3eed25f73e1d406060b700aad5584176308e6e13469e38b90"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

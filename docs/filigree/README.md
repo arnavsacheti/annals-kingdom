@@ -345,8 +345,9 @@ G2.13 before the gate can pass:
 | V7 | one-question plate "Where can we go this week?" | Aldorūs | — |
 
 Hashes are `#view=x,y,z&filigree=1&…`. Today the moveend writer, guarded by `!/^#view=/.test(location.hash)`, drops
-trailing params; unit U00 fixes that. Masks are an opaque disc of `max(96, 1.5×footprint)` over the settlement plus
-r=48 discs over every other anchor in view.
+trailing params; unit U00 fixes that. Masks are an opaque disc of `min(max(96, 1.5×footprint), 0.4·S)` over the settlement
+plus discs of `min(48, 0.2·S)` over every other anchor in view, where S is the map's shorter side in atlas px at the view's
+zoom (see the 2026-12-31 note under "How the hand test works").
 
 **Job 1 · blank-hex gate** (`gates/1-research.json`). Two blind appliers (sonnet/high, opus/high) may read only the bible (`density-bible.{md,json}`), `gates/hexes.json`, the crops (`gates/hex/`),
 `tools/filigree-dem.js`, `maps-site/data/` (for `data:` refs) and greps of `index.html` and `maps-site/index.html`
@@ -451,6 +452,27 @@ Pass needs all of the following:
 
 If a navigator names the covered town, the mask leaked. The view is re-captured once at mask scale 1.5. A second leak
 fails with `mask-leak` (a capture fault).
+
+Instrument note (2026-12-31, after slice B's first gate). The spec's S-s12-03 disc (`max(96, 1.5×footprint)` atlas px,
+others r = 48) swallows the whole map on V3 (zoom 7: a 96 px disc is 768 screen px), so V3 could not be answered, and
+the capture counted a name as outside the mask by its anchor point, so names mostly under a disc still counted against
+recall on V4. Both tools now follow one rule:
+- each disc is capped at 0.4 (settlement) or 0.2 (others) of the map's shorter side in atlas px at the view's zoom.
+  The caps never bind on a region view, so V2 and V4 keep their masks and questions byte for byte; on V3 the settlement
+  disc (36 atlas px) still hides both the print's and the overlay's "Aldorūs";
+- the atlas controls over the map (`gates/hand-chrome.json`, recorded by the capture at the reference viewport) hide
+  what lies under them, as a disc does;
+- a name is outside the mask only while 0.8 of its drawn text is clear (the share `tools/filigree-handq.js` already
+  used); knolls count as named heights where they are lettered (the valley sheet).
+
+The second gate run then failed two checks on its own plumbing. The capture tool had no `panes` metric, though every
+slice gate asks for it; it now writes `panes` (the fullest view's filigree panes in document order, as /paint_order ids
+after /paint/panes) and `panes_by_view`. And parallel gate agents shared one `--port`: one reused the other's server and
+lost it mid-capture. The tool now never reuses a busy port. The pane check ranks `names_heights` last, after `city_grain`
+and `fog`, as /paint/order_note says the drawn stack does (names ride pFilName 476 above the fog and the painted city).
+
+The thresholds are unchanged. S-s12-03 in `sheet-spec.json` still reads the uncapped rule. Editing the spec would
+re-queue every built unit (its sha is pinned), so the cap is owed to the next spec cut as an erratum.
 
 **Job 4 · angry-sparse gate** (`gates/4-review-c<k>.json`). Sparse is the same view with the toggle off.
 

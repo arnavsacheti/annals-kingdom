@@ -1,0 +1,63 @@
+{
+  "id": "U07",
+  "title": "Contour hair: 5 m hairlines with 25 m index lines and 2.5 m form lines from the valley sheet, thinning to index lines on rock, erased only under overlay names",
+  "slice": "A",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 2,
+  "depends_on": [
+    "U06",
+    "U02"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s06-08",
+    "S-s06-09",
+    "S-s06-10",
+    "S-s06-15",
+    "S-s06-19",
+    "S-s05-08"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2,V3,V5 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U07 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U07/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V2\",\"contour_hair\"),n(\"V3\",\"contour_hair\")>0,n(\"V5\",\"contour_hair\")>0,f(\"F01\",\"contour_hair\")>0,f(\"F02\",\"contour_hair\")>0,f(\"F03\",\"contour_hair\")>0,f(\"F08\",\"contour_hair\"),m.console_errors.length]))'",
+      "expect": "[null,0,true,true,true,true,true,0,0]",
+      "ok": true,
+      "out": "[null,0,true,true,true,true,true,0,0] (run with the sandbox recipe's --cdn-dir <tmp> flag added, and NODE_PATH set)"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const fs=require(\"fs\"),D=require(\"./tools/filigree-dem.js\"),H=D.load(),S=require(\"./docs/filigree/sheet-spec.json\"),R=S.relief,s=R.principal.find(p=>p.name===\"Sūs Gimīlīn\"),z=S.sheets.valley.middle,runs=[];(function w(o){if(o&&typeof o===\"object\"){if(typeof o.level===\"number\"&&Array.isArray(o.pts))runs.push(o);else for(const k in o)w(o[k])}})(JSON.parse(fs.readFileSync(\"maps-site/data/filigree-contours.json\",\"utf8\")));const near=p=>Math.abs(p[0]-s.x)<=96&&Math.abs(p[1]-s.y)<=96,rel={},hr=p=>{const cx=Math.floor(p[0]/32),cy=Math.floor(p[1]/32),k=cx+\",\"+cy;if(!(k in rel)){const b=D.bbox(H,32*cx,32*cy,32*cx+32,32*cy+32,1);rel[k]=b.hmax-Math.max(0,b.hmin)}return rel[k]},mid=r=>r.pts.slice(1).map((q,i)=>[(r.pts[i][0]+q[0])/2,(r.pts[i][1]+q[1])/2]),m=runs.filter(r=>r.pts.some(near)),c=R.contour_interval_m,x=R.index_interval_m,form=m.filter(r=>r.level%c!==0),five=m.filter(r=>r.level%c===0&&r.level%x!==0),idx=m.filter(r=>r.level%x===0);console.log(JSON.stringify([m.length>0,form.filter(r=>mid(r).some(p=>near(p)&&hr(p)>R.form_line_max_hex_relief_m)).length,five.length>0&&five.every(r=>typeof r.g===\"number\"&&isFinite(r.g)&&r.g>0),five.some(r=>c/r.g*Math.pow(2,z-4)<R.min_line_spacing_css_px),idx.length>0]))'",
+      "expect": "[true,0,true,true,true]",
+      "ok": true,
+      "out": "[true,0,true,true,true]"
+    }
+  ],
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "275ef04bca11e8418bb43ef5e93f2096b5247bdedb80080dbf25e3f7f8301fcd"
+    }
+  ],
+  "attempts": 2,
+  "fix_attempts": 0,
+  "runs_failed": 1,
+  "last_failure": "",
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ]
+}

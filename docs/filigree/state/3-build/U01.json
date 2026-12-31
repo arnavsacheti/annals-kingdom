@@ -1,0 +1,112 @@
+{
+  "acceptance": [
+    {
+      "cmd": "node --check tools/filigree-capture.js && echo ok",
+      "expect": "ok",
+      "kind": "node",
+      "ok": true,
+      "out": "ok"
+    },
+    {
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-capture.js",
+      "expect": "0",
+      "kind": "grep",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics counts,labels --out /tmp/filigree-acc/U01 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U01/metrics.json\");const pre=require(\"./docs/filigree/sheet-spec.json\").hook.pre_filigree_panes;const p=m.panes_when_off||[];console.log(JSON.stringify([m.infra_error,m.viewport.w,m.viewport.h,typeof m.views.V2.dense.counts,Array.isArray(m.views.V2.dense.labels),p.length===pre.length&&pre.every(x=>p.includes(x)),Object.values(m.filigree_counts_when_off||{}).every(x=>x===0),m.console_errors.length]))'",
+      "expect": "[null,1280,800,\"object\",true,true,true,0]",
+      "kind": "node",
+      "ok": true,
+      "out": "[null,1280,800,\"object\",true,true,true,0]"
+    },
+    {
+      "cmd": "find /tmp/filigree-acc/U01 -name \"*.jpg\" -size +300k | wc -l",
+      "expect": "0",
+      "kind": "node",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "cmd": "find /tmp/filigree-acc/U01 -name \"V2-*.jpg\" | wc -l",
+      "expect": "/^[1-9][0-9]*$/",
+      "kind": "node",
+      "ok": true,
+      "out": "2"
+    },
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-acc/U01p >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U01p/metrics.json\");const pv=m.phone_viewport;console.log(JSON.stringify([m.infra_error,pv.w,pv.h,pv.dpr,typeof m.phone.wrong_taps,m.phone.hscroll,Object.keys(m.cells||{}).length>=11]))'",
+      "expect": "[null,390,664,3,\"number\",false,true]",
+      "kind": "node",
+      "ok": true,
+      "out": "[null,390,664,3,\"number\",false,true]"
+    },
+    {
+      "cmd": "node -e 'const v=require(\"./docs/filigree/gates/views.json\");console.log(v.views.map(x=>x.id).join(\",\"))'",
+      "expect": "V1,V2,V3,V4,V5,V6,V7",
+      "kind": "json",
+      "ok": true,
+      "out": "V1,V2,V3,V4,V5,V6,V7"
+    }
+  ],
+  "covers": [
+    "S-s12-01",
+    "S-s12-02",
+    "S-s12-03",
+    "S-s12-04",
+    "S-s12-08",
+    "S-s12-09",
+    "S-s12-13",
+    "S-s12-16",
+    "S-s09-10"
+  ],
+  "depends_on": [
+    "U00"
+  ],
+  "effort": "high",
+  "files": [
+    "tools/filigree-capture.js"
+  ],
+  "id": "U01",
+  "kind": "tool",
+  "model": "opus",
+  "paint_order": 0,
+  "requires": [],
+  "slice": "A",
+  "title": "tools/filigree-capture.js: the /capture contract (views, modes, cells, phone page, metrics.json)",
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-capture.js",
+      "sha256": "84315c53e83ff5616d481a99fc389cd54f580bf2dc89fd6883dabab0e5dcab34"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ],
+  "hand_fixes": [
+    {
+      "date": "2026-12-29",
+      "by": "central session (after run wf_49907ef5-51e, slice A gate)",
+      "files": [
+        "tools/filigree-capture.js"
+      ],
+      "from": "a3a388cf7dfd36fd1ac308b49b060c79b7c33bd03c2f5a7947b357838916303d",
+      "to": "84315c53e83ff5616d481a99fc389cd54f580bf2dc89fd6883dabab0e5dcab34",
+      "why": "The slice A gate's A.phone_parity compared phone-page counts with the whole desktop frame, so V5's one river reach, outside both phone frames, read as a dropped class. The phone block now also records frames {<V>: phone map bounds in atlas px} and parity_ref {<V>: desktop ATLAS.filigree.count(frame)} (one extra desktop page per view), per the amended /fixtures/capture_phone_counts/parity_fields. U01's seven acceptance checks re-run and pass (ok, 0, [null,1280,800,\"object\",true,true,true,0], 0, 2, [null,390,664,3,\"number\",false,true], V1..V7)."
+    }
+  ]
+}

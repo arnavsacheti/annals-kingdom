@@ -1,0 +1,78 @@
+{
+  "acceptance": [
+    {
+      "cmd": "node tools/filigree-rivers.js >&2 && node tools/filigree-rivers.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.excluded_frac<=0.12,j.length_px>=1100,j.systems,j.forks,j.sheet_one_forks,j.sheet_one_east_points,j.outside_window]))})'",
+      "expect": "[true,true,true,4,4,0,0,0]",
+      "kind": "node",
+      "ok": true,
+      "out": "[true,true,true,4,4,0,0,0]"
+    },
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-rivers.js >&2 && sha256sum maps-site/data/rivers.json > /tmp/filigree-acc/U03.sha && node tools/filigree-rivers.js >&2 && sha256sum --quiet -c /tmp/filigree-acc/U03.sha && echo same",
+      "expect": "same",
+      "kind": "node",
+      "ok": true,
+      "out": "same"
+    },
+    {
+      "cmd": "node -e 'const r=require(\"./maps-site/data/rivers.json\");console.log(JSON.stringify([r.prov,new Set(r.reaches.map(x=>x.system)).size,r.forks.length,r.reaches.every(x=>Array.isArray(x.spans)&&x.spans.every(s=>s.kind===\"bridge\"||s.kind===\"mouth\")&&typeof x.dem_supported===\"boolean\"&&x.pts.every(p=>p.length===3))]))'",
+      "expect": "[\"trace\",4,4,true]",
+      "kind": "json",
+      "ok": true,
+      "out": "[\"trace\",4,4,true]"
+    },
+    {
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-rivers.js",
+      "expect": "0",
+      "kind": "grep",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "covers": [
+    "S-s06-16",
+    "S-s10-05",
+    "S-s12-11",
+    "S-s06-18",
+    "S-s12-18"
+  ],
+  "depends_on": [],
+  "effort": "high",
+  "files": [
+    "tools/filigree-rivers.js",
+    "maps-site/data/rivers.json"
+  ],
+  "id": "U03",
+  "kind": "tool",
+  "model": "opus",
+  "paint_order": 3,
+  "requires": [],
+  "slice": "A",
+  "title": "River trace: tools/filigree-rivers.js writes maps-site/data/rivers.json from the print's solid black river ink (bridges and mouth spans marked; height, flow and dem_supported only from the DEM)",
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-rivers.js",
+      "sha256": "ea12c781d93fe238bf139f92ab37d1714baa8c97a05b1e9a2caabb417615db80"
+    },
+    {
+      "path": "maps-site/data/rivers.json",
+      "sha256": "e5d62576c883b35eb55e0009167992fd63797a5061b3d657b4fdf87ef29e0287"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ]
+}

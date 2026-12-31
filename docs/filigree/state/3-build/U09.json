@@ -1,0 +1,106 @@
+{
+  "id": "U09",
+  "title": "Ink bakes in tools/filigree-bake.js: the rust coast road from the print's road dots over the traced road network (filigree-road.json {coast_road:[[x,y]...]}), and reserves (filigree-reserves.json {reserves:[{id,cells,centroid,ring}]} plus weight masks): biome forest and pine clusters of at least 1024 cells, clear land, off settlement footprints",
+  "slice": "B",
+  "kind": "tool",
+  "files": [
+    "tools/filigree-bake.js",
+    "maps-site/data/filigree-road.json",
+    "maps-site/data/filigree-reserves.json",
+    "maps-site/data/filigree-reserves.png",
+    "maps-site/data/filigree-reserves-1x.png"
+  ],
+  "paint_order": 4,
+  "depends_on": [
+    "U02"
+  ],
+  "requires": [
+    "roads",
+    "census"
+  ],
+  "covers": [
+    "S-s10-02",
+    "S-s10-03",
+    "S-s01-09",
+    "S-s11-06",
+    "S-s10-08",
+    "S-s10-09",
+    "S-s12-18"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "node tools/filigree-bake.js >&2 && node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.outside_window,j.height_mismatch,j.principal,j.ridges,j.promoted]))})'",
+      "expect": "[true,0,0,3,31,69]",
+      "ok": true,
+      "out": "[true,0,0,3,31,69]"
+    },
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-bake.js >&2 && sha256sum maps-site/data/filigree-road.json maps-site/data/filigree-reserves.json maps-site/data/filigree-reserves.png maps-site/data/filigree-reserves-1x.png maps-site/data/filigree-relief.png maps-site/data/filigree-mask.png > /tmp/filigree-acc/U09.sha && node tools/filigree-bake.js >&2 && sha256sum --quiet -c /tmp/filigree-acc/U09.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const L=require(\"./maps-site/data/filigree-road.json\").coast_road;const d=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};const near=p=>Math.min(...L.slice(1).map((b,i)=>d(p,L[i],b)));console.log(JSON.stringify([Array.isArray(L)&&L.length>=10,[[1239.75,1438.5],[1440.5,1460.5],[1523,1489.5],[1566.9,1540.6]].map(p=>near(p)<=6)]))'",
+      "expect": "[true,[true,true,true,true]]",
+      "ok": true,
+      "out": "[true,[true,true,true,true]]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const r=require(\"./maps-site/data/filigree-reserves.json\").reserves;const w=r.find(x=>Math.hypot(x.centroid[0]-1296.4,x.centroid[1]-1479)<=5);console.log(JSON.stringify([r.length>=9,r.every(x=>x.cells>=1024&&Array.isArray(x.ring)&&x.ring.length>=3),!!w]))'",
+      "expect": "[true,true,true]",
+      "ok": true,
+      "out": "[true,true,true]"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Dr.m.z|Hordon|Maeges' tools/filigree-bake.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-bake.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-bake.js",
+      "sha256": "fb6ccc3386544c286556290ec16ccca1fae13859ae2a10d8e7ee1493f0a5a304"
+    },
+    {
+      "path": "maps-site/data/filigree-road.json",
+      "sha256": "1e8b57d1a9c8e104e8c37d353e2a017f39839d8475e1420529651cd9b368ce32"
+    },
+    {
+      "path": "maps-site/data/filigree-reserves.json",
+      "sha256": "5ee1cff3c63b0c1b48f01cf0e1112d9bf7ac58f7fb21ef793641464509e12762"
+    },
+    {
+      "path": "maps-site/data/filigree-reserves.png",
+      "sha256": "da9441df5a00e1fe1b3cf5eb4d91dc8a0ef3186f286f9ed5dd1fc9a91cfcaf09"
+    },
+    {
+      "path": "maps-site/data/filigree-reserves-1x.png",
+      "sha256": "1b9aef82ecc1cc4776c1c821495096e9065541779cc8f481a7239ed955a4a589"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

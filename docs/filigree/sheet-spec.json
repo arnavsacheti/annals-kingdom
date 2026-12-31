@@ -7163,7 +7163,8 @@
    "shape": "{<V>:{<class>:n}}",
    "when": "--metrics lists both counts and phone",
    "read": "through ATLAS.filigree.count on the phone page at each view (visible = pane opacity > 0.5 and intersects that page's viewport)",
-   "note": "an extension beside the fixed /capture contract, whose text stays verbatim; per view, not the worst case; a capture without it fails every phone_parity check"
+   "note": "an extension beside the fixed /capture contract, whose text stays verbatim; per view, not the worst case; a capture without it fails every phone_parity check",
+   "parity_fields": "beside counts the phone block holds frames {<V>: [x0,y0,x1,y1]} (the phone page's map bounds in atlas px at NZ 4) and parity_ref {<V>: {<class>: n}} (ATLAS.filigree.count(frames.<V>) on a desktop page at the same view and mode: what the desktop draws inside the phone's frame); every phone_parity check compares phone.counts with parity_ref (amended 2026-12-29: the slice A gate found V5's one river reach outside both phone frames)"
   },
   "italic_floor_note": "the /capture text keeps the workflow's fixed clause \"12 px upright and 11 px italic\" (owed the 12 px clause, section 20); the floor this spec gates is 12 px upright and italic (R18, FM3): every phone check reads phone.min_italic_px null or >= 12"
  },
@@ -7233,7 +7234,7 @@
    {
     "id": "A.phone_parity",
     "cmd": "node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V4,V5 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/A-parity-p >&2 && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V4,V5 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/A-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/A-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'",
-    "expect": "in portrait and in landscape: for every view V in the run and every class C with views.<V>.dense.counts.C > 0 whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
+    "expect": "in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone page's frame, phone.frames.<V>: a feature the narrower frame leaves out is not a dropped class) whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
    }
   ],
   "B": [
@@ -7260,7 +7261,7 @@
    {
     "id": "B.phone_parity",
     "cmd": "node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/B-parity-p >&2 && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/B-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/B-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'",
-    "expect": "in portrait and in landscape: for every view V in the run and every class C with views.<V>.dense.counts.C > 0 whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
+    "expect": "in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone page's frame, phone.frames.<V>: a feature the narrower frame leaves out is not a dropped class) whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
    }
   ],
   "C": [
@@ -7287,7 +7288,7 @@
    {
     "id": "C.phone_parity",
     "cmd": "node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/C-parity-p >&2 && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/C-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/C-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'",
-    "expect": "in portrait and in landscape: for every view V in the run and every class C with views.<V>.dense.counts.C > 0 whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
+    "expect": "in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone page's frame, phone.frames.<V>: a feature the narrower frame leaves out is not a dropped class) whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
    }
   ],
   "D": [
@@ -7314,7 +7315,7 @@
    {
     "id": "D.phone_parity",
     "cmd": "node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-p >&2 && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-check/D-parity-l >&2 && node -e 'const r=d=>JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-check/D-parity-\"+d+\"/metrics.json\",\"utf8\"));console.log(JSON.stringify({portrait:r(\"p\"),landscape:r(\"l\")}))'",
-    "expect": "in portrait and in landscape: for every view V in the run and every class C with views.<V>.dense.counts.C > 0 whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
+    "expect": "in portrait and in landscape: for every view V in the run and every class C with phone.parity_ref.<V>.C > 0 (the desktop page's count of C inside that phone page's frame, phone.frames.<V>: a feature the narrower frame leaves out is not a dropped class) whose coarse bound min(class threshold of C + 0.5, end of the band of V's sheet) is at or below V's zoom, phone.counts.<V>.C > 0; and infra_error is null (FM2)"
    },
    {
     "id": "D.elder_not_kept",
