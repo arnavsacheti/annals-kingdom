@@ -4,6 +4,20 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.15] — 2026-12-31
+- The roads of the printed atlas are on the map. A new layer, ⋯ Roads of the chart, draws the
+  atlas's dotted roadways (75 traced roads) in their own dotted ink. It is off on a fresh
+  load and is fetched only the first time it is shown; the Roads card in the contents panel
+  turns it on.
+- The ◌ District borders layer is retired, and the atlas no longer downloads its border file
+  at start-up (one request fewer). The ◆ Minor Regions layer is unchanged.
+- The sim now names the harbour village Mīth Mīrdak, as the printed atlas spells it (still
+  'the town of the artisans'). Only the name changes: the generated world is otherwise the same.
+- Old links that name the former spellings (Mīth Mirdānak, Ilongazoro, Phumkha, Netho or
+  Bēgroth Amar) now open the plain chart instead of a place.
+- docs: the Anchor 5 registration review passed; the road network item is closed out, with
+  its two patches for Anchor 6 refreshed and verified.
+
 ## [0.12.0-alpha.14] — 2026-12-31
 - Summarch's painted city chart moves 5 atlas px north so its centre sits inside the printed
   double ring, at the same size. Its river now runs closer to the printed one (about 5.9 px off
