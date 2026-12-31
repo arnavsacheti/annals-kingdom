@@ -1,0 +1,93 @@
+{
+  "id": "U25",
+  "title": "Elder Chart ink data: tools/mint-names.js writes maps-site/data/filigree-elder.json (old names canon first else minted, dead roads, regrown wood) and re-runs the gazetteer",
+  "slice": "D",
+  "kind": "tool",
+  "files": [
+    "tools/mint-names.js",
+    "maps-site/data/filigree-elder.json",
+    "maps-site/data/filigree-names.json",
+    "docs/filigree/names-for-owner.md",
+    "maps-site/data/gazetteer.json"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U10"
+  ],
+  "requires": [
+    "census"
+  ],
+  "covers": [
+    "S-s04-08",
+    "S-s12-18"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && (node tools/mint-names.js && node tools/build-gazetteer.js) >&2 && sha256sum maps-site/data/filigree-elder.json maps-site/data/filigree-names.json docs/filigree/names-for-owner.md maps-site/data/gazetteer.json > /tmp/filigree-acc/U25.sha && (node tools/mint-names.js && node tools/build-gazetteer.js) >&2 && sha256sum --quiet -c /tmp/filigree-acc/U25.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same (the four files also match their checksums from before the first run)"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const e=require(\"./maps-site/data/filigree-elder.json\");console.log(JSON.stringify([e.names.length>0,e.names.every(x=>typeof x.text===\"string\"&&x.text&&isFinite(x.x)&&isFinite(x.y)&&x.prov),Array.isArray(e.dead_roads),Array.isArray(e.regrown_wood)]))'",
+      "expect": "[true,true,true,true]",
+      "ok": true,
+      "out": "[true,true,true,true]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const fs=require(\"fs\");const n=JSON.parse(fs.readFileSync(\"maps-site/data/filigree-names.json\",\"utf8\")).names;const t=fs.readFileSync(\"docs/filigree/names-for-owner.md\",\"utf8\");console.log(JSON.stringify([n.filter(r=>!r.name||!t.includes(r.name)).length,n.filter(r=>r.prov!==\"invented\").length]))'",
+      "expect": "[0,0]",
+      "ok": true,
+      "out": "[0,0]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const fs=require(\"fs\");const e=require(\"./maps-site/data/filigree-elder.json\");const n=new Set(JSON.parse(fs.readFileSync(\"maps-site/data/filigree-names.json\",\"utf8\")).names.map(r=>r.name));const t=fs.readFileSync(\"docs/filigree/names-for-owner.md\",\"utf8\");const inv=[...e.names.filter(x=>x.prov===\"invented\").map(x=>x.text),...e.dead_roads.filter(x=>x.prov===\"invented\").map(x=>x.name),...e.regrown_wood.filter(x=>x.prov===\"invented\").map(x=>x.name)];console.log(JSON.stringify(inv.filter(s=>!s||!n.has(s)||!t.includes(s)).length))'",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/mint-names.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/mint-names.js",
+      "sha256": "c1ece0df96573eda2c3b650fca13ccd56d04ac71303c0149d0e4704eceb8edf7"
+    },
+    {
+      "path": "maps-site/data/filigree-elder.json",
+      "sha256": "7a0063feab4add587a78652e3b8c2f24389e1e85522949ce66d8047f5739cb4f"
+    },
+    {
+      "path": "maps-site/data/filigree-names.json",
+      "sha256": "e0a8fbd0b63bc42f1e568c941f5cb9e6cf6f0484f534b031b9a83bbd66c9c64e"
+    },
+    {
+      "path": "docs/filigree/names-for-owner.md",
+      "sha256": "d48cc87ef46fb3bc17a18061ac93e50ee868bf7ca22bb1271ee0ba4f29106306"
+    },
+    {
+      "path": "maps-site/data/gazetteer.json",
+      "sha256": "5168eae882003943fb3ce7dbacf99b51b62fac72bc3817073705d41d9534a7da"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

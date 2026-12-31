@@ -476,8 +476,14 @@ Slice C's passing gate run (2026-12-31) recorded an empty sha for `sheet-spec.js
 unchanged), with a `note` on that artifact. The run now re-reads a missing or malformed spec sha through a `sha256sum`
 relay, and stops as blocked if both reads fail, rather than recording ''.
 
+Slice D's first run (2026-12-31) built U30 (structures, halts, blazed paths) but failed one element of its own acceptance:
+`V3 caravan_halt > 0`. The spec rules out a halt there: at z7 V3 covers atlas x 1368.6-1528.6, y 1482.5-1572.5, no baked halt
+lies in it (the nearest, H3, is 21 atlas px north), and the only nodes inside are the Aldorūs and Kanae route ends, both held in
+a footprint (S-s01-09; the shield is never a halt, S-s04-34). The bible sets no valley halt target and no spec check names a
+halt. U30 was accepted centrally (`state/3-build/U30.json` `central_acceptance`); the element is owed to the next spec cut.
+
 The thresholds are unchanged. S-s12-03 in `sheet-spec.json` still reads the uncapped rule. Editing the spec would
-re-queue every built unit (its sha is pinned), so the cap is owed to the next spec cut as an erratum.
+re-queue every built unit (its sha is pinned), so the cap, and U30's V3 halt element, are owed to the next spec cut as errata.
 
 **Job 4 · angry-sparse gate** (`gates/4-review-c<k>.json`). Sparse is the same view with the toggle off.
 

@@ -6,6 +6,9 @@
 // The city-land mask's tiles/5/<x>/<y>.jpg reads carry no ?t= and are cache-first there too,
 // answered from the layer's ?t=<TILES_V> copy of the same tile when only that one is kept.
 // Only 200 same-origin ("basic") responses are kept; opaque ones never are.
+// The Elder Chart's tiles (tiles-imperial/ or tiles-war/ with an e= key, the table map, 2026-12-31) are 'elder': answered
+// from atlas-raster-t<TILES_V> under the same tile's ?t= address where the page's table pack kept it, else from the
+// network with nothing written, so viewing the Elder Chart keeps none of its tiles by itself (R14, S-s04-38).
 'use strict';
 var TV = new URL(self.location.href).searchParams.get('tiles') || '0';
 var SHELL = 'atlas-shell', DATA = 'atlas-data', RASTER = 'atlas-raster-t' + TV, KEEP = [SHELL, DATA, RASTER];
@@ -22,6 +25,7 @@ function kind(req) {
   if (req.method !== 'GET' || u.origin !== BASE.origin || u.pathname.indexOf(BASE.pathname) !== 0) return null;
   var p = u.pathname.slice(BASE.pathname.length);
   if (req.mode === 'navigate' || p === '' || /\.html$/.test(p)) return 'html';
+  if (/^tiles-(imperial|war)\//.test(p) && u.searchParams.has('e')) return 'elder';
   if (/^vendor\//.test(p) || u.searchParams.has('t')) return 'raster';
   if (!u.search && /^tiles\/5\//.test(p) && MASK.test(u.pathname)) return 'raster';
   if (/^data\/[^?]+\.(geo)?json$/.test(p)) return 'data';
@@ -73,6 +77,12 @@ var STRATEGY = {
       });
     });
   },
+  elder: function (req, finish) {
+    var u = new URL(req.url);
+    finish();
+    u.search = '?t=' + TV;
+    return caches.open(RASTER).then(function (c) { return c.match(u.href); }).then(function (hit) { return hit || fetch(req); });
+  },
   raster: function (req, finish) {
     return caches.open(RASTER).then(function (c) {
       return c.match(req).then(function (hit) {
@@ -97,7 +107,7 @@ self.addEventListener('fetch', function (e) {
 // data and the page itself are kept too
 function warm(u) {
   var req = new Request(u, {cache: MASK.test(u) ? 'no-cache' : 'force-cache'}), k = kind(req);   // the copy the page just used
-  if (!k) return null;
+  if (!k || k === 'elder') return null;   // an Elder Chart tile is kept only by the table pack
   var key = k === 'html' ? bare(u) : req;
   return caches.open(k === 'html' ? SHELL : k === 'data' ? DATA : RASTER).then(function (c) {
     return c.match(key).then(function (hit) { return hit || fetch(req).then(function (r) { if (ok(r)) return c.put(key, r); }); });

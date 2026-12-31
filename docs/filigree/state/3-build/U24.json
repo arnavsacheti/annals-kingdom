@@ -1,0 +1,62 @@
+{
+  "id": "U24",
+  "title": "Overlay registry, hash grammar and the sheet= lock: six overlay layers with rows, panes and band presence, the composed hash (filigree, sheet, at, era, layers, compare, notices), the handleHash state pass and the DM sheet lock",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U23"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s01-20",
+    "S-s01-21",
+    "S-s01-22",
+    "S-s02-22",
+    "S-s04-01",
+    "S-s04-02",
+    "S-s04-11",
+    "S-s04-15",
+    "S-s04-19",
+    "S-s04-20",
+    "S-s04-21",
+    "S-s04-23",
+    "S-s04-32",
+    "S-s12-17"
+  ],
+  "model": "opus",
+  "effort": "xhigh",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense --metrics stack --out /tmp/filigree-acc/U24 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U24/metrics.json\");const s=m.stack;console.log(JSON.stringify([m.infra_error,s.reload,s.roundtrip_equal,s.moveend_keeps_params]))'",
+      "expect": "[null,false,true,true]",
+      "ok": true,
+      "out": "[null,false,true,true] (run with the sandbox recipe's --cdn-dir <tmp> added and NODE_PATH=/opt/node22/lib/node_modules, since CDNs are blocked)"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");console.log(JSON.stringify([[\" ◫ The Elder Chart\",\" ▪ Wells, folds and shrines\",\" ◇ Caravan halts\",\" ⟋ Blazed paths\",\" ⚐ Muster days\",\" ⊘ Shut ways\",\"The herald\\x27s tidings\"].filter(r=>!s.includes(r)),[\"old_survey\",\"structures\",\"caravan_halts\",\"blazed_paths\",\"muster_days\",\"shut_ways\"].filter(r=>!s.includes(r))]))'",
+      "expect": "[[],[]]",
+      "ok": true,
+      "out": "[[],[]]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "5237f03579ba06518492e20de969dc9c50388ac53531b1f317300653b2e48074"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

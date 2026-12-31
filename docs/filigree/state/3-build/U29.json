@@ -1,0 +1,112 @@
+{
+  "id": "U29",
+  "title": "Over-group data: tools/filigree-bake.js exports the epeshu W.roads (maps-site/data/sim-roads.json), cairns and bridges, caravan-halt nodes (fords, sea-lane ends, route stops, caravan route ends; none inside a footprint) and structures; tools/mint-names.js names halts, paths and structures",
+  "slice": "D",
+  "kind": "tool",
+  "files": [
+    "tools/filigree-bake.js",
+    "tools/mint-names.js",
+    "maps-site/data/sim-roads.json",
+    "maps-site/data/filigree-halts.json",
+    "maps-site/data/filigree-structures.json",
+    "maps-site/data/filigree-names.json",
+    "docs/filigree/names-for-owner.md",
+    "maps-site/data/gazetteer.json"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U25",
+    "U09"
+  ],
+  "requires": [
+    "roads",
+    "census",
+    "rivers"
+  ],
+  "covers": [
+    "S-s01-09",
+    "S-s10-08",
+    "S-s12-18"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && (node tools/filigree-bake.js && node tools/mint-names.js && node tools/build-gazetteer.js) >&2 && sha256sum maps-site/data/sim-roads.json maps-site/data/filigree-halts.json maps-site/data/filigree-structures.json maps-site/data/filigree-names.json docs/filigree/names-for-owner.md maps-site/data/gazetteer.json > /tmp/filigree-acc/U29.sha && (node tools/filigree-bake.js && node tools/mint-names.js && node tools/build-gazetteer.js) >&2 && sha256sum --quiet -c /tmp/filigree-acc/U29.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same"
+    },
+    {
+      "kind": "node",
+      "cmd": "node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.principal,j.ridges,j.promoted]))})'",
+      "expect": "[true,3,31,69]",
+      "ok": true,
+      "out": "[true,3,31,69]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const r=require(\"./maps-site/data/sim-roads.json\");const a=Array.isArray(r)?r:r.roads;const n=require(\"./maps-site/data/filigree-names.json\").names;console.log(JSON.stringify([a.length>0,a.every(x=>Array.isArray(x.pts)&&x.pts.length>=2),[\"caravan_halt\",\"blazed_path\"].every(c=>n.some(x=>x.class===c))]))'",
+      "expect": "[true,true,true]",
+      "ok": true,
+      "out": "[true,true,true]"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Dr.m.z|Hordon|Maeges' tools/filigree-bake.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-bake.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-bake.js",
+      "sha256": "9fc2db47eb2152604a31951d2584bd0887f150061d171f02a886713043ed340d"
+    },
+    {
+      "path": "tools/mint-names.js",
+      "sha256": "e5b0337d52c5f0a7fc42014f81c0d0cf479fdbb58b7eb467cc0c6bf594f5b723"
+    },
+    {
+      "path": "maps-site/data/sim-roads.json",
+      "sha256": "0d25e0d42231b8cf4c009ac6b40335aab321e0b19d0ee4d15b7a0376cc47891c"
+    },
+    {
+      "path": "maps-site/data/filigree-halts.json",
+      "sha256": "e7a86fe76277e28ccc4c09ac1795ba5ff91b60e4e9f49341e99d992888d62907"
+    },
+    {
+      "path": "maps-site/data/filigree-structures.json",
+      "sha256": "d61dd32659732ab99020596129cdb6b7922fdd6d94fffef7d55ed7d6cfd1f488"
+    },
+    {
+      "path": "maps-site/data/filigree-names.json",
+      "sha256": "6e28d618013b382ce341a1602502df44d4198022d7c77406e34b7ca8c1379fd9"
+    },
+    {
+      "path": "docs/filigree/names-for-owner.md",
+      "sha256": "4131ace6758a6d3966d57b4f9a8e081a7be40391996c090c8420b0aaea32f997"
+    },
+    {
+      "path": "maps-site/data/gazetteer.json",
+      "sha256": "ccc25d5a46787c55268aa01ff6adb5dfa5c3a9ac68fc6e48079703ac798fa1ab"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}
