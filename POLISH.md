@@ -1451,6 +1451,12 @@ Agents never run git.
   - Prerequisites: holds `maps-site/index.html` while running. Data gaps it finds go directly above
     this item. "Mobile · Filigree 3 phone slice pass (script)" checked; Mobile 4-14 checked (this
     job holds both maps-site/index.html and index.html).
+  - Progress (2026-12-31): slice A (ground) passed its gate on 2026-12-29 under the owner override.
+    Slice B (ink) passed `gates/3-build-B.json` on 2026-12-31 with 10/10 units (U09-U16, fix-B11,
+    fix-B12). Its earlier gate runs failed only on the instrument, now fixed (see "Instrument note" in
+    `docs/filigree/README.md`): hand-test disc caps, controls treated as cover, and names counted by
+    clear text; the capture `panes` metric; no reuse of a busy port; names ranked last in the pane
+    check. The S-s12-03 cap is owed to the spec as an erratum. Next: slice C (city), then D (stack).
 - [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
