@@ -1260,7 +1260,7 @@ Agents never run git.
   stays true; the README note now names this rename too. `docs/anchor/measure/baseline.json` keeps the pre-S1 sha as
   Anchor 1b's measurement record (no scorer reads it as a pin; never rewritten). Street 3 re-measures its baseline
   at preflight (`index_sha`).
-- [ ] **Roads and census · closeout (central)** — unit Z1 of `docs/roads/units.json`: the dead `'mith mirdanak'` ETYM
+- [x] **Roads and census · closeout (central)** — unit Z1 of `docs/roads/units.json`: the dead `'mith mirdanak'` ETYM
   key leaves `tools/build-gazetteer.js` (the gazetteer stays byte-identical), and the census is scored after Anchor
   3c. The result note tells the owner that old links naming Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth
   Amar now open the plain chart (no served alias; `docs/roads/plan.md` §1). **Done when**
@@ -1269,6 +1269,12 @@ Agents never run git.
   five old deep links land on the plain chart with 0 page errors. **Prerequisites** Anchor 3c and the sim line
   above checked. Lands before Filigree 3, whose U10 edits the same tool ("Traced road network" is checked only
   after this line, and Filigree 3 refuses slices B-D until then).
+  Done 2026-12-31 (central): the dead `'mith mirdanak'` key left `tools/build-gazetteer.js` (`'mith mirdak'` stays);
+  the rebuilt gazetteer is byte-identical (193 places); `roads-check --census --phase 3c` exits 0
+  (`docs/roads/evidence/Z1-census-3c.json`); `--census-resolve --names 3c` exits 0 with 34 names, none unresolved, 0
+  page errors (`Z1-census-resolve-3c.json`); `build-offline-manifest --check --atlas` exits 0. Old links naming
+  Mīth Mirdānak, Ilongazoro, Phumkha, Netho or Bēgroth Amar now open the plain chart: each lands on the same view as a
+  plain boot with 0 page errors (`Z1-old-links.json`); no alias is served (`docs/roads/plan.md` §1).
 - [ ] **Registration follow-up · fly-in landing minors (from Anchor 5)** — the registration review's four surviving
   minors (record `docs/anchor/review/registration.json`), none breaking a cap, landing or placement ruling:
   (1) L2.r0.1: in a cold POI descent `FLY.on` rises before the still-mask wait, so a melded plan landing at rest skips
