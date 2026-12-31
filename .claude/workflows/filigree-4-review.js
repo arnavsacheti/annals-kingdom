@@ -273,8 +273,11 @@ function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.is
 const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }
 const MET_KEYS = ['views', 'cells', 'names_dense', 'names_sparse', 'stack', 'tiles_refetched', 'appear_violations', 'below_minzoom_visible', 'loaf_p95_ms', 'phone', 'phone_land', 'net', 'probes', 'probe_exempt', 'city', 'console_errors', 'infra_error']
 const metDigest = m => fnv(JSON.stringify(canon(Object.fromEntries(MET_KEYS.map(k => [k, m[k]])))))
-const METRICS_JS = `const canon = (${canon})
-const fnv = (${fnv})
+// the reader gets literal copies: a function's own source (${canon}) is instrumented inside the workflow runtime and calls helpers the reader does not have
+const CANON_SRC = `function canon(v) { return typeof v === 'string' ? v.normalize('NFC') : Array.isArray(v) ? v.map(canon).sort((a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); return x < y ? -1 : x > y ? 1 : 0 }) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : v }`
+const FNV_SRC = `s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16).padStart(8, '0') }`
+const METRICS_JS = `const canon = (${CANON_SRC})
+const fnv = (${FNV_SRC})
 const fs = require('fs')
 const rj = p => { try { return JSON.parse(fs.readFileSync(p, 'utf8')) } catch (e) { return null } }
 {
