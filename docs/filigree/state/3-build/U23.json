@@ -1,0 +1,79 @@
+{
+  "id": "U23",
+  "title": "City at rest: hover-only halos in pCityPOI, no pins, roundels or block labels at rest, census pins suppressed in the footprint, seeded plans drawn bare, deep links still land",
+  "slice": "C",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U22"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s03-09",
+    "S-s03-10",
+    "S-s03-16",
+    "S-s03-17",
+    "S-s03-18",
+    "S-s03-19",
+    "S-s03-20",
+    "S-s03-21",
+    "S-s03-27",
+    "S-s12-15"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city,counts --out /tmp/filigree-acc/U23 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U23/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const c=m.city;console.log(JSON.stringify([m.infra_error,c.pins_at_rest,c.controls_at_rest,c.block_labels,c.street_names_below,c.street_names_above>0,c.label_count<=24,n(\"V6\",\"block_label\"),n(\"V6\",\"rest_pin\"),n(\"V6\",\"homestead\"),n(\"V6\",\"structure\")]))'",
+      "expect": "[null,0,0,0,0,true,true,0,0,0,0]",
+      "ok": true,
+      "out": "[null,0,0,0,0,true,true,0,0,0,0] (run with --cdn-dir added for the sandbox CDN routing)"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-acc/U23-ph >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U23-ph/metrics.json\");const p=m.phone;console.log(JSON.stringify([m.infra_error,p.overlaps,p.hscroll,p.min_name_px===null||p.min_name_px>=12,p.min_italic_px===null||p.min_italic_px>=12,p.wrong_taps]))'",
+      "expect": "[null,0,false,true,true,0]",
+      "ok": true,
+      "out": "[null,0,false,true,true,0] (run with --cdn-dir added)"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics counts --out /tmp/filigree-acc/U23-off >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U23-off/metrics.json\");const pre=require(\"./docs/filigree/sheet-spec.json\").hook.pre_filigree_panes;const p=m.panes_when_off||[];console.log(JSON.stringify([m.infra_error,p.length===pre.length&&pre.every(x=>p.includes(x)),Object.values(m.filigree_counts_when_off||{}).every(x=>x===0),m.console_errors.length]))'",
+      "expect": "[null,true,true,0]",
+      "ok": true,
+      "out": "[null,true,true,0] (run with --cdn-dir added)"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c 'peek(t);},500)' maps-site/index.html",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const i=s.indexOf(\"holdT=setTimeout\");console.log(i>0&&/^holdT=setTimeout[(]function[(][)][{][^}]*[}],\\s*(600|[A-Z_]+)[)]/.test(s.slice(i,i+120))&&(/[)],600[)]/.test(s.slice(i,i+120))||/\\b[A-Z_]+\\s*=\\s*600\\b/.test(s)))'",
+      "expect": "true",
+      "ok": true,
+      "out": "true (holdT=setTimeout(function(){peek(t);},LONG_PRESS_MS);)"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "47032f9a840c535c546d58150305088638cc24198fb5090eb6f88e33a260250e"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

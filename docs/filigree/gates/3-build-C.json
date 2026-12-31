@@ -1,0 +1,253 @@
+{
+  "job": "filigree-3-build",
+  "date": "2026-12-31",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 1,
+  "criteria": [
+    {
+      "id": "G3.C1",
+      "desc": "every slice-C unit done, its acceptance all ok",
+      "measured": "all done",
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.C2",
+      "desc": "determinism + syntax",
+      "measured": {
+        "unequal": [],
+        "generators_run": 9,
+        "generators_spec": 9,
+        "random_hits": 0,
+        "syntax_ok": true
+      },
+      "threshold": "generators equal, random_hits = 0, syntax_ok",
+      "pass": true
+    },
+    {
+      "id": "G3.C3",
+      "desc": "city at rest (V6): 0 pins, 0 block labels, street names only above the threshold, labels <= cap",
+      "measured": {
+        "pins_at_rest": 0,
+        "controls_at_rest": 0,
+        "block_labels": 0,
+        "street_names_below": 0,
+        "street_names_above": 8,
+        "label_count": 13,
+        "label_cap": 24
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.C4",
+      "desc": "fog as weather: opacity > 0, same day equal, different day differs",
+      "measured": {
+        "opacity": 0.187,
+        "same_day_equal": true,
+        "diff_day_differs": true
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.C5",
+      "desc": "pooled edge V6: band_mean <= interior_mean - edge_delta",
+      "measured": {
+        "band_mean": 63.13,
+        "interior_mean": 68.6,
+        "edge_delta": 4
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.C6",
+      "desc": "spec checks C",
+      "measured": {
+        "ok": 4,
+        "of": 5,
+        "failing": [
+          "C:C.phone_parity = portrait 390x664@3: V6 cover_wash parity_ref 2, phone count 0 (class threshold 6, coarse bound 6.5 <= zoom 8.69); landscape 844x340@3 passes; infra_error null"
+        ]
+      },
+      "threshold": "all ok",
+      "pass": false
+    },
+    {
+      "id": "G3.C7",
+      "desc": "toggle off: zero filigree features and the pre-filigree pane set",
+      "measured": {
+        "nonzero_counts": [],
+        "panes_when_off": [
+          "pCity",
+          "pCityPOI",
+          "pCityWash",
+          "pDistrict",
+          "pFaction",
+          "pJTrail",
+          "pJTrav",
+          "pLane",
+          "pLesser",
+          "pMajor",
+          "pMinor",
+          "pMtn",
+          "pOrigin",
+          "pRealm",
+          "pRouteLine",
+          "pRouteWp",
+          "pSettle",
+          "pTrail",
+          "pWater",
+          "pWay"
+        ],
+        "pre_filigree_panes": [
+          "pCity",
+          "pCityPOI",
+          "pCityWash",
+          "pDistrict",
+          "pFaction",
+          "pJTrail",
+          "pJTrav",
+          "pLane",
+          "pLesser",
+          "pMajor",
+          "pMinor",
+          "pMtn",
+          "pOrigin",
+          "pRealm",
+          "pRouteLine",
+          "pRouteWp",
+          "pSettle",
+          "pTrail",
+          "pWater",
+          "pWay"
+        ]
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.C8",
+      "desc": "smoke + capture: 0 console errors, no infra error",
+      "measured": {
+        "smoke": {
+          "console_errors": [],
+          "infra_error": "",
+          "block_random_hits": 0
+        },
+        "capture": {
+          "console_errors": [],
+          "infra_error": ""
+        }
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.C9",
+      "desc": "pane z-order is a subsequence of the paint order (names above relief, fog above names, old survey under, notices on top)",
+      "measured": {
+        "panes": [
+          "cover",
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "city_grain",
+          "fog",
+          "names_heights"
+        ],
+        "paint_order": [
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "city_grain",
+          "fog",
+          "names_heights"
+        ],
+        "violations": []
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.C10",
+      "desc": "phone 390x664@3: 0 overlaps, no horizontal scroll, every name >= 12 px, 0 wrong-card taps, 0 filigree requests with the toggle off; viewports recorded",
+      "measured": {
+        "phone": {
+          "overlaps": 0,
+          "hscroll": false,
+          "min_name_px": 12,
+          "min_italic_px": 12,
+          "wrong_taps": 0
+        },
+        "toggle_off_requests": 0,
+        "viewports": {
+          "viewport": {
+            "w": 1280,
+            "h": 800,
+            "dpr": 1
+          },
+          "phone_viewport": {
+            "w": 390,
+            "h": 664,
+            "dpr": 3
+          }
+        },
+        "failing": []
+      },
+      "threshold": "all",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/sheet-spec.json",
+      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c"
+    },
+    {
+      "path": "docs/filigree/shots/gate-C-2026-12-31/metrics.json",
+      "sha256": "d4e153835943d46e32197843c97faced3241cb806248aed1dd5ee6d1260de744"
+    },
+    {
+      "path": "docs/filigree/shots/gate-C-2026-12-31-phone/metrics.json",
+      "sha256": "cf89170f0a6a1d6ee9ba3609bcbd90ff4797d2431f40fb8bbc1ae49b9a1a0489"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [
+    "G3.C6 failed"
+  ],
+  "slice": "C",
+  "pass": false
+}

@@ -1,0 +1,65 @@
+{
+  "id": "U21",
+  "title": "City names on a threshold: arterial, street and quarter names at rank 8 from z 8.5, from data only, through the one pass (re-baked) under the 24-name cap",
+  "slice": "C",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html",
+    "tools/filigree-labels.js",
+    "maps-site/data/filigree-labels.json"
+  ],
+  "paint_order": 7,
+  "depends_on": [
+    "U20",
+    "U17",
+    "U16"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s03-11",
+    "S-s03-12",
+    "S-s03-13",
+    "S-s03-14",
+    "S-s03-15"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --metrics city,labels --out /tmp/filigree-acc/U21 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U21/metrics.json\");const c=m.city;console.log(JSON.stringify([m.infra_error,c.block_labels,c.street_names_below,c.street_names_above>0,c.label_count<=24]))'",
+      "expect": "[null,0,0,true,true]",
+      "ok": true,
+      "out": "[null,0,0,true,true]"
+    },
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-labels.js >&2 && sha256sum maps-site/data/filigree-labels.json > /tmp/filigree-acc/U21.sha && node tools/filigree-labels.js >&2 && sha256sum --quiet -c /tmp/filigree-acc/U21.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same (835 labels, 0 failures, fixture ok on both runs; maps-site/data/filigree-labels.json is byte-identical to its pre-run content)"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "38676490c43f89dab49d3fe7d0f4a7b3c7dde8e3223753c7274de2d6b76cf934"
+    },
+    {
+      "path": "tools/filigree-labels.js",
+      "sha256": "f0e70e5640c4103678dbfe5a013ede5932bcab73484c2fcf7c8896912a63c10b"
+    },
+    {
+      "path": "maps-site/data/filigree-labels.json",
+      "sha256": "8fda97f23dfb17e9f96e80d5d75e1430c87edd20a898e5187f72de13dba01dc3"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

@@ -2,7 +2,7 @@
   "job": "filigree-3-build",
   "date": "2026-12-31",
   "mode": "full",
-  "slice": "B",
+  "slice": "C",
   "per_slice": {
     "A": {
       "done": 9,
@@ -13,22 +13,36 @@
       "total": 10
     },
     "C": {
-      "done": 0,
-      "total": 7
+      "done": 7,
+      "total": 8
     },
     "D": {
       "done": 0,
       "total": 9
     }
   },
-  "built": [],
-  "failed": [],
+  "built": [
+    "U17",
+    "U18",
+    "U19",
+    "U20",
+    "U21",
+    "U22",
+    "U23"
+  ],
+  "failed": [
+    "fix-C11"
+  ],
   "deferred": [],
   "stuck": [],
   "infra": [],
-  "new_fix_units": [],
-  "rounds": 0,
+  "new_fix_units": [
+    "fix-C11"
+  ],
+  "rounds": 1,
   "gate_ran": true,
   "smoke": null,
-  "gaps": []
+  "gaps": [
+    "G3.C6 failed"
+  ]
 }
