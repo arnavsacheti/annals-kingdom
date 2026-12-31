@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F02",
+  "cycle": 1,
+  "round": 2,
+  "findings": [
+    {
+      "title": "Whitestreet is lettered in the open sea at V6: the quarter name floats over flat water above a bare islet, so it reads as the islet's name or a stray UI tag, day and night. Its chart point (3) lies outside the registered chart clip, so no quarter is drawn under it. The same cut leaves only 16% of the Māmban void's ring on drawn chart, although V6 still counts it as one of its two park voids",
+      "severity_guess": "major",
+      "location": {
+        "view": "V6",
+        "hex": "",
+        "file": "maps-site/data/filigree-city.json",
+        "pattern": "\"name\": \"Whitestreet\""
+      },
+      "evidence": {
+        "kind": "shot",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-day-dpr1.jpg#300,540,200,130"
+      },
+      "fix": "Have tools/filigree-labels.js (and filigree-check.js) test every city name's chart point against the chart's clip in city-registration.json and refuse a point on clipped-away ground. For Whitestreet, add a letter point in filigree-city.json on the nearest drawn built ground south of Wood Quay (the halo and the chart point stay put) and re-bake; if none reads true, do not letter it and amend sheet-spec 8.6. Count a park void only when most of its ring survives the clip, and note the clipped Māmban in the spec. Do not change the registration clip here.",
+      "unit_hint": "U21",
+      "prior_id": ""
+    }
+  ]
+}

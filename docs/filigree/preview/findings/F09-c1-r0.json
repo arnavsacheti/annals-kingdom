@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F09",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Table map misses the gesture frame cap: frame p95 183.3 ms against 33.3 (toggle off 50), 467 Long Animation Frames against 59; settle LoAF p95 192.3 ms against 100. The full-window wash canvases (1600x1600, stretched to 6400x6400 CSS px at z 7) are the main cost: hiding only them at V3 took frame p95 from 233-250 to 50-66 ms in two headless runs",
+      "severity_guess": "major",
+      "location": {
+        "view": "V3",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "function filWash(o){"
+      },
+      "evidence": {
+        "kind": "metric",
+        "ref": "loaf.by_mode.dense.frame_p95_ms"
+      },
+      "fix": "In filWash (cover, shade, light, reserve and water washes) do not keep one canvas over the whole window in the page: at each settle show only the view plus its quarter-screen margin, either by cropping the drawn canvas to that box and resetting the overlay bounds or by laying it as per-tile canvases and removing those outside the margin. No work in the zoom frame. Then re-time against toggle off, since about 17-33 ms of excess remained with the canvases hidden",
+      "unit_hint": "maps-site/index.html (filWash, sheet engine)",
+      "prior_id": ""
+    },
+    {
+      "title": "The perf caps cannot be checked from the capture: loaf.p95_ms and max_ms pool gesture and settle frames, gesture_loafs counts every LoAF with no filigree script attribution, and no phone profile is timed (land and probes runs have loaf null)",
+      "severity_guess": "minor",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "tools/filigree-capture.js",
+        "pattern": "async function loafRun(P, v, runs) {"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n -E \"async function loafRun|fc.loaf.push|const pick = loafAcc.dense|gesture_loafs: Object\" tools/filigree-capture.js; python3 -I -c \"import json;print(json.load(open('docs/filigree/preview/review-c1/land/metrics.json'))['loaf'])\""
+      },
+      "fix": "In loafRun keep each LoAF entry's scripts (sourceURL, sourceFunctionName) and split entries by whether they overlap a zoom or pan under way or fall after zoomend/moveend; report settle p95_ms and max_ms from settle entries only, and gesture_loafs as {filigree-named, all} for toggle off and on; run loaf on the phone profiles too (spec /perf, S-s09-10)",
+      "unit_hint": "tools/filigree-capture.js",
+      "prior_id": ""
+    }
+  ]
+}

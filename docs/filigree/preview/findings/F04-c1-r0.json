@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F04",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Height names repeat one stem under different heads: 243 of 400 share a stem, e.g. Mount, High and Mārosh Pharzael together on V3",
+      "severity_guess": "major",
+      "location": {
+        "view": "V3",
+        "hex": "",
+        "file": "tools/mint-names.js",
+        "pattern": "used.has(fold(c.name))"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json,collections;N=json.load(open('maps-site/data/filigree-names.json'))['names'];c=collections.Counter(n['name'].split(' ',1)[1] for n in N if n['class']=='landform_name');print(sum(v for v in c.values() if v>1),'of',sum(c.values()),'share a stem',c['Pharzael'],'Pharzael')\""
+      },
+      "fix": "In tools/mint-names.js apply the NAME repeat rule to the stem, not only the full name: for landform_name keep a second used set of folded stems (c.stem), reject a taken stem in passes(), and let rerolls fall through to compounds so the pool does not run out (about 140 bare roots for 400 heights). Then re-run the mint, tools/build-gazetteer.js and the label bake. Visible on views.V3.dense.labels[23], [27], [39] (Pharzael x3) and on V2 (Mount/High Ioph, Mārosh/Old Tegendes).",
+      "unit_hint": "tools/mint-names.js",
+      "prior_id": ""
+    },
+    {
+      "title": "Height heads double the stem's meaning: 'High Aldor' (high high), 'High Aldrāsh' (high height), 'Mount Mhol' (mount mountain)",
+      "severity_guess": "minor",
+      "location": {
+        "view": "PV3",
+        "hex": "",
+        "file": "tools/mint-names.js",
+        "pattern": "!L.taut.test(c.gloss)"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json,re;N=json.load(open('maps-site/data/filigree-names.json'))['names'];T={'High ':'high|height','Old ':'old|ancient','Mount ':'mountain|hill','Mārosh ':'mountain|hill'};print([(n['name'],n['gloss']) for n in N if n['class']=='landform_name' for h,p in T.items() if n['name'].startswith(h) and re.search(r'\\b('+p+r')$',n['gloss'])])\""
+      },
+      "fix": "In tools/mint-names.js the tautology test sees only the stem gloss. For landform_name also reject a head and stem pair that says the same thing: High with 'high'/'height', Old with 'old'/'ancient' (including compounds starting 'ancient-'), Mount and Mārosh (a mountain range) with a gloss ending in 'mountain' or 'hill'. Reroll, then re-mint and rebuild the gazetteer and labels. On screen: probes views.PV3.dense.labels[20] High Aldor and [40] High Aldrāsh.",
+      "unit_hint": "tools/mint-names.js",
+      "prior_id": ""
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-31",
+  "lens": "F06",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "An invented 14 m knoll is named Mārosh Aegus, the canon Mountain Wall, and 104 more knolls are titled Mārosh ('mountain range')",
+      "severity_guess": "blocker",
+      "location": {"view": "", "hex": "33,45", "file": "tools/mint-names.js", "pattern": "case 'landform_name'"},
+      "evidence": {"kind": "cmd", "ref": "grep -n 'Mārosh Aegus' docs/filigree/names-for-owner.md; grep -o '.\\{60\\}Mārosh Aegus.\\{120\\}' maps-site/data/wiki-places.json; python3 -I -c 'import json;print(sum(n[\"name\"].startswith(\"Mārosh \") for n in json.load(open(\"maps-site/data/filigree-names.json\"))[\"names\"]))'"},
+      "fix": "In tools/mint-names.js drop the 'Mārosh ' head for landform_name (the wiki gives mārosh as 'mountain range', not a single knoll), and add the canon names of maps-site/data/wiki-places.json (page titles and Other Names) to the canon blocklist so no minted name equals one. Then re-mint, rebuild the gazetteer and re-bake the labels. Do not edit index.html's sim name generator.",
+      "unit_hint": "tools/mint-names.js",
+      "prior_id": ""
+    }
+  ]
+}

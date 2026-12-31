@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F03",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Side by side: zooming out past z 3.4 blanks the chart left of the divider until the gesture ends",
+      "severity_guess": "minor",
+      "location": {
+        "view": "V2",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "function filElderClip"
+      },
+      "evidence": {
+        "kind": "anchor",
+        "ref": "maps-site/index.html:var E=FIL.eld, c=FIL.st.compare, on=FIL.on&&c!=null&&filElderOn()&&!CHART.on"
+      },
+      "fix": "filElderOp sets the Elder tiles to opacity 0 below FIL_RANK_Z[2] on the live zoom, but filElderClip still clips curBase to the right of the divider while the layer is on the map (removed only at zoomend). Add map.getZoom()>=FIL_RANK_Z[2]-1e-9 to the 'on' condition in filElderClip (the same guard filLiveOp uses), so the live base covers the whole width below the Elder Chart's entry. Seen in a browser run: #view=1448.6,1527.5,5.10&filigree=1&layers=old_survey,t&compare=0.5, live zoom moved to 3.2 as a pinch does: Elder layer opacity 0, live base still clipped at x=640, left half bare parchment.",
+      "unit_hint": "U26 (maps-site/index.html)",
+      "prior_id": ""
+    },
+    {
+      "title": "Stack metrics are taken at V1 (z 3.375), where the Elder Chart draws nothing, so its pull is never measured",
+      "severity_guess": "minor",
+      "location": {
+        "view": "V1",
+        "hex": "",
+        "file": "tools/filigree-capture.js",
+        "pattern": "tiles + stack: one page loaded with the switch off"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n -A1 'tiles + stack: one page' tools/filigree-capture.js; grep -n -A7 '\"V1\"' docs/filigree/gates/views.json; grep -n \"const tiles = {}\" -A8 tools/filigree-capture.js; grep -n 'the Elder Chart.s tiles, while the reader has it on\\|`old_survey` (the Elder Chart.s tiles)' docs/filigree/sheet-spec.md"
+      },
+      "fix": "Run the tiles/stack pass at a region view (V2, z 5.1) instead of views[0], below whose zoom 3.4 entry no Elder tile is added: then base_requests, node identity and the hash round-trip cover a drawn Elder Chart. Also set compare and a non-default era before the round-trip, and switch each row off again as well as on. (A manual run at z 5.1 and 7 round-tripped, so this is a hole in the evidence, not a seen map fault.)",
+      "unit_hint": "tools/filigree-capture.js",
+      "prior_id": ""
+    }
+  ]
+}

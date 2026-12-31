@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F12",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Appear gate is near-vacuous: only the V1 country band is stepped (highest zoom about 4.55), in 0.25 steps, with presence and no opacity samples, so no threshold from 4.7 up is tested",
+      "severity_guess": "major",
+      "location": {
+        "view": "V1",
+        "hex": "",
+        "file": "tools/filigree-capture.js",
+        "pattern": "async function appearRead"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json;d=json.load(open('docs/filigree/sheet-spec.json'));m=json.load(open('docs/filigree/preview/review-c1/metrics.json'));print(d['sheets']['country']['band'],m['appear'])\"; grep -n \"z += 0.25\\|!M.appear\\|s.t300\\[cls\\] > 0\" tools/filigree-capture.js"
+      },
+      "fix": "In main(), run appearRead for one view of every sheet (V1, V2, V3, V6), not only the first view (drop the !M.appear latch and key appear by view, merging violations). Around each class threshold step 0.05 across +-0.5, sample each group's computed opacity per animation frame from the settle, and record ease duration, name opacity against its ink's opacity, and any opacity above 0 below the threshold. Time lateness from the first painted frame after zoomend (or run headed/GPU), not a fixed 300 ms wall-clock read: a V6 run today reports built_grain/park_void/arterial violations at 7.25->7.5 that a per-frame probe shows are sparse headless frames with the 200 ms ease still running.",
+      "unit_hint": "tools/filigree-capture.js",
+      "prior_id": ""
+    }
+  ]
+}

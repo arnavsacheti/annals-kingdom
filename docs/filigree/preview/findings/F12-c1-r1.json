@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F12",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "Washes, contour and fog ease in on an empty canvas, then pop in at full opacity up to seconds later; their names arrive before their ink",
+      "severity_guess": "major",
+      "location": {
+        "view": "V2",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "function filArrive(g){"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "node /tmp/claude-0/s/848456082722/scratchpad/f12.vLFe/p.js 4.3 4.75 1448.6 1527.5 | grep -E \"Reserve/|Name/4\"   # per-frame [ms: pane opacity, canvas inked px]: reserve wash opacity 1 at 265 ms with 0 px, ink at 636 ms; names full by 314 ms. Args 5.6 6.0 show cover ink at 1842 ms"
+      },
+      "fix": "Start a canvas-painted group's arrival when its first paint is on the canvas (the layer reports ready; ease the canvas then, and delay the paired name group to 50 ms after it), or paint before the settle from the half-zoom warm so the ink exists when filArrive runs; this covers reserve_wash, cover_wash, contour_hair, fog_wash and homestead-style late layers. Timings here are headless swiftshader; the ordering is structural. Have the appear metric sample inked pixels, not only hook counts.",
+      "unit_hint": "maps-site/index.html",
+      "prior_id": ""
+    }
+  ]
+}

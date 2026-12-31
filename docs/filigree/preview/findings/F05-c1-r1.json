@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F05",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "The near-principal drop was built for a flank cell 4.3 px from a summit but was widened to a two-block radius (up to about 128 atlas px). On the region sheet this blanks band M's highest tops (162, 170 and 165 m, 46-86 px from Rhoshkhon) and the two 222 m tops 50 px from Aura-Hōth. Inside sheet one and in V2, nothing stands in for them: Rhoshkhon lies south of the sheet and outside the V2 frame",
+      "severity_guess": "minor",
+      "location": {
+        "view": "V2",
+        "hex": "45,51",
+        "file": "tools/filigree-bake.js",
+        "pattern": "Math.abs(bx - px) <= 2 && Math.abs(by - py) <= 2"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "node tools/filigree-dem.js --bbox 1216,1376,1760,1664 --min-prom 15 | grep -o '{\"x\":1454.27[^}]*}' && node -e 'const L=require(\"./docs/filigree/preview/review-c1/metrics.json\").views.V2.dense.labels;for(const [x,y] of [[1404.27,1647.81],[1454.27,1663.44],[1473.02,1661.35],[1460.52,1709.27]])console.log(x,y,JSON.stringify(L.filter(l=>Math.hypot(l.x-x,l.y-y)<2).map(l=>l.class+\":\"+l.text)))'"
+      },
+      "fix": "In tools/filigree-bake.js, where promoted tops are filtered against pBlocks, drop only a top whose cell lies within the principal's own label block at the region entry. For example, drop it only when it stands within a few atlas px of the summit (the f11 case: 326.44 m, 4.3 px from 328.19 m), not anywhere in a block within Chebyshev 2 of the summit block. Then the 162/170/165 m tops 46-86 px from Rhoshkhon and the 222 m tops 50 px from Aura-Hōth promote again as rank-3 region blocks. Make the matching change in sheet-spec.json /relief/promotion/near_principal and its dropped list, then re-bake filigree-heights.json and filigree-labels.json.",
+      "unit_hint": "U02 (tools/filigree-bake.js heights)",
+      "prior_id": ""
+    }
+  ]
+}

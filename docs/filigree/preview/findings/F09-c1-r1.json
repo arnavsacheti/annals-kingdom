@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F09",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "Sheet entry byte cap is broken many times over: the toggle adds 849,074 bytes on entering the region sheet (V2) and 1,446,554 on the valley sheet (V3, V5) against 153,600 per sheet entry on phone_portrait (captured at desktop dpr1; the smallest 1x valley set of mask, relief, cover and contours is still 741,290 bytes gzipped), and filigree-contours.json is 929,079 bytes with no small first step against 512,000",
+      "severity_guess": "major",
+      "location": {
+        "view": "V3",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "var FIL_DATA='data/filigree-', FIL_HEX=32,"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json,gzip;n=json.load(open('docs/filigree/preview/review-c1/metrics.json'))['net']['views'];print({v:x['dense']['bytes']-x['sparse']['bytes'] for v,x in n.items()});print({f:(len(open('maps-site/data/filigree-'+f,'rb').read()),len(gzip.compress(open('maps-site/data/filigree-'+f,'rb').read(),9))) for f in ['mask-1x.png','relief.png','cover-1x.png','contours.json']})\""
+      },
+      "fix": "In the bake tools, cut the paint rasters and contour hair into per-window chunks (or a coarse first step followed by the rest) so a sheet entry fetches only the view plus its quarter-screen margin within 153,600 bytes, and no single file over 512,000 bytes loads without a small first step; quantize the weight PNGs and delta-encode contour points. Then have the capture record the increment per sheet entry at phone_portrait",
+      "unit_hint": "tools/filigree-* bake (relief, cover, mask, contours) and the loaders in maps-site/index.html",
+      "prior_id": ""
+    }
+  ]
+}

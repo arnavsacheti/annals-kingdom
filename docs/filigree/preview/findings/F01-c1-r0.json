@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F01",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Relief shading is invisible on the dense region and valley sheets: the ground reads as flat parchment, not plate one's shaded relief",
+      "severity_guess": "major",
+      "location": {
+        "view": "V5",
+        "hex": "F02",
+        "file": "tools/filigree-bake.js",
+        "pattern": "const nx = -0.25 * gx, ny = -0.25 * gy"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -c \"from PIL import Image;import numpy as np;a=np.asarray(Image.open('maps-site/data/filigree-relief.png').convert('RGB')).astype(int);s=a.shape[0]/800;f=a[int(299*s):int(389*s),int(252*s):int(412*s)];l=a[(a[...,0]+a[...,1])>0];print('V5 frame shadow p50/p90',np.median(f[...,0]),np.percentile(f[...,0],90),'-> opacity at p90',round(0.6*np.percentile(f[...,0],90)/255,3),'| window land shadow p50',np.median(l[:,0]),'frac>=64',round((l[:,0]>=64).mean(),3))\""
+      },
+      "fix": "Re-bake the Imhof shade for this low-relief plateau: the 0.25 height exaggeration flattens slopes of 0.5-1 m per atlas px to nothing (V5 frame shadow weight p50 4/255, p90 19/255, i.e. at most 0.045 opacity under the 0.6 ceiling; median-filtered dense-minus-sparse screenshots change only 2.7-4.4% of pixels by more than 4 grey levels in V2-V5). Raise the exaggeration in tools/filigree-bake.js (S-s06-04/B-12 amendment, e.g. 2-4, or normalise the shade to the window's slope distribution so the p90 shadow weight on land reaches ~0.5) and strengthen the valley-shadow term, so that hills and valleys read as modelled relief under every name, as on plate one, while keeping the existing lowering under names for contrast.",
+      "unit_hint": "U02",
+      "prior_id": ""
+    },
+    {
+      "title": "Contour hair is too sparse to read as plate one's fingerprint: ~6 lines per 256 px hex on the valley sheet",
+      "severity_guess": "major",
+      "location": {
+        "view": "V5",
+        "hex": "F02",
+        "file": "tools/filigree-bake.js",
+        "pattern": "interval_m"
+      },
+      "evidence": {
+        "kind": "shot",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V5-dense-day-dpr1.jpg#512,282,256,256"
+      },
+      "fix": "Make the contour interval relative to local relief in tools/filigree-bake.js (and amend B-11/S-s06 Contour hair): the fixed 5 m interval with 2.5 m form lines only under 40 m hex relief gives F02 (hex relief 15.1 m, node tools/filigree-dem.js --bbox 1376,1568,1408,1600) just six levels (137.5-150) across a 256 CSS px hex at z 7, so the V3/V5 valley sheets show widely spaced loops on bare paper instead of the brief's 'contour filigree so tight the ridges read as fingerprints'. Pick the interval per hex (e.g. hex relief / 12, snapped to 0.5/1/2.5/5 m, floor 0.5 m) so every land hex carries at least ~10-12 hairs at the valley entry, keep the 25 m index lines and the 3 px thinning rule, and keep heights read from the raw decode.",
+      "unit_hint": "U07",
+      "prior_id": ""
+    }
+  ]
+}

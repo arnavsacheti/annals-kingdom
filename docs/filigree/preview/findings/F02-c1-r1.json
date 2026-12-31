@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F02",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "Texture wins over type at V6: the quarter names (Marble Quarter, Outwall, Wood Quay, Eelwynd, Kohabron) are thin 13 px ink set straight on the dense built grain, where about 40% of the ground pixels in each name box are under 4.5:1 against the label ink, so they sink into the hatching and cannot be read across a table (day dpr1; the sparse shot gives the same ground). Spec 8.6 asks for legibility from placement off ink or a knockout; these names get neither over the grain",
+      "severity_guess": "major",
+      "location": {
+        "view": "V6",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "city names (U21, S-s03-11..15)"
+      },
+      "evidence": {
+        "kind": "shot",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-day-dpr1.jpg#440,345,250,100"
+      },
+      "fix": "Thin the paint under each arrived city name, without a text halo or stroke: a feathered patch of the chart's own open-ground cream (name box + about 4 CSS px, soft edge, alpha about 0.65) on a normal-blend canvas above pCity and pFilCity and below the fog and names, redrawn from filNameBoxes() on the settled zoom; keep badges clear. In the label bake's city pass also prefer the anchor whose box covers the least built ink. Record the city-sheet ground patch in sheet-spec 8.6.",
+      "unit_hint": "U21",
+      "prior_id": ""
+    }
+  ]
+}

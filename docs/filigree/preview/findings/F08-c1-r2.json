@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F08",
+  "cycle": 1,
+  "round": 2,
+  "findings": [
+    {
+      "title": "Filigree glyphs take keyboard focus as buttons, but Enter and Space do nothing",
+      "severity_guess": "major",
+      "location": {
+        "view": "V3",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "var m=L.marker(px(r.x,r.y),{icon:filGlyph(kind),pane:g.key,keyboard:true});"
+      },
+      "evidence": {
+        "kind": "anchor",
+        "ref": "maps-site/index.html:var m=L.marker(px(r.x,r.y),{icon:filGlyph(kind),pane:g.key,keyboard:true});"
+      },
+      "fix": "Measured at 1280x800 on #view=1440,1520,7&filigree=1: 15 filigree glyphs (folds, shrines, ruined tower and so on) are role=button, tabindex 0 and named, but Enter or Space on a focused fold leaves #panel aria-hidden=true. The shipped settlement marker 'Aldorūs' opens its card with the same keys, because Leaflet 1.9 acts on Enter only for popup-bound markers and the atlas adds its own keydown handler (pattern: mk.on('keydown'). The filigree markers bind 'click' only. Add the same keydown handler (Enter or Space, preventDefault, call open) in filOvMark and in filTideSign (same construction, read from code, not measured). Give it no effect while the glyph is faded to half or under, as for taps.",
+      "unit_hint": "maps-site/index.html (filOvMark U30, filTideSign)",
+      "prior_id": ""
+    }
+  ]
+}

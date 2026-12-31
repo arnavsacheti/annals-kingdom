@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F03",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "Muster days and shut ways pulled off a notices link come back on reload",
+      "severity_guess": "major",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "return s.vis===d.vis&&s.op===d.op&&!a?''"
+      },
+      "evidence": {
+        "kind": "anchor",
+        "ref": "maps-site/index.html:return s.vis===d.vis&&s.op===d.op&&!a?''"
+      },
+      "fix": "While a notices=<url> key is in force (not absent, not 'kept'), have the layers writer keep an explicit off item (muster_days,f,1 / shut_ways,f,1) for each tidings row that is off, instead of dropping it as equal to the default; filCanon must keep those items too. filTideHid then honours them, and opening #filigree=1&notices=notices/sample.json, unticking both rows and reloading leaves both off (reproduced: both return checked, and the written hash is unchanged by the unticking). Add that case to the stack round-trip check.",
+      "unit_hint": "U28 (herald's tidings) in maps-site/index.html; check in tools/filigree-capture.js",
+      "prior_id": ""
+    }
+  ]
+}

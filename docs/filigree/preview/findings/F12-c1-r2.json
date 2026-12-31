@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F12",
+  "cycle": 1,
+  "round": 2,
+  "findings": [
+    {
+      "title": "Elder Chart arrival: the print drops to b x (1 - m) at once, before any Elder tile is loaded, so the chart washes out first and the Elder tiles come later",
+      "severity_guess": "minor",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "function filElderSync(){"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "node /tmp/claude-0/s/848456082722/scratchpad/f12r2.Ni2w/e.js   # Elder Chart on, zoom 3.2 -> 3.45, Elder tiles delayed 1.5 s: at 5 ms print=0.5 with elderTilesLoaded=false; loaded only at 1522 ms. Code: grep -n \"function filLiveOp\\|function filElderOn\\|curBase.setOpacity(filLiveOp(z));\" maps-site/index.html"
+      },
+      "fix": "Hold the live base at b until the Elder layer has its tiles (its 'load' event, or the first tileload set for the view), then ease the base down to b x (1 - m) over <= 250 ms (instant under reduced motion); make filElderOn/filLiveOp read that ready state instead of map.hasLayer, and do the same on an era swap by removing the old Elder layer only once the new one has loaded.",
+      "unit_hint": "maps-site/index.html",
+      "prior_id": ""
+    }
+  ]
+}

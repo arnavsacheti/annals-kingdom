@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F11",
+  "cycle": 1,
+  "round": 2,
+  "findings": [
+    {
+      "title": "All four caravan-halt landings are off their harbours (Hordon's is inked on dry land over its own lettering, 23 atlas px from water; Leshes, Tamaron and Mago's float in the sea 15 to 26 px from the town), and each card says the lane is bound for the very town it stands at",
+      "severity_guess": "major",
+      "location": {
+        "view": "",
+        "hex": "34,52",
+        "file": "tools/filigree-bake.js",
+        "pattern": "e.forEach((p, k) => add(p[0], p[1], {type: 'sea_lane_end', lane: l.name, toward: (l.ends || [])[k] || null}));"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json,math;from PIL import Image;p=Image.open('maps-site/data/filigree-mask.png').convert('RGB').load();wet=lambda x,y:(lambda c:c[0]>0 and c[1]==0)(p[int((x-1060)*2),int((y-1240)*2)]);G={g['name']:g for g in json.load(open('maps-site/data/gazetteer.json')) if g['kind']=='Settlements'};[print(h['id'],h['x'],h['y'],'in print water' if wet(h['x'],h['y']) else 'on land','| atlas px to water',min(math.hypot(a,b)/2 for a in range(-80,81) for b in range(-80,81) if wet(h['x']+a/2,h['y']+b/2)),'| atlas px from',s['toward'],round(math.dist((h['x'],h['y']),(G[s['toward']]['x'],G[s['toward']]['y'])),1),'| card: bound for',s['toward']) for h in json.load(open('maps-site/data/filigree-halts.json'))['halts'] if h['kind']=='landing' for s in h['sources'] if s['type']=='sea_lane_end']\""
+      },
+      "fix": "The sea-lanes.json end points still sit by the print's town lettering, not at the settlement rings, so they miss the settlement footprint and the rule 'the town is the waystation' never fires. In halts() of tools/filigree-bake.js, resolve a sea_lane_end node's footprint by its end name (l.ends[k], as route_end already does by `of`), so a lane end at a named town is held, never drawn; draw a landing only where a shore lies within SHORE_PX on both the land and water side. Set toward to the other end (l.ends[1 - k]), not the node's own. Queue the sea-lanes.json end points (move to each town's harbour shore) as a data item under R21, re-bake filigree-halts.json, and correct the H2/H3 landing rows of sheet-spec section 6.7 and the labels that depend on them.",
+      "unit_hint": "tools/filigree-bake.js halts() (caravan halts bake unit); maps-site/data/sea-lanes.json",
+      "prior_id": ""
+    }
+  ]
+}

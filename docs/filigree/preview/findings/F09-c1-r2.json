@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F09",
+  "cycle": 1,
+  "round": 2,
+  "findings": [
+    {
+      "title": "Every zoom runs the filigree settle twice: filSettle is bound to 'zoomend moveend' and Leaflet fires both for one zoom, so the group cull, each layer's placement apply (label DOM writes) and the ground scan are all repeated, against perf.settle_apply.runs_per_settle = 1 (S-s09-07)",
+      "severity_guess": "minor",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "map.on('zoomend moveend',filSettle)"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "grep -n \"map.on('zoomend moveend',filSettle)\" maps-site/index.html; grep -n '\"runs_per_settle\": 1' docs/filigree/sheet-spec.json; d=$(mktemp -d); (cd $d && npm pack -s leaflet@1.9.4 >/dev/null && tar xzf leaflet-1.9.4.tgz && grep -n -A14 '_moveEnd: function' package/dist/leaflet-src.js)"
+      },
+      "fix": "Bind the settle to 'moveend' only (Leaflet 1.9.4 _moveEnd fires moveend after every zoomend, and a pan fires moveend alone), or coalesce both events into one queued call per settle; change the matching map.off, and do the same for filCityRest and filElderSync",
+      "unit_hint": "maps-site/index.html (sheet engine, FIL.subs switch)",
+      "prior_id": ""
+    }
+  ]
+}

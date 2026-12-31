@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F08",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Phone city sheet: district names sit straight on the dark built grain (ink about 2.8:1 on #95594f) and cannot be read",
+      "severity_guess": "major",
+      "location": {
+        "view": "V6",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "function filBaked"
+      },
+      "evidence": {
+        "kind": "shot",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-phone-390x664.jpg#0,800,730,280"
+      },
+      "fix": "The spec (section 11, FM11) wants every name over a drawn chart at 4.5:1 or more, but the contrast reject counts only chart wood and grey, and built_grain is in /spacing/masking/never. Under city-sheet name boxes (pad 2 px, 2 px soft edge) lower or erase built_grain in the grain layer's own drawing, as city_tone is lowered; amend the masking lists in sheet-spec.md/json to match. No halo. Re-check 'Marble Quarter', 'Outwall', 'Wood Quay' and 'Eelwynd' at 390x664.",
+      "unit_hint": "maps-site/index.html (city grain layer knockout, filKnock*); docs/filigree/sheet-spec /spacing/masking",
+      "prior_id": ""
+    },
+    {
+      "title": "Phone names stand 1-3 CSS px apart, not 8: the label bake falls back to gap 0 for names already on the sheet",
+      "severity_guess": "major",
+      "location": {
+        "view": "V2",
+        "hex": "",
+        "file": "tools/filigree-labels.js",
+        "pattern": "pick(l, t, P.gap) || t.find(a => !blocked(l, a, 0))"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json,math;L={r['text']:r for r in json.load(open('maps-site/data/filigree-labels.json'))['labels'] if r.get('text') in ('High M\\u0101gorodon','M\\u0101rosh Ephil')};s=2**1.1;q=math.sqrt(.5);B=[]\nfor r in L.values():\n a=[a for k,a in r['steps']['coarse'] if k<=102][-1];n,_,e=a.partition('+');d=2+float(e or 0);w,h=r['box'];dx,dy={'NE':(d*q,-d*q-h),'E':(d,-h/2),'SE':(d*q,d*q),'NW':(-d*q-w,-d*q-h),'W':(-d-w,-h/2),'SW':(-d*q-w,d*q),'N':(-w/2,-d-h),'S':(-w/2,d)}[n];x=r['x']*s+dx;y=r['y']*s+dy;B.append((x,y,x+w,y+h));print(r['text'],a)\na,b=B;print('baked coarse gap at z5.1:',round(math.hypot(max(0,max(a[0],b[0])-min(a[2],b[2])),max(0,max(a[1],b[1])-min(a[3],b[3]))),2))\""
+      },
+      "fix": "G4.11 sees only the worst number (3 px portrait, 1 px landscape). The pairs are rank-3 names with their heights on the Peshunor coast (V2/V4: High Magorodon / Marosh Ephil / Old Ghazdauk / Marosh Tulus / High Rapor / Mount Laego), and the cause is in the bake: its anchor search drops to gap 0 whenever the 8 px search fails. Allow gap 0 only for the single forced arrival at the bound. Otherwise widen the ring search, or let the lower-ranked name of a crowded pair arrive later within its coarse bound, or move its height onto the same line. Then re-bake filigree-labels.json (never hand-edit it) and check that every viewport's gap is at least the profile gap.",
+      "unit_hint": "tools/filigree-labels.js (label bake, U21)",
+      "prior_id": ""
+    }
+  ]
+}

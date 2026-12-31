@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F13",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Cover wash paints woodland round arid Hordon (canon semi-arid), Drāmūz and Medem",
+      "severity_guess": "major",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "tools/filigree-bake.js",
+        "pattern": "const BIOME_TO_COVER"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -c \"import json,numpy as n;from PIL import Image as I;im=n.array(I.open('maps-site/data/filigree-cover.png').convert('RGB')).astype(int);s=im.shape[0]/800;a=json.load(open('maps-site/data/city-anchors.json'));a=a.get('anchors',a);t=json.load(open('maps-site/data/city-traits.json'));Y,X=n.mgrid[0:im.shape[0],0:im.shape[1]];[print(k,t[k]['biome']['value'],t[k]['biome']['prov'],'wood share',round(float(((n.round(im[:,:,0]/40)==1)&m).sum()/m.sum()),2)) for k in ['Hordon','Drāmūz','Medem'] for m in [(n.hypot(X/s+1060-a[k]['atlasX'],Y/s+1240-a[k]['atlasY'])<48)&(im[:,:,1]>0)]]\""
+      },
+      "fix": "In cover() of tools/filigree-bake.js, read maps-site/data/city-traits.json (read only) and, within the hinterland radius of a settlement whose biome is arid, remap the sim's forest and pine cells (class wood) to a dry class (rock, sand or meadow), at least for canon Hordon (Horat: 'Semi-arid island'), also Drāmūz and Medem; give reserves the same rule if a wood cluster falls there, then re-bake filigree-cover*.png. Do not hand-edit the images or city-traits.json.",
+      "unit_hint": "tools/filigree-bake.js (cover wash, B-25)",
+      "prior_id": ""
+    }
+  ]
+}

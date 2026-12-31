@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F05",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Past z 8 near Epēshu the valley ground outside the footprint loses its homestead, path, halt and cover: city-sheet refusals are applied to the whole view instead of only inside the footprint",
+      "severity_guess": "major",
+      "location": {
+        "view": "PC1",
+        "hex": "37,44",
+        "file": "maps-site/index.html",
+        "pattern": "var FIL_PAST_OPEN="
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -c \"import json;p=json.load(open('docs/filigree/preview/review-c1/probes/metrics.json'))['views'];[print(v,[l['text'] for l in p[v]['dense']['labels'] if l['class']=='homestead' and l['text']=='Pontorban'],{k:p[v]['dense']['counts'][k] for k in ('homestead','blazed_path','caravan_halt','cover_wash')}) for v in ('PV4','PC1')]\""
+      },
+      "fix": "Keep the city sheet's refusals inside the footprint, as S-s01-02 and S-s01-14 require. In filSettle, delete FIL_PAST_OPEN and filPast; homestead, cover_wash and reserve_wash already stay out of the footprint because of how they are placed (S-s01-09), and the shield already has its own filSheetAt(...)==='city' test. In the block that wraps the on() of 'structures','caravan_halts','blazed_paths' and caps it at Z_OPEN_MAX, drop the cap and leave each item's own out() (filSheetAt(x,y,z)==='city') to remove items. Then PC1 (z 8.69) keeps Pontorban (1206.35,1439.48), Khor Shrine-path (1206.5,1438.5), halt H2 Laego Ford (1222.75,1452.6) and the cover of hexes 37,44, 37,45 and 38,45. All of these lie outside Epēshu's cityBox (x 1211.9-1260.3, y 1389-1441) and its radius-26 disc, and PV4 (z 7) draws them.",
+      "unit_hint": "U05",
+      "prior_id": ""
+    }
+  ]
+}

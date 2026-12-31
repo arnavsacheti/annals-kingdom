@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F10",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "\"Where can we go this week?\" gives no readable answer in 2 clicks: the tidings list is built inside the closed layers control. With the toggle on, from the default atlas, Contents then the card shows no cry date and no muster or shut-way line (all 5 list elements are in the DOM but not rendered) and no visible notice mark on the whole-chart view. At V7 only unexplained marks show (the hunger gate sits on the Perōna marker, the army flag is cut by the left edge, the dragon's flight is an unlabelled stroke).",
+      "severity_guess": "major",
+      "location": {
+        "view": "V7",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "FIL.ovx.tidings.push(function(box){FIL.tide.el="
+      },
+      "evidence": {
+        "kind": "anchor",
+        "ref": "maps-site/index.html:FIL.ovx.tidings.push(function(box){FIL.tide.el="
+      },
+      "fix": "In filWeek (maps-site/index.html), after filTideList(), open the side panel (showPanel; the drawer sheet on phones) headed 'Where can we go this week?' holding the cry line and one filTideBtn per filTideListed() notice (or 'No tidings have been cried.'), refreshed when the tidings arrive or change. The view still does not move, and no third click is needed. Close that panel when the question ends.",
+      "unit_hint": "U31",
+      "prior_id": ""
+    }
+  ]
+}

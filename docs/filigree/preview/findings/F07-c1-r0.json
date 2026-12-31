@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F07",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Bake and minting read the previous run's gazetteer.json, so one pass after a source edit is not reproducible",
+      "severity_guess": "minor",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "tools/filigree-bake.js",
+        "pattern": "for (const g of rd('gazetteer.json')) if (g.kind === 'Settlements' || g.kind === 'ruin')"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "D=$(mktemp -d); tar --exclude=./.git -cf - . | tar -C $D -xf -; cd $D && node -e 'const fs=require(\"fs\"),f=\"maps-site/data/maps_markers.json\",m=JSON.parse(fs.readFileSync(f)),a=require(\"./maps-site/data/city-anchors.json\"),i=m.findIndex(q=>q.type===\"Settlements\"&&!a[q.name]&&q.x>=1060&&q.x<1860&&q.y>=1240&&q.y<2040);console.log(\"remove marker\",m[i].name);m.splice(i,1);fs.writeFileSync(f,JSON.stringify(m))' && h(){ node tools/filigree-bake.js >/dev/null && node tools/mint-names.js >/dev/null 2>&1; node tools/build-gazetteer.js 2>/dev/null; sha256sum maps-site/data/filigree-{reserves,structures,names}.json; }; h > pass1; h > pass2; diff pass1 pass2; rm maps-site/data/gazetteer.json; node tools/filigree-bake.js 2>&1 | grep -m1 ENOENT"
+      },
+      "fix": "Break the back-edge: build-gazetteer runs after filigree-bake and mint-names, yet both read gazetteer.json. Delete the gazetteer.json line in footprints() (tools/filigree-bake.js) and in blocklist() (tools/mint-names.js, `for (const g of rd('gazetteer.json')) if (g.prov !== 'invented')`): both already read maps_markers.json and city-anchors.json, the sources of every canon gazetteer row. Removing the bake line was checked to leave all current outputs byte-identical; also correct the 'marker or gazetteer point' header comment.",
+      "unit_hint": "tools/filigree-bake.js, tools/mint-names.js",
+      "prior_id": ""
+    }
+  ]
+}

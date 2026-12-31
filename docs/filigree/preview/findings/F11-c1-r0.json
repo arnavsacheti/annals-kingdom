@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F11",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "The rust coast road stops at the sheet-one box (x 1216 and 1760) while the printed coast road runs on to Lepon and toward Nhagi inside the window",
+      "severity_guess": "major",
+      "location": {
+        "view": "V1",
+        "hex": "F11",
+        "file": "tools/filigree-bake.js",
+        "pattern": "const r = (t.routes || []).find(q => q && q.id === 'coast_road');"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json;t=json.load(open('maps-site/data/traced-roads.json'));r=json.load(open('maps-site/data/filigree-road.json'))['coast_road'];print('rust x',min(p[0] for p in r),max(p[0] for p in r));[print(e['id'],'dotted vertices in F11 [1120,1152)x[1408,1440):',sum(1120<=x<1152 and 1408<=y<1440 for x,y in e['pts']),'| vertices west of rust:',sum(x<1216 for x,y in e['pts']),'| east of rust:',sum(1760<x<1860 for x,y in e['pts'])) for e in t['edges'] if e['id'] in ('epeshu~lepon','mago~nhagi')]\""
+      },
+      "fix": "B-16 asks for one continuous rust line on every hex the printed coast road crosses; the sheet-one ends (tools/trace-roads.py COAST_ENDS = ((1216.0, 1453.5), (1760.0, 1659.0))) are only the edges of the first drawing. At the generator (the coast_road cut in tools/trace-roads.py, or where tools/filigree-bake.js reads it), carry the route along the traced print-dot edges to Lepon on the west (epeshu~lepon) and to the window edge x 1860 on the east (mago~nhagi onward), then re-bake filigree-road.json and the files that depend on it (reserve cut, halts, labels). As shown in V1-dense-day-dpr1.jpg, the rust line now starts in open land at the river west of Epēshu, and Lepon (hex F11, road_rust 0) has no rust road. Whether the other great-road stretches (Lepon to Drāmūz and on to Kardunash) also take rust is a separate question; sheet-spec 6.5 leaves the branches as printed.",
+      "unit_hint": "U09 (tools/filigree-bake.js road bake; tools/trace-roads.py COAST_ENDS)",
+      "prior_id": ""
+    },
+    {
+      "title": "Both sim bridges are inked on dry land, 83 and 100 atlas px from any printed river, and their card says the way crosses water there",
+      "severity_guess": "major",
+      "location": {
+        "view": "",
+        "hex": "46,49",
+        "file": "tools/filigree-bake.js",
+        "pattern": "put({kind: 'bridge', prov: 'sim'"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json,math;s=json.load(open('maps-site/data/filigree-structures.json'))['structures'];rv=json.load(open('maps-site/data/rivers.json'))['reaches'];q=[p for r in rv for a,b in zip(r['pts'],r['pts'][1:]) for p in [(a[0]+(b[0]-a[0])*k/50,a[1]+(b[1]-a[1])*k/50) for k in range(51)]];[print(x['id'],x['ref'],x['x'],x['y'],'atlas px to nearest printed river:',round(min(math.dist((x['x'],x['y']),p) for p in q),1)) for x in s if x['kind']=='bridge']\""
+      },
+      "fix": "The sim's bridges span sim rivers, which the table map never draws (B-13: a sim river is never drawn), so T40 (1490.88, 1595.58) and T42 (1643.61, 1598.61) mark crossings of nothing on the print, while the card reads 'A bridge where the way crosses the water.' In tools/filigree-bake.js, put a sim bridge only when its span meets a rivers.json reach (within a few atlas px); otherwise record it in `held` with that reason. Re-bake filigree-structures.json and note the B-23 exception in the bible.",
+      "unit_hint": "U29 (tools/filigree-bake.js structures)",
+      "prior_id": ""
+    }
+  ]
+}

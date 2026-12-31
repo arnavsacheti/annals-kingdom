@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F02",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "City contour hills read as a ruled line-graph overlay, not contour hair: at V6 (z 8.69, 25.8 css px per atlas px) dark 1 and 1.6 px polylines with straight chords (median about 80 px, longest about 350 px) and hard kinks run across the whole built grain, the arterial and the fields, and are the strongest lines in the painted city, day and night (absent in the sparse shot)",
+      "severity_guess": "major",
+      "location": {
+        "view": "V6",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "function filHills(g,c,j)"
+      },
+      "evidence": {
+        "kind": "shot",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-day-dpr1.jpg#450,140,540,440"
+      },
+      "fix": "Draw the runs as curves at draw time, not lineTo chords: one shared path helper for filHills and filHair (quadraticCurveTo through segment midpoints, or a Catmull-Rom spline), kept inside the same clip. Inside a painted footprint on the city sheet, also lower the stroke alpha (about 0.45 hair, 0.6 index) so the hills sit under the grain as hair; note that alpha in the spec's /relief. Do not hand-edit filigree-contours.json.",
+      "unit_hint": "U20",
+      "prior_id": ""
+    },
+    {
+      "title": "Fog at V6 reads as raster geometry, not weather: at night a hard-edged rectangle (left edge x about 236, top y about 114; red channel steps from about 162 to 181, where the sparse shot is flat at 176) appears because the fill switches from the night to the day step on the city's bounding box; the ink knockouts also show as stair-stepped diamonds and squares over the water (2 raster px per atlas px is about 13 css px per texel here)",
+      "severity_guess": "major",
+      "location": {
+        "view": "V6",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "cc=over&&ib?cd:cn"
+      },
+      "evidence": {
+        "kind": "shot",
+        "ref": "/tmp/claude-0/s/848456082722/scratchpad/wt-f4/docs/filigree/preview/review-c1/shots/V6-dense-night-dpr1.jpg#190,80,240,440"
+      },
+      "fix": "In filFog, choose the day or night fill from the chart's real coverage (an alpha mask sampled beside filFogInk), not from inBox, and blend the two over a soft edge of several atlas px. Soften the knockout mask (blur the grown ink to a graded alpha, still 0 on the ink itself) so the holes have pooled, round edges instead of texel steps.",
+      "unit_hint": "U22",
+      "prior_id": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F11",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "Minted blazed paths run over the print's open sea: 20 of 293 cross water (11 by more than 3 atlas px); Mholgimīl Cairn-way is drawn 17.5 px across the strait from the island west of Lamor to the mainland, and Iralek Shrine-path 13.5 px through the Paerāndas water",
+      "severity_guess": "major",
+      "location": {
+        "view": "",
+        "hex": "35,45",
+        "file": "tools/mint-names.js",
+        "pattern": "const m = nearest(tx, ty) || [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];"
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -c \"import json,math;from PIL import Image;p=Image.open('maps-site/data/filigree-mask.png').convert('RGB').load();wet=lambda x,y:(lambda c:c[0]>0 and c[1]==0)(p[min(1599,max(0,int((x-1060)*2))),min(1599,max(0,int((y-1240)*2)))]);run=lambda a,b:sum(wet(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n) for n in [max(1,int(2*math.dist(a,b)))] for k in range(n))/2;M=[q for q in json.load(open('maps-site/data/filigree-names.json'))['names'] if q['class']=='blazed_path' and q.get('branch')=='mint'];W=sorted(((sum(run(a,b) for a,b in zip(q['coords'],q['coords'][1:])),q['name'],q['cell']) for q in M),reverse=True);print(len(M),'minted;',sum(w[0]>=1 for w in W),'run 1 atlas px or more over print water;',sum(w[0]>3 for w in W),'over 3 px');print(W[:6])\""
+      },
+      "fix": "In the blazed_path place() of tools/mint-names.js only the two ends and the waypoint are tested for clear print land; the two segments between them are never tested. Sample both segments (every 0.5 atlas px) against filigree-mask and reject any sample that is print water (red > 0, green 0; ink such as a printed road or lettering may still be crossed). Try the next edge pair or waypoint in the same seeded order until one is dry, and record the hex in unplaced_paths if none is. Re-mint, then re-run the label bake and regenerate the gazetteer.",
+      "unit_hint": "U29 (tools/mint-names.js)",
+      "prior_id": ""
+    }
+  ]
+}

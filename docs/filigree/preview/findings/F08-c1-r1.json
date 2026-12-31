@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-31",
+  "lens": "F08",
+  "cycle": 1,
+  "round": 1,
+  "findings": [
+    {
+      "title": "Elder Chart mix slider is only 16 px tall on a coarse pointer (44 px touch target unmet)",
+      "severity_guess": "major",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": ".fil-rows .fil-eld input[type=range]{"
+      },
+      "evidence": {
+        "kind": "anchor",
+        "ref": "maps-site/index.html:.fil-rows .fil-eld input[type=range]{flex:1 1 auto;min-width:72px;margin:0;accent-color:var(--rust);}"
+      },
+      "fix": "Measured with the table drawer open and The Elder Chart checked, on a touch context: input[type=range] is 128x16 CSS px at 390x664 and 135x16 at 844x340, while every other row and button there is 44 px tall. The 44 px label round it does not move the slider when tapped above or below the track. Add, under @media (pointer:coarse), .fil-rows .fil-eld input[type=range]{height:44px} (as #jbar-scrub has) and re-measure both viewports.",
+      "unit_hint": "maps-site/index.html (Elder Chart row CSS)",
+      "prior_id": ""
+    }
+  ]
+}

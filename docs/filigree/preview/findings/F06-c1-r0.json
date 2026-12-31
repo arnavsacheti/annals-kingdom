@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-31",
+  "lens": "F06",
+  "cycle": 1,
+  "round": 0,
+  "findings": [
+    {
+      "title": "Minted names built on the roots Path (honey) and Bash (tower) read as plain English: the map letters a knoll 'Old Path', and 'High Bash', 'Path Drove', 'Path Cairn-way' are minted",
+      "severity_guess": "minor",
+      "location": {
+        "view": "",
+        "hex": "33,50",
+        "file": "tools/mint-names.js",
+        "pattern": "const VETO = ["
+      },
+      "evidence": {
+        "kind": "cmd",
+        "ref": "python3 -I -c \"import json;d=json.load(open('maps-site/data/filigree-names.json'));print([(n['name'],n['gloss'],n['cell']) for n in d['names'] if {'Path','Bash'}&set(n['name'].split())]);print([l['text'] for l in json.load(open('maps-site/data/filigree-labels.json'))['labels'] if l['text'] in ('Old Path','High Bash')])\""
+      },
+      "fix": "In tools/mint-names.js bar roots that are ordinary English words (at least 'Path' and 'Bash') from standing alone beside an English generic, e.g. a generator-level homograph exclusion or VETO {root:'Path'}, {root:'Bash'} entries; re-run mint-names, build-gazetteer and the label bake. Do not edit the JSON by hand.",
+      "unit_hint": "tools/mint-names.js",
+      "prior_id": ""
+    },
+    {
+      "title": "The Elder Chart's era choice dates the War of the Patrons as '(1124–1133)' with no A.B.",
+      "severity_guess": "nit",
+      "location": {
+        "view": "",
+        "hex": "",
+        "file": "maps-site/index.html",
+        "pattern": "war:'War of the Patrons (1124–1133)'"
+      },
+      "evidence": {
+        "kind": "anchor",
+        "ref": "maps-site/index.html:war:'War of the Patrons (1124–1133)'"
+      },
+      "fix": "Write 'War of the Patrons (1124–1133 A.B.)' in FIL_ELD_NAME and in the Lifeline radio that carries the same words (value=\"war\" autocomplete=\"off\"), so both stay identical.",
+      "unit_hint": "maps-site/index.html",
+      "prior_id": ""
+    }
+  ]
+}

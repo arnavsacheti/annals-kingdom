@@ -1,0 +1,991 @@
+{
+  "job": "filigree-4-review",
+  "date": "2026-12-31",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 2,
+  "criteria": [
+    {
+      "id": "G4.1",
+      "desc": "surviving blocker/major findings (reproduced, not refuted, severity-rated)",
+      "measured": {
+        "blocker": 1,
+        "major": 11,
+        "unverified": 0,
+        "dead_lenses": []
+      },
+      "threshold": "0",
+      "pass": false
+    },
+    {
+      "id": "G4.2",
+      "desc": "per open view V2-V5: blind judges preferring dense, each listing >=3 DOM-verified omissions",
+      "measured": {
+        "per_view": {
+          "V2": 3,
+          "V3": 3,
+          "V4": 3,
+          "V5": 3
+        },
+        "died": []
+      },
+      "threshold": ">=2 of 3 judges on every view",
+      "pass": true
+    },
+    {
+      "id": "G4.3",
+      "desc": "dense counts per class >= bible targets.per_view[sheet]; sparse named <= dense named / 3",
+      "measured": [
+        {
+          "view": "V2",
+          "sheet": "region",
+          "ok": true,
+          "short": [],
+          "dense_named": 99,
+          "sparse_named": 0,
+          "targets": "ok"
+        },
+        {
+          "view": "V3",
+          "sheet": "valley",
+          "ok": false,
+          "short": [
+            "contour_hair 15<16",
+            "blazed_path 13<15",
+            "coast_edge 1<3"
+          ],
+          "dense_named": 49,
+          "sparse_named": 0,
+          "targets": "ok"
+        },
+        {
+          "view": "V4",
+          "sheet": "region",
+          "ok": true,
+          "short": [],
+          "dense_named": 82,
+          "sparse_named": 0,
+          "targets": "ok"
+        },
+        {
+          "view": "V5",
+          "sheet": "valley",
+          "ok": false,
+          "short": [
+            "contour_hair 15<16",
+            "spot_height 13<16",
+            "landform_name 13<16",
+            "blazed_path 12<15",
+            "coast_edge 0<3",
+            "town_shield 0<1",
+            "town_name 0<1"
+          ],
+          "dense_named": 41,
+          "sparse_named": 0,
+          "targets": "ok"
+        }
+      ],
+      "threshold": "every open view",
+      "pass": false
+    },
+    {
+      "id": "G4.4",
+      "desc": "fixtures (dense): classes of the six present",
+      "measured": {
+        "cells_6of6": 12,
+        "cells_under_4": 0,
+        "cells": [
+          {
+            "hex": "F01",
+            "ground_class": "hill",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F02",
+            "ground_class": "open_ground",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F03",
+            "ground_class": "open_ground",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F04",
+            "ground_class": "open_ground",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F05",
+            "ground_class": "hill",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F06",
+            "ground_class": "coast",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F07",
+            "ground_class": "islets",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F08",
+            "ground_class": "open_sea",
+            "present": 6,
+            "exempt": true
+          },
+          {
+            "hex": "F09",
+            "ground_class": "river_town",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F10",
+            "ground_class": "painted_city",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F11",
+            "ground_class": "ruin",
+            "present": 6,
+            "of": 6,
+            "exempt": false
+          },
+          {
+            "hex": "F12",
+            "ground_class": "no_dem",
+            "present": 6,
+            "exempt": true
+          }
+        ]
+      },
+      "threshold": ">=10/12 cells 6/6, none <4",
+      "pass": true
+    },
+    {
+      "id": "G4.5",
+      "desc": "read-aloud (F04) surviving findings; the F04 finder must have run",
+      "measured": {
+        "surviving": 0,
+        "finder_dead": false
+      },
+      "threshold": "0 surviving, finder alive",
+      "pass": true
+    },
+    {
+      "id": "G4.6",
+      "desc": "stack pull",
+      "measured": {
+        "tiles_refetched": 0,
+        "node_identity_kept": true,
+        "reload": false,
+        "roundtrip_equal": true,
+        "moveend_keeps_params": true
+      },
+      "threshold": "tiles_refetched=0, node identity kept, no reload, hash round-trip, moveend keeps params",
+      "pass": true
+    },
+    {
+      "id": "G4.7",
+      "desc": "appear effect",
+      "measured": {
+        "appear_violations": 0,
+        "below_minzoom_visible": 0
+      },
+      "threshold": "both 0",
+      "pass": true
+    },
+    {
+      "id": "G4.8",
+      "desc": "blind compliance of the sparse judges (allowlist: their two images)",
+      "measured": {
+        "bad_reads": [
+          "V2 J0: /tmp/claude-0/s/848456082722/scratchpad/cropv2/a1.png",
+          "V2 J0: /tmp/claude-0/s/848456082722/scratchpad/cropv2/a2.png",
+          "V2 J0: /tmp/claude-0/s/848456082722/scratchpad/cropv2/a3.png"
+        ]
+      },
+      "threshold": "0 reads outside the two images",
+      "pass": false
+    },
+    {
+      "id": "G4.9",
+      "desc": "coverage: >=75% of every fan-out",
+      "measured": [
+        {
+          "what": "finders r0",
+          "ok": true,
+          "frac": "13/13"
+        },
+        {
+          "what": "verifiers r0",
+          "ok": true,
+          "frac": "63/63"
+        },
+        {
+          "what": "finders r1",
+          "ok": true,
+          "frac": "8/8"
+        },
+        {
+          "what": "verifiers r1",
+          "ok": true,
+          "frac": "24/24"
+        },
+        {
+          "what": "finders r2",
+          "ok": true,
+          "frac": "6/6"
+        },
+        {
+          "what": "verifiers r2",
+          "ok": true,
+          "frac": "15/15"
+        },
+        {
+          "what": "sparse judges",
+          "ok": true,
+          "frac": "12/12"
+        },
+        {
+          "what": "lenses run in round 0 (every lens is a brief check; a dead finder is a missing lens)",
+          "ok": true,
+          "frac": "13/13"
+        }
+      ],
+      "threshold": ">=75% of every fan-out",
+      "pass": true
+    },
+    {
+      "id": "G4.10",
+      "desc": "sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features",
+      "measured": {
+        "per_view": {
+          "V1": {
+            "sheet": "country",
+            "forbidden_drawn": []
+          },
+          "V2": {
+            "sheet": "region",
+            "forbidden_drawn": []
+          },
+          "V3": {
+            "sheet": "valley",
+            "forbidden_drawn": []
+          },
+          "V4": {
+            "sheet": "region",
+            "forbidden_drawn": []
+          },
+          "V5": {
+            "sheet": "valley",
+            "forbidden_drawn": []
+          },
+          "V6": {
+            "sheet": "city",
+            "forbidden_drawn": []
+          },
+          "PV1": {
+            "sheet": "valley",
+            "probe": true,
+            "forbidden_drawn": []
+          },
+          "PV2": {
+            "sheet": "valley",
+            "probe": true,
+            "forbidden_drawn": []
+          },
+          "PV3": {
+            "sheet": "valley",
+            "probe": true,
+            "forbidden_drawn": []
+          },
+          "PV4": {
+            "sheet": "valley",
+            "probe": true,
+            "forbidden_drawn": []
+          },
+          "PC1": {
+            "sheet": "city",
+            "probe": true,
+            "forbidden_drawn": []
+          }
+        },
+        "must": {
+          "country": {
+            "principal_peak": "gate views",
+            "relief_shade": "gate views",
+            "coast_edge": "gate views",
+            "river_line": "gate views",
+            "road_rust": "gate views",
+            "town_shield": "gate views"
+          },
+          "region": {
+            "principal_peak": "gate views",
+            "relief_shade": "gate views",
+            "coast_edge": "gate views",
+            "river_line": "gate views",
+            "road_rust": "gate views",
+            "town_shield": "gate views",
+            "spot_height": "gate views",
+            "landform_name": "gate views",
+            "caravan_halt": "gate views",
+            "town_name": "gate views",
+            "reserve_wash": "gate views"
+          },
+          "valley": {
+            "principal_peak": "probe PV1",
+            "relief_shade": "gate views",
+            "coast_edge": "gate views",
+            "river_line": "gate views",
+            "road_rust": "gate views",
+            "town_shield": "gate views",
+            "spot_height": "gate views",
+            "landform_name": "gate views",
+            "caravan_halt": "probe PV2",
+            "town_name": "gate views",
+            "reserve_wash": "gate views",
+            "contour_hair": "gate views",
+            "river_fork": "probe PV3",
+            "blazed_path": "gate views",
+            "homestead": "gate views",
+            "structure": "gate views",
+            "cover_wash": "gate views",
+            "city_tone": "probe PV4",
+            "fog_wash": "probe PV4"
+          },
+          "city": {
+            "principal_peak": "exempt: The city sheet exists only where a view meets a painted footprint inside FIL_WIN [1060,1240,1860,2040]: Epēshu alone (Summarch lies outside). The nearest principal peak, Rhoshkhon (1460.52,1709.27), is 263 atlas px south of Epēshu's footprint; a frame meeting the footprint at z >= 7.49 reaches at most 117 atlas px past it on a 2560 px side.",
+            "spot_height": "gate views",
+            "landform_name": "gate views",
+            "contour_hair": "gate views",
+            "relief_shade": "gate views",
+            "coast_edge": "gate views",
+            "river_line": "probe PC1",
+            "river_fork": "exempt: The nearest river fork (1373.75,1699.25) is 253 atlas px south of Epēshu's footprint, beyond any city-sheet frame (as for principal_peak).",
+            "road_rust": "gate views",
+            "town_name": "gate views",
+            "city_tone": "gate views",
+            "built_grain": "gate views",
+            "park_void": "gate views",
+            "arterial": "gate views",
+            "fog_wash": "gate views"
+          }
+        },
+        "failing": [],
+        "homestead_classes": [
+          "homestead"
+        ],
+        "v1_homesteads_drawn": [],
+        "v1_shield": {
+          "class": "town_shield",
+          "on_v1": 1,
+          "near_river_town": 1,
+          "river_town": "Aldorūs"
+        }
+      },
+      "threshold": "every class in forbidden = 0 and every must class > 0 on V1, V2/V4 (region), V3/V5 (valley), V6 (city); V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0",
+      "pass": true
+    },
+    {
+      "id": "G4.11",
+      "desc": "phone pages 390x664@3 and 844x340@3 (touch, dense, every view): label gap, overlaps, scroll, name sizes, wrong-card taps, chrome cover",
+      "measured": [
+        {
+          "page": "phone",
+          "profile": "phone_portrait",
+          "min_gap_px": 8,
+          "measured": {
+            "min_label_gap_px": 3,
+            "overlaps": 0,
+            "hscroll": false,
+            "min_name_px": 12,
+            "min_italic_px": 12,
+            "wrong_taps": 0,
+            "chrome_cover": 0.0352,
+            "viewport": {
+              "w": 390,
+              "h": 664,
+              "dpr": 3
+            }
+          },
+          "failing": [
+            "min_label_gap_px=3 < 8"
+          ],
+          "ok": false
+        },
+        {
+          "page": "phone_land",
+          "profile": "phone_landscape",
+          "min_gap_px": 8,
+          "measured": {
+            "min_label_gap_px": 1,
+            "overlaps": 0,
+            "hscroll": false,
+            "min_name_px": 12,
+            "min_italic_px": 12,
+            "wrong_taps": 0,
+            "chrome_cover": 0.0291,
+            "viewport": {
+              "w": 844,
+              "h": 340,
+              "dpr": 3
+            }
+          },
+          "failing": [
+            "min_label_gap_px=1 < 8"
+          ],
+          "ok": false
+        }
+      ],
+      "threshold": "0 overlaps, no horizontal scroll, gap >= /spacing/<profile>/min_gap_px, every name >= 12 px, 0 wrong taps, chrome cover <= 12%, viewports as asked",
+      "pass": false
+    },
+    {
+      "id": "G4.12",
+      "desc": "bytes: filigree requests with the toggle off; the largest single asset over the views' first loads (transfer bytes; none has a low-res step)",
+      "measured": {
+        "toggle_off_requests": 0,
+        "max_asset_bytes": 2171977,
+        "max_asset_path": "/maps-site/art/overlay-Epeshu.jpg",
+        "cap": 512000,
+        "ok": false
+      },
+      "threshold": "0 requests with the toggle off; largest asset <= /perf/bytes/single_asset_without_lowres_max",
+      "pass": false
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/preview/punch-list.md",
+      "sha256": "0748fde0320426003afcca43ce7ccdbfe38bb177cfcb32ad4e3cf81827e6b65b"
+    },
+    {
+      "path": "docs/filigree/preview/punch-list.json",
+      "sha256": "5836452cb94a613abb23ff98cc1e57b538f886eb81d49316c327bca96f264f73"
+    },
+    {
+      "path": "docs/filigree/preview/review-c1/metrics.json",
+      "sha256": "07d3a6cda6878fe9b6c7ba4fac69e6aff228bc14cfcdc332cc0a4a596bc16492"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [],
+  "cycle": 1,
+  "preview": true,
+  "omissions_by_view": {
+    "V2": {
+      "angry": true,
+      "judges_qualified": 3,
+      "verified": [
+        "123",
+        "125",
+        "134",
+        "137",
+        "147",
+        "17",
+        "19",
+        "24",
+        "31",
+        "35",
+        "42",
+        "43",
+        "46",
+        "64",
+        "drag chase",
+        "high ioph",
+        "high magorodon",
+        "high rapor",
+        "marosh pontor",
+        "marosh tulus",
+        "mount azru",
+        "mount ioph",
+        "mount phaendar",
+        "old ghazdauk"
+      ]
+    },
+    "V3": {
+      "angry": true,
+      "judges_qualified": 3,
+      "verified": [
+        "139",
+        "aulositor",
+        "bashila",
+        "high pharzael",
+        "high torban",
+        "iraela",
+        "iranuzban",
+        "marosh aulos",
+        "marosh bash",
+        "marosh lazh",
+        "marosh pharzael",
+        "marosh tegendes",
+        "mount aldor",
+        "mount ezberi",
+        "mount pharzael",
+        "nakban",
+        "nephil",
+        "old tuluskaran",
+        "pithmarog"
+      ]
+    },
+    "V4": {
+      "angry": true,
+      "judges_qualified": 3,
+      "verified": [
+        "drag chase",
+        "high ioph",
+        "high rapor",
+        "marosh pontor",
+        "mount haub",
+        "mount ioph",
+        "mount phaendar",
+        "old ghazdauk",
+        "pheru grove"
+      ]
+    },
+    "V5": {
+      "angry": true,
+      "judges_qualified": 3,
+      "verified": [
+        "aegusban",
+        "aulositor",
+        "ghone grove",
+        "high laegodrag",
+        "high undolis",
+        "kubila",
+        "lisban",
+        "marosh kaethril",
+        "marosh kami",
+        "marosh karab",
+        "marosh pharzael",
+        "marosh prandondo",
+        "mount haubi",
+        "mount rapor",
+        "mount rogaurael",
+        "mount tulus",
+        "nenila",
+        "nuzbanila",
+        "old hezhaelis",
+        "pathaegus",
+        "pathban",
+        "pathila",
+        "pharazila",
+        "prandoban",
+        "rabashban",
+        "rhoshban",
+        "tamarkaran"
+      ]
+    }
+  },
+  "judges": [
+    {
+      "view": "V2",
+      "judge": "J0",
+      "role": "judge",
+      "dense_first": true,
+      "died": false,
+      "prefers": "A",
+      "prefers_dense": true,
+      "omissions_listed": 43,
+      "verified": [
+        "high rapor",
+        "24",
+        "high ioph",
+        "43",
+        "19",
+        "marosh tulus",
+        "42",
+        "old ghazdauk",
+        "mount azru",
+        "46",
+        "31",
+        "high magorodon",
+        "35",
+        "mount ioph",
+        "134",
+        "marosh pontor",
+        "125",
+        "mount phaendar",
+        "137",
+        "drag chase",
+        "147",
+        "64",
+        "123"
+      ],
+      "bad_reads": [
+        "/tmp/claude-0/s/848456082722/scratchpad/cropv2/a1.png",
+        "/tmp/claude-0/s/848456082722/scratchpad/cropv2/a2.png",
+        "/tmp/claude-0/s/848456082722/scratchpad/cropv2/a3.png"
+      ]
+    },
+    {
+      "view": "V2",
+      "judge": "J1",
+      "role": "deep",
+      "dense_first": false,
+      "died": false,
+      "prefers": "B",
+      "prefers_dense": true,
+      "omissions_listed": 25,
+      "verified": [
+        "high rapor",
+        "17",
+        "high ioph",
+        "marosh tulus",
+        "old ghazdauk",
+        "mount azru",
+        "high magorodon",
+        "mount ioph",
+        "drag chase"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V2",
+      "judge": "J2",
+      "role": "judge",
+      "dense_first": false,
+      "died": false,
+      "prefers": "B",
+      "prefers_dense": true,
+      "omissions_listed": 24,
+      "verified": [
+        "high rapor",
+        "high ioph",
+        "marosh tulus",
+        "old ghazdauk",
+        "mount azru",
+        "high magorodon",
+        "mount ioph",
+        "marosh pontor",
+        "drag chase"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V3",
+      "judge": "J0",
+      "role": "judge",
+      "dense_first": false,
+      "died": false,
+      "prefers": "B",
+      "prefers_dense": true,
+      "omissions_listed": 27,
+      "verified": [
+        "mount pharzael",
+        "marosh aulos",
+        "139",
+        "pithmarog",
+        "bashila",
+        "nakban",
+        "aulositor",
+        "nephil",
+        "iranuzban",
+        "iraela"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V3",
+      "judge": "J1",
+      "role": "deep",
+      "dense_first": true,
+      "died": false,
+      "prefers": "A",
+      "prefers_dense": true,
+      "omissions_listed": 24,
+      "verified": [
+        "marosh lazh",
+        "marosh tegendes",
+        "marosh bash",
+        "marosh pharzael",
+        "marosh aulos",
+        "mount pharzael",
+        "mount ezberi",
+        "mount aldor",
+        "high pharzael",
+        "high torban",
+        "old tuluskaran",
+        "pithmarog",
+        "bashila",
+        "nakban",
+        "nephil",
+        "aulositor",
+        "iranuzban",
+        "iraela"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V3",
+      "judge": "J2",
+      "role": "judge",
+      "dense_first": true,
+      "died": false,
+      "prefers": "A",
+      "prefers_dense": true,
+      "omissions_listed": 28,
+      "verified": [
+        "marosh lazh",
+        "marosh tegendes",
+        "marosh bash",
+        "high pharzael",
+        "mount pharzael",
+        "mount ezberi",
+        "high torban",
+        "marosh pharzael",
+        "mount aldor",
+        "marosh aulos",
+        "139",
+        "pithmarog",
+        "nakban",
+        "bashila",
+        "nephil",
+        "aulositor",
+        "iranuzban",
+        "iraela",
+        "old tuluskaran"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V4",
+      "judge": "J0",
+      "role": "judge",
+      "dense_first": true,
+      "died": false,
+      "prefers": "A",
+      "prefers_dense": true,
+      "omissions_listed": 22,
+      "verified": [
+        "mount haub",
+        "high rapor",
+        "high ioph",
+        "old ghazdauk",
+        "mount ioph",
+        "marosh pontor",
+        "mount phaendar",
+        "drag chase",
+        "pheru grove"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V4",
+      "judge": "J1",
+      "role": "deep",
+      "dense_first": false,
+      "died": false,
+      "prefers": "B",
+      "prefers_dense": true,
+      "omissions_listed": 23,
+      "verified": [
+        "mount haub",
+        "high ioph",
+        "old ghazdauk",
+        "mount ioph",
+        "drag chase",
+        "pheru grove"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V4",
+      "judge": "J2",
+      "role": "judge",
+      "dense_first": false,
+      "died": false,
+      "prefers": "B",
+      "prefers_dense": true,
+      "omissions_listed": 24,
+      "verified": [
+        "mount haub",
+        "high rapor",
+        "high ioph",
+        "old ghazdauk",
+        "mount ioph",
+        "marosh pontor",
+        "mount phaendar",
+        "drag chase",
+        "pheru grove"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V5",
+      "judge": "J0",
+      "role": "judge",
+      "dense_first": false,
+      "died": false,
+      "prefers": "B",
+      "prefers_dense": true,
+      "omissions_listed": 33,
+      "verified": [
+        "ghone grove",
+        "aulositor",
+        "lisban",
+        "pathaegus",
+        "rabashban",
+        "kubila",
+        "pathila",
+        "nenila",
+        "prandoban",
+        "tamarkaran",
+        "pharazila",
+        "rhoshban",
+        "nuzbanila",
+        "aegusban"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V5",
+      "judge": "J1",
+      "role": "deep",
+      "dense_first": true,
+      "died": false,
+      "prefers": "A",
+      "prefers_dense": true,
+      "omissions_listed": 35,
+      "verified": [
+        "mount rapor",
+        "marosh prandondo",
+        "marosh pharzael",
+        "old hezhaelis",
+        "marosh karab",
+        "mount rogaurael",
+        "high laegodrag",
+        "mount haubi",
+        "marosh kaethril",
+        "mount tulus",
+        "marosh kami",
+        "ghone grove",
+        "lisban",
+        "pathaegus",
+        "aulositor",
+        "rabashban",
+        "kubila",
+        "pathila",
+        "nenila",
+        "prandoban",
+        "tamarkaran",
+        "nuzbanila",
+        "rhoshban",
+        "pathban",
+        "aegusban"
+      ],
+      "bad_reads": []
+    },
+    {
+      "view": "V5",
+      "judge": "J2",
+      "role": "judge",
+      "dense_first": true,
+      "died": false,
+      "prefers": "A",
+      "prefers_dense": true,
+      "omissions_listed": 34,
+      "verified": [
+        "mount rapor",
+        "high undolis",
+        "marosh prandondo",
+        "marosh pharzael",
+        "old hezhaelis",
+        "mount rogaurael",
+        "high laegodrag",
+        "mount haubi",
+        "marosh kaethril",
+        "mount tulus",
+        "marosh kami",
+        "ghone grove",
+        "lisban",
+        "aulositor",
+        "pathaegus",
+        "rabashban",
+        "kubila",
+        "nenila",
+        "pathila",
+        "prandoban",
+        "tamarkaran",
+        "pharazila",
+        "rhoshban",
+        "nuzbanila",
+        "pathban",
+        "aegusban"
+      ],
+      "bad_reads": []
+    }
+  ],
+  "punch_ids": [
+    "P1-01",
+    "P1-02",
+    "P1-03",
+    "P1-04",
+    "P1-05",
+    "P1-06",
+    "P1-07",
+    "P1-08",
+    "P1-09",
+    "P1-10",
+    "P1-11",
+    "P1-12",
+    "P1-13",
+    "P1-14",
+    "P1-15",
+    "P1-16",
+    "P1-17",
+    "P1-18",
+    "P1-19",
+    "P1-20",
+    "P1-21",
+    "P1-22"
+  ],
+  "fixed_since": [],
+  "not_rechecked": [],
+  "dead_lenses": [],
+  "pass": false
+}
