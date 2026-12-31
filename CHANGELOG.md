@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.18] — 2026-12-31
+- The atlas no longer shows thin light lines between its tiles when you stop between zoom steps:
+  each tile now overlaps its neighbour by a pixel instead of leaving a hairline gap, on desktop and
+  phones alike. Measured by the new `tools/atlas-seams.js` (every profile had a seam before, none after).
+- The table-map review harness no longer hangs when a timing sweep reaches the map's deepest zoom.
+
 ## [0.12.0-alpha.17] — 2026-12-31
 - The table map is complete (still opt-in: ❦ The table map in the layers list, or `&filigree=1`).
   Two more sheets join the country, region and valley sheets:
