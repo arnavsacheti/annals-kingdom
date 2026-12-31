@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// filigree-labels.js - the Filigree label bake (U16, 2026-12-31; sheet-spec §8.4-§8.5, S-s02-06..12, S-s02-15, S-s12-18).
+// filigree-labels.js - the Filigree label bake (U16, 2026-12-31; sheet-spec §8.4-§8.5, S-s02-06..12, S-s02-15, S-s12-18;
+// U21, 2026-12-31: the city names of §9.3, S-s03-11..15).
 // Usage: node tools/filigree-labels.js      writes maps-site/data/filigree-labels.json (byte-identical between runs)
 //
 // One ranked, weighted greedy collision pass in CSS px, run twice over the same lettered instances: once for the fine
@@ -25,11 +26,19 @@
 // other room on any ring of EXT, and the names standing there move. So no name is held past its bound, none stands on
 // a mark, a shipped label or chart ground under 4.5:1, and no two names meet. Every breach that still occurs is written
 // to `failures`, never hidden; only an empty `failures` meets S-s02-23.
+//
+// City names (U21, §9.3): each painted city's names in maps-site/data/filigree-city.json, rank 8 from z 8.5 (fine by 9.0,
+// coarse by 9.0), in the same pass: quarter names (class built_grain) and B-61's extra landform labels (Bangeph Rock,
+// class landform_name) at their chart point through cityBox, set off a 13 CSS px disc round the printed badge; the
+// arterial's name (class arterial) beside its traced line, upright, once per screen length of road at the city's deepest
+// zoom, its anchors ordered by the line's slope so the box lies alongside it. Chart point hex_top (Mount Mastery) names
+// the top of the anchor's hex in place of its minted name. No street name is minted. The 24-name, 8-rank-8 cap of
+// S-s03-14 is checked on the fine placement over every 1280 x 800 view of a painted city; a breach is a failure.
 'use strict'
 const fs = require('fs'), path = require('path'), cp = require('child_process'), net = require('net'), http = require('http'), crypto = require('crypto')
 
 const REPO = path.resolve(__dirname, '..'), SITE = path.join(REPO, 'maps-site'), OUT = path.join(SITE, 'data/filigree-labels.json')
-const DATE = '2026-12-31', TOOL = 'filigree-labels/1 U16 2026-12-31'
+const DATE = '2026-12-31', TOOL = 'filigree-labels/1 U21 2026-12-31'
 const NZ = 4, PER = 20                       // one atlas px = 2^(z-4) CSS px; z = k / PER
 const log = (...a) => process.stderr.write('[filigree-labels] ' + a.join(' ') + '\n')
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -47,6 +56,7 @@ const ZV = lit(/var Z_FIL_VALLEY=([\d.]+), FIL_WIN=\[([\d,]+)\]/, 'Z_FIL_VALLEY,
 const Z = {B: +ZB[1], C: +ZB[2], D: +ZD[3], OPEN: +ZD[2], STREET: +ZD[1], V: +ZV[1]}
 const WIN = ZV[2].split(',').map(Number)
 const TYPE = obj(lit(/FIL_TYPE=(\{[^}]*\})/, 'FIL_TYPE')[1])
+const HEX = +lit(/FIL_HEX=(\d+)/, 'FIL_HEX')[1]
 const FONT = lit(/var FIL_FONT="([^"]+)", FIL_PRINTED_Z=([\d.]+)/, 'FIL_FONT')
 const FAMILY = FONT[1], PRINTED_Z = +FONT[2]
 const RING0 = +lit(/FIL_RING=([\d.]+)/, 'FIL_RING')[1]
@@ -63,7 +73,10 @@ const MARK = {tri: [-4.5, -6, 4.5, 3], dot: [-1.5, -1.5, 1.5, 1.5], home: [-2, -
 const EXT = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128, 160, 192, 256]   // the further rings of a name that must stand, CSS px past the first
 const PLACE_RING = 12   // the furthest ring a name tries on its own before the step is solved
 const SOLVE_RINGS = [0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 64], SOLVE_NODES = 3000, SOLVE_MAX = 24   // the step solver's rings, its search budget and its largest set
-const CLASS_ORDER = {principal_peak: 0, town_name: 1, landform_name: 2, caravan_halt: 3, reserve_wash: 4, homestead: 5, old_survey: 6}
+const CLASS_ORDER = {principal_peak: 0, town_name: 1, landform_name: 2, caravan_halt: 3, reserve_wash: 4, homestead: 5, old_survey: 6, arterial: 7, built_grain: 8}
+// city names (§9.3): the printed badge's disc round a quarter's chart point, the arterial bar's half width (CSS px); the
+// cap of S-s03-14 and its view
+const BADGE_R = 13, BAR_R = 2, CAP = {names: SPEC.city_rule.label_cap, rank8: SPEC.city_rule.rank8_cap, w: SPEC.city_rule.label_cap_view.w, h: SPEC.city_rule.label_cap_view.h}
 const TOP_ORDER = {principal: 0, ridge: 1, promoted: 2, knoll: 3}, TOWN_ORDER = {capital: 0, town: 1, village: 2, ruin: 3}
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const inWin = (x, y) => x >= WIN[0] && x < WIN[2] && y >= WIN[1] && y < WIN[3]
@@ -394,7 +407,7 @@ function pagePass(I) {
     // (late: an error noted); a kept name that breaks at the head keeps its anchor (pin, an error noted); one that still
     // breaks after REPAIR runs is barred and the run restarts.
     let order = [], head = []
-    const REPAIR = 200, from = l => Math.max(l.b.th, bar[l.b.id] || 0)
+    const REPAIR = 200, from = l => Math.max(l.b.th, bar[l.b.id] || 0, (l.b.hold && l.b.hold[P.name]) || 0)
     for (k = 0; k <= I.kTop; k++) {
       s0 = Math.pow(2, k / PER - NZ); s1 = Math.pow(2, (k + 1) / PER - NZ)
       const skip = new Set(), rsv = new Set(), roomed = new Set(), solved = new Set(); pin = new Set(); room = new Map()
@@ -495,6 +508,7 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
   const H = readJson('data/filigree-heights.json'), N = readJson('data/filigree-names.json')
   const REG = readJson('data/city-registration.json'), DET = readJson('data/detail-charts.json')
   const ROAD = readJson('data/filigree-road.json'), RIV = readJson('data/rivers.json')
+  const CITY = readJson('data/filigree-city.json'), POIS = readJson('data/chart-pois.json'), HT = SPEC.city_rule.type.landform_points.hex_top
   const srv = await startServer(), pw = loadPlaywright(), browser = await launch(pw)
   let res
   try {
@@ -540,6 +554,13 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
 
     // the lettered instances (filBlocks)
     const blocks = [], nm = {}
+    // the anchor hex of each painted city whose chart names it (S-s03-12: hex_top, Mount Mastery): hex -> [city, name]
+    const hexTop = {}
+    for (const c of painted) {
+      const pk = POIS[c.key] ? c.key : Object.keys(POIS).find(q => fold(q) === fold(c.key)), t = towns.find(q => q.key === c.key)
+      const pt = pk && (POIS[pk] || []).find(q => q.n === HT.n)
+      if (pt && t) hexTop[Math.floor(t.x / HEX) + ',' + Math.floor(t.y / HEX)] = [c.key, pt.name]
+    }
     for (const r of N.names) if (r.class === 'landform_name') nm[r.x + ',' + r.y] = r
     const MR = {tri: 4.5, dot: 1.5}
     for (const t of H.tops) {
@@ -551,8 +572,9 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
       }
       const r = nm[t.x + ',' + t.y], rk = t.rank === 'knoll' ? 5 : 3
       if (!r || !r.name) throw new Infra('a rank ' + rk + ' landform with no minted name at ' + t.x + ',' + t.y + ': run tools/mint-names.js first')
-      blocks.push({id: r.key, cls: 'landform_name', rank: rk, x: t.x, y: t.y, text: r.name, height: t.label, mark: 'dot', mr: MR.dot, markWith: rk === 3,
-        lines: [['landform_name', r.name], ['spot_height', t.label]], w8: [TOP_ORDER[t.rank], -t.prom, -t.h], th: RANK_Z[rk]})
+      const ht = hexTop[t.hex], text = ht ? ht[1] : r.name
+      blocks.push({id: r.key, cls: 'landform_name', rank: rk, x: t.x, y: t.y, text, height: t.label, mark: 'dot', mr: MR.dot, markWith: rk === 3,
+        lines: [['landform_name', text], ['spot_height', t.label]], w8: [TOP_ORDER[t.rank], -t.prom, -t.h], th: RANK_Z[rk], hexTop: ht ? ht[0] : null})
     }
     for (const t of towns) {
       const rg = ringOf(ink, t.x, t.y, FOOT_R[t.kind] != null ? FOOT_R[t.kind] : 9)
@@ -564,6 +586,36 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
       if (r.class === 'reserve_wash') blocks.push({id: r.key, cls: 'reserve_wash', rank: 4, x: r.x, y: r.y, text: r.name, height: null, mark: null, mr: 0, centred: true, lines: [['reserve_wash', r.name]], w8: [], th: RANK_Z[4]})
       else if (r.class === 'homestead') blocks.push({id: r.key, cls: 'homestead', rank: 5, x: r.x, y: r.y, text: r.name, height: null, mark: 'home', mr: 2, lines: [['homestead', r.name]], w8: [], th: RANK_Z[5]})
     }
+    // the city names (§9.3), from data only: filigree-city.json's names and arterial, chart px of its frame through cityBox
+    for (const c of painted) {
+      const ck = CITY[c.key] ? c.key : Object.keys(CITY).find(q => fold(q) === fold(c.key)), cd = ck && CITY[ck]
+      if (!cd || typeof cd !== 'object' || !cd.frame) continue
+      const B = c.box, at = p => [B[0] + p[0] / cd.frame.w * (B[2] - B[0]), B[1] + p[1] / cd.frame.h * (B[3] - B[1])]
+      for (const n of cd.names || []) {
+        if (n.rank !== 8 || !n.name || !Array.isArray(n.at_chart_px) || !/^(built_grain|landform_name|arterial)$/.test(n.class)) continue
+        const q = at(n.at_chart_px)
+        blocks.push({id: n.class + '|' + c.key + '|' + n.n, cls: n.class, rank: 8, x: q[0], y: q[1], text: n.name, height: null, mark: null, mr: BADGE_R,
+          lines: [[n.class === 'landform_name' ? 'city_landform' : 'city_name', n.name]], w8: [n.n], th: RANK_Z[8], cityKey: c.key})
+      }
+      const A = cd.arterial, P = A && A.polyline_chart_px
+      if (A && A.name && P && P.length > 1) {
+        const pts = P.map(at), seg = [0]
+        for (let i = 1; i < pts.length; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+        const len = seg[seg.length - 1], cmax = c.key in city && city[c.key].zmax ? city[c.key].zmax : zTop
+        // once per screen length of road at the city's deepest zoom (the desktop reference width)
+        const n = Math.max(1, Math.floor(len * Math.pow(2, cmax - NZ) / SP.desktop_control.w))
+        for (let j = 0; j < n; j++) {
+          const s = len * (j + 0.5) / n
+          let i = 1; while (i < pts.length - 1 && seg[i] < s) i++
+          const a = pts[i - 1], b = pts[i], f = (s - seg[i - 1]) / (seg[i] - seg[i - 1] || 1), dx = b[0] - a[0], dy = b[1] - a[1]
+          // a line rising to the east lies clear of a box set NW or SE of its point, a falling one of NE or SW
+          const rise = dx * dy < 0
+          blocks.push({id: 'arterial|' + c.key + '|' + j, cls: 'arterial', rank: 8, x: r2(a[0] + dx * f), y: r2(a[1] + dy * f), text: A.name, height: null, mark: null, mr: BAR_R,
+            lines: [['city_name', A.name]], w8: [A.n || 0, j], th: RANK_Z[8], cityKey: c.key,
+            anchors: rise ? ['NW', 'SE', 'N', 'S', 'NE', 'SW', 'W', 'E'] : ['NE', 'SW', 'N', 'S', 'NW', 'SE', 'E', 'W']})
+        }
+      }
+    }
     // boxes in the live faces: the widest line + 2, 1.2 x size a line + 2 (filBlockSize)
     log('measure', blocks.length, 'blocks')
     const W8 = await page.evaluate(pageMeasure, {texts: blocks.flatMap(b => b.lines), type: TYPE, family: FAMILY})
@@ -572,7 +624,7 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
       b.h = r2(b.lines.reduce((a, l) => a + 1.2 * TYPE[l[0]][0], 0) + 2)
       if (b.lx == null) { b.lx = b.x; b.ly = b.y }
       b.at = b.x + ',' + b.y
-      b.anch = b.centred ? ['C', 'CN', 'CS', 'CE', 'CW'] : ['NE', 'E', 'SE', 'NW', 'W', 'SW', 'N', 'S']
+      b.anch = b.anchors || (b.centred ? ['C', 'CN', 'CS', 'CE', 'CW'] : ['NE', 'E', 'SE', 'NW', 'W', 'SW', 'N', 'S'])
       b.th = K(b.th)
       // bounds (S-s02-10, S-s02-11): fine = desktop_by of its rank (a print-lettered town by 5.0); coarse = min(class
       // threshold + 0.5, the end of its sheet's band)
@@ -623,14 +675,65 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
       blocks: blocks.map(b => ({id: b.id, cls: b.cls, at: b.at, x: b.x, y: b.y, lx: b.lx, ly: b.ly, w: b.w, h: b.h, mr: b.mr, ring: b.ring, mark: b.mark, markWith: !!b.markWith, anch: b.anch, th: b.th, bound: b.bound, city: b.city})),
       profiles: [{name: 'fine', gap: GAP.fine}, {name: 'coarse', gap: GAP.coarse}]}
     if (opt.inspect) return await opt.inspect(page, passIn, blocks)
-    res = await page.evaluate(pagePass, passIn)
+    // the cap (S-s03-14, S-s03-15), checked on the fine placement: at every step of the city band, the most names on the
+    // city sheet (each line of a placed block whose point lies in a painted footprint, as names() counts them) and of
+    // them rank 8, in any 1280 x 800 view; and every name at the gate view V6. Where a view holds more than 8 rank-8
+    // names, the last of them in the pass order waits (fine profile only, never past its bound) to the first step at
+    // which no view holds it with too many, and the pass runs again: the cap is met by placement data, never by removal.
+    const GV = SPEC.city_rule.band.gate_view, gv = GV.viewport.split('x').map(Number), kV6 = Math.floor(GV.zoom * PER + 1e-6)
+    const order = new Map(blocks.map((b, i) => [b.id, i]))
+    function capAt(k, arr) {   // arr: id -> the fine step it arrives at
+      const s = Math.pow(2, k / PER - NZ), vw = CAP.w / s, vh = CAP.h / s, out = {n: 0, r8: 0, ids: [], at: null}
+      for (const c of painted) {
+        const near = blocks.filter(b => { const z = arr(b); return z != null && z <= k && b.x >= c.box[0] && b.x <= c.box[2] && b.y >= c.box[1] && b.y <= c.box[3] })
+        for (const L0 of near) for (const T0 of near) {   // a densest view has a point on its left and one on its top edge
+          const x0 = L0.x, y0 = T0.y, inV = near.filter(b => b.x >= x0 && b.x <= x0 + vw && b.y >= y0 && b.y <= y0 + vh)
+          const n = inV.reduce((a, b) => a + b.lines.length, 0), r8 = inV.filter(b => b.rank === 8)
+          if (n > out.n) { out.n = n; out.at = {city: c.key, z: k / PER, x: r2(x0), y: r2(y0)} }
+          if (r8.length > out.r8 || (r8.length === out.r8 && !out.ids.length)) { out.r8 = r8.length; out.ids = r8.map(b => b.id) }
+        }
+      }
+      return out
+    }
+    const hold = {}
+    let cap
+    for (let run = 0; ; run++) {
+      passIn.blocks.forEach(b => { b.hold = hold[b.id] != null ? {fine: hold[b.id]} : null })
+      res = await page.evaluate(pagePass, passIn)
+      const zf = new Map(blocks.map((b, i) => [b.id, res.fine.z[i]])), arr = b => zf.get(b.id)
+      cap = {view: [CAP.w, CAP.h], names: CAP.names, rank8: CAP.rank8, max_names: 0, max_rank8: 0, at: null, held: {}}
+      let over = null
+      for (let k = K(Z.D); k <= kTop; k++) {
+        const c = capAt(k, arr)
+        if (c.n > cap.max_names) { cap.max_names = c.n; cap.at = c.at }
+        cap.max_rank8 = Math.max(cap.max_rank8, c.r8)
+        if (!over && c.r8 > CAP.rank8) over = {k, ids: c.ids}
+      }
+      if (!over || run >= 20) break
+      const victim = over.ids.map(id => blocks[order.get(id)]).filter(b => (hold[b.id] || 0) < b.bound.fine).sort((a, b) => order.get(b.id) - order.get(a.id))[0]
+      if (!victim) break
+      let k2 = over.k + 1
+      for (; k2 < victim.bound.fine; k2++) if (capAt(k2, b => b === victim ? k2 : arr(b)).r8 <= CAP.rank8) break
+      hold[victim.id] = k2
+      log('cap: rank 8 over', CAP.rank8, 'at z', over.k / PER, '-', victim.id, 'waits to z', k2 / PER)
+    }
+    Object.keys(hold).sort().forEach(id => { cap.held[id] = hold[id] / PER })
+    let v6 = 0
+    {
+      const s = Math.pow(2, kV6 / PER - NZ), x0 = GV.x - gv[0] / 2 / s, x1 = GV.x + gv[0] / 2 / s, y0 = GV.y - gv[1] / 2 / s, y1 = GV.y + gv[1] / 2 / s
+      blocks.forEach((b, i) => { const z = res.fine.z[i]; if (z != null && z <= kV6 && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) v6 += b.lines.length })
+    }
+    cap.v6_names = v6
+    cap.ok = cap.max_names <= CAP.names && cap.max_rank8 <= CAP.rank8 && v6 <= CAP.names
     if (errs.length) log('page errors:', errs.slice(0, 3).join(' | '))
-
     // the file
     const failures = res.fine.fails.concat(res.coarse.fails)
+    if (!cap.ok) failures.push({id: 'cap', class: null, profile: 'fine', why: 'over the S-s03-14 cap: ' + cap.max_names + ' city-sheet names, ' + cap.max_rank8 + ' rank 8 in a 1280 x 800 view, ' + v6 + ' names at V6', at: cap.at})
     const labels = blocks.map((b, i) => {
       const o = {id: b.id, class: b.cls, rank: b.rank, x: r2(b.x), y: r2(b.y), text: b.text, height: b.height, box: [b.w, b.h]}
       if (b.cls === 'town_name') { o.ring = [r2(b.lx), r2(b.ly), r2(b.ring)]; o.print_lettered = b.printed }
+      if (b.cityKey) { o.city = b.cityKey; o.type = b.lines[0][0]; o.mr = b.mr }
+      if (b.hexTop) { o.hex_top = b.hexTop; o.name_prov = 'canon' }
       o.z = {fine: res.fine.z[i] == null ? null : res.fine.z[i] / PER, coarse: res.coarse.z[i] == null ? null : res.coarse.z[i] / PER}
       o.steps = {fine: res.fine.steps[i], coarse: res.coarse.steps[i]}
       return o
@@ -639,7 +742,8 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
     const fxOk = Object.values(fx).every(z => z && z.fine === PRINTED_Z && z.coarse >= PRINTED_Z && z.coarse <= Math.min(PRINTED_Z + 0.5, Z.V))
     const inputs = {}
     for (const p of ['data/filigree-heights.json', 'data/filigree-names.json', 'data/city-anchors.json', 'data/city-registration.json', 'data/detail-charts.json',
-      'data/filigree-road.json', 'data/rivers.json', 'data/filigree-mask-1x.png', 'data/maps_markers.json', 'data/named-ways.json']) inputs[p] = sha(fs.readFileSync(path.join(SITE, p)))
+      'data/filigree-road.json', 'data/rivers.json', 'data/filigree-mask-1x.png', 'data/maps_markers.json', 'data/named-ways.json',
+      'data/filigree-city.json', 'data/chart-pois.json']) inputs[p] = sha(fs.readFileSync(path.join(SITE, p)))
     const tiles = crypto.createHash('sha256')
     for (let tx = Math.floor(2 * WIN[0] / 256); tx <= Math.floor((2 * WIN[2] - 1) / 256); tx++) for (let ty = Math.floor(2 * WIN[1] / 256); ty <= Math.floor((2 * WIN[3] - 1) / 256); ty++) tiles.update(fs.readFileSync(path.join(SITE, 'tiles/5/' + tx + '/' + ty + '.jpg')))
     inputs['tiles/5 (the ink mask, DEM window)'] = tiles.digest('hex')
@@ -654,7 +758,7 @@ async function main(opt = {}) {   // opt.inspect(page, passInput): a study hook;
       step: 1 / PER, k_top: kTop, z_top: kTop / PER,
       profiles: {fine: {gap_px: GAP.fine, by: 'every viewport but the coarse ones'}, coarse: {gap_px: GAP.coarse, by: '(pointer: coarse) and narrower or shorter than ' + SP.desktop_control.w + ' x ' + SP.desktop_control.h + ' CSS px'}},
       mark_clearance_px: CLEAR, anchors: {mark: ['NE', 'E', 'SE', 'NW', 'W', 'SW', 'N', 'S'], reserve: ['C', 'CN', 'CS', 'CE', 'CW']},
-      counts: count, shipped_obstacles: shipped.length, fixture: {pair: fx, ok: fxOk},
+      counts: count, shipped_obstacles: shipped.length, fixture: {pair: fx, ok: fxOk}, city_cap: cap,
       pass: Object.fromEntries(['fine', 'coarse'].map(p => [p, {runs: res[p].runs, barred: res[p].barred, failures: res[p].fails.length}]))}
     const body = JSON.stringify(head, null, 2).replace(/\n\}$/, '') + ',\n  "labels": [\n' + labels.map(l => '    ' + JSON.stringify(l)).join(',\n') + '\n  ],\n' +
       '  "failures": ' + JSON.stringify(failures) + ',\n  "inputs": ' + JSON.stringify(inputs, null, 2).replace(/\n/g, '\n  ') + '\n}\n'

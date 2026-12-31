@@ -1,0 +1,70 @@
+{
+  "id": "U32",
+  "title": "R10 rename: The Tithe-Yard / The Tithe-Barn POIs become The Tribute-Yard / The Tribute-Barn, with their d: descriptions reworded (the yard: harvest-tribute)",
+  "slice": "D",
+  "kind": "copy",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U31"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s04-32"
+  ],
+  "model": "haiku",
+  "effort": "low",
+  "acceptance": [
+    {
+      "kind": "grep",
+      "cmd": "grep -ci tithe maps-site/index.html",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c \"n:'The Tribute-Yard'\" maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "1"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c \"n:'The Tribute-Barn'\" maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "1"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c 'harvest-tribute' maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "1"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c \"A walled yard where the harvest-tribute is weighed, counted, and grumbled over.\" maps-site/index.html",
+      "expect": "1",
+      "ok": true,
+      "out": "1"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "16188bcf89b1a86098a31942d6fdea1df894e4ef89016c23f0ecb67b6f16dcba"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

@@ -1,0 +1,85 @@
+{
+  "id": "U28",
+  "title": "The herald's tidings: muster days and shut ways as toggled top sheets in notice_red, the tidings list, the untrusted-file loader and device keep in the atlas, and the sim's notices= key, file import, keep and tidings line",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html",
+    "index.html"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U26",
+    "U27"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s04-12",
+    "S-s04-13",
+    "S-s04-14",
+    "S-s04-26",
+    "S-s04-27",
+    "S-s04-28",
+    "S-s04-29",
+    "S-s04-31",
+    "S-s04-33",
+    "S-s05-10"
+  ],
+  "model": "opus",
+  "effort": "xhigh",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const t=require(\"fs\").readFileSync(\"index.html\",\"utf8\");console.log(JSON.stringify([s.includes(\"annals-notices/1\"),s.includes(\"filigree-notices-kept:\"),t.includes(\"annals-notices/1\"),t.includes(\"filigree-notices-kept:\"),t.includes(\"Post tidings from a file\")]))'",
+      "expect": "[true,true,true,true,true]",
+      "ok": true,
+      "out": "[true,true,true,true,true]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics net,counts --out /tmp/filigree-acc/U28 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U28/metrics.json\");console.log(JSON.stringify([m.infra_error,m.net.toggle_off_requests,m.console_errors.length]))'",
+      "expect": "[null,0,0]",
+      "ok": true,
+      "out": "[null,0,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics counts --out /tmp/filigree-acc/U28-off >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U28-off/metrics.json\");const pre=require(\"./docs/filigree/sheet-spec.json\").hook.pre_filigree_panes;const p=m.panes_when_off||[];console.log(JSON.stringify([m.infra_error,p.length===pre.length&&pre.every(x=>p.includes(x)),Object.values(m.filigree_counts_when_off||{}).every(x=>x===0),m.console_errors.length]))'",
+      "expect": "[null,true,true,0]",
+      "ok": true,
+      "out": "[null,true,true,0]"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const a=s.indexOf(\"/* FILIGREE */\"),b=s.indexOf(\"/* /FILIGREE */\");console.log((s.slice(a,b).match(/Math[.]random|Date[.]now|new Date[(][)]/g)||[]).length)'",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+      "expect": "/^OK [0-9]+$/",
+      "ok": true,
+      "out": "OK 1"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "b0d6bd033c5eeb25219da1ae3fe125ff778882b073ee1cc7828ecfe5f95216c6"
+    },
+    {
+      "path": "index.html",
+      "sha256": "5e252545917fd44e82904a7432c3167ee74954798742927796802b722a4af349"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

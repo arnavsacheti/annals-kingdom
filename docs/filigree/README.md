@@ -471,8 +471,28 @@ after /paint/panes) and `panes_by_view`. And parallel gate agents shared one `--
 lost it mid-capture. The tool now never reuses a busy port. The pane check ranks `names_heights` last, after `city_grain`
 and `fog`, as /paint/order_note says the drawn stack does (names ride pFilName 476 above the fog and the painted city).
 
+Slice C's passing gate run (2026-12-31) recorded an empty sha for `sheet-spec.json`: its preflight confirmed
+`spec_sha_ok` but returned no `spec_sha256`. The record was corrected centrally from `gates/2-plan.json` (the spec is
+unchanged), with a `note` on that artifact. The run now re-reads a missing or malformed spec sha through a `sha256sum`
+relay, and stops as blocked if both reads fail, rather than recording ''.
+
+Slice D's first run (2026-12-31) built U30 (structures, halts, blazed paths) but failed one element of its own acceptance:
+`V3 caravan_halt > 0`. The spec rules out a halt there: at z7 V3 covers atlas x 1368.6-1528.6, y 1482.5-1572.5, no baked halt
+lies in it (the nearest, H3, is 21 atlas px north), and the only nodes inside are the Aldorūs and Kanae route ends, both held in
+a footprint (S-s01-09; the shield is never a halt, S-s04-34). The bible sets no valley halt target and no spec check names a
+halt. U30 was accepted centrally (`state/3-build/U30.json` `central_acceptance`); the element is owed to the next spec cut.
+
+Slice D's gate (2026-12-31, run 2) passed every criterion but G3.D10, where must classes were missing on V3, V5 and V6. Each
+missing class has no instance in that frozen frame (no peak, fork or halt in V3; V5 is the inland plateau with no coast, road,
+town or shield; no river crosses V6), so the literal rule could not pass. G3.D10 was re-scored centrally under the rule it
+stands for: a must class passes if any gate view of its sheet draws it, else if a probe view centred on a real instance draws it
+(`shots/gate-D-2026-12-31-r1-probes/`: all five probes drew their class, with no forbidden class and no console error). It is
+exempt only where no instance can share a frame with the sheet (principal peak and river fork on the city sheet, which exists
+over Epēshu alone). The record is `central_rescore` in `gates/3-build-D.json`; `gates/3-build.json` is the final gate.
+Job 4's G4.10 scores the same literal rule and needs the same reading before Job 4 runs.
+
 The thresholds are unchanged. S-s12-03 in `sheet-spec.json` still reads the uncapped rule. Editing the spec would
-re-queue every built unit (its sha is pinned), so the cap is owed to the next spec cut as an erratum.
+re-queue every built unit (its sha is pinned), so the cap, U30's V3 halt element and the G3.D10/G4.10 must reading are owed to the next spec cut as errata.
 
 **Job 4 · angry-sparse gate** (`gates/4-review-c<k>.json`). Sparse is the same view with the toggle off.
 

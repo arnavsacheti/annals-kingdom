@@ -103,6 +103,22 @@ canvas{display:block;touch-action:none}
 .ce.war{color:#702820}
 .ce.reign{font-variant:small-caps;font-size:15px;color:#6b4f10;border-top:1px double var(--gold);padding-top:8px;margin-top:11px;text-align:center}
 #chronChips{display:flex;gap:4px;padding:5px 10px;border-bottom:1px solid var(--rule)}
+/* the herald's tidings (Filigree U28): one line under the chronicle's head, the import beside it; nothing on the map */
+#tidings{flex-shrink:0;padding:3px 12px 4px;border-bottom:1px solid var(--rule);font-size:12.5px;line-height:1.35}
+#tidings .tdRow{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px}
+#tidingsHead{flex:1 1 auto;min-width:0;font:italic 12.5px var(--serif);color:var(--ink-soft);background:none;border:0;padding:0;
+  text-align:left;cursor:pointer}
+#tidingsHead:empty{flex:0 0 0}
+#tidingsHead:disabled{cursor:default}
+#btnTidings{font-family:var(--serif);font-size:12px;background:transparent;border:1px solid #8a7a54;border-radius:2px;
+  color:var(--ink);cursor:pointer;padding:0 6px;margin-left:auto}
+@media (hover:hover){#btnTidings:hover{background:rgba(120,95,40,.14)}#tidingsHead:enabled:hover{color:var(--ink)}}
+#tidingsList{max-height:7.2em;overflow-y:auto;scrollbar-width:thin;user-select:text}
+#tidings:not(.open) #tidingsList .tn:not(.note),#tidingsList:empty{display:none}
+#tidingsList .tn{margin:3px 0 0}
+#tidingsList .tn span{display:block;font-size:11.5px;font-style:italic;color:var(--ink-soft)}
+#chron.folded #tidings{display:none}
+@media (pointer:coarse){#tidings button{min-width:44px;min-height:44px}#tidings,#tidingsHead{font-size:13px}}
 #chronChips button{font-family:var(--serif);font-size:11.5px;font-variant:small-caps;background:transparent;
   border:1px solid transparent;border-radius:9px;padding:1px 9px;color:var(--ink-soft);cursor:pointer}
 #chronChips button.on{border-color:var(--gold);color:#6b4f10}
@@ -700,6 +716,7 @@ body.aiming #app canvas{cursor:crosshair}
     <button id="btnExport" title="Export the annals as text">Export</button>
     <button id="chronToggle" title="Fold the chronicle">▾</button>
   </div>
+  <div id="tidings"><div class="tdRow"><button id="tidingsHead" type="button" aria-expanded="false" aria-controls="tidingsList" disabled></button><button id="btnTidings" type="button">Post tidings from a file</button></div><div id="tidingsList"></div><input id="tidingsFile" type="file" accept=".json,application/json" hidden></div>
   <div id="chronChips">
     <button data-f="" class="on">All</button><button data-f="crown">Crown</button><button data-f="war">War</button><button data-f="trade">Trade</button><button data-f="fates">Fates</button><button id="btnCharts" title="The realm, drawn in lines">Charts</button>
   </div>
@@ -6806,7 +6823,7 @@ function initUI(){
   if(coarse.matches){ tab.title = 'Bring back the court'; shut.textContent = 'Close the chart'; }
   document.getElementById('btnStats').addEventListener('click', ()=>{ statsOn = !statsOn; document.getElementById('stats').style.display = statsOn?'block':'none'; });
   window.addEventListener('hashchange', ()=>{
-    const m = location.hash.match(/s=([^&]+)/);
+    const m = location.hash.match(/(?:^#|&)s=([^&]+)/);   // anchored: notices= is never read as a seed
     const s = m ? decodeURIComponent(m[1]) : null;
     if(s && W && s !== W.seed){ document.getElementById('seedIn').value = s; forgeWorld(s); }
     else applyGotoFromHash();   // same world, new &goto= target: just fly there, no reforge
@@ -8217,6 +8234,142 @@ function buildEpeshuMapData(){
   };
 }
 
+// ---------- the herald's tidings (Filigree U28, 2026-12-31) ----------
+// The atlas's notices (annals-notices/1), shown in one line under the chronicle's head and drawn nowhere on the map. A
+// notices file is untrusted (any link can name one): at most 256 KB, JSON.parse alone, each notice checked alone and
+// dropped if bad, at most 200 kept, every coordinate on the chart, strings capped and set through textContent, nothing on
+// the console. The sim keeps its own last good snapshot (Cache API filigree-notices under <sim directory>notices-kept.json,
+// else localStorage filigree-notices-kept:<sim directory>), apart from the atlas's, and shows a kept one as last cried with
+// its own year, never as current. No tidings date is read from the device clock, and world generation never reads any of it.
+const TIDE = {bytes:262144, max:200, w:4390, h:2188, cache:'filigree-notices', ls:'filigree-notices-kept:',
+  kind:{levy_muster:'levy muster on the sling-field', army_afield:'the army in the field', bandit_hold:'bandit-held country',
+    dragon_flight:"a dragon's flight", dark_hour:"Tamar's dark hour", flooded_ford:'flooded ford', rockfall_pass:'rockfall on the pass',
+    plague_gate:'plague-watched gate', war_gate:'gate shut for war', hunger_gate:'hungry town, gates barred', bandit_road:'bandit-held road'},
+  shut:{flooded_ford:1, rockfall_pass:1, plague_gate:1, war_gate:1, hunger_gate:1, bandit_road:1},
+  voice:{levy_master:1, innkeeper:1, old_local:1, gate_watch:1, herald:1},
+  key:undefined, gen:0, snap:null, note:'', open:false};
+const tideOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function tideCap(s, n){ if(s == null) return ''; if(typeof s !== 'string') return null; const a = Array.from(s); return a.length > n ? a.slice(0, n).join('') : s; }
+function tidePt(p){ return Array.isArray(p) && p.length === 2 && typeof p[0] === 'number' && typeof p[1] === 'number' && p[0] >= 0 && p[0] <= TIDE.w && p[1] >= 0 && p[1] <= TIDE.h; }
+function tideLine(c, lo){ return Array.isArray(c) && c.length >= lo && c.length <= 200 && c.every(tidePt); }
+const tideXY = c => c.map(p => [p[0], p[1]]);
+function tideGeom(g){   // a copy as the schema has it; null is "no place", undefined a bad one
+  if(g === null) return null;
+  if(!g || typeof g !== 'object') return undefined;
+  const c = g.coordinates, r = Array.isArray(c) && c.length === 1 ? c[0] : null;
+  if(g.type === 'Point' && tidePt(c)) return {type:'Point', coordinates:[c[0], c[1]]};
+  if(g.type === 'LineString' && tideLine(c, 2)) return {type:'LineString', coordinates:tideXY(c)};
+  if(g.type === 'Polygon' && tideLine(r, 4) && r[0][0] === r[r.length-1][0] && r[0][1] === r[r.length-1][1]) return {type:'Polygon', coordinates:[tideXY(r)]};
+  return undefined;
+}
+function tideNotice(n, ids){
+  if(!n || typeof n !== 'object' || Array.isArray(n) || typeof n.id !== 'string' || !/^[a-z0-9_-]{1,40}$/.test(n.id) || ids[n.id]) return null;
+  if(typeof n.kind !== 'string' || !tideOwn(TIDE.kind, n.kind) || typeof n.voice !== 'string' || !tideOwn(TIDE.voice, n.voice)) return null;
+  if(!Number.isSafeInteger(n.start_ab) || n.start_ab < 0) return null;
+  if(n.end_ab !== null && !(Number.isSafeInteger(n.end_ab) && n.end_ab >= n.start_ab)) return null;
+  let g, d = null;
+  if(!('geom' in n) || (g = tideGeom(n.geom)) === undefined) return null;
+  const sh = tideOwn(TIDE.shut, n.kind);
+  if(sh && n.detour != null){ d = tideGeom(n.detour); if(!d || d.type !== 'LineString') return null; }
+  const o = {id:n.id, kind:n.kind, voice:n.voice, start_ab:n.start_ab, end_ab:n.end_ab, geom:g, place:tideCap(n.place, 60),
+    text:tideCap(n.text, 280), way:sh ? tideCap(n.way, 60) : '', detour:d};
+  if(o.place === null || o.text === null || o.way === null) return null;
+  ids[n.id] = 1;
+  return o;
+}
+function tideFile(t){   // the cleaned snapshot, or null when the file fails the top-level check
+  if(typeof t !== 'string' || t.length > TIDE.bytes) return null;
+  let f;
+  try { f = JSON.parse(t); } catch(e){ return null; }
+  if(!f || typeof f !== 'object' || Array.isArray(f) || f.schema !== 'annals-notices/1' || !Number.isSafeInteger(f.cried_ab) || f.cried_ab < 0) return null;
+  const ns = [], ids = Object.create(null);
+  if(Array.isArray(f.notices)) for(let i = 0; i < f.notices.length && ns.length < TIDE.max; i++){ const o = tideNotice(f.notices[i], ids); if(o) ns.push(o); }
+  return {schema:'annals-notices/1', made:f.made === 'dm' ? 'dm' : 'snapshot', cried_ab:f.cried_ab, notices:ns};
+}
+const tideYear = ab => Math.floor(ab/360) + 1;
+const tideDate = ab => ord(ab % 90 + 1)+' of '+SEASONS[Math.floor(ab % 360 / 90)]+', '+tideYear(ab)+' A.B.';
+const tideDir = () => location.pathname.replace(/[^\/]*$/, '');
+const tideKeyUrl = () => new URL(tideDir()+'notices-kept.json', location.href).href;
+const tideCaches = () => !!(window.isSecureContext && window.caches);
+function tideLsGet(){ try { return localStorage.getItem(TIDE.ls+tideDir()); } catch(e){ return null; } }
+function tideLsPut(t){ try { localStorage.setItem(TIDE.ls+tideDir(), t); } catch(e){} }
+function tideKeepGet(){
+  return (tideCaches() ? caches.match(tideKeyUrl(), {cacheName:TIDE.cache}).then(r => r ? r.text() : null).catch(()=> null) : Promise.resolve(null))
+    .then(t => tideFile(t == null ? tideLsGet() : t));
+}
+function tideKeepPut(f){   // every load that passed replaces the sim's keep
+  const t = JSON.stringify(f);
+  if(!tideCaches()){ tideLsPut(t); return; }
+  caches.open(TIDE.cache).then(c => c.put(tideKeyUrl(), new Response(t, {headers:{'Content-Type':'application/json'}}))
+    .catch(()=>{ tideLsPut(t); return c.delete(tideKeyUrl()); })).catch(()=> tideLsPut(t));
+}
+function tideFetch(u){
+  if(!window.fetch || !window.TextDecoder) return Promise.resolve(null);
+  return fetch(u, {cache:'no-cache'}).then(r => {
+    if(r.status !== 200 || +(r.headers.get('Content-Length') || 0) > TIDE.bytes) return null;
+    return r.arrayBuffer().then(b => b.byteLength > TIDE.bytes ? null : tideFile(new TextDecoder().decode(b)));
+  }).catch(()=> null);
+}
+// one line: the cry and how many notices stand, which opens the notices beneath it
+function tideRender(){
+  const head = document.getElementById('tidingsHead'), list = document.getElementById('tidingsList'), s = TIDE.snap,
+    ns = s ? s.f.notices.filter(n => n.end_ab === null || n.end_ab >= s.f.cried_ab) : [];   // as the atlas draws and lists them
+  head.textContent = s ? "The herald's tidings · "+(s.current ? 'Cried the '+tideDate(s.f.cried_ab)+(s.host ? ', cried from '+s.host : '')
+    : 'last cried, '+tideYear(s.f.cried_ab)+' A.B.')+' · '+(ns.length ? ns.length+(ns.length === 1 ? ' notice' : ' notices') : 'no notices')+
+    (ns.length ? (TIDE.open ? ' ▴' : ' ▾') : '') : '';
+  head.disabled = !ns.length;
+  head.setAttribute('aria-expanded', String(!!(ns.length && TIDE.open)));
+  document.getElementById('tidings').classList.toggle('open', !!(ns.length && TIDE.open));
+  list.textContent = '';
+  if(TIDE.note){ const e = document.createElement('div'); e.className = 'tn note'; e.textContent = TIDE.note; list.appendChild(e); }
+  ns.forEach(n => {
+    const e = document.createElement('div'), t = document.createElement('span');
+    e.className = 'tn';
+    e.textContent = (tideOwn(TIDE.shut, n.kind) ? '⊘ ' : '⚐ ')+TIDE.kind[n.kind]+(n.place ? ' — '+n.place : '');
+    if(n.text){ t.textContent = n.text; e.appendChild(t); }
+    list.appendChild(e);
+  });
+}
+function tideShow(s){ TIDE.snap = s; TIDE.note = ''; tideRender(); }
+// the sim's own hash key: notices=<url> (https, or this page's origin; no-cache) or notices=kept; with neither, the keep
+function tideLoad(){
+  const m = location.hash.match(/(?:^#|&)notices=([^&]*)/), v = m && m[1] ? m[1] : null;
+  if(v === TIDE.key) return;
+  TIDE.key = v;
+  const g = ++TIDE.gen, kept = () => tideKeepGet().then(k => { if(g === TIDE.gen) tideShow(k ? {f:k, current:false} : null); });
+  if(!v || v === 'kept'){ kept(); return; }
+  let u = null;
+  try { let d = v; try { d = decodeURIComponent(v); } catch(e){} u = new URL(d, location.href); } catch(e){ u = null; }
+  if(u && u.protocol !== 'https:' && u.origin !== location.origin) u = null;
+  (u ? tideFetch(u.href) : Promise.resolve(null)).then(f => {
+    if(g !== TIDE.gen) return;
+    if(!f){ kept(); return; }
+    tideKeepPut(f);
+    tideShow({f, current:true, host:u.origin !== location.origin ? u.host : null});
+  });
+}
+function initTidings(){
+  const btn = document.getElementById('btnTidings'), inp = document.getElementById('tidingsFile');
+  const bad = ()=>{ TIDE.note = 'The herald could not read that file.'; tideRender(); };
+  btn.addEventListener('click', ()=> inp.click());
+  document.getElementById('tidingsHead').addEventListener('click', ()=>{ TIDE.open = !TIDE.open; tideRender(); });
+  inp.addEventListener('change', ()=>{   // "Post tidings from a file": the same checks; a good file is current and kept
+    const file = inp.files && inp.files[0];
+    inp.value = '';
+    if(!file) return;
+    if(!(file.size <= TIDE.bytes)){ bad(); return; }
+    (file.text ? file.text() : new Response(file).text()).then(t => {
+      const f = tideFile(t);
+      if(!f){ bad(); return; }
+      TIDE.gen++;
+      tideKeepPut(f);
+      tideShow({f, current:true, host:null});
+    }, bad);
+  });
+  window.addEventListener('hashchange', tideLoad);
+  tideLoad();
+}
+
 // ---------- boot ----------
 initRenderer();
 glxWatch(renderer.domElement);
@@ -8224,9 +8377,10 @@ initInput();
 initUI();
 initMap();
 (function boot(){
-  const m = location.hash.match(/s=([^&]+)/);
+  const m = location.hash.match(/(?:^#|&)s=([^&]+)/);   // anchored: notices= is never read as a seed
   let seed = m ? decodeURIComponent(m[1]) : 'epeshu';   // the Marble City is the world you meet first
-  if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed));
+  if(!m) history.replaceState(null, '', '#s='+encodeURIComponent(seed)+(location.hash.length > 1 ? '&'+location.hash.slice(1) : ''));
+  initTidings();
   document.getElementById('seedIn').value = seed;
   // the Atlas link resolves per host: subdomains in production, relative elsewhere
   const al = document.getElementById('atlasLink');

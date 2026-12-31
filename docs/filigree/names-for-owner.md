@@ -15,7 +15,7 @@ and joins the gazetteer as invented; the atlas search never shows it. Canon name
 
 There is no cap on invented names. Veto once the list of places is settled: a new canon name in a hex can shift later names.
 
-Counts: landform_name 400, homestead 376, blazed_path 0, caravan_halt 0, reserve_wash 17, old_survey 0, dead_road 0, regrown_wood 0.
+Counts: landform_name 400, homestead 376, blazed_path 311, caravan_halt 7, reserve_wash 17, old_survey 8, dead_road 1, regrown_wood 7.
 
 ## Heights, ridges and knolls (`landform_name`, 400)
 
@@ -803,13 +803,333 @@ Counts: landform_name 400, homestead 376, blazed_path 0, caravan_halt 0, reserve
 | Empherbōl | new-bright | 57,62 | 12 | invented |
 | Ephilhaub | far-dock | 57,63 | 8 | invented |
 
-## Blazed paths (`blazed_path`, 0)
+## Blazed paths (`blazed_path`, 311)
 
-None yet: the data this class is minted from has not been baked.
+| name | gloss | cell | attempt | prov |
+|---|---|---|---|---|
+| Empher Drove | new | 33,45 | 1 | invented |
+| Herauk Cairn-way | copper | 33,50 | 0 | invented |
+| Karabikh Cairn-way | horse-sand | 33,51 | 0 | invented |
+| Pathgho Drove | honey-beach | 33,52 | 0 | invented |
+| Aulos Drove | sun | 33,53 | 0 | invented |
+| Kaethril Cairn-way | victory | 33,54 | 0 | invented |
+| Nuth Cairn-way | small | 33,55 | 0 | invented |
+| Lazhzōrauk Shrine-path | valley-red | 33,56 | 0 | invented |
+| Hanath Drove | hill | 34,45 | 0 | invented |
+| Mīth Drove | town | 34,46 | 1 | invented |
+| Gimīlēgrōm Drove | star-well | 34,50 | 1 | invented |
+| Ēgrōm Shrine-path | well | 34,51 | 0 | invented |
+| Negrilpath Drove | river-honey | 34,52 | 0 | invented |
+| Iedbanundo Cairn-way | ford-stone | 34,53 | 0 | invented |
+| Empher Shrine-path | new | 34,54 | 0 | invented |
+| Nīmlauk Shrine-path | blue | 34,55 | 0 | invented |
+| Negril Drove | river | 34,56 | 0 | invented |
+| Mholgimīl Cairn-way | mountain-star | 35,45 | 0 | invented |
+| Atgho Drove | clay-beach | 35,46 | 0 | invented |
+| Herauk Drove | copper | 35,50 | 0 | invented |
+| Hezhael Shrine-path | copper | 35,51 | 0 | invented |
+| Aulos Cairn-way | sun | 35,52 | 0 | invented |
+| Iedban Shrine-path | ford | 35,53 | 0 | invented |
+| Atnār Drove | clay-lake | 35,54 | 0 | invented |
+| Rāpor Drove | night | 35,55 | 1 | invented |
+| Hanath Shrine-path | hill | 35,56 | 0 | invented |
+| Iedban Cairn-way | ford | 35,57 | 0 | invented |
+| Phaendar Cairn-way | forest | 36,44 | 0 | invented |
+| Bash Shrine-path | tower | 36,45 | 0 | invented |
+| Parāpor Shrine-path | bull-night | 36,50 | 0 | invented |
+| Bashrhosh Shrine-path | tower-mountain | 36,51 | 2 | invented |
+| Iraprāndo Cairn-way | night-cave | 36,52 | 1 | invented |
+| Pudgeth Drove | goat | 36,54 | 2 | invented |
+| Githreg Shrine-path | tin | 36,55 | 0 | invented |
+| Hezhael Cairn-way | copper | 36,56 | 0 | invented |
+| Aldor Shrine-path | high | 36,57 | 0 | invented |
+| Khōr Shrine-path | river | 37,44 | 0 | invented |
+| Torban Shrine-path | swamp | 37,45 | 1 | invented |
+| Ephilnīmil Drove | far-sky | 37,47 | 2 | invented |
+| Pudgeth Cairn-way | goat | 37,48 | 0 | invented |
+| Mārog Cairn-way | ancient | 37,50 | 3 | invented |
+| Haub Cairn-way | dock | 37,55 | 0 | invented |
+| Mekāsh Shrine-path | crag | 37,56 | 1 | invented |
+| Pheru Cairn-way | wine | 37,57 | 0 | invented |
+| Phaes Shrine-path | wood | 38,46 | 0 | invented |
+| Tulus Drove | bear | 38,46 | 1 | invented |
+| Ioph Cairn-way | ice | 38,50 | 1 | invented |
+| Uthphel Shrine-path | stream | 38,51 | 0 | invented |
+| Minri Cairn-way | crown | 38,52 | 1 | invented |
+| Azru Drove | sea | 38,55 | 1 | invented |
+| Prāndo Shrine-path | cave | 38,56 | 0 | invented |
+| Mārogrhosh Shrine-path | ancient-mountain | 38,57 | 0 | invented |
+| Ioph Shrine-path | ice | 38,63 | 0 | invented |
+| Mhol Cairn-way | mountain | 39,43 | 0 | invented |
+| Tegendes Cairn-way | huge | 39,48 | 0 | invented |
+| Pharaz Cairn-way | gold | 39,49 | 5 | invented |
+| Nārkhidi Drove | lake-bridge | 39,50 | 0 | invented |
+| Tōsgar Drove | wind-bronze | 39,52 | 1 | invented |
+| Emphermhol Cairn-way | new-mountain | 39,54 | 0 | invented |
+| Nīmlauk Cairn-way | blue | 39,55 | 2 | invented |
+| Githrael Shrine-path | iron | 39,56 | 0 | invented |
+| Kami Shrine-path | cow | 39,57 | 0 | invented |
+| Dorephil Cairn-way | black-far | 39,62 | 0 | invented |
+| Gither Drove | iron | 39,63 | 1 | invented |
+| Iralek Shrine-path | night-road | 40,44 | 0 | invented |
+| Ghazdauk Shrine-path | snowy | 40,45 | 2 | invented |
+| Phaes Drove | wood | 40,49 | 0 | invented |
+| Arbezeph Cairn-way | eagle | 40,51 | 1 | invented |
+| Rogsāshīn Cairn-way | old-silver | 40,52 | 0 | invented |
+| Nūzban Shrine-path | pond | 40,53 | 2 | invented |
+| Pharaz Shrine-path | gold | 40,55 | 0 | invented |
+| Undonūzban Drove | stone-pond | 40,56 | 0 | invented |
+| Tegendes Shrine-path | huge | 40,57 | 0 | invented |
+| Arbezeph Drove | eagle | 40,62 | 1 | invented |
+| Haub Shrine-path | dock | 40,63 | 0 | invented |
+| Ītormhol Cairn-way | port-mountain | 41,43 | 0 | invented |
+| Pontor Cairn-way | sea | 41,44 | 0 | invented |
+| Heth Cairn-way | sheep | 41,45 | 0 | invented |
+| Bōlhagrauk Cairn-way | bright-huge | 41,46 | 3 | invented |
+| Khidi Cairn-way | bridge | 41,47 | 0 | invented |
+| Haubi Drove | dock | 41,48 | 0 | invented |
+| Ponrabash Shrine-path | storm-blue | 41,49 | 2 | invented |
+| Path Cairn-way | honey | 41,51 | 0 | invented |
+| Rhoshīn Drove | mountain | 41,52 | 0 | invented |
+| Aulostulus Shrine-path | sun-bear | 41,53 | 0 | invented |
+| Rabash Drove | blue | 41,55 | 0 | invented |
+| Rhoshīn Cairn-way | mountain | 41,56 | 0 | invented |
+| Phaendar Shrine-path | forest | 41,59 | 0 | invented |
+| Mekāshītor Shrine-path | crag-port | 41,60 | 0 | invented |
+| Azru Shrine-path | sea | 41,61 | 2 | invented |
+| Bōlmorzil Shrine-path | bright-dawn | 41,62 | 0 | invented |
+| Karan Cairn-way | lion | 41,63 | 1 | invented |
+| Khōr Cairn-way | river | 42,44 | 0 | invented |
+| Rogphaes Cairn-way | old-wood | 42,45 | 0 | invented |
+| Māgor Drove | king | 42,46 | 0 | invented |
+| Pherumārog Drove | wine-ancient | 42,49 | 0 | invented |
+| Karkōban Cairn-way | meadow | 42,50 | 1 | invented |
+| Bōlus Cairn-way | glade | 42,51 | 1 | invented |
+| Bōlus Shrine-path | glade | 42,53 | 0 | invented |
+| Sāshaurael Shrine-path | silver-crow | 42,58 | 0 | invented |
+| Līsdor Drove | rain-black | 42,59 | 0 | invented |
+| Nīmlauk Drove | blue | 42,60 | 0 | invented |
+| Ītor Shrine-path | port | 42,61 | 0 | invented |
+| Githregiet Cairn-way | tin-ford | 42,62 | 0 | invented |
+| Khōrsāsh Drove | river-silver | 42,63 | 0 | invented |
+| Khidi Shrine-path | bridge | 43,44 | 3 | invented |
+| Laegōmpher Cairn-way | peace-new | 43,45 | 1 | invented |
+| Azru Cairn-way | sea | 43,46 | 1 | invented |
+| Pithzōr Cairn-way | dark-fire | 43,48 | 2 | invented |
+| Prāndo Drove | cave | 43,49 | 0 | invented |
+| Lazh Drove | valley | 43,51 | 4 | invented |
+| Nēstel Cairn-way | warm-island | 43,54 | 0 | invented |
+| Sāshīnūs Shrine-path | silver-fish | 43,55 | 1 | invented |
+| Bashhes Cairn-way | tower-copper | 43,57 | 0 | invented |
+| Parnār Cairn-way | bull-lake | 43,58 | 2 | invented |
+| Kaethril Shrine-path | victory | 43,59 | 0 | invented |
+| Empher Cairn-way | new | 43,60 | 1 | invented |
+| Khōr Drove | river | 43,61 | 0 | invented |
+| Rhosh Drove | mountain | 43,62 | 1 | invented |
+| Githrael Cairn-way | iron | 43,63 | 0 | invented |
+| Azrūmpher Shrine-path | sea-new | 44,44 | 2 | invented |
+| Zōrundo Cairn-way | fire-stone | 44,45 | 0 | invented |
+| Ēstel Shrine-path | island | 44,48 | 0 | invented |
+| Arbezeph Shrine-path | eagle | 44,49 | 1 | invented |
+| Pontor Drove | sea | 44,51 | 0 | invented |
+| Rhoshpith Shrine-path | mountain-dark | 44,52 | 0 | invented |
+| Ghāz Shrine-path | tree | 44,54 | 1 | invented |
+| Ghāz Cairn-way | tree | 44,57 | 1 | invented |
+| Ēsteltōs Cairn-way | island-wind | 44,58 | 0 | invented |
+| Nūsempher Shrine-path | fish-new | 44,59 | 1 | invented |
+| Auraelkub Shrine-path | crow-ash | 44,60 | 1 | invented |
+| Pathnē Cairn-way | honey-warm | 44,61 | 0 | invented |
+| Gharad Cairn-way | snow | 44,62 | 0 | invented |
+| Negril Shrine-path | river | 44,63 | 0 | invented |
+| Drāg Cairn-way | wolf | 45,48 | 1 | invented |
+| Līsrodon Drove | rain-snake | 45,49 | 0 | invented |
+| Tulus Shrine-path | bear | 45,54 | 0 | invented |
+| Aurael Drove | crow | 45,55 | 0 | invented |
+| Kubrāpor Shrine-path | ash-night | 45,57 | 2 | invented |
+| Āpophos Shrine-path | snake | 45,58 | 0 | invented |
+| Ītoraurael Drove | port-crow | 45,59 | 0 | invented |
+| Pharzael Shrine-path | gold | 45,60 | 0 | invented |
+| Garhūs Cairn-way | bronze-red | 45,61 | 0 | invented |
+| Minri Drove | crown | 45,62 | 1 | invented |
+| Mhol Drove | mountain | 45,63 | 3 | invented |
+| Herauk Shrine-path | copper | 46,46 | 0 | invented |
+| Gimīl Cairn-way | star | 46,47 | 2 | invented |
+| Mārogpon Shrine-path | ancient-storm | 46,52 | 2 | invented |
+| Ēstel Cairn-way | island | 46,54 | 0 | invented |
+| Zōrauk Cairn-way | red | 46,55 | 0 | invented |
+| Gither Cairn-way | iron | 46,56 | 3 | invented |
+| Aldrāsh Drove | height | 46,57 | 1 | invented |
+| Laego Shrine-path | peace | 46,58 | 1 | invented |
+| Aurael Shrine-path | crow | 46,59 | 0 | invented |
+| Zōraukheth Drove | red-sheep | 46,60 | 0 | invented |
+| Path Drove | honey | 46,61 | 0 | invented |
+| Prāndo Cairn-way | cave | 46,62 | 1 | invented |
+| Khōrikh Cairn-way | river-sand | 46,63 | 6 | invented |
+| Hezhael Drove | copper | 47,47 | 4 | invented |
+| Nīmlaukpon Cairn-way | blue-storm | 47,50 | 4 | invented |
+| Azrubōl Shrine-path | sea-bright | 47,51 | 1 | invented |
+| Ītor Drove | port | 47,52 | 0 | invented |
+| Azrubash Shrine-path | sea-tower | 47,53 | 0 | invented |
+| Herauklīs Shrine-path | copper-rain | 47,57 | 0 | invented |
+| Hanath Cairn-way | hill | 47,58 | 0 | invented |
+| Drāg Drove | wolf | 47,59 | 0 | invented |
+| Zōrauk Drove | red | 47,60 | 0 | invented |
+| Morzil Cairn-way | dawn | 47,61 | 2 | invented |
+| Emphernuth Drove | new-small | 47,62 | 1 | invented |
+| Mekāshkhōr Cairn-way | crag-river | 47,63 | 2 | invented |
+| Termīkar Shrine-path | wall | 48,47 | 2 | invented |
+| Atpheru Drove | clay-wine | 48,49 | 2 | invented |
+| Mārog Shrine-path | ancient | 48,50 | 3 | invented |
+| Zōrmīth Cairn-way | fire-town | 48,51 | 0 | invented |
+| Bash Cairn-way | tower | 48,52 | 0 | invented |
+| Aldrāsh Shrine-path | height | 48,53 | 0 | invented |
+| Rhoshīn Shrine-path | mountain | 48,54 | 4 | invented |
+| Laegopath Shrine-path | peace-honey | 48,55 | 0 | invented |
+| Karanpith Shrine-path | lion-dark | 48,56 | 0 | invented |
+| Tulusnuth Drove | bear-small | 48,57 | 0 | invented |
+| Mārog Drove | ancient | 48,58 | 0 | invented |
+| Haubi Cairn-way | dock | 48,59 | 0 | invented |
+| Sāshhaubi Cairn-way | silver-dock | 48,60 | 2 | invented |
+| Pherumārog Cairn-way | wine-ancient | 48,61 | 0 | invented |
+| Kamihaubi Drove | cow-dock | 48,62 | 2 | invented |
+| Garhezhael Drove | bronze-copper | 48,63 | 0 | invented |
+| Tōsiet Drove | wind-ford | 49,47 | 5 | invented |
+| Thobos Cairn-way | salt | 49,48 | 4 | invented |
+| Athes Drove | clay-copper | 49,51 | 0 | invented |
+| Aegusdrāg Drove | wall-wolf | 49,52 | 1 | invented |
+| Negril Cairn-way | river | 49,53 | 0 | invented |
+| Termīkar Drove | wall | 49,54 | 0 | invented |
+| Termīkar Cairn-way | wall | 49,55 | 1 | invented |
+| Gimīlmārog Cairn-way | star-ancient | 49,56 | 5 | invented |
+| Sāsh Cairn-way | silver | 49,57 | 2 | invented |
+| Rhūs Shrine-path | red | 49,58 | 2 | invented |
+| Nīmilkhidi Shrine-path | sky-bridge | 49,59 | 4 | invented |
+| Rodon Shrine-path | snake | 49,60 | 3 | invented |
+| Pith Cairn-way | dark | 49,61 | 0 | invented |
+| Tegendes Drove | huge | 49,62 | 1 | invented |
+| Sāsh Drove | silver | 49,63 | 2 | invented |
+| Nuth Shrine-path | small | 50,48 | 1 | invented |
+| Pharzauk Cairn-way | golden | 50,49 | 0 | invented |
+| Thobos Drove | salt | 50,51 | 0 | invented |
+| Aldor Drove | high | 50,52 | 1 | invented |
+| Pudgeth Shrine-path | goat | 50,53 | 4 | invented |
+| Pharzauk Shrine-path | golden | 50,54 | 2 | invented |
+| Tōskami Shrine-path | wind-cow | 50,55 | 2 | invented |
+| Karankhidi Cairn-way | lion-bridge | 50,56 | 2 | invented |
+| Ghazdauk Cairn-way | snowy | 50,57 | 1 | invented |
+| Bash Drove | tower | 50,58 | 0 | invented |
+| Hesira Cairn-way | copper-night | 50,59 | 1 | invented |
+| Iophpontor Cairn-way | ice-sea | 50,60 | 0 | invented |
+| Līspar Drove | rain-bull | 50,61 | 0 | invented |
+| Pharaznār Cairn-way | gold-lake | 50,62 | 0 | invented |
+| Aldortōs Cairn-way | high-wind | 50,63 | 1 | invented |
+| Tegendesnē Cairn-way | huge-warm | 51,52 | 0 | invented |
+| Gharadbash Cairn-way | snow-tower | 51,53 | 1 | invented |
+| Hagrauk Shrine-path | huge | 51,54 | 0 | invented |
+| Pharaz Drove | gold | 51,55 | 1 | invented |
+| Undonen Cairn-way | stone-field | 51,56 | 0 | invented |
+| Sāsh Shrine-path | silver | 51,57 | 4 | invented |
+| Hanathpon Shrine-path | hill-storm | 51,58 | 1 | invented |
+| Uthphel Drove | stream | 51,59 | 2 | invented |
+| Bōlpith Cairn-way | bright-dark | 51,60 | 0 | invented |
+| Tulusazrīn Shrine-path | bear-marine | 51,61 | 3 | invented |
+| Aldor Cairn-way | high | 51,62 | 1 | invented |
+| Karanaulos Cairn-way | lion-sun | 51,63 | 8 | invented |
+| Aurael Cairn-way | crow | 52,48 | 0 | invented |
+| Ioph Drove | ice | 52,49 | 0 | invented |
+| Iedban Drove | ford | 52,50 | 1 | invented |
+| Mīth Shrine-path | town | 52,51 | 3 | invented |
+| Pharzael Drove | gold | 52,52 | 0 | invented |
+| Rabash Shrine-path | blue | 52,53 | 0 | invented |
+| Rhosh Shrine-path | mountain | 52,54 | 2 | invented |
+| Karan Drove | lion | 52,55 | 3 | invented |
+| Nūzban Drove | pond | 52,56 | 0 | invented |
+| Pontornār Cairn-way | sea-lake | 52,57 | 1 | invented |
+| Tulus Cairn-way | bear | 52,58 | 6 | invented |
+| Undo Cairn-way | stone | 52,59 | 2 | invented |
+| Nīmil Drove | sky | 52,60 | 0 | invented |
+| Khōrminri Cairn-way | river-crown | 52,61 | 3 | invented |
+| Rogprāndo Drove | old-cave | 52,62 | 0 | invented |
+| Sāshīn Drove | silver | 52,63 | 1 | invented |
+| Pontorghāz Shrine-path | sea-tree | 53,49 | 0 | invented |
+| Ēgrōsāshīn Drove | well-silver | 53,50 | 5 | invented |
+| Karab Cairn-way | horse | 53,51 | 4 | invented |
+| Hagrauk Cairn-way | huge | 53,52 | 0 | invented |
+| Pithundo Shrine-path | dark-stone | 53,53 | 4 | invented |
+| Iragharad Shrine-path | night-snow | 53,54 | 2 | invented |
+| Negrilazru Cairn-way | river-sea | 53,55 | 0 | invented |
+| Iophnen Cairn-way | ice-field | 53,56 | 1 | invented |
+| Ēzberi Shrine-path | fox | 53,57 | 0 | invented |
+| Torban Cairn-way | swamp | 53,58 | 7 | invented |
+| Azrīn Cairn-way | marine | 53,59 | 5 | invented |
+| Kubsāsh Shrine-path | ash-silver | 53,60 | 9 | invented |
+| Heslek Cairn-way | copper-road | 53,61 | 0 | invented |
+| Hetkami Shrine-path | spring-cow | 53,62 | 0 | invented |
+| Karan Shrine-path | lion | 53,63 | 1 | invented |
+| Hagrauksō Drove | huge-white | 54,51 | 0 | invented |
+| Khidirāpor Shrine-path | bridge-night | 54,52 | 0 | invented |
+| Ītor Cairn-way | port | 54,53 | 6 | invented |
+| Aegusikh Cairn-way | wall-sand | 54,54 | 0 | invented |
+| Githernen Drove | iron-field | 54,55 | 2 | invented |
+| Rhūsat Shrine-path | red-clay | 54,56 | 0 | invented |
+| Mīthaegus Cairn-way | town-wall | 54,57 | 2 | invented |
+| Bōlnuth Cairn-way | bright-small | 54,58 | 0 | invented |
+| Kami Cairn-way | cow | 54,59 | 3 | invented |
+| Lazh Shrine-path | valley | 54,60 | 1 | invented |
+| Nīmil Cairn-way | sky | 54,61 | 2 | invented |
+| Mholīs Shrine-path | mountain-rain | 54,62 | 0 | invented |
+| Laego Drove | peace | 54,63 | 1 | invented |
+| Hesempher Cairn-way | copper-new | 55,51 | 0 | invented |
+| Leknūs Cairn-way | road-fish | 55,52 | 4 | invented |
+| Hagrauk Drove | huge | 55,53 | 0 | invented |
+| Ītorkhōr Cairn-way | port-river | 55,54 | 2 | invented |
+| Mekāsh Cairn-way | crag | 55,55 | 4 | invented |
+| Torbanghāz Cairn-way | swamp-tree | 55,56 | 1 | invented |
+| Nūsītor Cairn-way | fish-port | 55,57 | 1 | invented |
+| Khidi Drove | bridge | 55,58 | 6 | invented |
+| Āpophosnūs Drove | snake-fish | 55,59 | 0 | invented |
+| Rāpor Shrine-path | night | 55,60 | 3 | invented |
+| Herauknāk Drove | copper-war | 55,61 | 2 | invented |
+| Sōnūzban Cairn-way | white-pond | 55,62 | 0 | invented |
+| Rhūstōs Cairn-way | red-wind | 55,63 | 3 | invented |
+| Negrilazru Shrine-path | river-sea | 56,51 | 0 | invented |
+| Pontorlazh Shrine-path | sea-valley | 56,52 | 0 | invented |
+| Iophthobos Drove | ice-salt | 56,53 | 1 | invented |
+| Khidilek Shrine-path | bridge-road | 56,54 | 3 | invented |
+| Herauknuth Drove | copper-small | 56,55 | 3 | invented |
+| Pontor Shrine-path | sea | 56,56 | 2 | invented |
+| Morzil Drove | dawn | 56,57 | 0 | invented |
+| Ghazdauk Drove | snowy | 56,58 | 0 | invented |
+| Aldrāsh Cairn-way | height | 56,59 | 0 | invented |
+| Nuth Drove | small | 56,60 | 3 | invented |
+| Uthphel Cairn-way | stream | 56,61 | 7 | invented |
+| Hethiet Drove | sheep-ford | 56,62 | 1 | invented |
+| Kami Drove | cow | 56,63 | 3 | invented |
+| Bōlus Drove | glade | 57,51 | 1 | invented |
+| Ēgrōmītor Shrine-path | well-port | 57,52 | 1 | invented |
+| Rodonkami Cairn-way | snake-cow | 57,53 | 1 | invented |
+| Rogira Cairn-way | old-night | 57,54 | 1 | invented |
+| Kaethril Drove | victory | 57,55 | 0 | invented |
+| Lazh Cairn-way | valley | 57,56 | 13 | invented |
+| Githrael Drove | iron | 57,57 | 2 | invented |
+| Auloszōr Drove | sun-fire | 57,58 | 3 | invented |
+| Atioph Shrine-path | clay-ice | 57,59 | 1 | invented |
+| Khidighāz Cairn-way | bridge-tree | 57,60 | 2 | invented |
+| Atgimīl Cairn-way | clay-star | 57,61 | 0 | invented |
+| Līsrabash Shrine-path | rain-blue | 57,62 | 0 | invented |
+| Drāgkhōr Cairn-way | wolf-river | 57,63 | 9 | invented |
 
-## Caravan halts (`caravan_halt`, 0)
+## Caravan halts (`caravan_halt`, 7)
 
-None yet: the data this class is minted from has not been baked.
+| name | gloss | cell | attempt | prov |
+|---|---|---|---|---|
+| Pith Landing | dark | 34,52 | 0 | invented |
+| Laego Ford | peace | 38,45 | 0 | invented |
+| Bōlus Ford | glade | 42,54 | 0 | invented |
+| Rāpornuth Ford | night-small | 44,45 | 1 | invented |
+| Ghazdauk Landing | snowy | 51,41 | 1 | invented |
+| Mārognūs Landing | ancient-fish | 51,47 | 1 | invented |
+| Pudgeth Landing | goat | 52,49 | 0 | invented |
 
 ## Warded woods (`reserve_wash`, 17)
 
@@ -833,14 +1153,45 @@ None yet: the data this class is minted from has not been baked.
 | Pithpharaz Chase | dark-gold | 54,61 | 2 | invented |
 | Githernāk Chase | iron-war | 56,54 | 1 | invented |
 
-## Old names (Elder Chart) (`old_survey`, 0)
+## Old names (Elder Chart) (`old_survey`, 8)
 
-None yet: the data this class is minted from has not been baked.
+| name | gloss | cell | attempt | prov |
+|---|---|---|---|---|
+| Ēgor | elder well | 42,53 | 0 | invented |
+| Pitis | elder dark | 43,52 | 0 | invented |
+| Paru | elder bull | 44,51 | 2 | invented |
+| Pharasle | elder gold | 45,51 | 0 | invented |
+| Kaeth | elder victory | 47,50 | 1 | invented |
+| Lashle | elder valley | 48,49 | 0 | invented |
+| Gharad | elder snowy | 49,49 | 1 | invented |
+| Phaesmīth | wood-town | 50,49 | 1 | invented |
 
-## Dead roads (Elder Chart) (`dead_road`, 0)
+## Dead roads (Elder Chart) (`dead_road`, 1)
 
-None yet: the data this class is minted from has not been baked.
+| name | gloss | cell | attempt | prov |
+|---|---|---|---|---|
+| Prāndopath Way | cave-honey | 46,50 | 0 | invented |
 
-## Regrown woods (Elder Chart) (`regrown_wood`, 0)
+## Regrown woods (Elder Chart) (`regrown_wood`, 7)
 
-None yet: the data this class is minted from has not been baked.
+| name | gloss | cell | attempt | prov |
+|---|---|---|---|---|
+| Phaen Holt | elder wood | 36,45 | 1 | invented |
+| Nekir Holt | elder river | 42,53 | 0 | invented |
+| Rabashe Holt | elder blue | 45,51 | 0 | invented |
+| Prāndēgrōm Wood | cave-well | 47,50 | 0 | invented |
+| Gargither Wood | bronze-iron | 48,49 | 1 | invented |
+| Iedbankās Wood | ford-cold | 49,49 | 1 | invented |
+| Termi Holt | elder wall | 50,49 | 3 | invented |
+
+## Canon names on the Elder Chart (4)
+
+Not minted and not yours to veto here: these come from the wiki and the atlas data, and `maps-site/data/filigree-elder.json`
+carries them beside the invented names above. The Elder Chart holds 12 old names, 1 dead road and 7 regrown woods.
+
+| name | kind |
+|---|---|
+| Lepon | ruin |
+| Leponnia Drāmūzīn | province |
+| Leponnia Kaugrīn | province |
+| Leponnia Tanrīn | province |

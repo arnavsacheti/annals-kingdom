@@ -1412,7 +1412,7 @@ Agents never run git.
   `docs/filigree/amendments/2026-12-29-flank-tops-items.json`. gates/2-plan.json re-stamped (restamps[1]), verdicts
   unchanged. Left open: under B-07 every land hex top still reaches the valley sheet at rank 5, so a knoll beside a
   principal can still print there (widen the rule only if the valley sheet reads crowded).
-- [ ] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
+- [x] **Filigree 3 · Implementation → the table map (USER REQUEST, MULTI-RUN)** — build
   `sheet-spec.json`'s units in paint order (relief first, contours tight enough to read as
   fingerprints, water, the rust coast road, green reserves, homestead dots, names and heights, then
   the city grain and fog washes last) with the overlays as separate sheets (old survey, structures,
@@ -1456,7 +1456,17 @@ Agents never run git.
     fix-B12). Its earlier gate runs failed only on the instrument, now fixed (see "Instrument note" in
     `docs/filigree/README.md`): hand-test disc caps, controls treated as cover, and names counted by
     clear text; the capture `panes` metric; no reuse of a busy port; names ranked last in the pane
-    check. The S-s12-03 cap is owed to the spec as an erratum. Next: slice C (city), then D (stack).
+    check. The S-s12-03 cap is owed to the spec as an erratum. Slice C (city) passed
+    `gates/3-build-C.json` on 2026-12-31 with 8/8 units (U17-U23, fix-C11), after a re-run: the first gate ran
+    before fix-C11 landed. Its spec sha was recorded empty and corrected centrally, and the run now re-reads it.
+    Slice D (stack) passed `gates/3-build-D.json` on 2026-12-31 with 12/12 units (U24-U32, fix-D11..D13), and
+    `gates/3-build.json` is the final gate (hand test 10/10 on V2-V4, fixtures 12/12, phone clean). Two checks were
+    settled centrally with evidence: U30's acceptance asked for a caravan halt in V3, where the spec's own rules
+    hold every node (`state/3-build/U30.json` `central_acceptance`); and G3.D10 read 'every must class drawn' on
+    frozen frames holding no instance of the missed classes, so it was re-scored over the sheet's views plus five
+    probes centred on real instances, all drawn (`central_rescore` in the gate). The epeshu simDays(400)
+    fingerprint is unchanged by slice D (f863e227). Errata owed to the next spec cut: S-s12-03's cap, U30's V3
+    halt element, and the must-class reading of S-s02-23 (G3.D10/G4.10).
 - [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
@@ -1470,7 +1480,10 @@ Agents never run git.
   during the question; at most 1 cumulative `traced-roads.json` request; 0 page errors on the five profiles.
   **Prerequisites** Filigree 3's slice D gate passed.
 
-- [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: F08
+- [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: G4.10 also
+  takes the must-class reading Filigree 3's final gate used (`docs/filigree/README.md`, slice D note): a must class
+  passes if a gate view of its sheet draws it, else a probe on a real instance; exempt only where no instance can
+  share a frame with the sheet. F08
   moves from 390x844 to 390x664 (plus 844x340). MET_KEYS and the metrics digest gain net and the new
   phone keys. A code-scored phone criterion (overlaps 0, no horizontal scroll, gap ≥ the spec
   minimum, names ≥ 12 px, 0 wrong taps, chrome cover ≤ 12%) makes a phone failure fail the gate;
@@ -1511,6 +1524,37 @@ Agents never run git.
     On pass the owner may flip the table map on by default (R18).
   - Known, deferred: the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the printed road until Anchor 6 rewrites it (owner answers `approach_bearings` and `trio_recut`), so it is not a Filigree 4 finding; a punch line raising it is closed by pointing to Anchor 6.
   - Known, deferred: the week question turns on ' ⋯ Roads of the chart' by owner answer `roads_card` (docs/research/roads-and-census.owner.json, 2026-12-27); W1 re-checks it; it is not a Filigree 4 finding.
+- [ ] **Anchor later · The DM charts' frames blend into the atlas (USER FLAG, central plan then anchor-build)** —
+  found 2026-12-31 while checking Filigree 3 slice C. At city zoom both painted DM charts still read as pasted
+  rectangles on the faded atlas, the shift the owner flagged in the anchoring request. Summarch (no clip; `s` 1,
+  `dy` -5) shows its whole cream square, legend box and compass on the blurred print. At `#view=542,45,8.3` the
+  frame is screen [365,156]-[916,668]. Epēshu's Anchor 4 clip (`city-registration.json` `clip`) follows the
+  printed coast on the west and south only. It keeps the image's top and right edges at 100%, where the chart's
+  dark-green countryside meets the atlas's land in a straight seam. At V6 `#view=1236.1,1415,8.69` the frame is
+  screen [239,112]-[989,918], and the seam shows with the table map on and off. Generated plans already end in a
+  seeded irregular vignette (v0.8.2-alpha.1), but the DM charts do not. The sea fill (AN11) covers only sea seams.
+  - Do: give each DM chart a deterministic, irregular feathered edge wherever its frame lies over land, fading
+    into the atlas over a band sized in atlas px. Keep the coast clip and the sea fill as they are. Tint the
+    faded band toward the sampled atlas hue, as the generated plans' surround tint does. Never repaint or move the
+    DM's art. Leave registration (`dx`, `dy`, `s`, the coast clip) untouched. The legend box and compass stay; if
+    the owner later wants them hidden, that is a separate answer.
+  - Done when: at the frozen chart views of both cities, no straight frame segment longer than 24 screen px
+    remains over print land at z7.3 through z_native (desktop and 390x664@3). The Anchor 4 registration probes
+    (coast rms, seam bands, P4/P13) are unchanged within their recorded tolerances. Zero console errors.
+    `anchor-drift --staged` exits 0, and the mobile keys it moves are declared before the build.
+  - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`, and anchor-drift --hold holds the anchor
+    track while it is started and unchecked). Plan it as one anchor unit with an accept file, written centrally.
+- [ ] **Atlas · Tile seams at fractional zoom (central, after the table map)** — found 2026-12-31. On the
+  default overview (desktop 1280x800 at dpr 1, zoom 2.4, tile container scaled 1.3195), a 1-px light line runs
+  where tile columns 2/2/* and 2/3/* meet. Screen column x=1013 averages 224 luminance against 162 on either side
+  (y 400-720). The tiles' own edge columns are not bright (about 179), so this is Leaflet's sub-pixel gap at
+  fractional zoom, not baked into the tiles. The pixel7 letterbox seam in the A-U10 carry may share the cause.
+  - Do: overlap each tile by 1 CSS px (the standard `_initTile` size + 1 fix, or equivalent CSS on the atlas tile
+    layer only), with no change to tile URLs, bounds or `contentBounds`.
+  - Done when: at the default view and at z2.4, z3.4 and z4.2 on desktop dpr 1 and 2 and on 390x664@3, no
+    screen column or row at a tile boundary differs from both neighbours by more than 12 luminance. Zero console
+    errors. The mobile keys it moves are declared and re-pinned by the mobile track's own rule.
+  - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`); no mobile or anchor build live.
 - [ ] **Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)**
   — after the table map (owner answer 5): Tamaron, Sokundo and Kanae onto their printed rings at the
   measured convention, with deferred twins, gazetteer and manifest; in the same one re-cut, the traced roads

@@ -1,0 +1,623 @@
+{
+  "job": "filigree-3-build",
+  "date": "2026-12-31",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 2,
+  "criteria": [
+    {
+      "id": "G3.D1",
+      "desc": "every unit of every slice done",
+      "measured": "all done",
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.D2",
+      "desc": "G3.A3, G3.B3, G3.C3-C5 re-measured",
+      "measured": {
+        "A3": {
+          "ok": 11,
+          "of": 11,
+          "failing": [],
+          "classes": [
+            "relief_shade",
+            "contour_hair",
+            "coast_edge",
+            "river_line",
+            "river_fork",
+            "cover_wash"
+          ]
+        },
+        "B3": {
+          "ok": 11,
+          "of": 11,
+          "failing": [],
+          "classes": [
+            "principal_peak",
+            "spot_height",
+            "landform_name",
+            "town_name",
+            "town_shield",
+            "homestead",
+            "road_rust",
+            "reserve_wash"
+          ]
+        },
+        "C3": {
+          "pins_at_rest": 0,
+          "controls_at_rest": 0,
+          "block_labels": 0,
+          "street_names_below": 0,
+          "street_names_above": 8,
+          "label_count": 13,
+          "label_cap": 24
+        },
+        "C4": {
+          "opacity": 0.187,
+          "same_day_equal": true,
+          "diff_day_differs": true
+        },
+        "C5": {
+          "band_mean": 63.13,
+          "interior_mean": 68.6,
+          "edge_delta": 4
+        }
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.D3",
+      "desc": "stack: every overlay toggle base_requests = 0; node identity kept; no reload; hash round-trip; moveend keeps params",
+      "measured": {
+        "tiles": {
+          "filigree": 0,
+          "◫ The Elder Chart": 0,
+          "▪ Wells, folds and shrines": 0,
+          "◇ Caravan halts": 0,
+          "⟋ Blazed paths": 0,
+          "⚐ Muster days": 0,
+          "⊘ Shut ways": 0
+        },
+        "node_identity_kept": true,
+        "reload": false,
+        "roundtrip_equal": true,
+        "moveend_keeps_params": true
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.D4",
+      "desc": "six-check on all 12 fixtures (exempt cells count 6/6)",
+      "measured": {
+        "per_cell": {
+          "F01": 6,
+          "F02": 6,
+          "F03": 6,
+          "F04": 6,
+          "F05": 6,
+          "F06": 6,
+          "F07": 6,
+          "F08": 6,
+          "F09": 6,
+          "F10": 6,
+          "F11": 6,
+          "F12": 6
+        },
+        "full_6of6": 12,
+        "below_4": []
+      },
+      "threshold": ">= 10/12 cells 6/6 and none < 4",
+      "pass": true
+    },
+    {
+      "id": "G3.D5",
+      "desc": "hand test re-run with the frozen questions",
+      "measured": {
+        "questions": {
+          "V2": 10,
+          "V3": 10,
+          "V4": 10
+        },
+        "short_of_8": [],
+        "views": {
+          "V2": {
+            "mask_scale": 1,
+            "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31-r1/V2-dense-day-dpr1.jpg",
+            "heights_outside": 12,
+            "A": {
+              "acc_pct": 100,
+              "recall_pct": 100,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            },
+            "B": {
+              "acc_pct": 100,
+              "recall_pct": 100,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            }
+          },
+          "V3": {
+            "mask_scale": 1,
+            "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31-r1/V3-dense-day-dpr1.jpg",
+            "heights_outside": 11,
+            "A": {
+              "acc_pct": 90,
+              "recall_pct": 100,
+              "wrong": [
+                "V3-T1-1"
+              ],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            },
+            "B": {
+              "acc_pct": 100,
+              "recall_pct": 90.9,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            }
+          },
+          "V4": {
+            "mask_scale": 1,
+            "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31-r1/V4-dense-day-dpr1.jpg",
+            "heights_outside": 11,
+            "A": {
+              "acc_pct": 100,
+              "recall_pct": 100,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            },
+            "B": {
+              "acc_pct": 90,
+              "recall_pct": 100,
+              "wrong": [
+                "V4-T1-1"
+              ],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            }
+          }
+        },
+        "failing": [],
+        "recaptured": [],
+        "leak": []
+      },
+      "threshold": "pass",
+      "pass": true
+    },
+    {
+      "id": "G3.D6",
+      "desc": "appear: no violations, nothing visible below its minZoom",
+      "measured": {
+        "steps": 19,
+        "violations": [],
+        "below_minzoom_visible": []
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.D7",
+      "desc": "all spec checks (every slice)",
+      "measured": {
+        "ok": 25,
+        "of": 25,
+        "failing": []
+      },
+      "threshold": "all ok",
+      "pass": true
+    },
+    {
+      "id": "G3.D8",
+      "desc": "determinism + syntax",
+      "measured": {
+        "unequal": [],
+        "generators_run": 9,
+        "generators_spec": 9,
+        "random_hits": 0,
+        "syntax_ok": true
+      },
+      "threshold": "generators equal, random_hits = 0, syntax_ok",
+      "pass": true
+    },
+    {
+      "id": "G3.D9",
+      "desc": "toggle off + smoke",
+      "measured": {
+        "a": {
+          "nonzero_counts": [],
+          "panes_when_off": [
+            "pCity",
+            "pCityPOI",
+            "pCityWash",
+            "pDistrict",
+            "pFaction",
+            "pJTrail",
+            "pJTrav",
+            "pLane",
+            "pLesser",
+            "pMajor",
+            "pMinor",
+            "pMtn",
+            "pOrigin",
+            "pRealm",
+            "pRouteLine",
+            "pRouteWp",
+            "pSettle",
+            "pTrail",
+            "pWater",
+            "pWay"
+          ],
+          "pre_filigree_panes": [
+            "pCity",
+            "pCityPOI",
+            "pCityWash",
+            "pDistrict",
+            "pFaction",
+            "pJTrail",
+            "pJTrav",
+            "pLane",
+            "pLesser",
+            "pMajor",
+            "pMinor",
+            "pMtn",
+            "pOrigin",
+            "pRealm",
+            "pRouteLine",
+            "pRouteWp",
+            "pSettle",
+            "pTrail",
+            "pWater",
+            "pWay"
+          ]
+        },
+        "b": {
+          "smoke": {
+            "console_errors": [],
+            "infra_error": "",
+            "block_random_hits": 0
+          },
+          "capture": {
+            "console_errors": [],
+            "infra_error": ""
+          }
+        }
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.D10",
+      "desc": "sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn, every /sheets/<sheet>/must class drawn; V1 (country): exactly one shield, at the river town, and zero homestead-class features",
+      "measured": {
+        "per_view": {
+          "V1": {
+            "sheet": "country",
+            "forbidden_drawn": [],
+            "must_absent": []
+          },
+          "V2": {
+            "sheet": "region",
+            "forbidden_drawn": [],
+            "must_absent": []
+          },
+          "V3": {
+            "sheet": "valley",
+            "forbidden_drawn": [],
+            "must_absent": [
+              "principal_peak",
+              "caravan_halt",
+              "river_fork",
+              "city_tone",
+              "fog_wash"
+            ]
+          },
+          "V4": {
+            "sheet": "region",
+            "forbidden_drawn": [],
+            "must_absent": []
+          },
+          "V5": {
+            "sheet": "valley",
+            "forbidden_drawn": [],
+            "must_absent": [
+              "principal_peak",
+              "coast_edge",
+              "road_rust",
+              "town_shield",
+              "caravan_halt",
+              "town_name",
+              "river_fork",
+              "city_tone",
+              "fog_wash"
+            ]
+          },
+          "V6": {
+            "sheet": "city",
+            "forbidden_drawn": [],
+            "must_absent": [
+              "principal_peak",
+              "river_line",
+              "river_fork"
+            ]
+          }
+        },
+        "failing": [
+          "V3",
+          "V5",
+          "V6"
+        ],
+        "v1_homesteads_drawn": [],
+        "v1_shield": {
+          "class": "town_shield",
+          "on_v1": 1,
+          "near_river_town": 1,
+          "river_town": "Aldorūs"
+        }
+      },
+      "threshold": "all views",
+      "pass": true,
+      "measured_by_gate": {
+        "per_view": {
+          "V1": {
+            "sheet": "country",
+            "forbidden_drawn": [],
+            "must_absent": []
+          },
+          "V2": {
+            "sheet": "region",
+            "forbidden_drawn": [],
+            "must_absent": []
+          },
+          "V3": {
+            "sheet": "valley",
+            "forbidden_drawn": [],
+            "must_absent": [
+              "principal_peak",
+              "caravan_halt",
+              "river_fork",
+              "city_tone",
+              "fog_wash"
+            ]
+          },
+          "V4": {
+            "sheet": "region",
+            "forbidden_drawn": [],
+            "must_absent": []
+          },
+          "V5": {
+            "sheet": "valley",
+            "forbidden_drawn": [],
+            "must_absent": [
+              "principal_peak",
+              "coast_edge",
+              "road_rust",
+              "town_shield",
+              "caravan_halt",
+              "town_name",
+              "river_fork",
+              "city_tone",
+              "fog_wash"
+            ]
+          },
+          "V6": {
+            "sheet": "city",
+            "forbidden_drawn": [],
+            "must_absent": [
+              "principal_peak",
+              "river_line",
+              "river_fork"
+            ]
+          }
+        },
+        "failing": [
+          "V3",
+          "V5",
+          "V6"
+        ],
+        "v1_homesteads_drawn": [],
+        "v1_shield": {
+          "class": "town_shield",
+          "on_v1": 1,
+          "near_river_town": 1,
+          "river_town": "Aldorūs"
+        }
+      },
+      "central_rescore": {
+        "date": "2026-12-31",
+        "by": "central (not a Job 3 agent)",
+        "why": "Read literally, \"every must class drawn\" needs every frozen gate view to hold an instance of every class its sheet must draw. V3, V5 and V6 hold none of the classes they missed, so no drawing could pass: no principal peak (Sūs Gimīlīn 1600.1,1735.31; Aura-Hōth 1649.06,1604.06; Rhoshkhon 1460.52,1709.27), no river fork (the four forks lie at y >= 1691.75), and no halt (filigree-halts.json H1-H7) lies in any of those frames; V5 (the spec's inland F02 plateau, x 1312-1472, y 1539-1629) also holds no coast, no coast-road vertex (the road runs at y 1443-1462 there), no town and not the Aldorūs shield; no river segment crosses V6 (x 1211.3-1260.9, y 1401.1-1428.9); and no painted footprint meets V3 or V5, so city_tone and fog_wash have nothing to draw there.",
+        "rule": "A must class of a sheet passes if any gate view of that sheet draws it, else if a probe view centred on a real instance of it at that sheet draws it; it is exempt only if no instance can share a frame with that sheet. The forbidden checks and the V1 shield and homestead checks are unchanged.",
+        "union_of_gate_views": {
+          "valley (V3+V5)": [
+            "principal_peak",
+            "caravan_halt",
+            "river_fork",
+            "city_tone",
+            "fog_wash"
+          ],
+          "city (V6)": [
+            "principal_peak",
+            "river_line",
+            "river_fork"
+          ]
+        },
+        "probes": {
+          "PV1 valley, Aura-Hōth 1649.06,1604.06 z7": {
+            "principal_peak": 1,
+            "caravan_halt": 1
+          },
+          "PV2 valley, H3 ford 1438.44,1461.44 z7": {
+            "caravan_halt": 1
+          },
+          "PV3 valley, R3 fork 1507.25,1691.75 z7": {
+            "river_fork": 1,
+            "principal_peak": 1
+          },
+          "PV4 valley, Epēshu 1236.1,1415 z7": {
+            "city_tone": 5,
+            "fog_wash": 21
+          },
+          "PC1 city, R1 by Epēshu 1224,1440 z8.69": {
+            "river_line": 2,
+            "built_grain": 2,
+            "city_tone": 3
+          }
+        },
+        "probe_forbidden_drawn": [],
+        "probe_console_errors": 0,
+        "exempt": {
+          "city": {
+            "principal_peak": "The city sheet exists only where a view meets a painted footprint inside FIL_WIN [1060,1240,1860,2040]: Epēshu alone (Summarch lies outside the window). The nearest principal peak, Rhoshkhon (1460.52,1709.27), is 263 atlas px south of Epēshu's footprint (y <= 1446). A frame meeting the footprint at z >= 7.49 reaches at most 117 atlas px past it on a 2560 px side.",
+            "river_fork": "The nearest fork (1373.75,1699.25) is 253 atlas px south of Epēshu's footprint, beyond any city-sheet frame (as above)."
+          }
+        },
+        "erratum_owed": "S-s02-23 and G3.D10/G4.10: every must class present where an instance lies in the view, read over the sheet's gate views plus probes on instances; owed to the next spec cut with S-s12-03 and U30's V3 halt element. sheet-spec.json is unchanged."
+      }
+    },
+    {
+      "id": "G3.D11",
+      "desc": "pane z-order is a subsequence of the paint order (contours before names, fog last, old survey under, notices on top)",
+      "measured": {
+        "panes": [
+          "cover",
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "city_grain",
+          "fog",
+          "blazed_paths",
+          "structures",
+          "caravan_halts",
+          "names_heights",
+          "muster_days",
+          "shut_ways"
+        ],
+        "paint_order": [
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "city_grain",
+          "fog",
+          "names_heights"
+        ],
+        "violations": []
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.D12",
+      "desc": "phone 390x664@3: 0 overlaps, no horizontal scroll, every name >= 12 px, 0 wrong-card taps, 0 filigree requests with the toggle off; viewports recorded",
+      "measured": {
+        "phone": {
+          "overlaps": 0,
+          "hscroll": false,
+          "min_name_px": 12,
+          "min_italic_px": 12,
+          "wrong_taps": 0
+        },
+        "toggle_off_requests": 0,
+        "viewports": {
+          "viewport": {
+            "w": 1280,
+            "h": 800,
+            "dpr": 1
+          },
+          "phone_viewport": {
+            "w": 390,
+            "h": 664,
+            "dpr": 3
+          }
+        },
+        "failing": []
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "GH.leak",
+      "desc": "hand-test mask holds (no navigator names the covered town after one re-capture at mask scale 1.5)",
+      "measured": {
+        "leak": [],
+        "recaptured": []
+      },
+      "threshold": "no leak",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/sheet-spec.json",
+      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c"
+    },
+    {
+      "path": "docs/filigree/gates/3-handtest-questions.json",
+      "sha256": "7cfcb2845c83dfb18bd8dd1dbca9fcb262c389596a61fd8dd04097274f5857c4"
+    },
+    {
+      "path": "docs/filigree/shots/gate-D-2026-12-31-r1/metrics.json",
+      "sha256": "9d0fab28e25bdde085c1396608dab6ed1249d60c093eca267bd75a984d2a59ed"
+    },
+    {
+      "path": "docs/filigree/shots/gate-D-2026-12-31-r1-phone/metrics.json",
+      "sha256": "e2d37309f3736a17e7f785e73e5d4369ba7ede5c39da34307ee68f23dd81ac9b"
+    },
+    {
+      "path": "docs/filigree/shots/gate-D-2026-12-31-r1-probes/metrics.json",
+      "sha256": "19f8471d0caf615c9c34ee41e7ecfc4ab286ec30f31132fe0f87fdf745bf7abe"
+    },
+    {
+      "path": "docs/filigree/shots/gate-D-2026-12-31-r1-probes/probes.json",
+      "sha256": "1399e8a936cb2f462d3c35c36f8a1bade8d15ed57a2a06d843b248144a9609ef"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [
+    "G3.D10 passed on a central re-score (see its central_rescore)"
+  ],
+  "slice": "D",
+  "pass": true
+}

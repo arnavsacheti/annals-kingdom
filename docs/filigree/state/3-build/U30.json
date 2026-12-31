@@ -1,0 +1,66 @@
+{
+  "id": "U30",
+  "title": "Structures, caravan halts and blazed paths as toggled sheets: path_brown paths and mark_ink structures on the valley sheet, halts on the region and valley sheets, tap glyphs in the one tap resolver with 44 px pads, nothing at rest over a painted city",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U28",
+    "U29"
+  ],
+  "requires": [
+    "roads",
+    "census",
+    "rivers"
+  ],
+  "covers": [
+    "S-s04-11",
+    "S-s04-34",
+    "S-s04-36",
+    "S-s03-19",
+    "S-s05-07"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V6 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U30 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U30/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"caravan_halt\"),n(\"V2\",\"caravan_halt\")>0,n(\"V2\",\"blazed_path\"),n(\"V2\",\"structure\"),n(\"V3\",\"blazed_path\")>0,n(\"V3\",\"structure\")>0,n(\"V3\",\"caravan_halt\")>0,n(\"V6\",\"blazed_path\"),n(\"V6\",\"caravan_halt\"),n(\"V6\",\"structure\"),f(\"F01\",\"blazed_path\")>0,f(\"F06\",\"blazed_path\")>0,m.console_errors.length]))'",
+      "expect": "[null,0,true,0,0,true,true,true,0,0,0,true,true,0]",
+      "ok": false,
+      "out": "[null,0,true,0,0,true,true,false,0,0,0,true,true,0] vs expected [null,0,true,0,0,true,true,true,0,0,0,true,true,0]: element 8, V3 caravan_halt>0, is false (V3 caravan_halt=0, blazed_path=13, structure=7)."
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-acc/U30-ph >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U30-ph/metrics.json\");const p=m.phone;console.log(JSON.stringify([m.infra_error,p.overlaps,p.hscroll,p.min_name_px===null||p.min_name_px>=12,p.min_italic_px===null||p.min_italic_px>=12,p.wrong_taps]))'",
+      "expect": "[null,0,false,true,true,0]",
+      "ok": true,
+      "out": "[null,0,false,true,true,0]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "84ab3bb9ec551a55fb68aefce81b3bff2d9a3a0499de9a8bbcdc9f0706e4a884"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 2,
+  "runs_failed": 1,
+  "last_failure": "",
+  "dry": false,
+  "central_acceptance": {
+    "date": "2026-12-31",
+    "by": "central (not a Job 3 agent)",
+    "failed_element": "acceptance 1, element 8: V3 dense caravan_halt > 0",
+    "why": "The spec forbids a halt in V3. V3 at z7 in the 1280x800 reference window covers atlas x 1368.6-1528.6, y 1482.5-1572.5. None of the seven baked halts (maps-site/data/filigree-halts.json, U29, done) lies in it; the nearest, H3 at (1438.44,1461.44), is 21 atlas px north. The only network nodes inside the frame are the route ends of Aldorus (1449.06,1528.02) and Kanae (1521.98,1483.23), both held inside a footprint by S-s01-09; the Aldorus shield is never a halt (S-s04-34). The density bible sets no valley caravan_halt target (region 0), and no sheet-spec check names a halt. Every other element matched, and the phone acceptance passed (3 taps, each on its own card). V2 counts 4 halts, which is every halt in its window.",
+    "previous_failure": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V6 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U30 >&2 && node -e '...' -> [null,0,true,0,0,true,true,false,0,0,0,true,true,0] vs expected [null,0,true,0,0,true,true,true,0,0,0,true,true,0]: elem",
+    "erratum_owed": "U30 acceptance 1 element 8 should drop the V3 caravan_halt>0 term, or read it as >=0; owed to the next spec cut with S-s12-03. sheet-spec.json is unchanged."
+  }
+}

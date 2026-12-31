@@ -1,0 +1,69 @@
+{
+  "id": "U27",
+  "title": "Notices schema and sample: tools/filigree-notices.js maps the epeshu sim at 400 days (camps, levies, dragon, dark hour, shut ways) into an annals-notices/1 file and writes maps-site/notices/sample.json",
+  "slice": "D",
+  "kind": "tool",
+  "files": [
+    "tools/filigree-notices.js",
+    "maps-site/notices/sample.json"
+  ],
+  "paint_order": 10,
+  "depends_on": [],
+  "requires": [],
+  "covers": [
+    "S-s04-24",
+    "S-s04-25",
+    "S-s04-30",
+    "S-s12-18"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-notices.js --seed epeshu --days 400 --out maps-site/notices/sample.json >&2 && sha256sum maps-site/notices/sample.json > /tmp/filigree-acc/U27.sha && node tools/filigree-notices.js --seed epeshu --days 400 --out maps-site/notices/sample.json >&2 && sha256sum --quiet -c /tmp/filigree-acc/U27.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same (stderr: wrote maps-site/notices/sample.json: 4 notices, cried 41st of Spring, 1375 A.B.)"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const f=require(\"./maps-site/notices/sample.json\");const K=[\"levy_muster\",\"army_afield\",\"bandit_hold\",\"dragon_flight\",\"dark_hour\",\"flooded_ford\",\"rockfall_pass\",\"plague_gate\",\"war_gate\",\"hunger_gate\",\"bandit_road\"],Vo=[\"levy_master\",\"innkeeper\",\"old_local\",\"gate_watch\",\"herald\"];const ok=f.notices.every(x=>/^[a-z0-9_-]{1,40}$/.test(x.id)&&K.includes(x.kind)&&Vo.includes(x.voice)&&Number.isInteger(x.start_ab)&&(x.end_ab===null||(Number.isInteger(x.end_ab)&&x.end_ab>=x.start_ab))&&\"geom\" in x);console.log(JSON.stringify([f.schema,f.seed,f.sim_days,f.cried_ab,f.notices.length>0&&f.notices.length<=200,ok,new Set(f.notices.map(x=>x.id)).size===f.notices.length]))'",
+      "expect": "[\"annals-notices/1\",\"epeshu\",400,494680,true,true,true]",
+      "ok": true,
+      "out": "[\"annals-notices/1\",\"epeshu\",400,494680,true,true,true]"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'console.log(require(\"fs\").statSync(\"maps-site/notices/sample.json\").size<=262144)'",
+      "expect": "true",
+      "ok": true,
+      "out": "true"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-notices.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-notices.js",
+      "sha256": "48a5ca7ef49adcdcdf0445bdc32bf35e7b16aa6602cf2c40c660efbcf66dfb93"
+    },
+    {
+      "path": "maps-site/notices/sample.json",
+      "sha256": "29e252a2d6d4125721d135cceb612e8911db78329c7e402acbcc623c5aa58bff"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

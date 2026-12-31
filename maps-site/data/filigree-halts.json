@@ -1,0 +1,481 @@
+{
+ "date": "2026-12-31",
+ "prov": "derived",
+ "tool": "tools/filigree-bake.js",
+ "sources": [
+  "rivers.json reaches x traced-roads.json edges and filigree-road.json coast_road (fords)",
+  "sea-lanes.json end vertices",
+  "party-route.json stops",
+  "sim W.routes ends (seed epeshu, through the transform)"
+ ],
+ "rule": "network nodes, never per hex; nodes within 3 atlas px are one halt; a node inside a settlement footprint (FOOT_R disc, plus cityBox for a painted city) is held, never drawn; a route end is held when its settlement (by name) has a footprint; a party stop off DEM land is held",
+ "kinds": {
+  "ford": "a traced river meets a printed way",
+  "stair": "a ford with DEM sea within 4 atlas px (a ferry stair)",
+  "landing": "a sea-lane end, or a stop with DEM sea within 4 atlas px",
+  "beacon": "a stop or route end inland"
+ },
+ "names": "canon first; else minted by tools/mint-names.js (caravan_halt|cx,cy) into filigree-names.json, ref = id",
+ "halts": [
+  {
+   "id": "H1",
+   "x": 1660,
+   "y": 1320,
+   "hex": "51,41",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The Strait Run",
+     "toward": "Leshes"
+    }
+   ]
+  },
+  {
+   "id": "H2",
+   "x": 1222.75,
+   "y": 1452.6,
+   "hex": "38,45",
+   "kind": "ford",
+   "name": null,
+   "sources": [
+    {
+     "type": "ford",
+     "river": "R1",
+     "way": "epeshu~lepon"
+    },
+    {
+     "type": "ford",
+     "river": "R1",
+     "way": "coast_road"
+    }
+   ]
+  },
+  {
+   "id": "H3",
+   "x": 1438.44,
+   "y": 1461.44,
+   "hex": "44,45",
+   "kind": "ford",
+   "name": null,
+   "sources": [
+    {
+     "type": "ford",
+     "river": "R2",
+     "way": "epeshu~sokundo"
+    },
+    {
+     "type": "ford",
+     "river": "R2",
+     "way": "coast_road"
+    }
+   ]
+  },
+  {
+   "id": "H4",
+   "x": 1658,
+   "y": 1532,
+   "hex": "51,47",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The Strait Run",
+     "toward": "Tamaron"
+    }
+   ]
+  },
+  {
+   "id": "H5",
+   "x": 1691,
+   "y": 1568,
+   "hex": "52,49",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The North Coast Packet",
+     "toward": "Mago"
+    }
+   ]
+  },
+  {
+   "id": "H6",
+   "x": 1098,
+   "y": 1686,
+   "hex": "34,52",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The Gulf Crossing",
+     "toward": "Hordon"
+    }
+   ]
+  },
+  {
+   "id": "H7",
+   "x": 1355.23,
+   "y": 1733.93,
+   "hex": "42,54",
+   "kind": "ford",
+   "name": null,
+   "sources": [
+    {
+     "type": "ford",
+     "river": "R3",
+     "way": "dramuz~shengo"
+    }
+   ]
+  }
+ ],
+ "held": [
+  {
+   "x": 1337,
+   "y": 1335,
+   "hex": "41,41",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "party_stop",
+     "stop": "Paerāndas"
+    }
+   ],
+   "why": "a stop at sea, no waystation"
+  },
+  {
+   "x": 1280,
+   "y": 1370,
+   "hex": "40,42",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "party_stop",
+     "stop": "White Sea (Dagon's attack)"
+    }
+   ],
+   "why": "a stop at sea, no waystation"
+  },
+  {
+   "x": 1222,
+   "y": 1404,
+   "hex": "38,43",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The Gulf Crossing",
+     "toward": "Epēshu"
+    },
+    {
+     "type": "sea_lane_end",
+     "lane": "The North Coast Packet",
+     "toward": "Epēshu"
+    },
+    {
+     "type": "party_stop",
+     "stop": "Epēshu"
+    }
+   ],
+   "why": "inside the footprint of Epēshu: the town is the waystation"
+  },
+  {
+   "x": 1236.56,
+   "y": 1415.52,
+   "hex": "38,44",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Epēshu"
+    }
+   ],
+   "why": "inside the footprint of Epēshu: the town is the waystation"
+  },
+  {
+   "x": 1478.23,
+   "y": 1444.69,
+   "hex": "46,45",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Sokundo"
+    }
+   ],
+   "why": "inside the footprint of Sokundo: the town is the waystation"
+  },
+  {
+   "x": 1521.98,
+   "y": 1483.23,
+   "hex": "47,46",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Kanae"
+    }
+   ],
+   "why": "inside the footprint of Kanae: the town is the waystation"
+  },
+  {
+   "x": 1164.69,
+   "y": 1510.31,
+   "hex": "36,47",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Mīth Mīrdak"
+    }
+   ],
+   "why": "inside the footprint of Mīth Mīrdak: the town is the waystation"
+  },
+  {
+   "x": 1449.06,
+   "y": 1528.02,
+   "hex": "45,47",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Aldorūs"
+    }
+   ],
+   "why": "inside the footprint of Aldorūs: the town is the waystation"
+  },
+  {
+   "x": 1658.44,
+   "y": 1548.85,
+   "hex": "51,48",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Tamaron"
+    }
+   ],
+   "why": "inside the footprint of Tamaron: the town is the waystation"
+  },
+  {
+   "x": 1553.23,
+   "y": 1550.94,
+   "hex": "48,48",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Rhup"
+    }
+   ],
+   "why": "inside the footprint of Rhup: the town is the waystation"
+  },
+  {
+   "x": 1280.31,
+   "y": 1551.98,
+   "hex": "40,48",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Rēketis"
+    }
+   ],
+   "why": "inside the footprint of Rēketis: the town is the waystation"
+  },
+  {
+   "x": 1234.48,
+   "y": 1555.1,
+   "hex": "38,48",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Āglaz"
+    }
+   ],
+   "why": "inside the footprint of Āglaz: the town is the waystation"
+  },
+  {
+   "x": 1691.77,
+   "y": 1582.19,
+   "hex": "52,49",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Mago"
+    }
+   ],
+   "why": "inside the footprint of Mago: the town is the waystation"
+  },
+  {
+   "x": 1307.4,
+   "y": 1621.77,
+   "hex": "40,50",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Pharzeban"
+    }
+   ],
+   "why": "inside the footprint of Pharzeban: the town is the waystation"
+  },
+  {
+   "x": 1648.02,
+   "y": 1632.19,
+   "hex": "51,51",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Perōna"
+    }
+   ],
+   "why": "inside the footprint of Perōna: the town is the waystation"
+  },
+  {
+   "x": 1484.48,
+   "y": 1637.4,
+   "hex": "46,51",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Sardil"
+    }
+   ],
+   "why": "inside the footprint of Sardil: the town is the waystation"
+  },
+  {
+   "x": 1252.19,
+   "y": 1671.77,
+   "hex": "39,52",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Tarap"
+    }
+   ],
+   "why": "inside the footprint of Tarap: the town is the waystation"
+  },
+  {
+   "x": 1276.15,
+   "y": 1703.02,
+   "hex": "39,53",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Thalbaen"
+    }
+   ],
+   "why": "inside the footprint of Thalbaen: the town is the waystation"
+  },
+  {
+   "x": 1396.98,
+   "y": 1712.4,
+   "hex": "43,53",
+   "kind": "beacon",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Medem"
+    }
+   ],
+   "why": "inside the footprint of Medem: the town is the waystation"
+  },
+  {
+   "x": 1335,
+   "y": 1734,
+   "hex": "41,54",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The South Lane",
+     "toward": "Drāmūz"
+    },
+    {
+     "type": "route_end",
+     "of": "Drāmūz"
+    }
+   ],
+   "why": "inside the footprint of Drāmūz: the town is the waystation"
+  },
+  {
+   "x": 1419.9,
+   "y": 1778.02,
+   "hex": "44,55",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "route_end",
+     "of": "Shengo"
+    }
+   ],
+   "why": "inside the footprint of Shengo: the town is the waystation"
+  },
+  {
+   "x": 1525,
+   "y": 1820,
+   "hex": "47,56",
+   "kind": "landing",
+   "name": null,
+   "sources": [
+    {
+     "type": "sea_lane_end",
+     "lane": "The South Lane",
+     "toward": "Kardunash"
+    },
+    {
+     "type": "route_end",
+     "of": "Kardunash"
+    }
+   ],
+   "why": "inside the footprint of Kardunash: the town is the waystation"
+  },
+  {
+   "x": 1523.88,
+   "y": 1825.75,
+   "hex": "47,57",
+   "kind": "ford",
+   "name": null,
+   "sources": [
+    {
+     "type": "ford",
+     "river": "R4",
+     "way": "kardunash~rabamith"
+    }
+   ],
+   "why": "inside the footprint of Kardunash: the town is the waystation"
+  }
+ ]
+}

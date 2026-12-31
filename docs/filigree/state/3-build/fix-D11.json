@@ -1,0 +1,65 @@
+{
+  "id": "fix-D11",
+  "title": "Arrivals counted by their settle: a presence lane and a half-zoom warm in the FILIGREE block of maps-site/index.html. Today a rank-5 group that builds from a fetch and an idle scan registers its features seconds after the settle that brings it: walking V2 up the band (ATLAS.filigree.count read at the zoomend and 300 ms after it), cover_wash and blazed_path read 0 at 6.2 although they are present at the settle that follows (D.appear_V2: violations cover_wash and blazed_path, z 5.95 to 6.2, op 0 to 0), because cover-1x.png is fetched and decoded only at the first arrival and its hex rows are read by filPump, which runs one 1e5-unit slice per requestIdleCallback timeout of 100 ms behind the wash-tile paint, and sim-roads.json is fetched only then. (1) Presence lane: filTask takes a third kind beside first/last, a presence task, kept in its own queue that is drained ahead of FIL.q by a setTimeout(0) chain started when a task is queued and on every filSettle, each run taking tasks until 1e5 work units (the idle pump's slice, so no task passes 50 ms, S-s09-02) and yielding between runs; every task whose completion registers a feature or flips the flag a vis reads goes there: the filHexFeats rows (cover_wash and relief_shade), the blazed-path line and hex index, the contour hair index (filHair index(j)); wash-tile paint and redraws stay on the idle pump; a switch-off empties both queues (S-s09-09). (2) Warm: filGroup takes an optional warm(g), run once per page by filSettle for a group not yet in the page while the filigree is on, CHART is off, the settled zoom is at or above g.z - 0.5 (so 5.5 for rank 5), its on() holds and its box meets the view; the cover_wash group's warm starts the same filHexFeats scan its build then reuses (one scan, never two), and the blazed_paths over-group's warm fetches sim-roads.json and the names data and builds its items and hex features without adding a layer (its build reuses them). A warmed feature carries its group's pane key and filSeen counts nothing in a pane not in the page, so it is counted only from its group's arrival, which still eases from opacity 0 over 200 ms. Below g.z - 0.5 nothing is warmed: V2 at 5.1 requests neither filigree-cover nor sim-roads (the region sheet's entry bytes are unchanged). The filGroup comment 'nothing is made or fetched before the group is wanted' becomes 'before half a zoom under its threshold'. Year stamps unchanged; no clock or random call.",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 0,
+  "depends_on": [
+    "U05",
+    "U06",
+    "U07",
+    "U30",
+    "fix-C11"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s02-13",
+    "S-s01-06",
+    "S-s09-06",
+    "S-s09-02",
+    "S-s09-09"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear --port 8632 --out /tmp/filigree-acc/fix-D11 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/fix-D11/metrics.json\"),a=m.appear||{};console.log(JSON.stringify([a.steps>0,a.violations,a.below_minzoom_visible,m.infra_error,m.console_errors.length]))'",
+      "expect": "[true,[],[],null,0]",
+      "ok": true,
+      "out": "[true,[],[],null,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "PORT=8633 node server.js >/dev/null 2>&1 & S=$!; sleep 2; NODE_PATH=/opt/node22/lib/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node -e 'const pw=require(\"playwright\");(async()=>{const b=await pw.chromium.launch({args:[\"--enable-unsafe-swiftshader\"]}),E=[],p=await b.newPage({viewport:{width:1280,height:800}});p.on(\"pageerror\",e=>E.push(String(e)));await p.goto(\"http://localhost:8633/maps-site/#view=1448.6,1527.5,5.1&filigree=1\");await p.waitForFunction(()=>window.ATLAS&&window.ATLAS.ready&&window.ATLAS.filigree,null,{timeout:60000});await p.waitForTimeout(3000);const got=()=>p.evaluate(()=>performance.getEntriesByType(\"resource\").some(r=>/filigree-cover|sim-roads/.test(r.name)));const go=(z,w)=>p.evaluate(([z,w])=>new Promise(r=>{const M=window.ATLAS.map;M.setView(M.unproject([1448.6,1527.5],4),z,{animate:false});setTimeout(()=>{const n=window.ATLAS.filigree.count();r([n.cover_wash,n.blazed_path])},w)}),[z,w]);const o=[await got()];await go(5.7,1500);o.push(await got());await go(5.95,1500);const a=await go(6.2,300);o.push(a[0]>0&&a[1]>0);o.push(E.length);console.log(JSON.stringify(o));await b.close()})().catch(e=>{console.log(\"ERR \"+e.message);process.exit(1)})'; kill $S",
+      "expect": "[false,true,true,0]",
+      "ok": true,
+      "out": "[false,true,true,0]"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+      "expect": "OK 1",
+      "ok": true,
+      "out": "OK 1"
+    }
+  ],
+  "failed_criterion": "G3.D7",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "8f851d96a5e19718f5a79b77c0c23bbb6b86cabdcd25764429da1519734a55c0"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // filigree-bake.js - the Filigree relief and wash bake (U02, 2026-12-29; sheet-spec /relief, /paint/mask, S-s06-*, S-s11-03).
-// Usage: node tools/filigree-bake.js            bake the twelve files below (byte-identical between runs)
+// Usage: node tools/filigree-bake.js            bake the fourteen files below (byte-identical between runs)
 //        node tools/filigree-bake.js --check    read-only: {ok, outside_window, height_mismatch, principal, ridges, promoted, ...}
 // Ground: the RAW EPESHU_HF decode through tools/filigree-dem.js (load/at/bbox), cells by the 800/768 transform; the sim's
 // carved W.H is never read. Nothing is derived outside the window 1060,1240 - 1860,2040; a hex whose centre lies outside it
@@ -27,6 +27,15 @@
 //   filigree-reserves.png (2 samples per atlas px) and filigree-reserves-1x.png: red = reserve wash weight, green =
 //     pooled-edge weight (1-d/3)^2, d atlas px inward from the reserve edge; both 0 off clear land (the mask's green
 //     flag) and within 0.95 atlas px of the coast road (its casing); blue 0.
+// Over group (U29, 2026-12-31; B-50, B-17, B-18, B-23, S-s01-09, S-s10-08, S-s12-18): from the same frozen sim snapshot
+// (seed epeshu at ANNALS.ready, no sim day run) and the data files as they stand at bake time. Writes:
+//   sim-roads.json           {roads: [{id, i, from, to, major, retraces, bridged, pts: [[x, y] ...]}], crossings, ...}: W.roads in
+//                            array order through the B-50 transform, unrounded, with the vertex sha256 and the crossed cells
+//   filigree-halts.json      {halts: [{id, x, y, hex, kind, name, sources}], held}: fords, sea-lane ends, party stops on land and
+//                            sim caravan route ends; a node inside a settlement footprint is held (the town is the waystation)
+//   filigree-structures.json {structures: [{id, kind, prov, ref, x, y, hex, ...}], held}: the sim's bridges, cairns and lone
+//                            towers, and minted open-country folds, wells, shrines, granaries and ruined towers, never inside
+//                            a settlement footprint; unnamed
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), cp = require('child_process'), net = require('net'), http = require('http');
 const DEM = require('./filigree-dem.js');
@@ -36,7 +45,8 @@ const REPO = path.join(__dirname, '..'), DATA = path.join(REPO, 'maps-site', 'da
 const OUT = {
   relief: 'filigree-relief.png', contours: 'filigree-contours.json', heights: 'filigree-heights.json',
   mask: 'filigree-mask.png', mask1: 'filigree-mask-1x.png', cover: 'filigree-cover.png', cover1: 'filigree-cover-1x.png',
-  road: 'filigree-road.json', reserves: 'filigree-reserves.json', res: 'filigree-reserves.png', res1: 'filigree-reserves-1x.png'
+  road: 'filigree-road.json', reserves: 'filigree-reserves.json', res: 'filigree-reserves.png', res1: 'filigree-reserves-1x.png',
+  simroads: 'sim-roads.json', halts: 'filigree-halts.json', structs: 'filigree-structures.json'
 };
 const SHEET_ONE = [1216, 1377, 1760, 1664], RES_MIN = 1024, POOL = 3, CASING = 1.9;
 const X0 = 1060, Y0 = 1240, X1 = 1860, Y1 = 2040, N = 768, SPAN = 800, K = SPAN / N, HEX = 32;
@@ -423,7 +433,28 @@ async function launch(pw) {
     throw e;
   }
 }
-async function biomeGrid() {
+// the sim's page runs before any page script with no frames, no timers and a still performance clock (as
+// tools/filigree-notices.js opens it), so the snapshot is the world at ANNALS.ready and no sim day passes while it is read
+function simFreeze() {
+  window.__fastForge = true;
+  window.requestAnimationFrame = () => 0; window.cancelAnimationFrame = () => {};
+  performance.now = () => 1000;
+}
+function simRead() {
+  const W = window.ANNALS.world, B = W.B, js = v => JSON.stringify(v); let s = '';
+  for (let i = 0; i < B.length; i += 8192) s += String.fromCharCode.apply(null, B.subarray(i, i + 8192));
+  const ends = new Set(); for (const k of W.routes.keys()) for (const i of k.split('>')) ends.add(+i);
+  return {seed: String(W.seed), b64: btoa(s), day: W.dayTicked,
+    roads: js(W.roads.map(r => r.pts.map(p => [p.x, p.z]))),
+    meta: W.roads.map(r => ({from: r.from && r.from.name || null, to: r.to && r.to.name || null, major: !!r.major,
+      bridged: r.pts.reduce((a, p, k) => (p.bridge && a.push(k), a), [])})),
+    bridges: js(W.bridges.map(b => [b.a.x, b.a.z, b.b.x, b.b.z])),
+    cairns: js((W.cairns || []).map(c => [c.x, c.z, c.name || null, c.day])),
+    towers: js((W.towers || []).map(t => [t.x, t.z])),
+    route_ends: js([...ends].sort((a, b) => a - b).map(i => [W.settlements[i].name, W.settlements[i].x, W.settlements[i].z])),
+    routes: W.routes.size};
+}
+async function simSnapshot() {
   const pw = loadPlaywright(), port = await freePort();
   const ch = cp.spawn(process.execPath, ['server.js'], {cwd: REPO, env: {...process.env, PORT: String(port)}, stdio: 'ignore'});
   let browser = null;
@@ -432,18 +463,17 @@ async function biomeGrid() {
     for (let k = 0; k < 100 && !up; k++) { up = await answers(port); if (!up) await sleep(150); }
     if (!up) throw new Error('server.js did not answer on port ' + port);
     browser = await launch(pw);
-    const ctx = await browser.newContext({serviceWorkers: 'block'}), page = await ctx.newPage();
+    const ctx = await browser.newContext({serviceWorkers: 'block'});
+    await ctx.addInitScript(simFreeze);
+    const page = await ctx.newPage();
     await page.goto('http://127.0.0.1:' + port + '/?v=1#s=epeshu');
     await page.waitForFunction(() => window.ANNALS && window.ANNALS.ready && window.ANNALS.world && window.ANNALS.world.B, null, {timeout: 240000});
-    const r = await page.evaluate(() => {
-      const W = window.ANNALS.world, B = W.B; let s = '';
-      for (let i = 0; i < B.length; i += 8192) s += String.fromCharCode.apply(null, B.subarray(i, i + 8192));
-      return {seed: String(W.seed), b64: btoa(s)};
-    });
+    const r = await page.evaluate(simRead);
     if (r.seed !== 'epeshu') throw new Error('sim seed is ' + r.seed);
     const B = Buffer.from(r.b64, 'base64');
     if (B.length !== N * N) throw new Error('biome grid is ' + B.length + ' cells');
-    return B;
+    delete r.b64;
+    return {B, sim: r};
   } finally {
     if (browser) await browser.close().catch(() => {});
     ch.kill();
@@ -654,6 +684,158 @@ function reserves(B, mask, road) {
   return {list, dropped, footprints: fp, rgb, rgb1: half(rgb, n), n};
 }
 
+// ------------------------------------------------------------------ over group (U29, 2026-12-31; B-50, B-17, B-18, B-23, S-s01-09)
+// Sim to atlas (B-50): g = clamp((x/W_SIZE + 0.5) * (N_SIM - 1), 0, N_SIM - 1) per axis (z gives y), atlas = window origin
+// + (g + 0.5) * 800/768; unrounded. W_SIZE and the sim grid are read from index.html by their text.
+function simTransform() {
+  const src = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
+  const ws = /const W_SIZE = (\d+);/.exec(src), ns = /const N = (\d+);/.exec(src);
+  if (!ws || !ns) fail('W_SIZE or N not found in index.html');
+  if (+ns[1] !== N) fail('the sim grid is ' + ns[1] + ', not ' + N);
+  const WS = +ws[1], M = N - 1, g = v => Math.min(M, Math.max(0, (v / WS + 0.5) * M));
+  return {WS, f: (x, z) => [X0 + (g(x) + 0.5) * K, Y0 + (g(z) + 0.5) * K]};
+}
+function liftSeeded() {
+  const src = fs.readFileSync(path.join(REPO, 'maps-site', 'index.html'), 'utf8'), fn = name => {
+    const s = src.indexOf('function ' + name + '('); if (s < 0) fail(name + ' not found in maps-site/index.html');
+    let d = 0, e = src.indexOf('{', s);
+    for (; e < src.length; e++) { if (src[e] === '{') d++; else if (src[e] === '}' && !--d) break; }
+    return src.slice(s, e + 1);
+  };
+  const sim = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8'), kb = /const KEMBAR = (\[[^\]]*\]);/.exec(sim);
+  if (!kb) fail('KEMBAR not found in index.html');
+  const L = new Function(fn('xmur3') + '\n' + fn('mulberry32') + '\nreturn {xmur3, mulberry32};')();
+  return {stream: key => L.mulberry32(L.xmur3(key)()), KEMBAR: new Function('return ' + kb[1])()};
+}
+const hexKey = (x, y) => Math.floor(x / HEX) + ',' + Math.floor(y / HEX);
+const footOf = (fp, x, y) => fp.find(f => Math.hypot(x - f.x, y - f.y) <= f.r || (!!f.box && x >= f.box[0] && x <= f.box[2] && y >= f.box[1] && y <= f.box[3]));
+function segX(a, b, c, d) {
+  const rx = b[0] - a[0], ry = b[1] - a[1], sx = d[0] - c[0], sy = d[1] - c[1], den = rx * sy - ry * sx;
+  if (Math.abs(den) < 1e-12) return null;
+  const t = ((c[0] - a[0]) * sy - (c[1] - a[1]) * sx) / den, u = ((c[0] - a[0]) * ry - (c[1] - a[1]) * rx) / den;
+  return t < 0 || t > 1 || u < 0 || u > 1 ? null : [a[0] + rx * t, a[1] + ry * t];
+}
+function distTo(line, x, y) {
+  let best = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1], [bx, by] = line[i], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0, d = Math.hypot(ax + t * dx - x, ay + t * dy - y);
+    if (d < best) best = d;
+  }
+  return best;
+}
+// sim-roads.json (B-50, B-17): every road of W.roads at ANNALS.ready in array order, pts in atlas px; crossings = the owed
+// hexes holding a vertex (half-open bbox, no margin), each with the first vertex of the first crossing road; a road whose
+// vertices all but RETRACE_SHARE lie within RETRACE_PX of one earlier road retraces it and is drawn once
+const RETRACE_PX = 1.5, RETRACE_SHARE = 0.9;
+function simRoads(sim, T) {
+  const raw = JSON.parse(sim.roads), roads = raw.map((pts, i) => ({id: 'S' + (i + 1), i, ...sim.meta[i], pts: pts.map(([x, z]) => T.f(x, z))}));
+  for (const r of roads) for (const [x, y] of r.pts) if (!inWin(x, y)) fail('sim road ' + r.id + ' leaves the window at ' + x + ',' + y);
+  for (const r of roads) {
+    r.retraces = null;
+    for (const q of roads) {
+      if (q.i >= r.i) break;
+      if (r.pts.filter(([x, y]) => distTo(q.pts, x, y) <= RETRACE_PX).length >= RETRACE_SHARE * r.pts.length) { r.retraces = q.id; break; }
+    }
+  }
+  const cross = new Map();
+  for (const r of roads) r.pts.forEach(([x, y], k) => {
+    const [cx, cy] = [Math.floor(x / HEX), Math.floor(y / HEX)]; if (!hexOwed(cx, cy)) return;
+    const key = cx + ',' + cy; let c = cross.get(key);
+    if (!c) cross.set(key, c = {cell: key, cx, cy, road: r.id, vertex: k, at: [x, y], roads: []});
+    if (!c.roads.includes(r.id)) c.roads.push(r.id);
+  });
+  const crossings = [...cross.values()].sort((a, b) => a.cx - b.cx || a.cy - b.cy).map(({cx, cy, ...c}) => c);
+  return {roads, crossings, sha: sha256(sim.roads), vertices: roads.reduce((a, r) => a + r.pts.length, 0)};
+}
+// caravan halts (B-18, S-s01-09): network nodes, never per hex. A ford where a traced river reach meets a printed way (the
+// traced network's edges and the coast road), a sea-lanes.json end, a party-route stop on land, a sim caravan route end
+// (W.routes). Nodes within MERGE_PX are one halt. A node inside a settlement footprint (FOOT_R disc, plus cityBox when
+// painted) is held, never drawn: the town is the waystation there; a route end is its settlement, so it is held whenever
+// that settlement (by name) has a footprint. A party stop off DEM land is held. Kinds: ford (a ford with DEM sea within
+// SHORE_PX is a ferry stair), landing (a sea-lane end, or a stop with sea within SHORE_PX), beacon (inland).
+const MERGE_PX = 3, SHORE_PX = 4;
+function halts(H, T, sim, fp, road) {
+  const rd = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+  const byWater = (x, y) => { const b = DEM.bbox(H, x - SHORE_PX, y - SHORE_PX, x + SHORE_PX, y + SHORE_PX, 1); return b.land_frac !== null && b.land_frac < 1; };
+  const onLand = (x, y) => DEM.at(H, x, y).h >= 0;
+  const nodes = [], add = (x, y, src) => { if (inWin(x, y)) nodes.push({x, y, src}); };
+  const rv = rd('rivers.json'), tr = rd('traced-roads.json');
+  const ways = [...(tr.edges || []).filter(e => Array.isArray(e.pts) && e.pts.some(([x, y]) => inWin(x, y))).map(e => ({id: e.id, pts: e.pts})), {id: 'coast_road', pts: road}];
+  for (const r of rv.reaches) for (const w of ways) for (let i = 1; i < r.pts.length; i++) for (let j = 1; j < w.pts.length; j++) {
+    const h = segX(r.pts[i - 1], r.pts[i], w.pts[j - 1], w.pts[j]);
+    if (h) add(h[0], h[1], {type: 'ford', river: r.id, way: w.id});
+  }
+  for (const l of rd('sea-lanes.json')) {
+    const e = [l.pts[0], l.pts[l.pts.length - 1]];
+    e.forEach((p, k) => add(p[0], p[1], {type: 'sea_lane_end', lane: l.name, toward: (l.ends || [])[k] || null}));
+  }
+  for (const s of rd('party-route.json')) add(s.x, s.y, {type: 'party_stop', stop: s.name});
+  for (const [name, x, z] of JSON.parse(sim.route_ends)) { const [ax, ay] = T.f(x, z); add(ax, ay, {type: 'route_end', of: name}); }
+  const groups = [];
+  for (const q of nodes) {
+    const g = groups.find(g => Math.hypot(g.x - q.x, g.y - q.y) <= MERGE_PX);
+    if (g) g.src.push(q.src); else groups.push({x: q.x, y: q.y, src: [q.src]});
+  }
+  const out = [], held = [];
+  for (const g of groups) {
+    const types = g.src.map(s => s.type), shore = byWater(g.x, g.y);
+    const f = footOf(fp, g.x, g.y) || g.src.filter(q => q.type === 'route_end').map(q => fp.find(z => fold(z.name) === fold(q.of))).find(z => z);
+    let kind = types.includes('ford') ? (shore ? 'stair' : 'ford') : types.includes('sea_lane_end') ? 'landing' : shore ? 'landing' : 'beacon';
+    const rec = {x: r2(g.x), y: r2(g.y), hex: hexKey(g.x, g.y), kind, name: null, sources: g.src};
+    if (f) { held.push({...rec, why: 'inside the footprint of ' + f.name + ': the town is the waystation'}); continue; }
+    if (types.every(t => t === 'party_stop') && !onLand(g.x, g.y)) { held.push({...rec, why: 'a stop at sea, no waystation'}); continue; }
+    out.push(rec);
+  }
+  const ord = (a, b) => a.y - b.y || a.x - b.x;
+  out.sort(ord); held.sort(ord);
+  return {halts: out.map((h, i) => ({id: 'H' + (i + 1), ...h})), held};
+}
+// structures (B-23, S-s01-09): the sim's bridges, cairns and lone towers through the transform; then the open-country
+// structures, minted under xmur3('structure|cx,cy') -> mulberry32 on every owed hex with DEM land: presence (one draw in
+// STRUCT_SHARE), kind by the hex's ground (hill: relief >= 40 m; coast: some sea; else open), a land cell clear of print ink
+// all round and off every settlement footprint (never inside a painted one), and for a shrine its Kembar. Unnamed (s13).
+const STRUCT_SHARE = 0.5, STRUCT_GAP = 4;
+const STRUCT_KINDS = {hill: ['fold', 'shrine', 'ruined_tower'], coast: ['well', 'fold', 'shrine'], open: ['well', 'granary', 'fold', 'shrine']};
+function structures(H, T, sim, fp, mask) {
+  const {stream, KEMBAR} = liftSeeded(), w = X1 - X0, list = [], held = [];
+  const clear = (x, y) => { const px = Math.floor(x - X0), py = Math.floor(y - Y0); return px >= 0 && py >= 0 && px < w && py < w && mask.rgb1[(py * w + px) * 3 + 1] === 255; };
+  const clearAround = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!clear(x + dx, y + dy)) return false; return true; };
+  const put = (rec) => { const f = footOf(fp, rec.x, rec.y); if (f && f.box) held.push({...rec, why: 'inside the painted footprint of ' + f.name}); else list.push(rec); };
+  JSON.parse(sim.bridges).forEach(([ax, az, bx, bz], i) => {
+    const a = T.f(ax, az), b = T.f(bx, bz);
+    put({kind: 'bridge', prov: 'sim', ref: 'sim:W.bridges[' + i + ']', x: r2((a[0] + b[0]) / 2), y: r2((a[1] + b[1]) / 2), span: [a.map(r2), b.map(r2)]});
+  });
+  JSON.parse(sim.cairns).forEach(([x, z, name, day], i) => {
+    const [ax, ay] = T.f(x, z); put({kind: 'cairn', prov: 'sim', ref: 'sim:W.cairns[' + i + ']', x: r2(ax), y: r2(ay), of: name, day});
+  });
+  JSON.parse(sim.towers).forEach(([x, z], i) => { const [ax, ay] = T.f(x, z); put({kind: 'watchtower', prov: 'sim', ref: 'sim:W.towers[' + i + ']', x: r2(ax), y: r2(ay)}); });
+  const simAt = list.map(s => [s.x, s.y]);
+  for (let cx = Math.floor(X0 / HEX); cx * HEX < X1; cx++) for (let cy = Math.floor(Y0 / HEX); cy * HEX < Y1; cy++) {
+    if (!hexOwed(cx, cy)) continue;
+    const b = DEM.bbox(H, cx * HEX, cy * HEX, cx * HEX + HEX, cy * HEX + HEX, 1);
+    if (!b.land_frac) continue;
+    const r = stream('structure|' + cx + ',' + cy);
+    if (r() >= STRUCT_SHARE) continue;
+    const ground = b.hmax - Math.max(0, b.hmin) >= 40 ? 'hill' : b.land_frac < 1 ? 'coast' : 'open', kinds = STRUCT_KINDS[ground];
+    const kind = kinds[Math.floor(r() * kinds.length)], cands = [];
+    const [gx0, gx1] = cells(cx * HEX, X0), [gy0, gy1] = cells(cy * HEX, Y0);
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+      if (H[gy * N + gx] < 0) continue;
+      const x = X0 + (gx + 0.5) * K, y = Y0 + (gy + 0.5) * K;
+      if (clearAround(x, y) && !footOf(fp, x, y) && !simAt.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STRUCT_GAP)) cands.push([x, y]);
+    }
+    const pickN = r();
+    if (!cands.length) { held.push({kind, prov: 'invented', ref: 'mint:structure:' + cx + ',' + cy, hex: cx + ',' + cy, why: 'no DEM land cell clear of print ink and off every footprint'}); continue; }
+    const [x, y] = cands[Math.floor(pickN * cands.length)], rec = {kind, prov: 'invented', ref: 'mint:structure:' + cx + ',' + cy, x: r2(x), y: r2(y), ground};
+    if (kind === 'shrine') rec.kembar = KEMBAR[Math.floor(r() * KEMBAR.length)];
+    list.push(rec);
+  }
+  list.forEach(s => { s.hex = hexKey(s.x, s.y); });
+  list.sort((a, b) => a.y - b.y || a.x - b.x);
+  return {structures: list.map((s, i) => ({id: 'T' + (i + 1), ...s})), held};
+}
+
 // ------------------------------------------------------------------ bake and check
 async function bake() {
   prereqs();
@@ -661,7 +843,7 @@ async function bake() {
   const SRC = 'index.html EPESHU_HF_URI raw decode via tools/filigree-dem.js (h = (R*256+G)/32 - 300 m; cell (gx,gy) at 1060+(gx+0.5)*800/768, 1240+(gy+0.5)*800/768)';
   const shade = relief(H, S);
   const ct = contours(S, hx), ht = heights(H, hx), mask = shoreMask();
-  const B = await biomeGrid();
+  const {B, sim} = await simSnapshot();
   const c2 = cover(B, i => mask.rgb[3 * i + 1] / 255, 2), c1 = cover(B, i => mask.rgb1[3 * i + 1] / 255, 1);
   const road = coastRoad(), rs = reserves(B, mask, road.pts);
   const files = {};
@@ -698,11 +880,38 @@ async function bake() {
   const rc = 'filigree-bake ' + DATE_INK + ': reserve mask over atlas 1060,1240-1860,2040 (filigree-reserves.json); red = wash weight, green = pooled-edge weight (1-d/3)^2, d atlas px inward from the reserve edge; both 0 off clear land and within 0.95 atlas px of the coast road; blue 0';
   files[OUT.res] = png(rs.n, rs.n, rs.rgb, rc + '; 2 samples per atlas px');
   files[OUT.res1] = png(rs.n / 2, rs.n / 2, rs.rgb1, rc + '; 1 sample per atlas px (2x2 mean)');
+  const T = simTransform(), sr = simRoads(sim, T), hl = halts(H, T, sim, rs.footprints, road.pts), st = structures(H, T, sim, rs.footprints, mask);
+  const xf = 'g = clamp((v/' + T.WS + ' + 0.5) * ' + (N - 1) + ', 0, ' + (N - 1) + ') per axis (z gives y); atlas = (' + X0 + ', ' + Y0 + ') + (g + 0.5) * ' + SPAN + '/' + N;
+  files[OUT.simroads] = Buffer.from(JSON.stringify({date: DATE_INK, prov: 'sim', seed: 'epeshu', tool: 'tools/filigree-bake.js',
+    source: 'index.html W.roads (seed epeshu) as it stands at ANNALS.ready, in array order (generation, before any tickDay; B-50)',
+    transform: xf + '; unrounded', frame: 'top-origin atlas px',
+    road_count: sr.roads.length, vertex_count: sr.vertices, vertices_sha256: sr.sha,
+    vertices_sha256_of: 'JSON.stringify(W.roads.map(r => r.pts.map(p => [p.x, p.z])))',
+    note: 'blazed paths (B-17): drawn as fine brown lines, never dotted, whatever major says; a road with retraces set is drawn once, by the road it retraces',
+    crossing_rule: 'an owed hex is crossed when a vertex lies in its half-open bbox (no margin); at = the first such vertex of the first crossing road in array order',
+    crossed_cells: sr.crossings.map(c => c.cell), crossings: sr.crossings,
+    roads: sr.roads.map(r => ({id: r.id, i: r.i, from: r.from, to: r.to, major: r.major, retraces: r.retraces, bridged: r.bridged, pts: r.pts}))}) + '\n');
+  files[OUT.halts] = Buffer.from(JSON.stringify({date: DATE_INK, prov: 'derived', tool: 'tools/filigree-bake.js',
+    sources: ['rivers.json reaches x traced-roads.json edges and filigree-road.json coast_road (fords)', 'sea-lanes.json end vertices',
+      'party-route.json stops', 'sim W.routes ends (seed epeshu, through the transform)'],
+    rule: 'network nodes, never per hex; nodes within ' + MERGE_PX + ' atlas px are one halt; a node inside a settlement footprint (FOOT_R disc, plus cityBox for a painted city) is held, never drawn; a route end is held when its settlement (by name) has a footprint; a party stop off DEM land is held',
+    kinds: {ford: 'a traced river meets a printed way', stair: 'a ford with DEM sea within ' + SHORE_PX + ' atlas px (a ferry stair)', landing: 'a sea-lane end, or a stop with DEM sea within ' + SHORE_PX + ' atlas px', beacon: 'a stop or route end inland'},
+    names: 'canon first; else minted by tools/mint-names.js (caravan_halt|cx,cy) into filigree-names.json, ref = id',
+    halts: hl.halts, held: hl.held}, null, 1) + '\n');
+  files[OUT.structs] = Buffer.from(JSON.stringify({date: DATE_INK, tool: 'tools/filigree-bake.js',
+    sources: ['sim W.bridges, W.cairns and W.towers at ANNALS.ready (seed epeshu, through the transform; prov sim)',
+      'open country: minted under xmur3(\'structure|cx,cy\') -> mulberry32 (prov invented)'],
+    rule: 'presence one draw in ' + (1 / STRUCT_SHARE) + ' per owed hex with DEM land; kind by ground (hill: relief >= 40 m, coast: some sea, else open); a DEM land cell clear of print ink all round, off every settlement footprint and ' + STRUCT_GAP + ' atlas px from a sim structure; a shrine names its Kembar; a sim structure inside a painted footprint is held',
+    kinds: STRUCT_KINDS, unnamed: 'structures take no minted name (sheet-spec section 13); marks only, rank 6, valley sheet',
+    counts: st.structures.reduce((a, q) => (a[q.kind] = (a[q.kind] || 0) + 1, a), {}),
+    structures: st.structures, held: st.held}, null, 1) + '\n');
   for (const [f, b] of Object.entries(files)) fs.writeFileSync(path.join(DATA, f), b);
   return {date: DATE, wrote: Object.keys(files).map(f => 'maps-site/data/' + f), runs: ct.runs.length, levels: nL,
     mid_lines: ct.mids.length, hairless: ct.hairless, counts: JSON.parse(files[OUT.heights]).counts,
     mask: {filled_px: mask.filled, water_frac: mask.water_frac}, cover: c2.tally, road_vertices: road.pts.length,
     reserves: rs.list.map(r => [r.id, r.cells, r.centroid, r.ring.length]), reserves_dropped: rs.dropped.length,
+    sim_roads: [sr.roads.length, sr.vertices, sr.sha.slice(0, 16), sr.crossings.length], halts: hl.halts.map(h => [h.id, h.kind, h.x, h.y]),
+    halts_held: hl.held.length, structures: JSON.parse(files[OUT.structs]).counts, structures_held: st.held.length,
     bytes: Object.fromEntries(Object.entries(files).map(([f, b]) => [f, b.length]))};
 }
 function check() {
@@ -730,10 +939,19 @@ function check() {
     if (!(r.cells >= RES_MIN) || !Array.isArray(r.ring) || r.ring.length < 4 || !Array.isArray(r.centroid)) badRes++;
     for (const [x, y] of r.ring || []) if (!(x >= X0 && x <= X1 && y >= Y0 && y <= Y1)) outside++;
   }
+  let sim = [], hl = [], stc = [], badOver = 0;           // the over group (U29): sim roads, halts, structures
+  if (!missing.includes(OUT.simroads)) sim = rd(OUT.simroads).roads || [];
+  for (const r of sim) { if (!Array.isArray(r.pts) || r.pts.length < 2) badOver++; for (const [x, y] of r.pts || []) if (!inWin(x, y)) outside++; }
+  if (!missing.includes(OUT.halts)) hl = rd(OUT.halts).halts || [];
+  if (!missing.includes(OUT.structs)) stc = rd(OUT.structs).structures || [];
+  const fp = missing.includes(OUT.reserves) ? [] : rd(OUT.reserves).footprints || [];
+  for (const h of hl) { if (!inWin(h.x, h.y)) outside++; if (footOf(fp, h.x, h.y)) badOver++; }
+  for (const t of stc) { if (!inWin(t.x, t.y)) outside++; const f = footOf(fp, t.x, t.y); if (f && (f.box || t.prov === 'invented')) badOver++; }
   const res = {ok: false, outside_window: outside, height_mismatch: mismatch, principal: n.principal, ridges: n.ridge, promoted: n.promoted,
-    knolls: n.knoll, runs, bad_runs: badRun, road_vertices: road.length, reserves: rsv.length, bad_reserves: badRes, missing};
+    knolls: n.knoll, runs, bad_runs: badRun, road_vertices: road.length, reserves: rsv.length, bad_reserves: badRes,
+    sim_roads: sim.length, halts: hl.length, structures: stc.length, bad_over: badOver, missing};
   res.ok = !outside && !mismatch && !badRun && !missing.length && runs > 0 && n.principal === 3 && n.ridge === 31 && n.promoted === 69 &&
-    road.length >= 10 && rsv.length > 0 && !badRes;
+    road.length >= 10 && rsv.length > 0 && !badRes && sim.length > 0 && !badOver;
   return res;
 }
 

@@ -1,0 +1,65 @@
+{
+  "id": "fix-D13",
+  "title": "The city band refuses the valley's washes and steadings: past Z_OPEN_MAX (8, the open country's deepest zoom) while the sheets in force over the settled view include the city sheet (FIL.sh.city: the view meets a painted footprint at z >= 7.5), the groups and names of the classes the city sheet refuses and that still reach it, cover_wash, reserve_wash (its wash and its names), homestead (its dots and names) and town_shield, are absent, as structures, caravan halts and blazed paths already are (the FIL.ovg on() wrapper with <= Z_OPEN_MAX + 1e-9 in the FILIGREE block of maps-site/index.html). Today at V6 (1236.1,1415, z 8.69) the 1280 x 800 view runs about 0.57 atlas px (15 CSS px) past each side of Epēshu's footprint (cityBox x 1211.87 to 1260.33), filSheetsIn adds the valley sheet for those slivers, and the page counts cover_wash 4 and reserve_wash 1 (homestead 2 at z 8.25) on what the reader sees as the city sheet, whose forbidden list holds them; open country tops out at 8 (section 9.1), so past it only the city's own zoom goes on. Unchanged: at or below 8 (7.75 over Epēshu keeps its cover, reserves and steadings outside the footprint, fix-C11's cut inside it), and above 8 where no painted footprint meets the view (a town with a seeded plan, such as Aldorūs at 8.25, keeps the valley sheet, S-s01-14).",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 0,
+  "depends_on": [
+    "U05",
+    "U06",
+    "U12",
+    "U13",
+    "U15",
+    "fix-C11"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s02-21",
+    "S-s11-10",
+    "S-s01-09",
+    "S-s01-14"
+  ],
+  "model": "sonnet",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "PORT=8634 node server.js >/dev/null 2>&1 & S=$!; sleep 2; NODE_PATH=/opt/node22/lib/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node -e 'const pw=require(\"playwright\");(async()=>{const b=await pw.chromium.launch({args:[\"--enable-unsafe-swiftshader\"]}),E=[],o=[];const at=async v=>{const p=await b.newPage({viewport:{width:1280,height:800}});p.on(\"pageerror\",e=>E.push(String(e)));await p.goto(\"http://localhost:8634/maps-site/#view=\"+v+\"&filigree=1\");await p.waitForFunction(()=>window.ATLAS&&window.ATLAS.ready&&window.ATLAS.filigree,null,{timeout:60000});await p.waitForTimeout(4000);const n=await p.evaluate(()=>{const n=window.ATLAS.filigree.count();return [n.cover_wash,n.reserve_wash,n.homestead,n.town_shield]});await p.close();return n};const a=await at(\"1236.1,1415,7.75\");o.push(a[0]>0);o.push(await at(\"1236.1,1415,8.25\"));o.push(await at(\"1236.1,1415,8.69\"));const c=await at(\"1448.6,1527.5,8.25\");o.push(c[0]>0);o.push(E.length);console.log(JSON.stringify(o));await b.close()})().catch(e=>{console.log(\"ERR \"+e.message);process.exit(1)})'; kill $S",
+      "expect": "[true,[0,0,0,0],[0,0,0,0],true,0]",
+      "ok": true,
+      "out": "[true,[0,0,0,0],[0,0,0,0],true,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V3,V6 --modes dense --metrics counts --port 8632 --out /tmp/filigree-acc/fix-D13 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/fix-D13/metrics.json\"),c=v=>m.views[v].dense.counts;console.log(JSON.stringify([m.infra_error,c(\"V3\").cover_wash>0,c(\"V3\").reserve_wash>0,c(\"V3\").homestead>0,c(\"V6\").cover_wash,c(\"V6\").reserve_wash,c(\"V6\").homestead,c(\"V6\").town_shield,c(\"V6\").built_grain>0]))'",
+      "expect": "[null,true,true,true,0,0,0,0,true]",
+      "ok": true,
+      "out": "[null,true,true,true,0,0,0,0,true]"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+      "expect": "OK 1",
+      "ok": true,
+      "out": "OK 1"
+    }
+  ],
+  "failed_criterion": "G3.D10",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "cfcb1e3c33901110372ea9d26c4cce2072f1c13256a0e5ec7443b0e9610b4d51"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

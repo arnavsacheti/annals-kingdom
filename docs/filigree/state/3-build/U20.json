@@ -1,0 +1,47 @@
+{
+  "acceptance": [
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --metrics counts --out /tmp/filigree-acc/U20 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U20/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V6\",\"arterial\")>0,n(\"V6\",\"contour_hair\")>0,n(\"V6\",\"built_grain\")>0,m.console_errors.length]))'",
+      "expect": "[null,true,true,true,0]",
+      "kind": "capture",
+      "ok": true,
+      "out": "[null,true,true,true,0] (stderr: [filigree-capture] V6 dense day dpr1; wrote /tmp/filigree-acc/U20/metrics.json)"
+    }
+  ],
+  "covers": [
+    "S-s03-05",
+    "S-s03-06",
+    "S-s03-07",
+    "S-s06-11",
+    "S-s05-09"
+  ],
+  "depends_on": [
+    "U19",
+    "U17"
+  ],
+  "effort": "high",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "id": "U20",
+  "kind": "logic",
+  "model": "opus",
+  "paint_order": 8,
+  "requires": [],
+  "slice": "C",
+  "title": "Ocher arterial and contour hills: the traced arterial stroked in ocher_arterial over the width ranking (at least 1.5 CSS px), and smoothed heightfield contour hills clipped to land and multiplied into the city painting",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "bc7ea8a523df55a700a05a848cac7bddb7e0278465f206c9e1c4ae36d21d00c0"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

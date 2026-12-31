@@ -4,6 +4,26 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.17] — 2026-12-31
+- The table map is complete (still opt-in: ❦ The table map in the layers list, or `&filigree=1`).
+  Two more sheets join the country, region and valley sheets:
+  - the city sheet over Epēshu's painted chart: its built grain and a tone in the print's own
+    hue, the garden voids, the ocher main road, its contour hills, street names that appear
+    only once you are close, and a seeded fog over the city that changes with the sim day;
+  - the stack: six overlays with their own rows in the layers list. ◫ The Elder Chart shows
+    the old survey under today's map, with a fade and a side-by-side swipe. ▪ Wells, folds
+    and shrines, ◇ Caravan halts and ⟋ Blazed paths each open a card when tapped.
+    ⚐ Muster days and ⊘ Shut ways carry the herald's tidings: a sample from the sim at day
+    400 until you load your own tidings file or a `notices=` link.
+- Two question cards in the contents panel, "Where can we go this week?" and "What is around
+  us?", set the map up to answer just that question.
+- Links now carry the whole table-map state (its sheet, overlays and tidings), and a
+  `sheet=` link holds the DM's chosen sheet in place.
+- The sim's chronicle gains a tidings line: load a tidings file and the herald's notices show
+  under the chronicle's head.
+- Two seeded town places are renamed The Tribute-Yard and The Tribute-Barn.
+- With the table map off, the atlas is unchanged and loads none of its files.
+
 ## [0.12.0-alpha.16] — 2026-12-31
 - The table map arrives on the atlas, as an opt-in layer: switch on ❦ The table map in the
   layers list (it stays off on a fresh load, and links can carry it with `&filigree=1`). Over
