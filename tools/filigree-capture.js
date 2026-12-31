@@ -522,14 +522,19 @@ async function appearRead(P, v, spec) {
 async function loafRun(P, v, runs) {
   return P.page.evaluate(async ([x, y, z, runs]) => {
     const M = window.ATLAS.map, fc = window.__fc, frames = [], loafs = []
-    const wait = ev => new Promise(r => M.once(ev, r))
+    const wait = ev => new Promise(r => { M.once(ev, r); setTimeout(r, 5000) })   // never hang on an event that does not come
+    const step = async dz => {   // a step past the map's zoom limits is a no-op in Leaflet and fires no zoomend: skip it
+      const z0 = M.getZoom(), z1 = Math.max(M.getMinZoom(), Math.min(M.getMaxZoom(), z0 + dz))
+      if (Math.abs(z1 - z0) < 1e-6) return
+      const w = wait('zoomend'); M.setZoom(z1); await w
+    }
     for (let k = 0; k < runs; k++) {
       fc.setView(x, y, z); await new Promise(r => setTimeout(r, 300))
       const t0 = performance.now(); let last = t0, go = true
       const tick = t => { frames.push(t - last); last = t; if (go) requestAnimationFrame(tick) }
       requestAnimationFrame(t => { last = t; requestAnimationFrame(tick) })
-      for (let i = 0; i < 3; i++) { const w = wait('zoomend'); M.zoomIn(0.5); await w }
-      for (let i = 0; i < 3; i++) { const w = wait('zoomend'); M.zoomOut(0.5); await w }
+      for (let i = 0; i < 3; i++) await step(0.5)
+      for (let i = 0; i < 3; i++) await step(-0.5)
       { const w = wait('moveend'); M.panBy([M.getSize().x / 2, 0]); await w }
       await new Promise(r => setTimeout(r, 200)); go = false
       const t1 = performance.now()
