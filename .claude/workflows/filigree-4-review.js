@@ -529,9 +529,10 @@ for (let round = 0; ; round++) {
 phase('Angry-sparse gate')
 const blindImg = (v, vi, mode) => `${SHOTS}/blind/${v}-${BLIND_TOK(vi)[mode === 'dense' ? 0 : 1]}.jpg`
 const pairOf = (v, vi, ji) => denseFirst(vi, ji) ? [blindImg(v, vi, 'dense'), blindImg(v, vi, 'sparse')] : [blindImg(v, vi, 'sparse'), blindImg(v, vi, 'dense')]
-const sparseBody = ([a, b]) => `Two sheets of the same ground at the same zoom: A=${a} and B=${b}. Open no other file. Which sheet would you rather navigate by ridge names with the town covered? List every named landform, height, homestead or path present on one sheet and missing on the other.
+const cropDir = (v, ji) => `${SHOTS}/blind/crops/${v}-${JUD[ji].id}/`   // a judge may enlarge its own two images to read small lettering, nowhere else
+const sparseBody = ([a, b], crops) => `Two sheets of the same ground at the same zoom: A=${a} and B=${b}. Open no other file. To read small lettering you may crop or enlarge A and B into new image files under ${crops} (create it; write nothing else there) and open those. Which sheet would you rather navigate by ridge names with the town covered? List every named landform, height, homestead or path present on one sheet and missing on the other.
 Return {prefers:"A"|"B", omissions:[{name (exactly as lettered), kind, missing_on:"A"|"B"}], files_read:[every file you opened, as absolute paths]}.`
-const panels = await pipeline(VIEWS_OPEN, (v, _, vi) => parallel(JUD.map((Jd, ji) => () => agent(P(sparseBody(pairOf(v, vi, ji)), true),
+const panels = await pipeline(VIEWS_OPEN, (v, _, vi) => parallel(JUD.map((Jd, ji) => () => agent(P(sparseBody(pairOf(v, vi, ji), cropDir(v, ji)), true),
   {label: `sparse judge ${v} ${Jd.id}`, phase: 'Angry-sparse gate', schema: SPARSE, ...M(Jd.role)}))))
 const judgeRows = [], omissionsByView = {}, badReads = [], deadJudges = []
 let judgesAlive = 0
@@ -549,7 +550,7 @@ VIEWS_OPEN.forEach((v, vi) => {
     }
     judgesAlive++
     const verified = [...new Set(r.omissions.filter(o => o.missing_on === sparseSide).map(o => norm(o.name)).filter(n => n && nd.has(n) && !ns.has(n)))]
-    const bad = blindBad(r.files_read, imgs)
+    const bad = blindBad(r.files_read, [...imgs, cropDir(v, ji)])
     if (bad.length) badReads.push(...bad.map(p => `${v} ${Jd.id}: ${p}`))
     const prefersDense = r.prefers === denseSide
     if (prefersDense && verified.length >= 3) qualified++
@@ -647,7 +648,7 @@ criteria.push(
   C('G4.6', 'stack pull', {tiles_refetched: met.tiles_refetched, ...st}, 'tiles_refetched=0, node identity kept, no reload, hash round-trip, moveend keeps params',
     met.tiles_refetched === 0 && st.node_identity_kept === true && st.reload === false && st.roundtrip_equal === true && st.moveend_keeps_params === true),
   C('G4.7', 'appear effect', {appear_violations: met.appear_violations, below_minzoom_visible: met.below_minzoom_visible}, 'both 0', met.appear_violations === 0 && met.below_minzoom_visible === 0),
-  C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images)', {bad_reads: badReads}, '0 reads outside the two images', badReads.length === 0),
+  C('G4.8', 'blind compliance of the sparse judges (allowlist: their two images and their own crop folder)', {bad_reads: badReads}, '0 reads outside the two images', badReads.length === 0),
   C('G4.9', 'coverage: >=75% of every fan-out', coverage.map(([what, ok, frac]) => ({what, ok, frac})), '>=75% of every fan-out', coverage.every(x => x[1])),
   C('G4.10', 'sheet rules on V1-V6 (dense): no /sheets/<sheet>/forbidden class drawn (gate views and probes), every /sheets/<sheet>/must class drawn on a gate view of its sheet, else on a probe of that sheet (gates/probes.json), else exempt with a data reason; V1 (country): exactly one shield, at the river town, and zero homestead-class features', g410.measured,
     'every view and probe captured; every forbidden class = 0 on V1-V6 and the probes; every must class drawn on a gate view of its sheet, else a probe of that sheet, else exempt with a data reason; V1: shield count 1, 1 within 48 atlas px of the river town, homestead classes 0', g410.ok),
