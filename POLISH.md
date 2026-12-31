@@ -1312,6 +1312,11 @@ Agents never run git.
   alias table; Z1 scores it and tells the owner). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
   lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
   Gates nothing.
+  Ruling 2026-12-31 (central, AN4): (1) AN4 already says a moved row's `sea` is re-measured in the same edit; Shengo's
+  was missed in Anchor 3c. Its fix changes Shengo's generated plan, so it lands inside Anchor 6's one cityCanvasSha
+  re-cut (re-measure `sea` on the print for `city-anchors.json` and the shadowing `city-traits.json` row, expected
+  side 'S'; Shengo declared as a changed plan beside the trio) instead of a second re-cut now. (2) closed by Z1
+  (`docs/roads/evidence/Z1-old-links.json`). (3) closed as by design. Check this line off with Anchor 6.
 
 ### Filigree for the Table (cont.): build and review
 
@@ -1446,6 +1451,12 @@ Agents never run git.
   - Prerequisites: holds `maps-site/index.html` while running. Data gaps it finds go directly above
     this item. "Mobile · Filigree 3 phone slice pass (script)" checked; Mobile 4-14 checked (this
     job holds both maps-site/index.html and index.html).
+  - Progress (2026-12-31): slice A (ground) passed its gate on 2026-12-29 under the owner override.
+    Slice B (ink) passed `gates/3-build-B.json` on 2026-12-31 with 10/10 units (U09-U16, fix-B11,
+    fix-B12). Its earlier gate runs failed only on the instrument, now fixed (see "Instrument note" in
+    `docs/filigree/README.md`): hand-test disc caps, controls treated as cover, and names counted by
+    clear text; the capture `panes` metric; no reuse of a busy port; names ranked last in the pane
+    check. The S-s12-03 cap is owed to the spec as an erratum. Next: slice C (city), then D (stack).
 - [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when

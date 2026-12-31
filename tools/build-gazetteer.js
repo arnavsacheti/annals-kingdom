@@ -5,6 +5,10 @@
 //   node tools/build-gazetteer.js
 // Sources: maps-site/data/{maps_markers,city-anchors,wiki-places}.json and the
 // DM-ruled etymologies below (lexicon/research/canon-etym.json + dm-rulings.md).
+// Invented names (Filigree U10, 2026-12-31; S-s07-10): when maps-site/data/filigree-names.json exists (written by
+// tools/mint-names.js; run that first), each record joins as {name, kind: its class, x, y, etym: gloss, prov: "invented"},
+// after the canon sources and before the sort. Canon entries are unchanged. An invented name the folded-name
+// de-duplication would drop fails the build. The atlas skips prov "invented" when it fills GAZ (S-s07-11).
 'use strict';
 const fs = require('fs');
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -46,8 +50,18 @@ for(const name in anchors){
   const a = anchors[name];
   if(a && a.atlasX !== undefined) add(name, a.kind || 'settlement', a.atlasX, a.atlasY);
 }
+const NAMES = 'maps-site/data/filigree-names.json';
+let invented = 0;
+if(fs.existsSync(NAMES)){
+  for(const r of read(NAMES).names){
+    const key = fold(r.name);
+    if(!r.name || r.prov !== 'invented') throw new Error(`gazetteer: ${NAMES} record ${r.key} is not a named invented record`);
+    if(seen.has(key)){ console.error(`gazetteer: invented name "${r.name}" (${r.key}) would be dropped as a duplicate; veto it in tools/mint-names.js and re-mint`); process.exit(1); }
+    seen.add(key); entries.push({ name: r.name, kind: r.class, x: r.x, y: r.y, etym: r.gloss, prov: 'invented' }); invented++;
+  }
+}
 entries.sort((a, b) => fold(a.name) < fold(b.name) ? -1 : 1);
 
 fs.writeFileSync('maps-site/data/gazetteer.json', JSON.stringify(entries, null, 1));
 console.error(`gazetteer: ${entries.length} places (${entries.filter(e=>e.wiki).length} with wiki pages, ` +
-  `${entries.filter(e=>e.etym).length} with etymologies) → maps-site/data/gazetteer.json`);
+  `${entries.filter(e=>e.etym && e.prov !== 'invented').length} with etymologies, ${invented} invented) → maps-site/data/gazetteer.json`);

@@ -1,0 +1,147 @@
+{
+  "id": "U02",
+  "title": "Relief bake: tools/filigree-bake.js from the raw EPESHU_HF decode via tools/filigree-dem.js (Imhof shade weights, 5 m contours and form lines, heights, shore mask, cover masks from the sim biome grid)",
+  "slice": "A",
+  "kind": "tool",
+  "files": [
+    "tools/filigree-bake.js",
+    "maps-site/data/filigree-relief.png",
+    "maps-site/data/filigree-contours.json",
+    "maps-site/data/filigree-heights.json",
+    "maps-site/data/filigree-mask.png",
+    "maps-site/data/filigree-mask-1x.png",
+    "maps-site/data/filigree-cover.png",
+    "maps-site/data/filigree-cover-1x.png"
+  ],
+  "paint_order": 1,
+  "depends_on": [],
+  "requires": [],
+  "covers": [
+    "S-s06-01",
+    "S-s06-02",
+    "S-s06-03",
+    "S-s06-04",
+    "S-s06-09",
+    "S-s06-13",
+    "S-s10-01",
+    "S-s10-07",
+    "S-s11-03",
+    "S-s09-08",
+    "S-s12-12",
+    "S-s12-18"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "node tools/filigree-bake.js >&2 && node tools/filigree-bake.js --check | node -e 'let s=\"\";process.stdin.on(\"data\",d=>s+=d).on(\"end\",()=>{const j=JSON.parse(s);console.log(JSON.stringify([j.ok,j.outside_window,j.height_mismatch,j.principal,j.ridges,j.promoted]))})'",
+      "expect": "[true,0,0,3,31,69]",
+      "ok": true,
+      "out": "[true,0,0,3,31,69]"
+    },
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-bake.js >&2 && sha256sum maps-site/data/filigree-relief.png maps-site/data/filigree-contours.json maps-site/data/filigree-heights.json maps-site/data/filigree-mask.png maps-site/data/filigree-mask-1x.png maps-site/data/filigree-cover.png maps-site/data/filigree-cover-1x.png > /tmp/filigree-acc/U02.sha && node tools/filigree-bake.js >&2 && sha256sum --quiet -c /tmp/filigree-acc/U02.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const fs=require(\"fs\");console.log([\"filigree-mask-1x.png\",\"filigree-cover-1x.png\"].filter(f=>fs.statSync(\"maps-site/data/\"+f).size>512000).join(\",\")||\"none\")'",
+      "expect": "none",
+      "ok": true,
+      "out": "none"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c \"filigree-dem\" tools/filigree-bake.js",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "3"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/filigree-bake.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE '[.]draft\\b|/draft\\b|draft[.](relief|heights|cells)' tools/filigree-bake.js",
+      "expect": "0 (the bake reads nothing of the frozen sheet-one draft, docs/filigree/sheet-spec.json /sheet_one/draft/relief/cells of 2026-12-26, which predates the Sūs Gimīlīn massif: the relief alphas of the massif hexes x 1536-1632 in row y 1632, and of every other hex whose live height differs from that draft, are re-derived from the live heightfield, /relief/source)",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const fs=require(\"fs\"),runs=[];(function w(o){if(o&&typeof o===\"object\"){if(Array.isArray(o.pts))runs.push(o);else for(const k in o)w(o[k])}})(JSON.parse(fs.readFileSync(\"maps-site/data/filigree-contours.json\",\"utf8\")));console.log(JSON.stringify(runs.length>0&&runs.every(r=>typeof r.level===\"number\"&&r.pts.length>1&&r.pts.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&typeof r.g===\"number\"&&isFinite(r.g)&&r.g>0)))'",
+      "expect": "true (every run of line in maps-site/data/filigree-contours.json is an object {level, pts, g}: level its height in m, pts its points [[x, y], ...] in atlas px, g its steepest gradient in m per atlas px, finite and > 0; U07's massif check and the app's thinning test read these fields)",
+      "ok": true,
+      "out": "true"
+    }
+  ],
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/filigree-bake.js",
+      "sha256": "4c063a3a2b6e9a5e264a87b6a40e735d0b816fe68ef454337c2ea133cc9ccc3b"
+    },
+    {
+      "path": "maps-site/data/filigree-relief.png",
+      "sha256": "7de752d83b0bf672037a3f70aa68a9f532b13774c21df38d63489a8fc84a06aa"
+    },
+    {
+      "path": "maps-site/data/filigree-contours.json",
+      "sha256": "2e1e893311c72683f5e6556ea1d09c73cc5c44e8f8458b9ce5b63d52a021bd75"
+    },
+    {
+      "path": "maps-site/data/filigree-heights.json",
+      "sha256": "4023f483256de91fa6b0652e148af3efb67b232e3f079a1c0017f799886950c8"
+    },
+    {
+      "path": "maps-site/data/filigree-mask.png",
+      "sha256": "f67c3a0657742c35702f14dd299a835ebb913284df6f7fc71230240fa09988bf"
+    },
+    {
+      "path": "maps-site/data/filigree-mask-1x.png",
+      "sha256": "7d6180f98d3852dff230166321bac634df0fd602a15073aced4c6a1a710fe7ec"
+    },
+    {
+      "path": "maps-site/data/filigree-cover.png",
+      "sha256": "4fa04c780b5046e4055dac11836817bb342c3b85990df69d1b5b998e1b343de4"
+    },
+    {
+      "path": "maps-site/data/filigree-cover-1x.png",
+      "sha256": "658500d6b8427a92d9260391705a15d961ab3bbeb16843c615ffc71455de7c99"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false,
+  "hand_fixes": [
+    {
+      "date": "2026-12-29",
+      "by": "central session (after run wf_7024aa7f-3e2)",
+      "files": [
+        "tools/filigree-bake.js",
+        "maps-site/data/filigree-contours.json"
+      ],
+      "why": "U07's massif check (acceptance 2) found 4 form-line runs near Sūs Gimīlīn whose smoothed segments crossed into 32 px cells of relief >= 40 m (S-s06-10). U07 may edit only maps-site/index.html, so contours() in tools/filigree-bake.js now cuts a form or mid run at any segment whose midpoint falls in a hex of relief >= 40 m; 570 -> 557 form runs, every other output byte-identical. Re-baked; U02's seven acceptance checks re-run and pass ([true,0,0,3,31,69], same, none, 3, 0, 0, true); U07 acceptance 2 now prints [true,0,true,true,true]."
+    }
+  ],
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ]
+}

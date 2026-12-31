@@ -1,0 +1,45 @@
+{
+  "id": "fix-B12",
+  "title": "The hook sees only names a reader can see: in filSeen, a feature carrying a non-empty name or height text counts (for count() and names() alike) only while at least 80 percent of its drawn text box lies inside the map container's client rect (the share the hand-test questions use, NAME_SHARE 0.8); points, washes, lines and the shield keep today's test. The box is the drawn text's own rect (the text node, not a padded wrapper), read only when the hook is called, never on the zoom. Today names cut by the map edge are reported as seen: on V2 Mārosh Githreg (17 percent inside, under the masthead), Mārosh Morzil (1), Mount Karkōbanat (53, its height 0), Mount Atgithrael (57) and Old Githreg (67) are listed and counted although the reader cannot read them",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 0,
+  "depends_on": [
+    "U00",
+    "U16"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s12-06",
+    "S-s12-08"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2,V4 --modes dense --metrics counts,labels --port 8632 --out /tmp/filigree-acc/fix-B12 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/fix-B12/metrics.json\"),d=v=>m.views[v].dense,t=v=>new Set(d(v).labels.map(l=>l.text));console.log(JSON.stringify([m.infra_error,m.console_errors.length,[\"Mārosh Githreg\",\"Old Githreg\",\"Mount Karkōbanat\",\"Mārosh Morzil\",\"Mount Atgithrael\"].filter(n=>t(\"V2\").has(n)),[\"Mount Azru\",\"Mount Phaendar\",\"Mārosh Pontor\",\"High Ioph\"].every(n=>t(\"V2\").has(n)),t(\"V4\").has(\"Mārosh Pontor\"),d(\"V2\").heights>=6&&d(\"V4\").heights>=6,d(\"V2\").counts.town_shield,d(\"V4\").counts.town_shield]))'",
+      "expect": "[null,0,[],true,true,true,1,1]",
+      "ok": true,
+      "out": "[null,0,[],true,true,true,1,1]"
+    }
+  ],
+  "failed_criterion": "G3.B4",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "750e9db7f18404986b8ce86c91dfaf03ee237699f63e4a3296c662f91b87f940"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

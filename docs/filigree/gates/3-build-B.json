@@ -1,0 +1,333 @@
+{
+  "job": "filigree-3-build",
+  "date": "2026-12-31",
+  "mode": "full",
+  "forced_by": null,
+  "rounds": 0,
+  "criteria": [
+    {
+      "id": "G3.B1",
+      "desc": "every slice-B unit done, its acceptance all ok",
+      "measured": "all done",
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "G3.B2",
+      "desc": "determinism + syntax",
+      "measured": {
+        "unequal": [],
+        "generators_run": 9,
+        "generators_spec": 9,
+        "random_hits": 0,
+        "syntax_ok": true
+      },
+      "threshold": "generators equal, random_hits = 0, syntax_ok",
+      "pass": true
+    },
+    {
+      "id": "G3.B3",
+      "desc": "ink on fixtures F01-F11: cellOK(F, slice_classes.B)",
+      "measured": {
+        "ok": 11,
+        "of": 11,
+        "failing": [],
+        "classes": [
+          "principal_peak",
+          "spot_height",
+          "landform_name",
+          "town_name",
+          "town_shield",
+          "homestead",
+          "road_rust",
+          "reserve_wash"
+        ]
+      },
+      "threshold": "11/11",
+      "pass": true
+    },
+    {
+      "id": "G3.B4",
+      "desc": "hand test (V2-V4: each navigator >= 80%, recall >= 70%, >= 6 heights outside the mask, no leak, blind clean)",
+      "measured": {
+        "questions": {
+          "V2": 10,
+          "V3": 10,
+          "V4": 10
+        },
+        "short_of_8": [],
+        "views": {
+          "V2": {
+            "mask_scale": 1,
+            "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31/V2-dense-day-dpr1.jpg",
+            "heights_outside": 12,
+            "A": {
+              "acc_pct": 100,
+              "recall_pct": 100,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            },
+            "B": {
+              "acc_pct": 100,
+              "recall_pct": 100,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            }
+          },
+          "V3": {
+            "mask_scale": 1,
+            "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31/V3-dense-day-dpr1.jpg",
+            "heights_outside": 11,
+            "A": {
+              "acc_pct": 90,
+              "recall_pct": 100,
+              "wrong": [
+                "V3-T1-1"
+              ],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            },
+            "B": {
+              "acc_pct": 90,
+              "recall_pct": 100,
+              "wrong": [
+                "V3-T1-1"
+              ],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            }
+          },
+          "V4": {
+            "mask_scale": 1,
+            "png": "/tmp/claude-0/s/848456082722/scratchpad/wt-fil3/docs/filigree/shots/hand-2026-12-31/V4-dense-day-dpr1.jpg",
+            "heights_outside": 11,
+            "A": {
+              "acc_pct": 100,
+              "recall_pct": 100,
+              "wrong": [],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            },
+            "B": {
+              "acc_pct": 90,
+              "recall_pct": 100,
+              "wrong": [
+                "V4-T1-1"
+              ],
+              "blind": [],
+              "leak": false,
+              "dead": false
+            }
+          }
+        },
+        "failing": [],
+        "recaptured": [],
+        "leak": []
+      },
+      "threshold": "pass",
+      "pass": true
+    },
+    {
+      "id": "G3.B5",
+      "desc": "spec checks B (one shield, at Aldorūs; names-for-owner.md lists every invented name; gazetteer regenerated with prov)",
+      "measured": {
+        "ok": 5,
+        "of": 5,
+        "failing": []
+      },
+      "threshold": "all ok",
+      "pass": true
+    },
+    {
+      "id": "G3.B6",
+      "desc": "toggle off: zero filigree features and the pre-filigree pane set",
+      "measured": {
+        "nonzero_counts": [],
+        "panes_when_off": [
+          "pCity",
+          "pCityPOI",
+          "pCityWash",
+          "pDistrict",
+          "pFaction",
+          "pJTrail",
+          "pJTrav",
+          "pLane",
+          "pLesser",
+          "pMajor",
+          "pMinor",
+          "pMtn",
+          "pOrigin",
+          "pRealm",
+          "pRouteLine",
+          "pRouteWp",
+          "pSettle",
+          "pTrail",
+          "pWater",
+          "pWay"
+        ],
+        "pre_filigree_panes": [
+          "pCity",
+          "pCityPOI",
+          "pCityWash",
+          "pDistrict",
+          "pFaction",
+          "pJTrail",
+          "pJTrav",
+          "pLane",
+          "pLesser",
+          "pMajor",
+          "pMinor",
+          "pMtn",
+          "pOrigin",
+          "pRealm",
+          "pRouteLine",
+          "pRouteWp",
+          "pSettle",
+          "pTrail",
+          "pWater",
+          "pWay"
+        ]
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.B7",
+      "desc": "smoke + capture: 0 console errors, no infra error",
+      "measured": {
+        "smoke": {
+          "console_errors": [],
+          "infra_error": "",
+          "block_random_hits": 0
+        },
+        "capture": {
+          "console_errors": [],
+          "infra_error": ""
+        }
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.B8",
+      "desc": "pane z-order is a subsequence of the paint order (names above relief, old survey under, notices on top)",
+      "measured": {
+        "panes": [
+          "cover",
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "names_heights"
+        ],
+        "paint_order": [
+          "relief",
+          "contours",
+          "water",
+          "rust_road",
+          "reserves",
+          "homesteads",
+          "city_grain",
+          "fog",
+          "names_heights"
+        ],
+        "violations": []
+      },
+      "threshold": "true",
+      "pass": true
+    },
+    {
+      "id": "G3.B9",
+      "desc": "phone 390x664@3: 0 overlaps, no horizontal scroll, every name >= 12 px, 0 wrong-card taps, 0 filigree requests with the toggle off; viewports recorded",
+      "measured": {
+        "phone": {
+          "overlaps": 0,
+          "hscroll": false,
+          "min_name_px": 12,
+          "min_italic_px": 12,
+          "wrong_taps": 0
+        },
+        "toggle_off_requests": 0,
+        "viewports": {
+          "viewport": {
+            "w": 1280,
+            "h": 800,
+            "dpr": 1
+          },
+          "phone_viewport": {
+            "w": 390,
+            "h": 664,
+            "dpr": 3
+          }
+        },
+        "failing": []
+      },
+      "threshold": "all",
+      "pass": true
+    },
+    {
+      "id": "GH.leak",
+      "desc": "hand-test mask holds (no navigator names the covered town after one re-capture at mask scale 1.5)",
+      "measured": {
+        "leak": [],
+        "recaptured": []
+      },
+      "threshold": "no leak",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/filigree/sheet-spec.json",
+      "sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c"
+    },
+    {
+      "path": "docs/filigree/gates/3-handtest-questions.json",
+      "sha256": "7cfcb2845c83dfb18bd8dd1dbca9fcb262c389596a61fd8dd04097274f5857c4"
+    },
+    {
+      "path": "docs/filigree/shots/gate-B-2026-12-31/metrics.json",
+      "sha256": "9fc1d37e93d1b2e7958ce6fa53bc0f1d16a2850d79de3694c2f7bab165b72104"
+    },
+    {
+      "path": "docs/filigree/shots/gate-B-2026-12-31-phone/metrics.json",
+      "sha256": "138927fdfa94f5dd2db01ee90286d89ef1bca4cd38c84f44922baf228db16379"
+    }
+  ],
+  "rulings_used": {
+    "R1": "default",
+    "R2": "rulings.json",
+    "R3": "default",
+    "R4": "default",
+    "R5": "default",
+    "R6": "default",
+    "R7": "rulings.json",
+    "R8": "default",
+    "R9": "default",
+    "R10": "default",
+    "R11": "default",
+    "R12": "rulings.json",
+    "R13": "default",
+    "R14": "rulings.json",
+    "R15": "default",
+    "R16": "default",
+    "R17": "default",
+    "R18": "rulings.json",
+    "R19": "default",
+    "R20": "default",
+    "R21": "default",
+    "R22": "default"
+  },
+  "gaps": [],
+  "slice": "B",
+  "pass": true
+}

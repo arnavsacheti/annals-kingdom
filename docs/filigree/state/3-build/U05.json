@@ -1,0 +1,107 @@
+{
+  "acceptance": [
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics counts --out /tmp/filigree-acc/U05-off >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U05-off/metrics.json\");const pre=require(\"./docs/filigree/sheet-spec.json\").hook.pre_filigree_panes;const p=m.panes_when_off||[];console.log(JSON.stringify([m.infra_error,p.length===pre.length&&pre.every(x=>p.includes(x)),Object.values(m.filigree_counts_when_off||{}).every(x=>x===0),m.console_errors.length]))'",
+      "expect": "[null,true,true,0]",
+      "kind": "capture",
+      "ok": true,
+      "out": "[null,true,true,0]"
+    },
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense --metrics appear,stack --out /tmp/filigree-acc/U05-ap >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U05-ap/metrics.json\");console.log(JSON.stringify([m.infra_error,m.appear.violations.length,m.appear.below_minzoom_visible.length,m.stack.moveend_keeps_params]))'",
+      "expect": "[null,0,0,true]",
+      "kind": "capture",
+      "ok": true,
+      "out": "[null,0,0,true]"
+    },
+    {
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const p=require(\"./docs/filigree/sheet-spec.json\").palette;console.log(Object.keys(p).filter(k=>p[k]&&p[k].day&&!s.includes(\"--fg-\"+k)).join(\",\")||\"all\")'",
+      "expect": "all",
+      "kind": "node",
+      "ok": true,
+      "out": "all"
+    },
+    {
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");console.log([\"pFilCover\",\"pFilShade\",\"pFilLight\",\"pFilContour\",\"pFilWater\",\"pFilRoad\",\"pFilReserve\",\"pFilHome\",\"pFilCityTone\",\"pFilCityPool\",\"pFilCity\",\"pFilFog\",\"pFilPath\",\"pFilStruct\",\"pFilHalt\",\"pFilMark\",\"pFilName\",\"pFilMuster\",\"pFilShut\",\"pFilElderInk\"].filter(p=>!s.includes(p)).join(\",\")||\"all\")'",
+      "expect": "all",
+      "kind": "node",
+      "ok": true,
+      "out": "all"
+    }
+  ],
+  "covers": [
+    "S-s01-01",
+    "S-s01-02",
+    "S-s01-03",
+    "S-s01-04",
+    "S-s01-05",
+    "S-s01-06",
+    "S-s01-07",
+    "S-s01-08",
+    "S-s01-10",
+    "S-s01-12",
+    "S-s01-14",
+    "S-s01-15",
+    "S-s01-16",
+    "S-s01-18",
+    "S-s02-13",
+    "S-s02-18",
+    "S-s02-19",
+    "S-s02-20",
+    "S-s02-21",
+    "S-s04-03",
+    "S-s05-01",
+    "S-s05-02",
+    "S-s05-03",
+    "S-s05-04",
+    "S-s05-13",
+    "S-s09-01",
+    "S-s09-02",
+    "S-s09-04",
+    "S-s09-05",
+    "S-s09-06",
+    "S-s09-09",
+    "S-s11-01",
+    "S-s11-02",
+    "S-s11-13",
+    "S-s11-14",
+    "S-s11-15"
+  ],
+  "depends_on": [
+    "U00",
+    "U01"
+  ],
+  "effort": "xhigh",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "id": "U05",
+  "kind": "logic",
+  "model": "opus",
+  "paint_order": 0,
+  "requires": [],
+  "slice": "A",
+  "title": "Sheet engine: four zoom-band sheets inside the DEM window, filigree pane table and lifetime, settled-zoom presence with the appear ease, palette tokens and per-theme wash colouring of baked masks",
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "fed368122d806bb97d9dedd0ca58a0765edff6d8d413572e7d406b3c4e5996b4"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ]
+}

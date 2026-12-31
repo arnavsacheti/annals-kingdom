@@ -1,0 +1,65 @@
+{
+  "id": "U08",
+  "title": "Water: flat sea wash, pooled coast edge from the shore mask (no stroke), traced rivers as solid lines from the country sheet and forks from the valley sheet",
+  "slice": "A",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 3,
+  "depends_on": [
+    "U07",
+    "U03",
+    "U04"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s01-13",
+    "S-s05-06",
+    "S-s06-17",
+    "S-s06-19",
+    "S-s10-06",
+    "S-s11-04",
+    "S-s11-05"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V4 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U08 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U08/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"coast_edge\")>0,n(\"V1\",\"river_line\")>0,n(\"V2\",\"river_line\")>0,n(\"V2\",\"river_fork\"),f(\"F06\",\"coast_edge\")>0,f(\"F07\",\"coast_edge\")>0,f(\"F09\",\"river_line\")>0,f(\"F02\",\"coast_edge\"),m.console_errors.length]))'",
+      "expect": "[null,true,true,true,0,true,true,true,0,0]",
+      "ok": true,
+      "out": "[null,true,true,true,0,true,true,true,0,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V4 --modes dense --metrics edges --out /tmp/filigree-acc/U08-edge >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U08-edge/metrics.json\");const e=m.edges.V4;const d=e.interior_mean-e.band_mean;console.log(JSON.stringify([m.infra_error,d>=4&&d<=10]))'",
+      "expect": "[null,true]",
+      "ok": true,
+      "out": "[null,true] (edges V4: band_mean 51.86, interior_mean 57.35, diff 5.49, within 4..10)"
+    }
+  ],
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "42694f045c3c65af902067fbfab316b254b07df99ec7eaa89b1a7d5def494541"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 1,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ]
+}

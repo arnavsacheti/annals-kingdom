@@ -1,0 +1,98 @@
+{
+  "id": "U00",
+  "title": "FILIGREE block, ATLAS.filigree hook, default-off toggle row, filigree hash key and a moveend writer that keeps trailing params",
+  "slice": "A",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 0,
+  "depends_on": [],
+  "requires": [],
+  "covers": [
+    "S-s12-06",
+    "S-s12-07",
+    "S-s04-16",
+    "S-s04-17",
+    "S-s04-18",
+    "S-s04-22",
+    "S-s09-09",
+    "S-s12-02",
+    "S-s04-15"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "grep",
+      "cmd": "grep -c '/\\* FILIGREE \\*/' maps-site/index.html",
+      "expect": "1",
+      "ok": true,
+      "out": "1"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c '/\\* /FILIGREE \\*/' maps-site/index.html",
+      "expect": "1",
+      "ok": true,
+      "out": "1"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const a=s.indexOf(\"/* FILIGREE */\"),b=s.indexOf(\"/* /FILIGREE */\");const k=s.slice(a,b);const ids=[\"principal_peak\",\"spot_height\",\"landform_name\",\"contour_hair\",\"relief_shade\",\"coast_edge\",\"river_line\",\"river_fork\",\"road_rust\",\"blazed_path\",\"caravan_halt\",\"town_name\",\"town_shield\",\"homestead\",\"structure\",\"cover_wash\",\"reserve_wash\",\"old_survey\",\"muster_day\",\"shut_way\",\"city_tone\",\"built_grain\",\"park_void\",\"arterial\",\"fog_wash\",\"block_label\",\"rest_pin\"];console.log(JSON.stringify([a>0,b>a,/filigree\\s*[=:]/.test(k),[\"count\",\"names\",\"sparse\",\"classes\",\"version\"].every(w=>k.includes(w)),ids.filter(i=>!k.includes(i)).length]))'",
+      "expect": "[true,true,true,true,0]",
+      "ok": true,
+      "out": "[true,true,true,true,0]"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c '❦ The table map' maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "2"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c 'FIL_DEFAULT' maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "2"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const s=require(\"fs\").readFileSync(\"maps-site/index.html\",\"utf8\");const a=s.indexOf(\"/* FILIGREE */\"),b=s.indexOf(\"/* /FILIGREE */\");console.log((s.slice(a,b).match(/Math[.]random|Date[.]now|new Date[(][)]/g)||[]).length)'",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+      "expect": "/^OK [0-9]+$/",
+      "ok": true,
+      "out": "OK 1"
+    }
+  ],
+  "date": "2026-12-29",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "cc2617cfed225397cd24f861d0491fa8ce97759edc1e9d817270c9c94eb2a5a0"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false,
+  "spec_restamps": [
+    {
+      "date": "2026-12-29",
+      "from": "98b4a8118875892cf57ebd43890b6dd3cc44871ef8e9a7161c1430ef86c013b8",
+      "to": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+      "why": "phone-parity amendment of /checks/*/phone_parity and /fixtures/capture_phone_counts only (gates/2-plan.json restamps); this unit's files, acceptance and covers are unchanged"
+    }
+  ]
+}

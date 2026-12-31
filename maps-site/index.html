@@ -844,7 +844,9 @@
       linear-gradient(currentColor,currentColor) 0 5px/100% 2px no-repeat,
       linear-gradient(currentColor,currentColor) 0 10px/100% 2px no-repeat;}
   #panel .sheet-handle::before{width:40px;height:5px;margin:-2.5px 0 0 -20px;border-radius:3px;background:var(--line2);}
-  @media (max-width:640px), (pointer:coarse) and (max-height:500px){
+  /* the drawer is in force on every coarse pointer too (filigree R18, S-s04-17: the TD query); the card's
+     sheet below stays under the phone query */
+  @media (max-width:640px), (pointer:coarse){
     header{flex-wrap:nowrap;gap:8px;height:calc(50px + env(safe-area-inset-top));overflow:hidden;
       padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));}
     header h1{flex:1 1 auto;min-width:0;font-size:16px;line-height:21px;white-space:nowrap;overflow:hidden;
@@ -863,7 +865,7 @@
     #tbar .leaflet-control-zoom a+a{border-left:1px solid var(--line2);}
     #tbar .leaflet-control-layers-toggle{display:block;flex:0 0 auto;width:44px;height:44px;border:1px solid var(--line2);
       border-radius:6px;background:var(--panel) url(vendor/leaflet@1.9.4/dist/images/layers-2x.png) no-repeat 50% 50%/26px 26px;}
-    .sheet-handle{display:block;flex:0 0 auto;}
+    #tbar>.sheet-handle{display:block;flex:0 0 auto;}
     #tbar>.sheet-handle{width:48px;height:48px;border:1px solid var(--line2);border-radius:8px;background:var(--parch2);}
     #tdrawer{display:none;overflow:hidden auto;overscroll-behavior:contain;
       padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
@@ -895,7 +897,10 @@
     #tdrawer .td-row[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:#f5ecd6;}
     #app:has(#map.chart-mode) :is(#tdrawer .era-ctrl,#tdrawer .jrn-ctrl,#tdrawer .leaflet-control-layers,#tdrawer .dock,
       #tbar .leaflet-control-layers-toggle){display:none!important;}
+  }
+  @media (max-width:640px), (pointer:coarse) and (max-height:500px){
     /* the card is the sheet while it is open: peek shows its kind, name and first action in the thumb's reach */
+    #panel>.sheet-handle{display:block;flex:0 0 auto;}
     #panel{position:fixed;z-index:1100;max-width:none;}
     #panel>.sheet-handle{align-self:center;width:96px;height:48px;border:0;background:none;}
     #panel .sheet-handle::before{top:12px;}
@@ -919,12 +924,15 @@
     #panel[data-sheet-stop=peek] .co-line.peek-act .co-link{font-size:15px;margin-right:24px;}
     .panel-open .leaflet-top.leaflet-left,.panel-open .leaflet-bottom.leaflet-left{margin-left:0;}
   }
-  @media (max-width:640px){
+  /* the thumb bar and its sheet: an upright phone, and a coarse tablet taller than a turned phone */
+  @media (max-width:640px), (pointer:coarse) and (min-width:641px) and (min-height:501px){
     #tbar{height:calc(60px + env(safe-area-inset-bottom));border-top:2px solid var(--line2);box-shadow:0 -2px 8px rgba(44,36,24,.2);
       padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));}
     #tdrawer{position:absolute;left:0;right:0;bottom:100%;border-top:2px solid var(--line2);border-radius:14px 14px 0 0;}
     #tdrawer[data-sheet-stop=half]{height:min(46vh,100vh - 110px);height:min(46dvh,100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
     #tdrawer[data-sheet-stop=full]{height:calc(100vh - 110px);height:calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));}
+  }
+  @media (max-width:640px){
     #panel[data-sheet-stop=peek]{height:auto;max-height:calc(140px + env(safe-area-inset-bottom));}
     #panel[data-sheet-stop=full]{height:calc(100% - 50px - env(safe-area-inset-top));}
     #stage.panel-open #jbar{bottom:calc(var(--card-rise,0px) + 10px);}
@@ -957,6 +965,31 @@
     .sug{box-sizing:border-box;min-height:44px;padding-top:12px;padding-bottom:12px;}
     #suggest,#tbar #suggest{max-height:min(280px,var(--sug-room,50vh));}
   }
+  /* ---- the table map (filigree): its ink tokens, day on :root and night under the night theme (S-s05-01);
+     bone_paper only records the print's land for contrast sums and is never painted (S-s05-02) ---- */
+  :root{--fg-bone_paper:#c2ad7b;--fg-label_ink:#2c2418;--fg-road_casing:#efe6cf;--fg-mark_ink:#3d2f1c;
+    --fg-rust_road:#7e2f1c;--fg-ocher_arterial:#a46a14;--fg-rose_brown_block:#95594f;--fg-contour_hair:#7a6248;
+    --fg-wet_blue_water:#2f5668;--fg-path_brown:#5c4024;--fg-notice_red:#8e1f14;}
+  body[data-theme="night"]{--fg-bone_paper:#404b67;--fg-label_ink:#e8ecf3;--fg-road_casing:#0b1424;--fg-mark_ink:#eadfbf;
+    --fg-rust_road:#f0a27c;--fg-ocher_arterial:#a46a14;--fg-rose_brown_block:#95594f;--fg-contour_hair:#b9a98c;
+    --fg-wet_blue_water:#9fcfe0;--fg-path_brown:#d9bd90;--fg-notice_red:#ffb09a;}
+  /* a threshold group sits inside its pane as Leaflet's own children of a pane do */
+  .fil-g,.fil-g>svg,.fil-g>canvas{position:absolute;left:0;top:0;}
+  .fil-g>svg path{pointer-events:none;}
+  .fil-g>svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto;}
+  /* names and marks are page elements pinned to their points, never sized by the zoom; no halo (S-s05-12) */
+  .fil-lb,.fil-mk{position:absolute;left:0;top:0;pointer-events:none;}
+  .fil-lb{white-space:nowrap;color:var(--fg-label_ink);}
+  .fil-mk{background:var(--fg-mark_ink);}
+  .fil-mk.dot{width:3px;height:3px;border-radius:50%;}
+  .fil-mk.tri{width:9px;height:9px;clip-path:polygon(50% 0,100% 100%,0 100%);}
+  .fil-mk.shield{width:12px;height:14px;background:none;}
+  .fil-mk.shield svg{display:block;overflow:visible;fill:var(--fg-road_casing);stroke:var(--fg-mark_ink);stroke-width:1;}
+  .fil-key{font:13px/1.3 'EB Garamond','EB Garamond fb',serif;color:var(--ink);padding:2px 0 4px 22px;}
+  .fil-key b{font-weight:400;font-variant-numeric:lining-nums;}
+  .fil-key i{color:var(--muted);}
+  .chart-mode [class*="leaflet-pFil"]{display:none!important;}
+  #map.fil-win .uncharted-grain,#map.fil-win .uncharted-mark{display:none!important;}
 </style>
 </head>
 <body>
@@ -1152,11 +1185,14 @@ function swOn(){
   // it. Each node remembers its home and goes back when the query stops matching. The bar is
   // laid out before the map is made, so the fit zoom reads the chart's own height.
   var PHONE=window.matchMedia?matchMedia('(max-width:640px), (pointer:coarse) and (max-height:500px)'):{matches:false},
-      SIDE=window.matchMedia?matchMedia('(min-width:641px) and (pointer:coarse) and (max-height:500px)'):{matches:false};
+      SIDE=window.matchMedia?matchMedia('(min-width:641px) and (pointer:coarse) and (max-height:500px)'):{matches:false},
+      // the drawer itself is in force wherever PHONE is, and on every coarse pointer (filigree R18, S-s04-17);
+      // the card's sheet stays under PHONE
+      TD=window.matchMedia?matchMedia('(max-width:640px), (pointer:coarse)'):{matches:false};
   var tbar=document.getElementById('tbar'), tdrawer=document.getElementById('tdrawer'),
       tdHandle=document.getElementById('tdHandle'), TDMOVE=[];
   function tdPlace(x){
-    var on=PHONE.matches, n=x.node;
+    var on=TD.matches, n=x.node;
     if(on&&n.parentNode!==x.to){x.home=n.parentNode;x.next=n.nextSibling;x.first=!n.previousSibling;
       x.to.insertBefore(n,x.before||null);}
     else if(!on&&x.home&&n.parentNode===x.to)
@@ -1483,7 +1519,8 @@ function swOn(){
     if(act)(act.parentNode===panelBody?act:act.parentNode).classList.add('peek-act');   // what a phone's peek keeps
     panel.classList.add('open'); stage.classList.add('panel-open');
     panel.setAttribute('aria-hidden','false');
-    if(PHONE.matches){if(!was)cardStop('peek');drawerStop('peek');}   // a card opens at peek, the table sheet goes down
+    if(PHONE.matches&&!was)cardStop('peek');   // a card opens at peek, the table sheet goes down
+    if(TD.matches)drawerStop('peek');
     jbarRide();
   }
   // ---- standard sheets (phones): peek, half, full; no scrim, so the chart pans at peek. The open
@@ -1497,7 +1534,7 @@ function swOn(){
     tdrawer.setAttribute('data-sheet-stop',k); tdHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
     if(k!=='peek'&&(!was||was==='peek'))tdrawer.scrollTop=0;
     if(k==='peek'&&lcOpen){lcOpen=false;if(layersCtrl)layersCtrl.collapse();}
-    if(k!=='peek'&&PHONE.matches)tdRows();
+    if(k!=='peek'&&TD.matches)tdRows();
   }
   function cardStop(k){
     panel.setAttribute('data-sheet-stop',k); panelHandle.setAttribute('aria-expanded',k==='peek'?'false':'true');
@@ -1536,17 +1573,17 @@ function swOn(){
   }
   if(PHONE.matches)tdMode(true);
   function tdAll(){   // back home in reverse, so nodes that left one parent together keep their order
-    var on=PHONE.matches;(on?TDMOVE:TDMOVE.slice().reverse()).forEach(tdPlace);tdMode(on);}
-  if(PHONE.addEventListener)PHONE.addEventListener('change',tdAll);else if(PHONE.addListener)PHONE.addListener(tdAll);
-  document.getElementById('search').addEventListener('focus',function(){if(PHONE.matches)drawerStop('peek');});
-  map.on('click',function(){if(PHONE.matches)drawerStop('peek');});
+    var on=TD.matches;(on?TDMOVE:TDMOVE.slice().reverse()).forEach(tdPlace);tdMode(PHONE.matches);}
+  [PHONE,TD].forEach(function(q){if(q.addEventListener)q.addEventListener('change',tdAll);else if(q.addListener)q.addListener(tdAll);});
+  document.getElementById('search').addEventListener('focus',function(){if(TD.matches)drawerStop('peek');});
+  map.on('click',function(){if(TD.matches)drawerStop('peek');});
   function tdControls(){   // after the era, layers, journey and Company controls exist
     var tools=document.getElementById('tdTools');
     tdAdd(document.querySelector('#map .era-ctrl'),tools);
     tdAdd(document.querySelector('#map .jrn-ctrl'),tools);
     tdAdd(document.querySelector('#map .dock'),tools);
     var jc=document.querySelector('.jrn-ctrl');
-    if(jc)jc.addEventListener('click',function(){if(PHONE.matches)drawerStop('peek');});
+    if(jc)jc.addEventListener('click',function(){if(TD.matches)drawerStop('peek');});
     if(!layersCtrl)return;
     var lc=layersCtrl.getContainer(), lk=layersCtrl._layersLink,
         hov={mouseenter:layersCtrl._expandSafely,mouseleave:layersCtrl.collapse};
@@ -1556,7 +1593,7 @@ function swOn(){
       if(on)lk.setAttribute('aria-label','Layers of the chart');else lk.removeAttribute('aria-label');});
     // the layers mark opens the sheet on the list; folding the list lets the sheet down again
     new MutationObserver(function(){
-      if(!PHONE.matches)return;
+      if(!TD.matches)return;
       var open=lc.classList.contains('leaflet-control-layers-expanded');
       if(open&&!lcOpen){lcOpen=true;
         drawerStop(SIDE.matches?'half':'full');tdrawer.scrollTop=tdLayers.offsetTop-8;}
@@ -1689,9 +1726,1259 @@ function swOn(){
     jbarRide();
     stopJourney();
     if(CHART.on)setHash('#chart='+encodeURIComponent(CHART.name));
-    else history.replaceState(null,'',location.pathname+location.search);
+    else filWrite('');
   }
-  function setHash(h){history.replaceState(null,'',location.pathname+location.search+h);}
+  function setHash(h){history.replaceState(null,'',location.pathname+location.search+filHash(h));}
+
+  /* FILIGREE */
+  // The table map (docs/filigree, 2026-12-29): one switch, off by default, with its own hash key.
+  // While it is off nothing of it exists: no pane, no fil- element, no request, no zoom work; the
+  // row "❦ The table map" is its only trace. Every drawn feature is entered in FIL.feats with its
+  // class and pane, so ATLAS.filigree counts only what a reader can see (pane opacity > 0.5, in view).
+  var FIL_DEFAULT={fine:false,coarse:false};   // the owner flips these after Job 4: fine first; coarse only after the 390x664@3 phone checks
+  var FIL_CLASSES=['relief_shade','contour_hair','coast_edge','river_line','river_fork','cover_wash',
+    'principal_peak','spot_height','landform_name','town_name','town_shield','homestead','road_rust','reserve_wash',
+    'city_tone','built_grain','park_void','arterial','fog_wash','block_label','rest_pin',
+    'old_survey','structure','caravan_halt','blazed_path','muster_day','shut_way'];
+  var FIL_ENTITY=/^(journey|chart|poi|company|faction|place)$/,
+      FIL_STATE=['filigree','sheet','at','era','layers','compare','notices'];   // the composer's key order
+  var FIL={on:false,
+    def:!!FIL_DEFAULT[window.matchMedia&&matchMedia('(pointer:coarse)').matches?'coarse':'fine'],   // read once per load
+    feats:[],     // {cls,pane,x0,y0,x1,y1 | x,y, text?, rank?, vis?()} in atlas px
+    subs:[],      // fn(on): every switch, on and off; the first on is where lazy data starts
+    kids:[],      // fn(box): builds child rows into the box while the switch is on
+    writers:{},   // key -> fn() giving the canonical value (null: not written) while the switch is on
+    row:null, box:null, kidBox:null};
+  // a hash as parts: '#a=1&b' -> [{k:'a',v:'1',raw:'a=1'},{k:'b',v:null,raw:'b'}]; a part splits at its first '='
+  function filParts(h){
+    h=String(h==null?location.hash:h).replace(/^#/,'');
+    return h.split('&').filter(function(s){return s!=='';}).map(function(s){var i=s.indexOf('=');
+      return {k:i<0?s:s.slice(0,i),v:i<0?null:s.slice(i+1),raw:s};});
+  }
+  function filEntity(h){return filParts(h).some(function(x){return FIL_ENTITY.test(x.k);});}
+  // the tail every write keeps: filigree when it differs from the device default; then, while on, the
+  // state keys in canonical order and the unknown keys after them; while off, the dormant and unknown
+  // keys exactly as the hash held them. Entity keys and view belong to the head and are never tail.
+  function filTail(){
+    var rest=filParts().filter(function(x){return x.k!=='view'&&x.k!=='filigree'&&!FIL_ENTITY.test(x.k);}), out=[];
+    if(FIL.on!==FIL.def)out.push('filigree='+(FIL.on?'1':'0'));
+    if(!FIL.on){rest.forEach(function(x){out.push(x.raw);});return out.join('&');}
+    FIL_STATE.slice(1).forEach(function(k){
+      var w=FIL.writers[k], held=rest.filter(function(x){return x.k===k;})[0], v;
+      if(w){v=w();if(v!=null&&v!=='')out.push(k+'='+v);}
+      else if(held)out.push(held.raw);
+    });
+    rest.forEach(function(x){if(FIL_STATE.indexOf(x.k)<0)out.push(x.raw);});
+    return out.join('&');
+  }
+  function filHash(h){var t=filTail();h=h||'';return h?h+(t?'&'+t:''):(t?'#'+t:'');}
+  function filWrite(h){history.replaceState(null,'',location.pathname+location.search+filHash(h));}
+  function filHead(){
+    var p=filParts().filter(function(x){return x.k==='view'||FIL_ENTITY.test(x.k);});
+    return p.length?'#'+p.map(function(x){return x.raw;}).join('&'):'';
+  }
+  function filSet(on,write){
+    on=!!on;
+    if(on!==FIL.on){
+      FIL.on=on;
+      if(FIL.box)FIL.box.checked=on;
+      filKids(on);
+      FIL.subs.forEach(function(f){f(on);});
+    }
+    if(write)filWrite(filHead());
+  }
+  // handleHash's state pass: the filigree key, read anchored as a whole part and applied as a diff
+  function filState(){
+    var x=filParts().filter(function(p){return p.k==='filigree';})[0];
+    filSet(x&&x.v==='1'?true:x&&x.v==='0'?false:FIL.def,false);
+  }
+  function filKids(on){
+    if(!FIL.row)return;
+    if(on&&!FIL.kidBox){FIL.kidBox=L.DomUtil.create('div','fil-rows',FIL.row);
+      FIL.kids.forEach(function(f){f(FIL.kidBox);});}
+    else if(!on&&FIL.kidBox){L.DomUtil.remove(FIL.kidBox);FIL.kidBox=null;}
+  }
+  // the row, after the shipped rows of the layers list (so in #tdLayers wherever the drawer holds the list)
+  function filRow(){
+    if(FIL.row||!layersCtrl)return;
+    var list=layersCtrl.getContainer().querySelector('.leaflet-control-layers-list');
+    if(!list)return;
+    var ov=list.querySelector('.leaflet-control-layers-overlays'), at=ov?ov.nextSibling:null,
+        sep=L.DomUtil.create('div','leaflet-control-layers-separator'), row=L.DomUtil.create('div','tablemap-row'),
+        lab=L.DomUtil.create('label','',row), sp=L.DomUtil.create('span','',lab),
+        box=L.DomUtil.create('input','leaflet-control-layers-selector',sp), nm=L.DomUtil.create('span','',sp);
+    box.type='checkbox'; box.checked=FIL.on; nm.textContent=' ❦ The table map';
+    box.addEventListener('change',function(){filSet(box.checked,true);});
+    list.insertBefore(sep,at); list.insertBefore(row,at);
+    FIL.row=row; FIL.box=box;
+    if(FIL.on)filKids(true);
+  }
+  // features: enter, drop, and what a reader sees of them
+  function filFeat(f){
+    if(f.x0==null){f.x0=f.x1=f.x;f.y0=f.y1=f.y;}
+    if(f.x==null){f.x=(f.x0+f.x1)/2;f.y=(f.y0+f.y1)/2;}
+    FIL.feats.push(f);return f;
+  }
+  function filDrop(test){
+    FIL.feats=FIL.feats.filter(function(f){return typeof test==='string'?f.cls!==test:!test(f);});
+  }
+  function filOpacity(name){
+    var el=map.getPane(name), top=map.getContainer(), o=1;
+    if(!el||!top.contains(el))return 0;
+    for(;el&&el!==top;el=el.parentNode){var cs=getComputedStyle(el);
+      if(cs.display==='none'||cs.visibility==='hidden')return 0;o*=+cs.opacity;}
+    return o;
+  }
+  function filInView(){
+    var b=map.getBounds(), a=map.project(b.getNorthWest(),NZ), c=map.project(b.getSouthEast(),NZ);
+    return [a.x,a.y,c.x,c.y];
+  }
+  // a lettered feature is seen only while NAME_SHARE of its drawn text (the text node's own box, read here at call
+  // time, never on the zoom) lies inside the map container's client rect; marks, washes, lines and the shield are not
+  var FIL_NAME_SHARE=0.8;
+  function filTextShare(el,r){
+    var t=el&&el.firstChild;
+    if(!t||!el.isConnected)return 0;
+    var g=document.createRange();g.selectNodeContents(t);
+    var q=g.getBoundingClientRect(), a=q.width*q.height,
+        w=Math.min(q.right,r.right)-Math.max(q.left,r.left), h=Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top);
+    return a>0&&w>0&&h>0?w*h/a:0;
+  }
+  function filSeen(bbox){
+    if(!FIL.on)return [];
+    var v=filInView(), b=bbox&&bbox.length===4?bbox:v, op={}, cr=null;
+    function meet(f,r){return f.x0<=r[2]&&f.x1>=r[0]&&f.y0<=r[3]&&f.y1>=r[1];}
+    return FIL.feats.filter(function(f){
+      if(FIL_CLASSES.indexOf(f.cls)<0||!meet(f,v)||!meet(f,b))return false;
+      if(!(f.pane in op))op[f.pane]=filOpacity(f.pane);
+      if(!(op[f.pane]>0.5&&(!f.vis||!!f.vis())))return false;
+      if(!f.text||!f.txt)return true;
+      cr=cr||map.getContainer().getBoundingClientRect();
+      return filTextShare(f.txt(),cr)>=FIL_NAME_SHARE;
+    });
+  }
+  // the one window the tests look through (sheet-spec /hook)
+  FIL.hook={get on(){return FIL.on;}, classes:FIL_CLASSES.slice(), version:'filigree/1 U00 2026-12-29',
+    count:function(bbox){var n={};FIL_CLASSES.forEach(function(c){n[c]=0;});
+      filSeen(bbox).forEach(function(f){n[f.cls]++;});return n;},
+    names:function(bbox){return filSeen(bbox).filter(function(f){return f.text!=null;}).map(function(f){
+      return {text:f.text,class:f.cls,rank:f.rank==null?null:f.rank,x:f.x,y:f.y};});},
+    // sparse(true) is the switch off, sparse(false) the switch on; either way it answers whether the view is sparse
+    sparse:function(b){if(typeof b==='boolean')filSet(!b,true);return !FIL.on;}};
+
+  // ---- the sheet engine (U05, 2026-12-29): four sheets, the pane table, presence on the settled zoom, the appear ease,
+  // the ink tokens and the washes coloured in the page from baked weight masks ----
+  // A sheet is a zoom band over one ground, and exists only inside the DEM window. Every edge is an absolute zoom:
+  // none comes from fitZoom, TIER_CEIL, relZoom, a tier class, the pointer or the window size (S-s01-01).
+  var Z_FIL_VALLEY=6, FIL_WIN=[1060,1240,1860,2040], FIL_EDGE=0.01;   // an edge is reached from 0.01 below, as tierFor reads it
+  var FIL_SHEETS={
+    country:{z:0,q:'where is the coast, the river, the one town?',
+      no:'spot_height landform_name contour_hair river_fork blazed_path caravan_halt town_name homestead structure cover_wash reserve_wash city_tone built_grain park_void arterial fog_wash block_label rest_pin shut_way'},
+    region:{z:Z_TIER_C,q:'which valley do we commit to?',
+      no:'contour_hair river_fork blazed_path homestead structure cover_wash city_tone built_grain park_void arterial fog_wash block_label rest_pin'},
+    valley:{z:Z_FIL_VALLEY,q:'what is around us?',no:'built_grain park_void arterial block_label rest_pin'},
+    city:{z:Z_TIER_D,q:'where are the park, the arterial and the fog?',
+      no:'blazed_path caravan_halt town_shield homestead structure cover_wash reserve_wash block_label rest_pin'}};
+  // rank thresholds (S-s02-01) and the rank each class first takes
+  var FIL_RANK_Z=[null,0,Z_TIER_B,Z_TIER_C,Z_TIER_C+0.5,Z_FIL_VALLEY,Z_FIL_VALLEY+0.5,Z_TIER_D,Z_TIER_D+1,Infinity],
+      FIL_RANK={principal_peak:1,relief_shade:1,coast_edge:1,river_line:1,road_rust:1,town_shield:1,old_survey:2,
+        muster_day:2,shut_way:3,landform_name:3,spot_height:3,town_name:3,caravan_halt:4,reserve_wash:4,contour_hair:5,
+        river_fork:5,blazed_path:5,cover_wash:5,homestead:5,city_tone:5,fog_wash:5,structure:6,built_grain:7,park_void:7,
+        arterial:7,block_label:9,rest_pin:9};
+  // the pane table (S-s04-03, S-s11-13): panes under 470 are paint and take no pointer; pFilCity* lie on the city chart,
+  // which night does not invert, so their ink keeps its day value (S-s05-04)
+  var FIL_PANES={pFilElderInk:401,pFilCover:402,pFilShade:403,pFilLight:404,pFilContour:405,pFilWater:406,pFilRoad:407,
+        pFilReserve:408,pFilHome:409,pFilCityTone:448,pFilCityPool:451,pFilCity:452,pFilFog:460,pFilPath:470,
+        pFilStruct:472,pFilHalt:474,pFilMark:475,pFilName:476,pFilMuster:648,pFilShut:649},
+      FIL_DAYPANE=/^pFilCity/,
+      FIL_TOK=['bone_paper','label_ink','road_casing','mark_ink','rust_road','ocher_arterial','rose_brown_block',
+        'contour_hair','wet_blue_water','path_brown','notice_red'];
+  // /paint: the grounds sampled on sheet one; each wash's sheet-one reference fill and the ground its step is taken
+  // from; the alphas (flat, edge) the wash units lay. Washes never take a palette token (S-s05-03).
+  var FIL_GROUND={land:'#c2ad7b',sea:'#afa77e',chart_wood:'#667755',chart_lawn:'#c3cb98',chart_sea:'#779988',plan_sea:'#7fa3a0'},
+      FIL_WASH={water:['#a3aa8b','sea'],water_pool:['#90916c','sea'],reserve:['#b1ab72','land'],reserve_pool:['#a39762','land'],
+        park:['#667755','chart_wood'],park_pool:['#4e603d','chart_wood'],lawn_pool:['#a7b37f','chart_lawn'],
+        chart_shore_pool:['#5e8072','chart_sea'],plan_shore_pool:['#668a89','plan_sea'],cover_wood:['#a7a06b','land'],
+        cover_tilth:['#cdb97a','land'],cover_meadow:['#bab071','land'],cover_marsh:['#a7a377','land'],
+        cover_sand:['#d7c089','land'],cover_rock:['#afa47f','land'],city_tone:['#c5b180','land'],fog:['#d8c698','land'],
+        relief_shadow:['#a8966c','land'],relief_light:['#dac38a','land']},
+      FIL_ALPHA={water:[0.45,0.75],reserve:[0.55,0.8],park:[0,0.8],chart_shore:[0,0.8],cover:0.5,relief_shadow:0.6,relief_light:0.5};
+  var FILG=[], FIL_RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},
+      FIL_GND={}, FIL_STEP={};
+  FIL.lock=null; FIL.sh={}; FIL.z=null; FIL.night=null; FIL.themes=[]; FIL.washes=[]; FIL.q=[]; FIL.gtry={};
+  function filIn(x,y,b){return x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3];}
+  function filMeet(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
+  function filMargin(v){var dx=(v[2]-v[0])/4,dy=(v[3]-v[1])/4;return [v[0]-dx,v[1]-dy,v[2]+dx,v[3]+dy];}
+  // a painted city: an anchor whose detail chart is a CITY CHART, with its canon plate registered; a seeded plan never is one
+  function filCities(){
+    var out=[];
+    for(var k in CITY_ANCHORS){
+      var d=DETAIL[detailKey(k)], reg=CITYREG[k], a=placedAnchor(k);
+      if(!d||d.label!=='CITY CHART'||!reg||reg.prov!=='canon'||!a||!filIn(a.atlasX,a.atlasY,FIL_WIN))continue;
+      var b=cityBox(a,reg.w,reg.h);
+      out.push({key:k,box:[b.x0,b.y0,b.x1,b.y1],maxZ:cityMaxZ(a,reg.w,reg.h)});
+    }
+    return out;
+  }
+  function filBand(z){return z>=Z_FIL_VALLEY-FIL_EDGE?'valley':z>=Z_TIER_C-FIL_EDGE?'region':'country';}
+  // the sheet at one ground point (S-s01-02); null outside the window (S-s01-16). A held sheet (FIL.lock) rules every
+  // point, except that a held city sheet keeps city rules to the footprint and valley rules around it.
+  function filSheetAt(x,y,z){
+    if(!filIn(x,y,FIL_WIN))return null;
+    var lk=FIL.lock;
+    if(lk&&lk!=='city')return lk;
+    if((lk||z>=Z_TIER_D-FIL_EDGE)&&filCities().some(function(c){return filIn(x,y,c.box);}))return 'city';
+    return lk?'valley':filBand(z);
+  }
+  // the sheets in force over an atlas box: the city sheet where it meets a painted footprint, the band's sheet elsewhere
+  function filSheetsIn(b,z){
+    var s={}, lk=FIL.lock;
+    if(!filMeet(b,FIL_WIN))return s;
+    if(lk&&lk!=='city'){s[lk]=1;return s;}
+    var w=[Math.max(b[0],FIL_WIN[0]),Math.max(b[1],FIL_WIN[1]),Math.min(b[2],FIL_WIN[2]),Math.min(b[3],FIL_WIN[3])],
+        cs=(lk||z>=Z_TIER_D-FIL_EDGE)?filCities().filter(function(c){return filMeet(w,c.box);}):[];
+    if(cs.length)s.city=1;
+    if(!cs.some(function(c){return w[0]>=c.box[0]&&w[1]>=c.box[1]&&w[2]<=c.box[2]&&w[3]<=c.box[3];}))s[lk?'valley':filBand(z)]=1;
+    return s;
+  }
+  // ink drawn over a drawn city chart keeps its day value at night: inside the footprint once the chart shows (S-s05-04)
+  function filDayAt(x,y,z){
+    var k=CITYVIEW.name, reg=k&&CITYREG[k], a=k&&placedAnchor(k);
+    if(!CITYVIEW.overlay||!reg||!a||overlayOpacity(z)<=0)return false;
+    var b=cityBox(a,reg.w,reg.h);
+    return x>=b.x0&&x<=b.x1&&y>=b.y0&&y<=b.y1;
+  }
+  function filTok(t,day){return getComputedStyle(day?document.documentElement:document.body).getPropertyValue('--fg-'+t).trim();}
+  function filDay(el){FIL_TOK.forEach(function(t){el.style.setProperty('--fg-'+t,filTok(t,true));});}
+  function filNightNow(){return document.body.getAttribute('data-theme')==='night';}
+
+  // A group is one threshold of one layer in one pane: what arrives, eases and leaves as one (S-s09-05).
+  // o = {cls, pane, rank | z, sheets, name, on(), box, ord, build(g)}: the class's forbidding sheets are struck from
+  // its sheets; build runs at the first arrival, so nothing is made or fetched before the group is wanted.
+  function filGroup(o){
+    var n=FILG.length, g={cls:o.cls,pane:o.pane,name:!!o.name,on:o.on||null,box:o.box||FIL_WIN,build:o.build||null,
+      ord:o.ord!=null?o.ord:n, z:o.z!=null?o.z:FIL_RANK_Z[o.rank||FIL_RANK[o.cls]],
+      sheets:(o.sheets||['country','region','valley','city']).filter(function(s){
+        return FIL_SHEETS[s].no.split(' ').indexOf(o.cls)<0;}),
+      key:o.pane+'/'+n, el:null, at:false, shown:false, layers:[], items:[], cv:null};
+    g.add=function(l){filPaneOf(l,g.key);g.layers.push(l);if(g.at)map.addLayer(l);return l;};
+    // an item is in the page only while it meets the view and a quarter screen round it (S-s09-04)
+    g.item=function(it){if(it.x0==null){it.x0=it.x1=it.x;it.y0=it.y1=it.y;}it.l=null;g.items.push(it);return it;};
+    g.feat=function(f){f.pane=g.key;return filFeat(f);};
+    g.canvas=function(){return g.cv||(g.cv=L.canvas({pane:g.key}));};
+    FILG.push(g);
+    return g;
+  }
+  function filPaneOf(l,k){l.options.pane=k;if(l.eachLayer)l.eachLayer(function(c){filPaneOf(c,k);});}
+  function filPaneMake(n){
+    var p=map.createPane(n);
+    p.style.zIndex=FIL_PANES[n];
+    if(FIL_PANES[n]<470)p.style.pointerEvents='none';
+    if(FIL_DAYPANE.test(n))filDay(p);
+    // the panes read bottom to top in the document as they stack: before the first sibling pane that lies higher
+    for(var q=p.parentNode.firstChild;q;q=q.nextSibling)
+      if(q!==p&&L.DomUtil.hasClass(q,'leaflet-pane')&&+getComputedStyle(q).zIndex>FIL_PANES[n]){
+        p.parentNode.insertBefore(p,q);break;}
+    return p;
+  }
+  function filStill(el){if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel();});}
+  // arriving: on the settle, from opacity 0, 200 ms ease-out; a name starts 50 ms after its ink and ends by 250 ms,
+  // so it is never more opaque than its ink; at once under reduced motion (S-s02-13)
+  function filArrive(g){
+    g.shown=true; filStill(g.el); g.el.style.opacity='';
+    if(!FIL_RM.matches&&g.el.animate)
+      g.el.animate([{opacity:0},{opacity:1}],{duration:200,delay:g.name?50:0,easing:'ease-out',fill:'backwards'});
+  }
+  function filAttach(g){
+    var p=map.getPane(g.pane)||filPaneMake(g.pane), nx=null;
+    if(!g.el){g.el=L.DomUtil.create('div','fil-g');g.el.filOrd=g.ord;}
+    for(var c=p.firstChild;c;c=c.nextSibling)if(c.filOrd>g.ord){nx=c;break;}
+    p.insertBefore(g.el,nx);
+    map._panes[g.key]=g.el; g.at=true;
+    if(g.build){var b=g.build;g.build=null;b(g);}
+    g.layers.forEach(function(l){if(!map.hasLayer(l))map.addLayer(l);});
+    filArrive(g);
+  }
+  // leaving: out of the page with every layer and renderer it holds (S-s04-03)
+  function filDetach(g){
+    var rs=[];
+    g.layers.forEach(function(l){if(map.hasLayer(l))map.removeLayer(l);});
+    g.items.forEach(function(it){if(it.l&&map.hasLayer(it.l))map.removeLayer(it.l);});
+    map.eachLayer(function(l){if(l instanceof L.Renderer&&l.options.pane===g.key)rs.push(l);});
+    rs.forEach(function(l){map.removeLayer(l);});
+    if(map._paneRenderers)delete map._paneRenderers[g.key];
+    filStill(g.el); L.DomUtil.remove(g.el); delete map._panes[g.key];
+    g.at=g.shown=false;
+  }
+  function filPrune(){
+    for(var n in FIL_PANES){var p=map._panes[n];
+      if(p&&!FILG.some(function(g){return g.at&&g.pane===n;})){
+        L.DomUtil.remove(p);delete map._panes[n];if(map._paneRenderers)delete map._paneRenderers[n];}}
+  }
+  function filCull(g,mg){
+    g.items.forEach(function(it){
+      var inn=filMeet([it.x0,it.y0,it.x1+1e-6,it.y1+1e-6],mg);
+      if(inn&&!it.l){it.l=it.make();filPaneOf(it.l,g.key);}
+      if(inn&&!map.hasLayer(it.l))map.addLayer(it.l);
+      else if(!inn&&it.l&&map.hasLayer(it.l))map.removeLayer(it.l);
+    });
+  }
+  // the live zoom: a group whose threshold is now above the zoom hides at once, with no ease (S-s01-06); nothing else
+  // happens in a zoom frame: no element in or out, no size read, no redraw, no fetch (S-s09-05)
+  function filLive(){
+    var z=map.getZoom();
+    for(var i=0;i<FILG.length;i++){var g=FILG[i];
+      if(g.shown&&z<g.z-1e-9){g.shown=false;filStill(g.el);g.el.style.opacity='0';}}
+  }
+  // the settle (zoomend, moveend): the sheets in force, then every group arrives, stays or leaves the page
+  function filSettle(){
+    if(!FIL.on)return;
+    var z=map.getZoom(), v=filInView(), mg=filMargin(v), c=map.project(map.getCenter(),NZ),
+        sh=CHART.on?{}:filSheetsIn(v,z);
+    FIL.z=z; FIL.sh=sh;
+    FILG.forEach(function(g){
+      if(!CHART.on&&z>=g.z-1e-9&&(!g.on||g.on())&&filMeet(g.box,v)&&g.sheets.some(function(s){return sh[s];})){
+        if(!g.at)filAttach(g);else if(!g.shown)filArrive(g);
+        filCull(g,mg);
+        g.layers.forEach(function(l){if(l.filSettle)l.filSettle(z);});
+      }else if(g.at)filDetach(g);
+    });
+    filPrune();
+    // the uncharted grain and its mark give way to the sheets over the window (S-s01-15)
+    map.getContainer().classList.toggle('fil-win',!CHART.on&&filIn(c.x,c.y,FIL_WIN));
+    filBase();
+    filGroundScan(mg);
+  }
+  // the print the washes sample: its tiles' loads bring ground in, and a new era recolours them
+  function filBase(){
+    if(FIL.base===curBase)return;
+    if(FIL.base)FIL.base.off('load',filGroundLoad);
+    FIL.base=curBase; if(curBase)curBase.on('load',filGroundLoad);
+    FIL.washes.forEach(function(w){if(map.hasLayer(w))w.filSettle();});
+  }
+  function filEra(e){if(e.layer===curBase&&FIL.base!==curBase){filBase();filGroundLoad();}}
+  function filThemeWatch(on){
+    if(on&&!FIL.tw&&window.MutationObserver){
+      FIL.night=filNightNow();
+      FIL.tw=new MutationObserver(function(){
+        var n=filNightNow(); if(n===FIL.night)return; FIL.night=n;
+        FIL.themes.forEach(function(f){f(n);});
+        FILG.forEach(function(g){if(g.at)g.layers.forEach(function(l){if(l.filTheme)l.filTheme(n);});});
+      });
+      FIL.tw.observe(document.body,{attributes:true,attributeFilter:['data-theme']});
+    }else if(!on&&FIL.tw){FIL.tw.disconnect();FIL.tw=null;}
+  }
+  // the switch: with it off there is no pane, no listener and no queued work (S-s09-09)
+  FIL.subs.push(function(on){
+    if(on){map.on('zoom',filLive);map.on('zoomend moveend',filSettle);map.on('layeradd',filEra);filThemeWatch(true);filSettle();return;}
+    map.off('zoom',filLive); map.off('zoomend moveend',filSettle); map.off('layeradd',filEra); filThemeWatch(false);
+    FIL.q.length=0; FIL.gtry={};
+    FILG.forEach(function(g){if(g.at)filDetach(g);});
+    filPrune();
+    map.getContainer().classList.remove('fil-win');
+    if(FIL.base){FIL.base.off('load',filGroundLoad);FIL.base=null;}
+  });
+
+  // work handed to idle time in slices of about 1e5 pixels, so no filigree task runs long (S-s09-02); one idle period
+  // takes further slices while 20 ms of it remain, since a slice runs well under that and a period ends by 50 ms
+  var filIdle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:100});}:function(f){setTimeout(f,16);};
+  function filTask(f,first){if(first)FIL.q.unshift(f);else FIL.q.push(f);if(!FIL.pump){FIL.pump=true;filIdle(filPump);}}
+  function filPump(dl){
+    var n=0, more=dl&&dl.timeRemaining?function(){return !dl.didTimeout&&dl.timeRemaining()>20;}:function(){return false;};
+    FIL.pump=false;
+    while(FIL.q.length&&(n<1e5||more()))n+=FIL.q.shift()()||1;
+    if(FIL.q.length){FIL.pump=true;filIdle(filPump);}
+  }
+
+  // colour: sRGB <-> CIELAB (D65), and the night tile filter invert(1) brightness(0.92) saturate(0.6) as CSS applies it
+  function filHex(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];}
+  function filLab(c){
+    var l=c.map(function(v){v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);}),
+        f=function(t){return t>216/24389?Math.cbrt(t):(24389/27*t+16)/116;},
+        fx=f((0.4124564*l[0]+0.3575761*l[1]+0.1804375*l[2])/0.95047),
+        fy=f(0.2126729*l[0]+0.7151522*l[1]+0.0721750*l[2]),
+        fz=f((0.0193339*l[0]+0.1191920*l[1]+0.9503041*l[2])/1.08883);
+    return [116*fy-16,500*(fx-fy),200*(fy-fz)];
+  }
+  function filRgb(L){
+    var fy=(L[0]+16)/116, fx=fy+L[1]/500, fz=fy-L[2]/200,
+        g=function(t){var t3=t*t*t;return t3>216/24389?t3:(116*t-16)/(24389/27);},
+        x=g(fx)*0.95047, y=L[0]>8?fy*fy*fy:L[0]/(24389/27), z=g(fz)*1.08883;
+    return [3.2404542*x-1.5371385*y-0.4985314*z,-0.9692660*x+1.8760108*y+0.0415560*z,0.0556434*x-0.2040259*y+1.0572252*z]
+      .map(function(v){v=v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;return Math.round(255*Math.max(0,Math.min(1,v)));});
+  }
+  function filNight(c){
+    var r=(255-c[0])*0.92, g=(255-c[1])*0.92, b=(255-c[2])*0.92;
+    return [0.6852*r+0.286*g+0.0288*b,0.0852*r+0.886*g+0.0288*b,0.0852*r+0.286*g+0.6288*b]
+      .map(function(v){return Math.round(Math.max(0,Math.min(255,v)));});
+  }
+  // a wash fill over local ground g: the ground plus the class's fixed CIELAB step from its sheet-one ground; at night
+  // the night-filtered ground plus the same step (S-s11-01, S-s11-14)
+  function filFill(f,g,night){
+    var s=FIL_STEP[f];
+    if(!s){var a=filLab(filHex(FIL_WASH[f][0])),b=filLab(filHex(FIL_GROUND[FIL_WASH[f][1]]));
+      s=FIL_STEP[f]=[a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+    var L0=filLab(night?filNight(g):g);
+    return filRgb([L0[0]+s[0],L0[1]+s[1],L0[2]+s[2]]);
+  }
+  // the print under an atlas box, read as sampleCityMask reads it (ink under luma 110 gives no signal; sea r-b <= 54,
+  // land r-b >= 60), from the base tiles already in the page (no request): each channel's median, or null under 16 px
+  function filGk(b,kind){return b.join(',')+kind+(curBase?curBase._url:'');}
+  function filGroundRead(b,kind){
+    var T=curBase&&curBase._tiles, ts=T&&curBase.getTileSize().x, R=[],G=[],B=[],
+        sc=FIL.sc||(FIL.sc=document.createElement('canvas')), cx=sc.getContext('2d',{willReadFrequently:true});
+    for(var k in T){
+      var t=T[k], im=t.el, s=ts*Math.pow(2,NZ-t.coords.z), tx=t.coords.x*s, ty=t.coords.y*s,
+          x0=Math.max(b[0],tx), y0=Math.max(b[1],ty), x1=Math.min(b[2],tx+s), y1=Math.min(b[3],ty+s);
+      if(s>512||x1<=x0||y1<=y0||!im.complete||!im.naturalWidth)continue;   // under half a sample per atlas px reads no ground
+      var q=im.naturalWidth/s, w=Math.max(1,Math.round(x1-x0)), h=Math.max(1,Math.round(y1-y0));
+      sc.width=w; sc.height=h;
+      cx.drawImage(im,(x0-tx)*q,(y0-ty)*q,(x1-x0)*q,(y1-y0)*q,0,0,w,h);
+      var d=cx.getImageData(0,0,w,h).data;
+      for(var i=0;i<d.length;i+=4){var r=d[i],gg=d[i+1],bb=d[i+2];
+        if(r*0.299+gg*0.587+bb*0.114<110||(kind==='sea'?r-bb>54:r-bb<60))continue;
+        R.push(r);G.push(gg);B.push(bb);}
+    }
+    if(R.length<16)return null;
+    var med=function(a){a.sort(function(p,q2){return p-q2;});return a[a.length>>1];};
+    return [med(R),med(G),med(B)];
+  }
+  // ground for every wash tile meeting the margin that has none yet; a tile whose ground lands is coloured again
+  function filGroundScan(mg){
+    FIL.washes.forEach(function(ly){
+      if(!map.hasLayer(ly))return;
+      ly.filNeed(mg).forEach(function(n){
+        var key=filGk(n[0],n[1]);
+        if(FIL_GND[key]||FIL.gtry[key])return;
+        FIL.gtry[key]=1;
+        filTask(function(){
+          delete FIL.gtry[key];
+          if(FIL_GND[key])return 1;
+          var g=filGroundRead(n[0],n[1]);
+          if(g){FIL_GND[key]=g;FIL.washes.forEach(function(w){if(map.hasLayer(w))w.filRetile(n[0]);});}
+          return (n[0][2]-n[0][0])*(n[0][3]-n[0][1]);
+        });
+      });
+    });
+  }
+  function filGroundLoad(){if(FIL.on)filGroundScan(filMargin(filInView()));}
+  // a decoded image, fetched and decoded once per page whichever wash or scan asks for it (off the main thread where the
+  // browser can)
+  function filImg(u){
+    var c=FIL.img||(FIL.img={});
+    if(!c[u]){var im=new Image();im.src=u;
+      c[u]=(im.decode?im.decode():new Promise(function(ok,no){im.onload=ok;im.onerror=no;})).then(function(){return im;});}
+    return c[u];
+  }
+  // A baked weight mask coloured in the page, once per theme and tile by tile, from the print sampled under each tile
+  // (S-s11-15). o = {src:{1:url,2:url}, with:{name:{1:url,2?:url}}, z2, box, tile, fills:[[fill,pool]...], day,
+  // ground(box,kind), cut() -> atlas boxes left unpainted, alpha(d,i,w,X) -> 0..1 from the mask tile's RGBA d at i,
+  // setting w[0] the pool mix and w[1] the fill's index; X[name] holds each further image resampled onto the same tile
+  // pixels; lift(D,g,X), given lift.pad atlas px, reads the mask round the tile (RGBA D, geometry g) and sets more of X}.
+  // The 1x files are the entry; the 2x files are fetched from z2 (default the valley entry). Masks are opaque
+  // PNGs whose weights sit in R, G and B.
+  function filWash(o){
+    var box=o.box||FIL_WIN, T=o.tile||80, nx=Math.ceil((box[2]-box[0])/T), ny=Math.ceil((box[3]-box[1])/T),
+        z2=o.z2!=null?o.z2:Z_FIL_VALLEY, cv=L.DomUtil.create('canvas'), m={}, ws=o.with||{},
+        front={r:0,night:null,used:{},cut:[]}, aim='', job=0,
+        ly=L.svgOverlay(cv,L.latLngBounds(px(box[0],box[1]),px(box[2],box[3])),{interactive:false});
+    cv.width=cv.height=1;
+    function tb(ix,iy){return [box[0]+ix*T,box[1]+iy*T,Math.min(box[2],box[0]+(ix+1)*T),Math.min(box[3],box[1]+(iy+1)*T)];}
+    function gnd(b,kind){
+      var g=o.ground?o.ground(b,kind):(kind==='land'||kind==='sea')&&FIL_GND[filGk(b,kind)];
+      return g?{c:g,s:1}:{c:filHex(FIL_GROUND[kind]),s:0};
+    }
+    // one image of resolution r ('' the mask, else a further image, which falls back to its 1x file): the decoded image,
+    // or null while it loads (the load is started here)
+    function img(k,r){
+      var u=k?ws[k][r]||ws[k][1]:o.src[r], q=k+'|'+r;
+      if(m[q]===undefined){m[q]=null;filImg(u).then(function(im){m[q]=im;go();},function(){m[q]=false;});}
+      return m[q]||null;
+    }
+    function have(r){var ok=!!img('',r);for(var k in ws)ok=!!img(k,r)&&ok;return ok;}
+    // one tile of resolution r into canvas c; notes in used whether every ground under it was sampled
+    function paint(c,r,ix,iy,night,used,cut){
+      var M=m['|'+r], W=M.naturalWidth, H=M.naturalHeight, b=tb(ix,iy), kx=W/(box[2]-box[0]), ky=H/(box[3]-box[1]),
+          x0=Math.round((b[0]-box[0])*kx), y0=Math.round((b[1]-box[1])*ky),
+          w=Math.min(W,Math.round((b[2]-box[0])*kx))-x0, h=Math.min(H,Math.round((b[3]-box[1])*ky))-y0, s=1, X={};
+      if(w<=0||h<=0)return 1;
+      // the mask is read one tile at a time, so no task holds the whole file's pixels
+      var sc=FIL.mc||(FIL.mc=document.createElement('canvas')), sx=sc.getContext('2d',{willReadFrequently:true});
+      sc.width=w; sc.height=h; sx.drawImage(M,x0,y0,w,h,0,0,w,h);
+      for(var k in ws){
+        var E=m[k+'|'+r], ex=E.naturalWidth/W, ey=E.naturalHeight/H,
+            ec=FIL.ec||(FIL.ec=document.createElement('canvas')), ex2=ec.getContext('2d',{willReadFrequently:true});
+        ec.width=w; ec.height=h; ex2.imageSmoothingEnabled=true;
+        ex2.drawImage(E,x0*ex,y0*ey,w*ex,h*ey,0,0,w,h);
+        X[k]=ex2.getImageData(0,0,w,h).data;
+      }
+      if(o.lift){
+        var pd=Math.ceil(o.lift.pad*kx), px0=Math.max(0,x0-pd), py0=Math.max(0,y0-pd),
+            pw=Math.min(W,x0+w+pd)-px0, ph=Math.min(H,y0+h+pd)-py0, lc=FIL.lc||(FIL.lc=document.createElement('canvas')),
+            lx=lc.getContext('2d',{willReadFrequently:true});
+        lc.width=pw; lc.height=ph; lx.drawImage(M,px0,py0,pw,ph,0,0,pw,ph);
+        o.lift(lx.getImageData(0,0,pw,ph).data,{pw:pw,ph:ph,ox:x0-px0,oy:y0-py0,w:w,h:h,x0:x0,y0:y0,kx:kx,ky:ky,box:box},X);
+      }
+      var cols=o.fills.map(function(f){var gr=gnd(b,FIL_WASH[f[0]][1]);s&=gr.s;
+            return [filFill(f[0],gr.c,night),filFill(f[1]||f[0],gr.c,night)];}),
+          ctx=c.getContext('2d'), out=ctx.createImageData(w,h), od=out.data, d=sx.getImageData(0,0,w,h).data, wt=[0,0];
+      for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+        var i=(y*w+x)*4, j=i;
+        wt[0]=0;wt[1]=0;
+        var a=o.alpha(d,i,wt,X); if(!(a>0))continue;
+        var cc=cols[wt[1]]||cols[0], t=wt[0];
+        od[j]=cc[0][0]+(cc[1][0]-cc[0][0])*t; od[j+1]=cc[0][1]+(cc[1][1]-cc[0][1])*t; od[j+2]=cc[0][2]+(cc[1][2]-cc[0][2])*t;
+        od[j+3]=255*Math.min(1,a);
+      }
+      ctx.putImageData(out,x0,y0);
+      (cut||[]).forEach(function(q){
+        var a0=Math.max(q[0],b[0]),a1=Math.max(q[1],b[1]),a2=Math.min(q[2],b[2]),a3=Math.min(q[3],b[3]);
+        if(a2>a0&&a3>a1)ctx.clearRect((a0-box[0])*kx,(a1-box[1])*ky,(a2-a0)*kx,(a3-a1)*ky);
+      });
+      used[ix+','+iy]=s;
+      return w*h;
+    }
+    // the whole mask in idle slices into a back canvas; the front is swapped in one go when it is done
+    function full(r,night,cut){
+      var tok=++job, M=m['|'+r], bk=L.DomUtil.create('canvas'), used={};
+      bk.width=M.naturalWidth; bk.height=M.naturalHeight;
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++)(function(ix,iy){
+        filTask(function(){return tok!==job?1:paint(bk,r,ix,iy,night,used,cut);});})(ix,iy);
+      filTask(function(){
+        if(tok!==job)return 1;
+        cv.width=bk.width; cv.height=bk.height; cv.getContext('2d').drawImage(bk,0,0);
+        front={r:r,night:night,used:used,cut:cut};
+        return bk.width*bk.height/16;
+      });
+    }
+    // coloured again only when the resolution, the theme, the print under it or the cut changes
+    function go(){
+      if(!FIL.on||!map.hasLayer(ly))return;
+      var night=!o.day&&filNightNow(), cut=o.cut?o.cut():[], r, a;
+      if(!have(1))return;
+      r=FIL.z>=z2&&o.src[2]&&have(2)?2:1;
+      a=r+'|'+night+'|'+(curBase&&curBase._url)+'|'+cut.join(';');
+      if(aim!==a){aim=a;full(r,night,cut);}
+    }
+    ly.filSettle=go; ly.filTheme=go;
+    ly.filNeed=function(mg){
+      var out=[];
+      if(o.ground)return out;
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++){
+        var b=tb(ix,iy); if(!filMeet(b,mg))continue;
+        o.fills.forEach(function(f){var kd=FIL_WASH[f[0]][1];
+          if((kd==='land'||kd==='sea')&&!out.some(function(e){return e[1]===kd&&e[0]===b;}))out.push([b,kd]);});
+      }
+      return out;
+    };
+    ly.filRetile=function(b){
+      var fr=front;
+      if(!fr.r)return;
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++)if(fr.used[ix+','+iy]===0&&filMeet(tb(ix,iy),b))(function(ix,iy){
+        filTask(function(){return front!==fr?1:paint(cv,fr.r,ix,iy,fr.night,fr.used,fr.cut);});})(ix,iy);
+    };
+    FIL.washes.push(ly);
+    return ly;
+  }
+
+  // ---- relief paint (U06, 2026-12-29): the cover wash under the Imhof shadow and light washes, cut to clear land ----
+  var FIL_DATA='data/filigree-', FIL_HEX=32,
+      FIL_COVER=['cover_wood','cover_tilth','cover_meadow','cover_marsh','cover_sand','cover_rock'];
+  // the painted footprints the city sheet holds at the settled zoom; the cover wash stays out of them (S-s11-10)
+  function filCityCut(){
+    var lk=FIL.lock;
+    return (lk==='city'||!lk&&FIL.z>=Z_TIER_D-FIL_EDGE)?filCities().map(function(c){return c.box;}):[];
+  }
+  // one feature per hex (32 atlas px, the z7 tile) whose centre lies in the window and that holds a pixel passing
+  // test(d,i) in a 1x mask over the window (and, given need, a pixel passing need(d,i) too); its box spans the test
+  // pixels' centres, so a neighbour never counts (S-s06-19).
+  // Read in idle slices, one hex row of the file at a time; the returned scan() (re)queues the rows still unread, so
+  // a switch-off that empties the queue loses none.
+  function filHexFeats(g,u,test,more,need){
+    var rows=[], busy=false, im=null;
+    for(var hy=Math.ceil((FIL_WIN[1]-FIL_HEX/2)/FIL_HEX)*FIL_HEX;hy+FIL_HEX/2<FIL_WIN[3];hy+=FIL_HEX)rows.push(hy);
+    function row(hy){
+      var W=im.naturalWidth, kx=W/(FIL_WIN[2]-FIL_WIN[0]), ky=im.naturalHeight/(FIL_WIN[3]-FIL_WIN[1]),
+          y0=Math.max(hy,FIL_WIN[1]), y1=Math.min(hy+FIL_HEX,FIL_WIN[3]), py=Math.round((y0-FIL_WIN[1])*ky),
+          h=Math.round((y1-FIL_WIN[1])*ky)-py, sc=FIL.hc||(FIL.hc=document.createElement('canvas')),
+          cx=sc.getContext('2d',{willReadFrequently:true}), bx={}, ok={};
+      sc.width=W; sc.height=h; cx.drawImage(im,0,py,W,h,0,0,W,h);
+      var d=cx.getImageData(0,0,W,h).data;
+      for(var y=0;y<h;y++)for(var x=0;x<W;x++){
+        var i=(y*W+x)*4, t=test(d,i), n=need&&need(d,i);
+        if(!t&&!n)continue;
+        var ax=FIL_WIN[0]+(x+0.5)/kx, ay=FIL_WIN[1]+(py+y+0.5)/ky, hx=Math.floor(ax/FIL_HEX)*FIL_HEX, q=bx[hx];
+        if(hx+FIL_HEX/2<FIL_WIN[0]||hx+FIL_HEX/2>=FIL_WIN[2])continue;
+        if(n)ok[hx]=1;
+        if(!t)continue;
+        if(!q)bx[hx]=[ax,ay,ax,ay];
+        else{if(ax<q[0])q[0]=ax;if(ay<q[1])q[1]=ay;if(ax>q[2])q[2]=ax;if(ay>q[3])q[3]=ay;}
+      }
+      Object.keys(bx).map(Number).sort(function(a,b){return a-b;}).forEach(function(hx){var q=bx[hx];
+        if(need&&!ok[hx])return;
+        g.feat(Object.assign({cls:g.cls,x0:q[0],y0:q[1],x1:q[2],y1:q[3],hex:[hx,hy]},more?more(q):{}));});
+      return W*h;
+    }
+    function scan(){
+      if(!FIL.on||busy||!rows.length)return;
+      if(!im){busy=true;filImg(u).then(function(i){im=i;busy=false;scan();},function(){});return;}
+      // ahead of any painting, so the count follows the arrival rather than the paint
+      busy=true; filTask(function(){busy=false;return 1;},true);
+      rows.slice().reverse().forEach(function(hy){
+        filTask(function(){var k=rows.indexOf(hy);if(k<0)return 1;rows.splice(k,1);return row(hy);},true);});
+    }
+    FIL.subs.push(function(on){if(!on&&im)busy=false;});
+    return scan;
+  }
+  // relief: two translucent washes from the baked weights (red shadow, with its cool valley term, green light), each
+  // multiplied by the clear land of the shore mask so print ink and water stay uncovered; from the country sheet down
+  // (S-s06-04..06, S-s11-09). The shade counts one relief_shade per land hex; the light carries no count of its own.
+  function filScanOn(ly,scan){var f=ly.filSettle;ly.filSettle=function(z){scan();f(z);};}
+  function filRelief(pane,fill,ch,cap){
+    return function(g){
+      var ly=g.add(filWash({src:{1:FIL_DATA+'mask-1x.png',2:FIL_DATA+'mask.png'},with:{relief:{1:FIL_DATA+'relief.png'}},
+        fills:[[fill]],alpha:function(d,i,w,X){var c=d[i+1];return c?X.relief[i+ch]/255*cap*c/255:0;}}));
+      if(pane==='pFilShade')filScanOn(ly,filHexFeats(g,FIL_DATA+'mask-1x.png',function(d,i){return d[i+1]>0;}));
+    };
+  }
+  filGroup({cls:'relief_shade',pane:'pFilShade',build:filRelief('pFilShade','relief_shadow',0,FIL_ALPHA.relief_shadow)});
+  filGroup({cls:'relief_shade',pane:'pFilLight',build:filRelief('pFilLight','relief_light',1,FIL_ALPHA.relief_light)});
+  // cover: six flat fills at alpha 0.50 from the baked class and soft weight (already cut to clear land), no pooled
+  // band, valley sheet only and outside a painted footprint once the city sheet holds; under the relief shade (S-s11-10)
+  filGroup({cls:'cover_wash',pane:'pFilCover',build:function(g){
+    var ly=g.add(filWash({src:{1:FIL_DATA+'cover-1x.png',2:FIL_DATA+'cover.png'},fills:FIL_COVER.map(function(f){return [f];}),
+      cut:function(){return (FIL.cityCut=filCityCut());},
+      alpha:function(d,i,w){var k=Math.round(d[i]/40), v=d[i+1];
+        if(k<1||k>FIL_COVER.length||!v)return 0; w[1]=k-1; return FIL_ALPHA.cover*v/255;}}));
+    filScanOn(ly,filHexFeats(g,FIL_DATA+'cover-1x.png',function(d,i){return d[i]>0&&d[i+1]>0;},function(q){
+      return {vis:function(){return !(FIL.cityCut||[]).some(function(c){
+        return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}};}));
+  }});
+
+  // ---- contour hair (U07, 2026-12-29): the baked 5 m hair, 25 m index lines and 2.5 m form lines, valley sheet in ----
+  // Overlay name boxes of the settled step (atlas px), which every erasing layer knocks out of its own drawing + 2 CSS px
+  // (S-s02-14, S-s06-15): a names layer pushes a provider fn() -> [[x0,y0,x1,y1]...] into FIL.nameBox and calls
+  // filKnockAll() after each placement. The print's own lettering is never a name box.
+  FIL.nameBox=[]; FIL.knockers=[];
+  function filNameBoxes(){var o=[];FIL.nameBox.forEach(function(f){(f()||[]).forEach(function(b){o.push(b);});});return o;}
+  function filKnockAll(){FIL.knockers.forEach(function(f){f();});}
+  var FIL_HAIR={form:[0.6,0.6],mid:[0.6,0.6],contour:[1,1],index:[1.6,1]};   // kind: [CSS px width, alpha], drawn in this order
+  function filClip(a,b,r){   // the part [t0,t1] of segment a-b inside box r, or null
+    var t0=0,t1=1,dx=b[0]-a[0],dy=b[1]-a[1],P=[-dx,dx,-dy,dy],Q=[a[0]-r[0],r[2]-a[0],a[1]-r[1],r[3]-a[1]];
+    for(var i=0;i<4;i++){
+      if(P[i]===0){if(Q[i]<0)return null;continue;}
+      var t=Q[i]/P[i];
+      if(P[i]<0){if(t>t1)return null;if(t>t0)t0=t;}else{if(t<t0)return null;if(t<t1)t1=t;}
+    }
+    return t1>t0?[t0,t1]:null;
+  }
+  // One canvas over the view and a quarter screen round it, drawn on the settled zoom in an idle slice (S-s09-05). Where
+  // 5 m lines would stand under 3 CSS px apart (5 / g x 2^(z-4), g the run's steepest slope) only index lines draw, and no
+  // other stroke stands in for the dropped ones (S-s06-10). A held city sheet cuts its painted footprints: there the hills
+  // are the city painting's (S-s03-06). One contour_hair per hex the hair crosses, at its hair nearest the hex centre,
+  // seen while some run there draws at the settled zoom (S-s06-19).
+  function filHair(g){
+    var cv=L.DomUtil.create('canvas'), runs=null, aim='', drawn=null, job=0, cut=[],
+        ly=g.add(L.svgOverlay(cv,L.latLngBounds(px(FIL_WIN[0],FIL_WIN[1]),px(FIL_WIN[2],FIL_WIN[3])),{interactive:false}));
+    cv.width=cv.height=1;
+    function index(j){
+      var step=j.interval_m||5, X=j.index_m||25, hz={};
+      runs=j.runs.map(function(r){
+        var k=r.kind||(r.level%X===0?'index':r.level%step===0?'contour':'form'), p=r.pts, b=[1/0,1/0,-1/0,-1/0],
+            o={k:FIL_HAIR[k]?k:'form',p:p,b:b,z:k==='index'?-1/0:NZ+Math.log(3*r.g/step)/Math.LN2};
+        for(var i=0;i<p.length;i++){var q=p[i];
+          if(q[0]<b[0])b[0]=q[0];if(q[1]<b[1])b[1]=q[1];if(q[0]>b[2])b[2]=q[0];if(q[1]>b[3])b[3]=q[1];
+          if(!i)continue;
+          var a=p[i-1];
+          for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX);hx<=Math.floor(Math.max(a[0],q[0])/FIL_HEX);hx++)
+            for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX);hy<=Math.floor(Math.max(a[1],q[1])/FIL_HEX);hy++){
+              var x0=hx*FIL_HEX, y0=hy*FIL_HEX, cx=x0+FIL_HEX/2, cy=y0+FIL_HEX/2;
+              if(!filIn(cx,cy,FIL_WIN))continue;
+              var c=filClip(a,q,[x0,y0,x0+FIL_HEX,y0+FIL_HEX]); if(!c)continue;
+              var t=(c[0]+c[1])/2, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy),
+                  h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:x0,hy:y0,z:1/0,d:1/0});
+              if(d<h.d){h.d=d;h.x=x;h.y=y;}
+              if(o.z<h.z)h.z=o.z;
+            }
+        }
+        return o;
+      });
+      Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
+        var e=0.05, q=[h.hx,h.hy,h.hx+FIL_HEX,h.hy+FIL_HEX];
+        g.feat({cls:'contour_hair',x:Math.max(q[0]+e,Math.min(q[2]-e,h.x)),y:Math.max(q[1]+e,Math.min(q[3]-e,h.y)),hex:[h.hx,h.hy],
+          vis:function(){return FIL.z>=h.z-1e-9&&!cut.some(function(c){return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}});
+      });
+      return j.runs.length*16;
+    }
+    function draw(){
+      var z=FIL.z, s=Math.pow(2,z-NZ), k=s*Math.min(2,window.devicePixelRatio||1), mg=filMargin(filInView()),
+          b=[Math.max(mg[0],FIL_WIN[0]),Math.max(mg[1],FIL_WIN[1]),Math.min(mg[2],FIL_WIN[2]),Math.min(mg[3],FIL_WIN[3])];
+      if(b[2]<=b[0]||b[3]<=b[1])return 1;
+      var W=Math.ceil((b[2]-b[0])*k), H=Math.ceil((b[3]-b[1])*k), ctx=cv.getContext('2d'), n=0, pad=2/s;
+      b[2]=b[0]+W/k; b[3]=b[1]+H/k;
+      cv.width=W; cv.height=H;
+      ctx.lineJoin=ctx.lineCap='round'; ctx.strokeStyle=filTok('contour_hair',false);
+      Object.keys(FIL_HAIR).forEach(function(kd){
+        ctx.beginPath(); ctx.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);
+        runs.forEach(function(r){
+          if(r.k!==kd||z<r.z-1e-9||!filMeet(r.b,b))return;
+          ctx.moveTo(r.p[0][0],r.p[0][1]);
+          for(var i=1;i<r.p.length;i++)ctx.lineTo(r.p[i][0],r.p[i][1]);
+          n+=r.p.length;
+        });
+        ctx.setTransform(1,0,0,1,0,0); ctx.lineWidth=FIL_HAIR[kd][0]*k/s; ctx.globalAlpha=FIL_HAIR[kd][1]; ctx.stroke();
+      });
+      ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-out'; ctx.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);
+      cut.forEach(function(c){ctx.fillRect(c[0],c[1],c[2]-c[0],c[3]-c[1]);});
+      filNameBoxes().forEach(function(c){ctx.fillRect(c[0]-pad,c[1]-pad,c[2]-c[0]+2*pad,c[3]-c[1]+2*pad);});
+      ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation='source-over';
+      ly.setBounds(L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])));
+      drawn=b;
+      return n+W*H/16;
+    }
+    // drawn again only when the zoom, the theme, the cut or the name boxes change, or the view leaves what was drawn
+    function go(force){
+      if(!runs||!FIL.on||!map.hasLayer(ly))return;
+      cut=filCityCut();
+      var v=filInView(), w=[Math.max(v[0],FIL_WIN[0]),Math.max(v[1],FIL_WIN[1]),Math.min(v[2],FIL_WIN[2]),Math.min(v[3],FIL_WIN[3])],
+          key=[FIL.z,filNightNow(),cut.join(';'),JSON.stringify(filNameBoxes())].join('|');
+      if(!force&&key===aim&&drawn&&w[0]>=drawn[0]&&w[1]>=drawn[1]&&w[2]<=drawn[2]&&w[3]<=drawn[3])return;
+      aim=key;
+      var tok=++job;
+      filTask(function(){
+        if(tok!==job||!FIL.on||!map.hasLayer(ly))return 1;
+        if(map._animatingZoom){aim='';return 1;}   // the coming settle draws it
+        return draw();
+      });
+    }
+    ly.filSettle=function(){go(false);}; ly.filTheme=function(){go(true);};
+    FIL.knockers.push(function(){go(false);});
+    fetch(FIL_DATA+'contours.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
+      if(j&&j.runs)filTask(function(){var c=index(j);go(true);return c;},true);
+    },function(){});
+  }
+  filGroup({cls:'contour_hair',pane:'pFilContour',build:filHair});
+  // ---- water (U08, 2026-12-29): the flat sea wash and its pooled shore, the traced rivers and their forks ----
+  // The wash is coloured from the shore mask: red the flat weight (fading over the window's last 32 atlas px), green clear
+  // land. The pool is measured here from the wash's own edge (filShoreLift), not read from the baked blue, whose band
+  // starts only within 2.5 atlas px of clear land and so goes missing behind the print's thicker coast strokes. Colour
+  // runs water -> water_pool by w = (1 - d/5)^2; alpha is 0.45 flat and flat + (0.75 - flat) w in the band, which does
+  // not fade. Land and ink carry no channel, so no wash falls on land, an islet or the print's coast stroke, and no
+  // stroke is added (S-s11-04, S-s11-05, S-s05-06). From the country sheet down, so above z 6.2 the shore is the
+  // filigree's own ink (S-s01-13); the two-sample mask from the region sheet, as the one-sample file blurs a 5 atlas px
+  // band into its edge. One coast_edge per hex holding both water and clear land (0 < land_frac < 1), boxed on its
+  // water; an open-sea hex counts nothing.
+  // The edge is wherever the wash stops inside the window: land, the coast stroke of any width, and the print's own
+  // ink out at sea, round which colour pools as it does at a shore (/paint/pooled_edge/dL_measure reads every such edge);
+  // the sheet frame is no edge. Worked tile by tile on the mask read one band round the tile: X.p the pool weight at d
+  // atlas px from the edge (chamfer distance), X.q a pixel's water share (red over the window fade).
+  function filShoreLift(band){
+    function lift(D,g,X){
+      var W=g.pw, H=g.ph, n=W*H, B=band*g.kx, d=new Float32Array(n), i, j, x, y, e, u, v, dx, dy;
+      function fw(i,j,s){if(d[j]+s<d[i])d[i]=d[j]+s;}
+      for(i=0;i<n;i++){d[i]=1e9; if(!D[4*i])continue; x=i%W; y=(i-x)/W;
+        for(dy=-1;dy<=1&&d[i];dy++)for(dx=-1;dx<=1;dx++){u=x+dx; v=y+dy;
+          if(u>=0&&v>=0&&u<W&&v<H&&!D[4*(v*W+u)]){d[i]=0;break;}}}
+      for(y=0;y<H;y++)for(x=0,i=y*W;x<W;x++,i++){
+        if(x>0)fw(i,i-1,1);
+        if(y>0){fw(i,i-W,1);if(x>0)fw(i,i-W-1,1.4142);if(x<W-1)fw(i,i-W+1,1.4142);}}
+      for(y=H-1;y>=0;y--)for(x=W-1,i=y*W+W-1;x>=0;x--,i--){
+        if(x<W-1)fw(i,i+1,1);
+        if(y<H-1){fw(i,i+W,1);if(x<W-1)fw(i,i+W+1,1.4142);if(x>0)fw(i,i+W-1,1.4142);}}
+      X.p=new Uint8Array(g.w*g.h); X.q=new Uint8Array(g.w*g.h);
+      for(y=0;y<g.h;y++)for(x=0;x<g.w;x++){
+        i=(y+g.oy)*W+x+g.ox; j=y*g.w+x; if(!D[4*i])continue;
+        var ax=(g.x0+x+0.5)/g.kx, ay=(g.y0+y+0.5)/g.ky,
+            f=Math.min(1,Math.min(ax,g.box[2]-g.box[0]-ax,ay,g.box[3]-g.box[1]-ay)/32);
+        X.q[j]=Math.round(255*Math.min(1,D[4*i]/255/Math.max(f,1e-3)));
+        if(d[i]<B){e=1-d[i]/B;X.p[j]=Math.round(255*e*e);}
+      }
+    }
+    lift.pad=band;
+    return lift;
+  }
+  filGroup({cls:'coast_edge',pane:'pFilWater',build:function(g){
+    var a=FIL_ALPHA.water,
+        ly=g.add(filWash({src:{1:FIL_DATA+'mask-1x.png',2:FIL_DATA+'mask.png'},z2:Z_TIER_C,fills:[['water','water_pool']],
+          lift:filShoreLift(5),alpha:function(d,i,w,X){var j=i>>2, p=X.p[j]/255, f=a[0]*d[i]/255;
+            if(!(p>0))return f; w[0]=p; return f+(a[1]*X.q[j]/255-f)*p;}}));
+    filScanOn(ly,filHexFeats(g,FIL_DATA+'mask-1x.png',function(d,i){return d[i]>0||d[i+2]>0;},null,
+      function(d,i){return d[i+1]>0;}));
+  }});
+  // Rivers: the reaches of rivers.json (traced from the print's solid black lines; never the heightfield or the sim) as
+  // solid wet_blue_water lines, 1.5 CSS px with round caps and joins, from the country sheet down; bridged and mouth spans
+  // are drawn through (S-s06-17, S-s05-06). One river_line per hex a reach crosses, at the line point nearest the hex
+  // centre (S-s06-19). Forks only at rivers.json's forks, from the valley sheet: the meeting reaches stroked again over
+  // 4 atlas px round the fork, with one river_fork there (S-s10-06).
+  var FIL_RIVERS='data/rivers.json', FIL_RIVER={weight:1.5,opacity:1,lineCap:'round',lineJoin:'round',fill:false,interactive:false};
+  function filRiverData(){
+    return FIL.riv||(FIL.riv=fetch(FIL_RIVERS).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.reaches?j:null;},function(){FIL.riv=null;return null;}));
+  }
+  // one feature per hex a line crosses, at the line point nearest the hex centre (S-s06-19): walked into hz, then entered
+  function filLineHexes(p,hz){
+    for(var i=1;i<p.length;i++){var a=p[i-1],q=p[i];
+      for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX);hx<=Math.floor(Math.max(a[0],q[0])/FIL_HEX);hx++)
+        for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX);hy<=Math.floor(Math.max(a[1],q[1])/FIL_HEX);hy++){
+          var x0=hx*FIL_HEX, y0=hy*FIL_HEX, cx=x0+FIL_HEX/2, cy=y0+FIL_HEX/2;
+          if(!filIn(cx,cy,FIL_WIN))continue;
+          var c=filClip(a,q,[x0,y0,x0+FIL_HEX,y0+FIL_HEX]); if(!c)continue;
+          var t=(c[0]+c[1])/2, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy),
+              h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:x0,hy:y0,d:1/0});
+          if(d<h.d){h.d=d;h.x=x;h.y=y;}
+        }
+    }
+    return hz;
+  }
+  function filLineFeats(g,cls,hz){
+    Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
+      var e=0.05;
+      g.feat({cls:cls,x:Math.max(h.hx+e,Math.min(h.hx+FIL_HEX-e,h.x)),y:Math.max(h.hy+e,Math.min(h.hy+FIL_HEX-e,h.y)),
+        hex:[h.hx,h.hy]});
+    });
+  }
+  function filRiverLine(g,pts){
+    var l=g.add(L.polyline(pts.map(function(p){return px(p[0],p[1]);}),
+      Object.assign({color:filTok('wet_blue_water',false)},FIL_RIVER)));
+    l.filTheme=function(){l.setStyle({color:filTok('wet_blue_water',false)});};
+    return l;
+  }
+  filGroup({cls:'river_line',pane:'pFilWater',build:function(g){
+    filRiverData().then(function(j){
+      if(!j)return;
+      var hz={};
+      j.reaches.forEach(function(r){filRiverLine(g,r.pts);filLineHexes(r.pts,hz);});
+      filLineFeats(g,'river_line',hz);
+    });
+  }});
+  filGroup({cls:'river_fork',pane:'pFilWater',build:function(g){
+    filRiverData().then(function(j){
+      if(!j)return;
+      var by={}, R=4;
+      j.reaches.forEach(function(r){by[r.id]=r;});
+      (j.forks||[]).forEach(function(f){
+        if(!filIn(f.x,f.y,FIL_WIN))return;
+        (f.reaches||[]).forEach(function(id){
+          var p=by[id]&&by[id].pts, k=0, lo, hi, dd=function(q){return Math.hypot(q[0]-f.x,q[1]-f.y);};
+          if(!p||!p.length)return;
+          for(var i=1;i<p.length;i++)if(dd(p[i])<dd(p[k]))k=i;
+          for(lo=k;lo>0&&dd(p[lo-1])<=R;)lo--;
+          for(hi=k;hi<p.length-1&&dd(p[hi+1])<=R;)hi++;
+          if(lo===hi){if(lo>0)lo--;else if(hi<p.length-1)hi++;}
+          filRiverLine(g,p.slice(lo,hi+1));
+        });
+        g.feat({cls:'river_fork',x:f.x,y:f.y});
+      });
+    });
+  }});
+  // ---- rust coast road (U11, 2026-12-31): one continuous solid rust_road line on its road_casing over the print's
+  // dotted coast road, from the country sheet down (S-s05-05, S-s01-13). The line is filigree-road.json, baked from the
+  // print's road dots (S-s10-03); the Sun Road trace, the other traced-roads.json chains and the sea lanes never feed it.
+  // Fully opaque, no dash, no clip or mask, never knocked out under a name (S-s02-14). Widths are the sheet-one drawing's
+  // atlas px (casing 1.9, road 0.95: 2 CSS px at z 5.1), held to 1.5..4 CSS px for the road so it reads on the country
+  // sheet and stays a line on the city sheet. Inside a drawn city chart the road takes its tokens' day values (S-s05-04).
+  // One road_rust per hex the road crosses. FIL.roadPts() hands the line to the reserve cut.
+  var FIL_ROAD={opacity:1,lineCap:'round',lineJoin:'round',fill:false,interactive:false,dashArray:null};
+  function filRoadData(){
+    return FIL.road||(FIL.road=fetch(FIL_DATA+'road.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.coast_road&&j.coast_road.length>1?j:null;},function(){FIL.road=null;return null;}));
+  }
+  FIL.roadPts=function(){return filRoadData().then(function(j){return j?j.coast_road:null;});};
+  filGroup({cls:'road_rust',pane:'pFilRoad',build:function(g){
+    filRoadData().then(function(j){
+      if(!j||!FIL.on)return;
+      var P=j.coast_road, wc=j.casing_atlas_px||1.9, wr=j.road_atlas_px||0.95, ll=function(p){return p.map(function(q){return px(q[0],q[1]);});},
+          day=[];
+      function mk(pts,tok,isDay){return g.add(L.polyline(ll(pts),Object.assign({color:filTok(tok,isDay),weight:1},FIL_ROAD)));}
+      var cas=mk(P,'road_casing',false), rd=mk(P,'rust_road',false);
+      // the pieces inside each painted city footprint: the day ink laid over them while the chart is drawn, unseen otherwise
+      filCities().forEach(function(c){
+        var pcs=[], cur=null;
+        for(var i=1;i<P.length;i++){var a=P[i-1],q=P[i],t=filClip(a,q,c.box);
+          if(!t){cur=null;continue;}
+          var u=[a[0]+(q[0]-a[0])*t[0],a[1]+(q[1]-a[1])*t[0]], v=[a[0]+(q[0]-a[0])*t[1],a[1]+(q[1]-a[1])*t[1]];
+          if(!cur){cur=[u];pcs.push(cur);}
+          cur.push(v); if(t[1]<1)cur=null;
+        }
+        pcs.forEach(function(pp){
+          var dc=g.add(L.polyline(ll(pp),Object.assign({},FIL_ROAD,{color:filTok('road_casing',true),weight:1,opacity:0}))),
+              dr=g.add(L.polyline(ll(pp),Object.assign({},FIL_ROAD,{color:filTok('rust_road',true),weight:1,opacity:0})));
+          day.push({c:c,ls:[dc,dr]});
+        });
+      });
+      function width(z){
+        var s=Math.pow(2,(z==null?map.getZoom():z)-NZ), r=Math.max(1.5,Math.min(4,wr*s));
+        return [r*Math.max(wc/wr,1),r];
+      }
+      function paint(z){
+        if(!FIL.on)return;
+        var w=width(z), zz=z==null?map.getZoom():z, night=filNightNow();
+        cas.setStyle({color:filTok('road_casing',false),weight:w[0]});
+        rd.setStyle({color:filTok('rust_road',false),weight:w[1]});
+        day.forEach(function(d){
+          var b=d.c.box, want=g.at&&night&&filDayAt((b[0]+b[2])/2,(b[1]+b[3])/2,zz);
+          d.ls[0].setStyle({weight:w[0],opacity:want?1:0}); d.ls[1].setStyle({weight:w[1],opacity:want?1:0});
+        });
+      }
+      rd.filSettle=paint; rd.filTheme=function(){paint(FIL.z);};
+      paint(FIL.z);
+      filLineFeats(g,'road_rust',filLineHexes(P,{}));
+    });
+  }});
+  // ---- reserves (U12, 2026-12-31): the warded woods, from the region sheet (S-s11-06, S-s01-09) ----
+  // The sim's forest and pine clusters as filigree-reserves.png bakes them: already cut to clear land, off every
+  // settlement footprint (a painted city's disc and cityBox box) and away under the rust road and its casing, so the
+  // page only colours them. reserve at alpha 0.55, pooled inward to reserve_pool at 0.80 over the outer 3 atlas px
+  // (green = the pool weight); no outline, no pin. One reserve_wash per hex the wash covers.
+  filGroup({cls:'reserve_wash',pane:'pFilReserve',build:function(g){
+    var a=FIL_ALPHA.reserve,
+        ly=g.add(filWash({src:{1:FIL_DATA+'reserves-1x.png',2:FIL_DATA+'reserves.png'},z2:Z_TIER_C,
+          fills:[['reserve','reserve_pool']],cut:function(){return filCityCut();},
+          alpha:function(d,i,w){var r=d[i]/255, p=d[i+1]/255;
+            if(!(r>0))return 0; w[0]=p; return r*(a[0]+(a[1]-a[0])*p);}}));
+    filScanOn(ly,filHexFeats(g,FIL_DATA+'reserves-1x.png',function(d,i){return d[i]>0;}));
+  }});
+  // ---- steadings (U13, 2026-12-31): the minted homestead dots, valley sheet only (S-s10-04, S-s05-07, S-s01-09) ----
+  // filigree-names.json (tools/mint-names.js, after the census) already stands each steading on a land cell of its hex
+  // off print ink and outside every painted footprint (disc and cityBox), named never as a printed town; the page only
+  // inks the dot: round, 4 CSS px, mark_ink, no stroke, present from z 6.0 whether or not its name is placed (the name
+  // is the names pass's). A record inside a painted city's box is refused here too. One homestead per dot, at the dot.
+  function filNamesData(){
+    return FIL.nms||(FIL.nms=fetch(FIL_DATA+'names.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.names?j:null;},function(){FIL.nms=null;return null;}));
+  }
+  filGroup({cls:'homestead',pane:'pFilHome',build:function(g){
+    var st={radius:2,stroke:false,fill:true,fillOpacity:1,interactive:false};
+    FIL.themes.push(function(){var c=filTok('mark_ink',false);
+      g.items.forEach(function(it){if(it.l)it.l.setStyle({fillColor:c});});});
+    filNamesData().then(function(j){
+      if(!j)return;
+      var cs=filCities();
+      j.names.filter(function(r){return r.class==='homestead'&&isFinite(r.x)&&isFinite(r.y)&&filIn(r.x,r.y,FIL_WIN)&&
+          !cs.some(function(c){return filIn(r.x,r.y,c.box);});})
+        .sort(function(a,b){return a.y-b.y||a.x-b.x;}).forEach(function(r){
+          g.item({x:r.x,y:r.y,make:function(){
+            return L.circleMarker(px(r.x,r.y),Object.assign({fillColor:filTok('mark_ink',false)},st));}});
+          g.feat({cls:'homestead',x:r.x,y:r.y,hex:[Math.floor(r.x/FIL_HEX)*FIL_HEX,Math.floor(r.y/FIL_HEX)*FIL_HEX],
+            key:r.key,nm:r.name});
+        });
+      if(g.at)filCull(g,filMargin(filInView()));
+    });
+  }});
+  // ---- names and heights (U14, 2026-12-31): ranked landform blocks, town names, reserve and steading names ----
+  // A block is one point and its lines: a principal peak's filled triangle, canon range name (italic, 0.08 em) and
+  // height; a ridge, promoted top or knoll's spot dot, minted name (italic) and height below it; a town's name beside
+  // the print's own ring; a reserve's spaced name on its wash; a steading's name beside U13's dot (S-s02-04, S-s02-05).
+  // Heights are the bare whole metres of filigree-heights.json (the raw EPESHU_HF decode, prov derived), never alone: a
+  // block whose minted name is empty or missing is not drawn (S-s06-14). Rank sets only the threshold (S-s02-01/02):
+  // heights.json carries the bible's rank lookup (principal, ridge, promoted = 3, knoll = 5). One ink, one family, 12
+  // and 13 px only (S-s02-03, S-s05-11); no halo (S-s05-12). A town the print letters is lettered only from z 5 and
+  // its shipped .mk .lbl is hidden while the switch is on; a town the print leaves unlettered from 4.2 (S-s02-16).
+  // Each name's arrival, box and anchor at every settled zoom come from the label bake (U16, filigree-labels.json) for
+  // this pointer's profile; without it a name arrives at its class threshold at its first anchor (reserves on their
+  // point). No placement pass runs in the page (S-s09-07). Each (pane, class, z) is one threshold group, made when the
+  // data lands; the principal triangle's group (z 0) is the one that fetches it.
+  var FIL_FONT="'EB Garamond','EB Garamond fb',serif", FIL_PRINTED_Z=5,   // /label_ranks/print_lettered_town
+      FIL_TYPE={principal_peak:[13,1,400,0.08],landform_name:[12,1,400,0],spot_height:[12,0,400,0],town_name:[13,0,600,0],
+        caravan_halt:[12,0,400,0],homestead:[12,0,400,0],reserve_wash:[12,1,400,0.15],old_survey:[12,1,400,0]},   // px, italic, weight, em
+      FIL_ANCH=['NE','E','SE','NW','W','SW','N','S'], FIL_RING=4,   // the print ring's radius, atlas px, until the bake measures it
+      FIL_MW={}, FIL_DT={};
+  FIL.lng={};
+  function filHeightsData(){
+    return FIL.hts||(FIL.hts=fetch(FIL_DATA+'heights.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.tops?j:null;},function(){FIL.hts=null;return null;}));
+  }
+  function filDayTok(t){return FIL_DT[t]||(FIL_DT[t]=filTok(t,true));}
+  // a line's advance in its own live face (canvas, no layout read); letter spacing in em after every character
+  function filMeasure(cls,t){
+    var k=cls+'|'+t;
+    if(FIL_MW[k]==null){var T=FIL_TYPE[cls], c=FIL.mx||(FIL.mx=document.createElement('canvas').getContext('2d'));
+      c.font=(T[1]?'italic ':'')+T[2]+' '+T[0]+'px '+FIL_FONT;
+      FIL_MW[k]=c.measureText(t).width+T[3]*T[0]*Array.from(t).length;}
+    return FIL_MW[k];
+  }
+  // the block's box: the widest line, 1.2 x size per line, padded 1 CSS px (S-s02-05)
+  function filBlockSize(b){
+    if(b.w!=null)return;
+    var w=0; b.lh=b.lines.map(function(l){w=Math.max(w,filMeasure(l.cls,l.t));return 1.2*FIL_TYPE[l.cls][0];});
+    b.w=Math.ceil(w)+2; b.h=b.lh.reduce(function(a,v){return a+v;},0)+2;
+  }
+  // the box's top-left from the block's point in CSS px at zoom z: its nearest corner or edge 2 CSS px off the mark
+  // (a town's offset starts at the print ring's radius at that scale); a reserve's name sits on its point. A baked
+  // 'NE+12' is that anchor stood 12 CSS px further out, where the bake found the nearer ones shut (filigree-labels.js)
+  function filAnchorOff(b,z){
+    var a=String(FIL_ANCH[b.a]||b.a), i=a.indexOf('+'), e=i<0?0:+a.slice(i+1);
+    if(i>=0)a=a.slice(0,i);
+    var d=(b.ring?b.ring*Math.pow(2,z-NZ):b.mr)+2+e, q=d*Math.SQRT1_2, w=b.w, h=b.h;
+    switch(a){
+      case 'NE':return [q,-q-h]; case 'E':return [d,-h/2]; case 'SE':return [q,q]; case 'NW':return [-q-w,-q-h];
+      case 'W':return [-d-w,-h/2]; case 'SW':return [-q-w,q]; case 'N':return [-w/2,-d-h]; case 'S':return [-w/2,d];
+      case 'CN':return [-w/2,-h-e]; case 'CS':return [-w/2,e]; case 'CE':return [e,-h/2]; case 'CW':return [-w-e,-h/2];
+    }
+    return [-w/2,-h/2];
+  }
+  // ---- the label bake's reader (U16, 2026-12-31): filigree-labels.json holds, for every lettered instance and each
+  // pointer profile, the zoom it arrives at (z) and its anchor steps [k, anchor] (z = k / 20), from the one ranked
+  // greedy pass of tools/filigree-labels.js, with its box in the live faces and a town's print ring. The page runs no
+  // pass: it reads the profile once (coarse when the pointer is coarse and the viewport narrower or shorter than the
+  // desktop reference 1366 x 768, S-s02-08/09), shows a name from its z and puts it, at each settle, at the anchor of
+  // the last step at or below the settled zoom.
+  function filLabelsData(){
+    return FIL.lbd||(FIL.lbd=fetch(FIL_DATA+'labels.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){if(!j||!j.labels)return null;var o={};
+        j.labels.forEach(function(r){o[r.class+'|'+r.id]=r;if(r.class==='town_name'&&r.print_lettered===false)(FIL.unlettered=FIL.unlettered||{})[r.id]=1;});
+        return o;},function(){FIL.lbd=null;return null;}));
+  }
+  function filProfile(){
+    var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+    return c&&(window.innerWidth<1366||window.innerHeight<768)?'coarse':'fine';
+  }
+  // a block takes its baked arrival, box, ring and steps; its height line never before the region entry
+  function filBaked(b,cls,J){
+    var r=J&&J[cls+'|'+b.id], p=FIL.prof, z=r&&r.z&&r.z[p];
+    if(z==null||!r.box)return b;
+    b.st=r.steps[p]; b.w=r.box[0]; b.h=r.box[1];
+    b.lh=b.lines.map(function(l){return 1.2*FIL_TYPE[l.cls][0];});
+    if(r.ring){b.ax=r.ring[0];b.ay=r.ring[1];b.ring=r.ring[2];}
+    b.lines.forEach(function(l){l.z=cls==='principal_peak'&&l.cls==='spot_height'?Math.max(l.z,z):z;});
+    if(b.mark==='dot'&&b.lines[0].rank===3)b.mz=z;   // a ridge's dot arrives with its name; a knoll's is the six's
+    return b;
+  }
+  function filStepAt(st,z){
+    var k=Math.floor(z*20+1e-6), a=st[0][1];
+    for(var i=1;i<st.length&&st[i][0]<=k;i++)a=st[i][1];
+    return a;
+  }
+  var FIL_MARK={tri:[-4.5,-6],dot:[-1.5,-1.5]};
+  function filAlign(a){a=String(a).split('+')[0];return /W$/.test(a)?'right':/^(N|S|C|CN|CS)$/.test(a)?'center':'left';}   // the element's top-left from the point: triangle 9 px (point at 2/3), dot 3 px
+  function filNameEl(it){
+    var b=it.b, el=L.DomUtil.create('div','fil-lb'+(map._zoomAnimated?' leaflet-zoom-animated':'')),
+        a=FIL_ANCH[b.a]||b.a;
+    el.style.width=(b.w-2)+'px'; el.style.textAlign=filAlign(a); it.al=a;
+    it.ix.forEach(function(i){var l=b.lines[i], T=FIL_TYPE[l.cls], d=L.DomUtil.create('div','',el);
+      d.textContent=l.t; d.style.font=(T[1]?'italic ':'')+T[2]+' '+T[0]+'px/1.2 '+FIL_FONT;
+      if(T[3])d.style.letterSpacing=T[3]+'em';
+      if(l.cls==='spot_height')d.style.fontVariantNumeric='lining-nums';});
+    return el;
+  }
+  // One threshold group's names or marks as page elements pinned to their points, so type and marks keep their CSS px
+  // size at every zoom. Only items whose point lies in the view and a quarter screen round it, at or above their own z,
+  // are in the page (S-s09-04). Positions follow the live zoom as Leaflet's markers do: written, never read back.
+  var FilInk=L.Layer.extend({
+    initialize:function(its,mark){this.its=its;this.mark=mark;this.box=[];},
+    onAdd:function(m){this.filSettle(FIL.z==null?m.getZoom():FIL.z);},
+    onRemove:function(){this.its.forEach(function(it){if(it.el&&it.el.parentNode)L.DomUtil.remove(it.el);it.on=false;});
+      this.box=[];filKnockSoon();},
+    getEvents:function(){var e={zoom:this.filMove,viewreset:this.filMove};if(this._zoomAnimated)e.zoomanim=this.filAnim;return e;},
+    filAt:function(it,z){
+      // the shield's 12 x 14 box, its centre west of the point by the print ring's radius at this scale + 8 CSS px
+      if(it.b.mark==='shield')return [-(FIL_RING*Math.pow(2,z-NZ)+8)-6,-7];
+      if(this.mark)return FIL_MARK[it.b.mark];
+      var o=filAnchorOff(it.b,z);return [o[0]+1,o[1]+1+it.dy];
+    },
+    // a later line of a block snaps after its block's top is rounded, so two lines of one block never meet
+    filPut:function(it,p,z){var o=this.filAt(it,z), dy=this.mark?0:it.dy;
+      L.DomUtil.setPosition(it.el,L.point(Math.round(p.x+o[0]),Math.round(p.y+o[1]-dy)+Math.ceil(dy)));},
+    filMove:function(){var m=this._map,z=m.getZoom(),me=this;
+      this.its.forEach(function(it){if(it.on)me.filPut(it,m.latLngToLayerPoint(it.ll),z);});},
+    filAnim:function(e){var m=this._map,me=this;
+      this.its.forEach(function(it){if(it.on)me.filPut(it,m._latLngToNewLayerPoint(it.ll,e.zoom,e.center),e.zoom);});},
+    filFonts:function(){this.its.forEach(function(it){if(!it.b.st)it.b.w=null;});if(this._map)this.filSettle(FIL.z);},
+    filSettle:function(z){
+      if(!this._map)return;
+      var m=this._map, pane=this.getPane(), mg=filMargin(filInView()), s=Math.pow(2,z-NZ), me=this, B=[];
+      this.its.forEach(function(it){
+        var b=it.b, sh=b.mark==='shield', want=z>=it.z-1e-9&&filIn(b.x,b.y,mg)&&!(sh&&filSheetAt(b.x,b.y,z)==='city');
+        if(want&&!me.mark)filBlockSize(b);
+        if(want&&b.st&&!me.mark){b.a=filStepAt(b.st,z);if(it.el&&it.al!==b.a){it.al=b.a;it.el.style.textAlign=filAlign(b.a);}}
+        if(want&&!it.el){it.el=me.mark?L.DomUtil.create('div','fil-mk '+b.mark+(m._zoomAnimated?' leaflet-zoom-animated':'')):filNameEl(it);
+          if(sh)it.el.innerHTML=FIL_SHIELD;}
+        if(want&&it.el.parentNode!==pane)pane.appendChild(it.el);
+        else if(!want&&it.el&&it.el.parentNode)L.DomUtil.remove(it.el);
+        it.on=want;
+        if(!want)return;
+        // over a drawn city chart the ink keeps its day value, at night too (S-s05-04)
+        var day=filDayAt(b.x,b.y,z);
+        if(day!==!!it.day){it.day=day;
+          if(sh)['road_casing','mark_ink'].forEach(function(t){it.el.style.setProperty('--fg-'+t,day?filDayTok(t):'');});
+          else if(me.mark)it.el.style.background=day?filDayTok('mark_ink'):''; else it.el.style.color=day?filDayTok('label_ink'):'';}
+        if(!me.mark){var o=me.filAt(it,z);   // the name box: these lines and the block's 1 px pad
+          var bx=b.ax!=null?b.ax:b.x, by=b.ay!=null?b.ay:b.y;
+          B.push([bx+(o[0]-1)/s,by+(o[1]-1)/s,bx+(o[0]-1+b.w)/s,by+(o[1]-1+it.lh)/s]);}
+        me.filPut(it,m.latLngToLayerPoint(it.ll),z);
+      });
+      this.box=B;
+      if(!this.mark)filKnockSoon();
+    }
+  });
+  // The blocks of the window: principal peaks, landforms (a height only with its minted name), towns from the anchors,
+  // reserve and steading names (never inside a painted footprint, as their dots and washes)
+  function filBlocks(H,N,J){
+    var out=[], nm={}, cs=filCities(), Z=FIL_RANK_Z,
+        off=function(r){return !cs.some(function(c){return filIn(r.x,r.y,c.box);});};
+    ((N&&N.names)||[]).forEach(function(r){if(r.class==='landform_name')nm[r.x+','+r.y]=r;});
+    ((H&&H.tops)||[]).forEach(function(t){
+      if(!filIn(t.x,t.y,FIL_WIN)||!t.label)return;
+      if(t.rank==='principal'){
+        if(t.range)out.push(filBaked({id:t.range,x:t.x,y:t.y,mark:'tri',mz:0,mr:4.5,a:0,land:true,
+          lines:[{cls:'principal_peak',t:t.range,rank:1,z:0},{cls:'spot_height',t:t.label,rank:3,z:Z[3]}]},'principal_peak',J));
+        return;
+      }
+      var r=nm[t.x+','+t.y], k=t.rank==='knoll'?5:3;
+      if(!r||!r.name)return;
+      out.push(filBaked({id:r.key,x:t.x,y:t.y,mark:'dot',mz:Z[k],mr:1.5,a:0,
+        lines:[{cls:'landform_name',t:r.name,rank:k,z:Z[k]},{cls:'spot_height',t:t.label,rank:k,z:Z[k]}]},'landform_name',J));
+    });
+    FIL.towns=[];
+    for(var k in CITY_ANCHORS){
+      var a=placedAnchor(k);
+      if(!a||!filIn(a.atlasX,a.atlasY,FIL_WIN))continue;
+      // print-lettered (R5: the print letters every ring town) unless the label bake records print_lettered false,
+      // which its reader enters in FIL.unlettered by anchor key
+      var pl=!(FIL.unlettered&&FIL.unlettered[k]);
+      out.push(filBaked({id:k,x:a.atlasX,y:a.atlasY,mark:null,ring:FIL_RING,a:0,
+        lines:[{cls:'town_name',t:k,rank:3,z:pl?FIL_PRINTED_Z:Z[3]}]},'town_name',J));
+      var mk=filTownMarker(k,a);
+      if(mk)FIL.towns.push({m:mk,f:null});
+    }
+    ((N&&N.names)||[]).forEach(function(r){
+      if(!r.name||!isFinite(r.x)||!isFinite(r.y)||!filIn(r.x,r.y,FIL_WIN)||!off(r))return;
+      if(r.class==='reserve_wash')out.push(filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:0,a:'C',lines:[{cls:'reserve_wash',t:r.name,rank:4,z:Z[4]}]},'reserve_wash',J));
+      else if(r.class==='homestead')out.push(filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:2,a:0,lines:[{cls:'homestead',t:r.name,rank:5,z:Z[5]}]},'homestead',J));
+    });
+    return out;
+  }
+  // the shipped marker of a town the filigree letters: its own name, else the settlement pin on its footprint
+  function filTownMarker(k,a){
+    var m=MREF[fold(k)], best=null, bd=footR(a.kind);
+    if(m&&m._mk&&m.type==='Settlements')return m;
+    MARKERS.forEach(function(q){if(q.type!=='Settlements'||!q._mk)return;
+      var d=Math.hypot(q.x-a.atlasX,q.y-a.atlasY); if(d<=bd){bd=d;best=q;}});
+    return best;
+  }
+  // its label is hidden while the switch is on, at every zoom; glyph, tap and card are untouched (S-s02-16)
+  function filShipped(on){
+    (FIL.towns||[]).forEach(function(t){
+      var mk=t.m._mk, lb=function(){var e=mk.getElement();return e&&e.querySelector('.lbl');};
+      if(on&&!t.f){t.f=function(){var l=lb();if(l)l.style.display='none';};mk.on('add',t.f);t.f();}
+      else if(!on&&t.f){mk.off('add',t.f);t.f=null;var l=lb();if(l)l.style.display='';}
+    });
+  }
+  FIL.subs.push(filShipped);
+  // one unit per (block, lines of one threshold) and per mark, gathered by pane, class and z into threshold groups
+  function filNamesMake(H,N,J){
+    var U={}, n=0;
+    function put(pane,cls,z,it){var k=pane+'|'+z+'|'+cls;(U[k]=U[k]||{pane:pane,cls:cls,z:z,its:[]}).its.push(it);}
+    FIL.prof=filProfile();
+    filBlocks(H,N,J).forEach(function(b){
+      var ll=px(b.ax!=null?b.ax:b.x,b.ay!=null?b.ay:b.y);
+      if(b.mark)put('pFilMark',b.lines[0].cls,b.mz,{b:b,ll:px(b.x,b.y),z:b.mz});
+      var byZ={};
+      b.lines.forEach(function(l,i){(byZ[l.z]=byZ[l.z]||[]).push(i);});
+      Object.keys(byZ).map(Number).sort(function(p,q){return p-q;}).forEach(function(z){
+        var ix=byZ[z], dy=0, lh=2;
+        for(var j=0;j<b.lines.length;j++){var h=1.2*FIL_TYPE[b.lines[j].cls][0];if(j<ix[0])dy+=h;else if(ix.indexOf(j)>=0)lh+=h;}
+        put('pFilName',b.lines[ix[0]].cls,z,{b:b,ll:ll,z:z,ix:ix,dy:dy,lh:lh});
+      });
+    });
+    Object.keys(U).sort().forEach(function(k){
+      var u=U[k], g=FIL.lng[k]||(FIL.lng[k]=filGroup({cls:u.cls,pane:u.pane,z:u.z,name:u.pane==='pFilName'})),
+          ly=new FilInk(u.its,u.pane==='pFilMark');
+      g.add(ly); n+=u.its.length;
+      if(ly.mark)return;
+      FIL.nameBox.push(function(){return ly.box;});
+      u.its.forEach(function(it){var b=it.b, vis=function(){return !!it.on;};
+        it.ix.forEach(function(i,j){var l=b.lines[i], txt=function(){return it.el&&it.el.children[j];};
+          g.feat({cls:l.cls,x:b.x,y:b.y,text:l.t,rank:l.rank,key:b.id,vis:vis,txt:txt});
+          // a principal peak is also its hex's landform, lettered once by its canon name (the hill six, F01)
+          if(b.land&&l.cls==='spot_height')g.feat({cls:'landform_name',x:b.x,y:b.y,rank:3,key:b.id,vis:vis});
+        });
+      });
+    });
+    filShipped(FIL.on);
+    if(FIL.riv)FIL.riv.then(filKnockSoon);
+    if(FIL.on&&!map._animatingZoom)filSettle();
+    return n;
+  }
+  filGroup({cls:'principal_peak',pane:'pFilMark',z:0,build:function(g){
+    FIL.lng['pFilMark|0|principal_peak']=g;
+    Promise.all([filHeightsData(),filNamesData(),filLabelsData()]).then(function(r){filNamesMake(r[0],r[1],r[2]);});
+  }});
+  // ---- the one town shield (U15, 2026-12-31): Aldorūs alone (R19, S-s02-17), a rank 1 mark of its own from the whole
+  // chart down, never a caravan halt's (S-s04-34). No lettering: its hook entry has empty text. It is a present mark,
+  // so the label pass counts it as an obstacle; the knockout never touches it.
+  var FIL_SHIELD='<svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 H12 V7.7 Q12 11.2 6 14 Q0 11.2 0 7.7 Z"/></svg>';
+  filGroup({cls:'town_shield',pane:'pFilMark',build:function(g){
+    var a=placedAnchor('Aldorūs');
+    if(!a)return;
+    var it={b:{x:a.atlasX,y:a.atlasY,mark:'shield'},ll:px(a.atlasX,a.atlasY),z:g.z};
+    g.add(new FilInk([it],true));
+    g.feat({cls:'town_shield',x:a.atlasX,y:a.atlasY,text:'',rank:FIL_RANK.town_shield,key:'Aldorūs',vis:function(){return !!it.on;}});
+  }});
+  // the key's one line about heights (R20, S-s06-14)
+  FIL.kids.push(function(box){
+    var k=L.DomUtil.create('div','fil-key',box);
+    k.innerHTML='<b>328</b> height above the sea <i>(derived)</i>';
+  });
+  // the live faces land after a first measure: measure again and put every name where its box now says
+  function filFontsDone(){FIL_MW={};FILG.forEach(function(g){if(g.at)g.layers.forEach(function(l){if(l.filFonts)l.filFonts();});});}
+  FIL.subs.push(function(on){var f=document.fonts;if(!f||!f.addEventListener)return;
+    if(on)f.addEventListener('loadingdone',filFontsDone);else f.removeEventListener('loadingdone',filFontsDone);});
+  // Selective masking (S-s02-14, S-s05-12): under each name box + 2 CSS px the overlay rivers, forks, blazed paths and fog
+  // are erased and relief, cover, reserve wash and city tone lowered to 40 percent with a 2 px soft edge; the rust road,
+  // marks, the shield, tidings, built grain and the print are never touched. Each layer takes it on its own drawing:
+  // a canvas wash through a CSS mask in its own atlas box, an SVG renderer through an SVG mask in layer px. The contour
+  // hair erases itself from the same boxes (filHair).
+  var FIL_KO={river_line:0,river_fork:0,blazed_path:0,fog_wash:0,relief_shade:0.4,cover_wash:0.4,reserve_wash:0.4,city_tone:0.4};
+  function filKnockSoon(){if(FIL.kq)return;FIL.kq=1;Promise.resolve().then(function(){FIL.kq=0;if(FIL.on)filKnockAll();});}
+  function filR(v){return Math.round(v*100)/100;}
+  function filKoUrl(bx,B,keep,blur){
+    var r='', w=bx[2]-bx[0], h=bx[3]-bx[1], whole='x="'+filR(bx[0])+'" y="'+filR(bx[1])+'" width="'+filR(w)+'" height="'+filR(h)+'"';
+    B.forEach(function(q){if(q[2]<=bx[0]||q[0]>=bx[2]||q[3]<=bx[1]||q[1]>=bx[3])return;
+      r+='<rect x="'+filR(q[0])+'" y="'+filR(q[1])+'" width="'+filR(q[2]-q[0])+'" height="'+filR(q[3]-q[1])+'"/>';});
+    if(!r)return '';
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[filR(bx[0]),filR(bx[1]),filR(w),filR(h)].join(' ')+
+      '" preserveAspectRatio="none"><defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="'+
+      filR(blur)+'"/></filter><mask id="m" maskUnits="userSpaceOnUse" '+whole+'><rect '+whole+' fill="#fff"/><g filter="url(#b)">'+r+
+      '</g></mask></defs>'+(keep?'<rect '+whole+' fill="#fff" fill-opacity="'+keep+'"/>':'')+'<rect '+whole+' fill="#fff" mask="url(#m)"/></svg>';
+    return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+  }
+  function filKnockImg(l,B,keep,blur){
+    var im=l._image, b=l.getBounds(), a=map.project(b.getNorthWest(),NZ), c=map.project(b.getSouthEast(),NZ),
+        u=filKoUrl([a.x,a.y,c.x,c.y],B,keep,blur), st=im.style;
+    if(im.filKo===u)return;
+    im.filKo=u;
+    st.webkitMaskImage=st.maskImage=u;
+    st.webkitMaskSize=st.maskSize=u?'100% 100%':'';
+    st.webkitMaskRepeat=st.maskRepeat=u?'no-repeat':'';
+  }
+  function filKnockSvg(r,B,keep){
+    var svg=r._container, NS='http://www.w3.org/2000/svg', m=r.filKm, h='';
+    if(!svg||svg.namespaceURI!==NS||!r._rootGroup)return;
+    B.forEach(function(q){var a=map.latLngToLayerPoint(px(q[0],q[1])), c=map.latLngToLayerPoint(px(q[2],q[3]));
+      h+='<rect x="'+filR(a.x)+'" y="'+filR(a.y)+'" width="'+filR(c.x-a.x)+'" height="'+filR(c.y-a.y)+'"/>';});
+    if(!m){if(!h)return;
+      var d=document.createElementNS(NS,'defs');m=r.filKm=document.createElementNS(NS,'mask');
+      m.id='filKo'+(FIL.kn=(FIL.kn||0)+1);
+      [['maskUnits','userSpaceOnUse'],['x',-1e7],['y',-1e7],['width',2e7],['height',2e7]].forEach(function(p){m.setAttribute(p[0],p[1]);});
+      d.appendChild(m); svg.insertBefore(d,svg.firstChild);}
+    if(m.filH===h)return;
+    m.filH=h;
+    m.innerHTML='<rect x="-1e7" y="-1e7" width="2e7" height="2e7" fill="#fff"/><g fill="#000" fill-opacity="'+(1-keep)+'">'+h+'</g>';
+    if(h)r._rootGroup.setAttribute('mask','url(#'+m.id+')');else r._rootGroup.removeAttribute('mask');
+  }
+  FIL.knockers.push(function(){
+    if(!FIL.on)return;
+    var s=Math.pow(2,(FIL.z==null?map.getZoom():FIL.z)-NZ), p=2/s,
+        B=filNameBoxes().map(function(b){return [b[0]-p,b[1]-p,b[2]+p,b[3]+p];});
+    FILG.forEach(function(g){
+      if(!g.at||!(g.cls in FIL_KO))return;
+      var keep=FIL_KO[g.cls], r=map._paneRenderers&&map._paneRenderers[g.key];
+      g.layers.forEach(function(l){if(l._image&&l.getBounds&&/^canvas$/i.test(l._image.tagName))filKnockImg(l,B,keep,1/s);});
+      if(r)filKnockSvg(r,B,keep);
+    });
+  });
+  /* /FILIGREE */
 
   function openPlace(m){
     // traced-census 'lesser' settlements: exact-title wiki only (no fuzzy attach to short names)
@@ -4030,7 +5317,7 @@ function swOn(){
     if(jTrail){jTrail.setLatLngs([]);if(map.hasLayer(jTrail))map.removeLayer(jTrail);}
     if(jTrav&&map.hasLayer(jTrav))map.removeLayer(jTrav);
     for(var i=0;i<JWP.length;i++){var e=jWpEl(i);if(e){e.classList.remove('visited');e.classList.remove('here');}}
-    if(/#journey=/.test(location.hash||''))history.replaceState(null,'',location.pathname+location.search);
+    if(/#journey=/.test(location.hash||''))filWrite('');
   }
 
   // ---- transport-bar wiring (bound once; every handler is inert while jrn.on is false) ----
@@ -4367,6 +5654,7 @@ function swOn(){
   function hashVal(re){var m=String(location.hash||'').match(re);if(!m)return null;
     try{return decodeURIComponent(m[1]);}catch(_){return m[1];}}
   function handleHash(){
+    filState();
     var jt=(location.hash||'').match(/journey=t([0-9.]+)/);   // #journey=t0..1 → resume playback, paused
     if(jt){var tv=parseFloat(jt[1]);if(!isFinite(tv))tv=0;tv=Math.max(0,Math.min(1,tv));
       layerOn('⚔ Party Route');startJourney(tv);return;}
@@ -4396,9 +5684,10 @@ function swOn(){
       if(map.getMaxZoom()<vz)map.setMaxZoom(vz);
       map.setView(px(+v[1],+v[2]),vz,{animate:false});}
   }
-  // serialize the wandering view into the URL — but never clobber an entity link
+  // serialize the wandering view into the URL — but never clobber an entity link; a view or state-only
+  // hash has its view part alone rewritten, and setHash keeps every trailing part
   map.on('moveend',function(){
-    if(location.hash&&!/^#view=/.test(location.hash))return;
+    if(filEntity())return;
     var c=map.project(map.getCenter(),NZ),z=map.getZoom(),
         d=Math.min(3,Math.max(0,Math.ceil((z-NZ)*Math.LOG10E*Math.LN2)));   // decimals by zoom (AN8): at z <= NZ the old string
     setHash('#view='+c.x.toFixed(d)+','+c.y.toFixed(d)+','+z.toFixed(2));
@@ -4432,7 +5721,7 @@ function swOn(){
     PARTY=res[5]||[]; FACTIONS=res[6]||[];
     DETAIL=res[7]||{}; POIS=res[8]||{}; LOCART=res[9]||{};
 
-    (res[15]||[]).forEach(function(g){GAZ[fold(g.name)]=g;});   // gazetteer: etym + wiki enrichment
+    (res[15]||[]).forEach(function(g){if(g.prov!=='invented')GAZ[fold(g.name)]=g;});   // gazetteer: etym + wiki enrichment; minted names only on the table map (S-s07-11)
     wiki.forEach(function(p){WIKI[p.title]=p;WIKIFOLD[fold(p.title)]=p;});
     reviews.forEach(function(r){(REVIEWS[r.place]=REVIEWS[r.place]||[]).push(r);});
     PARTY.forEach(function(p){PMREF[fold(p.name)]=p;});
@@ -4495,6 +5784,7 @@ function swOn(){
       if(!lc)return;var lg=L.DomUtil.create('div','prov-legend',
         lc.querySelector('.leaflet-control-layers-list')||lc);
       lg.innerHTML='✶ = conjecture · ⌖ = traced from the atlas, refined as the archives grow.';})();
+    filRow();
     addJourneyControl();
     addScaleControl();
     addCompanyDock();                     // after scale → strip sits above the scale bar
@@ -4583,7 +5873,7 @@ function swOn(){
       registerCityOverlay:registerCityOverlay,
       tiers:function(){return {a:tierZoom('a'),b:tierZoom('b'),c:tierZoom('c'),d:Z_TIER_D};},
       get sheet(){return PHONE.matches?SHEET:undefined;},   // the standard sheets live on phones only
-      cityAnchors:CITY_ANCHORS, cityReg:CITYREG, cityTraits:CITY_TRAITS};
+      cityAnchors:CITY_ANCHORS, cityReg:CITYREG, cityTraits:CITY_TRAITS, filigree:FIL.hook};
   });
 })();
 </script>
