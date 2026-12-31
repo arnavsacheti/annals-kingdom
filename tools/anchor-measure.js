@@ -1269,10 +1269,11 @@ const FLIES = [
   ['company', C => C.call('company', 'Leon Mallister')],
   ['faction', C => C.call('faction', 'The Orondēs')],
   ['gazetteer', C => C.ev(() => { location.hash = '#place=Kanae' })],
+  // the census gave Kanae its own marker; Lepon the Old is the one place left that only the index knows
   ['search_gaz', C => C.ev(() => {
-    const q = document.getElementById('search'); q.value = 'Kanae'; q.dispatchEvent(new Event('input', {bubbles: true}))
-    const row = [...document.querySelectorAll('#suggest .sug')].find(e => e.querySelector('span').textContent === 'Kanae' && /· index/.test(e.textContent))
-    if (!row) throw new Error('no index row for Kanae in the search list')
+    const q = document.getElementById('search'); q.value = 'Lepon'; q.dispatchEvent(new Event('input', {bubbles: true}))
+    const row = [...document.querySelectorAll('#suggest .sug')].find(e => e.querySelector('span').textContent === 'Lepon the Old' && /· index/.test(e.textContent))
+    if (!row) throw new Error('no index row for Lepon the Old in the search list')
     row.dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}))
   })],
   ['hash_place', C => C.ev(() => { location.hash = '#place=Tamaron' })],
@@ -2639,6 +2640,7 @@ async function probeP14(ctx) {
   return {out: {clip: {polygon_vs_record_screen: worstOf(worst), polygon_vs_img_transform_during_zoomanim: worstOf(anim), ring_hausdorff_to_print_land: plan.shipped ? hausdorff(densify(placeUV(uv, box), 0.1, true), printLand) : detail.dp[CLIP_DP].ring_hausdorff_to_print_land,
     chart_colour_in_seam_band_z7_3: chart.percent, seam_band_screen_px: chart.band_px, seam_band_zoom: chart.zoom, mask_fallback_diff_px: maskDiff, ...detail}}, shots: {P14: shots}}
 }
+const P16_EDGE_Z = 8.6, P16_EDGE_D = 1, P16_EDGE_MIN = 8
 async function probeP16(ctx) {
   const plan = await seamPlan(ctx), {box, centre, W, art} = plan, poly = placeUV(plan.stored || plan.rings[CLIP_DP].uv, box), shots = {}
   // band 1 as clipped: chart land over print sea, outside the polygon
@@ -2651,19 +2653,44 @@ async function probeP16(ctx) {
     const rgb = [0, 1, 2].map(c => r2(px.reduce((s, [x, y]) => s + a.img.data[(y * a.img.w + x) * 4 + c], 0) / px.length))
     return {px: px.length, rgb, deltaE76: deltaE76(rgb, W.sea_rgb)}
   }
-  let filled, refreshed, washOnly = null
+  // the fill box's own edge where the print fades (baseOpacity 0.12 from z8): print sea 1 atlas px inside against 1 px outside, per side,
+  // only where the print is sea at both points and on the edge itself, so nothing but the fill can tell them apart
+  const rec = registration(ctx.root)['Epēshu'], fb = (plan.shipped && rec && rec.seaFill && rec.seaFill.box) || plan.fill.box
+  const edgeStep = async P => {
+    await bareMap(P)
+    const v = await atlasView(P), on = await mapRect(P), a = await shotFile(ctx, P, 'P16-edge'), sides = {}
+    shots.edge = a.rec
+    const water = ([x, y]) => !!winAt(W, W.waterMask, x, y), scr = ([x, y]) => [Math.floor(x * v.scale + v.origin[0]), Math.floor(y * v.scale + v.origin[1])]
+    const ok = ([x, y]) => x >= 0 && y >= 0 && x < a.img.w && y < a.img.h && inRect(x, y, on), rgb = ([x, y]) => [0, 1, 2].map(c => a.img.data[(y * a.img.w + x) * 4 + c])
+    const med = L => [0, 1, 2].map(c => { const s = L.map(p => p[c]).sort((p, q) => p - q); return s[s.length >> 1] })
+    for (const [k, e, vert, inw] of [['W', fb[0], true, 1], ['E', fb[2], true, -1], ['N', fb[1], false, 1], ['S', fb[3], false, -1]]) {
+      const ins = [], outs = [], lo = vert ? fb[1] : fb[0], hi = vert ? fb[3] : fb[2], pt = (d, t) => vert ? [e + d, t] : [t, e + d]
+      for (let t = lo + 1; t <= hi - 1; t += 0.25) {
+        const pi = pt(inw * P16_EDGE_D, t), po = pt(-inw * P16_EDGE_D, t)
+        if (![pi, po, pt(0, t)].every(water)) continue
+        const si = scr(pi), so = scr(po)
+        if (ok(si) && ok(so)) { ins.push(rgb(si)); outs.push(rgb(so)) }
+      }
+      if (ins.length >= P16_EDGE_MIN) { const i = med(ins), o = med(outs); sides[k] = {n: ins.length, inner_rgb: i, outer_rgb: o, deltaE76: r2(deltaE76(i, o))} }
+    }
+    const d = Object.values(sides).map(s => s.deltaE76)
+    return {step_deltaE76: d.length ? Math.max(...d) : null, sides, zoom: P16_EDGE_Z, box: fb, inset_px: P16_EDGE_D}
+  }
+  let filled, refreshed, washOnly = null, edge
   await withSeam(ctx, plan, {fill: true}, c => withAtlas(c, 'desktop', async P => {
     await view(P, centre[0], centre[1], 9)
     filled = await sample(P, 'fill')
     if (!await P.page.evaluate(() => { const H = window.__am; if (!H.washRefresh) return false; H.washRefresh('Epēshu'); return true })) fail('the atlas exposes no washRefresh')
     await settle(P, 300)
     refreshed = await sample(P, 'fill-after-washRefresh')
+    await view(P, centre[0], centre[1], P16_EDGE_Z)
+    edge = await edgeStep(P)
   }))
   if (!plan.shipped) await withSeam(ctx, plan, {}, c => withAtlas(c, 'desktop', async P => {
     await view(P, centre[0], centre[1], 9)
     washOnly = await sample(P, 'wash-only')
   }))
-  return {out: {fill: {deltaE76: filled.deltaE76, deltaE76_after_washRefresh: refreshed.deltaE76, wash_only_deltaE76: washOnly && washOnly.deltaE76, sample_rgb: filled.rgb, sample_px: filled.px, target_rgb: W.sea_rgb, zoom: 9, mode: plan.shipped ? 'shipped' : 'prototype'}}, shots: {P16: shots}}
+  return {out: {fill: {deltaE76: filled.deltaE76, edge_step_deltaE76: edge.step_deltaE76, edge, deltaE76_after_washRefresh: refreshed.deltaE76, wash_only_deltaE76: washOnly && washOnly.deltaE76, sample_rgb: filled.rgb, sample_px: filled.px, target_rgb: W.sea_rgb, zoom: 9, mode: plan.shipped ? 'shipped' : 'prototype'}}, shots: {P16: shots}}
 }
 async function probeP19(ctx) {
   const plan = await seamPlan(ctx), {centre} = plan
@@ -3616,7 +3643,7 @@ const PROBES = {   // in capture order
   P13: reg(probeP13, ['seam.band1_visible', 'seam.band2_visible', 'drawn.seam_bands_visible', 'G0-12_reproduction_rel_delta']),
   P14: reg(probeP14, ['clip.polygon_vs_record_screen', 'clip.polygon_vs_img_transform_during_zoomanim', 'clip.ring_hausdorff_to_print_land', 'clip.chart_colour_in_seam_band_z7_3']),
   P15: reg(probeP15, ['P15.hidden']),
-  P16: reg(probeP16, ['fill.deltaE76']),
+  P16: reg(probeP16, ['fill.deltaE76', 'fill.edge_step_deltaE76']),
   P18: reg(probeP18, ['P18']),
   P19: reg(probeP19, ['P19.era_move']),
   R1: reg(probeR1, ['R1.img_vs_box']),

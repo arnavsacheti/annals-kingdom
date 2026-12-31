@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-30",
   "sid": "s09",
   "fragment": {
     "/determinism": {
@@ -28,6 +28,7 @@
         "W.eclipseUntil",
         "calcAcc(",
         "archVariant(",
+        "buildArch(",
         "ARCH_CACHE"
       ]
     },
@@ -101,55 +102,55 @@
       "checks": [
         {
           "id": "ST-K01",
-          "desc": "One STREET block: each marker occurs once, open before close, the line after the close marker holds /block/placement, and the block's only top-level binding is const STREET.",
-          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(t.split(\"/* STREET */\").length!==2||t.split(\"/* /STREET */\").length!==2)fail(\"markers\");if(!(a>=0&&b>a))fail(\"order\");if(!L[b+1].includes(S.block.placement))fail(\"placement\");const d=L.slice(a+1,b).filter(l=>l.match(/^(const|let|var|function|class|async)\\b/));if(d.length!==1||!d[0].startsWith(\"const \"+S.block.namespace+\" = \"))fail(\"namespace: \"+d.join(\" | \"));console.log(\"OK\")'",
+          "desc": "One STREET block: each marker occurs once, each on its own line, open before close; the line directly after the close marker holds /block/placement; the only top-level binding inside the block is const STREET.",
+          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(t.split(\"/* STREET */\").length!==2||t.split(\"/* /STREET */\").length!==2)fail(\"markers\");if(!(a>=0&&b>a))fail(\"order\");if(!L[b+1].includes(S.block.placement))fail(\"placement\");const d=L.slice(a+1,b).filter(l=>/^(const|let|var|function|class|async)\\b/.test(l));if(d.length!==1||!d[0].startsWith(\"const \"+S.block.namespace+\" = \"))fail(\"namespace: \"+d.join(\" | \"));console.log(\"OK\")'",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K02",
-          "desc": "No name in /determinism/forbidden appears in the block, and no hook line adds one beyond the line it replaces.",
+          "desc": "No name in /determinism/forbidden occurs in the block, and no hook line holds one more often than the line it replaces.",
           "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const c=(x,f)=>x.split(f).length-1;for(const f of S.determinism.forbidden){if(B.includes(f))fail(\"block names \"+f);for(const h of H)if(c(h.line,f)>c(h.replaces||\"\",f))fail(\"hook adds \"+f)}console.log(\"OK\")'",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K03",
-          "desc": "The key idiom is the block's one and only stream: /determinism/key_idiom occurs once, makeStream( occurs once, and the block defines no generator of its own.",
-          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const k=S.determinism.key_idiom;if(B.split(k).length!==2)fail(\"key idiom count\");if(B.split(\"makeStream(\").length!==2)fail(\"makeStream count\");if(B.match(/\\b(xmur3|sfc32|mulberry32)\\s*\\(/))fail(\"own generator\");console.log(\"OK\")'",
+          "desc": "The key idiom is the block’s one stream: /determinism/key_idiom occurs exactly once in the block, makeStream( occurs exactly once, and the block calls no generator of its own (xmur3, sfc32, mulberry32).",
+          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const k=S.determinism.key_idiom;if(B.split(k).length!==2)fail(\"key idiom count\");if(B.split(\"makeStream(\").length!==2)fail(\"makeStream count\");if(/\\b(xmur3|sfc32|mulberry32)\\s*\\(/.test(B))fail(\"own generator\");console.log(\"OK\")'",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K04",
-          "desc": "The block writes no sim state: no assignment, increment or mutating call on a W path, no assignment to W, and no assignment to departDay, route, speed, qty or robbed anywhere in the block.",
-          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|robbed)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
+          "desc": "The block writes no sim state: no assignment, increment or mutating collection call on a W path, no assignment to W itself, and no assignment to departDay, route, speed, qty, good, src, dst, robbed or kind anywhere in the block.",
+          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const R=[/\\bW(?:\\.[A-Za-z_$][\\w$]*|\\[[^\\]]*\\])+\\s*(?:[-+*\\/%&|^]|\\*\\*|<<|>>>?)?=(?!=)/,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\s*(?:\\+\\+|--)/,/(?:\\+\\+|--)\\s*W\\./,/\\bW(?:\\.[A-Za-z_$][\\w$]*)+\\.(?:push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin|set|add|delete|clear)\\(/,/(?:^|[^.\\w$])W\\s*=(?!=)/m,/\\.(?:departDay|route|speed|qty|good|src|dst|robbed|kind)\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)/];for(const r of R){const m=B.match(r);if(m)fail(\"write: \"+m[0])}console.log(\"OK\")'",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K05",
-          "desc": "Hook census: at most 16 declared; the lines carrying /*ST-HOOK*/ are exactly the declared hook lines, none inside the block; replaced hooks keep the original indentation; anchor is set exactly when replaces is null; no hook or replaced line holds a street or filigree anchor literal.",
+          "desc": "Hook census: at most 16 declared; the lines of index.html carrying /*ST-HOOK*/ are exactly the declared hook lines and none sits inside the block; a replacing hook keeps the indentation of the line it replaces; anchor is set exactly when replaces is null; no hook line and no replaced line holds a street or filigree anchor literal.",
           "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const SA=[\"function xmur3(str){\",\"function makeStream(s){\",\"function updateLOD()\",\"function tick(dt, nowMs)\",\"function frame(nowMs)\",\"function simAdvance(nd)\",\"function updateAgents()\",\"function processArrivals(day)\",\"function routePos(\",\"let shadowsOn = true\",\"const wantShadow\",\"const darkHour =\",\"renderTod = (renderTod\",\"camera.near = clamp(R*0.02, 0.5, 50)\",\"window.addEventListener(\\x27keydown\\x27\",\"let fpsAvg = 60, degradeStep\",\"function applyGotoFromHash()\",\"window.ANNALS = {\",\"W.weather = \",\"s.gates = []\",\"s.streets.push\",\"W.bridges = []\",\"every InstancedMesh sharing MAT.world MUST carry instanceColor\",\"templeName:\\x27the Blue Temple of Thobrauk\\x27\",\"{name:\\x27Wood Quay\\x27\",\"{name:\\x27Epēshīn Forum\\x27\",\"id=\\\"ovMenu\\\"\"],FA=[\"const EPESHU_HF_URI\",\"function genHydrology\",\"const NAME = \",\"NAME.used.has(n)\",\"const PATRINAIC_ROOTS\",\"W.weather = \",\"W.dragon = \",\"name:\\x27Aldorūs\\x27\"];if(H.length>16)fail(\"too many\");if(B.includes(\"/*ST-HOOK*/\"))fail(\"tag in block\");const g=L.filter(l=>l.includes(\"/*ST-HOOK*/\")).sort().join(\"\\n\");if(g!==H.map(h=>h.line).sort().join(\"\\n\"))fail(\"census\");const ind=l=>l.match(/^\\s*/)[0];for(const h of H){if(!h.line.includes(\"/*ST-HOOK*/\"))fail(\"untagged\");if((h.replaces===null)===(h.anchor===null))fail(\"anchor xor replaces\");if(h.replaces!==null&&ind(h.line)!==ind(h.replaces))fail(\"indent: \"+h.line);for(const s of SA.concat(FA))if(h.line.includes(s)||(h.replaces||\"\").includes(s))fail(\"anchor literal on hook: \"+s)}console.log(\"OK \"+H.length)'",
           "expect": "prints OK 12, exit 0"
         },
         {
           "id": "ST-K06",
-          "desc": "Pure addition: index.html with the block removed and every hook reverted (an inserted hook deleted, a replaced hook restored) equals the same normalisation of index.html at STREET_BASE, the commit the street run started from.",
+          "desc": "Pure addition: index.html with the block removed and every hook reverted (an inserted hook deleted, a replacing hook restored to its original line) equals the same normalisation of index.html at STREET_BASE, the commit the street run started from.",
           "cmd": "B0=$(mktemp) && git show \"$STREET_BASE:index.html\" > \"$B0\" && node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const norm=x=>{const l=x.split(\"\\n\"),i=l.indexOf(\"/* STREET */\"),j=l.indexOf(\"/* /STREET */\");return (i<0?l:l.slice(0,i).concat(l.slice(j+1))).flatMap(z=>{const h=H.find(h=>h.line===z);return h?(h.replaces===null?[]:[h.replaces]):[z]})};if(norm(t).join(\"\\n\")!==norm(fs.readFileSync(process.argv[1],\"utf8\")).join(\"\\n\"))fail(\"change outside the block and hooks\");console.log(\"OK\")' \"$B0\"",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K07",
-          "desc": "Hook placement: in the normalised index.html every replaced line occurs as a whole line exactly once and every inserted hook's anchor on exactly one line; each inserted hook sits directly below its anchor line, the anchor carries no tag and is not part of the hook line.",
-          "cmd": "B0=$(mktemp) && git show \"$STREET_BASE:index.html\" > \"$B0\" && node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const norm=x=>{const l=x.split(\"\\n\"),i=l.indexOf(\"/* STREET */\"),j=l.indexOf(\"/* /STREET */\");return (i<0?l:l.slice(0,i).concat(l.slice(j+1))).flatMap(z=>{const h=H.find(h=>h.line===z);return h?(h.replaces===null?[]:[h.replaces]):[z]})};const n=norm(fs.readFileSync(process.argv[1],\"utf8\"));for(const h of H){if(h.replaces!==null){if(n.filter(l=>l===h.replaces).length!==1)fail(\"replaces: \"+h.replaces)}else{if(!h.anchor||n.filter(l=>l.includes(h.anchor)).length!==1)fail(\"anchor: \"+h.anchor);if(h.anchor.includes(\"/*ST-HOOK*/\")||h.line.includes(h.anchor))fail(\"anchor text: \"+h.anchor);const i=L.indexOf(h.line);if(i<1||!L[i-1].includes(h.anchor))fail(\"not below anchor: \"+h.anchor)}}console.log(\"OK\")' \"$B0\"",
+          "desc": "Hook placement: in the normalised index.html every replaced line occurs as a whole line exactly once and every inserted hook’s anchor on exactly one line; each inserted hook sits on the line directly below its anchor line; an anchor carries no tag and is not part of its hook line.",
+          "cmd": "B0=$(mktemp) && git show \"$STREET_BASE:index.html\" > \"$B0\" && node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const norm=x=>{const l=x.split(\"\\n\"),i=l.indexOf(\"/* STREET */\"),j=l.indexOf(\"/* /STREET */\");return (i<0?l:l.slice(0,i).concat(l.slice(j+1))).flatMap(z=>{const h=H.find(h=>h.line===z);return h?(h.replaces===null?[]:[h.replaces]):[z]})};const n=norm(fs.readFileSync(process.argv[1],\"utf8\"));for(const h of H){if(h.replaces!==null){if(n.filter(l=>l===h.replaces).length!==1)fail(\"replaces: \"+h.replaces)}else{if(!h.anchor||h.anchor.includes(\"\\n\")||n.filter(l=>l.includes(h.anchor)).length!==1)fail(\"anchor: \"+h.anchor);if(h.anchor.includes(\"/*ST-HOOK*/\")||h.line.includes(h.anchor))fail(\"anchor text: \"+h.anchor);const i=L.indexOf(h.line);if(i<1||!L[i-1].includes(h.anchor))fail(\"not below anchor: \"+h.anchor)}}console.log(\"OK\")' \"$B0\"",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K08",
-          "desc": "The keydown handler is byte-identical: sha256 of the text from window.addEventListener('keydown' to its closing \");\" equals the frozen baseline keydown digest.",
+          "desc": "The keydown listener is byte-identical: sha256 of the text from window.addEventListener(‘keydown’ to its closing parenthesis and semicolon equals the frozen street-off keydown digest.",
           "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const i=t.indexOf(\"window.addEventListener(\\x27keydown\\x27\");if(i<0)fail(\"no keydown\");let j=t.indexOf(\"{\",i),d=0;for(;j<t.length;j++){if(t[j]===\"{\")d++;else if(t[j]===\"}\"){d--;if(d===0)break}}const e=t.indexOf(\");\",j),r=t.slice(i,e<0?j+1:e+2);if(require(\"crypto\").createHash(\"sha256\").update(r).digest(\"hex\")!==\"5ff9338c06f5d8226ad44f5a4009a22b5337a340b20162df0178b4e00aebec21\")fail(\"keydown changed\");console.log(\"OK\")'",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K09",
-          "desc": "Seed parse: outside the block the anchored pattern (?:^#|&)s= occurs exactly twice, each time on a hook line, and the unanchored seed match is gone.",
+          "desc": "Seed parse: outside the block the anchored pattern (?:^#|&)s= occurs exactly twice, each on a hook line, and the unanchored seed match is gone.",
           "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};const n=O.split(\"(?:^#|&)s=\").length-1;if(n!==2)fail(\"anchored sites \"+n);if(O.includes(\"match(/s=([^&]+)/)\"))fail(\"unanchored seed parse\");for(const l of O.split(\"\\n\"))if(l.includes(\"(?:^#|&)s=\")&&!l.includes(\"/*ST-HOOK*/\"))fail(\"site off a hook: \"+l);console.log(\"OK\")'",
           "expect": "prints OK, exit 0"
         },
@@ -167,15 +168,21 @@
         },
         {
           "id": "ST-K12",
-          "desc": "The atlas, docs/filigree and tools/filigree-* are untouched since STREET_BASE (tracked and untracked).",
+          "desc": "The atlas, docs/filigree and tools/filigree-* are untouched since STREET_BASE, tracked and untracked files alike.",
           "cmd": "[ -z \"$(git diff --name-only \"$STREET_BASE\" -- maps-site docs/filigree \"tools/filigree-*\"; git status --porcelain -- maps-site docs/filigree \"tools/filigree-*\")\" ] && echo OK",
           "expect": "prints OK, exit 0"
         },
         {
           "id": "ST-K13",
-          "desc": "Code weight: the block, markers included, gzips to at most 32768 bytes.",
+          "desc": "Code weight: the block, markers included, gzips (level 9) to at most 32768 bytes.",
           "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");const z=require(\"zlib\").gzipSync(B,{level:9}).length;if(z>32768)fail(\"gzip \"+z);console.log(\"OK \"+z)'",
-          "expect": "prints OK followed by the gzip byte count (<= 32768), exit 0"
+          "expect": "prints OK followed by the gzip byte count (at most 32768), exit 0"
+        },
+        {
+          "id": "ST-K14",
+          "desc": "The instrument handle and the street clock stay inside the block: outside it, ANNALS.street is never assigned and ST.t never appears; inside it, ST.t is advanced only by dt.",
+          "cmd": "node -e 'const fs=require(\"fs\"),t=fs.readFileSync(\"index.html\",\"utf8\"),L=t.split(\"\\n\"),S=JSON.parse(fs.readFileSync(\"docs/street/street-spec.json\",\"utf8\")),H=S.hook_lines,a=L.indexOf(\"/* STREET */\"),b=L.indexOf(\"/* /STREET */\"),B=a<0?\"\":L.slice(a,b+1).join(\"\\n\"),O=a<0?t:L.slice(0,a).concat(L.slice(b+1)).join(\"\\n\"),fail=m=>{console.log(\"FAIL \"+m);process.exit(1)};if(a<0)fail(\"no block\");if(/ANNALS\\.street\\s*=(?!=)/.test(O))fail(\"handle set outside\");if(/\\bST\\.t\\b/.test(O))fail(\"ST.t outside\");const w=B.match(/\\bST\\.t\\s*(?:[-+*\\/]?=(?!=)|\\+\\+|--)[^;]*/g)||[];if(w.length!==1||!/^ST\\.t\\s*\\+=\\s*dt$/.test(w[0].trim()))fail(\"ST.t writes: \"+w.join(\" | \"));console.log(\"OK\")'",
+          "expect": "prints OK, exit 0"
         }
       ]
     }
@@ -183,148 +190,161 @@
   "rules": [
     {
       "id": "s09-01",
-      "text": "Every street value is keyed-hash or sim-read-only; the street adds no sim state, writes no W field and keeps all its state in the STREET closure.",
+      "text": "Every street value is keyed-hash (the key idiom) or sim-read-only (read, never written, from sim or render state); the street adds no sim state, writes no W field and keeps all its own state inside the STREET closure.",
       "traces": [
-        "SB-13",
+        "SB-12",
+        "SB-14",
         "SB-15",
-        "SB-29"
+        "SB-46"
       ]
     },
     {
       "id": "s09-02",
-      "text": "The block's one makeStream call is makeStream(W.seed+':st:'+cls+':'+id+':'+day) inside one helper; ids are :-free strings stable for the world's life (b.xz = rounded x,z, s.idx = index in W.settlements); the day term is 0, floor(a.departDay) or floor(W.clock.day) by class as the bible sets it.",
+      "text": "The block holds exactly one makeStream call, makeStream(W.seed+':st:'+cls+':'+id+':'+day), inside one record helper; cls is the bible class id, id a colon-free string stable for the life of the world (b.xz, s.idx, a.key, route.key, quad.id, cell.idx as the bible fixes them), and day is 0 for static near detail and Math.floor(W.clock.day) for daily classes.",
       "traces": [
-        "SB-13"
+        "SB-12"
       ]
     },
     {
       "id": "s09-03",
-      "text": "The key cache stores derived records, never a half-drawn stream: a miss draws the whole record from a fresh stream in fixed code order; the cache is evicted with its quad and cleared at a forge, so a rebuild after eviction or context loss is identical.",
+      "text": "The key cache holds derived records, never a half-drawn stream: a miss draws the whole record from a fresh stream in a fixed code order and drops the stream; records are evicted with their quad and cleared at a forge, so a rebuild after eviction or a lost GL context is identical to the first build.",
       "traces": [
-        "SB-09",
-        "SB-13",
-        "SB-42"
+        "SB-12",
+        "SB-08",
+        "SB-11"
       ]
     },
     {
       "id": "s09-04",
-      "text": "ST.t += dt in STREET.frame is the only street clock; a drawn position is a pure function of keys, sim-read state, ST.t and the camera; the queue keeps no cache across frames and the IDM is never integrated.",
+      "text": "ST.t += dt, the first statement of STREET.frame, is the only street clock; a drawn position is a pure function of keys, sim-read state, ST.t and the camera; the caravan queue keeps no value across frames and the following-gap model enters only through its equilibrium gap, never integrated per frame.",
       "traces": [
-        "SB-14",
-        "SB-17",
-        "SB-20",
-        "SB-22"
-      ]
-    },
-    {
-      "id": "s09-05",
-      "text": "The block never contains a name in /determinism/forbidden; a hook line never adds one.",
-      "traces": [
-        "SB-14",
-        "SB-22",
-        "SB-26",
-        "SB-31",
-        "SB-40",
-        "SB-08"
-      ]
-    },
-    {
-      "id": "s09-06",
-      "text": "Street writes are only the seven listed in 1.4; W.agents is never reordered, filtered or spliced; MAT.world gets no uniform or onBeforeCompile.",
-      "traces": [
-        "SB-15",
-        "SB-20",
-        "SB-05",
-        "SB-30",
-        "SB-32"
-      ]
-    },
-    {
-      "id": "s09-07",
-      "text": "The town gate leaves read the dark hour recomputed in STREET.frame from _sunDir and _tamarDir of the same frame; never W.clock.day, never the omen eclipse.",
-      "traces": [
-        "SB-18",
-        "SB-17"
-      ]
-    },
-    {
-      "id": "s09-08",
-      "text": "The simDays(400) fingerprint sha256 is identical with the street view on, off and never loaded, under ?dc=desktop and ?dc=phone, and across a context loss, at speed 0 with integer chunks.",
-      "traces": [
-        "SB-15",
+        "SB-13",
         "SB-16",
+        "SB-17",
         "SB-42"
       ]
     },
     {
-      "id": "s09-09",
-      "text": "One /* STREET */ ... /* /STREET */ block sits directly above // ---------- boot ----------, inside the sim IIFE, with const STREET its only top-level binding; it builds nothing at evaluation and sets window.ANNALS.street.",
+      "id": "s09-05",
+      "text": "The block never contains a name in /determinism/forbidden, and a hook line never holds one more often than the line it replaces.",
       "traces": [
-        "SB-41"
-      ]
-    },
-    {
-      "id": "s09-10",
-      "text": "Exactly the twelve declared hook lines carry /*ST-HOOK*/; they land with the block skeleton in S0; replacing hooks swap one whole line and keep its indentation; inserting hooks go directly below the one line holding their anchor.",
-      "traces": [
-        "SB-41"
-      ]
-    },
-    {
-      "id": "s09-11",
-      "text": "Both seed parse sites use (?:^#|&)s=; every seed writer keeps the other params (boot and copy link in place, the five forge-preceded writers through the forge hook); a change to street= or notices= alone does not re-fly the goto.",
-      "traces": [
-        "SB-34",
+        "SB-13",
+        "SB-41",
+        "SB-07",
+        "SB-17",
+        "SB-20",
+        "SB-25",
         "SB-33"
       ]
     },
     {
-      "id": "s09-12",
-      "text": "The forge hook runs before the forging guard: it always keeps the hash params and releases street resources (InstancedMesh.dispose() included) only when no forge is already running.",
+      "id": "s09-06",
+      "text": "Street writes are only those listed under Writes: its own objects, transforms and visible flags of agent and host meshes in the queue pass, the draw range of the existing rain points, shadowsOn, the location hash through replaceState, the ladder pin through ladderForce, and camera.updateMatrixWorld(); W.agents is never reordered, filtered or spliced; MAT.world gets no uniform and no onBeforeCompile.",
       "traces": [
-        "SB-09",
-        "SB-34"
+        "SB-14",
+        "SB-16",
+        "SB-26",
+        "SB-27",
+        "SB-03",
+        "SB-28"
+      ]
+    },
+    {
+      "id": "s09-07",
+      "text": "Town gate leaves read the dark hour recomputed inside STREET.frame from the same frame’s _sunDir and _tamarDir with the sim’s own formula; never from W.clock.day and never from the omen eclipse.",
+      "traces": [
+        "SB-20",
+        "SB-42"
+      ]
+    },
+    {
+      "id": "s09-08",
+      "text": "The simDays(400) fingerprint (its sha256 field) is identical with the street view on, off and never loaded, on epeshu and tamar1374, under ?dc=desktop and ?dc=phone and across a lost and restored GL context, run at speed 0 from a fixed start day with integer chunks or cumulative targets.",
+      "traces": [
+        "SB-15",
+        "SB-46"
+      ]
+    },
+    {
+      "id": "s09-09",
+      "text": "One /* STREET */ ... /* /STREET */ block sits directly above // ---------- boot ----------, inside the sim closure, with const STREET its only top-level binding; evaluating it builds no GPU resource.",
+      "traces": [
+        "SB-45",
+        "SB-28"
+      ]
+    },
+    {
+      "id": "s09-10",
+      "text": "Exactly the twelve declared hook lines carry /*ST-HOOK*/ and they land with the block skeleton in the first slice; a replacing hook swaps one whole line and keeps its indentation; an inserting hook goes on the line directly below the one line holding its anchor.",
+      "traces": [
+        "SB-45"
+      ]
+    },
+    {
+      "id": "s09-11",
+      "text": "Both seed parse sites use (?:^#|&)s=; every #s= writer keeps the other params (boot and the copy link in place, the five writers that forge at once through the forge hook); a hash change that leaves the seed and goto alone does not fly the camera again.",
+      "traces": [
+        "SB-30",
+        "SB-29"
+      ]
+    },
+    {
+      "id": "s09-12",
+      "text": "The forge hook runs before the forging guard: it restores kept params when there are any (and writes nothing when there are none), and releases street resources, InstancedMesh.dispose() included, only when no forge is already running.",
+      "traces": [
+        "SB-30",
+        "SB-08"
       ]
     },
     {
       "id": "s09-13",
-      "text": "The capture hooks record each building's variant and dims under b.xz at append time, draw no randomness and write nothing on the building or the variant; near meshes of a rebuilt settlement go stale.",
+      "text": "The capture hooks record each building’s variant reference and placement under b.xz at append time, draw no randomness and write nothing on the building or the variant; a rebuilt settlement starts a fresh capture map and its near meshes go stale.",
       "traces": [
+        "SB-11",
         "SB-12",
-        "SB-26"
+        "SB-33"
       ]
     },
     {
       "id": "s09-14",
-      "text": "The agents hook runs after updateAgents() and updateArmies() and before updateCamera; the frame hook runs after updateLOD() and before renderer.render, calling camera.updateMatrixWorld() before its frustum work.",
+      "text": "The agents hook runs after updateAgents() and updateArmies() and before updateCamera; the frame hook runs after updateCamera, updateSkyAndLight and updateLOD and before updateLabels and renderer.render, and calls camera.updateMatrixWorld() before any frustum work.",
       "traces": [
-        "SB-15",
-        "SB-10",
+        "SB-16",
+        "SB-09",
         "SB-20"
       ]
     },
     {
       "id": "s09-15",
-      "text": "pinDegrade(n) holds LAD.step, DEV.seen and degradeStep together through the ladder and through a forge; with no pin the ladder lines behave as the originals.",
+      "text": "pinDegrade(n) holds LAD.step, DEV.seen and degradeStep together through ladderForce, keeps them through the ladder’s own steps and through a forge, and pinDegrade(null) frees them; with no pin both ladder hooks behave exactly as the original lines.",
       "traces": [
-        "SB-32",
-        "SB-38"
+        "SB-28",
+        "SB-27"
       ]
     },
     {
       "id": "s09-16",
-      "text": "With the street view off and no pin, every hook is the original statement or an immediate return, except the forge hook's hash keep; with the street view never loaded nothing street-made is built.",
+      "text": "With the street view never asked for, ANNALS.street is absent, no street mesh, material, texture, pool or record exists, and every hook is the original statement or an immediate return, apart from capture bookkeeping that draws nothing; the master row in the existing layers menu is the one element built before the view is asked for.",
       "traces": [
+        "SB-15",
         "SB-02",
-        "SB-04",
-        "SB-43"
+        "SB-04"
       ]
     },
     {
       "id": "s09-17",
-      "text": "All thirteen static checks print OK after every street change to index.html; the keydown handler stays byte-identical and the atlas, docs/filigree/ and tools/filigree-* stay untouched.",
+      "text": "The 97 recorded clock and random debts stay where they are; street code reads none of them and copies none of the unseeded rain, sheep, hearth or lightning patterns.",
       "traces": [
-        "SB-33",
+        "SB-41",
+        "SB-48"
+      ]
+    },
+    {
+      "id": "s09-18",
+      "text": "The fourteen static checks print OK after every street change to index.html; the keydown listener stays byte-identical; the atlas, docs/filigree and tools/filigree-* stay untouched.",
+      "traces": [
+        "SB-45",
+        "SB-29",
         "SB-41"
       ]
     }

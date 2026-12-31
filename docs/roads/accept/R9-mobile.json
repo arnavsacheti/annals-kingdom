@@ -1,0 +1,622 @@
+{
+ "unit": "R9",
+ "profiles": [
+  "iphone13",
+  "pixel7",
+  "landscape",
+  "desktop",
+  "desktop2x"
+ ],
+ "gates": [
+  "UG1",
+  "UG2",
+  "UG3",
+  "UG4",
+  "UG5",
+  "UG6",
+  "UG7",
+  "UG8",
+  "UG9",
+  "UG10",
+  "UG11"
+ ],
+ "baseline": "R9-before",
+ "strings": [
+  " ⋯ Roads of the chart"
+ ],
+ "allowed_declared": [
+  "atlas.desktop.first_load.by_cat.data.bytes",
+  "atlas.desktop.first_load.by_cat.data.requests",
+  "atlas.desktop.first_load.by_cat.html_other.bytes",
+  "atlas.desktop.first_load.bytes",
+  "atlas.desktop.first_load.max_asset.bytes",
+  "atlas.desktop.first_load.requests",
+  "atlas.desktop.repeat_visit.bytes",
+  "atlas.desktop.repeat_visit.cache_hits",
+  "atlas.desktop.repeat_visit.requests",
+  "atlas.desktop2x.first_load.by_cat.data.bytes",
+  "atlas.desktop2x.first_load.by_cat.data.requests",
+  "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+  "atlas.desktop2x.first_load.bytes",
+  "atlas.desktop2x.first_load.max_asset.bytes",
+  "atlas.desktop2x.first_load.requests",
+  "atlas.desktop2x.repeat_visit.bytes",
+  "atlas.desktop2x.repeat_visit.cache_hits",
+  "atlas.desktop2x.repeat_visit.requests",
+  "atlas.iphone13.first_load.by_cat.data.bytes",
+  "atlas.iphone13.first_load.by_cat.data.requests",
+  "atlas.iphone13.first_load.by_cat.html_other.bytes",
+  "atlas.iphone13.first_load.bytes",
+  "atlas.iphone13.first_load.max_asset.bytes",
+  "atlas.iphone13.first_load.requests",
+  "atlas.iphone13.repeat_visit.bytes",
+  "atlas.iphone13.repeat_visit.cache_hits",
+  "atlas.iphone13.repeat_visit.requests",
+  "atlas.landscape.first_load.by_cat.data.bytes",
+  "atlas.landscape.first_load.by_cat.data.requests",
+  "atlas.landscape.first_load.by_cat.html_other.bytes",
+  "atlas.landscape.first_load.bytes",
+  "atlas.landscape.first_load.max_asset.bytes",
+  "atlas.landscape.first_load.requests",
+  "atlas.landscape.repeat_visit.bytes",
+  "atlas.landscape.repeat_visit.cache_hits",
+  "atlas.landscape.repeat_visit.requests",
+  "atlas.pixel7.first_load.by_cat.data.bytes",
+  "atlas.pixel7.first_load.by_cat.data.requests",
+  "atlas.pixel7.first_load.by_cat.html_other.bytes",
+  "atlas.pixel7.first_load.bytes",
+  "atlas.pixel7.first_load.max_asset.bytes",
+  "atlas.pixel7.first_load.requests",
+  "atlas.pixel7.repeat_visit.bytes",
+  "atlas.pixel7.repeat_visit.cache_hits",
+  "atlas.pixel7.repeat_visit.requests"
+ ],
+ "declared_change_keys": [
+  "atlas.desktop.first_load.by_cat.data.bytes",
+  "atlas.desktop.first_load.by_cat.data.requests",
+  "atlas.desktop.first_load.by_cat.html_other.bytes",
+  "atlas.desktop.first_load.bytes",
+  "atlas.desktop.first_load.max_asset.bytes",
+  "atlas.desktop.first_load.requests",
+  "atlas.desktop.repeat_visit.bytes",
+  "atlas.desktop.repeat_visit.cache_hits",
+  "atlas.desktop.repeat_visit.requests",
+  "atlas.desktop2x.first_load.by_cat.data.bytes",
+  "atlas.desktop2x.first_load.by_cat.data.requests",
+  "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+  "atlas.desktop2x.first_load.bytes",
+  "atlas.desktop2x.first_load.max_asset.bytes",
+  "atlas.desktop2x.first_load.requests",
+  "atlas.desktop2x.repeat_visit.bytes",
+  "atlas.desktop2x.repeat_visit.cache_hits",
+  "atlas.desktop2x.repeat_visit.requests",
+  "atlas.iphone13.first_load.by_cat.data.bytes",
+  "atlas.iphone13.first_load.by_cat.data.requests",
+  "atlas.iphone13.first_load.by_cat.html_other.bytes",
+  "atlas.iphone13.first_load.bytes",
+  "atlas.iphone13.first_load.max_asset.bytes",
+  "atlas.iphone13.first_load.requests",
+  "atlas.iphone13.repeat_visit.bytes",
+  "atlas.iphone13.repeat_visit.cache_hits",
+  "atlas.iphone13.repeat_visit.requests",
+  "atlas.landscape.first_load.by_cat.data.bytes",
+  "atlas.landscape.first_load.by_cat.data.requests",
+  "atlas.landscape.first_load.by_cat.html_other.bytes",
+  "atlas.landscape.first_load.bytes",
+  "atlas.landscape.first_load.max_asset.bytes",
+  "atlas.landscape.first_load.requests",
+  "atlas.landscape.repeat_visit.bytes",
+  "atlas.landscape.repeat_visit.cache_hits",
+  "atlas.landscape.repeat_visit.requests",
+  "atlas.pixel7.first_load.by_cat.data.bytes",
+  "atlas.pixel7.first_load.by_cat.data.requests",
+  "atlas.pixel7.first_load.by_cat.html_other.bytes",
+  "atlas.pixel7.first_load.bytes",
+  "atlas.pixel7.first_load.max_asset.bytes",
+  "atlas.pixel7.first_load.requests",
+  "atlas.pixel7.repeat_visit.bytes",
+  "atlas.pixel7.repeat_visit.cache_hits",
+  "atlas.pixel7.repeat_visit.requests"
+ ],
+ "declared_first_view_growth": {
+  "bytes": 0,
+  "requests": 0
+ },
+ "checks": [
+  {
+   "key": "atlas.iphone13.first_load.requests",
+   "op": "==",
+   "value": 49,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.iphone13.first_load.by_cat.data.requests",
+   "op": "==",
+   "value": 16,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.iphone13.repeat_visit.requests",
+   "op": "==",
+   "value": 49,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.iphone13.repeat_visit.cache_hits",
+   "op": "==",
+   "value": 49,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.iphone13.first_load.by_cat.data.bytes",
+   "op": "==",
+   "value": 70778,
+   "unit": "B",
+   "finding": "R8",
+   "why": "R9-before data bytes minus the data/minor-regions.geojson response (derivation.minor_regions_request)"
+  },
+  {
+   "key": "atlas.iphone13.first_load.bytes",
+   "op": "between",
+   "value": [
+    724799,
+    725823
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -919 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.iphone13.first_load.by_cat.html_other.bytes",
+   "op": "between",
+   "value": [
+    362500,
+    363524
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.iphone13.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    85489,
+    86513
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.iphone13.repeat_visit.bytes",
+   "op": "between",
+   "value": [
+    4327,
+    5351
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -289 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.iphone13.layers.rows",
+   "op": "==",
+   "value": 16,
+   "unit": "rows",
+   "finding": "R8",
+   "why": "A-U8 layers rows: + ' ⋯ Roads of the chart', − ' ◌ District borders' (one row out, one in)"
+  },
+  {
+   "key": "atlas.pixel7.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.pixel7.first_load.by_cat.data.requests",
+   "op": "==",
+   "value": 16,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.pixel7.repeat_visit.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.pixel7.repeat_visit.cache_hits",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.pixel7.first_load.by_cat.data.bytes",
+   "op": "==",
+   "value": 70778,
+   "unit": "B",
+   "finding": "R8",
+   "why": "R9-before data bytes minus the data/minor-regions.geojson response (derivation.minor_regions_request)"
+  },
+  {
+   "key": "atlas.pixel7.first_load.bytes",
+   "op": "between",
+   "value": [
+    655894,
+    656918
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -919 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.pixel7.first_load.by_cat.html_other.bytes",
+   "op": "between",
+   "value": [
+    362500,
+    363524
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.pixel7.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    85489,
+    86513
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.pixel7.repeat_visit.bytes",
+   "op": "between",
+   "value": [
+    4327,
+    5351
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -289 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.pixel7.layers.rows",
+   "op": "==",
+   "value": 16,
+   "unit": "rows",
+   "finding": "R8",
+   "why": "A-U8 layers rows: + ' ⋯ Roads of the chart', − ' ◌ District borders' (one row out, one in)"
+  },
+  {
+   "key": "atlas.landscape.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.landscape.first_load.by_cat.data.requests",
+   "op": "==",
+   "value": 16,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.landscape.repeat_visit.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.landscape.repeat_visit.cache_hits",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.landscape.first_load.by_cat.data.bytes",
+   "op": "==",
+   "value": 70778,
+   "unit": "B",
+   "finding": "R8",
+   "why": "R9-before data bytes minus the data/minor-regions.geojson response (derivation.minor_regions_request)"
+  },
+  {
+   "key": "atlas.landscape.first_load.bytes",
+   "op": "between",
+   "value": [
+    591800,
+    592824
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -919 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.landscape.first_load.by_cat.html_other.bytes",
+   "op": "between",
+   "value": [
+    362500,
+    363524
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.landscape.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    85489,
+    86513
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.landscape.repeat_visit.bytes",
+   "op": "between",
+   "value": [
+    4327,
+    5351
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -289 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.landscape.layers.rows",
+   "op": "==",
+   "value": 16,
+   "unit": "rows",
+   "finding": "R8",
+   "why": "A-U8 layers rows: + ' ⋯ Roads of the chart', − ' ◌ District borders' (one row out, one in)"
+  },
+  {
+   "key": "atlas.desktop.first_load.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop.first_load.by_cat.data.requests",
+   "op": "==",
+   "value": 16,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop.repeat_visit.requests",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop.repeat_visit.cache_hits",
+   "op": "==",
+   "value": 44,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop.first_load.by_cat.data.bytes",
+   "op": "==",
+   "value": 70778,
+   "unit": "B",
+   "finding": "R8",
+   "why": "R9-before data bytes minus the data/minor-regions.geojson response (derivation.minor_regions_request)"
+  },
+  {
+   "key": "atlas.desktop.first_load.bytes",
+   "op": "between",
+   "value": [
+    591236,
+    592260
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -919 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop.first_load.by_cat.html_other.bytes",
+   "op": "between",
+   "value": [
+    361936,
+    362960
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    85489,
+    86513
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop.repeat_visit.bytes",
+   "op": "between",
+   "value": [
+    4327,
+    5351
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -289 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop.layers.rows",
+   "op": "==",
+   "value": 16,
+   "unit": "rows",
+   "finding": "R8",
+   "why": "A-U8 layers rows: + ' ⋯ Roads of the chart', − ' ◌ District borders' (one row out, one in)"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.requests",
+   "op": "==",
+   "value": 164,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.by_cat.data.requests",
+   "op": "==",
+   "value": 16,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop2x.repeat_visit.requests",
+   "op": "==",
+   "value": 164,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop2x.repeat_visit.cache_hits",
+   "op": "==",
+   "value": 164,
+   "unit": "count",
+   "finding": "R8",
+   "why": "R9 drops the boot fetch of data/minor-regions.geojson (District borders retired): one request fewer than R9-before"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.by_cat.data.bytes",
+   "op": "==",
+   "value": 70778,
+   "unit": "B",
+   "finding": "R8",
+   "why": "R9-before data bytes minus the data/minor-regions.geojson response (derivation.minor_regions_request)"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.bytes",
+   "op": "between",
+   "value": [
+    1917313,
+    1918337
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -919 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+   "op": "between",
+   "value": [
+    362500,
+    363524
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop2x.first_load.max_asset.bytes",
+   "op": "between",
+   "value": [
+    85489,
+    86513
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -1 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop2x.repeat_visit.bytes",
+   "op": "between",
+   "value": [
+    4327,
+    5351
+   ],
+   "unit": "B",
+   "finding": "AN32",
+   "why": "ref + Δreh ± max(512 B, 0.10·|Δreh|), Δreh = -289 B measured on the rehearsal copy"
+  },
+  {
+   "key": "atlas.desktop2x.layers.rows",
+   "op": "==",
+   "value": 16,
+   "unit": "rows",
+   "finding": "R8",
+   "why": "A-U8 layers rows: + ' ⋯ Roads of the chart', − ' ◌ District borders' (one row out, one in)"
+  }
+ ],
+ "derivation": {
+  "reference": "docs/roads/captures/R9-before.json",
+  "reference_sha256": "c044cf03a080a6a8aac704e1b9e19ab4e1b296e2a996ad3ca1dc82d9f2f98b64",
+  "rehearsal_sha256": "bc8f14fd65d055e8f3446510c1b74886d3ed3cce89084ec0ed9371fa753cfccc",
+  "minor_regions_request": {
+   "path": "/maps-site/data/minor-regions.geojson",
+   "encoded_bytes": 918,
+   "header_bytes": 324,
+   "body_bytes": 594,
+   "how": "R9-before.json records first_load per category only (tools/mobile-capture.js Net.since), never per request, so the size is the response server.js of the before tree sends for the request (status line, headers and gzip -9 body: what Network.loadingFinished.encodedDataLength counts), measured by a script and never typed; the rehearsal copy drops exactly this many data bytes on every profile"
+  },
+  "rehearsal_deltas": {
+   "atlas.iphone13.first_load.bytes": -919,
+   "atlas.iphone13.first_load.by_cat.html_other.bytes": -1,
+   "atlas.iphone13.first_load.max_asset.bytes": -1,
+   "atlas.iphone13.repeat_visit.bytes": -289,
+   "atlas.pixel7.first_load.bytes": -919,
+   "atlas.pixel7.first_load.by_cat.html_other.bytes": -1,
+   "atlas.pixel7.first_load.max_asset.bytes": -1,
+   "atlas.pixel7.repeat_visit.bytes": -289,
+   "atlas.landscape.first_load.bytes": -919,
+   "atlas.landscape.first_load.by_cat.html_other.bytes": -1,
+   "atlas.landscape.first_load.max_asset.bytes": -1,
+   "atlas.landscape.repeat_visit.bytes": -289,
+   "atlas.desktop.first_load.bytes": -919,
+   "atlas.desktop.first_load.by_cat.html_other.bytes": -1,
+   "atlas.desktop.first_load.max_asset.bytes": -1,
+   "atlas.desktop.repeat_visit.bytes": -289,
+   "atlas.desktop2x.first_load.bytes": -919,
+   "atlas.desktop2x.first_load.by_cat.html_other.bytes": -1,
+   "atlas.desktop2x.first_load.max_asset.bytes": -1,
+   "atlas.desktop2x.repeat_visit.bytes": -289
+  }
+ },
+ "note": "Central (docs/roads/units.json R8, plan §3 R8): R9 retires District borders and its boot fetch of data/minor-regions.geojson (Promise.resolve(null) in its slot) and adds the lazy ' ⋯ Roads of the chart' layer, off at first load. Declared on all five profiles: the four request counts at R9-before − 1 (the repeat visit re-requests every first-load file, so its requests and cache hits fall with the fetch), data bytes at R9-before − the minor-regions response, the four byte leaves inside ref + Δreh ± max(512 B, 0.10·|Δreh|), and the layers list keeping its row count (one row out, one in). The Roads card's layerOn moves no capture leaf (no capture taps .tcard[data-theme=roads]); roads-check --lazy-probe --phase pre-a6 scores it on the five profiles."
+}

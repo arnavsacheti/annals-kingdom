@@ -4,6 +4,72 @@ All notable changes to this project are documented here. Versioning follows
 [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html); every release is currently
 an `-alpha.N` prerelease. See `.claude/CLAUDE.md` for the release workflow.
 
+## [0.12.0-alpha.15] — 2026-12-31
+- The roads of the printed atlas are on the map. A new layer, ⋯ Roads of the chart, draws the
+  atlas's dotted roadways (75 traced roads) in their own dotted ink. It is off on a fresh
+  load and is fetched only the first time it is shown; the Roads card in the contents panel
+  turns it on.
+- The ◌ District borders layer is retired, and the atlas no longer downloads its border file
+  at start-up (one request fewer). The ◆ Minor Regions layer is unchanged.
+- The sim now names the harbour village Mīth Mīrdak, as the printed atlas spells it (still
+  'the town of the artisans'). Only the name changes: the generated world is otherwise the same.
+- Old links that name the former spellings (Mīth Mirdānak, Ilongazoro, Phumkha, Netho or
+  Bēgroth Amar) now open the plain chart instead of a place.
+- docs: the Anchor 5 registration review passed; the road network item is closed out, with
+  its two patches for Anchor 6 refreshed and verified.
+
+## [0.12.0-alpha.14] — 2026-12-31
+- Summarch's painted city chart moves 5 atlas px north so its centre sits inside the printed
+  double ring, at the same size. Its river now runs closer to the printed one (about 5.9 px off
+  instead of 9.6); its places and deep links move with it. The DM's painted river still takes a
+  different course from the print's, and that difference is accepted.
+
+## [0.12.0-alpha.13] — 2026-12-30
+- The census towns become full towns (Anchor 3c). The eighteen towns added in the last
+  release now open their own generated town when you fly in, like every other atlas town.
+  Shengo, Pomos, Ishin, Pish, Ītor Hāspira and Paril move onto their printed rings. Five
+  names now follow the printed atlas: Mīth Mīrdak (was Mīth Mirdānak), Ilongazor,
+  Phumkhar, Neth and Bēgrokh Amar. The duplicate Ūmak-nūs-Ion marker, which sat on
+  Iimak-nūs-Ion's lettering, is gone. The atlas now holds 153 towns.
+- docs: Street 1 — street bible (blank-street gate pass).
+- docs: Street 2 — street spec (cold-engineer gate pass).
+- docs: the Sūs Gimīlīn mountain item is closed out; the drafted road layer (Roads R9) is
+  kept as a held patch until the registration review.
+
+## [0.12.0-alpha.12] — 2026-12-30
+- Eighteen more towns on the atlas (census second pass). Every town the printed atlas
+  draws with a ring but the atlas left unmarked now has a marker on its ring: Ernbury,
+  Ūgdon, Herītor, Mūmakon, Tōron, Hauk, Tolēmi, Therel, Nīs, Rhelbe, Guzhub, Tasta,
+  Nhandar, Hemer, Krot, Auloron, Mānūs and Rābamīth. Sixteen towns that could be flown to
+  but had no marker of their own (among them Sokundo, Kanae, Aldorūs and Rēketis) now have
+  one, and each opens its town's card. Drāmūz is marked as a major city, the sixteenth.
+  The search index grows from 176 to 194 places.
+- New tool `tools/census-rows.js` (`--plan`, `--write`, `--self-test`) writes those rows
+  from the traced census.
+
+## [0.12.0-alpha.11] — 2026-12-30
+- The two DM city charts are registered on the atlas (Anchor 4). Epēshu's painted chart
+  now sits on its printed double ring at 0.60 of its old size, fitted to the printed coast.
+  The chart is trimmed to the print's land, and where it was cut away the print's own sea
+  colour shows, fading out at the chart's edge, so the seam between chart and atlas no
+  longer jumps as you zoom in. Summarch moves onto its ring without changing size. The
+  chart, its wash, the place markers, deep links, the zoom cap and the fly-in target all
+  read one placement record (`maps-site/data/city-registration.json`), so they can no
+  longer disagree. Place markers are now centred on their points.
+- New tool `tools/anchor-register.js` (`--write`, `--check`, `--self-test`) writes that
+  record from the measured fit.
+
+## [0.12.0-alpha.10] — 2026-12-30
+- Towns sit on their printed rings (Anchor 3). On the atlas, 37 towns whose marks had
+  drifted onto their name lettering now stand on the ring the print draws for them, so
+  zooming in no longer slides a town off its dot. Summarch, with its faction seat, party
+  rows and route waypoint, moves onto its ring centre. Hordon gets its own ring instead
+  of Maeges', so `#chart=Maeges` opens Maeges' plan again. The Drāmūz marker joins its
+  double ring. Penthelon, Kolens and Sjefenhold stay where they are, each with a written
+  reason. The gazetteer and offline bundle follow.
+- New tool `tools/anchor-rings.js` (`--plan`, `--write`, `--check`, `--self-test`) moves
+  anchors to their rings and keeps every other row byte for byte.
+
 ## [0.12.0-alpha.9] — 2026-12-29
 - The atlas camera stays where you leave it (Anchor 2). Panning away from a city at deep
   zoom no longer zooms the map back out by itself. A fly to a place never goes deeper than

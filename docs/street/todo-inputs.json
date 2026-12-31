@@ -597,5 +597,60 @@
         "text": "The phone device run: a real phone runs ANNALS.deviceReport() over a 5-minute descent plus idle. It needs a median fps >= 27 at the 30 fps cap, with degradeStep never past the phone floor step. The run is filed as docs/street/device-phone/<date>.json and gates only the phone default flip."
       }
     ]
-  }
+  },
+ "naming": {
+  "_meta": {
+   "date": "2026-12-30",
+   "source": "Street re-pin (central): naming rules settled after the 2026-12-28 Street 1 re-run failed SG1.4 (4/8 views >= 5/6, min 3/6; record and gaps in docs/street/attempts/). The kept street bible (2026-12-27) passed 7/8, min 4/6.",
+   "read_by": "The street-bible integrator (Street 1). Street 1 research agents may read it; Streets 2-4 read the bible, not this block.",
+   "carry": "Restate every rule below verbatim, each with its id (NR-1 to NR-11), as the first section of street-bible.md after the title, titled \"## Naming rules (settled input)\", and as street-bible.json naming_rules: [{id, text}]. They settle how a reader names a view's six classes in the blank-street test. They change no class, band, state, key, source list, presence rule (every class whose band and subject hold stays required), frozen view, baseline or fingerprint. Build the rest of the naming material to fit them: a settles table lists, in a fixed row order, each token or focus-kind test and the classes it settles in a fixed order (NR-1); every tier row starts with the six of NR-2; every class lists its canonical literal first (NR-7); the view table gives each frozen view's tokens and recorded subject facts from trusted research only (NR-8, NR-10), never a view's six and never its tests text (NR-5). Where another passage of the bible seems to differ, these rules decide. A follow-up patch never rewords, reorders, renumbers or drops them; say so under the section title.",
+   "why": "The failed attempt's card had one answer per frozen view when read strictly, but the readers left it at four points: the head of the tier row, the focus's own label at d = 0, the canonical literal, and world facts or tested words entering outside the settled rows. The kept bible named the tier's core six. These rules keep its core six and its focus-kind additions and close those four points."
+  },
+  "rules": [
+   {
+    "id": "NR-1",
+    "text": "Name six distinct classes in this order and in no other. First the settled classes: the classes the view's kind settles (its focus token, its day and tod tokens, and the focus-kind tests of the settles table), table row by table row and, within a row, in its written order. Then the view's tier row, from its head (NR-2). A class enters only when the view's tier lies in its band and, for a settled class, its subject holds (NR-3, NR-8). Skip a class already named, skip a class that fails, stop at six; if the settled classes alone pass six, name the first six in table order. Write the six in the order they entered. Nothing else chooses or reorders: not how telling a class seems, not what the still or the frame shows, not the camera's pitch, and not the street view being on (with street=1 the street classes draw wherever their bands hold; that gives them no place ahead of this order)."
+   },
+   {
+    "id": "NR-2",
+    "text": "Every tier row begins with these six classes, in this order: T0 and T1: street_quad, street_ground, facade_detail, built_grain, terrain_ground, sky. T2: street_quad, arterial, built_grain, terrain_ground, sun_shadow, sky. T3 and T4: built_grain, terrain_ground, tree_chunk, road, caravan, sky. For a way view (a bridge focus outside a settlement) at T0 or T1 the row begins: street_quad, street_ground, one_lane_bridge, water, terrain_ground, sky. After its six a row may go on, in a fixed written order, with other classes required in every view of that tier and kind. A tier-row class enters by its band alone, with no subject test: a tier row holds only classes required in every view of its tier and kind. Fill strictly from the head: never pass over a tier-row class whose band holds because it seems off frame, small, hidden or less telling than a later one."
+   },
+   {
+    "id": "NR-3",
+    "text": "The focus token's own object stands at d = 0, inside every reach: a label: focus's own cityLabels point, a gate: focus's gate site, a bridge: focus's span, a settlement: or largest-settlement focus's centre, a building-near-label: focus's building (the label it is near is not the focus; its point is tested by its recorded distance like any other). Every cityLabels entry is a quarter_name subject, whatever it names: a quarter, a forum, a quay, a necropolis, a rock or a landmark. A settled class whose band and subject hold is always named ahead of every tier-row class; it is never dropped to make room for one."
+   },
+   {
+    "id": "NR-4",
+    "text": "A class enters the six only through a settled row or the tier row. A fact that the world holds something (a caravan, ship or host anywhere, the weather on a view that is not a weather day, a halt or ford site, a tiding, fog) never puts a class in the six by itself, even where the bible records that it holds; such classes stay required wherever they hold, and are named only when a settled row or the tier row reaches them. A numeric day or tod settles nothing. cloud_deck, and precip_points for rain, storm or snow, enter only on a weather day (day token weather), however the weather stands on any other view, overcast included."
+   },
+   {
+    "id": "NR-5",
+    "text": "A view's tests text is the fixture author's note. It names no class, takes no slot, and the bible never copies it. A class label is description only: no word in a label names a class (street_ground's 'market paving' does not make a market view, and 'market' never names street_ground)."
+   },
+   {
+    "id": "NR-6",
+    "text": "From R 2200 out the six are named by the same procedure as anywhere else; settled classes whose bands end before the view's tier are skipped as at any view, so a settlement view there names the head of its tier row. Far quiet changes no name. The far-quiet check (calls, tris, geoms and objects equal with the street view on and off, and equal to the baseline) is a count check on caps, never a naming step; words such as far quiet, hysteresis band or measure only name nothing."
+   },
+   {
+    "id": "NR-7",
+    "text": "Each named class carries exactly one source, its canonical one: a keyed-render class its key exactly as the bible writes it (st:<class>:<id expr>:day); a sim-read or seeded-gen class the first literal of its own sim_source list, copied verbatim; a notice class its R12 notice class. The bible writes the canonical literal first in both files and marks any later literal of the same class as an anchor. Never cite a later literal, a literal listed under another class or quoted as another class's subject anchor (for example function routePos(route, d){ for caravan), a literal the class does not list (for example the map-data record line {name:'the Marble Quarter', dx:120, dz:-105},), a filigree class id (the fil_class column is a cross-reference; source kind fil is never used), or a probe metric (probe figures check caps, not a class)."
+   },
+   {
+    "id": "NR-8",
+    "text": "Apart from the focus's own object (NR-3), a subject holds for naming only by a fact the bible records for that view in its view table. Facts are horizontal x,z distances from the frozen focus, point to point (a building, wall or tower piece at its centre; a label at its label point; a gate at its gate site; a bridge, street, road or river at the nearest point of its line; water at its nearest water cell), against the reach r = 1.5R + 30 m (d <= r), measured at the frozen view's resolved values (simDays(120) lands on clock day 194.4). Drawn extents, label boxes, the frame, the still, occlusion and whether anything shows on screen never decide: a submitted mesh counts as drawn. A reader never measures, estimates or works out a subject from greps, the still or its own arithmetic; a subject the bible does not record does not hold for naming. A class with no subject (always drawn) needs no fact."
+   },
+   {
+    "id": "NR-9",
+    "text": "A view is in Epēshu when its seed is epeshu and its focus point lies within s.R of Epēshu's centre (s.x, s.z), 265 m today, by horizontal distance (d <= s.R). The wall ring decides nothing (it is open on the sea side and at each gate gap); a gate focus on the wall line passes or fails the same distance test. The Epēshu-only classes test their own subjects, never the focus: for marble_facade, a tier-3 building that is not a wall or tower piece, itself within s.R of the centre and within reach."
+   },
+   {
+    "id": "NR-10",
+    "text": "The bible's view table gives, for each frozen view, its id, tier, kind and tokens, copied from its views.json rules entry: seed; the focus token as written; the day token (weather, queue or a number); the tod token (dark or a number); and the subject facts it records (NR-8), taken from trusted research only, never a view's six. A token decides and its frozen number never does: day weather makes a weather day, day queue a queue day and tod dark a dark view, though their frozen numbers are 120 and 0.7195. Kind comes from the focus token: a town view for label:, gate:, settlement:, building-near-label: and largest-settlement; a way view for bridge:. Readers take kinds, tokens and facts from the bible's table, never from views.json's focus, rules or tests fields."
+   },
+   {
+    "id": "NR-11",
+    "text": "Worked example (not a frozen view). Seed epeshu; the focus a label: whose own point lies 200 m from Epēshu's centre; R 20 (T0, town view, r = 60 m); day 130 (a number); tod 0.5 (a number). Recorded facts: in Epēshu (200 <= 265); outside the market reach of 0.30*s.R (79.5 m); no tier-3 building, wall or tower piece within 60 m; it rains. Settled: the in-Epēshu row gives quarter_name (the focus's own label, d = 0); its other classes fail their subjects; no gate, dark, bridge, queue, weather-day or market row applies. Tier row T0, town, from its head: street_quad, street_ground, facade_detail, built_grain, terrain_ground. The six, in order: quarter_name, street_quad, street_ground, facade_detail, built_grain, terrain_ground. Not named though they hold: sky (it would be the seventh), cloud_deck and precip_points (it rains, but day 130 is a number) and caravan (the world holds one)."
+   }
+  ]
+ }
 }

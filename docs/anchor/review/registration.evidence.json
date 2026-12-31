@@ -1,0 +1,1003 @@
+{
+  "date": "2026-12-31",
+  "item": "Anchor 5",
+  "lane": "registration",
+  "window": "A",
+  "pick": 0.6,
+  "members": [
+    {
+      "item": "Anchor 2",
+      "line": 757,
+      "seq": 2,
+      "units": [
+        "A2-U1"
+      ]
+    },
+    {
+      "item": "Anchor 3",
+      "line": 833,
+      "seq": 5,
+      "units": [
+        "A3-U1"
+      ]
+    },
+    {
+      "item": "Anchor 4",
+      "line": 855,
+      "seq": 6,
+      "units": [
+        "A4-U1"
+      ]
+    },
+    {
+      "item": "Anchor 3c",
+      "line": 1153,
+      "seq": 7,
+      "units": [
+        "A3c-U1"
+      ]
+    },
+    {
+      "item": "Anchor later · Summarch scale",
+      "line": 1185,
+      "seq": 8,
+      "units": [
+        "ALS-U1"
+      ]
+    }
+  ],
+  "regression": [],
+  "captures": {
+    "anchor": {
+      "path": "docs/anchor/captures/review-registration.anchor.json",
+      "sha256": "876a34c480d224f732d4cff78d57cde9bc5d33a377ee03c52bb2fceb7dbc721e",
+      "name": "M1"
+    },
+    "mobile": {
+      "path": "docs/anchor/captures/review-registration.json",
+      "sha256": "b400769d74f047930ddc7a7d42655a34b126b88b9039d22381aeb9b8a274f47a",
+      "profiles": "iphone13,pixel7,landscape,desktop,desktop2x",
+      "errors": 0
+    },
+    "probe_errors": {
+      "exit": 0,
+      "count": 0
+    }
+  },
+  "references": {
+    "latest_anchor": "docs/anchor/captures/ALS-U1.anchor.json",
+    "latest_mobile": "docs/anchor/captures/ALS-U1.json",
+    "pins": "docs/anchor/captures/A2-U1-before.json",
+    "city": "docs/anchor/captures/A2-U1-before.json"
+  },
+  "accepts": {
+    "A2-U1.anchor.history": {
+      "file": "docs/anchor/accept/A2-U1.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A2-U1.json --capture docs/anchor/captures/A2-U1.anchor.json --ref A2-U1-before=docs/anchor/captures/A2-U1-before.anchor.json --allow-stale",
+      "rebind_to": null,
+      "id": "A2-U1.anchor.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A2-U1.anchor.fresh": {
+      "file": "docs/anchor/accept/A2-U1.json",
+      "tools": null,
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1.json $T/A2-U1.anchor.fresh.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A2-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
+      "id": "A2-U1.anchor.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "R1",
+        "B0"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A2-U1.json",
+        "kept": 19,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [
+          {
+            "derived": "AN33: N(town-set@3c) = 153 read from docs/anchor/measure/town-set@3c.json, minus the live gen.setview.twins [] (Maeges left Hordon’s anchor in Anchor 3) = 153",
+            "from": 135,
+            "key": "gen.setview_probe_complete",
+            "op": "==",
+            "to": 153
+          }
+        ],
+        "removed": 0,
+        "removed_keys": [],
+        "tools": "",
+        "tools_keys": [],
+        "tools_sha256": "",
+        "total": 19,
+        "len": 469,
+        "sum": "ee0008e8"
+      }
+    },
+    "A2-U1.mobile.history": {
+      "file": "docs/anchor/accept/A2-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A2-U1-mobile.json --capture docs/anchor/captures/A2-U1.json --ref A2-U1-before=docs/anchor/captures/A2-U1-before.json --allow-stale",
+      "rebind_to": null,
+      "id": "A2-U1.mobile.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A2-U1.mobile.fresh": {
+      "file": "docs/anchor/accept/A2-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A2-U1-mobile.json $T/A2-U1.mobile.fresh.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A2-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.json",
+      "id": "A2-U1.mobile.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "A2-U1-before"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A2-U1-mobile.json",
+        "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 20,
+        "removed_keys": [
+          "atlas.iphone13.first_load.bytes",
+          "atlas.iphone13.first_load.max_asset.bytes",
+          "atlas.iphone13.first_load.by_cat.html_other.bytes",
+          "atlas.iphone13.repeat_visit.bytes",
+          "atlas.pixel7.first_load.bytes",
+          "atlas.pixel7.first_load.max_asset.bytes",
+          "atlas.pixel7.first_load.by_cat.html_other.bytes",
+          "atlas.pixel7.repeat_visit.bytes",
+          "atlas.landscape.first_load.bytes",
+          "atlas.landscape.first_load.max_asset.bytes",
+          "atlas.landscape.first_load.by_cat.html_other.bytes",
+          "atlas.landscape.repeat_visit.bytes",
+          "atlas.desktop.first_load.bytes",
+          "atlas.desktop.first_load.max_asset.bytes",
+          "atlas.desktop.first_load.by_cat.html_other.bytes",
+          "atlas.desktop.repeat_visit.bytes",
+          "atlas.desktop2x.first_load.bytes",
+          "atlas.desktop2x.first_load.max_asset.bytes",
+          "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+          "atlas.desktop2x.repeat_visit.bytes"
+        ],
+        "tools": "",
+        "tools_keys": [],
+        "tools_sha256": "",
+        "total": 20,
+        "len": 1064,
+        "sum": "5928fd14"
+      }
+    },
+    "A3-U1.anchor.history": {
+      "file": "docs/anchor/accept/A3-U1.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A3-U1.json --capture docs/anchor/captures/A3-U1.anchor.json --capture docs/anchor/captures/A3-U1.tools.json --ref A3-U1-before=docs/anchor/captures/A3-U1-before.anchor.json --allow-stale",
+      "rebind_to": null,
+      "id": "A3-U1.anchor.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A3-U1.anchor.fresh": {
+      "file": "docs/anchor/accept/A3-U1.json",
+      "tools": "docs/anchor/captures/A3-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3-U1.json $T/A3-U1.anchor.fresh.json docs/anchor/captures/A3-U1.tools.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A3-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
+      "id": "A3-U1.anchor.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "R1",
+        "B0"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A3-U1.json",
+        "kept": 6,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 9,
+        "removed_keys": [
+          "anchor.unmoved_changed",
+          "anchor.offring_unlisted",
+          "anchor.exception_without_reason",
+          "anchor.shared_ring",
+          "summarch.old_literal_pair_count",
+          "alias.unresolved",
+          "anchor-rings.write_vs_expected_bytes_differ",
+          "anchor-rings.self_test_exit",
+          "anchor-rings.check_exit"
+        ],
+        "tools": "docs/anchor/captures/A3-U1.tools.json",
+        "tools_keys": [
+          "alias",
+          "alias.unresolved",
+          "anchor",
+          "anchor-rings",
+          "anchor-rings.check_exit",
+          "anchor-rings.self_test_exit",
+          "anchor-rings.write_vs_expected_bytes_differ",
+          "anchor.exception_without_reason",
+          "anchor.offring_unlisted",
+          "anchor.shared_ring",
+          "anchor.unmoved_changed",
+          "summarch",
+          "summarch.old_literal_pair_count"
+        ],
+        "tools_sha256": "13a382037bb8308188548594a9a64a719b88e468dd0d44220076a6fac17748f6",
+        "total": 15,
+        "len": 895,
+        "sum": "a4947812"
+      }
+    },
+    "A3-U1.mobile.history": {
+      "file": "docs/anchor/accept/A3-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A3-U1-mobile.json --capture docs/anchor/captures/A3-U1.json --ref A3-U1-before=docs/anchor/captures/A3-U1-before.json --allow-stale",
+      "rebind_to": null,
+      "id": "A3-U1.mobile.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A3-U1.mobile.fresh": {
+      "file": "docs/anchor/accept/A3-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3-U1-mobile.json $T/A3-U1.mobile.fresh.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A3-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.json",
+      "id": "A3-U1.mobile.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "A3-U1-before"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A3-U1-mobile.json",
+        "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 25,
+        "removed_keys": [
+          "atlas.iphone13.first_load.bytes",
+          "atlas.iphone13.first_load.by_cat.data.bytes",
+          "atlas.iphone13.first_load.by_cat.html_other.bytes",
+          "atlas.iphone13.first_load.max_asset.bytes",
+          "atlas.iphone13.repeat_visit.bytes",
+          "atlas.pixel7.first_load.bytes",
+          "atlas.pixel7.first_load.by_cat.data.bytes",
+          "atlas.pixel7.first_load.by_cat.html_other.bytes",
+          "atlas.pixel7.first_load.max_asset.bytes",
+          "atlas.pixel7.repeat_visit.bytes",
+          "atlas.landscape.first_load.bytes",
+          "atlas.landscape.first_load.by_cat.data.bytes",
+          "atlas.landscape.first_load.by_cat.html_other.bytes",
+          "atlas.landscape.first_load.max_asset.bytes",
+          "atlas.landscape.repeat_visit.bytes",
+          "atlas.desktop.first_load.bytes",
+          "atlas.desktop.first_load.by_cat.data.bytes",
+          "atlas.desktop.first_load.by_cat.html_other.bytes",
+          "atlas.desktop.first_load.max_asset.bytes",
+          "atlas.desktop.repeat_visit.bytes",
+          "atlas.desktop2x.first_load.bytes",
+          "atlas.desktop2x.first_load.by_cat.data.bytes",
+          "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+          "atlas.desktop2x.first_load.max_asset.bytes",
+          "atlas.desktop2x.repeat_visit.bytes"
+        ],
+        "tools": "",
+        "tools_keys": [],
+        "tools_sha256": "",
+        "total": 25,
+        "len": 1293,
+        "sum": "371c6949"
+      }
+    },
+    "A4-U1.anchor.history": {
+      "file": "docs/anchor/accept/A4-U1.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A4-U1.json --capture docs/anchor/captures/A4-U1.anchor.json --capture docs/anchor/captures/A4-U1.tools.json --ref A4-U1-before=docs/anchor/captures/A4-U1-before.anchor.json --allow-stale",
+      "rebind_to": null,
+      "id": "A4-U1.anchor.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A4-U1.anchor.fresh": {
+      "file": "docs/anchor/accept/A4-U1.json",
+      "tools": "docs/anchor/captures/A4-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A4-U1.json $T/A4-U1.anchor.fresh.json docs/anchor/captures/A4-U1.tools.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A4-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
+      "id": "A4-U1.anchor.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "R1",
+        "B0"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A4-U1.json",
+        "kept": 21,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 3,
+        "removed_keys": [
+          "anchor-register.check_exit",
+          "anchor-register.self_test_exit",
+          "anchor-register.write_vs_expected_bytes_differ"
+        ],
+        "tools": "docs/anchor/captures/A4-U1.tools.json",
+        "tools_keys": [
+          "anchor-register",
+          "anchor-register.check_exit",
+          "anchor-register.cross_mismatch",
+          "anchor-register.inputs_stale",
+          "anchor-register.manifest_current",
+          "anchor-register.record_current",
+          "anchor-register.record_invalid",
+          "anchor-register.self_test_exit",
+          "anchor-register.two_runs_differ",
+          "anchor-register.write_vs_expected_bytes_differ"
+        ],
+        "tools_sha256": "f94c3f523a57afbdf3fa0ccae07416338cc5d0429e21e54c1c1f6c060980c295",
+        "total": 24,
+        "len": 770,
+        "sum": "b26e92e7"
+      }
+    },
+    "A4-U1.mobile.history": {
+      "file": "docs/anchor/accept/A4-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A4-U1-mobile.json --capture docs/anchor/captures/A4-U1.json --ref A4-U1-before=docs/anchor/captures/A4-U1-before.json --allow-stale",
+      "rebind_to": null,
+      "id": "A4-U1.mobile.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A4-U1.mobile.fresh": {
+      "file": "docs/anchor/accept/A4-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A4-U1-mobile.json $T/A4-U1.mobile.fresh.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A4-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.json",
+      "id": "A4-U1.mobile.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "A4-U1-before"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A4-U1-mobile.json",
+        "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 45,
+        "removed_keys": [
+          "atlas.iphone13.first_load.bytes",
+          "atlas.iphone13.first_load.max_asset.bytes",
+          "atlas.iphone13.first_load.by_cat.html_other.bytes",
+          "atlas.iphone13.first_load.by_cat.data.bytes",
+          "atlas.iphone13.repeat_visit.bytes",
+          "atlas.iphone13.first_load.requests",
+          "atlas.iphone13.first_load.by_cat.data.requests",
+          "atlas.iphone13.repeat_visit.requests",
+          "atlas.iphone13.repeat_visit.cache_hits",
+          "atlas.pixel7.first_load.bytes",
+          "atlas.pixel7.first_load.max_asset.bytes",
+          "atlas.pixel7.first_load.by_cat.html_other.bytes",
+          "atlas.pixel7.first_load.by_cat.data.bytes",
+          "atlas.pixel7.repeat_visit.bytes",
+          "atlas.pixel7.first_load.requests",
+          "atlas.pixel7.first_load.by_cat.data.requests",
+          "atlas.pixel7.repeat_visit.requests",
+          "atlas.pixel7.repeat_visit.cache_hits",
+          "atlas.landscape.first_load.bytes",
+          "atlas.landscape.first_load.max_asset.bytes",
+          "atlas.landscape.first_load.by_cat.html_other.bytes",
+          "atlas.landscape.first_load.by_cat.data.bytes",
+          "atlas.landscape.repeat_visit.bytes",
+          "atlas.landscape.first_load.requests",
+          "atlas.landscape.first_load.by_cat.data.requests",
+          "atlas.landscape.repeat_visit.requests",
+          "atlas.landscape.repeat_visit.cache_hits",
+          "atlas.desktop.first_load.bytes",
+          "atlas.desktop.first_load.max_asset.bytes",
+          "atlas.desktop.first_load.by_cat.html_other.bytes",
+          "atlas.desktop.first_load.by_cat.data.bytes",
+          "atlas.desktop.repeat_visit.bytes",
+          "atlas.desktop.first_load.requests",
+          "atlas.desktop.first_load.by_cat.data.requests",
+          "atlas.desktop.repeat_visit.requests",
+          "atlas.desktop.repeat_visit.cache_hits",
+          "atlas.desktop2x.first_load.bytes",
+          "atlas.desktop2x.first_load.max_asset.bytes",
+          "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+          "atlas.desktop2x.first_load.by_cat.data.bytes",
+          "atlas.desktop2x.repeat_visit.bytes",
+          "atlas.desktop2x.first_load.requests",
+          "atlas.desktop2x.first_load.by_cat.data.requests",
+          "atlas.desktop2x.repeat_visit.requests",
+          "atlas.desktop2x.repeat_visit.cache_hits"
+        ],
+        "tools": "",
+        "tools_keys": [],
+        "tools_sha256": "",
+        "total": 45,
+        "len": 2119,
+        "sum": "d89c5def"
+      }
+    },
+    "A3c-U1.anchor.history": {
+      "file": "docs/anchor/accept/A3c-U1.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A3c-U1.json --capture docs/anchor/captures/A3c-U1.anchor.json --capture docs/anchor/captures/A3c-U1.tools.json --ref A3c-U1-before=docs/anchor/captures/A3c-U1-before.anchor.json --allow-stale",
+      "rebind_to": null,
+      "id": "A3c-U1.anchor.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A3c-U1.anchor.fresh": {
+      "file": "docs/anchor/accept/A3c-U1.json",
+      "tools": "docs/anchor/captures/A3c-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3c-U1.json $T/A3c-U1.anchor.fresh.json docs/anchor/captures/A3c-U1.tools.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A3c-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
+      "id": "A3c-U1.anchor.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "R1",
+        "B0"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A3c-U1.json",
+        "kept": 11,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 8,
+        "removed_keys": [
+          "anchor.unmoved_changed",
+          "anchor.offring_unlisted",
+          "anchor.exception_without_reason",
+          "anchor.shared_ring",
+          "alias.unresolved",
+          "summarch.old_literal_pair_count",
+          "anchor-rings.check_exit",
+          "anchor-rings.write_vs_expected_bytes_differ"
+        ],
+        "tools": "docs/anchor/captures/A3c-U1.tools.json",
+        "tools_keys": [
+          "alias",
+          "alias.unresolved",
+          "anchor",
+          "anchor-rings",
+          "anchor-rings.check_exit",
+          "anchor-rings.write_vs_expected_bytes_differ",
+          "anchor.exception_without_reason",
+          "anchor.offring_unlisted",
+          "anchor.shared_ring",
+          "anchor.unmoved_changed",
+          "summarch",
+          "summarch.old_literal_pair_count"
+        ],
+        "tools_sha256": "575a745f2e4f77c203ea09da90cadd0b8c75584269fca5fca2ce97e0a9563da7",
+        "total": 19,
+        "len": 838,
+        "sum": "01dee6ea"
+      }
+    },
+    "A3c-U1.mobile.history": {
+      "file": "docs/anchor/accept/A3c-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/A3c-U1-mobile.json --capture docs/anchor/captures/A3c-U1.json --ref A3c-U1-before=docs/anchor/captures/A3c-U1-before.json --allow-stale",
+      "rebind_to": null,
+      "id": "A3c-U1.mobile.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "A3c-U1.mobile.fresh": {
+      "file": "docs/anchor/accept/A3c-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/A3c-U1-mobile.json $T/A3c-U1.mobile.fresh.json",
+      "cmd": "node tools/anchor-drift.js --score $T/A3c-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.json",
+      "id": "A3c-U1.mobile.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "A3c-U1-before"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/A3c-U1-mobile.json",
+        "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 25,
+        "removed_keys": [
+          "atlas.iphone13.first_load.bytes",
+          "atlas.iphone13.first_load.by_cat.data.bytes",
+          "atlas.iphone13.repeat_visit.bytes",
+          "atlas.iphone13.first_load.by_cat.html_other.bytes",
+          "atlas.iphone13.first_load.max_asset.bytes",
+          "atlas.pixel7.first_load.bytes",
+          "atlas.pixel7.first_load.by_cat.data.bytes",
+          "atlas.pixel7.repeat_visit.bytes",
+          "atlas.pixel7.first_load.by_cat.html_other.bytes",
+          "atlas.pixel7.first_load.max_asset.bytes",
+          "atlas.landscape.first_load.bytes",
+          "atlas.landscape.first_load.by_cat.data.bytes",
+          "atlas.landscape.repeat_visit.bytes",
+          "atlas.landscape.first_load.by_cat.html_other.bytes",
+          "atlas.landscape.first_load.max_asset.bytes",
+          "atlas.desktop.first_load.bytes",
+          "atlas.desktop.first_load.by_cat.data.bytes",
+          "atlas.desktop.repeat_visit.bytes",
+          "atlas.desktop.first_load.by_cat.html_other.bytes",
+          "atlas.desktop.first_load.max_asset.bytes",
+          "atlas.desktop2x.first_load.bytes",
+          "atlas.desktop2x.first_load.by_cat.data.bytes",
+          "atlas.desktop2x.repeat_visit.bytes",
+          "atlas.desktop2x.first_load.by_cat.html_other.bytes",
+          "atlas.desktop2x.first_load.max_asset.bytes"
+        ],
+        "tools": "",
+        "tools_keys": [],
+        "tools_sha256": "",
+        "total": 25,
+        "len": 1294,
+        "sum": "8c180d76"
+      }
+    },
+    "ALS-U1.anchor.history": {
+      "file": "docs/anchor/accept/ALS-U1.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/ALS-U1.json --capture docs/anchor/captures/ALS-U1.anchor.json --capture docs/anchor/captures/ALS-U1.tools.json --ref ALS-U1-before=docs/anchor/captures/ALS-U1-before.anchor.json --allow-stale",
+      "rebind_to": null,
+      "id": "ALS-U1.anchor.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "ALS-U1.anchor.fresh": {
+      "file": "docs/anchor/accept/ALS-U1.json",
+      "tools": "docs/anchor/captures/ALS-U1.tools.json",
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/ALS-U1.json $T/ALS-U1.anchor.fresh.json docs/anchor/captures/ALS-U1.tools.json",
+      "cmd": "node tools/anchor-drift.js --score $T/ALS-U1.anchor.fresh.json --capture docs/anchor/captures/review-registration.anchor.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.anchor.json",
+      "id": "ALS-U1.anchor.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "R1",
+        "B0"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/ALS-U1.json",
+        "kept": 12,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 8,
+        "removed_keys": [
+          "anchor-register.check_exit",
+          "anchor-register.record_current",
+          "anchor-register.write_vs_expected_bytes_differ",
+          "anchor-register.inputs_stale",
+          "anchor-register.cross_mismatch",
+          "anchor-register.record_invalid",
+          "anchor-register.two_runs_differ",
+          "anchor-register.manifest_current"
+        ],
+        "tools": "docs/anchor/captures/ALS-U1.tools.json",
+        "tools_keys": [
+          "anchor-register",
+          "anchor-register.check_exit",
+          "anchor-register.cross_mismatch",
+          "anchor-register.inputs_stale",
+          "anchor-register.manifest_current",
+          "anchor-register.record_current",
+          "anchor-register.record_invalid",
+          "anchor-register.two_runs_differ",
+          "anchor-register.write_vs_expected_bytes_differ"
+        ],
+        "tools_sha256": "09f5e03738ba3ec0e7e77fe9cd5d071b58478066817bab513e0222e762ee2d6d",
+        "total": 20,
+        "len": 905,
+        "sum": "3b688d37"
+      }
+    },
+    "ALS-U1.mobile.history": {
+      "file": "docs/anchor/accept/ALS-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": null,
+      "cmd": "node tools/anchor-drift.js --score docs/anchor/accept/ALS-U1-mobile.json --capture docs/anchor/captures/ALS-U1.json --ref ALS-U1-before=docs/anchor/captures/ALS-U1-before.json --allow-stale",
+      "rebind_to": null,
+      "id": "ALS-U1.mobile.history",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [],
+      "filter": null
+    },
+    "ALS-U1.mobile.fresh": {
+      "file": "docs/anchor/accept/ALS-U1-mobile.json",
+      "tools": null,
+      "filter_cmd": "node -e 'const canon=v=>Array.isArray(v)?v.map(canon):v&&typeof v===\"object\"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,\"0\")},emit=o=>{const f=canon(o),t=JSON.stringify(f);console.log(JSON.stringify({ok:true,...f,len:t.length,sum:fnv(t)}))};const fs=require(\"fs\"),[,src,dst,tp]=process.argv,a=JSON.parse(fs.readFileSync(src,\"utf8\")),cs=Array.isArray(a.checks)?a.checks:[],tb=tp?fs.readFileSync(tp):null,tk=[],walk=(o,p)=>{if(o&&typeof o===\"object\"&&!Array.isArray(o))for(const k of Object.keys(o)){const q=p?p+\".\"+k:k;tk.push(q);walk(o[k],q)}};if(tb)walk(JSON.parse(String(tb)),\"\");const drop=c=>!!c&&(c.finding===\"AN32\"||String(c.key).endsWith(\"write_vs_expected_bytes_differ\")||tk.includes(String(c.key))),keep=cs.filter(c=>!drop(c)),gone=cs.filter(drop),rbf=\"docs/anchor/review/rebase.json\",rbb=fs.existsSync(rbf)?fs.readFileSync(rbf):null,rbr=(rbb?JSON.parse(String(rbb)).rows||[]:[]).filter(r=>r&&r.lane===\"registration\"&&r.file===src),rebased=[],rk=keep.map(c=>{const r=rbr.find(r=>r.key===String(c.key)&&r.op===c.op);if(!r)return c;if(JSON.stringify(c.value)!==JSON.stringify(r.from))throw new Error(\"rebase row \"+r.key+\" expects \"+JSON.stringify(r.from)+\", the accept holds \"+JSON.stringify(c.value));rebased.push({key:r.key,op:r.op,from:r.from,to:r.value,derived:r.derived});return {...c,value:r.value}}),unused=rbr.filter(r=>!rebased.some(x=>x.key===r.key));if(unused.length)throw new Error(\"rebase rows match no kept check: \"+unused.map(r=>r.key).join(\", \"));fs.writeFileSync(dst,JSON.stringify(Array.isArray(a.checks)?{...a,checks:rk}:a,null,2)+\"\\n\");emit({file:src,tools:tp||\"\",rebase_sha256:rbb?require(\"crypto\").createHash(\"sha256\").update(rbb).digest(\"hex\"):\"\",rebased,tools_sha256:tb?require(\"crypto\").createHash(\"sha256\").update(tb).digest(\"hex\"):\"\",tools_keys:[...new Set(tk)].sort(),total:cs.length,removed:gone.length,kept:keep.length,removed_keys:gone.map(c=>String(c.key))})' docs/anchor/accept/ALS-U1-mobile.json $T/ALS-U1.mobile.fresh.json",
+      "cmd": "node tools/anchor-drift.js --score $T/ALS-U1.mobile.fresh.json --capture docs/anchor/captures/review-registration.json",
+      "rebind_to": "docs/anchor/captures/ALS-U1.json",
+      "id": "ALS-U1.mobile.fresh",
+      "exit": 0,
+      "pass": true,
+      "failing_n": 0,
+      "failing": [],
+      "rebound": [
+        "ALS-U1-before"
+      ],
+      "filter": {
+        "ok": true,
+        "file": "docs/anchor/accept/ALS-U1-mobile.json",
+        "kept": 0,
+        "rebase_sha256": "2917864db01f4cd4129cbb6e6300ec0c7fa38f4b50c473b0d8b9f615f2aed3c8",
+        "rebased": [],
+        "removed": 20,
+        "removed_keys": [
+          "atlas.iphone13.first_load.bytes",
+          "atlas.iphone13.first_load.by_cat.data.bytes",
+          "atlas.iphone13.repeat_visit.bytes",
+          "atlas.iphone13.first_load.max_asset.bytes",
+          "atlas.pixel7.first_load.bytes",
+          "atlas.pixel7.first_load.by_cat.data.bytes",
+          "atlas.pixel7.repeat_visit.bytes",
+          "atlas.pixel7.first_load.max_asset.bytes",
+          "atlas.landscape.first_load.bytes",
+          "atlas.landscape.first_load.by_cat.data.bytes",
+          "atlas.landscape.repeat_visit.bytes",
+          "atlas.landscape.first_load.max_asset.bytes",
+          "atlas.desktop.first_load.bytes",
+          "atlas.desktop.first_load.by_cat.data.bytes",
+          "atlas.desktop.repeat_visit.bytes",
+          "atlas.desktop.first_load.max_asset.bytes",
+          "atlas.desktop2x.first_load.bytes",
+          "atlas.desktop2x.first_load.by_cat.data.bytes",
+          "atlas.desktop2x.repeat_visit.bytes",
+          "atlas.desktop2x.first_load.max_asset.bytes"
+        ],
+        "tools": "",
+        "tools_keys": [],
+        "tools_sha256": "",
+        "total": 20,
+        "len": 1035,
+        "sum": "49999763"
+      }
+    }
+  },
+  "static": {
+    "compare_anchor": {
+      "ref": "docs/anchor/captures/ALS-U1.anchor.json",
+      "exit": 0,
+      "n": 0
+    },
+    "compare_mobile": {
+      "ref": "docs/anchor/captures/ALS-U1.json",
+      "exit": 0,
+      "n": 0
+    },
+    "pins": {
+      "fn_changed": [],
+      "fn_missing": [],
+      "clock_P": 1,
+      "clock_W": 2,
+      "panes_changed": [],
+      "create_pane_ref": "1",
+      "create_pane_now": "1",
+      "city_changed": [],
+      "city_missing": []
+    },
+    "anchors": {
+      "lists": 3,
+      "literals": 71,
+      "unresolved": []
+    },
+    "tool_checks": [
+      {
+        "cmd": "node tools/anchor-rings.js --check",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-rings.js --check --include census",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-register.js --check",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-register.js --self-test",
+        "exit": 0
+      },
+      {
+        "cmd": "node tools/anchor-rings.js --self-test",
+        "exit": 0
+      }
+    ],
+    "manifest_exit": 0,
+    "street_drift_exit": 0,
+    "living_staged_exit": 2,
+    "geom": {
+      "exit": -1,
+      "mismatch": -1
+    },
+    "bands": {
+      "exists": false,
+      "h2z_source": "",
+      "h2z_min_z": null,
+      "frozen": false,
+      "dm_cities_at_pick": []
+    },
+    "lane_bytes": {
+      "ok": true,
+      "leaves": {
+        "atlas.desktop.first_load.by_cat.data.bytes": [
+          71696,
+          71696
+        ],
+        "atlas.desktop.first_load.by_cat.data.requests": [
+          17,
+          17
+        ],
+        "atlas.desktop.first_load.by_cat.html_other.bytes": [
+          362449,
+          362449
+        ],
+        "atlas.desktop.first_load.bytes": [
+          592667,
+          592667
+        ],
+        "atlas.desktop.first_load.max_asset.bytes": [
+          86002,
+          86002
+        ],
+        "atlas.desktop.first_load.requests": [
+          45,
+          45
+        ],
+        "atlas.desktop.repeat_visit.bytes": [
+          5128,
+          5128
+        ],
+        "atlas.desktop.repeat_visit.cache_hits": [
+          45,
+          45
+        ],
+        "atlas.desktop.repeat_visit.requests": [
+          45,
+          45
+        ],
+        "atlas.desktop2x.first_load.by_cat.data.bytes": [
+          71696,
+          71696
+        ],
+        "atlas.desktop2x.first_load.by_cat.data.requests": [
+          17,
+          17
+        ],
+        "atlas.desktop2x.first_load.by_cat.html_other.bytes": [
+          363013,
+          363013
+        ],
+        "atlas.desktop2x.first_load.bytes": [
+          1918744,
+          1918744
+        ],
+        "atlas.desktop2x.first_load.max_asset.bytes": [
+          86002,
+          86002
+        ],
+        "atlas.desktop2x.first_load.requests": [
+          165,
+          165
+        ],
+        "atlas.desktop2x.repeat_visit.bytes": [
+          5128,
+          5128
+        ],
+        "atlas.desktop2x.repeat_visit.cache_hits": [
+          165,
+          165
+        ],
+        "atlas.desktop2x.repeat_visit.requests": [
+          165,
+          165
+        ],
+        "atlas.iphone13.first_load.by_cat.data.bytes": [
+          71696,
+          71696
+        ],
+        "atlas.iphone13.first_load.by_cat.data.requests": [
+          17,
+          17
+        ],
+        "atlas.iphone13.first_load.by_cat.html_other.bytes": [
+          363013,
+          363013
+        ],
+        "atlas.iphone13.first_load.bytes": [
+          726230,
+          726230
+        ],
+        "atlas.iphone13.first_load.max_asset.bytes": [
+          86002,
+          86002
+        ],
+        "atlas.iphone13.first_load.requests": [
+          50,
+          50
+        ],
+        "atlas.iphone13.repeat_visit.bytes": [
+          5128,
+          5128
+        ],
+        "atlas.iphone13.repeat_visit.cache_hits": [
+          50,
+          50
+        ],
+        "atlas.iphone13.repeat_visit.requests": [
+          50,
+          50
+        ],
+        "atlas.landscape.first_load.by_cat.data.bytes": [
+          71696,
+          71696
+        ],
+        "atlas.landscape.first_load.by_cat.data.requests": [
+          17,
+          17
+        ],
+        "atlas.landscape.first_load.by_cat.html_other.bytes": [
+          363013,
+          363013
+        ],
+        "atlas.landscape.first_load.bytes": [
+          593231,
+          593231
+        ],
+        "atlas.landscape.first_load.max_asset.bytes": [
+          86002,
+          86002
+        ],
+        "atlas.landscape.first_load.requests": [
+          45,
+          45
+        ],
+        "atlas.landscape.repeat_visit.bytes": [
+          5128,
+          5128
+        ],
+        "atlas.landscape.repeat_visit.cache_hits": [
+          45,
+          45
+        ],
+        "atlas.landscape.repeat_visit.requests": [
+          45,
+          45
+        ],
+        "atlas.pixel7.first_load.by_cat.data.bytes": [
+          71696,
+          71696
+        ],
+        "atlas.pixel7.first_load.by_cat.data.requests": [
+          17,
+          17
+        ],
+        "atlas.pixel7.first_load.by_cat.html_other.bytes": [
+          363013,
+          363013
+        ],
+        "atlas.pixel7.first_load.bytes": [
+          657325,
+          657325
+        ],
+        "atlas.pixel7.first_load.max_asset.bytes": [
+          86002,
+          86002
+        ],
+        "atlas.pixel7.first_load.requests": [
+          45,
+          45
+        ],
+        "atlas.pixel7.repeat_visit.bytes": [
+          5128,
+          5128
+        ],
+        "atlas.pixel7.repeat_visit.cache_hits": [
+          45,
+          45
+        ],
+        "atlas.pixel7.repeat_visit.requests": [
+          45,
+          45
+        ]
+      },
+      "now": "docs/anchor/captures/review-registration.json",
+      "ref": "docs/anchor/captures/ALS-U1.json",
+      "len": 2516,
+      "sum": "9d1d4ca1"
+    },
+    "infra_error": ""
+  },
+  "mechanical": []
+}

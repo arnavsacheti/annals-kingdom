@@ -1,0 +1,18 @@
+{
+ "note": "Central AN33 re-derivations of a lane member target that a later member legitimately moved. anchor-review applies a row only to the fresh re-score of the named accept file in the named lane; the history score keeps the accept as written. A row whose from differs from the accept, or that matches no kept check, fails the job.",
+ "rows": [
+  {
+   "lane": "registration",
+   "file": "docs/anchor/accept/A2-U1.json",
+   "key": "gen.setview_probe_complete",
+   "op": "==",
+   "from": 135,
+   "value": 153,
+   "derived": "AN33: N(town-set@3c) = 153 read from docs/anchor/measure/town-set@3c.json, minus the live gen.setview.twins [] (Maeges left Hordon’s anchor in Anchor 3) = 153",
+   "why": "Anchor 3c added the owner’s census towns (full towns: 136 − 1 + 18 = 153) after A2-U1 landed; A2-U1 still proves 135 on its own capture (town-set@1a minus the Maeges twin).",
+   "item": "Anchor 5 (fix 1)",
+   "review": "docs/anchor/review/registration.json#code.C1",
+   "date": "2026-12-31"
+  }
+ ]
+}

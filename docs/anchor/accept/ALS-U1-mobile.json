@@ -1,0 +1,217 @@
+{
+  "unit": "ALS-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [
+    "UG1",
+    "UG2",
+    "UG3",
+    "UG4",
+    "UG5",
+    "UG6",
+    "UG7",
+    "UG8",
+    "UG9",
+    "UG10",
+    "UG11"
+  ],
+  "baseline": "ALS-U1-before",
+  "allowed_declared": [
+    "atlas.desktop.first_load.by_cat.data.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop.first_load.max_asset.bytes",
+    "atlas.desktop.repeat_visit.bytes",
+    "atlas.desktop2x.first_load.by_cat.data.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.desktop2x.first_load.max_asset.bytes",
+    "atlas.desktop2x.repeat_visit.bytes",
+    "atlas.iphone13.first_load.by_cat.data.bytes",
+    "atlas.iphone13.first_load.bytes",
+    "atlas.iphone13.first_load.max_asset.bytes",
+    "atlas.iphone13.repeat_visit.bytes",
+    "atlas.landscape.first_load.by_cat.data.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.landscape.first_load.max_asset.bytes",
+    "atlas.landscape.repeat_visit.bytes",
+    "atlas.pixel7.first_load.by_cat.data.bytes",
+    "atlas.pixel7.first_load.bytes",
+    "atlas.pixel7.first_load.max_asset.bytes",
+    "atlas.pixel7.repeat_visit.bytes"
+  ],
+  "declared_change_keys": [
+    "atlas.desktop.first_load.by_cat.data.bytes",
+    "atlas.desktop.first_load.bytes",
+    "atlas.desktop2x.first_load.by_cat.data.bytes",
+    "atlas.desktop2x.first_load.bytes",
+    "atlas.iphone13.first_load.by_cat.data.bytes",
+    "atlas.iphone13.first_load.bytes",
+    "atlas.landscape.first_load.by_cat.data.bytes",
+    "atlas.landscape.first_load.bytes",
+    "atlas.pixel7.first_load.by_cat.data.bytes",
+    "atlas.pixel7.first_load.bytes"
+  ],
+  "declared_first_view_growth": {
+    "bytes": 256,
+    "requests": 0
+  },
+  "checks": [
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 726491
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 71957
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5384
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.iphone13.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 86258
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 657586
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 71957
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5384
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.pixel7.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 86258
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 593492
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 71957
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5384
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.landscape.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 86258
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 592928
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 71957
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5384
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 86258
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 1919005
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.by_cat.data.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 71957
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.repeat_visit.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 5384
+    },
+    {
+      "finding": "AN32",
+      "key": "atlas.desktop2x.first_load.max_asset.bytes",
+      "op": "<=",
+      "unit": "B",
+      "value": 86258
+    }
+  ],
+  "expected_deltas": {
+    "basis": "gzip -9 bytes (server.js serves level 9) of each file the unit writes, derived tree minus pre-unit tree; stated, not scored: each bound in checks is ref + max(256 B, 1.10 x rehearsal delta)",
+    "files": {
+      "maps-site/data/city-registration.json": -6,
+      "maps-site/data/offline-manifest.json": 1
+    },
+    "first_load.by_cat.data.bytes": -6,
+    "first_load.bytes": -6,
+    "repeat_visit.bytes": "the same file when revalidated; 0 when served from cache",
+    "first_load.max_asset.bytes": 0,
+    "requests": 0,
+    "content": "city-registration.json (boot-fetched): Summarch dx 0.875 -> 0 and dy -0.133 -> -5 (4151 -> 4143 B raw); offline-manifest.json (fetched by the keep control, not at boot): the record's byte count and the data and total sums only; max_asset is listed by --byte-leaves because the manifest could exceed the largest asset, and its size does not change"
+  }
+}

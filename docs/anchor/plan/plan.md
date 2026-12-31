@@ -982,6 +982,10 @@ descends into the trio.
     ≤ its DP tolerance + 0.5 atlas px (the z5 print-model resolution), stated in atlas px; (c) at z7.3 only, ≤ 1 % of
     seam-band screen pixels show chart colour; no hairline wider than 1 device px;
   - P16: fill ΔE76 ≤ 5 against the measured print sea of the chart's window (Epēshu about [176,168,129]; central ruling 2026-12-29) (wash today 14.1), also after a forced `washRefresh`;
+  - P16 edge: the fill fades out past the registered chart box (x ramp × y ramp, 1 across the box, 0 at the fill box's
+    edge), so at z8.6, where the print has faded to 0.12, the colour step across the fill box edge over print sea is
+    ≤ 3 ΔE76 (unfeathered prototype 8.31; central ruling 2026-12-30). The record is `JSON.stringify(rows.record, null, 1)`
+    + newline of the central `docs/anchor/measure/anchor-4-rows.json`; `tools/anchor-register.js` derives no geometry;
   - R1 ≤ 1 screen px at rest and per frame; P19: bounds, clip and POIs move 0 px across modern, war, imperial;
   - `cityMaxZ(Epēshu)` = 4 + log2(3072/(52·s)) ± 0.001; `#chart=Epēshu&poi=n` lands on the registered POI ± 0.5
     atlas px; the A-U11 preview → full swap keeps bounds, clip and fill;

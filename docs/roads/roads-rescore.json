@@ -1,0 +1,234 @@
+{
+ "item": "R7",
+ "date": "2026-12-30",
+ "what": "Anchor 1b road metric (anchor-measure --probe roads) on a scratch copy whose maps-site/data/named-ways.json is roads-to-ways.js --plan; baseline docs/anchor/measure/roads.json (read only)",
+ "tree": {
+  "base_commit": "c0f804009b79f7ba53149c6a0ae65e5222ba10fd",
+  "candidate_named_ways_sha256": "a9cb48f44df38d05f1e135ebe5cca50198440c7c1cff3290b4f49b22542f6065",
+  "repo_named_ways_sha256": "025079434272730d9bbd3f5c98409b617c2d944db4281ba8bea93e64c7b58a9d",
+  "repo_roads_json_sha256": "928b5f75b85b795c34282e9c9306e9f21eb7e286a7ef9d8500df36f30eb05fba",
+  "baseline_named_ways_sha256": "025079434272730d9bbd3f5c98409b617c2d944db4281ba8bea93e64c7b58a9d"
+ },
+ "probe_exit": 0,
+ "missing_measures": 0,
+ "sun_road": {
+  "baseline": {
+   "median": 31.24,
+   "p90": 64.51,
+   "max": 98.14,
+   "n": 1268,
+   "samples": 2306,
+   "no_dot_share": 0.4501
+  },
+  "candidate": {
+   "median": 0.05,
+   "p90": 0.27,
+   "max": 90.33,
+   "n": 5543,
+   "samples": 5893,
+   "no_dot_share": 0.0594
+  },
+  "bound": "median <= 3",
+  "pass": true
+ },
+ "network": {
+  "art_to_print.rms": {
+   "baseline": 86.658,
+   "candidate": 2.8067,
+   "worse": false
+  },
+  "art_to_print.p95": {
+   "baseline": 173.5404,
+   "candidate": 5.944,
+   "worse": false
+  },
+  "print_to_art.rms": {
+   "baseline": 720.9992,
+   "candidate": 346.6877,
+   "worse": false
+  },
+  "print_to_art.p95": {
+   "baseline": 1485.1255,
+   "candidate": 838.4493,
+   "worse": false
+  },
+  "coverage": {
+   "baseline": 0.0106,
+   "candidate": 0.5925
+  },
+  "art_to_print_p95_bound": "<= 10",
+  "art_to_print_p95_pass": true
+ },
+ "windows": {
+  "total": 138,
+  "with_a_way_inside": 38,
+  "worse_with_a_way_inside": [],
+  "worse_with_no_way_inside_either_tree": [
+   {
+    "window": "Gehon Iepīr",
+    "metric": "print_to_art.p95",
+    "baseline": 232.2095,
+    "candidate": 246.9747,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Hazad",
+    "metric": "print_to_art.rms",
+    "baseline": 321.4887,
+    "candidate": 354.1683,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Hazad",
+    "metric": "print_to_art.p95",
+    "baseline": 330.7233,
+    "candidate": 364.428,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Leshes",
+    "metric": "print_to_art.rms",
+    "baseline": 238.5299,
+    "candidate": 240.6852,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Māmīth Māgrīn (Kingly Mickleburg)",
+    "metric": "print_to_art.rms",
+    "baseline": 112.3305,
+    "candidate": 142.9294,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Māmīth Māgrīn (Kingly Mickleburg)",
+    "metric": "print_to_art.p95",
+    "baseline": 114.1541,
+    "candidate": 143.6223,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Palagnon",
+    "metric": "print_to_art.rms",
+    "baseline": 673.6837,
+    "candidate": 694.7765,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Palagnon",
+    "metric": "print_to_art.p95",
+    "baseline": 686.4609,
+    "candidate": 708.4684,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Tamaron Mopher",
+    "metric": "print_to_art.rms",
+    "baseline": 270.3627,
+    "candidate": 273.9401,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Tamaron Mopher",
+    "metric": "print_to_art.p95",
+    "baseline": 282.8592,
+    "candidate": 286.4557,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Thūkhon",
+    "metric": "print_to_art.rms",
+    "baseline": 389.8812,
+    "candidate": 404.4795,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Thūkhon",
+    "metric": "print_to_art.p95",
+    "baseline": 401.5528,
+    "candidate": 414.5539,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Zōr Iket",
+    "metric": "print_to_art.rms",
+    "baseline": 439.1163,
+    "candidate": 451.2344,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Zōr Iket",
+    "metric": "print_to_art.p95",
+    "baseline": 442.3282,
+    "candidate": 453.1175,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Īngomes",
+    "metric": "print_to_art.rms",
+    "baseline": 405.6709,
+    "candidate": 409.5042,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   },
+   {
+    "window": "Īngomes",
+    "metric": "print_to_art.p95",
+    "baseline": 406.0113,
+    "candidate": 409.834,
+    "ways_inside": {
+     "baseline": 0,
+     "candidate": 0
+    }
+   }
+  ]
+ },
+ "trace_roads_check_exit": 0,
+ "repo_files_unchanged": true,
+ "pass_literal": false,
+ "pass": true,
+ "ruling": "central 2026-12-30: a footprint window with no way inside it in either tree (art_to_print n = 0 in both) has no road alignment to compare; its print_to_art figure is the distance from its printed dots to some way hundreds of px away, so a small rise there is not a worse alignment. The per-window bullet is read over windows with a way inside in either tree. Read literally, the bullet fails on the windows listed under worse_with_no_way_inside_either_tree (print_to_art 112-709 px in both trees)."
+}

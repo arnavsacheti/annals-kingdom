@@ -1,0 +1,194 @@
+{
+  "unit": "A4-U1",
+  "profiles": [
+    "iphone13",
+    "pixel7",
+    "landscape",
+    "desktop",
+    "desktop2x"
+  ],
+  "gates": [],
+  "waive": {
+    "UG1": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG2": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG3": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG4": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG5": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG6": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG7": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG8": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG9": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG10": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only",
+    "UG11": "A4-U1 serves maps-site/index.html and the boot-fetched maps-site/data/city-registration.json (one added boot fetch): its mobile gates, identity and AN32 byte and request leaves are scored by docs/anchor/accept/A4-U1-mobile.json against captures/A4-U1-before.json; this anchor file holds the anchor-measure and anchor-register targets only"
+  },
+  "checks": [
+    {
+      "key": "reg.epeshu.art_to_print_rms",
+      "op": "<=",
+      "value": 2.5594,
+      "unit": "atlas px, rms distance from the Epēshu chart's coast to the printed coast (chart to atlas) at the placement the app shows (desktop; --probe P4 reads the live overlay box, with the record the held box [1220.5613, 1403.4, 1249.6387, 1434.6]: s 0.6, E -1, S +4 from the raw anchor (1236.1, 1415)). Bound = [sweep rms at s] + 0.10 = 2.4594 + 0.10, the sweep figure at the owner pick s 0.6 (owner-answers.json epeshu_scale_pick) taken from the ring-held re-fit: docs/anchor/measure/epeshu-fit-at-pick.json field rms = 2.4594 (centre [-1, 4], sha a3e97885). The sheet's free fit at 0.6 disagrees (docs/anchor/measure/epeshu-scale-options.json columns[s = 0.6].coast.art_to_print.rms = 1.041 at E -3, S +12; the same figure is the pick file's ring_hold.free_fit.rms) and is not used: the owner rejected that placement (owner-answers.json epeshu_placement 'On its printed ring'; rulings.json overrides.AN9) and the app sits at the held one. Replaces dossier P4's <= 2 screen px (dossier 3.58 at 0.6x + 3E; 5.88-7.21 at 1.0x); node tools/anchor-measure.js --probe P4 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row shift:canon-art-fit-by-box, probe P4, verdict confirmed, whose keys name reg.epeshu.art_to_print_rms and reg.epeshu.print_to_art_rms (measured 8.4617 atlas px at today's box, dossier 6-8.5); HEAD value 8.4617 in docs/anchor/captures/A3-U1.anchor.json)",
+      "finding": "AN9"
+    },
+    {
+      "key": "reg.epeshu.print_to_art_rms",
+      "op": "<=",
+      "value": 5.0542,
+      "unit": "atlas px, rms distance from the printed coast inside the placed box to the chart's coast (atlas to chart) at the placement the app shows (--probe P4, as reg.epeshu.art_to_print_rms). Bound = [sweep rms at s] + 0.10 = 4.9542 + 0.10, the held-fit figure at s 0.6: tools/anchor-measure.js sheetChamfer (the chart coast against the Epēshu shore of docs/anchor/measure/print-model.json) at the held box [1220.5613, 1403.4, 1249.6387, 1434.6] of docs/anchor/measure/epeshu-fit-at-pick.json (s 0.6, centre [-1, 4]); no committed file stores this figure (the pick file records art_to_print only); the same computation reproduces the sheet's s 0.6 column (1.041 / 4.8684) and the pick file's 2.4594 exactly. The sheet's free-fit figure disagrees (docs/anchor/measure/epeshu-scale-options.json columns[s = 0.6].coast.print_to_art.rms = 4.8684 at E -3, S +12) and is not used (owner-answers.json epeshu_placement; rulings.json overrides.AN9); node tools/anchor-measure.js --probe P4 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row shift:canon-art-fit-by-box, probe P4, verdict confirmed, whose keys name reg.epeshu.art_to_print_rms and reg.epeshu.print_to_art_rms; HEAD value 14.5567 in docs/anchor/captures/A3-U1.anchor.json) (4.9542 is computed, not stored: anchor-measure's chamfer of the chart coast against print-model.json's Epēshu shore at the held box [1220.5613, 1403.4, 1249.6387, 1434.6]; the same calculation reproduces the sheet's free column 1.041 / 4.8684 and the pick file's 2.4594)",
+      "finding": "AN9"
+    },
+    {
+      "key": "reg.consumer_spread",
+      "op": "==",
+      "value": 0,
+      "unit": "atlas px, the largest spread between the consumers of each DM chart's record (Epēshu and Summarch): overlay box, wash centre and size at both washMake call sites (ensureCityOverlay on arrival and washRefresh), the 19 Epēshu and 9 Summarch POI halos, worldPOICoord, cityMaxZ, capAt and the fly destination, every one through placedAnchor (HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json, pass-through); node tools/anchor-measure.js --probe consumers",
+      "finding": "AN10"
+    },
+    {
+      "key": "reg.halo_to_badge",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "screen px at z9, the worst distance from a POI halo's centre to its painted badge on the chart (19 Epēshu and 9 Summarch POIs; HEAD value 2.8284 in docs/anchor/captures/A3-U1.anchor.json, the (+2, +2) CSS px divIcon offset of findings shift:poi-halo-2px-offset); node tools/anchor-measure.js --probe consumers",
+      "finding": "AN10"
+    },
+    {
+      "key": "seam.band1_visible",
+      "op": "<=",
+      "value": 1.391,
+      "unit": "atlas px², chart land over print sea visible through the clip the app applies, at the overlay box it shows. Bound = [sheet after-clip band 1 at s 0.6 and DP 0.25] × 1.10 + 0.5 = 0.8099 × 1.10 + 0.5 = 1.39089, written 1.391: docs/anchor/measure/epeshu-scale-options.json columns[s = 0.6].seam.after.band1_land_over_sea = 0.8099 (seam.clip_dp 0.25, ring_vertices 61; the sheet column is its free fit E -3, S +12, the sheet holding no seam figure at the held placement); the 0.5 floor is one mask pixel; node tools/anchor-measure.js --probe P13 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-11, probe P13, verdict confirmed, whose keys name seam.band1_visible and seam.band2_visible (measured 662.1872 atlas px² at today's box, dossier 665.8; the bullet's 'today 666.5'); HEAD value 662.1872 in docs/anchor/captures/A3-U1.anchor.json)",
+      "finding": "AN11"
+    },
+    {
+      "key": "seam.band2_visible",
+      "op": "<=",
+      "value": 0.671,
+      "unit": "atlas px², chart sea over print land visible through the clip the app applies (where the clip shows the land wash, OQ9). Bound = [sheet after-clip band 2 at s 0.6 and DP 0.25] × 1.10 + 0.5 = 0.1557 × 1.10 + 0.5 = 0.67127, written 0.671: docs/anchor/measure/epeshu-scale-options.json columns[s = 0.6].seam.after.band2_sea_over_land = 0.1557 (seam.clip_dp 0.25; the sheet's free-fit column, as band 1); node tools/anchor-measure.js --probe P13 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-11, probe P13, verdict confirmed, whose keys name seam.band1_visible and seam.band2_visible; HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json)",
+      "finding": "AN11"
+    },
+    {
+      "key": "clip.mode",
+      "op": "==",
+      "value": "shipped",
+      "unit": "which clip P14 measured: 'shipped' when maps-site/data/city-registration.json stores the Epēshu clip the chart wears, 'prototype' when the probe injects its own (then the P14 keys say nothing about the app); node tools/anchor-measure.js --probe P14",
+      "finding": "AN11"
+    },
+    {
+      "key": "clip.polygon_vs_record_screen",
+      "op": "<=",
+      "value": 1,
+      "unit": "screen px, the worst distance between the clip polygon's vertices projected through the overlay img's box transform and the record's stored polygon, at rest (z7.3 and the cap) and in every rAF of a flyTo, a pinch or wheel gesture and ATLAS.descend('Epēshu'), on desktop and iphone13; node tools/anchor-measure.js --probe P14 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-9, probe P14, verdict confirmed (measured 0), whose keys name clip.polygon_vs_record_screen, clip.polygon_vs_img_transform_during_zoomanim and clip.chart_colour_in_seam_band_z7_3; HEAD value 0.7 in docs/anchor/captures/A3-U1.anchor.json, read on the probe's prototype clip (clip.mode 'prototype') while the app wears none)",
+      "finding": "AN11"
+    },
+    {
+      "key": "clip.polygon_vs_img_transform_during_zoomanim",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "screen px, the clip polygon against the overlay img's own computed transform during a button or wheel zoom transition, desktop z7.3; node tools/anchor-measure.js --probe P14 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-9, probe P14, verdict confirmed (measured 0); HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json, prototype clip)",
+      "finding": "AN11"
+    },
+    {
+      "key": "clip.ring_hausdorff_to_print_land",
+      "op": "<=",
+      "value": 0.75,
+      "unit": "atlas px (static), the symmetric Hausdorff distance from the stored clip ring (densified at 0.1) to print-model land. Bound = DP + 0.5 = 0.25 + 0.5: the chosen DP tolerance 0.25 (docs/anchor/measure/epeshu-scale-options.json columns[s = 0.6].seam.clip_dp) plus 0.5, the z5 print-model resolution; node tools/anchor-measure.js --probe P14 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-1, probe P14, verdict confirmed, whose keys name clip.ring_hausdorff_to_print_land (measured 0.2573 atlas px, dossier 0-0.5, 49 vertices at DP 0.25); HEAD value 0.2573 in docs/anchor/captures/A3-U1.anchor.json, prototype ring)",
+      "finding": "AN11"
+    },
+    {
+      "key": "clip.chart_colour_in_seam_band_z7_3",
+      "op": "<=",
+      "value": 1,
+      "unit": "% of the seam band's screen pixels (what the clip removes from the overlay box) that show chart colour, desktop z7.3 only; node tools/anchor-measure.js --probe P14 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-9, probe P14, verdict confirmed (measured 0); HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json, prototype clip)",
+      "finding": "AN11"
+    },
+    {
+      "key": "fill.mode",
+      "op": "==",
+      "value": "shipped",
+      "unit": "which sea fill P16 measured: 'shipped' when the record stores seaFill and the app draws it, 'prototype' when the probe injects its own; node tools/anchor-measure.js --probe P16",
+      "finding": "AN11"
+    },
+    {
+      "key": "fill.deltaE76",
+      "op": "<=",
+      "value": 5,
+      "unit": "CIE76 between the mean screen colour of band 1 as clipped (chart land over print sea outside the clip polygon, where the sea fill must show) at desktop z9 and the print sea the model measures in the chart's window, P16 target_rgb = docs/anchor/measure/print-model.json windows['Epēshu'].sea_rgb [176,168,129] (central ruling 2026-12-29; also read after a forced washRefresh as fill.deltaE76_after_washRefresh); wash alone today 14.1 (fill.wash_only_deltaE76); node tools/anchor-measure.js --probe P16 (remeasure_first, AN2: docs/anchor/measure/remeasure.json row gap-G8:G8-4, probe P16, verdict confirmed, whose keys name fill.deltaE76 (measured 85 pct_pt: the wash holds 0.94 alpha only out to 85 % of the half-size); HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json, read on the probe's prototype fill (fill.mode 'prototype') while the app has none)",
+      "finding": "AN11"
+    },
+    {
+      "key": "fill.edge_step_deltaE76",
+      "op": "<=",
+      "value": 3,
+      "unit": "CIE76 between the median screen colour 1 atlas px inside and 1 px outside the sea fill's box edge (the record's seaFill.box), only where the print is sea at both points and on the edge, desktop z8.6 where the print has faded to 0.12, worst side; the fill's alpha is an x ramp × y ramp, 1 across the registered chart box and 0 at seaFill.box's edge (central ruling 2026-12-30); today's unfeathered prototype 8.31 (units.json A4-U1; --probe P16 on the current tree in prototype mode: W side, inner [176,168,129] against outer [200,181,134]); node tools/anchor-measure.js --probe P16 (remeasure_first lists it, but docs/anchor/measure/remeasure.json holds no row naming it: the 3 is the central ruling's figure, never a dossier one)",
+      "finding": "AN11"
+    },
+    {
+      "key": "R1.img_vs_box",
+      "op": "<=",
+      "value": 1,
+      "unit": "screen px, the worst offset between the Epēshu overlay img's rect and the projection of its record box, at rest and per frame (HEAD value 0.5 in docs/anchor/captures/A3-U1.anchor.json); node tools/anchor-measure.js --probe R1",
+      "finding": "AN10"
+    },
+    {
+      "key": "P19.mode",
+      "op": "==",
+      "value": "shipped",
+      "unit": "which clip and fill P19 measured across the eras: 'shipped' (the app's) or 'prototype' (the probe's); node tools/anchor-measure.js --probe P19",
+      "finding": "AN24"
+    },
+    {
+      "key": "P19.era_move",
+      "op": "==",
+      "value": 0,
+      "unit": "px, the largest move of the overlay bounds, the clip and the POIs across the modern, war and imperial eras: one record serves all three, no per-era fields (HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json); node tools/anchor-measure.js --probe P19",
+      "finding": "AN24"
+    },
+    {
+      "key": "cityMaxZ.epeshu_err",
+      "op": "<=",
+      "value": 0.001,
+      "unit": "zoom levels, |cityMaxZ(placedAnchor('Epēshu')) - (4 + log2(3072 / (52 × s)))| with the record's s (at the pick s 0.6: 10.6215), worst over the camera profiles (HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json at s 1, 9.885: the probe takes s from placedAnchor, so s = the pick is held by anchor-register --check); node tools/anchor-measure.js --probe bands",
+      "finding": "AN15"
+    },
+    {
+      "key": "deeplink.poi_err",
+      "op": "<=",
+      "value": 0.5,
+      "unit": "atlas px between where #chart=Epēshu&poi=n lands and the registered POI n, through the record (HEAD value 0 in docs/anchor/captures/A3-U1.anchor.json); node tools/anchor-measure.js --probe deeplinks",
+      "finding": "AN10"
+    },
+    {
+      "key": "identity_outside_footprints_failing",
+      "op": "==",
+      "value": 0,
+      "unit": "keys and pixels failing on the five profiles outside the tool-derived footprint union (every registered footprint × the wash factor, before and after, and the moved glyphs) against Anchor 4-before (identity, never a target); node tools/anchor-measure.js --probe identity --ref docs/anchor/captures/A4-U1-before.anchor.json",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.check_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-register.js --check: writes nothing in the repo (its second run goes to a mktemp -d directory), prints one JSON object, and exits 0 iff maps-site/data/city-registration.json is current (JSON.stringify(rows.record, null, 1) + newline of docs/anchor/measure/anchor-4-rows.json), the rows agree with docs/anchor/owner-answers.json, docs/anchor/measure/epeshu-fit-at-pick.json and maps-site/data/city-anchors.json and with the sha256 of every file in rows.inputs, and two runs are byte-identical; no bullet scores a key it prints, so only its exit code is checked here; recorded by anchor-build into docs/anchor/captures/A4-U1.tools.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.self_test_exit",
+      "op": "==",
+      "value": 0,
+      "unit": "exit code (node tools/anchor-register.js --self-test, in mktemp -d directories only, writing nothing in the repo; recorded by anchor-build into docs/anchor/captures/A4-U1.tools.json)",
+      "finding": "AN3"
+    },
+    {
+      "key": "anchor-register.write_vs_expected_bytes_differ",
+      "op": "==",
+      "value": 0,
+      "unit": "output paths of docs/anchor/measure/expected/A4-U1.json \"outputs\" (maps-site/data/city-registration.json) whose sha256 differs after node tools/anchor-register.js --write on a fresh copy whose outputs are reset to the snapshot (T1)",
+      "finding": "AN3"
+    },
+    {
+      "key": "record_ready_before_first_worldCityUpdate",
+      "op": "==",
+      "value": true,
+      "unit": "bool: placedAnchor returns Epēshu's record on the first worldCityUpdate and on the first handleHash of the boot deep links (#chart=Epēshu and a #view into the catchment), on every camera profile, so both are placed and capped by the record (HEAD value false in docs/anchor/captures/A3-U1.anchor.json); node tools/anchor-measure.js --probe P9",
+      "finding": "AN10"
+    }
+  ]
+}
