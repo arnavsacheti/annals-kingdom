@@ -1511,6 +1511,26 @@ Agents never run git.
     On pass the owner may flip the table map on by default (R18).
   - Known, deferred: the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the printed road until Anchor 6 rewrites it (owner answers `approach_bearings` and `trio_recut`), so it is not a Filigree 4 finding; a punch line raising it is closed by pointing to Anchor 6.
   - Known, deferred: the week question turns on ' ⋯ Roads of the chart' by owner answer `roads_card` (docs/research/roads-and-census.owner.json, 2026-12-27); W1 re-checks it; it is not a Filigree 4 finding.
+- [ ] **Anchor later · The DM charts' frames blend into the atlas (USER FLAG, central plan then anchor-build)** —
+  found 2026-12-31 while checking Filigree 3 slice C. At city zoom both painted DM charts still read as pasted
+  rectangles on the faded atlas, the shift the owner flagged in the anchoring request. Summarch (no clip; `s` 1,
+  `dy` -5) shows its whole cream square, legend box and compass on the blurred print. At `#view=542,45,8.3` the
+  frame is screen [365,156]-[916,668]. Epēshu's Anchor 4 clip (`city-registration.json` `clip`) follows the
+  printed coast on the west and south only. It keeps the image's top and right edges at 100%, where the chart's
+  dark-green countryside meets the atlas's land in a straight seam. At V6 `#view=1236.1,1415,8.69` the frame is
+  screen [239,112]-[989,918], and the seam shows with the table map on and off. Generated plans already end in a
+  seeded irregular vignette (v0.8.2-alpha.1), but the DM charts do not. The sea fill (AN11) covers only sea seams.
+  - Do: give each DM chart a deterministic, irregular feathered edge wherever its frame lies over land, fading
+    into the atlas over a band sized in atlas px. Keep the coast clip and the sea fill as they are. Tint the
+    faded band toward the sampled atlas hue, as the generated plans' surround tint does. Never repaint or move the
+    DM's art. Leave registration (`dx`, `dy`, `s`, the coast clip) untouched. The legend box and compass stay; if
+    the owner later wants them hidden, that is a separate answer.
+  - Done when: at the frozen chart views of both cities, no straight frame segment longer than 24 screen px
+    remains over print land at z7.3 through z_native (desktop and 390x664@3). The Anchor 4 registration probes
+    (coast rms, seam bands, P4/P13) are unchanged within their recorded tolerances. Zero console errors.
+    `anchor-drift --staged` exits 0, and the mobile keys it moves are declared before the build.
+  - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`, and anchor-drift --hold holds the anchor
+    track while it is started and unchecked). Plan it as one anchor unit with an accept file, written centrally.
 - [ ] **Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)**
   — after the table map (owner answer 5): Tamaron, Sokundo and Kanae onto their printed rings at the
   measured convention, with deferred twins, gazetteer and manifest; in the same one re-cut, the traced roads
