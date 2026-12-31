@@ -1312,6 +1312,11 @@ Agents never run git.
   alias table; Z1 scores it and tells the owner). (3) nit: `plan-shas@3c.json` `gen.setview.differing`
   lists the 29 added, renamed or moved towns only because the before-capture has no or a pre-move plan for them.
   Gates nothing.
+  Ruling 2026-12-31 (central, AN4): (1) AN4 already says a moved row's `sea` is re-measured in the same edit; Shengo's
+  was missed in Anchor 3c. Its fix changes Shengo's generated plan, so it lands inside Anchor 6's one cityCanvasSha
+  re-cut (re-measure `sea` on the print for `city-anchors.json` and the shadowing `city-traits.json` row, expected
+  side 'S'; Shengo declared as a changed plan beside the trio) instead of a second re-cut now. (2) closed by Z1
+  (`docs/roads/evidence/Z1-old-links.json`). (3) closed as by design. Check this line off with Anchor 6.
 
 ### Filigree for the Table (cont.): build and review
 
