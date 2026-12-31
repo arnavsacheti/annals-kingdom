@@ -709,6 +709,12 @@ Agents never run git.
     per run, GS.8: run it before Street 3 starts or between Street 3 runs, never beside one).
     Writes only `maps-site/index.html`, the manifest when present, and `docs/living/{accept,
     captures}/LRM*`.
+  - Held patch (2026-12-31): built and scored in an isolated worktree (accept LRM passes against LRM-before:
+    +39 B, +0 requests, desktop shots diff 0, computed styles `none` under reduce and with `#jbar-reduce`,
+    `dashmove` without). Not landed: Filigree 3 has started, so this waits for "Filigree 4 · Review → punch
+    list"; then apply the three-line patch (one `@media (prefers-reduced-motion:reduce)` rule, `on&&!jReduced()`
+    in `setRoutePlaying`, `setRoutePlaying(jrn.on)` in the `#jbar-reduce` handler) and re-take both captures on
+    that tree.
 - [x] **Anchor 0r · Stage the track and the Filigree 2 reuse rows (docs-only, central, now)** — one
   docs-only central commit between mobile runs: stage `anchor-build`/`anchor-review` and
   `tools/anchor-drift.js` (hold, staged check, install window, snapshot/check/restore with an anchor
