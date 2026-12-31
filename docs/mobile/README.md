@@ -66,6 +66,7 @@ Avoid these words in visible text (internal names may keep them): menu, drawer, 
 | R12 (filigree) | stale notices, with the snapshot's own A.B. date and never the device clock | last cried, <n> A.B. |
 | R12 (filigree) | an offline snapshot of the tidings | marked "as last cried" |
 | R14 (filigree) | the era layer on a phone | the Elder Chart (never "old survey" to the player) |
+| R9 (roads) | the traced road layer's row in the layers control (off at first load; the Roads card turns it on) | ⋯ Roads of the chart |
 
 `<n>` is a rounded size read from the offline manifest. The visible rows never use "Save", "Download", "Install" or "Offline mode".
 

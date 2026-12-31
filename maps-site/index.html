@@ -291,7 +291,7 @@
   .map-tier-b .leaflet-pMinor-pane,.map-tier-b .leaflet-pLesser-pane,.map-tier-b .leaflet-pRouteWp-pane,
   .map-tier-b .leaflet-pDistrict-pane{
     opacity:0;pointer-events:none;}
-  /* tier C (z4+): everything (incl. district borders) */
+  /* tier C (z4+): everything */
 
   /* ---- side panel drawer ---- */
   #panel{position:absolute;top:0;left:0;bottom:0;width:340px;max-width:86vw;
@@ -676,7 +676,7 @@
   .prov-banner.trace{color:#2e5060;border-left-color:var(--water);
     background:rgba(58,100,120,.11);border-color:rgba(58,100,120,.4);}
 
-  /* ---- Ways & Waters (spec WW): sea lanes, named roads, district borders ---- */
+  /* ---- Ways & Waters (spec WW): sea lanes, named roads, the roads of the chart ---- */
   /* sea lanes — finer + lighter than the party route, distinct dash rhythm, water tone */
   .lane-line{stroke-dasharray:2 7;}
   .lane-cog{display:flex;align-items:center;justify-content:center;width:18px;height:18px;
@@ -1224,7 +1224,7 @@ function swOn(){
 
   // ---- panes (one per overlay tier; ordering via z-index) ----
   // realms sit below markers; route waypoints above the route line.
-  // WW panes: district strokes just over realm fills; sea lanes + named ways below the
+  // WW panes: pDistrict (kept, now empty) just over realm fills; sea lanes + named ways below the
   // party route line, so the campaign's own path reads on top where they cross.
   [['pRealm',410],['pDistrict',411],['pTrail',412],['pLane',413],['pWay',414],
    ['pRouteLine',415],['pJTrail',416],['pCityWash',449],['pCity',450],['pWater',618],
@@ -1799,20 +1799,21 @@ function swOn(){
   function layerOn(label){var ly=OVERLAYS&&OVERLAYS[label];if(ly&&!map.hasLayer(ly))map.addLayer(ly);}
   function layerOff(label){var ly=OVERLAYS&&OVERLAYS[label];if(ly&&map.hasLayer(ly))map.removeLayer(ly);}
   var CO_LABELS=['⚑ The Company',' ⚑ Origin homelands',' ⋯ Origin trails','⛊ Faction seats'];
-  var WW_LABELS=['≈ Ways & Waters',' ⛵ Sea lanes',' ⌖ Named ways',' ◌ District borders'];
-  // the fresh-load default: everything on save the specialist district borders
+  var WW_LABELS=['≈ Ways & Waters',' ⛵ Sea lanes',' ⌖ Named ways',' ⋯ Roads of the chart'];
+  // the fresh-load default: everything on save the roads of the chart, fetched only when first shown
   var DEFAULT_ON=['⌂ Settlements',' ⌂ Lesser settlements','✦ Major Regions','◆ Minor Regions',
     '≈ Bodies of Water','▲ Mountains & Hills','⚑ Realm Boundaries','⚔ Party Route',
     '⚑ The Company',' ⚑ Origin homelands',' ⋯ Origin trails','⛊ Faction seats',
     '≈ Ways & Waters',' ⛵ Sea lanes',' ⌖ Named ways'];
   var THEMES={
-    whole:function(){DEFAULT_ON.forEach(layerOn);layerOff(' ◌ District borders');
+    whole:function(){DEFAULT_ON.forEach(layerOn);layerOff(' ⋯ Roads of the chart');
       if(UPRIGHT.matches&&!CHART.on)map.fitBounds(contentBounds,{animate:false});},
     realms:function(){
       layerOn('⚑ Realm Boundaries');layerOn('✦ Major Regions');layerOn('◆ Minor Regions');
       CO_LABELS.forEach(layerOff);WW_LABELS.forEach(layerOff);},
     roads:function(){
       layerOn('≈ Ways & Waters');layerOn(' ⛵ Sea lanes');layerOn(' ⌖ Named ways');
+      layerOn(' ⋯ Roads of the chart');
       CO_LABELS.forEach(layerOff);
       layerOff('✦ Major Regions');layerOff('◆ Minor Regions');},
     company:function(){
@@ -2016,8 +2017,8 @@ function swOn(){
     return g;
   }
 
-  // ================= Ways & Waters (spec WW): lanes, roads, district borders ==========
-  // Sea lanes are conjectural ferry idioms ('invented'); named ways + district borders
+  // ================= Ways & Waters (spec WW): lanes, roads, roads of the chart ==========
+  // Sea lanes are conjectural ferry idioms ('invented'); named ways + the chart's roads
   // are traced from the atlas ('trace'). All three are WORLD-tier overlays that fade out
   // with the rest as the reader descends to street tier (map-tier-d / chart-mode CSS).
 
@@ -2107,39 +2108,16 @@ function swOn(){
     return g;
   }
 
-  // ---- minor-region borders: dotted strokes (atlas idiom), traced + approximate ----
-  function openDistrict(name,note){
-    var page=WIKI[name]||WIKIFOLD[fold(name)]||null;   // exact/fold only — no fuzzy attach
-    var h='<span class="card-type">District</span>'+
-      '<h2 class="card-name">'+esc(name)+'</h2>'+provBlock('trace');
-    if(page){
-      var body=cleanWiki(page.content,page.title);
-      h+='<div class="card-lore">'+(body||'<p>'+esc(note||'')+'</p>')+'</div>';
-      h+='<a class="card-wiki" href="'+esc(wikiUrl(page))+'" target="_blank" rel="noopener">Read on the wiki →</a>';
-    }else h+='<div class="card-lore"><p>'+esc(note||'')+'</p></div>';
-    showPanel(h);
-  }
-  function buildDistricts(gj){
-    if(!gj||!gj.features||!gj.features.length)return null;
-    var g=L.layerGroup();
-    gj.features.forEach(function(f){
-      var name=(f.properties&&f.properties.name)||'',
-          note=(f.properties&&f.properties.note)||'',geom=f.geometry;
-      if(!geom)return;
-      var polys=geom.type==='MultiPolygon'?geom.coordinates:
-                geom.type==='Polygon'?[geom.coordinates]:[];
-      polys.forEach(function(rings){
-        var latlngs=rings.map(function(ring){return ring.map(function(c){return px(c[0],c[1]);});});
-        var poly=L.polygon(latlngs,{color:'#6a5c48',weight:1.2,opacity:.85,dashArray:'2 5',
-          fill:true,fillColor:'#6a5c48',fillOpacity:.03,pane:'pDistrict'});   // barely-there fill
-        if(name)poly.bindTooltip(esc(name),{sticky:true,className:'realm-tip',direction:'top'});
-        poly.on('mouseover',function(){poly.setStyle({weight:2,fillOpacity:.08});});
-        poly.on('mouseout',function(){poly.setStyle({weight:1.2,fillOpacity:.03});});
-        poly.on('click',(function(nm,nt){return function(){openDistrict(nm,nt);};})(name,note));
-        g.addLayer(poly);
-      });
+  // ---- roads of the chart: the atlas' dotted roadways, empty until first shown ----
+  // filled from the file on the layer's own first overlayadd, so no fresh load fetches it
+  function drawRoadsOfChart(g,data){
+    if(!data||!data.edges)return;
+    data.edges.forEach(function(ed){
+      if(!ed.pts||ed.pts.length<2)return;
+      g.addLayer(L.polyline(ed.pts.map(function(q){return px(q[0],q[1]);}),{className:'road-traced',
+        color:'#5a3a22',weight:1.8,opacity:.8,dashArray:'1 5',lineJoin:'round',lineCap:'round',
+        pane:'pWay',interactive:false}));
     });
-    return g;
   }
 
   // ================= The Company (spec P) + Groups & Powers (spec AC) =================
@@ -4445,7 +4423,7 @@ function swOn(){
     getJSON('data/city-traits.json'),
     getJSON('data/sea-lanes.json'),
     getJSON('data/named-ways.json'),
-    getJSON('data/minor-regions.geojson'),
+    Promise.resolve(null),
     getJSON('data/gazetteer.json'),
     getJSON('data/city-registration.json')
   ]).then(function(res){
@@ -4497,16 +4475,18 @@ function swOn(){
     // ---- Ways & Waters (spec WW): master + three toggleable sublayers ----
     var seaLanes=buildSeaLanes(res[12]);
     var namedWays=buildNamedWays(res[13]);
-    var districtBorders=buildDistricts(res[14]);
+    var roadsOfChart=L.layerGroup(),roadsFetched=false;
+    map.on('overlayadd',function(e){if(e.layer===roadsOfChart&&!roadsFetched){roadsFetched=true;
+      getJSON('data/traced-roads.json').then(function(d){if(!d){roadsFetched=false;return;}drawRoadsOfChart(roadsOfChart,d);});}});
     var wwMaster=L.layerGroup();          // master handle (toggles lanes+ways together)
     wwMaster.addTo(map);
     if(seaLanes)seaLanes.addTo(map);      // default ON
     if(namedWays)namedWays.addTo(map);    // default ON
-    // district borders stay OFF by default (specialist detail) — registered, not added
+    // roads of the chart stay OFF by default — registered, not added
     overlays['≈ Ways & Waters']=wwMaster;
     if(seaLanes)overlays[' ⛵ Sea lanes']=seaLanes;
     if(namedWays)overlays[' ⌖ Named ways']=namedWays;
-    if(districtBorders)overlays[' ◌ District borders']=districtBorders;
+    overlays[' ⋯ Roads of the chart']=roadsOfChart;
 
     addEraControl();
     layersCtrl=L.control.layers(null,overlays,{collapsed:true,position:'topright'});   // compact icon; expands on hover/tap
@@ -4542,27 +4522,30 @@ function swOn(){
       clearTimeout(_mSync);_mSync=setTimeout(function(){coordMaster(false);},0);}});
 
     // Ways & Waters master mirrors the Company pattern: toggling it drives lanes + ways
-    // (districts stay off unless the reader opts in). Same deferred reconcile so it runs
+    // (the roads of the chart stay off unless the reader opts in). Same deferred reconcile so it runs
     // after Control.Layers finishes its own add/remove loop.
-    var _wwDistrictWasOn=false;   // remember reader's opt-in district state across a master OFF→ON
-    function coordWW(on){
+    var _wwRoadsWasOn=false;   // remember reader's opt-in roads state across a master OFF→ON
+    function coordWW(on,byReader){
       if(on){
         if(seaLanes&&!map.hasLayer(seaLanes))seaLanes.addTo(map);
         if(namedWays&&!map.hasLayer(namedWays))namedWays.addTo(map);
-        if(_wwDistrictWasOn&&districtBorders&&!map.hasLayer(districtBorders))districtBorders.addTo(map);
+        // only the reader's own re-check restores the roads; a theme turning the master on decides them itself
+        if(byReader&&_wwRoadsWasOn&&!map.hasLayer(roadsOfChart))roadsOfChart.addTo(map);
+        _wwRoadsWasOn=false;
       }else{
-        // capture whether district borders were on BEFORE we remove them, so the master
-        // OFF→ON round trip restores them (lanes/ways always round-trip; districts are opt-in).
-        _wwDistrictWasOn=!!(districtBorders&&map.hasLayer(districtBorders));
+        // capture whether the roads were on BEFORE we remove them, so the master
+        // OFF→ON round trip restores them (lanes/ways always round-trip; the roads are opt-in).
+        _wwRoadsWasOn=map.hasLayer(roadsOfChart);
         if(seaLanes&&map.hasLayer(seaLanes))map.removeLayer(seaLanes);
         if(namedWays&&map.hasLayer(namedWays))map.removeLayer(namedWays);
-        if(districtBorders&&map.hasLayer(districtBorders))map.removeLayer(districtBorders);
+        if(map.hasLayer(roadsOfChart))map.removeLayer(roadsOfChart);
       }
       if(layersCtrl&&layersCtrl._update)layersCtrl._update();
     }
     var _wSync;
     map.on('overlayadd',function(e){if(e.layer===wwMaster){
-      clearTimeout(_wSync);_wSync=setTimeout(function(){coordWW(true);},0);}});
+      var byReader=!!(layersCtrl&&layersCtrl._handlingClick);
+      clearTimeout(_wSync);_wSync=setTimeout(function(){coordWW(true,byReader);},0);}});
     map.on('overlayremove',function(e){if(e.layer===wwMaster){
       clearTimeout(_wSync);_wSync=setTimeout(function(){coordWW(false);},0);}});
 

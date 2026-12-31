@@ -35,6 +35,12 @@ non-conflicting item instead.
     bearings move into Anchor 6's one re-cut (owner answers `approach_bearings`, `trio_recut`). Answer to sheet-spec
     §16 open item 5: the coast road is `maps-site/data/traced-roads.json`, `routes.find(r=>r.id==='coast_road').pts`.
     Checked (R10) only after the sim and closeout lines below Anchor 5 are checked.
+  - R8 + R9 landed 2026-12-31: the lazy road layer ' ⋯ Roads of the chart' (75 traced roads, fetched only on its
+    first showing; the Roads card turns it on) replaces 'District borders', whose boot fetch of
+    `minor-regions.geojson` is gone (one request and 918 B on the wire fewer per first load; the plan's "4,312 B" is
+    the file's raw size, the capture counts the gzip transfer). Accept `docs/roads/accept/R9-mobile.json` (red on
+    `R9-before`, green on a rehearsal and on the landed tree, five profiles, 0 page errors); lazy probe, plan shas
+    and manifest checks in `docs/roads/evidence/R9-acceptance.json`. R10 next.
 
 ### Filigree for the Table (USER REQUEST): the table map in four jobs, strictly in order
 
