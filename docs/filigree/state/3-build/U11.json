@@ -1,0 +1,47 @@
+{
+  "id": "U11",
+  "title": "Rust coast road: one continuous solid rust_road line on its road_casing over the dotted print coast road, from the country sheet down",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 4,
+  "depends_on": [
+    "U08",
+    "U09"
+  ],
+  "requires": [
+    "roads"
+  ],
+  "covers": [
+    "S-s05-05",
+    "S-s01-13",
+    "S-s10-03"
+  ],
+  "model": "opus",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3 --modes dense --metrics counts --out /tmp/filigree-acc/U11 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U11/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"road_rust\")>0,n(\"V2\",\"road_rust\")>0,n(\"V3\",\"road_rust\")>0,m.console_errors.length]))'",
+      "expect": "[null,true,true,true,0]",
+      "ok": true,
+      "out": "[null,true,true,true,0] (exit 0; V1, V2, V3 dense captured; wrote /tmp/filigree-acc/U11/metrics.json)"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "a37335450a14ad2e54bd7b57fcd8d66aa1f265a1a7ab269c6f188ee115926f5f"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

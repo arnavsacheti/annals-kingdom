@@ -1,0 +1,46 @@
+{
+  "id": "U12",
+  "title": "Reserves wash: warded woods pooled inward to reserve_pool, cut under the rust road, kept off settlement footprints, from the region sheet",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 5,
+  "depends_on": [
+    "U11",
+    "U10"
+  ],
+  "requires": [
+    "census"
+  ],
+  "covers": [
+    "S-s11-06",
+    "S-s01-09"
+  ],
+  "model": "opus",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3 --modes dense --metrics counts --out /tmp/filigree-acc/U12 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U12/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"reserve_wash\"),n(\"V2\",\"reserve_wash\")>0,n(\"V3\",\"reserve_wash\")>0,m.console_errors.length]))'",
+      "expect": "[null,0,true,true,0]",
+      "ok": true,
+      "out": "[null,0,true,true,0]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "041b02a81f325cc54ba89ab08c6140d210d031bd76d45096320b14c73395af63"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

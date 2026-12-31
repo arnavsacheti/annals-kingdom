@@ -169,7 +169,7 @@ function pageLib(cfg) {
     }
     return out
   }
-  fc.labelOpacity = (text, ax, ay) => {   // the drawn opacity of the element behind a names() entry, nearest its anchor; null when it is not a DOM element
+  fc.labelEl = (text, ax, ay) => {   // the element behind a names() entry, nearest its anchor; null when it is not a DOM element
     let best = null, bd = Infinity
     const [sx, sy] = fc.toScreen(ax, ay)
     for (const pane of fc.filPanes()) for (const el of pane.querySelectorAll('*')) {
@@ -177,9 +177,16 @@ function pageLib(cfg) {
       const r = el.getBoundingClientRect(), d = Math.hypot((r.left + r.right) / 2 - sx, (r.top + r.bottom) / 2 - sy)
       if (d < bd) { bd = d; best = el }
     }
-    return best ? fc.opacity(best) : null
+    return best
   }
+  fc.labelOpacity = (text, ax, ay) => { const el = fc.labelEl(text, ax, ay); return el ? fc.opacity(el) : null }   // its drawn opacity
   fc.chromeCover = () => {   // union of visible fixed/absolute chrome outside the map panes, as a share of the viewport (2 px grid)
+    const rects = fc.chromeRects()
+    let hit = 0, n = 0
+    for (let y = 1; y < innerHeight; y += 2) for (let x = 1; x < innerWidth; x += 2) { n++; if (rects.some(q => x >= q[0] && x < q[2] && y >= q[1] && y < q[3])) hit++ }
+    return n ? hit / n : 0
+  }
+  fc.chromeRects = () => {   // the visible fixed/absolute chrome outside the map panes, as viewport rects [x0, y0, x1, y1]
     const map = window.ATLAS && window.ATLAS.map && window.ATLAS.map.getContainer(), rects = []
     const mr = map ? map.getBoundingClientRect() : null, mapArea = mr ? Math.max(0, Math.min(innerWidth, mr.right) - Math.max(0, mr.left)) * Math.max(0, Math.min(innerHeight, mr.bottom) - Math.max(0, mr.top)) : innerWidth * innerHeight
     for (const el of document.body.querySelectorAll('*')) {
@@ -194,9 +201,7 @@ function pageLib(cfg) {
       if (cs.pointerEvents === 'none' && r.width * r.height >= 0.9 * Math.min(innerWidth * innerHeight, mapArea)) continue   // a texture over the whole map (the uncharted grain) is not chrome
       rects.push([Math.max(0, r.left), Math.max(0, r.top), Math.min(innerWidth, r.right), Math.min(innerHeight, r.bottom)])
     }
-    let hit = 0, n = 0
-    for (let y = 1; y < innerHeight; y += 2) for (let x = 1; x < innerWidth; x += 2) { n++; if (rects.some(q => x >= q[0] && x < q[2] && y >= q[1] && y < q[3])) hit++ }
-    return n ? hit / n : 0
+    return rects
   }
   fc.hscroll = () => { const d = document.documentElement, b = document.body; const over = d.scrollWidth > d.clientWidth + 1 || (b && b.scrollWidth > innerWidth + 1); const x0 = scrollX; scrollTo(x0 + 64, scrollY); const moved = scrollX !== x0; scrollTo(x0, scrollY); return over || moved }
   fc.glyphs = () => {   // interactive filigree glyphs, drawn and seen, with their drawn centre
@@ -289,6 +294,9 @@ async function maskDiscs(P, v, o) {
   return P.page.evaluate(([name, k]) => {
     const A = window.ATLAS, fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     const FOOT = {capital: 26, town: 14, village: 9, ruin: 8}, b = A.map.getBounds(), M = A.map
+    // the radii are capped at 0.4 (settlement) and 0.2 (others) of the map's shorter side in atlas px, so a disc never
+    // swallows a deep sheet: the caps never bind at the region zoom, and at z7 the settlement disc still hides its print lettering
+    const sz = M.getSize(), S = Math.min(sz.x, sz.y) / Math.pow(2, M.getZoom() - 4), rO = Math.min(48, 0.2 * S)
     const tl = M.project(b.getNorthWest(), 4), br = M.project(b.getSouthEast(), 4)
     const near = (x, y, r) => x + r >= tl.x && x - r <= br.x && y + r >= tl.y && y - r <= br.y
     const pts = []
@@ -296,8 +304,8 @@ async function maskDiscs(P, v, o) {
     for (const [key, a] of Object.entries(A.cityAnchors || {})) if (a && isFinite(a.atlasX)) pts.push({name: key, x: a.atlasX, y: a.atlasY, kind: a.kind, anchor: true})
     const own = pts.filter(p => fold(p.name) === fold(name)), anc = own.find(p => p.anchor) || own[0]
     const discs = []
-    if (anc) { const f = FOOT[anc.kind] != null ? FOOT[anc.kind] : 9; discs.push({x: anc.x, y: anc.y, r: Math.max(96, 1.5 * 2 * f) * k, town: true}) }
-    for (const p of pts) if (fold(p.name) !== fold(name) && near(p.x, p.y, 48 * k)) discs.push({x: p.x, y: p.y, r: 48 * k})
+    if (anc) { const f = FOOT[anc.kind] != null ? FOOT[anc.kind] : 9; discs.push({x: anc.x, y: anc.y, r: Math.min(Math.max(96, 1.5 * 2 * f), 0.4 * S) * k, town: true}) }
+    for (const p of pts) if (fold(p.name) !== fold(name) && near(p.x, p.y, rO * k)) discs.push({x: p.x, y: p.y, r: rO * k})
     return discs
   }, [v.mask, o.maskScale])
 }
@@ -317,13 +325,33 @@ const inDiscs = (x, y, ds) => ds.some(d => Math.hypot(x - d.x, y - d.y) <= d.r)
 
 // ------------------------------------------------------------------ per-view reads
 async function viewRead(P, discs) {
-  const r = await P.page.evaluate(() => {
-    const F = window.ATLAS.filigree
-    const names = F.names().map(n => ({text: n.text, class: n.class, rank: n.rank, x: n.x, y: n.y, opacity: window.__fc.labelOpacity(n.text, n.x, n.y)}))
-    return {counts: F.count(), labels: names}
-  })
+  const r = await P.page.evaluate(ds => {
+    const F = window.ATLAS.filigree, M = window.ATLAS.map, mr = M.getContainer().getBoundingClientRect(), k = Math.pow(2, M.getZoom() - 4)
+    const sd = ds.map(d => { const [x, y] = window.__fc.toScreen(d.x, d.y); return {x, y, r: d.r * k} })
+    const ch = window.__fc.chromeRects().filter(q => q[2] > mr.left && q[0] < mr.right && q[3] > mr.top && q[1] < mr.bottom)
+    const under = (x, y) => ch.some(q => x >= q[0] && x < q[2] && y >= q[1] && y < q[3])
+    // share of the drawn text's middle line inside the map, clear of every disc and of the chrome (null when no element draws it)
+    const clear = (text, ax, ay) => {
+      const el = window.__fc.labelEl(text, ax, ay), t = el && el.firstChild
+      if (!t) return null
+      const g = document.createRange(); g.selectNodeContents(t)
+      const q = g.getBoundingClientRect(), y = (q.top + q.bottom) / 2
+      if (!(q.width > 0)) return 0
+      let n = 0
+      for (let i = 0; i < 40; i++) {
+        const x = q.left + q.width * (i + 0.5) / 40
+        if (x >= mr.left && x <= mr.right && y >= mr.top && y <= mr.bottom && !under(x, y) && !sd.some(d => Math.hypot(x - d.x, y - d.y) <= d.r)) n++
+      }
+      return n / 40
+    }
+    const names = F.names().map(n => ({text: n.text, class: n.class, rank: n.rank, x: n.x, y: n.y, opacity: window.__fc.labelOpacity(n.text, n.x, n.y), clear: clear(n.text, n.x, n.y)}))
+    // the chrome over the map, in map-container px: tools/filigree-handq.js reads it back from gates/hand-chrome.json
+    const chrome = ch.map(q => [Math.max(0, q[0] - mr.left), Math.max(0, q[1] - mr.top), Math.min(mr.width, q[2] - mr.left), Math.min(mr.height, q[3] - mr.top)].map(Math.round))
+    return {counts: F.count(), labels: names, chrome, map_px: [Math.round(mr.width), Math.round(mr.height)]}
+  }, discs)
   r.heights = r.labels.filter(l => /^\d+$/.test(String(l.text).trim())).length   // R20: heights are bare numerals
-  r.visible_landform_labels_outside_mask = r.labels.filter(l => l.class === 'landform_name' && !inDiscs(l.x, l.y, discs)).map(l => l.text)
+  // a name counts as outside the mask only when NAME_SHARE (0.8) of its drawn text is clear, as tools/filigree-handq.js asks
+  r.visible_landform_labels_outside_mask = r.labels.filter(l => l.class === 'landform_name' && (l.clear == null ? !inDiscs(l.x, l.y, discs) : l.clear >= 0.8)).map(l => l.text)
   return r
 }
 async function panesNow(P) {

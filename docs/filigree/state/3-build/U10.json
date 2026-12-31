@@ -1,0 +1,116 @@
+{
+  "id": "U10",
+  "title": "Mint tool and gazetteer source: tools/mint-names.js places and names the unnamed instances (landform, steading, reserve, and the later halt, path and elder classes when their data exists) and tools/build-gazetteer.js takes the invented records",
+  "slice": "B",
+  "kind": "tool",
+  "files": [
+    "tools/mint-names.js",
+    "tools/build-gazetteer.js",
+    "maps-site/data/filigree-names.json",
+    "docs/filigree/names-for-owner.md",
+    "maps-site/data/gazetteer.json"
+  ],
+  "paint_order": 6,
+  "depends_on": [
+    "U09",
+    "U02",
+    "U03"
+  ],
+  "requires": [
+    "census"
+  ],
+  "covers": [
+    "S-s07-01",
+    "S-s07-02",
+    "S-s07-03",
+    "S-s07-04",
+    "S-s07-05",
+    "S-s07-06",
+    "S-s07-07",
+    "S-s07-08",
+    "S-s07-09",
+    "S-s07-10",
+    "S-s12-14",
+    "S-s10-04",
+    "S-s10-08",
+    "S-s10-09",
+    "S-s01-09",
+    "S-s12-18"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "node",
+      "cmd": "mkdir -p /tmp/filigree-acc && (node tools/mint-names.js && node tools/build-gazetteer.js) >&2 && sha256sum maps-site/data/filigree-names.json docs/filigree/names-for-owner.md maps-site/data/gazetteer.json > /tmp/filigree-acc/U10.sha && (node tools/mint-names.js && node tools/build-gazetteer.js) >&2 && sha256sum --quiet -c /tmp/filigree-acc/U10.sha && echo same",
+      "expect": "same",
+      "ok": true,
+      "out": "same"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const fs=require(\"fs\");const n=JSON.parse(fs.readFileSync(\"maps-site/data/filigree-names.json\",\"utf8\")).names;const t=fs.readFileSync(\"docs/filigree/names-for-owner.md\",\"utf8\");console.log(JSON.stringify([n.length>0,n.filter(r=>!r.name||!t.includes(r.name)).length,n.filter(r=>r.prov!==\"invented\").length]))'",
+      "expect": "[true,0,0]",
+      "ok": true,
+      "out": "[true,0,0]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const fs=require(\"fs\");const r=f=>JSON.parse(fs.readFileSync(\"maps-site/data/\"+f,\"utf8\"));const n=r(\"filigree-names.json\").names,g=r(\"gazetteer.json\"),inv=g.filter(e=>e.prov===\"invented\"),have=new Set(inv.map(e=>e.name));console.log(JSON.stringify([inv.length===n.length,n.filter(x=>!have.has(x.name)).length]))'",
+      "expect": "[true,0]",
+      "ok": true,
+      "out": "[true,0]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const n=require(\"./maps-site/data/filigree-names.json\").names;const k=[\"key\",\"class\",\"cell\",\"x\",\"y\",\"name\",\"gloss\",\"prov\",\"attempt\"];console.log(JSON.stringify([n.filter(r=>k.some(f=>!(f in r))).length,new Set(n.map(r=>r.key)).size===n.length,[\"landform_name\",\"homestead\",\"reserve_wash\"].every(c=>n.some(r=>r.class===c))]))'",
+      "expect": "[0,true,true]",
+      "ok": true,
+      "out": "[0,true,true]"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c 'VETO' tools/mint-names.js",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "6"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -cE 'Math[.]random|Date[.]now|new Date[(][)]' tools/mint-names.js",
+      "expect": "0",
+      "ok": true,
+      "out": "0"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "tools/mint-names.js",
+      "sha256": "b17691f8a36e06c095f1da2663052a80042ba911c40ca5a48062507651ad5858"
+    },
+    {
+      "path": "tools/build-gazetteer.js",
+      "sha256": "67667060dbeae1fd8452c3a8b633ef4c4e2693293e96dba7c4bf0da626866ffa"
+    },
+    {
+      "path": "maps-site/data/filigree-names.json",
+      "sha256": "f3e623b1d5250f62696ac01ae2b8eab95a2c2db7c7a452b716befb3fb596aefa"
+    },
+    {
+      "path": "docs/filigree/names-for-owner.md",
+      "sha256": "c9e735a257beb1761b2efeaf7a8b1fccc334722114d8df2083770a2234bce715"
+    },
+    {
+      "path": "maps-site/data/gazetteer.json",
+      "sha256": "31972d5c98f12c3ca93b72a438fa3711b81ab4c857d60595bf26ca0d8f44f0cd"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

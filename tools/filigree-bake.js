@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // filigree-bake.js - the Filigree relief and wash bake (U02, 2026-12-29; sheet-spec /relief, /paint/mask, S-s06-*, S-s11-03).
-// Usage: node tools/filigree-bake.js            bake the seven files below (byte-identical between runs)
+// Usage: node tools/filigree-bake.js            bake the twelve files below (byte-identical between runs)
 //        node tools/filigree-bake.js --check    read-only: {ok, outside_window, height_mismatch, principal, ridges, promoted, ...}
 // Ground: the RAW EPESHU_HF decode through tools/filigree-dem.js (load/at/bbox), cells by the 800/768 transform; the sim's
 // carved W.H is never read. Nothing is derived outside the window 1060,1240 - 1860,2040; a hex whose centre lies outside it
@@ -15,16 +15,30 @@
 //   filigree-cover.png / filigree-cover-1x.png: red = 40 x cover class (1 wood, 2 tilth, 3 meadow, 4 marsh, 5 sand, 6 rock),
 //     green = weight (class indicator box-blurred by one grid cell, cut to clear land); from the sim's seeded biome grid W.B
 //     (seed epeshu), read in a headless Chromium on our own server.js port (S-s12-18).
+// Ink (U09, 2026-12-31; S-s10-02/03, S-s01-09, S-s11-06, S-s10-08/09): refuses to run until POLISH "Traced road network"
+// and "Census second pass" are both checked. Writes:
+//   filigree-road.json       {coast_road: [[x, y] ...]}: routes coast_road of traced-roads.json (the print's road dots,
+//                            tools/trace-roads.py); never the Sun Road trace, the old chains or the sea lanes
+//   filigree-reserves.json   {reserves: [{id, cells, centroid, ring, ...}]}: every 4-connected forest+pine cluster of W.B of
+//                            >= 1024 cells, softened (box blur of half a grid cell, cut at one half), cut to the print's land
+//                            and off every settlement footprint (disc of its FOOT_R radius round its anchor, or round its
+//                            marker or gazetteer point when it has no anchor; a painted city adds its cityBox box). Places,
+//                            radii and chart sizes are read from the data files and maps-site/index.html at bake time.
+//   filigree-reserves.png (2 samples per atlas px) and filigree-reserves-1x.png: red = reserve wash weight, green =
+//     pooled-edge weight (1-d/3)^2, d atlas px inward from the reserve edge; both 0 off clear land (the mask's green
+//     flag) and within 0.95 atlas px of the coast road (its casing); blue 0.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), cp = require('child_process'), net = require('net'), http = require('http');
 const DEM = require('./filigree-dem.js');
 
-const DATE = '2026-12-29';
+const DATE = '2026-12-29', DATE_INK = '2026-12-31';
 const REPO = path.join(__dirname, '..'), DATA = path.join(REPO, 'maps-site', 'data');
 const OUT = {
   relief: 'filigree-relief.png', contours: 'filigree-contours.json', heights: 'filigree-heights.json',
-  mask: 'filigree-mask.png', mask1: 'filigree-mask-1x.png', cover: 'filigree-cover.png', cover1: 'filigree-cover-1x.png'
+  mask: 'filigree-mask.png', mask1: 'filigree-mask-1x.png', cover: 'filigree-cover.png', cover1: 'filigree-cover-1x.png',
+  road: 'filigree-road.json', reserves: 'filigree-reserves.json', res: 'filigree-reserves.png', res1: 'filigree-reserves-1x.png'
 };
+const SHEET_ONE = [1216, 1377, 1760, 1664], RES_MIN = 1024, POOL = 3, CASING = 1.9;
 const X0 = 1060, Y0 = 1240, X1 = 1860, Y1 = 2040, N = 768, SPAN = 800, K = SPAN / N, HEX = 32;
 const RANGES = [['Aura-Hōth', 'Aura-Hōth Hanath'], ['Rhoshkhon', 'Rhoshkhon'], ['Sūs Gimīlīn', 'Sūs Gimīlīn']];
 const COVER = ['', 'wood', 'tilth', 'meadow', 'marsh', 'sand', 'rock'];
@@ -375,7 +389,7 @@ function shoreMask() {
     rgb[3 * i] = Math.round(255 * Math.min(1, edge / 32));
     if (d < 5) rgb[3 * i + 2] = Math.round(255 * (1 - d / 5) * (1 - d / 5));
   }
-  return {n, rgb, rgb1: half(rgb, n), filled, water_frac: Math.round(water.reduce((a, v) => a + (v ? 1 : 0), 0) / NN * 10000) / 10000};
+  return {n, rgb, rgb1: half(rgb, n), water, ink, filled, water_frac: Math.round(water.reduce((a, v) => a + (v ? 1 : 0), 0) / NN * 10000) / 10000};
 }
 function half(rgb, n) {                             // one sample per atlas px: the mean of each 2x2
   const h = n / 2, o = Buffer.alloc(h * h * 3);
@@ -456,14 +470,200 @@ function cover(B, clearOf, s) {
   return {rgb, w, tally};
 }
 
+// ------------------------------------------------------------------ ink prerequisites (S-s10-02): roads and census both checked
+function prereqs() {
+  const p = fs.readFileSync(path.join(REPO, 'POLISH.md'), 'utf8');
+  for (const t of ['Traced road network', 'Census second pass'])
+    if (!new RegExp('^- \\[x\\] \\*\\*' + t, 'm').test(p)) fail('POLISH "' + t + '" is not checked: the ink bake waits for it (S-s10-02)');
+}
+const sha256 = b => require('crypto').createHash('sha256').update(b).digest('hex');
+
+// ------------------------------------------------------------------ coast road (S-s10-03): the traced network's coast route
+function coastRoad() {
+  const raw = fs.readFileSync(path.join(DATA, 'traced-roads.json')), t = JSON.parse(raw);
+  const r = (t.routes || []).find(q => q && q.id === 'coast_road');
+  if (!r || !Array.isArray(r.pts) || r.pts.length < 10) fail('traced-roads.json has no coast_road route of >= 10 points');
+  const pts = r.pts.map(([x, y]) => [r1(x), r1(y)]);
+  for (const [x, y] of pts) if (!inWin(x, y)) fail('coast_road point outside the window: ' + x + ',' + y);
+  return {pts, sha: sha256(raw), tool: t._meta && t._meta.tool || null};
+}
+
+// ------------------------------------------------------------------ settlement footprints (S-s01-09, S-s10-08): read at bake time
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function footprints() {
+  const rd = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+  const src = fs.readFileSync(path.join(REPO, 'maps-site', 'index.html'), 'utf8');
+  const fr = /var FOOT_R=\{([^}]*)\}/.exec(src), fd = /function footR\(kind\)\{return FOOT_R\[kind\]!=null\?FOOT_R\[kind\]:(\d+(?:\.\d+)?)/.exec(src);
+  if (!fr || !fd) fail('FOOT_R or footR not found in maps-site/index.html');
+  const FOOT = {}; for (const m of fr[1].matchAll(/(\w+):(\d+(?:\.\d+)?)/g)) FOOT[m[1]] = +m[2];
+  const footR = k => FOOT[k] != null ? FOOT[k] : +fd[1];
+  const places = new Map(), put = (name, x, y, kind, from) => { const k = fold(name); if (!places.has(k) && isFinite(x) && isFinite(y)) places.set(k, {name, x, y, kind, from}); };
+  for (const [n, a] of Object.entries(rd('city-anchors.json'))) if (a && typeof a === 'object') put(n, a.atlasX, a.atlasY, a.kind, 'anchor');
+  for (const m of src.matchAll(/CITY_ANCHORS\['([^']+)'\]=\{atlasX:([-\d.]+),atlasY:([-\d.]+),kind:'(\w+)'/g)) put(m[1], +m[2], +m[3], m[4], 'anchor');
+  for (const m of rd('maps_markers.json')) if (m.type === 'Settlements') put(m.name, m.x, m.y, null, 'marker');
+  for (const g of rd('gazetteer.json')) if (g.kind === 'Settlements' || g.kind === 'ruin') put(g.name, g.x, g.y, g.kind === 'ruin' ? 'ruin' : null, 'gazetteer');
+  const reg = rd('city-registration.json').charts || {}, charts = new Map();
+  for (const m of src.matchAll(/registerCityOverlay\('([^']+)','[^']*',\{prov:'canon',w:(\d+),h:(\d+)/g)) charts.set(fold(m[1]), {w: +m[2], h: +m[3]});
+  const out = [];
+  for (const [k, p] of places) {
+    const f = {name: p.name, from: p.from, x: p.x, y: p.y, r: footR(p.kind), box: null};
+    const c = charts.get(k), rec = Object.entries(reg).find(([n]) => fold(n) === k);
+    if (c) {                                        // a painted city: cityBox of its placed anchor (shifted by dx,dy, scaled by s)
+      const q = rec ? rec[1] : {}, ax = p.x + (q.dx || 0), ay = p.y + (q.dy || 0), r = f.r * (q.s || 1), mx = Math.max(c.w, c.h);
+      const hw = r * c.w / mx, hh = r * c.h / mx; f.box = [ax - hw, ay - hh, ax + hw, ay + hh];
+    }
+    const b = f.box || [f.x, f.y, f.x, f.y];
+    if (Math.max(b[2], f.x + f.r) < X0 || Math.min(b[0], f.x - f.r) >= X1 || Math.max(b[3], f.y + f.r) < Y0 || Math.min(b[1], f.y - f.r) >= Y1) continue;
+    out.push(f);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ reserves (S-s11-06): forest and pine clusters, cut and pooled
+function outerRing(P, n, x0, y0, x1, y1) {        // pixel-edge boundary of a piece, interior on the right; the longest loop
+  const W = n + 1, out = new Map(), add = (a, b) => { const l = out.get(a); if (l) l.push(b); else out.set(a, [b]); };
+  const on = (x, y) => x >= 0 && y >= 0 && x < n && y < n && P[y * n + x];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (!P[y * n + x]) continue;
+    if (!on(x, y - 1)) add(y * W + x, y * W + x + 1);
+    if (!on(x + 1, y)) add(y * W + x + 1, (y + 1) * W + x + 1);
+    if (!on(x, y + 1)) add((y + 1) * W + x + 1, (y + 1) * W + x);
+    if (!on(x - 1, y)) add((y + 1) * W + x, y * W + x);
+  }
+  const xy = v => [v % W, Math.floor(v / W)];
+  let best = null, bestA = -1;
+  for (const v0 of [...out.keys()].sort((a, b) => a - b)) {
+    while (out.get(v0).length) {
+      const loop = [v0]; let prev = v0, cur = out.get(v0).shift();
+      while (cur !== v0) {
+        loop.push(cur);
+        const l = out.get(cur); let k = 0;
+        if (l.length > 1) {                         // a diagonal touch: turn right, keeping the touching pixels apart
+          const [px, py] = xy(prev), [cx, cy] = xy(cur), dx = cx - px, dy = cy - py;
+          k = l.findIndex(nv => { const [nx, ny] = xy(nv); return nx - cx === -dy && ny - cy === dx; });
+          if (k < 0) k = 0;
+        }
+        prev = cur; cur = l.splice(k, 1)[0];
+      }
+      let a = 0; for (let i = 0; i < loop.length; i++) { const [ax, ay] = xy(loop[i]), [bx, by] = xy(loop[(i + 1) % loop.length]); a += ax * by - bx * ay; }
+      if (Math.abs(a) > bestA) { bestA = Math.abs(a); best = loop; }
+    }
+  }
+  return best.map(xy);
+}
+function reserves(B, mask, road) {
+  const s = 2, n = mask.n, NN = n * n, KS = s * K;
+  const cl = new Int32Array(N * N).fill(-1), clusters = [];
+  for (let i0 = 0; i0 < N * N; i0++) {             // 4-connected forest (2) and pine (3) clusters of the biome grid
+    if (cl[i0] !== -1 || (B[i0] !== 2 && B[i0] !== 3)) continue;
+    const id = clusters.length, st = [i0], mem = []; cl[i0] = id;
+    while (st.length) {
+      const p = st.pop(), x = p % N; mem.push(p);
+      for (const q of [x > 0 ? p - 1 : -1, x < N - 1 ? p + 1 : -1, p >= N ? p - N : -1, p < N * N - N ? p + N : -1])
+        if (q >= 0 && cl[q] === -1 && (B[q] === 2 || B[q] === 3)) { cl[q] = id; st.push(q); }
+    }
+    let sx = 0, sy = 0; for (const p of mem) { sx += p % N; sy += Math.floor(p / N); }
+    clusters.push({cells: mem.length, cx: X0 + (sx / mem.length + 0.5) * K, cy: Y0 + (sy / mem.length + 0.5) * K});
+  }
+  const big = clusters.map(c => c.cells >= RES_MIN);
+  const cellAt = i => { const x = i % n, y = (i - x) / n; return Math.floor((y + 0.5) / s * N / SPAN) * N + Math.floor((x + 0.5) / s * N / SPAN); };
+  const ind = new Float64Array(NN), lab = new Int32Array(NN).fill(-1);
+  for (let i = 0; i < NN; i++) { const c = cl[cellAt(i)]; if (c >= 0 && big[c]) { ind[i] = 1; lab[i] = c; } }
+  const r = Math.max(1, Math.round(KS / 2)), span = 2 * r + 1, t = new Float64Array(NN), soft = new Uint8Array(NN);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let q = 0;     // box blur of half a grid cell, cut at one half
+    for (let d = -r; d <= r; d++) { const X = x + d; q += ind[y * n + (X < 0 ? 0 : X >= n ? n - 1 : X)]; } t[y * n + x] = q / span; }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let q = 0;
+    for (let d = -r; d <= r; d++) { const Y = y + d; q += t[(Y < 0 ? 0 : Y >= n ? n - 1 : Y) * n + x]; } soft[y * n + x] = q / span >= 0.5 ? 1 : 0; }
+  const fp = footprints(), inFoot = new Uint8Array(NN);
+  for (const f of fp) {
+    const bx = f.box || [f.x, f.y, f.x, f.y];
+    const ax0 = Math.min(bx[0], f.x - f.r), ay0 = Math.min(bx[1], f.y - f.r), ax1 = Math.max(bx[2], f.x + f.r), ay1 = Math.max(bx[3], f.y + f.r);
+    for (let y = Math.max(0, Math.floor((ay0 - Y0) * s)); y < Math.min(n, Math.ceil((ay1 - Y0) * s)); y++)
+      for (let x = Math.max(0, Math.floor((ax0 - X0) * s)); x < Math.min(n, Math.ceil((ax1 - X0) * s)); x++) {
+        const px = X0 + (x + 0.5) / s, py = Y0 + (y + 0.5) / s;
+        if (Math.hypot(px - f.x, py - f.y) <= f.r || (f.box && px >= f.box[0] && px <= f.box[2] && py >= f.box[1] && py <= f.box[3])) inFoot[y * n + x] = 1;
+      }
+  }
+  const R = new Int32Array(NN).fill(-1);            // the reserve: softened cluster on the print's land, off every footprint
+  for (let i = 0; i < NN; i++) {
+    if (!soft[i] || mask.water[i] || inFoot[i]) continue;
+    let c = lab[i];
+    if (c < 0) { const x = i % n, y = (i - x) / n;  // a sample the blur switched on takes a neighbouring cluster's label
+      for (let dy = -r; dy <= r && c < 0; dy++) for (let dx = -r; dx <= r; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
+        if (lab[Y * n + X] >= 0) { c = lab[Y * n + X]; break; }
+      } }
+    if (c >= 0) R[i] = c;
+  }
+  const road1 = new Uint8Array(NN), hw = CASING / 2;   // the road and its casing hold the wash out
+  for (let k = 1; k < road.length; k++) {
+    const [ax, ay] = road[k - 1], [bx, by] = road[k], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    for (let y = Math.max(0, Math.floor((Math.min(ay, by) - hw - Y0) * s) - 1); y <= Math.min(n - 1, Math.ceil((Math.max(ay, by) + hw - Y0) * s) + 1); y++)
+      for (let x = Math.max(0, Math.floor((Math.min(ax, bx) - hw - X0) * s) - 1); x <= Math.min(n - 1, Math.ceil((Math.max(ax, bx) + hw - X0) * s) + 1); x++) {
+        const px = X0 + (x + 0.5) / s, py = Y0 + (y + 0.5) / s, u = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+        if (Math.hypot(ax + u * dx - px, ay + u * dy - py) <= hw) road1[y * n + x] = 1;
+      }
+  }
+  const out = new Uint8Array(NN); for (let i = 0; i < NN; i++) out[i] = R[i] < 0 ? 1 : 0;
+  const dIn = edt(out, n, n), rgb = Buffer.alloc(NN * 3);
+  const per = new Map();
+  for (let i = 0; i < NN; i++) {
+    const c = R[i]; if (c < 0) continue;
+    const x = i % n, y = (i - x) / n;
+    let e = per.get(c); if (!e) per.set(c, e = {n: 0, sx: 0, sy: 0, x0: x, y0: y, x1: x, y1: y, s1: 0, held: 0});
+    e.n++; e.sx += x; e.sy += y; if (x < e.x0) e.x0 = x; if (x > e.x1) e.x1 = x; if (y < e.y0) e.y0 = y; if (y > e.y1) e.y1 = y;
+    if (X0 + (x + 0.5) / s >= SHEET_ONE[0] && X0 + (x + 0.5) / s < SHEET_ONE[2] && Y0 + (y + 0.5) / s >= SHEET_ONE[1] && Y0 + (y + 0.5) / s < SHEET_ONE[3]) e.s1++;
+    if (!mask.rgb[3 * i + 1] || road1[i]) { e.held++; continue; }
+    const d = dIn[i] / s - 0.5 / s;                 // atlas px from the reserve's edge to this sample's centre
+    rgb[3 * i] = 255;
+    if (d < POOL) rgb[3 * i + 1] = Math.round(255 * (1 - d / POOL) * (1 - d / POOL));
+  }
+  const dropped = clusters.map((c, k) => ({k, c})).filter(({k, c}) => big[k] && !per.has(k))
+    .map(({c}) => ({cells: c.cells, centroid: [r1(c.cx), r1(c.cy)], why: 'no sample on the print land off every footprint'}));
+  const order = [...per.keys()].sort((a, b) => ((per.get(b).s1 > 0) - (per.get(a).s1 > 0)) || (clusters[b].cells - clusters[a].cells) || (a - b));
+  const list = order.map((c, j) => {
+    const e = per.get(c), P = new Uint8Array(NN), seen = new Uint8Array(NN);
+    let bestN = 0, bestSeed = -1;                   // the largest 4-connected piece carries the ring
+    for (let y = e.y0; y <= e.y1; y++) for (let x = e.x0; x <= e.x1; x++) {
+      const i0 = y * n + x; if (R[i0] !== c || seen[i0]) continue;
+      const st = [i0]; seen[i0] = 1; let m = 0;
+      while (st.length) { const p = st.pop(), px = p % n; m++;
+        for (const q of [px > 0 ? p - 1 : -1, px < n - 1 ? p + 1 : -1, p >= n ? p - n : -1, p < NN - n ? p + n : -1])
+          if (q >= 0 && !seen[q] && R[q] === c) { seen[q] = 1; st.push(q); } }
+      if (m > bestN) { bestN = m; bestSeed = i0; }
+    }
+    const pieces = (() => { let k = 0; seen.fill(0);
+      for (let y = e.y0; y <= e.y1; y++) for (let x = e.x0; x <= e.x1; x++) { const i0 = y * n + x; if (R[i0] !== c || seen[i0]) continue; k++;
+        const st = [i0]; seen[i0] = 1;
+        while (st.length) { const p = st.pop(), px = p % n;
+          for (const q of [px > 0 ? p - 1 : -1, px < n - 1 ? p + 1 : -1, p >= n ? p - n : -1, p < NN - n ? p + n : -1])
+            if (q >= 0 && !seen[q] && R[q] === c) { seen[q] = 1; st.push(q); } } }
+      return k; })();
+    { const st = [bestSeed]; P[bestSeed] = 1;
+      while (st.length) { const p = st.pop(), px = p % n;
+        for (const q of [px > 0 ? p - 1 : -1, px < n - 1 ? p + 1 : -1, p >= n ? p - n : -1, p < NN - n ? p + n : -1])
+          if (q >= 0 && !P[q] && R[q] === c) { P[q] = 1; st.push(q); } } }
+    const loop = outerRing(P, n, e.x0, e.y0, e.x1, e.y1).map(([x, y]) => [X0 + x / s, Y0 + y / s]);
+    const ring = simplify([...loop, loop[0]], 1).map(([x, y]) => [Math.round(x * 2) / 2, Math.round(y * 2) / 2]);
+    const cc = clusters[c];
+    return {id: 'W' + (j + 1), cells: cc.cells, centroid: [r1(cc.cx), r1(cc.cy)],
+      wash_centroid: [r1(X0 + (e.sx / e.n + 0.5) / s), r1(Y0 + (e.sy / e.n + 0.5) / s)],
+      bbox: [X0 + e.x0 / s, Y0 + e.y0 / s, X0 + (e.x1 + 1) / s, Y0 + (e.y1 + 1) / s],
+      area: e.n / (s * s), washed: (e.n - e.held) / (s * s), pieces, sheet_one: e.s1 > 0, ring};
+  });
+  return {list, dropped, footprints: fp, rgb, rgb1: half(rgb, n), n};
+}
+
 // ------------------------------------------------------------------ bake and check
 async function bake() {
+  prereqs();
   const H = DEM.load(), S = smoothed(H), hx = hexes(H, S);
   const SRC = 'index.html EPESHU_HF_URI raw decode via tools/filigree-dem.js (h = (R*256+G)/32 - 300 m; cell (gx,gy) at 1060+(gx+0.5)*800/768, 1240+(gy+0.5)*800/768)';
   const shade = relief(H, S);
   const ct = contours(S, hx), ht = heights(H, hx), mask = shoreMask();
   const B = await biomeGrid();
   const c2 = cover(B, i => mask.rgb[3 * i + 1] / 255, 2), c1 = cover(B, i => mask.rgb1[3 * i + 1] / 255, 1);
+  const road = coastRoad(), rs = reserves(B, mask, road.pts);
   const files = {};
   files[OUT.relief] = png(N, N, shade, 'filigree-bake ' + DATE + ': relief shade, one pixel per EPESHU_HF cell over atlas 1060,1240-1860,2040; red = shadow weight 255*min(1, s + 0.2*v), green = light weight 255*l, blue 0; light azimuth 315, altitude 45, exaggeration 0.25; derived from the raw decode');
   const nL = new Set(ct.runs.map(r => r.level)).size;
@@ -483,10 +683,26 @@ async function bake() {
   const cc = 'filigree-bake ' + DATE + ': cover mask over atlas 1060,1240-1860,2040 from the sim biome grid W.B (seed epeshu); red = 40 x class (1 wood, 2 tilth, 3 meadow, 4 marsh, 5 sand, 6 rock), green = weight (indicator box-blurred one grid cell, times clear land), blue 0';
   files[OUT.cover] = png(c2.w, c2.w, c2.rgb, cc + '; 2 samples per atlas px');
   files[OUT.cover1] = png(c1.w, c1.w, c1.rgb, cc + '; 1 sample per atlas px');
+  files[OUT.road] = Buffer.from(JSON.stringify({date: DATE_INK, prov: 'traced', of: 'coast_road',
+    source: 'maps-site/data/traced-roads.json routes[id=coast_road].pts (' + road.tool + ', the print\'s road dots)', source_sha256: road.sha,
+    frame: 'top-origin atlas px', casing_atlas_px: CASING, road_atlas_px: CASING / 2,
+    note: 'one continuous line, never dotted; the reserves are cut away within casing_atlas_px/2 of it', coast_road: road.pts}) + '\n');
+  files[OUT.reserves] = Buffer.from(JSON.stringify({date: DATE_INK, prov: 'derived',
+    source: 'sim biome grid W.B (seed epeshu), forest (2) and pine (3), 4-connected clusters of >= ' + RES_MIN + ' cells',
+    window: [X0, Y0, X1, Y1], sheet_one: SHEET_ONE,
+    cut: 'box blur of half a grid cell cut at one half; print land (filigree-mask water held out); off every settlement footprint (FOOT_R disc, plus cityBox for a painted city); wash also off ink and within ' + CASING / 2 + ' atlas px of the coast road',
+    order: 'reserves reaching sheet one first, then by cells (descending)',
+    fields: 'cells, centroid = the cluster\'s cell count and cell centroid; wash_centroid, bbox, area, washed (atlas px, px^2) of the cut reserve; ring = outer boundary of its largest piece (Douglas-Peucker 1 atlas px, closed)',
+    footprints: rs.footprints.map(f => ({name: f.name, from: f.from, x: f.x, y: f.y, r: f.r, box: f.box && f.box.map(r2)})),
+    dropped: rs.dropped, reserves: rs.list}) + '\n');
+  const rc = 'filigree-bake ' + DATE_INK + ': reserve mask over atlas 1060,1240-1860,2040 (filigree-reserves.json); red = wash weight, green = pooled-edge weight (1-d/3)^2, d atlas px inward from the reserve edge; both 0 off clear land and within 0.95 atlas px of the coast road; blue 0';
+  files[OUT.res] = png(rs.n, rs.n, rs.rgb, rc + '; 2 samples per atlas px');
+  files[OUT.res1] = png(rs.n / 2, rs.n / 2, rs.rgb1, rc + '; 1 sample per atlas px (2x2 mean)');
   for (const [f, b] of Object.entries(files)) fs.writeFileSync(path.join(DATA, f), b);
   return {date: DATE, wrote: Object.keys(files).map(f => 'maps-site/data/' + f), runs: ct.runs.length, levels: nL,
     mid_lines: ct.mids.length, hairless: ct.hairless, counts: JSON.parse(files[OUT.heights]).counts,
-    mask: {filled_px: mask.filled, water_frac: mask.water_frac}, cover: c2.tally,
+    mask: {filled_px: mask.filled, water_frac: mask.water_frac}, cover: c2.tally, road_vertices: road.pts.length,
+    reserves: rs.list.map(r => [r.id, r.cells, r.centroid, r.ring.length]), reserves_dropped: rs.dropped.length,
     bytes: Object.fromEntries(Object.entries(files).map(([f, b]) => [f, b.length]))};
 }
 function check() {
@@ -506,9 +722,18 @@ function check() {
     if (DEM.at(H, t.x, t.y).h !== t.h || t.label !== String(Math.floor(t.h + 0.5))) mismatch++;
   }
   const missing = Object.values(OUT).filter(f => !fs.existsSync(path.join(DATA, f)));
+  let road = [], rsv = [], badRes = 0;
+  if (!missing.includes(OUT.road)) road = rd(OUT.road).coast_road || [];
+  for (const [x, y] of road) if (!inWin(x, y)) outside++;
+  if (!missing.includes(OUT.reserves)) rsv = rd(OUT.reserves).reserves || [];
+  for (const r of rsv) {
+    if (!(r.cells >= RES_MIN) || !Array.isArray(r.ring) || r.ring.length < 4 || !Array.isArray(r.centroid)) badRes++;
+    for (const [x, y] of r.ring || []) if (!(x >= X0 && x <= X1 && y >= Y0 && y <= Y1)) outside++;
+  }
   const res = {ok: false, outside_window: outside, height_mismatch: mismatch, principal: n.principal, ridges: n.ridge, promoted: n.promoted,
-    knolls: n.knoll, runs, bad_runs: badRun, missing};
-  res.ok = !outside && !mismatch && !badRun && !missing.length && runs > 0 && n.principal === 3 && n.ridge === 31 && n.promoted === 69;
+    knolls: n.knoll, runs, bad_runs: badRun, road_vertices: road.length, reserves: rsv.length, bad_reserves: badRes, missing};
+  res.ok = !outside && !mismatch && !badRun && !missing.length && runs > 0 && n.principal === 3 && n.ridge === 31 && n.promoted === 69 &&
+    road.length >= 10 && rsv.length > 0 && !badRes;
   return res;
 }
 

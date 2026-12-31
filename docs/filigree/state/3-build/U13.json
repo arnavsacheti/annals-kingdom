@@ -1,0 +1,47 @@
+{
+  "id": "U13",
+  "title": "Steadings: minted homestead dots in mark_ink on land cells off print ink, valley sheet only, never inside a painted footprint",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 6,
+  "depends_on": [
+    "U12",
+    "U10"
+  ],
+  "requires": [
+    "census"
+  ],
+  "covers": [
+    "S-s10-04",
+    "S-s05-07",
+    "S-s01-09"
+  ],
+  "model": "opus",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U13 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U13/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"homestead\"),n(\"V2\",\"homestead\"),n(\"V3\",\"homestead\")>0,f(\"F01\",\"homestead\")>0,f(\"F02\",\"homestead\")>0,f(\"F06\",\"homestead\")>0,f(\"F10\",\"homestead\"),m.console_errors.length]))'",
+      "expect": "[null,0,0,true,true,true,true,0,0]",
+      "ok": true,
+      "out": "[null,0,0,true,true,true,true,0,0]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "e810105244d7b64f45e8d2a69c9184aa9f4bd8857facfae3d47cea0b88c6b1a7"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

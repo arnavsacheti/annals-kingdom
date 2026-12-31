@@ -1,0 +1,47 @@
+{
+  "id": "U15",
+  "title": "The single Aldorūs shield: road_casing fill, mark_ink outline, a rank 1 mark and pass obstacle from the whole chart down, outside the caravan halts layer",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 7,
+  "depends_on": [
+    "U14"
+  ],
+  "requires": [
+    "census"
+  ],
+  "covers": [
+    "S-s02-17",
+    "S-s05-14",
+    "S-s12-05",
+    "S-s04-34"
+  ],
+  "model": "sonnet",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --metrics counts,labels --out /tmp/filigree-acc/U15 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U15/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const vs=[\"V1\",\"V2\",\"V3\",\"V4\"];console.log(JSON.stringify([m.infra_error,vs.map(v=>n(v,\"town_shield\")),vs.every(v=>{const s=m.views[v].dense.labels.filter(x=>x.class===\"town_shield\");return s.length>0&&s.every(x=>Math.hypot(x.x-1448.6,x.y-1527.5)<=48)})]))'",
+      "expect": "[null,[1,1,1,1],true]",
+      "ok": true,
+      "out": "[null,[1,1,1,1],true]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "51d66385a5c8865e00916c7a2004bd52d80b7d13b59ba7e35b06728a351afbcc"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

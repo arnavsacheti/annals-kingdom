@@ -1,16 +1,16 @@
 {
   "job": "filigree-3-build",
-  "date": "2026-12-29",
+  "date": "2026-12-31",
   "mode": "full",
-  "slice": "A",
+  "slice": "B",
   "per_slice": {
     "A": {
       "done": 9,
       "total": 9
     },
     "B": {
-      "done": 0,
-      "total": 8
+      "done": 10,
+      "total": 10
     },
     "C": {
       "done": 0,
@@ -21,14 +21,31 @@
       "total": 9
     }
   },
-  "built": [],
+  "built": [
+    "U09",
+    "U11",
+    "U10",
+    "U12",
+    "U13",
+    "U14",
+    "U15",
+    "U16",
+    "fix-B11",
+    "fix-B12"
+  ],
   "failed": [],
   "deferred": [],
   "stuck": [],
   "infra": [],
-  "new_fix_units": [],
-  "rounds": 0,
+  "new_fix_units": [
+    "fix-B11",
+    "fix-B12"
+  ],
+  "rounds": 2,
   "gate_ran": true,
   "smoke": null,
-  "gaps": []
+  "gaps": [
+    "G3.B4 still fails after its fix unit; no new fix unit (dedup B|G3.B4)",
+    "G3.B4 failed"
+  ]
 }

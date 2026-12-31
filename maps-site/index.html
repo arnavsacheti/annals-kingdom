@@ -977,6 +977,17 @@
   .fil-g,.fil-g>svg,.fil-g>canvas{position:absolute;left:0;top:0;}
   .fil-g>svg path{pointer-events:none;}
   .fil-g>svg path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto;}
+  /* names and marks are page elements pinned to their points, never sized by the zoom; no halo (S-s05-12) */
+  .fil-lb,.fil-mk{position:absolute;left:0;top:0;pointer-events:none;}
+  .fil-lb{white-space:nowrap;color:var(--fg-label_ink);}
+  .fil-mk{background:var(--fg-mark_ink);}
+  .fil-mk.dot{width:3px;height:3px;border-radius:50%;}
+  .fil-mk.tri{width:9px;height:9px;clip-path:polygon(50% 0,100% 100%,0 100%);}
+  .fil-mk.shield{width:12px;height:14px;background:none;}
+  .fil-mk.shield svg{display:block;overflow:visible;fill:var(--fg-road_casing);stroke:var(--fg-mark_ink);stroke-width:1;}
+  .fil-key{font:13px/1.3 'EB Garamond','EB Garamond fb',serif;color:var(--ink);padding:2px 0 4px 22px;}
+  .fil-key b{font-weight:400;font-variant-numeric:lining-nums;}
+  .fil-key i{color:var(--muted);}
   .chart-mode [class*="leaflet-pFil"]{display:none!important;}
   #map.fil-win .uncharted-grain,#map.fil-win .uncharted-mark{display:none!important;}
 </style>
@@ -1822,21 +1833,35 @@ function swOn(){
     var b=map.getBounds(), a=map.project(b.getNorthWest(),NZ), c=map.project(b.getSouthEast(),NZ);
     return [a.x,a.y,c.x,c.y];
   }
+  // a lettered feature is seen only while NAME_SHARE of its drawn text (the text node's own box, read here at call
+  // time, never on the zoom) lies inside the map container's client rect; marks, washes, lines and the shield are not
+  var FIL_NAME_SHARE=0.8;
+  function filTextShare(el,r){
+    var t=el&&el.firstChild;
+    if(!t||!el.isConnected)return 0;
+    var g=document.createRange();g.selectNodeContents(t);
+    var q=g.getBoundingClientRect(), a=q.width*q.height,
+        w=Math.min(q.right,r.right)-Math.max(q.left,r.left), h=Math.min(q.bottom,r.bottom)-Math.max(q.top,r.top);
+    return a>0&&w>0&&h>0?w*h/a:0;
+  }
   function filSeen(bbox){
     if(!FIL.on)return [];
-    var v=filInView(), b=bbox&&bbox.length===4?bbox:v, op={};
+    var v=filInView(), b=bbox&&bbox.length===4?bbox:v, op={}, cr=null;
     function meet(f,r){return f.x0<=r[2]&&f.x1>=r[0]&&f.y0<=r[3]&&f.y1>=r[1];}
     return FIL.feats.filter(function(f){
       if(FIL_CLASSES.indexOf(f.cls)<0||!meet(f,v)||!meet(f,b))return false;
       if(!(f.pane in op))op[f.pane]=filOpacity(f.pane);
-      return op[f.pane]>0.5&&(!f.vis||!!f.vis());
+      if(!(op[f.pane]>0.5&&(!f.vis||!!f.vis())))return false;
+      if(!f.text||!f.txt)return true;
+      cr=cr||map.getContainer().getBoundingClientRect();
+      return filTextShare(f.txt(),cr)>=FIL_NAME_SHARE;
     });
   }
   // the one window the tests look through (sheet-spec /hook)
   FIL.hook={get on(){return FIL.on;}, classes:FIL_CLASSES.slice(), version:'filigree/1 U00 2026-12-29',
     count:function(bbox){var n={};FIL_CLASSES.forEach(function(c){n[c]=0;});
       filSeen(bbox).forEach(function(f){n[f.cls]++;});return n;},
-    names:function(bbox){return filSeen(bbox).filter(function(f){return f.text;}).map(function(f){
+    names:function(bbox){return filSeen(bbox).filter(function(f){return f.text!=null;}).map(function(f){
       return {text:f.text,class:f.cls,rank:f.rank==null?null:f.rank,x:f.x,y:f.y};});},
     // sparse(true) is the switch off, sparse(false) the switch on; either way it answers whether the view is sparse
     sparse:function(b){if(typeof b==='boolean')filSet(!b,true);return !FIL.on;}};
@@ -1950,6 +1975,10 @@ function swOn(){
     p.style.zIndex=FIL_PANES[n];
     if(FIL_PANES[n]<470)p.style.pointerEvents='none';
     if(FIL_DAYPANE.test(n))filDay(p);
+    // the panes read bottom to top in the document as they stack: before the first sibling pane that lies higher
+    for(var q=p.parentNode.firstChild;q;q=q.nextSibling)
+      if(q!==p&&L.DomUtil.hasClass(q,'leaflet-pane')&&+getComputedStyle(q).zIndex>FIL_PANES[n]){
+        p.parentNode.insertBefore(p,q);break;}
     return p;
   }
   function filStill(el){if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel();});}
@@ -2486,6 +2515,28 @@ function swOn(){
     return FIL.riv||(FIL.riv=fetch(FIL_RIVERS).then(function(r){return r.ok?r.json():null;})
       .then(function(j){return j&&j.reaches?j:null;},function(){FIL.riv=null;return null;}));
   }
+  // one feature per hex a line crosses, at the line point nearest the hex centre (S-s06-19): walked into hz, then entered
+  function filLineHexes(p,hz){
+    for(var i=1;i<p.length;i++){var a=p[i-1],q=p[i];
+      for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX);hx<=Math.floor(Math.max(a[0],q[0])/FIL_HEX);hx++)
+        for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX);hy<=Math.floor(Math.max(a[1],q[1])/FIL_HEX);hy++){
+          var x0=hx*FIL_HEX, y0=hy*FIL_HEX, cx=x0+FIL_HEX/2, cy=y0+FIL_HEX/2;
+          if(!filIn(cx,cy,FIL_WIN))continue;
+          var c=filClip(a,q,[x0,y0,x0+FIL_HEX,y0+FIL_HEX]); if(!c)continue;
+          var t=(c[0]+c[1])/2, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy),
+              h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:x0,hy:y0,d:1/0});
+          if(d<h.d){h.d=d;h.x=x;h.y=y;}
+        }
+    }
+    return hz;
+  }
+  function filLineFeats(g,cls,hz){
+    Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
+      var e=0.05;
+      g.feat({cls:cls,x:Math.max(h.hx+e,Math.min(h.hx+FIL_HEX-e,h.x)),y:Math.max(h.hy+e,Math.min(h.hy+FIL_HEX-e,h.y)),
+        hex:[h.hx,h.hy]});
+    });
+  }
   function filRiverLine(g,pts){
     var l=g.add(L.polyline(pts.map(function(p){return px(p[0],p[1]);}),
       Object.assign({color:filTok('wet_blue_water',false)},FIL_RIVER)));
@@ -2496,26 +2547,8 @@ function swOn(){
     filRiverData().then(function(j){
       if(!j)return;
       var hz={};
-      j.reaches.forEach(function(r){
-        var p=r.pts;
-        filRiverLine(g,p);
-        for(var i=1;i<p.length;i++){var a=p[i-1],q=p[i];
-          for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX);hx<=Math.floor(Math.max(a[0],q[0])/FIL_HEX);hx++)
-            for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX);hy<=Math.floor(Math.max(a[1],q[1])/FIL_HEX);hy++){
-              var x0=hx*FIL_HEX, y0=hy*FIL_HEX, cx=x0+FIL_HEX/2, cy=y0+FIL_HEX/2;
-              if(!filIn(cx,cy,FIL_WIN))continue;
-              var c=filClip(a,q,[x0,y0,x0+FIL_HEX,y0+FIL_HEX]); if(!c)continue;
-              var t=(c[0]+c[1])/2, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy),
-                  h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:x0,hy:y0,d:1/0});
-              if(d<h.d){h.d=d;h.x=x;h.y=y;}
-            }
-        }
-      });
-      Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
-        var e=0.05;
-        g.feat({cls:'river_line',x:Math.max(h.hx+e,Math.min(h.hx+FIL_HEX-e,h.x)),y:Math.max(h.hy+e,Math.min(h.hy+FIL_HEX-e,h.y)),
-          hex:[h.hx,h.hy]});
-      });
+      j.reaches.forEach(function(r){filRiverLine(g,r.pts);filLineHexes(r.pts,hz);});
+      filLineFeats(g,'river_line',hz);
     });
   }});
   filGroup({cls:'river_fork',pane:'pFilWater',build:function(g){
@@ -2538,6 +2571,413 @@ function swOn(){
       });
     });
   }});
+  // ---- rust coast road (U11, 2026-12-31): one continuous solid rust_road line on its road_casing over the print's
+  // dotted coast road, from the country sheet down (S-s05-05, S-s01-13). The line is filigree-road.json, baked from the
+  // print's road dots (S-s10-03); the Sun Road trace, the other traced-roads.json chains and the sea lanes never feed it.
+  // Fully opaque, no dash, no clip or mask, never knocked out under a name (S-s02-14). Widths are the sheet-one drawing's
+  // atlas px (casing 1.9, road 0.95: 2 CSS px at z 5.1), held to 1.5..4 CSS px for the road so it reads on the country
+  // sheet and stays a line on the city sheet. Inside a drawn city chart the road takes its tokens' day values (S-s05-04).
+  // One road_rust per hex the road crosses. FIL.roadPts() hands the line to the reserve cut.
+  var FIL_ROAD={opacity:1,lineCap:'round',lineJoin:'round',fill:false,interactive:false,dashArray:null};
+  function filRoadData(){
+    return FIL.road||(FIL.road=fetch(FIL_DATA+'road.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.coast_road&&j.coast_road.length>1?j:null;},function(){FIL.road=null;return null;}));
+  }
+  FIL.roadPts=function(){return filRoadData().then(function(j){return j?j.coast_road:null;});};
+  filGroup({cls:'road_rust',pane:'pFilRoad',build:function(g){
+    filRoadData().then(function(j){
+      if(!j||!FIL.on)return;
+      var P=j.coast_road, wc=j.casing_atlas_px||1.9, wr=j.road_atlas_px||0.95, ll=function(p){return p.map(function(q){return px(q[0],q[1]);});},
+          day=[];
+      function mk(pts,tok,isDay){return g.add(L.polyline(ll(pts),Object.assign({color:filTok(tok,isDay),weight:1},FIL_ROAD)));}
+      var cas=mk(P,'road_casing',false), rd=mk(P,'rust_road',false);
+      // the pieces inside each painted city footprint: the day ink laid over them while the chart is drawn, unseen otherwise
+      filCities().forEach(function(c){
+        var pcs=[], cur=null;
+        for(var i=1;i<P.length;i++){var a=P[i-1],q=P[i],t=filClip(a,q,c.box);
+          if(!t){cur=null;continue;}
+          var u=[a[0]+(q[0]-a[0])*t[0],a[1]+(q[1]-a[1])*t[0]], v=[a[0]+(q[0]-a[0])*t[1],a[1]+(q[1]-a[1])*t[1]];
+          if(!cur){cur=[u];pcs.push(cur);}
+          cur.push(v); if(t[1]<1)cur=null;
+        }
+        pcs.forEach(function(pp){
+          var dc=g.add(L.polyline(ll(pp),Object.assign({},FIL_ROAD,{color:filTok('road_casing',true),weight:1,opacity:0}))),
+              dr=g.add(L.polyline(ll(pp),Object.assign({},FIL_ROAD,{color:filTok('rust_road',true),weight:1,opacity:0})));
+          day.push({c:c,ls:[dc,dr]});
+        });
+      });
+      function width(z){
+        var s=Math.pow(2,(z==null?map.getZoom():z)-NZ), r=Math.max(1.5,Math.min(4,wr*s));
+        return [r*Math.max(wc/wr,1),r];
+      }
+      function paint(z){
+        if(!FIL.on)return;
+        var w=width(z), zz=z==null?map.getZoom():z, night=filNightNow();
+        cas.setStyle({color:filTok('road_casing',false),weight:w[0]});
+        rd.setStyle({color:filTok('rust_road',false),weight:w[1]});
+        day.forEach(function(d){
+          var b=d.c.box, want=g.at&&night&&filDayAt((b[0]+b[2])/2,(b[1]+b[3])/2,zz);
+          d.ls[0].setStyle({weight:w[0],opacity:want?1:0}); d.ls[1].setStyle({weight:w[1],opacity:want?1:0});
+        });
+      }
+      rd.filSettle=paint; rd.filTheme=function(){paint(FIL.z);};
+      paint(FIL.z);
+      filLineFeats(g,'road_rust',filLineHexes(P,{}));
+    });
+  }});
+  // ---- reserves (U12, 2026-12-31): the warded woods, from the region sheet (S-s11-06, S-s01-09) ----
+  // The sim's forest and pine clusters as filigree-reserves.png bakes them: already cut to clear land, off every
+  // settlement footprint (a painted city's disc and cityBox box) and away under the rust road and its casing, so the
+  // page only colours them. reserve at alpha 0.55, pooled inward to reserve_pool at 0.80 over the outer 3 atlas px
+  // (green = the pool weight); no outline, no pin. One reserve_wash per hex the wash covers.
+  filGroup({cls:'reserve_wash',pane:'pFilReserve',build:function(g){
+    var a=FIL_ALPHA.reserve,
+        ly=g.add(filWash({src:{1:FIL_DATA+'reserves-1x.png',2:FIL_DATA+'reserves.png'},z2:Z_TIER_C,
+          fills:[['reserve','reserve_pool']],cut:function(){return filCityCut();},
+          alpha:function(d,i,w){var r=d[i]/255, p=d[i+1]/255;
+            if(!(r>0))return 0; w[0]=p; return r*(a[0]+(a[1]-a[0])*p);}}));
+    filScanOn(ly,filHexFeats(g,FIL_DATA+'reserves-1x.png',function(d,i){return d[i]>0;}));
+  }});
+  // ---- steadings (U13, 2026-12-31): the minted homestead dots, valley sheet only (S-s10-04, S-s05-07, S-s01-09) ----
+  // filigree-names.json (tools/mint-names.js, after the census) already stands each steading on a land cell of its hex
+  // off print ink and outside every painted footprint (disc and cityBox), named never as a printed town; the page only
+  // inks the dot: round, 4 CSS px, mark_ink, no stroke, present from z 6.0 whether or not its name is placed (the name
+  // is the names pass's). A record inside a painted city's box is refused here too. One homestead per dot, at the dot.
+  function filNamesData(){
+    return FIL.nms||(FIL.nms=fetch(FIL_DATA+'names.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.names?j:null;},function(){FIL.nms=null;return null;}));
+  }
+  filGroup({cls:'homestead',pane:'pFilHome',build:function(g){
+    var st={radius:2,stroke:false,fill:true,fillOpacity:1,interactive:false};
+    FIL.themes.push(function(){var c=filTok('mark_ink',false);
+      g.items.forEach(function(it){if(it.l)it.l.setStyle({fillColor:c});});});
+    filNamesData().then(function(j){
+      if(!j)return;
+      var cs=filCities();
+      j.names.filter(function(r){return r.class==='homestead'&&isFinite(r.x)&&isFinite(r.y)&&filIn(r.x,r.y,FIL_WIN)&&
+          !cs.some(function(c){return filIn(r.x,r.y,c.box);});})
+        .sort(function(a,b){return a.y-b.y||a.x-b.x;}).forEach(function(r){
+          g.item({x:r.x,y:r.y,make:function(){
+            return L.circleMarker(px(r.x,r.y),Object.assign({fillColor:filTok('mark_ink',false)},st));}});
+          g.feat({cls:'homestead',x:r.x,y:r.y,hex:[Math.floor(r.x/FIL_HEX)*FIL_HEX,Math.floor(r.y/FIL_HEX)*FIL_HEX],
+            key:r.key,nm:r.name});
+        });
+      if(g.at)filCull(g,filMargin(filInView()));
+    });
+  }});
+  // ---- names and heights (U14, 2026-12-31): ranked landform blocks, town names, reserve and steading names ----
+  // A block is one point and its lines: a principal peak's filled triangle, canon range name (italic, 0.08 em) and
+  // height; a ridge, promoted top or knoll's spot dot, minted name (italic) and height below it; a town's name beside
+  // the print's own ring; a reserve's spaced name on its wash; a steading's name beside U13's dot (S-s02-04, S-s02-05).
+  // Heights are the bare whole metres of filigree-heights.json (the raw EPESHU_HF decode, prov derived), never alone: a
+  // block whose minted name is empty or missing is not drawn (S-s06-14). Rank sets only the threshold (S-s02-01/02):
+  // heights.json carries the bible's rank lookup (principal, ridge, promoted = 3, knoll = 5). One ink, one family, 12
+  // and 13 px only (S-s02-03, S-s05-11); no halo (S-s05-12). A town the print letters is lettered only from z 5 and
+  // its shipped .mk .lbl is hidden while the switch is on; a town the print leaves unlettered from 4.2 (S-s02-16).
+  // Each name's arrival, box and anchor at every settled zoom come from the label bake (U16, filigree-labels.json) for
+  // this pointer's profile; without it a name arrives at its class threshold at its first anchor (reserves on their
+  // point). No placement pass runs in the page (S-s09-07). Each (pane, class, z) is one threshold group, made when the
+  // data lands; the principal triangle's group (z 0) is the one that fetches it.
+  var FIL_FONT="'EB Garamond','EB Garamond fb',serif", FIL_PRINTED_Z=5,   // /label_ranks/print_lettered_town
+      FIL_TYPE={principal_peak:[13,1,400,0.08],landform_name:[12,1,400,0],spot_height:[12,0,400,0],town_name:[13,0,600,0],
+        caravan_halt:[12,0,400,0],homestead:[12,0,400,0],reserve_wash:[12,1,400,0.15],old_survey:[12,1,400,0]},   // px, italic, weight, em
+      FIL_ANCH=['NE','E','SE','NW','W','SW','N','S'], FIL_RING=4,   // the print ring's radius, atlas px, until the bake measures it
+      FIL_MW={}, FIL_DT={};
+  FIL.lng={};
+  function filHeightsData(){
+    return FIL.hts||(FIL.hts=fetch(FIL_DATA+'heights.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.tops?j:null;},function(){FIL.hts=null;return null;}));
+  }
+  function filDayTok(t){return FIL_DT[t]||(FIL_DT[t]=filTok(t,true));}
+  // a line's advance in its own live face (canvas, no layout read); letter spacing in em after every character
+  function filMeasure(cls,t){
+    var k=cls+'|'+t;
+    if(FIL_MW[k]==null){var T=FIL_TYPE[cls], c=FIL.mx||(FIL.mx=document.createElement('canvas').getContext('2d'));
+      c.font=(T[1]?'italic ':'')+T[2]+' '+T[0]+'px '+FIL_FONT;
+      FIL_MW[k]=c.measureText(t).width+T[3]*T[0]*Array.from(t).length;}
+    return FIL_MW[k];
+  }
+  // the block's box: the widest line, 1.2 x size per line, padded 1 CSS px (S-s02-05)
+  function filBlockSize(b){
+    if(b.w!=null)return;
+    var w=0; b.lh=b.lines.map(function(l){w=Math.max(w,filMeasure(l.cls,l.t));return 1.2*FIL_TYPE[l.cls][0];});
+    b.w=Math.ceil(w)+2; b.h=b.lh.reduce(function(a,v){return a+v;},0)+2;
+  }
+  // the box's top-left from the block's point in CSS px at zoom z: its nearest corner or edge 2 CSS px off the mark
+  // (a town's offset starts at the print ring's radius at that scale); a reserve's name sits on its point. A baked
+  // 'NE+12' is that anchor stood 12 CSS px further out, where the bake found the nearer ones shut (filigree-labels.js)
+  function filAnchorOff(b,z){
+    var a=String(FIL_ANCH[b.a]||b.a), i=a.indexOf('+'), e=i<0?0:+a.slice(i+1);
+    if(i>=0)a=a.slice(0,i);
+    var d=(b.ring?b.ring*Math.pow(2,z-NZ):b.mr)+2+e, q=d*Math.SQRT1_2, w=b.w, h=b.h;
+    switch(a){
+      case 'NE':return [q,-q-h]; case 'E':return [d,-h/2]; case 'SE':return [q,q]; case 'NW':return [-q-w,-q-h];
+      case 'W':return [-d-w,-h/2]; case 'SW':return [-q-w,q]; case 'N':return [-w/2,-d-h]; case 'S':return [-w/2,d];
+      case 'CN':return [-w/2,-h-e]; case 'CS':return [-w/2,e]; case 'CE':return [e,-h/2]; case 'CW':return [-w-e,-h/2];
+    }
+    return [-w/2,-h/2];
+  }
+  // ---- the label bake's reader (U16, 2026-12-31): filigree-labels.json holds, for every lettered instance and each
+  // pointer profile, the zoom it arrives at (z) and its anchor steps [k, anchor] (z = k / 20), from the one ranked
+  // greedy pass of tools/filigree-labels.js, with its box in the live faces and a town's print ring. The page runs no
+  // pass: it reads the profile once (coarse when the pointer is coarse and the viewport narrower or shorter than the
+  // desktop reference 1366 x 768, S-s02-08/09), shows a name from its z and puts it, at each settle, at the anchor of
+  // the last step at or below the settled zoom.
+  function filLabelsData(){
+    return FIL.lbd||(FIL.lbd=fetch(FIL_DATA+'labels.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){if(!j||!j.labels)return null;var o={};
+        j.labels.forEach(function(r){o[r.class+'|'+r.id]=r;if(r.class==='town_name'&&r.print_lettered===false)(FIL.unlettered=FIL.unlettered||{})[r.id]=1;});
+        return o;},function(){FIL.lbd=null;return null;}));
+  }
+  function filProfile(){
+    var c=window.matchMedia&&matchMedia('(pointer: coarse)').matches;
+    return c&&(window.innerWidth<1366||window.innerHeight<768)?'coarse':'fine';
+  }
+  // a block takes its baked arrival, box, ring and steps; its height line never before the region entry
+  function filBaked(b,cls,J){
+    var r=J&&J[cls+'|'+b.id], p=FIL.prof, z=r&&r.z&&r.z[p];
+    if(z==null||!r.box)return b;
+    b.st=r.steps[p]; b.w=r.box[0]; b.h=r.box[1];
+    b.lh=b.lines.map(function(l){return 1.2*FIL_TYPE[l.cls][0];});
+    if(r.ring){b.ax=r.ring[0];b.ay=r.ring[1];b.ring=r.ring[2];}
+    b.lines.forEach(function(l){l.z=cls==='principal_peak'&&l.cls==='spot_height'?Math.max(l.z,z):z;});
+    if(b.mark==='dot'&&b.lines[0].rank===3)b.mz=z;   // a ridge's dot arrives with its name; a knoll's is the six's
+    return b;
+  }
+  function filStepAt(st,z){
+    var k=Math.floor(z*20+1e-6), a=st[0][1];
+    for(var i=1;i<st.length&&st[i][0]<=k;i++)a=st[i][1];
+    return a;
+  }
+  var FIL_MARK={tri:[-4.5,-6],dot:[-1.5,-1.5]};
+  function filAlign(a){a=String(a).split('+')[0];return /W$/.test(a)?'right':/^(N|S|C|CN|CS)$/.test(a)?'center':'left';}   // the element's top-left from the point: triangle 9 px (point at 2/3), dot 3 px
+  function filNameEl(it){
+    var b=it.b, el=L.DomUtil.create('div','fil-lb'+(map._zoomAnimated?' leaflet-zoom-animated':'')),
+        a=FIL_ANCH[b.a]||b.a;
+    el.style.width=(b.w-2)+'px'; el.style.textAlign=filAlign(a); it.al=a;
+    it.ix.forEach(function(i){var l=b.lines[i], T=FIL_TYPE[l.cls], d=L.DomUtil.create('div','',el);
+      d.textContent=l.t; d.style.font=(T[1]?'italic ':'')+T[2]+' '+T[0]+'px/1.2 '+FIL_FONT;
+      if(T[3])d.style.letterSpacing=T[3]+'em';
+      if(l.cls==='spot_height')d.style.fontVariantNumeric='lining-nums';});
+    return el;
+  }
+  // One threshold group's names or marks as page elements pinned to their points, so type and marks keep their CSS px
+  // size at every zoom. Only items whose point lies in the view and a quarter screen round it, at or above their own z,
+  // are in the page (S-s09-04). Positions follow the live zoom as Leaflet's markers do: written, never read back.
+  var FilInk=L.Layer.extend({
+    initialize:function(its,mark){this.its=its;this.mark=mark;this.box=[];},
+    onAdd:function(m){this.filSettle(FIL.z==null?m.getZoom():FIL.z);},
+    onRemove:function(){this.its.forEach(function(it){if(it.el&&it.el.parentNode)L.DomUtil.remove(it.el);it.on=false;});
+      this.box=[];filKnockSoon();},
+    getEvents:function(){var e={zoom:this.filMove,viewreset:this.filMove};if(this._zoomAnimated)e.zoomanim=this.filAnim;return e;},
+    filAt:function(it,z){
+      // the shield's 12 x 14 box, its centre west of the point by the print ring's radius at this scale + 8 CSS px
+      if(it.b.mark==='shield')return [-(FIL_RING*Math.pow(2,z-NZ)+8)-6,-7];
+      if(this.mark)return FIL_MARK[it.b.mark];
+      var o=filAnchorOff(it.b,z);return [o[0]+1,o[1]+1+it.dy];
+    },
+    // a later line of a block snaps after its block's top is rounded, so two lines of one block never meet
+    filPut:function(it,p,z){var o=this.filAt(it,z), dy=this.mark?0:it.dy;
+      L.DomUtil.setPosition(it.el,L.point(Math.round(p.x+o[0]),Math.round(p.y+o[1]-dy)+Math.ceil(dy)));},
+    filMove:function(){var m=this._map,z=m.getZoom(),me=this;
+      this.its.forEach(function(it){if(it.on)me.filPut(it,m.latLngToLayerPoint(it.ll),z);});},
+    filAnim:function(e){var m=this._map,me=this;
+      this.its.forEach(function(it){if(it.on)me.filPut(it,m._latLngToNewLayerPoint(it.ll,e.zoom,e.center),e.zoom);});},
+    filFonts:function(){this.its.forEach(function(it){if(!it.b.st)it.b.w=null;});if(this._map)this.filSettle(FIL.z);},
+    filSettle:function(z){
+      if(!this._map)return;
+      var m=this._map, pane=this.getPane(), mg=filMargin(filInView()), s=Math.pow(2,z-NZ), me=this, B=[];
+      this.its.forEach(function(it){
+        var b=it.b, sh=b.mark==='shield', want=z>=it.z-1e-9&&filIn(b.x,b.y,mg)&&!(sh&&filSheetAt(b.x,b.y,z)==='city');
+        if(want&&!me.mark)filBlockSize(b);
+        if(want&&b.st&&!me.mark){b.a=filStepAt(b.st,z);if(it.el&&it.al!==b.a){it.al=b.a;it.el.style.textAlign=filAlign(b.a);}}
+        if(want&&!it.el){it.el=me.mark?L.DomUtil.create('div','fil-mk '+b.mark+(m._zoomAnimated?' leaflet-zoom-animated':'')):filNameEl(it);
+          if(sh)it.el.innerHTML=FIL_SHIELD;}
+        if(want&&it.el.parentNode!==pane)pane.appendChild(it.el);
+        else if(!want&&it.el&&it.el.parentNode)L.DomUtil.remove(it.el);
+        it.on=want;
+        if(!want)return;
+        // over a drawn city chart the ink keeps its day value, at night too (S-s05-04)
+        var day=filDayAt(b.x,b.y,z);
+        if(day!==!!it.day){it.day=day;
+          if(sh)['road_casing','mark_ink'].forEach(function(t){it.el.style.setProperty('--fg-'+t,day?filDayTok(t):'');});
+          else if(me.mark)it.el.style.background=day?filDayTok('mark_ink'):''; else it.el.style.color=day?filDayTok('label_ink'):'';}
+        if(!me.mark){var o=me.filAt(it,z);   // the name box: these lines and the block's 1 px pad
+          var bx=b.ax!=null?b.ax:b.x, by=b.ay!=null?b.ay:b.y;
+          B.push([bx+(o[0]-1)/s,by+(o[1]-1)/s,bx+(o[0]-1+b.w)/s,by+(o[1]-1+it.lh)/s]);}
+        me.filPut(it,m.latLngToLayerPoint(it.ll),z);
+      });
+      this.box=B;
+      if(!this.mark)filKnockSoon();
+    }
+  });
+  // The blocks of the window: principal peaks, landforms (a height only with its minted name), towns from the anchors,
+  // reserve and steading names (never inside a painted footprint, as their dots and washes)
+  function filBlocks(H,N,J){
+    var out=[], nm={}, cs=filCities(), Z=FIL_RANK_Z,
+        off=function(r){return !cs.some(function(c){return filIn(r.x,r.y,c.box);});};
+    ((N&&N.names)||[]).forEach(function(r){if(r.class==='landform_name')nm[r.x+','+r.y]=r;});
+    ((H&&H.tops)||[]).forEach(function(t){
+      if(!filIn(t.x,t.y,FIL_WIN)||!t.label)return;
+      if(t.rank==='principal'){
+        if(t.range)out.push(filBaked({id:t.range,x:t.x,y:t.y,mark:'tri',mz:0,mr:4.5,a:0,land:true,
+          lines:[{cls:'principal_peak',t:t.range,rank:1,z:0},{cls:'spot_height',t:t.label,rank:3,z:Z[3]}]},'principal_peak',J));
+        return;
+      }
+      var r=nm[t.x+','+t.y], k=t.rank==='knoll'?5:3;
+      if(!r||!r.name)return;
+      out.push(filBaked({id:r.key,x:t.x,y:t.y,mark:'dot',mz:Z[k],mr:1.5,a:0,
+        lines:[{cls:'landform_name',t:r.name,rank:k,z:Z[k]},{cls:'spot_height',t:t.label,rank:k,z:Z[k]}]},'landform_name',J));
+    });
+    FIL.towns=[];
+    for(var k in CITY_ANCHORS){
+      var a=placedAnchor(k);
+      if(!a||!filIn(a.atlasX,a.atlasY,FIL_WIN))continue;
+      // print-lettered (R5: the print letters every ring town) unless the label bake records print_lettered false,
+      // which its reader enters in FIL.unlettered by anchor key
+      var pl=!(FIL.unlettered&&FIL.unlettered[k]);
+      out.push(filBaked({id:k,x:a.atlasX,y:a.atlasY,mark:null,ring:FIL_RING,a:0,
+        lines:[{cls:'town_name',t:k,rank:3,z:pl?FIL_PRINTED_Z:Z[3]}]},'town_name',J));
+      var mk=filTownMarker(k,a);
+      if(mk)FIL.towns.push({m:mk,f:null});
+    }
+    ((N&&N.names)||[]).forEach(function(r){
+      if(!r.name||!isFinite(r.x)||!isFinite(r.y)||!filIn(r.x,r.y,FIL_WIN)||!off(r))return;
+      if(r.class==='reserve_wash')out.push(filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:0,a:'C',lines:[{cls:'reserve_wash',t:r.name,rank:4,z:Z[4]}]},'reserve_wash',J));
+      else if(r.class==='homestead')out.push(filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:2,a:0,lines:[{cls:'homestead',t:r.name,rank:5,z:Z[5]}]},'homestead',J));
+    });
+    return out;
+  }
+  // the shipped marker of a town the filigree letters: its own name, else the settlement pin on its footprint
+  function filTownMarker(k,a){
+    var m=MREF[fold(k)], best=null, bd=footR(a.kind);
+    if(m&&m._mk&&m.type==='Settlements')return m;
+    MARKERS.forEach(function(q){if(q.type!=='Settlements'||!q._mk)return;
+      var d=Math.hypot(q.x-a.atlasX,q.y-a.atlasY); if(d<=bd){bd=d;best=q;}});
+    return best;
+  }
+  // its label is hidden while the switch is on, at every zoom; glyph, tap and card are untouched (S-s02-16)
+  function filShipped(on){
+    (FIL.towns||[]).forEach(function(t){
+      var mk=t.m._mk, lb=function(){var e=mk.getElement();return e&&e.querySelector('.lbl');};
+      if(on&&!t.f){t.f=function(){var l=lb();if(l)l.style.display='none';};mk.on('add',t.f);t.f();}
+      else if(!on&&t.f){mk.off('add',t.f);t.f=null;var l=lb();if(l)l.style.display='';}
+    });
+  }
+  FIL.subs.push(filShipped);
+  // one unit per (block, lines of one threshold) and per mark, gathered by pane, class and z into threshold groups
+  function filNamesMake(H,N,J){
+    var U={}, n=0;
+    function put(pane,cls,z,it){var k=pane+'|'+z+'|'+cls;(U[k]=U[k]||{pane:pane,cls:cls,z:z,its:[]}).its.push(it);}
+    FIL.prof=filProfile();
+    filBlocks(H,N,J).forEach(function(b){
+      var ll=px(b.ax!=null?b.ax:b.x,b.ay!=null?b.ay:b.y);
+      if(b.mark)put('pFilMark',b.lines[0].cls,b.mz,{b:b,ll:px(b.x,b.y),z:b.mz});
+      var byZ={};
+      b.lines.forEach(function(l,i){(byZ[l.z]=byZ[l.z]||[]).push(i);});
+      Object.keys(byZ).map(Number).sort(function(p,q){return p-q;}).forEach(function(z){
+        var ix=byZ[z], dy=0, lh=2;
+        for(var j=0;j<b.lines.length;j++){var h=1.2*FIL_TYPE[b.lines[j].cls][0];if(j<ix[0])dy+=h;else if(ix.indexOf(j)>=0)lh+=h;}
+        put('pFilName',b.lines[ix[0]].cls,z,{b:b,ll:ll,z:z,ix:ix,dy:dy,lh:lh});
+      });
+    });
+    Object.keys(U).sort().forEach(function(k){
+      var u=U[k], g=FIL.lng[k]||(FIL.lng[k]=filGroup({cls:u.cls,pane:u.pane,z:u.z,name:u.pane==='pFilName'})),
+          ly=new FilInk(u.its,u.pane==='pFilMark');
+      g.add(ly); n+=u.its.length;
+      if(ly.mark)return;
+      FIL.nameBox.push(function(){return ly.box;});
+      u.its.forEach(function(it){var b=it.b, vis=function(){return !!it.on;};
+        it.ix.forEach(function(i,j){var l=b.lines[i], txt=function(){return it.el&&it.el.children[j];};
+          g.feat({cls:l.cls,x:b.x,y:b.y,text:l.t,rank:l.rank,key:b.id,vis:vis,txt:txt});
+          // a principal peak is also its hex's landform, lettered once by its canon name (the hill six, F01)
+          if(b.land&&l.cls==='spot_height')g.feat({cls:'landform_name',x:b.x,y:b.y,rank:3,key:b.id,vis:vis});
+        });
+      });
+    });
+    filShipped(FIL.on);
+    if(FIL.riv)FIL.riv.then(filKnockSoon);
+    if(FIL.on&&!map._animatingZoom)filSettle();
+    return n;
+  }
+  filGroup({cls:'principal_peak',pane:'pFilMark',z:0,build:function(g){
+    FIL.lng['pFilMark|0|principal_peak']=g;
+    Promise.all([filHeightsData(),filNamesData(),filLabelsData()]).then(function(r){filNamesMake(r[0],r[1],r[2]);});
+  }});
+  // ---- the one town shield (U15, 2026-12-31): Aldorūs alone (R19, S-s02-17), a rank 1 mark of its own from the whole
+  // chart down, never a caravan halt's (S-s04-34). No lettering: its hook entry has empty text. It is a present mark,
+  // so the label pass counts it as an obstacle; the knockout never touches it.
+  var FIL_SHIELD='<svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0 H12 V7.7 Q12 11.2 6 14 Q0 11.2 0 7.7 Z"/></svg>';
+  filGroup({cls:'town_shield',pane:'pFilMark',build:function(g){
+    var a=placedAnchor('Aldorūs');
+    if(!a)return;
+    var it={b:{x:a.atlasX,y:a.atlasY,mark:'shield'},ll:px(a.atlasX,a.atlasY),z:g.z};
+    g.add(new FilInk([it],true));
+    g.feat({cls:'town_shield',x:a.atlasX,y:a.atlasY,text:'',rank:FIL_RANK.town_shield,key:'Aldorūs',vis:function(){return !!it.on;}});
+  }});
+  // the key's one line about heights (R20, S-s06-14)
+  FIL.kids.push(function(box){
+    var k=L.DomUtil.create('div','fil-key',box);
+    k.innerHTML='<b>328</b> height above the sea <i>(derived)</i>';
+  });
+  // the live faces land after a first measure: measure again and put every name where its box now says
+  function filFontsDone(){FIL_MW={};FILG.forEach(function(g){if(g.at)g.layers.forEach(function(l){if(l.filFonts)l.filFonts();});});}
+  FIL.subs.push(function(on){var f=document.fonts;if(!f||!f.addEventListener)return;
+    if(on)f.addEventListener('loadingdone',filFontsDone);else f.removeEventListener('loadingdone',filFontsDone);});
+  // Selective masking (S-s02-14, S-s05-12): under each name box + 2 CSS px the overlay rivers, forks, blazed paths and fog
+  // are erased and relief, cover, reserve wash and city tone lowered to 40 percent with a 2 px soft edge; the rust road,
+  // marks, the shield, tidings, built grain and the print are never touched. Each layer takes it on its own drawing:
+  // a canvas wash through a CSS mask in its own atlas box, an SVG renderer through an SVG mask in layer px. The contour
+  // hair erases itself from the same boxes (filHair).
+  var FIL_KO={river_line:0,river_fork:0,blazed_path:0,fog_wash:0,relief_shade:0.4,cover_wash:0.4,reserve_wash:0.4,city_tone:0.4};
+  function filKnockSoon(){if(FIL.kq)return;FIL.kq=1;Promise.resolve().then(function(){FIL.kq=0;if(FIL.on)filKnockAll();});}
+  function filR(v){return Math.round(v*100)/100;}
+  function filKoUrl(bx,B,keep,blur){
+    var r='', w=bx[2]-bx[0], h=bx[3]-bx[1], whole='x="'+filR(bx[0])+'" y="'+filR(bx[1])+'" width="'+filR(w)+'" height="'+filR(h)+'"';
+    B.forEach(function(q){if(q[2]<=bx[0]||q[0]>=bx[2]||q[3]<=bx[1]||q[1]>=bx[3])return;
+      r+='<rect x="'+filR(q[0])+'" y="'+filR(q[1])+'" width="'+filR(q[2]-q[0])+'" height="'+filR(q[3]-q[1])+'"/>';});
+    if(!r)return '';
+    var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[filR(bx[0]),filR(bx[1]),filR(w),filR(h)].join(' ')+
+      '" preserveAspectRatio="none"><defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="'+
+      filR(blur)+'"/></filter><mask id="m" maskUnits="userSpaceOnUse" '+whole+'><rect '+whole+' fill="#fff"/><g filter="url(#b)">'+r+
+      '</g></mask></defs>'+(keep?'<rect '+whole+' fill="#fff" fill-opacity="'+keep+'"/>':'')+'<rect '+whole+' fill="#fff" mask="url(#m)"/></svg>';
+    return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")';
+  }
+  function filKnockImg(l,B,keep,blur){
+    var im=l._image, b=l.getBounds(), a=map.project(b.getNorthWest(),NZ), c=map.project(b.getSouthEast(),NZ),
+        u=filKoUrl([a.x,a.y,c.x,c.y],B,keep,blur), st=im.style;
+    if(im.filKo===u)return;
+    im.filKo=u;
+    st.webkitMaskImage=st.maskImage=u;
+    st.webkitMaskSize=st.maskSize=u?'100% 100%':'';
+    st.webkitMaskRepeat=st.maskRepeat=u?'no-repeat':'';
+  }
+  function filKnockSvg(r,B,keep){
+    var svg=r._container, NS='http://www.w3.org/2000/svg', m=r.filKm, h='';
+    if(!svg||svg.namespaceURI!==NS||!r._rootGroup)return;
+    B.forEach(function(q){var a=map.latLngToLayerPoint(px(q[0],q[1])), c=map.latLngToLayerPoint(px(q[2],q[3]));
+      h+='<rect x="'+filR(a.x)+'" y="'+filR(a.y)+'" width="'+filR(c.x-a.x)+'" height="'+filR(c.y-a.y)+'"/>';});
+    if(!m){if(!h)return;
+      var d=document.createElementNS(NS,'defs');m=r.filKm=document.createElementNS(NS,'mask');
+      m.id='filKo'+(FIL.kn=(FIL.kn||0)+1);
+      [['maskUnits','userSpaceOnUse'],['x',-1e7],['y',-1e7],['width',2e7],['height',2e7]].forEach(function(p){m.setAttribute(p[0],p[1]);});
+      d.appendChild(m); svg.insertBefore(d,svg.firstChild);}
+    if(m.filH===h)return;
+    m.filH=h;
+    m.innerHTML='<rect x="-1e7" y="-1e7" width="2e7" height="2e7" fill="#fff"/><g fill="#000" fill-opacity="'+(1-keep)+'">'+h+'</g>';
+    if(h)r._rootGroup.setAttribute('mask','url(#'+m.id+')');else r._rootGroup.removeAttribute('mask');
+  }
+  FIL.knockers.push(function(){
+    if(!FIL.on)return;
+    var s=Math.pow(2,(FIL.z==null?map.getZoom():FIL.z)-NZ), p=2/s,
+        B=filNameBoxes().map(function(b){return [b[0]-p,b[1]-p,b[2]+p,b[3]+p];});
+    FILG.forEach(function(g){
+      if(!g.at||!(g.cls in FIL_KO))return;
+      var keep=FIL_KO[g.cls], r=map._paneRenderers&&map._paneRenderers[g.key];
+      g.layers.forEach(function(l){if(l._image&&l.getBounds&&/^canvas$/i.test(l._image.tagName))filKnockImg(l,B,keep,1/s);});
+      if(r)filKnockSvg(r,B,keep);
+    });
+  });
   /* /FILIGREE */
 
   function openPlace(m){
@@ -5281,7 +5721,7 @@ function swOn(){
     PARTY=res[5]||[]; FACTIONS=res[6]||[];
     DETAIL=res[7]||{}; POIS=res[8]||{}; LOCART=res[9]||{};
 
-    (res[15]||[]).forEach(function(g){GAZ[fold(g.name)]=g;});   // gazetteer: etym + wiki enrichment
+    (res[15]||[]).forEach(function(g){if(g.prov!=='invented')GAZ[fold(g.name)]=g;});   // gazetteer: etym + wiki enrichment; minted names only on the table map (S-s07-11)
     wiki.forEach(function(p){WIKI[p.title]=p;WIKIFOLD[fold(p.title)]=p;});
     reviews.forEach(function(r){(REVIEWS[r.place]=REVIEWS[r.place]||[]).push(r);});
     PARTY.forEach(function(p){PMREF[fold(p.name)]=p;});

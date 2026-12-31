@@ -1,0 +1,62 @@
+{
+  "id": "U14",
+  "title": "Names and heights: ranked landform blocks (triangle or dot, italic name, bare numeral), town names for the sheet-one towns from z 5 only (every one is print-lettered; a town the print leaves unlettered from 4.2; owner-answers region_town_names, /label_ranks/print_lettered_town), one ink and face, knockout masking; names arrive at their class threshold until the label bake (U16) supplies per-name z",
+  "slice": "B",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 7,
+  "depends_on": [
+    "U13",
+    "U10"
+  ],
+  "requires": [
+    "census"
+  ],
+  "covers": [
+    "S-s01-13",
+    "S-s01-17",
+    "S-s01-19",
+    "S-s02-01",
+    "S-s02-02",
+    "S-s02-03",
+    "S-s02-04",
+    "S-s02-05",
+    "S-s02-14",
+    "S-s02-16",
+    "S-s05-11",
+    "S-s05-12",
+    "S-s06-12",
+    "S-s06-13",
+    "S-s06-14",
+    "S-s07-11",
+    "S-s09-03",
+    "S-s09-07"
+  ],
+  "model": "opus",
+  "effort": "xhigh",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts,labels --out /tmp/filigree-acc/U14 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U14/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;const L=m.views.V2.dense.labels;console.log(JSON.stringify([m.infra_error,n(\"V1\",\"principal_peak\")>0,n(\"V1\",\"spot_height\"),n(\"V1\",\"landform_name\"),n(\"V2\",\"spot_height\")>0,n(\"V2\",\"landform_name\")>0,n(\"V2\",\"town_name\")>0,n(\"V4\",\"town_name\")>0,f(\"F01\",\"spot_height\")>0,f(\"F01\",\"landform_name\")>0,f(\"F02\",\"landform_name\")>0,L.filter(x=>x.class!==\"town_shield\").every(x=>typeof x.text===\"string\"&&x.text.length>0),m.console_errors.length]))'",
+      "expect": "[null,true,0,0,true,true,true,true,true,true,true,true,0]",
+      "ok": true,
+      "out": "[null,true,0,0,true,true,true,true,true,true,true,true,0]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "66c8ed23bf80e48acd7f9a4605d3781f5c79faf7878b5bf4705f00aa69c3897c"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}
