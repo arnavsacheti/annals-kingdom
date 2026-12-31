@@ -1467,7 +1467,7 @@ Agents never run git.
     probes centred on real instances, all drawn (`central_rescore` in the gate). The epeshu simDays(400)
     fingerprint is unchanged by slice D (f863e227). Errata owed to the next spec cut: S-s12-03's cap, U30's V3
     halt element, and the must-class reading of S-s02-23 (G3.D10/G4.10).
-- [ ] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
+- [x] **Roads · week card round trip with the road row (central check)** — central: the S-s08-06 re-check that owner answer
   `roads_card` asks for. The "week" question card runs `THEMES.roads`, which now also turns ' ⋯ Roads of the chart'
   on and makes the layer's one lazy fetch, while Filigree's wrapping restores only the six filigree rows. Runs when
   Filigree 3's slice D has passed, before "Mobile · Filigree 4 phone gate and bytes (script)":
@@ -1479,6 +1479,9 @@ Agents never run git.
   `theme('whole')`; the road row is on during the question and off after "whole", sea lanes and named ways on
   during the question; at most 1 cumulative `traced-roads.json` request; 0 page errors on the five profiles.
   **Prerequisites** Filigree 3's slice D gate passed.
+  - Result (2026-12-31): pass on all five profiles (`docs/roads/week-roundtrip.json`): no filigree row changed, the road
+    row on during the question and off after, sea lanes and named ways on during it, 1 `traced-roads.json` request,
+    0 page errors. The tool now finds the week card by its title: U31's question cards carry no `data-theme`.
 
 - [ ] **Mobile · Filigree 4 phone gate and bytes (script)** — filigree-4-review.js job body: G4.10 also
   takes the must-class reading Filigree 3's final gate used (`docs/filigree/README.md`, slice D note): a must class
@@ -1544,7 +1547,7 @@ Agents never run git.
     `anchor-drift --staged` exits 0, and the mobile keys it moves are declared before the build.
   - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`, and anchor-drift --hold holds the anchor
     track while it is started and unchecked). Plan it as one anchor unit with an accept file, written centrally.
-- [ ] **Atlas · Tile seams at fractional zoom (central, after the table map)** — found 2026-12-31. On the
+- [x] **Atlas · Tile seams at fractional zoom (central, after the table map)** — found 2026-12-31. On the
   default overview (desktop 1280x800 at dpr 1, zoom 2.4, tile container scaled 1.3195), a 1-px light line runs
   where tile columns 2/2/* and 2/3/* meet. Screen column x=1013 averages 224 luminance against 162 on either side
   (y 400-720). The tiles' own edge columns are not bright (about 179), so this is Leaflet's sub-pixel gap at
@@ -1555,6 +1558,17 @@ Agents never run git.
     screen column or row at a tile boundary differs from both neighbours by more than 12 luminance. Zero console
     errors. The mobile keys it moves are declared and re-pinned by the mobile track's own rule.
   - Prerequisites: Filigree 3 checked (it holds `maps-site/index.html`); no mobile or anchor build live.
+  - **Done 2026-12-31.** `makeBase`'s tiles are drawn 1 CSS px larger with `mix-blend-mode: normal`. Leaflet 1.9's
+    `plus-lighter` tile blend is what drew the line bright: an overlap under it doubles, so normal blending is part of
+    the fix. URLs, bounds, the grid and the chart-mode layer are unchanged. `tools/atlas-seams.js` (new) measures the
+    done-when. Before: every profile and view fails (worst 28–67). After: 0 seams, worst 3.9 desktop, 8 desktop2x,
+    3.4 phone, 0 console errors (`docs/mobile/captures/TS-seams-before.json`, `TS-seams.json`). Two cheaper variants
+    were tried and rejected. Normal blending at native size left 12.5–13.1 at dpr 3. A centred one-device-pixel
+    overlap exposed the tiler's lighter edge columns (11.9 at dpr 2). Mobile accept `docs/mobile/accept/TS.json`
+    passes against TS-before: only the page-code bytes move (+248 B). UG8 is waived with its reason: the whole
+    chart resamples by 1/256 on desktop, and masks cap at 35%. It also needed `docs/mobile/repins.json`: Filigree
+    3's deliberate `genCityCanvas`, region-marker and `#view`-guard changes failed UG3/UG4 identically on the
+    before-capture, so they are now re-pinned there by reason (tool self-test 181/181).
 - [ ] **Anchor 6 · The trio on their rings, and the one cityCanvasSha re-cut (after the table map)**
   — after the table map (owner answer 5): Tamaron, Sokundo and Kanae onto their printed rings at the
   measured convention, with deferred twins, gazetteer and manifest; in the same one re-cut, the traced roads

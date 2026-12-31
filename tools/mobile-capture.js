@@ -1488,7 +1488,9 @@ function gateResults(accept, cap, refOf, notes) {
           }
         }
         const F0 = ((refOf('B0') || {}).repo || R0).atlas_fn_sha || {}   // the city-plan functions are pinned to B0, the track's start, not to a moving reference: a unit restoring one must not fail against a reference that already held the change
-        for (const n of Object.keys(F0)) if (!rep.atlas_fn_sha || rep.atlas_fn_sha[n] !== F0[n]) add('UG3.atlas_fn_sha.' + n, 'equal to B0', 'changed')
+        const RP = repins().atlas_fn_sha || {}   // a re-pin replaces its B0 value only when it names that value
+        for (const n of Object.keys(F0)) { const r = RP[n], want = r && r.from === F0[n] ? r.to : F0[n]
+          if (!rep.atlas_fn_sha || rep.atlas_fn_sha[n] !== want) add('UG3.atlas_fn_sha.' + n, want === F0[n] ? 'equal to B0' : 'equal to the re-pin in docs/mobile/repins.json', 'changed') }
       }
       // equal across profiles within a pixel-ratio class: at devicePixelRatio 1 the canvas text is hinted differently, so the 1x desktop is its own class (B0 finding, docs/mobile/README.md Instrument)
       for (const grp of [true, false]) {
@@ -1498,9 +1500,11 @@ function gateResults(accept, cap, refOf, notes) {
       if (B) for (const p of profs('atlas')) { const b = getPath(B, 'atlas.' + p + '.cityCanvasSha'); if (b && b !== cap.atlas[p].cityCanvasSha) add('UG3.atlas.' + p + '.cityCanvasSha', b, cap.atlas[p].cityCanvasSha) }
     }
     if (g === 'UG4') {
-      if ((rep.anchors_missing || []).length) add('UG4.anchors_missing', [], rep.anchors_missing.slice(0, 5))
+      const RP = repins(), lifted = RP.anchors_lifted || {}, miss = (rep.anchors_missing || []).filter(x => !lifted[x])
+      if (miss.length) add('UG4.anchors_missing', [], miss.slice(0, 5))
       if (!rep.scripts_read) add('UG4.scripts_read', '> 0', 0)
-      if (rep.markers && (rep.markers.FILIGREE || rep.markers.STREET)) add('UG4.markers', {FILIGREE: 0, STREET: 0}, rep.markers)
+      const wantM = {FILIGREE: ((RP.markers || {}).FILIGREE || {}).count || 0, STREET: ((RP.markers || {}).STREET || {}).count || 0}
+      if (rep.markers && (rep.markers.FILIGREE !== wantM.FILIGREE || rep.markers.STREET !== wantM.STREET)) add('UG4.markers', wantM, rep.markers)
       if (B && B.repo && rep.tithe_lines !== B.repo.tithe_lines) add('UG4.tithe_lines', B.repo.tithe_lines, rep.tithe_lines)
       if (rep.street_drift_exit !== 0) add('UG4.street_drift_exit', 0, rep.street_drift_exit)
     }
@@ -1562,6 +1566,9 @@ function gateResults(accept, cap, refOf, notes) {
   }
   return fails
 }
+// docs/mobile/repins.json: the B0 pins a later track changed on purpose, each naming the value it replaces (UG3, UG4)
+let REPINS = null
+function repins() { if (REPINS === null) REPINS = ex('docs/mobile/repins.json') ? JSON.parse(rd('docs/mobile/repins.json')) : {}; return REPINS }
 function acceptScore(accept, cap, refOf, opts) {
   const errs = lintAccept(accept)
   if (errs.length) return {unit: accept.unit, pass: false, failing: errs.map(e => ({key: 'lint', op: 'lint', expected: 'valid accept file', got: e}))}
@@ -1846,6 +1853,18 @@ async function selfTest() {
       const fr = (f, n) => ({...mkRepo(b0t), atlas_fn_sha: {sampleCityMask: f}}), B0f = {repo: fr('b0'), sim: B.sim}, Rf = {repo: fr('d5'), sim: B.sim}
       const fn = (f) => gateResults({gates: ['UG3'], profiles: ['desktop'], baseline: 'R'}, {repo: fr(f), sim: B.sim}, n => n === 'B0' ? B0f : Rf, {}).filter(x => /atlas_fn_sha/.test(x.key))
       ok('UG3: the city-plan pin compares with B0, not the baseline', fn('b0').length === 0 && fn('d5').length === 1, JSON.stringify([fn('b0'), fn('d5')]))
+      const keep = REPINS
+      REPINS = {atlas_fn_sha: {sampleCityMask: {from: 'b0', to: 'f3'}}}
+      ok('UG3: a re-pin naming the B0 value accepts its new value, and no longer B0', fn('f3').length === 0 && fn('b0').length === 1 && fn('d5').length === 1, JSON.stringify([fn('f3'), fn('b0')]))
+      REPINS = {atlas_fn_sha: {sampleCityMask: {from: 'zz', to: 'f3'}}}
+      ok('UG3: a re-pin naming another value changes nothing', fn('f3').length === 1 && fn('b0').length === 0)
+      const g4 = (r) => gateResults({gates: ['UG4'], profiles: ['desktop']}, {repo: {...r, scripts_read: 8, street_drift_exit: 0}, atlas: {desktop: {}}, sim: {desktop: {}}}, () => null, {}).map(x => x.key).filter(k => /^UG4\./.test(k))
+      REPINS = {markers: {FILIGREE: {count: 1}}, anchors_lifted: {'a.html :: x': {}}}
+      ok('UG4: the re-pinned marker count is required exactly', g4({markers: {FILIGREE: 1, STREET: 0}}).length === 0 && g4({markers: {FILIGREE: 0, STREET: 0}}).includes('UG4.markers') && g4({markers: {FILIGREE: 2, STREET: 0}}).includes('UG4.markers') && g4({markers: {FILIGREE: 1, STREET: 1}}).includes('UG4.markers'))
+      ok('UG4: only a listed anchor is lifted', g4({markers: {FILIGREE: 1, STREET: 0}, anchors_missing: ['a.html :: x']}).length === 0 && g4({markers: {FILIGREE: 1, STREET: 0}, anchors_missing: ['a.html :: x', 'b.html :: y']}).includes('UG4.anchors_missing'))
+      REPINS = {}
+      ok('UG4: with no re-pin a marker still fails', g4({markers: {FILIGREE: 1, STREET: 0}}).includes('UG4.markers') && g4({markers: {FILIGREE: 0, STREET: 0}}).length === 0)
+      REPINS = keep
     }
     const cap2 = {repo: mkRepo(cpt + 'const another = Math.random()\n'), sim: {desktop: {seeds}}}
     ok('UG3: an extra undeclared occurrence still fails beside declared lines', run(['function ladderTick(){ return performance.now() }', 'const seedJitter = Math.random()*Date.now()'], cap2).length > 0)
