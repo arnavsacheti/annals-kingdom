@@ -1,0 +1,78 @@
+{
+  "id": "U31",
+  "title": "Two one-question plates: \"Where can we go this week?\" and \"What is around us?\" in the Contents grid with the toggle on only",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 10,
+  "depends_on": [
+    "U30"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s08-01",
+    "S-s08-02",
+    "S-s08-03",
+    "S-s08-04",
+    "S-s08-05",
+    "S-s08-06",
+    "S-s08-07",
+    "S-s08-08",
+    "S-s08-09"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "grep",
+      "cmd": "grep -c 'Where can we go this week?' maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "2"
+    },
+    {
+      "kind": "grep",
+      "cmd": "grep -c 'What is around us?' maps-site/index.html",
+      "expect": "/^[1-9][0-9]*$/",
+      "ok": true,
+      "out": "2"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V7 --modes dense --metrics counts,labels --out /tmp/filigree-acc/U31 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U31/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V7\",\"caravan_halt\")>0,n(\"V7\",\"road_rust\")>0,n(\"V7\",\"river_line\")>0,n(\"V7\",\"town_shield\"),n(\"V7\",\"blazed_path\"),n(\"V7\",\"structure\"),m.console_errors.length]))'",
+      "expect": "[null,true,true,true,1,0,0,0]",
+      "ok": true,
+      "out": "[null,true,true,true,1,0,0,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V1,V2,V3,V4,V5,V6,V7 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics labels,phone --out /tmp/filigree-acc/U31-ph >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U31-ph/metrics.json\");const p=m.phone;console.log(JSON.stringify([m.infra_error,p.overlaps,p.hscroll,p.min_name_px===null||p.min_name_px>=12,p.min_italic_px===null||p.min_italic_px>=12,p.wrong_taps]))'",
+      "expect": "[null,0,false,true,true,0]",
+      "ok": true,
+      "out": "[null,0,false,true,true,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2 --modes dense,sparse --metrics counts --out /tmp/filigree-acc/U31-off >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U31-off/metrics.json\");const pre=require(\"./docs/filigree/sheet-spec.json\").hook.pre_filigree_panes;const p=m.panes_when_off||[];console.log(JSON.stringify([m.infra_error,p.length===pre.length&&pre.every(x=>p.includes(x)),Object.values(m.filigree_counts_when_off||{}).every(x=>x===0),m.console_errors.length]))'",
+      "expect": "[null,true,true,0]",
+      "ok": true,
+      "out": "[null,true,true,0]"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "99b9a98d5a0715240b2577b3d0b2cac1d31e932a612594b49c40788fba9b512f"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

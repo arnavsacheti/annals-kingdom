@@ -17,36 +17,31 @@
       "total": 8
     },
     "D": {
-      "done": 6,
-      "total": 9
+      "done": 12,
+      "total": 12
     }
   },
   "built": [
-    "U24",
-    "U25",
-    "U26",
-    "U27",
-    "U28",
-    "U29"
+    "U31",
+    "U32",
+    "fix-D11",
+    "fix-D13",
+    "fix-D12"
   ],
-  "failed": [
-    "U30"
-  ],
-  "deferred": [
-    {
-      "id": "U31",
-      "why": "a dependency failed this run"
-    }
-  ],
+  "failed": [],
+  "deferred": [],
   "stuck": [],
   "infra": [],
-  "new_fix_units": [],
-  "rounds": 0,
-  "gate_ran": false,
-  "smoke": {
-    "console_errors": 0,
-    "block_random_hits": 0,
-    "infra_error": ""
-  },
-  "gaps": []
+  "new_fix_units": [
+    "fix-D11",
+    "fix-D12",
+    "fix-D13"
+  ],
+  "rounds": 2,
+  "gate_ran": true,
+  "smoke": null,
+  "gaps": [
+    "G3.D10 still fails after its fix unit; no new fix unit (dedup D|G3.D10)",
+    "G3.D10 failed"
+  ]
 }

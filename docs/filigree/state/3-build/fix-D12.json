@@ -1,0 +1,55 @@
+{
+  "id": "fix-D12",
+  "title": "Contour hills counted at the city sheet's settle: in filHills (FILIGREE block of maps-site/index.html) the draw that sets drawn, which the hill features' vis reads, runs in fix-D11's presence lane whenever the hills group arrives or the settled view leaves what was drawn, so Epēshu's hill hex (1216,1408), whose anchor 1232.24,1424.07 lies in V6, counts one contour_hair within 250 ms of the settle that brings it. Today on a fresh load at V6 (1236.1,1415, z 8.69) filigree-contours.json is in by about 0.38 s but the hill draw waits behind the idle wash paint and the count turns 1 only at about 2.2 s, so the gate capture, which reads at a 400 ms quiet settle, reads contour_hair 0 on the city sheet, whose must list holds it (S-s03-06, S-s06-19). The window hair's first draw after its index (filHair) goes the same way; later redraws for a name-box knock or a theme change stay on the idle pump. Nothing else changes: the hills keep their clip, multiply blend, kinds and 3 CSS px thinning.",
+  "slice": "D",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 8,
+  "depends_on": [
+    "U07",
+    "U20",
+    "fix-D11"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s03-06",
+    "S-s06-19",
+    "S-s02-21",
+    "S-s09-06"
+  ],
+  "model": "sonnet",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --metrics counts --port 8632 --out /tmp/filigree-acc/fix-D12 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/fix-D12/metrics.json\"),c=m.views.V6.dense.counts;console.log(JSON.stringify([m.infra_error,m.console_errors.length,c.contour_hair>0,c.built_grain>0,c.arterial>0]))'",
+      "expect": "[null,0,true,true,true]",
+      "ok": true,
+      "out": "[null,0,true,true,true] (run with --cdn-dir <tmp> added per the sandbox recipe; capture rc=0, wrote /tmp/filigree-acc/fix-D12/metrics.json)"
+    },
+    {
+      "kind": "node",
+      "cmd": "node -e 'const fs=require(\"fs\");const s=fs.readFileSync(\"maps-site/index.html\",\"utf8\");const re=/<script(?![^>]*src)[^>]*>([\\s\\S]*?)<\\/script>/g;let m,n=0;while(m=re.exec(s)){n++;try{new Function(m[1])}catch(e){console.error(\"block \"+n+\": \"+e.message);process.exit(1)}}console.log(\"OK \"+n)'",
+      "expect": "OK 1",
+      "ok": true,
+      "out": "OK 1"
+    }
+  ],
+  "failed_criterion": "G3.D10",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "0f9f4048af9d3fc207e19dc91f1df65e7267407411b545b1390dfff6fe5c870d"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

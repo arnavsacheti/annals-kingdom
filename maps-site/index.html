@@ -1974,7 +1974,7 @@ function swOn(){
       FIL_ALPHA={water:[0.45,0.75],reserve:[0.55,0.8],park:[0,0.8],chart_shore:[0,0.8],cover:0.5,relief_shadow:0.6,relief_light:0.5};
   var FILG=[], FIL_RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},
       FIL_GND={}, FIL_STEP={};
-  FIL.lock=null; FIL.sh={}; FIL.z=null; FIL.night=null; FIL.themes=[]; FIL.washes=[]; FIL.q=[]; FIL.gtry={}; FIL.lives=[];
+  FIL.lock=null; FIL.sh={}; FIL.z=null; FIL.night=null; FIL.themes=[]; FIL.washes=[]; FIL.q=[]; FIL.pq=[]; FIL.pt=0; FIL.gtry={}; FIL.lives=[];
   function filIn(x,y,b){return x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3];}
   function filMeet(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
   function filMargin(v){var dx=(v[2]-v[0])/4,dy=(v[3]-v[1])/4;return [v[0]-dx,v[1]-dy,v[2]+dx,v[3]+dy];}
@@ -2022,10 +2022,12 @@ function swOn(){
   function filNightNow(){return document.body.getAttribute('data-theme')==='night';}
 
   // A group is one threshold of one layer in one pane: what arrives, eases and leaves as one (S-s09-05).
-  // o = {cls, pane, rank | z, sheets, name, on(), box, ord, build(g)}: the class's forbidding sheets are struck from
-  // its sheets; build runs at the first arrival, so nothing is made or fetched before the group is wanted.
+  // o = {cls, pane, rank | z, sheets, name, on(), box, ord, build(g), warm(g)}: the class's forbidding sheets are struck
+  // from its sheets; build runs at the first arrival, and warm (once per page, from half a zoom under the threshold, off
+  // the page) readies what build then reuses, so nothing is made or fetched before half a zoom under its threshold.
   function filGroup(o){
     var n=FILG.length, g={cls:o.cls,pane:o.pane,name:!!o.name,on:o.on||null,box:o.box||FIL_WIN,build:o.build||null,
+      warm:o.warm||null,
       ord:o.ord!=null?o.ord:n, z:o.z!=null?o.z:FIL_RANK_Z[o.rank||FIL_RANK[o.cls]],
       sheets:(o.sheets||['country','region','valley','city']).filter(function(s){
         return FIL_SHEETS[s].no.split(' ').indexOf(o.cls)<0;}),
@@ -2053,11 +2055,14 @@ function swOn(){
   }
   function filStill(el){if(el.getAnimations)el.getAnimations().forEach(function(a){a.cancel();});}
   // arriving: on the settle, from opacity 0, 200 ms ease-out; a name starts 50 ms after its ink and ends by 250 ms,
-  // so it is never more opaque than its ink; at once under reduced motion (S-s02-13)
+  // so it is never more opaque than its ink; at once under reduced motion (S-s02-13). Every arrival of a settle starts
+  // at the first frame after it (the frame's own time), not when the compositor takes the ease up frames later
   function filArrive(g){
     g.shown=true; filStill(g.el); g.el.style.opacity='';
-    if(!FIL_RM.matches&&g.el.animate)
-      g.el.animate([{opacity:0},{opacity:1}],{duration:200,delay:g.name?50:0,easing:'ease-out',fill:'backwards'});
+    if(!FIL_RM.matches&&g.el.animate){
+      var a=g.el.animate([{opacity:0},{opacity:1}],{duration:200,delay:g.name?50:0,easing:'ease-out',fill:'backwards'});
+      if(window.requestAnimationFrame)requestAnimationFrame(function(t){if(a.pending)a.startTime=t;});
+    }
   }
   function filAttach(g){
     var p=map.getPane(g.pane)||filPaneMake(g.pane), nx=null;
@@ -2065,7 +2070,7 @@ function swOn(){
     for(var c=p.firstChild;c;c=c.nextSibling)if(c.filOrd>g.ord){nx=c;break;}
     p.insertBefore(g.el,nx);
     map._panes[g.key]=g.el; g.at=true;
-    if(g.build){var b=g.build;g.build=null;b(g);}
+    if(g.build){var b=g.build;g.build=g.warm=null;b(g);}
     g.layers.forEach(function(l){if(!map.hasLayer(l))map.addLayer(l);});
     filArrive(g);
   }
@@ -2102,6 +2107,11 @@ function swOn(){
       if(g.shown&&z<g.z-1e-9){g.shown=false;filStill(g.el);g.el.style.opacity='0';}}
     for(var j=0;j<FIL.lives.length;j++)FIL.lives[j](z);
   }
+  // past Z_OPEN_MAX only a city's own zoom goes on: once the city sheet is in force over the view (2026-12-31), the
+  // classes it forbids that still reach it from the valley sheet in the slivers past a footprint are absent, names too;
+  // a view meeting no painted footprint keeps the valley sheet (S-s01-09, S-s01-14)
+  var FIL_PAST_OPEN=['cover_wash','reserve_wash','homestead','town_shield'];
+  function filPast(g,z,sh){return !!sh.city&&z>Z_OPEN_MAX+1e-9&&FIL_PAST_OPEN.indexOf(g.cls)>=0;}
   // the settle (zoomend, moveend): the sheets in force, then every group arrives, stays or leaves the page
   function filSettle(){
     if(!FIL.on)return;
@@ -2109,12 +2119,17 @@ function swOn(){
         sh=CHART.on?{}:filSheetsIn(v,z);
     FIL.z=z; FIL.sh=sh;
     FILG.forEach(function(g){
-      if(!CHART.on&&z>=g.z-1e-9&&(!g.on||g.on())&&filMeet(g.box,v)&&g.sheets.some(function(s){return sh[s];})){
+      if(!CHART.on&&z>=g.z-1e-9&&(!g.on||g.on())&&!filAway(g)&&!filPast(g,z,sh)&&filMeet(g.box,v)&&g.sheets.some(function(s){return sh[s];})){
         if(!g.at)filAttach(g);else if(!g.shown)filArrive(g);
         filCull(g,mg);
         g.layers.forEach(function(l){if(l.filSettle)l.filSettle(z);});
-      }else if(g.at)filDetach(g);
+        return;
+      }
+      if(g.at)filDetach(g);
+      // a warmed feature carries g.key, a pane not in the page, so filSeen counts it only from the group's arrival
+      if(g.warm&&!CHART.on&&z>=g.z-0.5-1e-9&&(!g.on||g.on())&&!filAway(g)&&!filPast(g,z,sh)&&filMeet(g.box,v)){var w=g.warm;g.warm=null;w(g);}
     });
+    filPres();
     filPrune();
     // the uncharted grain and its mark give way to the sheets over the window (S-s01-15)
     map.getContainer().classList.toggle('fil-win',!CHART.on&&filIn(c.x,c.y,FIL_WIN));
@@ -2144,7 +2159,8 @@ function swOn(){
   FIL.subs.push(function(on){
     if(on){map.on('zoom',filLive);map.on('zoomend moveend',filSettle);map.on('layeradd',filEra);filThemeWatch(true);filSettle();return;}
     map.off('zoom',filLive); map.off('zoomend moveend',filSettle); map.off('layeradd',filEra); filThemeWatch(false);
-    FIL.q.length=0; FIL.gtry={};
+    FIL.q.length=0; FIL.pq.length=0; FIL.gtry={};
+    if(FIL.pt){clearTimeout(FIL.pt);FIL.pt=0;}
     FILG.forEach(function(g){if(g.at)filDetach(g);});
     filPrune();
     map.getContainer().classList.remove('fil-win');
@@ -2152,13 +2168,29 @@ function swOn(){
   });
 
   // work handed to idle time in slices of about 1e5 pixels, so no filigree task runs long (S-s09-02); one idle period
-  // takes further slices while 20 ms of it remain, since a slice runs well under that and a period ends by 50 ms
-  var filIdle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:100});}:function(f){setTimeout(f,16);};
-  function filTask(f,first){if(first)FIL.q.unshift(f);else FIL.q.push(f);if(!FIL.pump){FIL.pump=true;filIdle(filPump);}}
+  // takes further slices while 20 ms of it remain, since a slice runs well under that and a period ends by 50 ms.
+  // kind: true at the front of the idle queue, falsy at its back, FIL_PRES the presence lane: the tasks whose completion
+  // registers a feature or flips a flag a vis reads, so a count follows the settle rather than the paint. That lane is
+  // drained ahead of the idle queue by a setTimeout(0) chain, one 1e5 slice a run, yielding between runs.
+  var FIL_PRES='presence',
+      filIdle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:100});}:function(f){setTimeout(f,16);};
+  function filTask(f,kind){
+    if(kind===FIL_PRES){FIL.pq.push(f);filPres();return;}
+    if(kind)FIL.q.unshift(f);else FIL.q.push(f);
+    if(!FIL.pump){FIL.pump=true;filIdle(filPump);}
+  }
+  function filPres(){if(FIL.pq.length&&!FIL.pt)FIL.pt=setTimeout(filPresRun,0);}
+  function filPresRun(){
+    var n=0;
+    FIL.pt=0;
+    while(FIL.pq.length&&n<1e5)n+=FIL.pq.shift()()||1;
+    filPres();
+  }
   function filPump(dl){
     var n=0, more=dl&&dl.timeRemaining?function(){return !dl.didTimeout&&dl.timeRemaining()>20;}:function(){return false;};
     FIL.pump=false;
-    while(FIL.q.length&&(n<1e5||more()))n+=FIL.q.shift()()||1;
+    if(FIL.pq.length){FIL.pump=true;filIdle(filPump);return;}   // presence first: its chain runs before this slice
+    while(FIL.q.length&&!FIL.pq.length&&(n<1e5||more()))n+=FIL.q.shift()()||1;
     if(FIL.q.length){FIL.pump=true;filIdle(filPump);}
   }
 
@@ -2364,8 +2396,8 @@ function swOn(){
   // one feature per hex (32 atlas px, the z7 tile) whose centre lies in the window and that holds a pixel passing
   // test(d,i) in a 1x mask over the window (and, given need, a pixel passing need(d,i) too); its box spans the test
   // pixels' centres, so a neighbour never counts (S-s06-19).
-  // Read in idle slices, one hex row of the file at a time; the returned scan() (re)queues the rows still unread, so
-  // a switch-off that empties the queue loses none.
+  // Read in the presence lane, one hex row of the file at a time; the returned scan() (re)queues the rows still unread,
+  // so a switch-off that empties the queue loses none.
   function filHexFeats(g,u,test,more,need){
     var rows=[], busy=false, im=null;
     for(var hy=Math.ceil((FIL_WIN[1]-FIL_HEX/2)/FIL_HEX)*FIL_HEX;hy+FIL_HEX/2<FIL_WIN[3];hy+=FIL_HEX)rows.push(hy);
@@ -2395,9 +2427,10 @@ function swOn(){
       if(!FIL.on||busy||!rows.length)return;
       if(!im){busy=true;filImg(u).then(function(i){im=i;busy=false;scan();},function(){});return;}
       // ahead of any painting, so the count follows the arrival rather than the paint
-      busy=true; filTask(function(){busy=false;return 1;},true);
-      rows.slice().reverse().forEach(function(hy){
-        filTask(function(){var k=rows.indexOf(hy);if(k<0)return 1;rows.splice(k,1);return row(hy);},true);});
+      busy=true;
+      rows.slice().forEach(function(hy){
+        filTask(function(){var k=rows.indexOf(hy);if(k<0)return 1;rows.splice(k,1);return row(hy);},FIL_PRES);});
+      filTask(function(){busy=false;return 1;},FIL_PRES);
     }
     FIL.subs.push(function(on){if(!on&&im)busy=false;});
     return scan;
@@ -2417,15 +2450,19 @@ function swOn(){
   filGroup({cls:'relief_shade',pane:'pFilLight',build:filRelief('pFilLight','relief_light',1,FIL_ALPHA.relief_light)});
   // cover: six flat fills at alpha 0.50 from the baked class and soft weight (already cut to clear land), no pooled
   // band, valley sheet only and outside a painted footprint once the city sheet holds; under the relief shade (S-s11-10)
-  filGroup({cls:'cover_wash',pane:'pFilCover',build:function(g){
+  // its hex scan is one per page: started by the warm half a zoom under the threshold, reused by the build
+  function filCoverScan(g){
+    return g.scan||(g.scan=filHexFeats(g,FIL_DATA+'cover-1x.png',function(d,i){return d[i]>0&&d[i+1]>0;},function(q){
+      // judged on the part of the hex being read: the city cut clears the paint inside a footprint, not beyond it
+      return {vis:function(r){return !(FIL.cityCut||[]).some(function(c){
+        return Math.max(q[0],r[0])>=c[0]&&Math.max(q[1],r[1])>=c[1]&&Math.min(q[2],r[2])<=c[2]&&Math.min(q[3],r[3])<=c[3];});}};}));
+  }
+  filGroup({cls:'cover_wash',pane:'pFilCover',warm:function(g){filCoverScan(g)();},build:function(g){
     var ly=g.add(filWash({src:{1:FIL_DATA+'cover-1x.png',2:FIL_DATA+'cover.png'},fills:FIL_COVER.map(function(f){return [f];}),
       cut:function(){return (FIL.cityCut=filCityCut());},
       alpha:function(d,i,w){var k=Math.round(d[i]/40), v=d[i+1];
         if(k<1||k>FIL_COVER.length||!v)return 0; w[1]=k-1; return FIL_ALPHA.cover*v/255;}}));
-    filScanOn(ly,filHexFeats(g,FIL_DATA+'cover-1x.png',function(d,i){return d[i]>0&&d[i+1]>0;},function(q){
-      // judged on the part of the hex being read: the city cut clears the paint inside a footprint, not beyond it
-      return {vis:function(r){return !(FIL.cityCut||[]).some(function(c){
-        return Math.max(q[0],r[0])>=c[0]&&Math.max(q[1],r[1])>=c[1]&&Math.min(q[2],r[2])<=c[2]&&Math.min(q[3],r[3])<=c[3];});}};}));
+    filScanOn(ly,filCoverScan(g));
   }});
 
   // ---- contour hair (U07, 2026-12-29): the baked 5 m hair, 25 m index lines and 2.5 m form lines, valley sheet in ----
@@ -2534,11 +2571,11 @@ function swOn(){
         if(tok!==job||!FIL.on||!map.hasLayer(ly))return 1;
         if(map._animatingZoom){aim='';return 1;}   // the coming settle draws it
         return draw();
-      });
+      },!drawn&&FIL_PRES);   // the first draw rides the presence lane, later ones the idle pump
     }
     ly.filSettle=function(){go(false);}; ly.filTheme=function(){go(true);};
     FIL.knockers.push(function(){go(false);});
-    filContours().then(function(j){if(j)filTask(function(){var c=index(j);go(true);return c;},true);});
+    filContours().then(function(j){if(j)filTask(function(){var c=index(j);go(true);return c;},FIL_PRES);});
   }
   filGroup({cls:'contour_hair',pane:'pFilContour',build:filHair});
   // ---- water (U08, 2026-12-29): the flat sea wash and its pooled shore, the traced rivers and their forks ----
@@ -3523,15 +3560,16 @@ function swOn(){
     function go(force){
       if(!FIL.on||!map.hasLayer(ly))return;
       var v=filInView(), w=[Math.max(v[0],B[0]),Math.max(v[1],B[1]),Math.min(v[2],B[2]),Math.min(v[3],B[3])],
-          key2=[FIL.z,filNightNow(),day(FIL.z),JSON.stringify(filNameBoxes())].join('|');
-      if(!force&&key2===aim&&drawn&&w[0]>=drawn[0]&&w[1]>=drawn[1]&&w[2]<=drawn[2]&&w[3]<=drawn[3])return;
+          key2=[FIL.z,filNightNow(),day(FIL.z),JSON.stringify(filNameBoxes())].join('|'),
+          held=drawn&&w[0]>=drawn[0]&&w[1]>=drawn[1]&&w[2]<=drawn[2]&&w[3]<=drawn[3];
+      if(!force&&key2===aim&&held)return;
       aim=key2;
       var tok=++job;
       filTask(function(){
         if(tok!==job||!FIL.on||!map.hasLayer(ly))return 1;
         if(map._animatingZoom){aim='';return 1;}
         return draw();
-      });
+      },!held&&FIL_PRES);   // the hill features' vis reads drawn, so an arrival or a view past it is presence work
     }
     ly.filSettle=function(){go(false);Promise.resolve().then(function(){go(false);});};
     ly.filTheme=function(){go(true);};
@@ -4651,10 +4689,11 @@ function swOn(){
     if(sh&&n.detour)lg.addLayer(filTideLine(n.detour.coordinates.map(function(p){return px(p[0],p[1]);}),k,'fil-nd',1.25,open));
   }
   // a notice draws while end_ab is null or not before the cry (S-s04-14); the list and a city's card take the drawn
-  // notices of the rows that are on, the placeless ones included
+  // notices of the rows that are on, the placeless ones included. Under "this week" a notice also starts no later than
+  // seven days after the cry, on the map and in the list alike; the device clock is never read (S-s08-04)
   function filTideDrawn(){
     var s=FIL.tide.snap, c=s&&s.f.cried_ab;
-    return s?s.f.notices.filter(function(n){return n.end_ab===null||n.end_ab>=c;}):[];
+    return s?s.f.notices.filter(function(n){return (n.end_ab===null||n.end_ab>=c)&&(FIL.ask!=='week'||n.start_ab<=c+7);}):[];
   }
   function filTideListed(){return filTideDrawn().filter(function(n){return FIL.ov[filNlayer(n.kind)].vis;});}
   function filTideDraw(){
@@ -4739,7 +4778,8 @@ function swOn(){
   // Each draws into its layer's group from U24 (FIL.ovg), so its row, pane, band and rank threshold are already the stack's:
   // blazed paths (rank 5, z 6.0) and structures (rank 6, z 6.5) on the valley sheet, halts (rank 4, z 4.7) on the region
   // and valley sheets; the city sheet refuses all three, so over a painted city at the city band they draw nothing at rest
-  // (S-s04-11, S-s04-36). The shield is U15's own mark and no halt (S-s04-34). Data comes in at the group's first arrival.
+  // (S-s04-11, S-s04-36). The shield is U15's own mark and no halt (S-s04-34). Data comes in at the group's first arrival;
+  // the blazed paths' from half a zoom under it (their warm), with items and hex features made then and no layer added.
   // Paths are path_brown line work, solid (the sim's ways) or dashed (minted tracks), never dotted (S-s05-07, R3); the
   // piece of a path inside a painted footprint gives way while the city sheet holds there. Structures and halts are
   // mark_ink glyphs (a hollow diamond 7 CSS px for a halt) that keep their drawn size and open their card through the one
@@ -4772,36 +4812,67 @@ function swOn(){
     var g=FIL.ovg[id], on=g.on;
     g.on=function(){return on()&&(FIL.z==null?map.getZoom():FIL.z)<=Z_OPEN_MAX+1e-9;};
   });
-  FIL.ovg.blazed_paths.build=function(g){
-    Promise.all([filJson('simRd','data/sim-roads.json'),filNamesData()]).then(function(r){
-      var bs=filCities().map(function(c){return c.box;}), lines=[], hz={}, ins=[];
-      ((r[0]&&r[0].roads)||[]).forEach(function(d){   // a road that retraces another is drawn once, by that road
-        if(!d.retraces&&Array.isArray(d.pts)&&d.pts.length>1)lines.push({p:d.pts,sim:true});});
-      ((r[1]&&r[1].names)||[]).forEach(function(n){
-        if(n.class==='blazed_path'&&n.branch==='mint'&&Array.isArray(n.coords)&&n.coords.length>1)lines.push({p:n.coords,sim:false});});
-      lines.forEach(function(w){
-        filSplit(w.p,bs).forEach(function(pc){
-          var b=filTideBox(pc.pts), m=filTideMid(pc.pts), it=g.item({x0:b[0],y0:b[1],x1:b[2],y1:b[3],
-            out:pc.inn?function(z){return filSheetAt(m[0],m[1],z)==='city';}:null,
-            make:function(){
-              var l=L.polyline(pc.pts.map(function(p){return px(p[0],p[1]);}),Object.assign({color:filTok('path_brown',false),
-                weight:w.sim?1.25:1,dashArray:w.sim?null:'5 3',lineCap:w.sim?'round':'butt'},FIL_BP));
-              if(pc.inn)l.on('add',function(){var e=l.getElement();if(e)filTideInkAt(e,m);});
-              return l;}});
-          if(!pc.inn){filLineHexes(pc.pts,hz);return;}
-          ins.push({it:it,c:m});
-          var h=filLineHexes(pc.pts,{});
-          Object.keys(h).forEach(function(k){var q=h[k], e=0.05;
-            g.feat({cls:'blazed_path',x:Math.max(q.hx+e,Math.min(q.hx+FIL_HEX-e,q.x)),y:Math.max(q.hy+e,Math.min(q.hy+FIL_HEX-e,q.y)),
-              hex:[q.hx,q.hy],vis:function(){return !it.out(FIL.z==null?map.getZoom():FIL.z);}});});
-        });
+  // the items and hex features, one line a presence task (S-s09-02), made by the warm or the build, whichever comes
+  // first, and never twice: go() (re)queues the lines still unmade, so a switch-off that empties the lane loses none,
+  // and the line-hex features are entered once the last line is made
+  function filBpPrep(g){
+    if(g.bp)return g.bp;
+    var P=g.bp={ins:[]}, todo=null, busy=false, done=false, hz={}, bs=null;
+    function line(w){
+      var n=0;
+      filSplit(w.p,bs).forEach(function(pc){
+        var b=filTideBox(pc.pts), m=filTideMid(pc.pts), it=g.item({x0:b[0],y0:b[1],x1:b[2],y1:b[3],
+          out:pc.inn?function(z){return filSheetAt(m[0],m[1],z)==='city';}:null,
+          make:function(){
+            var l=L.polyline(pc.pts.map(function(p){return px(p[0],p[1]);}),Object.assign({color:filTok('path_brown',false),
+              weight:w.sim?1.25:1,dashArray:w.sim?null:'5 3',lineCap:w.sim?'round':'butt'},FIL_BP));
+            if(pc.inn)l.on('add',function(){var e=l.getElement();if(e)filTideInkAt(e,m);});
+            return l;}});
+        n+=pc.pts.length;
+        if(!pc.inn){filLineHexes(pc.pts,hz);return;}
+        P.ins.push({it:it,c:m});
+        var h=filLineHexes(pc.pts,{});
+        Object.keys(h).forEach(function(k){var q=h[k], e=0.05;
+          g.feat({cls:'blazed_path',x:Math.max(q.hx+e,Math.min(q.hx+FIL_HEX-e,q.x)),y:Math.max(q.hy+e,Math.min(q.hy+FIL_HEX-e,q.y)),
+            hex:[q.hx,q.hy],vis:function(){return !it.out(FIL.z==null?map.getZoom():FIL.z);}});});
       });
-      filLineFeats(g,'blazed_path',hz);
-      // over a drawn city chart at night a path keeps its day ink (S-s05-04)
-      var ink=g.add(L.layerGroup());
-      ink.filSettle=ink.filTheme=function(){ins.forEach(function(p){var l=p.it.l, e=l&&map.hasLayer(l)&&l.getElement();if(e)filTideInkAt(e,p.c);});};
-      if(g.at)filCull(g,filMargin(filInView()));
-    });
+      return 64*n;
+    }
+    P.go=function(){
+      if(!FIL.on||busy||done)return;
+      if(!todo){
+        busy=true;
+        Promise.all([filJson('simRd','data/sim-roads.json'),filNamesData()]).then(function(r){
+          todo=[]; bs=filCities().map(function(c){return c.box;});
+          ((r[0]&&r[0].roads)||[]).forEach(function(d){   // a road that retraces another is drawn once, by that road
+            if(!d.retraces&&Array.isArray(d.pts)&&d.pts.length>1)todo.push({p:d.pts,sim:true});});
+          ((r[1]&&r[1].names)||[]).forEach(function(n){
+            if(n.class==='blazed_path'&&n.branch==='mint'&&Array.isArray(n.coords)&&n.coords.length>1)todo.push({p:n.coords,sim:false});});
+          busy=false; P.go();
+        });
+        return;
+      }
+      busy=true;
+      todo.slice().forEach(function(w){
+        filTask(function(){var k=todo.indexOf(w);if(k<0)return 1;todo.splice(k,1);return line(w);},FIL_PRES);});
+      filTask(function(){
+        busy=false;
+        if(done||todo.length)return 1;
+        done=true; filLineFeats(g,'blazed_path',hz);
+        if(g.at)filCull(g,filMargin(filInView()));
+        return 1;
+      },FIL_PRES);
+    };
+    FIL.subs.push(function(on){if(!on&&todo)busy=false;});
+    return P;
+  }
+  FIL.ovg.blazed_paths.warm=function(g){filBpPrep(g).go();};
+  FIL.ovg.blazed_paths.build=function(g){
+    var P=filBpPrep(g), ink=g.add(L.layerGroup());
+    // over a drawn city chart at night a path keeps its day ink (S-s05-04)
+    ink.filTheme=function(){P.ins.forEach(function(p){var l=p.it.l, e=l&&map.hasLayer(l)&&l.getElement();if(e)filTideInkAt(e,p.c);});};
+    ink.filSettle=function(){P.go();ink.filTheme();};
+    P.go();
   };
   // glyphs: 8 x 8 CSS px boxes, mark_ink strokes 1 CSS px, no fill but a well's centre
   var FIL_GLY={halt:'<path d="M4 .5L7.5 4 4 7.5 .5 4Z"/>',
@@ -4892,6 +4963,101 @@ function swOn(){
       if(g.at)filCull(g,filMargin(filInView()));
     });
   };
+  // ---- two one-question cards (U31, 2026-12-31): "Where can we go this week?" and "What is around us?" (/plates) ----
+  // With the switch on the block assigns THEMES.week and THEMES.around and puts one .tcard for each in the Contents grid
+  // with its own click handler (wireContents wires data-theme cards once, at load, so these carry none); with it off
+  // neither entry nor card exists, and no card turns the switch on (S-s08-01, S-s08-02). A question holds until another
+  // card is chosen or the switch goes off: the six layer rows go back to their state before it and the put-away paint
+  // returns, before the next card's own work; the ending wraps every other THEMES entry, so the Contents buttons and
+  // ATLAS.contents.theme behave alike (S-s08-06). The question is never a hash key (S-s08-09); search, #place and
+  // #journey never touch it (S-s08-07). Each card is at least 44 CSS px tall and adds no floating control (S-s08-08).
+  var FIL_WEEK_AWAY=['relief_shade','contour_hair','cover_wash','principal_peak','spot_height','landform_name','town_name',
+        'homestead','reserve_wash','city_tone','built_grain','park_void','arterial','fog_wash','block_label','rest_pin'],
+      FIL_WEEK_ROWS=[['caravan_halts',true],['muster_days',true],['shut_ways',true],['blazed_paths',false],['structures',false]],
+      FIL_Q={week:['◇','Where can we go this week?','The ways, the waystations, what is shut and where the levy musters.'],
+        around:['⌖','What is around us?','The country about the Company: every knoll, steading and track.']};
+  FIL.ask=null; FIL.askSave=null; FIL.askEl={}; FIL.askWrap=null;
+  // "this week" keeps of the paint only the rust coast road, the traced river and its forks, the pooled shore, the
+  // Aldorūs shield and the layer rows (halts and their names among them); the rest is out of the page while it holds
+  function filAway(g){return FIL.ask==='week'&&FIL_WEEK_AWAY.indexOf(g.cls)>=0;}
+  function filAskRows(){
+    var s={};
+    FIL_OV.forEach(function(o){var c=FIL.ov[o.id];s[o.id]={vis:c.vis,op:c.op,at:Object.assign({},c.at)};});
+    return s;
+  }
+  // with the switch off the layers part lies dormant in the hash as written, so the rows put back are written there
+  function filAskDormant(){
+    var v=filLayersWrite(FIL.ov), had=false,
+        ps=filParts().map(function(p){if(p.k!=='layers')return p.raw;had=true;return v?'layers='+v:'';});
+    if(!had&&v)ps.push('layers='+v);
+    ps=ps.filter(function(r){return r!=='';});
+    history.replaceState(null,'',location.pathname+location.search+(ps.length?'#'+ps.join('&'):''));
+  }
+  function filAskEnd(){
+    var q=FIL.ask, s=FIL.askSave;
+    if(!q)return;
+    FIL.ask=null; FIL.askSave=null;
+    if(s)FIL_OV.forEach(function(o){filOvPut(o.id,s[o.id]);});
+    if(q==='week'){filTideDraw();filTideList();}
+    if(FIL.on){filOvSettle();filWrite(filHead());}
+    else filAskDormant();
+  }
+  function filAskBegin(q){FIL.askSave=filAskRows();FIL.ask=q;}
+  // "this week" (S-s08-03): what Roads & Waters does, then halts, muster days and shut ways up and blazed paths and
+  // wells, folds and shrines down, written to layers= as a row would write them; the view stays where it is
+  function filWeek(){
+    filAskEnd();
+    if(FIL.askWrap&&FIL.askWrap.roads)FIL.askWrap.roads();
+    filAskBegin('week');
+    FIL_WEEK_ROWS.forEach(function(r){filOvSet(r[0],{vis:r[1]},false);});
+    filTideDraw(); filTideList();
+    filOvSettle(); filWrite(filHead());
+  }
+  // "around us" (S-s08-05): out of a chart and a journey (none is started), no sheet lock and no entity key, the full
+  // paint with the valley's own rows at their defaults (muster days and shut ways as the reader left them), and the view
+  // on the route's last waystone at zoom 7 on every screen
+  function filAround(){
+    var p=ROUTE[ROUTE.length-1], z=7;
+    filAskEnd();
+    if(!p||!isFinite(p.x)||!isFinite(p.y))return;
+    if(CHART.on)exitChart();
+    stopJourney();
+    if(panel.classList.contains('open'))closePanel();
+    filAskBegin('around');
+    ['structures','caravan_halts','blazed_paths'].forEach(function(id){var d=filOvDef(FIL_OVI[id]);filOvSet(id,{vis:d.vis,op:d.op},false);});
+    if(FIL.lk)filLockApply({},false);
+    filWrite('');
+    if(map.getMaxZoom()<z)map.setMaxZoom(z);
+    map.setView(px(p.x,p.y),z,{animate:false});
+  }
+  function filAskCard(q){
+    var grid=contentsEl&&contentsEl.querySelector('.contents-grid'), t=FIL_Q[q], b;
+    if(!grid||FIL.askEl[q])return;
+    b=document.createElement('button'); b.type='button'; b.className='tcard fil-q'; b.style.minHeight='44px';
+    b.innerHTML='<span class="tg"></span><span class="tt"><span class="th"></span><span class="td"></span></span>';
+    b.querySelector('.tg').textContent=t[0]; b.querySelector('.th').textContent=t[1]; b.querySelector('.td').textContent=t[2];
+    b.addEventListener('click',function(){applyTheme(q);});
+    grid.insertBefore(b,grid.querySelector('[data-theme="tongue"]'));
+    FIL.askEl[q]=b;
+  }
+  // first among the switch's listeners, so a question ends while its paint is still in the page
+  FIL.subs.unshift(function(on){
+    var k;
+    if(on){
+      if(!FIL.askWrap){
+        FIL.askWrap={};
+        for(k in THEMES)(function(k,f){FIL.askWrap[k]=f;THEMES[k]=function(){filAskEnd();f();};})(k,THEMES[k]);
+      }
+      THEMES.week=filWeek; filAskCard('week');
+      if(ROUTE.length){THEMES.around=filAround;filAskCard('around');}
+      return;
+    }
+    filAskEnd();
+    delete THEMES.week; delete THEMES.around;
+    if(FIL.askWrap){for(k in FIL.askWrap)THEMES[k]=FIL.askWrap[k];FIL.askWrap=null;}
+    for(k in FIL.askEl)L.DomUtil.remove(FIL.askEl[k]);
+    FIL.askEl={};
+  });
   /* /FILIGREE */
 
   function openPlace(m){
@@ -6776,7 +6942,7 @@ function swOn(){
         {n:'The Standing Stone',d:'A single weathered stone, older than the streets that grew about it.'},
         {n:'The Spring',d:'A clear spring rising among mossed stones; the town draws its luck from it.'},
         {n:'The Wash-Stones',d:'Flat stones at the water-ditch where the washing is beaten and the news is traded.'},
-        {n:'The Tithe-Yard',d:'A walled yard where the harvest-tithe is weighed, counted, and grumbled over.'},
+        {n:'The Tribute-Yard',d:'A walled yard where the harvest-tribute is weighed, counted, and grumbled over.'},
         {n:'The Beacon Post',d:'A tarred beacon on its post, unlit in living memory — kept ready all the same.'},
         {n:'The Plague-Stone',d:'A hollowed boundary stone where coins were once left in vinegar; old habits keep it clean.'}]);
       var oa=R()*Math.PI*2,or=coreR*rr(.3,.7);
@@ -6785,7 +6951,7 @@ function swOn(){
       if(t.kind==='town'||t.kind==='capital'){
         var civ=pick([{n:'The Gallows Hill',d:'A bare rise beyond the houses where the town’s justice is done and crows keep the ledger.'},
           {n:'The Horse Fair',d:'A trampled ground that fills with dealers, dust, and dishonesty each season.'},
-          {n:'The Tithe-Barn',d:'A long barn of the town’s stores, its doors bound in iron and its ledger jealously kept.'},
+          {n:'The Tribute-Barn',d:'A long barn of the town’s stores, its doors bound in iron and its ledger jealously kept.'},
           {n:'The Muster Ground',d:'A flat field where the levies drill badly and swear well.'},
           {n:'The Counting-House',d:'Where the town’s tolls and weights are argued into the record.'}]);
         var ca2=R()*Math.PI*2,cr2=coreR*rr(.45,.8);
