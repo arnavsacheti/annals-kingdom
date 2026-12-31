@@ -1,0 +1,49 @@
+{
+  "id": "U17",
+  "title": "Epēshu city data: maps-site/data/filigree-city.json with the park voids at chart points 8, 1 and 5 and the Road That Walks with the Sun as a chart-px polyline",
+  "slice": "C",
+  "kind": "data",
+  "files": [
+    "maps-site/data/filigree-city.json"
+  ],
+  "paint_order": 8,
+  "depends_on": [],
+  "requires": [],
+  "covers": [
+    "S-s03-04",
+    "S-s03-05",
+    "S-s03-12"
+  ],
+  "model": "opus",
+  "effort": "high",
+  "acceptance": [
+    {
+      "kind": "json",
+      "cmd": "node -e 'const c=require(\"./maps-site/data/filigree-city.json\")[\"Epēshu\"];console.log(JSON.stringify([c.voids.map(v=>v.n).sort((a,b)=>a-b),c.voids.every(v=>Array.isArray(v.polygon_chart_px)&&v.polygon_chart_px.length>=3),Array.isArray(c.arterial.polyline_chart_px)&&c.arterial.polyline_chart_px.length>=2,typeof c.arterial.name]))'",
+      "expect": "[[1,5,8],true,true,\"string\"]",
+      "ok": true,
+      "out": "[[1,5,8],true,true,\"string\"]"
+    },
+    {
+      "kind": "json",
+      "cmd": "node -e 'const c=require(\"./maps-site/data/filigree-city.json\")[\"Epēshu\"];const pts=c.voids.flatMap(v=>v.polygon_chart_px).concat(c.arterial.polyline_chart_px);console.log(pts.every(p=>p[0]>=0&&p[0]<=2863&&p[1]>=0&&p[1]<=3072))'",
+      "expect": "true",
+      "ok": true,
+      "out": "true"
+    }
+  ],
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/data/filigree-city.json",
+      "sha256": "311506a5321c5c2b50bd67661e0cd197b9f99c8ff7d9621769ed10d2a63f813a"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

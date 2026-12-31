@@ -325,6 +325,16 @@ Put that object under "anchors". Then read the following and write nothing (a mi
 9. rulings_overrides = the "overrides" object of ${DOCS}/rulings.json ({} when the file is absent).
 10. Sheet rules: view_sheets = {<view id>: its "sheet"} for every view in ${VIEWS_JSON}; sheet_rules = {<sheet>: {must: the class ids of /sheets/<sheet>/must ([{class, rule}] -> class), forbidden: /sheets/<sheet>/forbidden}} for every sheet under /sheets of ${SPEC_JSON}; river_town = /picks/river_town of ${SPEC_JSON} as {name, x, y} ({name: "", x: 0, y: 0} if missing); from ${OUTABS}/density-bible.json: shield_class = the id of the class that draws the overlay town shield (R19; '' if none), homestead_classes = the ids of every class whose id or label names homesteads.`), {label: 'preflight', phase: 'Preflight', schema: PRE, ...M('mech')})
 if (!pre) return done({reason: 'agent died: preflight', check_off: false})
+// The preflight once returned spec_sha_ok true but no spec_sha256, and the slice gate then recorded '' for the spec, which the
+// next run's slice_pass reads as a gate under another spec. A missing or malformed sha is re-read by a relay of sha256sum.
+if (!/^[0-9a-f]{64}$/.test(pre.spec_sha256 || '')) {
+  for (let i = 0; i < 2 && !/^[0-9a-f]{64}$/.test(pre.spec_sha256 || ''); i++) {
+    const r = await agent(P(`Run this one command from ${REPO} and return its first field (64 lowercase hex characters) as "sha", exactly. Write nothing.
+sha256sum ${SPEC_JSON}`), {label: 'preflight: spec sha' + (i ? ' (retry)' : ''), phase: 'Preflight', schema: obj({sha: STR}), ...M('mech')})
+    if (r && /^[0-9a-f]{64}$/.test(r.sha || '')) pre.spec_sha256 = r.sha
+  }
+  if (!/^[0-9a-f]{64}$/.test(pre.spec_sha256 || '')) return done({reason: 'blocked', blocked_by: ['spec sha unreadable'], check_off: false})
+}
 // The spec's units (about 56 KB), checks and generators are too large for one relay: the preflight agent once returned 2 of 33
 // units and no checks. Each is re-read by its own small relay of a node one-liner that also prints a length and an FNV sum over
 // the canonical JSON, and only a relay that reproduces both is taken (a dropped unit or digit fails).

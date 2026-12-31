@@ -1,0 +1,48 @@
+{
+  "acceptance": [
+    {
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V2,V3,V6 --modes dense --cells docs/filigree/gates/hexes.json --metrics counts --out /tmp/filigree-acc/U18 >&2 && node -e 'const m=require(\"/tmp/filigree-acc/U18/metrics.json\");const n=(v,c)=>((m.views[v]||{}).dense||{counts:{}}).counts[c]||0;const f=(F,c)=>(((m.cells||{})[F]||{}).dense||{})[c]||0;console.log(JSON.stringify([m.infra_error,n(\"V2\",\"city_tone\"),n(\"V2\",\"built_grain\"),n(\"V6\",\"city_tone\")>0,n(\"V6\",\"built_grain\")>0,f(\"F10\",\"city_tone\")>0,m.console_errors.length]))'",
+      "expect": "[null,0,0,true,true,true,0]",
+      "kind": "capture",
+      "ok": true,
+      "out": "[null,0,0,true,true,true,0] (matches expected). Run with sandbox flag --cdn-dir <tmp npm-packed leaflet/three> added, since CDNs are blocked; NODE_PATH set."
+    }
+  ],
+  "covers": [
+    "S-s01-11",
+    "S-s03-01",
+    "S-s03-02",
+    "S-s03-03",
+    "S-s03-08",
+    "S-s05-09",
+    "S-s11-11"
+  ],
+  "depends_on": [
+    "U16"
+  ],
+  "effort": "high",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "id": "U18",
+  "kind": "logic",
+  "model": "opus",
+  "paint_order": 8,
+  "requires": [],
+  "slice": "C",
+  "title": "City tone and built grain: the filigree washUrl print-hue tone in pFilCityTone from z 6.0, and rose-brown built grain in pFilCity from the settled z 7.5 with the chart's built fill as a mask",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "b9fe4916afd8bd9cbe612c5286b09927590071ab17e0b607080b66a645f0323a"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}

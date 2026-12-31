@@ -990,6 +990,10 @@
   .fil-key i{color:var(--muted);}
   .chart-mode [class*="leaflet-pFil"]{display:none!important;}
   #map.fil-win .uncharted-grain,#map.fil-win .uncharted-mark{display:none!important;}
+  /* the city sheet at rest (S-s03-16/17): a painted city's halos stay unpainted on a touch screen too; a tapped halo's
+     ring shows while its card is open */
+  @media (hover:none){#map.fil-city .poi-mk{border-color:rgba(239,230,207,0);box-shadow:none;}
+    #map.fil-city .poi-mk.lit{border-color:rgba(239,230,207,.9);box-shadow:0 0 0 3px rgba(44,36,24,.35),0 1px 5px rgba(0,0,0,.4);}}
 </style>
 </head>
 <body>
@@ -1791,6 +1795,7 @@ function swOn(){
   function filState(){
     var x=filParts().filter(function(p){return p.k==='filigree';})[0];
     filSet(x&&x.v==='1'?true:x&&x.v==='0'?false:FIL.def,false);
+    if(FIL.tide)filTide();
   }
   function filKids(on){
     if(!FIL.row)return;
@@ -1847,11 +1852,12 @@ function swOn(){
   function filSeen(bbox){
     if(!FIL.on)return [];
     var v=filInView(), b=bbox&&bbox.length===4?bbox:v, op={}, cr=null;
+    var rd=[Math.max(v[0],b[0]),Math.max(v[1],b[1]),Math.min(v[2],b[2]),Math.min(v[3],b[3])];
     function meet(f,r){return f.x0<=r[2]&&f.x1>=r[0]&&f.y0<=r[3]&&f.y1>=r[1];}
     return FIL.feats.filter(function(f){
       if(FIL_CLASSES.indexOf(f.cls)<0||!meet(f,v)||!meet(f,b))return false;
       if(!(f.pane in op))op[f.pane]=filOpacity(f.pane);
-      if(!(op[f.pane]>0.5&&(!f.vis||!!f.vis())))return false;
+      if(!(op[f.pane]>0.5&&(!f.vis||!!f.vis(rd))))return false;
       if(!f.text||!f.txt)return true;
       cr=cr||map.getContainer().getBoundingClientRect();
       return filTextShare(f.txt(),cr)>=FIL_NAME_SHARE;
@@ -1905,7 +1911,7 @@ function swOn(){
       FIL_ALPHA={water:[0.45,0.75],reserve:[0.55,0.8],park:[0,0.8],chart_shore:[0,0.8],cover:0.5,relief_shadow:0.6,relief_light:0.5};
   var FILG=[], FIL_RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false},
       FIL_GND={}, FIL_STEP={};
-  FIL.lock=null; FIL.sh={}; FIL.z=null; FIL.night=null; FIL.themes=[]; FIL.washes=[]; FIL.q=[]; FIL.gtry={};
+  FIL.lock=null; FIL.sh={}; FIL.z=null; FIL.night=null; FIL.themes=[]; FIL.washes=[]; FIL.q=[]; FIL.gtry={}; FIL.lives=[];
   function filIn(x,y,b){return x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3];}
   function filMeet(a,b){return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];}
   function filMargin(v){var dx=(v[2]-v[0])/4,dy=(v[3]-v[1])/4;return [v[0]-dx,v[1]-dy,v[2]+dx,v[3]+dy];}
@@ -2017,18 +2023,20 @@ function swOn(){
   }
   function filCull(g,mg){
     g.items.forEach(function(it){
-      var inn=filMeet([it.x0,it.y0,it.x1+1e-6,it.y1+1e-6],mg);
+      var inn=filMeet([it.x0,it.y0,it.x1+1e-6,it.y1+1e-6],mg)&&!(it.out&&it.out(FIL.z==null?map.getZoom():FIL.z));
       if(inn&&!it.l){it.l=it.make();filPaneOf(it.l,g.key);}
       if(inn&&!map.hasLayer(it.l))map.addLayer(it.l);
       else if(!inn&&it.l&&map.hasLayer(it.l))map.removeLayer(it.l);
     });
   }
   // the live zoom: a group whose threshold is now above the zoom hides at once, with no ease (S-s01-06); nothing else
-  // happens in a zoom frame: no element in or out, no size read, no redraw, no fetch (S-s09-05)
+  // happens in a zoom frame but the opacity ramps of FIL.lives: no element in or out, no size read, no redraw, no fetch
+  // (S-s09-05)
   function filLive(){
     var z=map.getZoom();
     for(var i=0;i<FILG.length;i++){var g=FILG[i];
       if(g.shown&&z<g.z-1e-9){g.shown=false;filStill(g.el);g.el.style.opacity='0';}}
+    for(var j=0;j<FIL.lives.length;j++)FIL.lives[j](z);
   }
   // the settle (zoomend, moveend): the sheets in force, then every group arrives, stays or leaves the page
   function filSettle(){
@@ -2351,8 +2359,9 @@ function swOn(){
       alpha:function(d,i,w){var k=Math.round(d[i]/40), v=d[i+1];
         if(k<1||k>FIL_COVER.length||!v)return 0; w[1]=k-1; return FIL_ALPHA.cover*v/255;}}));
     filScanOn(ly,filHexFeats(g,FIL_DATA+'cover-1x.png',function(d,i){return d[i]>0&&d[i+1]>0;},function(q){
-      return {vis:function(){return !(FIL.cityCut||[]).some(function(c){
-        return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}};}));
+      // judged on the part of the hex being read: the city cut clears the paint inside a footprint, not beyond it
+      return {vis:function(r){return !(FIL.cityCut||[]).some(function(c){
+        return Math.max(q[0],r[0])>=c[0]&&Math.max(q[1],r[1])>=c[1]&&Math.min(q[2],r[2])<=c[2]&&Math.min(q[3],r[3])<=c[3];});}};}));
   }});
 
   // ---- contour hair (U07, 2026-12-29): the baked 5 m hair, 25 m index lines and 2.5 m form lines, valley sheet in ----
@@ -2374,9 +2383,20 @@ function swOn(){
   }
   // One canvas over the view and a quarter screen round it, drawn on the settled zoom in an idle slice (S-s09-05). Where
   // 5 m lines would stand under 3 CSS px apart (5 / g x 2^(z-4), g the run's steepest slope) only index lines draw, and no
-  // other stroke stands in for the dropped ones (S-s06-10). A held city sheet cuts its painted footprints: there the hills
-  // are the city painting's (S-s03-06). One contour_hair per hex the hair crosses, at its hair nearest the hex centre,
-  // seen while some run there draws at the settled zoom (S-s06-19).
+  // other stroke stands in for the dropped ones (S-s06-10). From the valley entry the painted footprints are cut: there the
+  // hills are the city painting's (S-s03-06, filHills). One contour_hair per hex the hair crosses, at its hair nearest the
+  // hex centre, seen while some run there draws at the settled zoom (S-s06-19); a hex the city hills own counts there.
+  function filContours(){
+    return FIL.ctr||(FIL.ctr=fetch(FIL_DATA+'contours.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j&&j.runs?j:null;},function(){FIL.ctr=null;return null;}));
+  }
+  // a run of the line file as drawn: its kind, points, box and the zoom from which it stands 3 CSS px from its neighbour
+  function filRun(r,step,X){
+    var k=r.kind||(r.level%X===0?'index':r.level%step===0?'contour':'form'), p=r.pts, b=[1/0,1/0,-1/0,-1/0];
+    for(var i=0;i<p.length;i++){var q=p[i];
+      if(q[0]<b[0])b[0]=q[0];if(q[1]<b[1])b[1]=q[1];if(q[0]>b[2])b[2]=q[0];if(q[1]>b[3])b[3]=q[1];}
+    return {k:FIL_HAIR[k]?k:'form',p:p,b:b,z:k==='index'?-1/0:NZ+Math.log(3*r.g/step)/Math.LN2};
+  }
   function filHair(g){
     var cv=L.DomUtil.create('canvas'), runs=null, aim='', drawn=null, job=0, cut=[],
         ly=g.add(L.svgOverlay(cv,L.latLngBounds(px(FIL_WIN[0],FIL_WIN[1]),px(FIL_WIN[2],FIL_WIN[3])),{interactive:false}));
@@ -2406,7 +2426,8 @@ function swOn(){
       Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
         var e=0.05, q=[h.hx,h.hy,h.hx+FIL_HEX,h.hy+FIL_HEX];
         g.feat({cls:'contour_hair',x:Math.max(q[0]+e,Math.min(q[2]-e,h.x)),y:Math.max(q[1]+e,Math.min(q[3]-e,h.y)),hex:[h.hx,h.hy],
-          vis:function(){return FIL.z>=h.z-1e-9&&!cut.some(function(c){return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}});
+          vis:function(){return FIL.z>=h.z-1e-9&&!(FIL.hillHex&&FIL.hillHex[h.hx+','+h.hy])&&
+            !cut.some(function(c){return q[0]>=c[0]&&q[1]>=c[1]&&q[2]<=c[2]&&q[3]<=c[3];});}});
       });
       return j.runs.length*16;
     }
@@ -2439,7 +2460,7 @@ function swOn(){
     // drawn again only when the zoom, the theme, the cut or the name boxes change, or the view leaves what was drawn
     function go(force){
       if(!runs||!FIL.on||!map.hasLayer(ly))return;
-      cut=filCityCut();
+      cut=filCities().map(function(c){return c.box;});
       var v=filInView(), w=[Math.max(v[0],FIL_WIN[0]),Math.max(v[1],FIL_WIN[1]),Math.min(v[2],FIL_WIN[2]),Math.min(v[3],FIL_WIN[3])],
           key=[FIL.z,filNightNow(),cut.join(';'),JSON.stringify(filNameBoxes())].join('|');
       if(!force&&key===aim&&drawn&&w[0]>=drawn[0]&&w[1]>=drawn[1]&&w[2]<=drawn[2]&&w[3]<=drawn[3])return;
@@ -2453,9 +2474,7 @@ function swOn(){
     }
     ly.filSettle=function(){go(false);}; ly.filTheme=function(){go(true);};
     FIL.knockers.push(function(){go(false);});
-    fetch(FIL_DATA+'contours.json').then(function(r){return r.ok?r.json():null;}).then(function(j){
-      if(j&&j.runs)filTask(function(){var c=index(j);go(true);return c;},true);
-    },function(){});
+    filContours().then(function(j){if(j)filTask(function(){var c=index(j);go(true);return c;},true);});
   }
   filGroup({cls:'contour_hair',pane:'pFilContour',build:filHair});
   // ---- water (U08, 2026-12-29): the flat sea wash and its pooled shore, the traced rivers and their forks ----
@@ -2657,10 +2676,12 @@ function swOn(){
       j.names.filter(function(r){return r.class==='homestead'&&isFinite(r.x)&&isFinite(r.y)&&filIn(r.x,r.y,FIL_WIN)&&
           !cs.some(function(c){return filIn(r.x,r.y,c.box);});})
         .sort(function(a,b){return a.y-b.y||a.x-b.x;}).forEach(function(r){
-          g.item({x:r.x,y:r.y,make:function(){
-            return L.circleMarker(px(r.x,r.y),Object.assign({fillColor:filTok('mark_ink',false)},st));}});
+          // the dot gives way with its name on the city sheet (U23, S-s03-09): filFootOut over the name's block once read
+          var it=g.item({x:r.x,y:r.y,make:function(){
+            return L.circleMarker(px(r.x,r.y),Object.assign({fillColor:filTok('mark_ink',false)},st));},
+            out:function(z){return filFootOut((FIL.homeB&&FIL.homeB[r.key])||{x:r.x,y:r.y},z);}});
           g.feat({cls:'homestead',x:r.x,y:r.y,hex:[Math.floor(r.x/FIL_HEX)*FIL_HEX,Math.floor(r.y/FIL_HEX)*FIL_HEX],
-            key:r.key,nm:r.name});
+            key:r.key,nm:r.name,vis:function(){return !it.out(FIL.z==null?map.getZoom():FIL.z);}});
         });
       if(g.at)filCull(g,filMargin(filInView()));
     });
@@ -2680,7 +2701,8 @@ function swOn(){
   // data lands; the principal triangle's group (z 0) is the one that fetches it.
   var FIL_FONT="'EB Garamond','EB Garamond fb',serif", FIL_PRINTED_Z=5,   // /label_ranks/print_lettered_town
       FIL_TYPE={principal_peak:[13,1,400,0.08],landform_name:[12,1,400,0],spot_height:[12,0,400,0],town_name:[13,0,600,0],
-        caravan_halt:[12,0,400,0],homestead:[12,0,400,0],reserve_wash:[12,1,400,0.15],old_survey:[12,1,400,0]},   // px, italic, weight, em
+        caravan_halt:[12,0,400,0],homestead:[12,0,400,0],reserve_wash:[12,1,400,0.15],old_survey:[12,1,400,0],
+        city_name:[12,0,400,0.05],city_landform:[12,1,400,0.05]},   // px, italic, weight, em; a line's face is FIL_TYPE[ty || cls]
       FIL_ANCH=['NE','E','SE','NW','W','SW','N','S'], FIL_RING=4,   // the print ring's radius, atlas px, until the bake measures it
       FIL_MW={}, FIL_DT={};
   FIL.lng={};
@@ -2700,7 +2722,7 @@ function swOn(){
   // the block's box: the widest line, 1.2 x size per line, padded 1 CSS px (S-s02-05)
   function filBlockSize(b){
     if(b.w!=null)return;
-    var w=0; b.lh=b.lines.map(function(l){w=Math.max(w,filMeasure(l.cls,l.t));return 1.2*FIL_TYPE[l.cls][0];});
+    var w=0; b.lh=b.lines.map(function(l){w=Math.max(w,filMeasure(l.ty||l.cls,l.t));return 1.2*FIL_TYPE[l.ty||l.cls][0];});
     b.w=Math.ceil(w)+2; b.h=b.lh.reduce(function(a,v){return a+v;},0)+2;
   }
   // the box's top-left from the block's point in CSS px at zoom z: its nearest corner or edge 2 CSS px off the mark
@@ -2725,8 +2747,9 @@ function swOn(){
   // the last step at or below the settled zoom.
   function filLabelsData(){
     return FIL.lbd||(FIL.lbd=fetch(FIL_DATA+'labels.json').then(function(r){return r.ok?r.json():null;})
-      .then(function(j){if(!j||!j.labels)return null;var o={};
-        j.labels.forEach(function(r){o[r.class+'|'+r.id]=r;if(r.class==='town_name'&&r.print_lettered===false)(FIL.unlettered=FIL.unlettered||{})[r.id]=1;});
+      .then(function(j){if(!j||!j.labels)return null;var o={};FIL.cityLb=[];
+        j.labels.forEach(function(r){o[r.class+'|'+r.id]=r;if(r.class==='town_name'&&r.print_lettered===false)(FIL.unlettered=FIL.unlettered||{})[r.id]=1;
+          if(r.rank===8&&r.city)FIL.cityLb.push(r);});
         return o;},function(){FIL.lbd=null;return null;}));
   }
   function filProfile(){
@@ -2738,7 +2761,8 @@ function swOn(){
     var r=J&&J[cls+'|'+b.id], p=FIL.prof, z=r&&r.z&&r.z[p];
     if(z==null||!r.box)return b;
     b.st=r.steps[p]; b.w=r.box[0]; b.h=r.box[1];
-    b.lh=b.lines.map(function(l){return 1.2*FIL_TYPE[l.cls][0];});
+    if(r.hex_top&&r.text)b.lines[0].t=r.text;   // the chart names its anchor hex's top (Mount Mastery, S-s03-12)
+    b.lh=b.lines.map(function(l){return 1.2*FIL_TYPE[l.ty||l.cls][0];});
     if(r.ring){b.ax=r.ring[0];b.ay=r.ring[1];b.ring=r.ring[2];}
     b.lines.forEach(function(l){l.z=cls==='principal_peak'&&l.cls==='spot_height'?Math.max(l.z,z):z;});
     if(b.mark==='dot'&&b.lines[0].rank===3)b.mz=z;   // a ridge's dot arrives with its name; a knoll's is the six's
@@ -2755,7 +2779,7 @@ function swOn(){
     var b=it.b, el=L.DomUtil.create('div','fil-lb'+(map._zoomAnimated?' leaflet-zoom-animated':'')),
         a=FIL_ANCH[b.a]||b.a;
     el.style.width=(b.w-2)+'px'; el.style.textAlign=filAlign(a); it.al=a;
-    it.ix.forEach(function(i){var l=b.lines[i], T=FIL_TYPE[l.cls], d=L.DomUtil.create('div','',el);
+    it.ix.forEach(function(i){var l=b.lines[i], T=FIL_TYPE[l.ty||l.cls], d=L.DomUtil.create('div','',el);
       d.textContent=l.t; d.style.font=(T[1]?'italic ':'')+T[2]+' '+T[0]+'px/1.2 '+FIL_FONT;
       if(T[3])d.style.letterSpacing=T[3]+'em';
       if(l.cls==='spot_height')d.style.fontVariantNumeric='lining-nums';});
@@ -2788,7 +2812,7 @@ function swOn(){
       if(!this._map)return;
       var m=this._map, pane=this.getPane(), mg=filMargin(filInView()), s=Math.pow(2,z-NZ), me=this, B=[];
       this.its.forEach(function(it){
-        var b=it.b, sh=b.mark==='shield', want=z>=it.z-1e-9&&filIn(b.x,b.y,mg)&&!(sh&&filSheetAt(b.x,b.y,z)==='city');
+        var b=it.b, sh=b.mark==='shield', want=z>=it.z-1e-9&&filIn(b.x,b.y,mg)&&!(sh&&filSheetAt(b.x,b.y,z)==='city')&&!(b.out&&b.out(z));
         if(want&&!me.mark)filBlockSize(b);
         if(want&&b.st&&!me.mark){b.a=filStepAt(b.st,z);if(it.el&&it.al!==b.a){it.al=b.a;it.el.style.textAlign=filAlign(b.a);}}
         if(want&&!it.el){it.el=me.mark?L.DomUtil.create('div','fil-mk '+b.mark+(m._zoomAnimated?' leaflet-zoom-animated':'')):filNameEl(it);
@@ -2844,7 +2868,18 @@ function swOn(){
     ((N&&N.names)||[]).forEach(function(r){
       if(!r.name||!isFinite(r.x)||!isFinite(r.y)||!filIn(r.x,r.y,FIL_WIN)||!off(r))return;
       if(r.class==='reserve_wash')out.push(filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:0,a:'C',lines:[{cls:'reserve_wash',t:r.name,rank:4,z:Z[4]}]},'reserve_wash',J));
-      else if(r.class==='homestead')out.push(filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:2,a:0,lines:[{cls:'homestead',t:r.name,rank:5,z:Z[5]}]},'homestead',J));
+      else if(r.class==='homestead'){
+        var hb=filBaked({id:r.key,x:r.x,y:r.y,mark:null,mr:2,a:0,lines:[{cls:'homestead',t:r.name,rank:5,z:Z[5]}]},'homestead',J);
+        hb.out=function(z){return filFootOut(hb,z);};   // on the city sheet, out of a painted footprint (U23, S-s03-09)
+        (FIL.homeB=FIL.homeB||{})[r.key]=hb; out.push(hb);
+      }
+    });
+    // city names (U21, S-s03-11..15): rank 8 from z 8.5, from data only (the bake's records of filigree-city.json's quarter,
+    // extra landform and arterial names, placed by its pass); none without the bake, none for a city not painted here
+    (FIL.cityLb||[]).forEach(function(r){
+      if(!cs.some(function(c){return c.key===r.city;}))return;
+      var b=filBaked({id:r.id,x:r.x,y:r.y,mark:null,mr:r.mr,a:0,lines:[{cls:r.class,ty:r.type,t:r.text,rank:8,z:Z[8]}]},r.class,J);
+      if(b.st)out.push(b);
     });
     return out;
   }
@@ -2877,7 +2912,7 @@ function swOn(){
       b.lines.forEach(function(l,i){(byZ[l.z]=byZ[l.z]||[]).push(i);});
       Object.keys(byZ).map(Number).sort(function(p,q){return p-q;}).forEach(function(z){
         var ix=byZ[z], dy=0, lh=2;
-        for(var j=0;j<b.lines.length;j++){var h=1.2*FIL_TYPE[b.lines[j].cls][0];if(j<ix[0])dy+=h;else if(ix.indexOf(j)>=0)lh+=h;}
+        for(var j=0;j<b.lines.length;j++){var h=1.2*FIL_TYPE[b.lines[j].ty||b.lines[j].cls][0];if(j<ix[0])dy+=h;else if(ix.indexOf(j)>=0)lh+=h;}
         put('pFilName',b.lines[ix[0]].cls,z,{b:b,ll:ll,z:z,ix:ix,dy:dy,lh:lh});
       });
     });
@@ -2915,6 +2950,534 @@ function swOn(){
     g.add(new FilInk([it],true));
     g.feat({cls:'town_shield',x:a.atlasX,y:a.atlasY,text:'',rank:FIL_RANK.town_shield,key:'Aldorūs',vis:function(){return !!it.on;}});
   }});
+  // ---- city tone and built grain (U18, 2026-12-31): the painted city's first two coats, in the city_grain step ----
+  // Tone (S-s03-02, S-s11-11, S-s01-11): the shipped washUrl wash, the print's land hue sampled under the city (LAND_TAN
+  // until the mask is read), on the bounds washMake uses, in pFilCityTone (448) from the valley entry, under pCityWash,
+  // whose overlayOpacity crossfade stays as shipped. Never a palette colour, never a label. At night, until the chart is
+  // drawn over it, it takes the night tile filter as the print beside it does; under the drawn chart it keeps its day
+  // value (S-s05-04). One city_tone per hex where the wash stands at half alpha or more (washUrl's 0.78 radius stop).
+  var FIL_NIGHT_TILE='invert(1) brightness(0.92) saturate(0.6)';
+  function filToneBox(c){
+    var a=placedAnchor(c.key), reg=CITYREG[c.key], b=cityBox(a,reg.w,reg.h), f=1.7;
+    return [a.atlasX-b.hw*f,a.atlasY-b.hh*f,a.atlasX+b.hw*f,a.atlasY+b.hh*f];
+  }
+  function filCityNear(box){var v=filInView();return function(c){return filMeet(box(c),v);};}
+  filGroup({cls:'city_tone',pane:'pFilCityTone',on:function(){return filCities().some(filCityNear(filToneBox));},build:function(g){
+    filCities().forEach(function(c){
+      var key=c.key, tb=filToneBox(c), A=(tb[2]-tb[0])/2, B=(tb[3]-tb[1])/2, cx=tb[0]+A, cy=tb[1]+B,
+          e=[cx-0.78*A,cy-0.78*B,cx+0.78*A,cy+0.78*B],
+          ly=g.add(L.imageOverlay(washUrl(key),L.latLngBounds(px(tb[0],tb[1]),px(tb[2],tb[3])),{interactive:false}));
+      function paint(z){
+        var u=washUrl(key), el=ly.getElement(), zz=z==null?map.getZoom():z;
+        if(ly._url!==u)ly.setUrl(u);
+        if(el)el.style.filter=filNightNow()&&!(CITYVIEW.name===key&&CITYVIEW.overlay&&overlayOpacity(zz)>0)?FIL_NIGHT_TILE:'';
+      }
+      ly.filSettle=paint; ly.filTheme=function(){paint(FIL.z);};
+      paint(FIL.z);
+      for(var hy=Math.floor(e[1]/FIL_HEX)*FIL_HEX;hy<e[3];hy+=FIL_HEX)
+        for(var hx=Math.floor(e[0]/FIL_HEX)*FIL_HEX;hx<e[2];hx+=FIL_HEX){
+          if(!filIn(hx+FIL_HEX/2,hy+FIL_HEX/2,FIL_WIN))continue;
+          var q=[Math.max(hx,e[0]),Math.max(hy,e[1]),Math.min(hx+FIL_HEX,e[2]),Math.min(hy+FIL_HEX,e[3])],
+              nx=Math.max(q[0],Math.min(cx,q[2])), ny=Math.max(q[1],Math.min(cy,q[3]));
+          if(Math.hypot((nx-cx)/A,(ny-cy)/B)>=0.78)continue;
+          // held 0.05 inside its hex, so a neighbour's box never counts here
+          g.feat({cls:'city_tone',x0:q[0]+0.05,y0:q[1]+0.05,x1:q[2]-0.05,y1:q[3]-0.05,hex:[hx,hy],key:key});
+        }
+    });
+  }});
+  // Built grain (S-s03-03, S-s05-09): the filigree's own layer in pFilCity (452) from the settled z 7.5, never a recolour
+  // of the chart image. The chart image registerCityOverlay already put in the page (no new request; the touch preview
+  // while it is the one shown) is read in 512 chart px tiles meeting the view and a quarter screen round it, 128 rows to
+  // an idle task; each pixel is classed by colour (dark ink under luma 120, water, green and cream open ground all fail
+  // r-b >= 45 with r-g above 18; only the tan built fill passes) and the built fill is laid in rose_brown_block, its edge
+  // alpha ramped over r-g 18..30 so the chart's antialiasing carries. One canvas per tile, in one box on the chart's own
+  // footprint and clip. Rose-brown (hue about 7 degrees) stays below the ocher arterial (36). One built_grain per hex
+  // holding a classed built pixel, boxed on them, entered as its tiles are read.
+  var FIL_GRAIN={tile:512,rows:128,alpha:0.78,luma:120,rb:45,rg0:18,rg1:30};
+  function filGrain(g,c){
+    var key=c.key, reg=CITYREG[key], rec=CITYREC[key], b=c.box, W=reg.w, H=reg.h, T=FIL_GRAIN.tile,
+        nx=Math.ceil(W/T), ny=Math.ceil(H/T), el=L.DomUtil.create('div'), tiles={}, hz={}, src=null, ov=null,
+        col=filHex(filTok('rose_brown_block',true)),
+        ly=g.add(L.svgOverlay(el,L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])),{interactive:false}));
+    el.style.clipPath=(rec&&rec.clip)||'';   // the chart's own clip, in percent of the same box
+    function image(){
+      var o=overlayCache.get(key), im=o&&o.getElement&&o.getElement();
+      if(o&&o!==ov){ov=o;o.on('load',function(){if(FIL.on&&map.hasLayer(ly))go();});}
+      return im&&im.complete&&im.naturalWidth?im:null;
+    }
+    function reset(){
+      for(var k in tiles){var t=tiles[k];if(t.cv.parentNode)el.removeChild(t.cv);}
+      tiles={}; hz={};
+      filDrop(function(f){return f.cls==='built_grain'&&f.city===key;});
+    }
+    // one band of rows of one tile: classed, painted into the tile's canvas, and its hexes entered or grown
+    function strip(t,y0){
+      var im=t.im, w=t.w, h=Math.min(FIL_GRAIN.rows,t.h-y0), sc=FIL.gc||(FIL.gc=document.createElement('canvas')),
+          sx=sc.getContext('2d',{willReadFrequently:true}), F=FIL_GRAIN;
+      sc.width=w; sc.height=h; sx.drawImage(im,t.nx0,t.ny0+y0,w,h,0,0,w,h);
+      var d=sx.getImageData(0,0,w,h).data, out=t.cx.createImageData(w,h), o=out.data, hb={};
+      for(var y=0;y<h;y++){
+        var ay=b[1]+(t.ny0+y0+y+0.5)/t.ky, hy=Math.floor(ay/FIL_HEX)*FIL_HEX;
+        for(var x=0;x<w;x++){
+          var i=(y*w+x)*4, r=d[i], gg=d[i+1], bb=d[i+2], k=(r-gg-F.rg0)/(F.rg1-F.rg0);
+          if(k<=0||r-bb<F.rb||r*0.299+gg*0.587+bb*0.114<F.luma)continue;
+          o[i]=col[0]; o[i+1]=col[1]; o[i+2]=col[2]; o[i+3]=255*F.alpha*Math.min(1,k);
+          var ax=t.ax[x], hx=t.hx[x], q=hb[hx+','+hy];
+          if(!q)hb[hx+','+hy]=[ax,ay,ax,ay,hx,hy];
+          else{if(ax<q[0])q[0]=ax;if(ax>q[2])q[2]=ax;if(ay>q[3])q[3]=ay;}
+        }
+      }
+      t.cx.putImageData(out,0,y0);
+      Object.keys(hb).forEach(function(k){
+        var q=hb[k], f=hz[k];
+        if(!filIn(q[4]+FIL_HEX/2,q[5]+FIL_HEX/2,FIL_WIN))return;
+        if(!f){hz[k]=g.feat({cls:'built_grain',x0:q[0],y0:q[1],x1:q[2],y1:q[3],hex:[q[4],q[5]],city:key});return;}
+        f.x0=Math.min(f.x0,q[0]); f.y0=Math.min(f.y0,q[1]); f.x1=Math.max(f.x1,q[2]); f.y1=Math.max(f.y1,q[3]);
+        f.x=(f.x0+f.x1)/2; f.y=(f.y0+f.y1)/2;
+      });
+      return w*h;
+    }
+    // the rows of a tile still unread go to the idle queue (again after a switch-off emptied it)
+    function feed(t){
+      if(t.fed||!t.left.length)return;
+      t.fed=true;
+      t.left.slice().forEach(function(y0){
+        filTask(function(){
+          var j=t.left.indexOf(y0);
+          if(j<0||t.src!==src||!FIL.on)return 1;
+          t.left.splice(j,1);
+          return strip(t,y0);
+        });
+      });
+    }
+    function make(ix,iy,im,q){
+      var cv=L.DomUtil.create('canvas'), NW=im.naturalWidth, NH=im.naturalHeight,
+          nx0=Math.round(ix*T*q), ny0=Math.round(iy*T*q),
+          w=Math.min(NW,Math.round(Math.min(W,(ix+1)*T)*q))-nx0, h=Math.min(NH,Math.round(Math.min(H,(iy+1)*T)*q))-ny0,
+          t={cv:cv,cx:cv.getContext('2d'),im:im,src:src,nx0:nx0,ny0:ny0,w:w,h:h,ky:NH/(b[3]-b[1]),left:[],fed:false,
+            ax:new Float64Array(Math.max(0,w)),hx:new Float64Array(Math.max(0,w))},
+          s=cv.style, kx=NW/(b[2]-b[0]);
+      cv.width=Math.max(1,w); cv.height=Math.max(1,h);
+      s.position='absolute'; s.left=nx0/NW*100+'%'; s.top=ny0/NH*100+'%'; s.width=w/NW*100+'%'; s.height=h/NH*100+'%';
+      for(var x=0;x<w;x++){t.ax[x]=b[0]+(nx0+x+0.5)/kx;t.hx[x]=Math.floor(t.ax[x]/FIL_HEX)*FIL_HEX;}
+      for(var y0=0;y0<h;y0+=FIL_GRAIN.rows)t.left.push(y0);
+      return t;
+    }
+    function go(){
+      var im=image(); if(!im||!FIL.on||!map.hasLayer(ly))return;
+      var s=(im.currentSrc||im.src)+'|'+im.naturalWidth+'x'+im.naturalHeight;
+      if(s!==src){reset();src=s;}
+      var v=filInView(), mg=filMargin(v), q=im.naturalWidth/W, cx=(v[0]+v[2])/2, cy=(v[1]+v[3])/2, want=[];
+      for(var iy=0;iy<ny;iy++)for(var ix=0;ix<nx;ix++){
+        var k=ix+','+iy, t=tiles[k],
+            tb=[b[0]+ix*T*(b[2]-b[0])/W,b[1]+iy*T*(b[3]-b[1])/H,
+                b[0]+Math.min(W,(ix+1)*T)*(b[2]-b[0])/W,b[1]+Math.min(H,(iy+1)*T)*(b[3]-b[1])/H];
+        if(!filMeet(tb,mg)){if(t&&t.cv.parentNode)el.removeChild(t.cv);continue;}
+        if(!t)t=tiles[k]=make(ix,iy,im,q);
+        if(!t.cv.parentNode)el.appendChild(t.cv);
+        want.push([Math.hypot((tb[0]+tb[2])/2-cx,(tb[1]+tb[3])/2-cy),t]);
+      }
+      // the tiles nearest the view's centre are read first
+      want.sort(function(a,c){return a[0]-c[0];}).forEach(function(w){feed(w[1]);});
+    }
+    FIL.subs.push(function(on){if(!on)for(var k in tiles)tiles[k].fed=false;});
+    ly.filSettle=go;
+  }
+  filGroup({cls:'built_grain',pane:'pFilCity',on:function(){return filCities().some(filCityNear(function(c){return c.box;}));},
+    build:function(g){filCities().forEach(function(c){filGrain(g,c);});}});
+  // ---- park voids and the chart shore (U19, 2026-12-31): the pooled edges of the canon chart, in pFilCityPool (451) ----
+  // Pooled edge (/paint/pooled_edge): d into the painted side, band W, w = (1 - d/W)^2 inside it; colour from the fill (the
+  // chart paint under it) to the pool by w, alpha from the flat 0 to 0.80 by w. Never a stroke, and only void or water
+  // pixels are touched, so the chart's badges, buildings and ink stay clear. The pane lies just above pCity and rides
+  // neither shipped ramp: its groups arrive at the settled z 7.5 on their own ease (S-s11-13). No count waits on paint
+  // slices behind the grain: every pooled task goes to the front of the idle queue.
+  var FIL_POOL={park:0.5,shore:0.75,k:16,dE:8,gap:3,run:200,reach:1};
+  function filCityData(){
+    return FIL.cty||(FIL.cty=fetch(FIL_DATA+'city.json').then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return j||null;},function(){FIL.cty=null;return null;}));
+  }
+  // the drawn chart, and the print sea Anchor 4 lays round it, are this city's now (a pooled edge only rides a drawn chart)
+  function filChartOn(key){return !CHART.on&&CITYVIEW.name===key&&!!CITYVIEW.overlay&&map.hasLayer(CITYVIEW.overlay);}
+  function filSeaOn(key){return filChartOn(key)&&!!CITYVIEW.sea&&map.hasLayer(CITYVIEW.sea);}
+  // the chart's own clip (polygon(x% y%, ...) of its registered box) as a path in chart px, or null for an unclipped chart
+  function filClipPath(rec,W,H){
+    var m=rec&&rec.clip&&/^polygon\((.*)\)$/.exec(rec.clip), p=new Path2D(), n=0;
+    if(!m)return null;
+    m[1].split(',').forEach(function(s){var q=s.trim().split(/\s+/).map(parseFloat);
+      if(q.length>1&&!isNaN(q[0])&&!isNaN(q[1]))p[n++?'lineTo':'moveTo'](q[0]/100*W,q[1]/100*H);});
+    p.closePath();
+    return n>2?p:null;
+  }
+  // two-pass chamfer distance (1, sqrt 2) in place over D (0 on the edge's far side, Infinity on the painted side), rows
+  // y0..y1 of a w-wide grid, forward or back
+  function filChamfer(D,w,h,y0,y1,back){
+    var R=Math.SQRT2, y, x, i, v;
+    if(!back){for(y=y0;y<y1;y++)for(x=0;x<w;x++){i=y*w+x;v=D[i];if(!v)continue;
+      if(x>0&&D[i-1]+1<v)v=D[i-1]+1;
+      if(y>0){if(D[i-w]+1<v)v=D[i-w]+1;if(x>0&&D[i-w-1]+R<v)v=D[i-w-1]+R;if(x<w-1&&D[i-w+1]+R<v)v=D[i-w+1]+R;}
+      D[i]=v;}}
+    else{for(y=y1-1;y>=y0;y--)for(x=w-1;x>=0;x--){i=y*w+x;v=D[i];if(!v)continue;
+      if(x<w-1&&D[i+1]+1<v)v=D[i+1]+1;
+      if(y<h-1){if(D[i+w]+1<v)v=D[i+w]+1;if(x<w-1&&D[i+w+1]+R<v)v=D[i+w+1]+R;if(x>0&&D[i+w-1]+R<v)v=D[i+w-1]+R;}
+      D[i]=v;}}
+    return (y1-y0)*w;
+  }
+  // Park voids (S-s03-04, S-s11-07): the voids traced once in filigree-city.json, grown from their chart points as
+  // /paint/park_seeds says: inside each traced ring the chart pixels within dE 8 of chart_wood or chart_lawn, gaps of up to
+  // 3 chart px closed (tree outlines), every run of 200 chart px or more that comes within 1 atlas px of the point. The
+  // ring is the edge (its badge and its building are void ground, never pooled); park_pool pools the grove and garden
+  // green and lawn_pool the pale temple lawn, each from the median paint of its own void. Read from the chart image
+  // already in the page (the touch preview while it is the one shown, then again from the full plate), one void to an idle
+  // task, into a canvas per void in one box on the chart's footprint and clip. One park_void per void a reader can see:
+  // boxed on its kept pixels inside the chart's clip (the Necropolis grove lies wholly outside Epēshu's).
+  function filVoids(g,c,data){
+    var key=c.key, reg=CITYREG[key], rec=CITYREC[key], cd=data&&data[key], b=c.box, W=reg.w, H=reg.h;
+    if(!cd||!cd.voids||!cd.voids.length)return;
+    var fr=cd.frame||{}, sx=W/(fr.w||W), sy=H/(fr.h||H), kA=W/(b[2]-b[0]), el=L.DomUtil.create('div'), cvs=[], src=null,
+        ov=null, job=0, clip=filClipPath(rec,W,H), pt=FIL.ptx||(FIL.ptx=document.createElement('canvas').getContext('2d')),
+        LW=filLab(filHex(FIL_GROUND.chart_wood)), LL=filLab(filHex(FIL_GROUND.chart_lawn)),
+        ly=g.add(L.svgOverlay(el,L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])),{interactive:false}));
+    el.style.clipPath=(rec&&rec.clip)||'';
+    function image(){
+      var o=overlayCache.get(key), im=o&&o.getElement&&o.getElement();
+      if(o&&o!==ov){ov=o;o.on('load',function(){if(FIL.on&&map.hasLayer(ly))go();});}
+      return im&&im.complete&&im.naturalWidth?im:null;
+    }
+    function reset(){
+      job++;
+      cvs.forEach(function(cv){if(cv.parentNode)el.removeChild(cv);});
+      cvs=[];
+      filDrop(function(f){return f.cls==='park_void'&&f.city===key;});
+    }
+    function dE(a,q){return Math.sqrt((a[0]-q[0])*(a[0]-q[0])+(a[1]-q[1])*(a[1]-q[1])+(a[2]-q[2])*(a[2]-q[2]));}
+    function med(a){if(!a.length)return null;a.sort(function(p,q){return p-q;});return a[a.length>>1];}
+    // a separable square max (grow) or min (shrink) of radius r over the binary m
+    function morph(m,w,h,r,grow){
+      var t=new Uint8Array(m.length), o=new Uint8Array(m.length), x, y, k, v;
+      for(y=0;y<h;y++)for(x=0;x<w;x++){v=grow?0:1;
+        for(k=-r;k<=r;k++){var xx=x+k, s=xx<0||xx>=w?0:m[y*w+xx];if(grow?s:!s){v=grow?1:0;break;}}t[y*w+x]=v;}
+      for(y=0;y<h;y++)for(x=0;x<w;x++){v=grow?0:1;
+        for(k=-r;k<=r;k++){var yy=y+k, s2=yy<0||yy>=h?0:t[yy*w+x];if(grow?s2:!s2){v=grow?1:0;break;}}o[y*w+x]=v;}
+      return o;
+    }
+    function one(im,v){
+      var NW=im.naturalWidth, NH=im.naturalHeight, q=NW/W,
+          P=v.polygon_chart_px.map(function(p){return [p[0]*sx*q,p[1]*sy*q];}),
+          xs=P.map(function(p){return p[0];}), ys=P.map(function(p){return p[1];}),
+          x0=Math.max(0,Math.floor(Math.min.apply(null,xs))-2), y0=Math.max(0,Math.floor(Math.min.apply(null,ys))-2),
+          x1=Math.min(NW,Math.ceil(Math.max.apply(null,xs))+3), y1=Math.min(NH,Math.ceil(Math.max.apply(null,ys))+3),
+          w=x1-x0, h=y1-y0, n=w*h;
+      if(w<2||h<2)return 1;
+      var sc=FIL.vc||(FIL.vc=document.createElement('canvas')), cx=sc.getContext('2d',{willReadFrequently:true});
+      sc.width=w; sc.height=h; cx.drawImage(im,x0,y0,w,h,0,0,w,h);
+      var d=cx.getImageData(0,0,w,h).data;
+      cx.clearRect(0,0,w,h); cx.beginPath();
+      P.forEach(function(p,i){cx[i?'lineTo':'moveTo'](p[0]-x0,p[1]-y0);});
+      cx.closePath(); cx.fillStyle='#000'; cx.fill();
+      var mk=cx.getImageData(0,0,w,h).data, ins=new Uint8Array(n), hit=new Uint8Array(n), kind=new Uint8Array(n), i, x, y;
+      for(i=0;i<n;i++){
+        if(mk[i*4+3]<128)continue;
+        ins[i]=1;
+        var lb=filLab([d[i*4],d[i*4+1],d[i*4+2]]), ew=dE(lb,LW), el2=dE(lb,LL);
+        kind[i]=ew<=el2?1:2;
+        if(Math.min(ew,el2)<=FIL_POOL.dE)hit[i]=1;
+      }
+      var r=Math.max(1,Math.round(FIL_POOL.gap*q)), cl=morph(morph(hit,w,h,r,true),w,h,r,false);
+      for(i=0;i<n;i++)cl[i]=cl[i]&&ins[i]?1:0;
+      // the runs: 8-connected, of the run's size, within reach of the point
+      var seed=v.display_chart_px||v.badge_chart_px, scx=seed?seed[0]*sx*q-x0:w/2, scy=seed?seed[1]*sy*q-y0:h/2,
+          reach=FIL_POOL.reach*kA*q, minRun=FIL_POOL.run*q*q, lab=new Int32Array(n), keep=new Uint8Array(n), st=[], id=0;
+      for(i=0;i<n;i++){
+        if(!cl[i]||lab[i])continue;
+        var px0=[], near=false; id++; lab[i]=id; st.push(i);
+        while(st.length){var j=st.pop(), jx=j%w, jy=(j-jx)/w;px0.push(j);
+          if(!near&&Math.hypot(jx+0.5-scx,jy+0.5-scy)<=reach)near=true;
+          for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var nx2=jx+dx, ny2=jy+dy, k2=ny2*w+nx2;
+            if((dx||dy)&&nx2>=0&&nx2<w&&ny2>=0&&ny2<h&&cl[k2]&&!lab[k2]){lab[k2]=id;st.push(k2);}}}
+        if(near&&px0.length>=minRun)px0.forEach(function(k3){keep[k3]=1;});
+      }
+      // the void's own grounds and pools: the median paint of its matched green and lawn pixels
+      var G=[[[],[],[]],[[],[],[]]], pools=[null,null];
+      for(i=0;i<n;i++)if(keep[i]&&hit[i])for(var ch=0;ch<3;ch++)G[kind[i]-1][ch].push(d[i*4+ch]);
+      [['park_pool',0],['lawn_pool',1]].forEach(function(f){var a=G[f[1]];
+        if(a[0].length)pools[f[1]]=filFill(f[0],[med(a[0]),med(a[1]),med(a[2])],false);});
+      // d from the traced ring into the void, in atlas px
+      var D=new Float32Array(n);
+      for(i=0;i<n;i++)D[i]=ins[i]?Infinity:0;
+      filChamfer(D,w,h,0,h,false); filChamfer(D,w,h,0,h,true);
+      var cv=L.DomUtil.create('canvas'), ctx=cv.getContext('2d'), out=ctx.createImageData(w,h), o=out.data,
+          Wp=FIL_POOL.park*kA*q, a1=FIL_ALPHA.park[1], a0=FIL_ALPHA.park[0], bx=null;
+      for(y=0;y<h;y++)for(x=0;x<w;x++){
+        i=y*w+x;
+        if(!keep[i])continue;
+        var cx2=(x0+x+0.5)/q, cy2=(y0+y+0.5)/q;
+        if(((x|y)&1)===0&&(!clip||pt.isPointInPath(clip,cx2,cy2))){
+          var ax=b[0]+cx2/kA, ay=b[1]+cy2/kA;
+          if(!bx)bx=[ax,ay,ax,ay];else{if(ax<bx[0])bx[0]=ax;if(ay<bx[1])bx[1]=ay;if(ax>bx[2])bx[2]=ax;if(ay>bx[3])bx[3]=ay;}
+        }
+        var pl=pools[kind[i]-1]||pools[0]||pools[1];
+        if(!pl||D[i]>=Wp)continue;
+        var t=1-D[i]/Wp, wt=t*t;
+        for(var c3=0;c3<3;c3++)o[i*4+c3]=d[i*4+c3]+(pl[c3]-d[i*4+c3])*wt;
+        o[i*4+3]=255*(a0+(a1-a0)*wt);
+      }
+      cv.width=w; cv.height=h; ctx.putImageData(out,0,0);
+      var s=cv.style;
+      s.position='absolute'; s.left=x0/NW*100+'%'; s.top=y0/NH*100+'%'; s.width=w/NW*100+'%'; s.height=h/NH*100+'%';
+      el.appendChild(cv); cvs.push(cv);
+      if(bx)g.feat({cls:'park_void',x0:bx[0],y0:bx[1],x1:bx[2],y1:bx[3],n:v.n,city:key,vis:function(){return filChartOn(key);}});
+      return n*4;
+    }
+    function go(){
+      el.style.display=filChartOn(key)?'':'none';
+      var im=image(); if(!im||!FIL.on||!map.hasLayer(ly))return;
+      var s=(im.currentSrc||im.src)+'|'+im.naturalWidth+'x'+im.naturalHeight;
+      if(s===src)return;
+      reset(); src=s;
+      var tok=job;
+      cd.voids.slice().reverse().forEach(function(v){
+        filTask(function(){return tok!==job||!FIL.on?1:one(im,v);},true);});
+    }
+    // a switch-off empties the queue: the next settle reads the voids again
+    FIL.subs.push(function(on){if(!on){reset();src=null;}});
+    ly.filSettle=function(){go();Promise.resolve().then(go);};
+    ly.filSettle();
+  }
+  // The chart shore (S-s11-08): on a canon chart registered by Anchor 4 the chart's own water is clipped away and the
+  // print sea round it (seaFill, in pCityWash) is the water the city sheet shows, reaching the border of its box; it
+  // pools over 0.75 atlas px from its coast to chart_shore_pool, its fill the chart paint under it (the sea fill's own
+  // colour). Rasterised at 16 px per atlas px over the sea fill's box in idle row slices, its coast cut sharp by the sea
+  // fill's own path as a vector clip, and faded past the chart box as the sea fill fades. The chart paint is laid under
+  // the band once the chart and its sea are whole (z 7.8), where it is the very colour beneath; below that only the band
+  // is painted. One coast_edge per hex holding a seen band pixel (inside the chart box, or where the fade keeps half).
+  function filShore(g,c){
+    var key=c.key, rec=CITYREC[key], sf=rec&&rec.seaFill;
+    if(!sf||!sf.d||!sf.box||!sf.rgb)return;
+    var B=sf.box, bw=B[2]-B[0], bh=B[3]-B[1], K=FIL_POOL.k, nx=Math.ceil(bw*K), ny=Math.ceil(bh*K), n=nx*ny, cb=c.box,
+        NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), id='filPool'+(FIL.pn=(FIL.pn||0)+1),
+        S=sf.rgb, pool=filFill('chart_shore_pool',S,false), rows=Math.max(1,Math.floor(1e5/nx)), state=0, job=0, url=null,
+        ly=g.add(L.svgOverlay(svg,L.latLngBounds(px(B[0],B[1]),px(B[2],B[3])),{interactive:false})), rect, img;
+    svg.setAttribute('viewBox','0 0 '+bw+' '+bh); svg.setAttribute('preserveAspectRatio','none');
+    svg.innerHTML='<defs><clipPath id="'+id+'" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="'+sf.d+
+      '"/></clipPath></defs><g clip-path="url(#'+id+')"><rect x="'+(cb[0]-B[0])+'" y="'+(cb[1]-B[1])+'" width="'+(cb[2]-cb[0])+
+      '" height="'+(cb[3]-cb[1])+'" fill="rgb('+S.join(',')+')"/><image x="0" y="0" width="'+bw+'" height="'+bh+
+      '" preserveAspectRatio="none"/></g>';
+    rect=svg.querySelector('rect'); img=svg.querySelector('image');
+    function show(z){
+      var on=filSeaOn(key);
+      svg.style.display=on?'':'none';
+      rect.style.display=on&&overlayOpacity(z==null?map.getZoom():z)>=1?'':'none';
+    }
+    // the stages, each a run of idle slices chained at the front of the queue: rasterise, chamfer forward, back, paint
+    function run(){
+      var tok=++job, cv=document.createElement('canvas'), cx, D=new Float32Array(n), hx={}, out, od;
+      state=1;
+      function next(f){filTask(function(){return tok!==job||!FIL.on?1:f();},true);}
+      function strips(f,back,then){
+        var y=back?ny:0;
+        (function step(){next(function(){
+          var a=back?Math.max(0,y-rows):y, z2=back?y:Math.min(ny,y+rows), m=f(a,z2);
+          y=back?a:z2;
+          if(back?y>0:y<ny)step();else then();
+          return m;});})();
+      }
+      next(function(){
+        cv.width=nx; cv.height=ny; cx=cv.getContext('2d',{willReadFrequently:true});
+        cx.setTransform(K,0,0,K,0,0); cx.fillStyle='#000'; cx.fill(new Path2D(sf.d),'evenodd');
+        strips(function(a,z2){
+          var dd=cx.getImageData(0,a,nx,z2-a).data, o=a*nx;
+          for(var i=0;i<dd.length>>2;i++)D[o+i]=dd[i*4+3]>=128?Infinity:0;
+          return dd.length>>2;
+        },false,function(){
+          strips(function(a,z2){return filChamfer(D,nx,ny,a,z2,false);},false,function(){
+            strips(function(a,z2){return filChamfer(D,nx,ny,a,z2,true);},true,paint);});});
+        return n/4;
+      });
+      function ramp(v,b0,c0,c1,b1){return v<c0?Math.max(0,(v-b0)/(c0-b0)):v>c1?Math.max(0,(b1-v)/(b1-c1)):1;}
+      function paint(){
+        cx.setTransform(1,0,0,1,0,0); out=cx.createImageData(nx,ny); od=out.data;
+        var Wk=FIL_POOL.shore*K, a1=FIL_ALPHA.chart_shore[1], a0=FIL_ALPHA.chart_shore[0];
+        strips(function(a,z2){
+          for(var y=a;y<z2;y++){
+            var ay=B[1]+(y+0.5)/K, ry=ramp(ay,B[1],cb[1],cb[3],B[3]), hy=Math.floor(ay/FIL_HEX)*FIL_HEX;
+            for(var x=0;x<nx;x++){
+              var i=y*nx+x, wet=D[i]>0, dv=wet?D[i]-0.5:0;   // a pixel's centre, half a pixel past the last land
+              if(dv>=Wk)continue;
+              // a land pixel takes the coast's own value, so the raster under the sharp clip never shows a seam
+              var t=1-dv/Wk, wt=t*t, ax=B[0]+(x+0.5)/K, inB=ax>=cb[0]&&ax<=cb[2]&&ay>=cb[1]&&ay<=cb[3],
+                  r=inB?1:ramp(ax,B[0],cb[0],cb[2],B[2])*ry;
+              if(!(r>0))continue;
+              for(var k=0;k<3;k++)od[i*4+k]=S[k]+(pool[k]-S[k])*wt;
+              od[i*4+3]=255*(a0+(a1-a0)*wt)*r;
+              if(!wet||r<0.5)continue;
+              var hk=Math.floor(ax/FIL_HEX)*FIL_HEX+','+hy, q2=hx[hk];
+              if(!q2)hx[hk]=[ax,ay,ax,ay,Math.floor(ax/FIL_HEX)*FIL_HEX,hy];
+              else{if(ax<q2[0])q2[0]=ax;if(ay<q2[1])q2[1]=ay;if(ax>q2[2])q2[2]=ax;if(ay>q2[3])q2[3]=ay;}
+            }
+          }
+          return (z2-a)*nx;
+        },false,function(){next(function(){
+          cx.putImageData(out,0,0);
+          cv.toBlob(function(bl){
+            if(tok!==job||!bl)return;
+            if(url)URL.revokeObjectURL(url);
+            url=URL.createObjectURL(bl); img.setAttribute('href',url);
+            filDrop(function(f){return f.cls==='coast_edge'&&f.city===key;});
+            Object.keys(hx).forEach(function(k){var q2=hx[k];
+              if(filIn(q2[4]+FIL_HEX/2,q2[5]+FIL_HEX/2,FIL_WIN))
+                g.feat({cls:'coast_edge',x0:q2[0],y0:q2[1],x1:q2[2],y1:q2[3],hex:[q2[4],q2[5]],city:key,
+                  vis:function(){return filSeaOn(key);}});});
+            state=2;
+          });
+          return n;
+        });});
+      }
+    }
+    // the chart and its sea may be laid by the same settle after this one: looked at again once it is done
+    ly.filSettle=function(z){show(z);Promise.resolve().then(function(){show(z);});if(FIL.on&&state===0)run();};
+    FIL.subs.push(function(on){if(!on&&state===1){job++;state=0;}});
+    show(FIL.z); run();
+  }
+  filGroup({cls:'coast_edge',pane:'pFilCityPool',z:Z_TIER_D,sheets:['city'],
+    on:function(){return filCities().some(filCityNear(function(c){return c.box;}));},
+    build:function(g){filCities().forEach(function(c){filShore(g,c);});}});
+  filGroup({cls:'park_void',pane:'pFilCityPool',on:function(){return filCities().some(filCityNear(function(c){return c.box;}));},
+    build:function(g){filCityData().then(function(j){if(j&&FIL.on)filCities().forEach(function(c){filVoids(g,c,j);});});}});
+  // ---- ocher arterial and contour hills (U20, 2026-12-31): the last two coats of the city_grain step, in pFilCity ----
+  // Where a polyline (atlas px) crosses the hexes: per hex whose centre is in the window and that test(hx,hy) keeps, the
+  // point of the line nearest the hex centre that keep(x,y) passes (five samples on each crossing), with the least z of
+  // the runs met there.
+  function filHexLine(hz,p,z,test,keep){
+    for(var i=1;i<p.length;i++){var a=p[i-1], q=p[i];
+      for(var hx=Math.floor(Math.min(a[0],q[0])/FIL_HEX)*FIL_HEX;hx<=Math.max(a[0],q[0]);hx+=FIL_HEX)
+        for(var hy=Math.floor(Math.min(a[1],q[1])/FIL_HEX)*FIL_HEX;hy<=Math.max(a[1],q[1]);hy+=FIL_HEX){
+          var cx=hx+FIL_HEX/2, cy=hy+FIL_HEX/2, c;
+          if(!filIn(cx,cy,FIL_WIN)||!test(hx,hy)||!(c=filClip(a,q,[hx,hy,hx+FIL_HEX,hy+FIL_HEX])))continue;
+          for(var s=0;s<5;s++){
+            var t=c[0]+(c[1]-c[0])*(s+0.5)/5, x=a[0]+(q[0]-a[0])*t, y=a[1]+(q[1]-a[1])*t, d=(x-cx)*(x-cx)+(y-cy)*(y-cy);
+            if(!keep(x,y))continue;
+            var h=hz[hx+','+hy]||(hz[hx+','+hy]={hx:hx,hy:hy,z:1/0,d:1/0});
+            if(d<h.d){h.d=d;h.x=x;h.y=y;}
+            if(z<h.z)h.z=z;
+          }
+        }
+    }
+    return hz;
+  }
+  function filHexOut(g,hz,more){
+    Object.keys(hz).map(function(k){return hz[k];}).sort(function(a,b){return a.hy-b.hy||a.hx-b.hx;}).forEach(function(h){
+      var e=0.05;
+      g.feat(Object.assign({cls:g.cls,x:Math.max(h.hx+e,Math.min(h.hx+FIL_HEX-e,h.x)),y:Math.max(h.hy+e,Math.min(h.hy+FIL_HEX-e,h.y)),
+        hex:[h.hx,h.hy]},more(h)));
+    });
+  }
+  // the chart's clip in atlas px from its box's top-left corner, and a point test on it (true for an unclipped chart)
+  function filClipTest(key,b){
+    var path=filClipPath(CITYREC[key],b[2]-b[0],b[3]-b[1]), pt=FIL.ptx||(FIL.ptx=document.createElement('canvas').getContext('2d'));
+    return function(x,y){return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&(!path||pt.isPointInPath(path,x-b[0],y-b[1]));};
+  }
+  // Ocher arterial (S-s03-05, S-s05-09): the traced polyline of filigree-city.json carried through cityBox, stroked in
+  // ocher_arterial on top of the chart's own bar (the width ranking stays beneath), 0.8 of the bar's median width and never
+  // under 1.5 CSS px, set on the settled zoom. One SVG over the chart's footprint, under its clip, shown while the chart
+  // is drawn (it rides the bar, so never over bare print). One arterial per hex the line crosses inside the clip.
+  var FIL_ART={share:0.8,min:1.5};
+  function filArterial(g,c,data){
+    var key=c.key, cd=data&&data[key], a=cd&&cd.arterial, P=a&&a.polyline_chart_px;
+    if(!P||P.length<2)return;
+    var reg=CITYREG[key], rec=CITYREC[key], b=c.box, fr=cd.frame||{}, FW=fr.w||reg.w, FH=fr.h||reg.h, kx=(b[2]-b[0])/FW,
+        ky=(b[3]-b[1])/FH, bar=(a.bar_width_chart_px&&a.bar_width_chart_px.p50)||4,
+        NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'), path=document.createElementNS(NS,'path'),
+        ly=g.add(L.svgOverlay(svg,L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])),{interactive:false}));
+    svg.setAttribute('viewBox','0 0 '+FW+' '+FH); svg.setAttribute('preserveAspectRatio','none');
+    svg.style.clipPath=(rec&&rec.clip)||'';
+    path.setAttribute('d','M'+P.map(function(p){return p[0]+' '+p[1];}).join('L'));
+    path.setAttribute('fill','none'); path.setAttribute('stroke',filTok('ocher_arterial',true));
+    path.setAttribute('stroke-linecap','round'); path.setAttribute('stroke-linejoin','round');
+    svg.appendChild(path);
+    function show(z){
+      var on=filChartOn(key), k=Math.pow(2,(z==null?map.getZoom():z)-NZ)*kx;   // CSS px per chart px
+      svg.style.display=on?'':'none';
+      path.setAttribute('stroke-width',filR(Math.max(FIL_ART.share*bar,FIL_ART.min/k)));
+    }
+    ly.filSettle=function(z){show(z);Promise.resolve().then(function(){show(z);});};
+    show(FIL.z);
+    var inClip=filClipTest(key,b);
+    filHexOut(g,filHexLine({},P.map(function(p){return [b[0]+p[0]*kx,b[1]+p[1]*ky];}),0,
+      function(){return true;},inClip),function(){return {city:key,vis:function(){return filChartOn(key);}};});
+  }
+  filGroup({cls:'arterial',pane:'pFilCity',on:function(){return filCities().some(filCityNear(function(c){return c.box;}));},
+    build:function(g){filCityData().then(function(j){if(j)filCities().forEach(function(c){filArterial(g,c,j);});});}});
+  // Contour hills (S-s03-06, S-s06-11): the window's own smoothed hair (filigree-contours.json, its kinds, widths and the
+  // 3 CSS px thinning of S-s06-10) drawn inside each painted footprint from the valley entry, where the window hair is cut.
+  // Clipped to the chart's clip, which Anchor 4 traced as print land ∩ chart land, so no line runs over either water; and
+  // blended by multiply over the grain and the arterial beneath it in the pane. A canvas over the view and a quarter screen
+  // round it, inside one box on the footprint, drawn on the settled zoom in an idle slice and erased under the name boxes
+  // as the window hair is. Its ink is the theme's until the chart is drawn over it, then the day value (S-s05-04). One
+  // contour_hair per hex whose centre lies in a footprint and that a hill crosses inside the clip (the window hair's own
+  // feature for it then gives way), at its hill nearest the hex centre, seen while some run there draws at the settled zoom.
+  function filHills(g,c,j){
+    var key=c.key, rec=CITYREC[key], B=c.box, step=j.interval_m||5, X=j.index_m||25, inClip=filClipTest(key,B),
+        runs=j.runs.map(function(r){return filRun(r,step,X);}).filter(function(r){return filMeet(r.b,B);}),
+        el=L.DomUtil.create('div'), cv=L.DomUtil.create('canvas','',el), aim='', drawn=null, job=0, hz={},
+        ly=g.add(L.svgOverlay(el,L.latLngBounds(px(B[0],B[1]),px(B[2],B[3])),{interactive:false}));
+    el.style.clipPath=(rec&&rec.clip)||''; el.style.mixBlendMode='multiply';
+    cv.style.position='absolute'; cv.width=cv.height=1;
+    function own(hx,hy){return filIn(hx+FIL_HEX/2,hy+FIL_HEX/2,B);}
+    runs.forEach(function(r){filHexLine(hz,r.p,r.z,own,inClip);});
+    FIL.hillHex=FIL.hillHex||{};
+    for(var hk in hz)FIL.hillHex[hk]=1;
+    filHexOut(g,hz,function(h){return {city:key,vis:function(){return FIL.z>=h.z-1e-9&&!!drawn;}};});
+    function day(z){return filChartOn(key)&&overlayOpacity(z)>0;}
+    function draw(){
+      var z=FIL.z, s=Math.pow(2,z-NZ), k=s*Math.min(2,window.devicePixelRatio||1), mg=filMargin(filInView()),
+          b=[Math.max(mg[0],B[0]),Math.max(mg[1],B[1]),Math.min(mg[2],B[2]),Math.min(mg[3],B[3])];
+      if(b[2]<=b[0]||b[3]<=b[1]){cv.style.display='none';drawn=null;return 1;}
+      var W=Math.ceil((b[2]-b[0])*k), H=Math.ceil((b[3]-b[1])*k), ctx=cv.getContext('2d'), n=0, pad=2/s,
+          bw=B[2]-B[0], bh=B[3]-B[1], st=cv.style;
+      b[2]=b[0]+W/k; b[3]=b[1]+H/k;
+      cv.width=W; cv.height=H;
+      ctx.lineJoin=ctx.lineCap='round'; ctx.strokeStyle=filTok('contour_hair',day(z));
+      Object.keys(FIL_HAIR).forEach(function(kd){
+        ctx.beginPath(); ctx.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);
+        runs.forEach(function(r){
+          if(r.k!==kd||z<r.z-1e-9||!filMeet(r.b,b))return;
+          ctx.moveTo(r.p[0][0],r.p[0][1]);
+          for(var i=1;i<r.p.length;i++)ctx.lineTo(r.p[i][0],r.p[i][1]);
+          n+=r.p.length;
+        });
+        ctx.setTransform(1,0,0,1,0,0); ctx.lineWidth=FIL_HAIR[kd][0]*k/s; ctx.globalAlpha=FIL_HAIR[kd][1]; ctx.stroke();
+      });
+      ctx.globalAlpha=1; ctx.globalCompositeOperation='destination-out'; ctx.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);
+      filNameBoxes().forEach(function(q){ctx.fillRect(q[0]-pad,q[1]-pad,q[2]-q[0]+2*pad,q[3]-q[1]+2*pad);});
+      ctx.setTransform(1,0,0,1,0,0); ctx.globalCompositeOperation='source-over';
+      st.display=''; st.left=(b[0]-B[0])/bw*100+'%'; st.top=(b[1]-B[1])/bh*100+'%';
+      st.width=(b[2]-b[0])/bw*100+'%'; st.height=(b[3]-b[1])/bh*100+'%';
+      drawn=b;
+      return n+W*H/16;
+    }
+    // drawn again only when the zoom, the ink, or the name boxes change, or the view leaves what was drawn
+    function go(force){
+      if(!FIL.on||!map.hasLayer(ly))return;
+      var v=filInView(), w=[Math.max(v[0],B[0]),Math.max(v[1],B[1]),Math.min(v[2],B[2]),Math.min(v[3],B[3])],
+          key2=[FIL.z,filNightNow(),day(FIL.z),JSON.stringify(filNameBoxes())].join('|');
+      if(!force&&key2===aim&&drawn&&w[0]>=drawn[0]&&w[1]>=drawn[1]&&w[2]<=drawn[2]&&w[3]<=drawn[3])return;
+      aim=key2;
+      var tok=++job;
+      filTask(function(){
+        if(tok!==job||!FIL.on||!map.hasLayer(ly))return 1;
+        if(map._animatingZoom){aim='';return 1;}
+        return draw();
+      });
+    }
+    ly.filSettle=function(){go(false);Promise.resolve().then(function(){go(false);});};
+    ly.filTheme=function(){go(true);};
+    FIL.knockers.push(function(){go(false);});
+    FIL.subs.push(function(on){if(!on){aim='';drawn=null;}});
+    go(true);
+  }
+  filGroup({cls:'contour_hair',pane:'pFilCity',z:Z_FIL_VALLEY,
+    on:function(){return filCities().some(filCityNear(function(c){return c.box;}));},
+    build:function(g){filContours().then(function(j){if(j)filCities().forEach(function(c){filHills(g,c,j);});});}});
   // the key's one line about heights (R20, S-s06-14)
   FIL.kids.push(function(box){
     var k=L.DomUtil.create('div','fil-key',box);
@@ -2924,6 +3487,172 @@ function swOn(){
   function filFontsDone(){FIL_MW={};FILG.forEach(function(g){if(g.at)g.layers.forEach(function(l){if(l.filFonts)l.filFonts();});});}
   FIL.subs.push(function(on){var f=document.fonts;if(!f||!f.addEventListener)return;
     if(on)f.addEventListener('loadingdone',filFontsDone);else f.removeEventListener('loadingdone',filFontsDone);});
+  // ---- fog (U22, 2026-12-31): seeded weather round a painted city, in pFilFog (460), the last city coat ----
+  // The tidings snapshot in force as the fog reads it (/notices/in_force): the current load of a notices=<url> link while
+  // the switch is on, else none, which gives FOG_DAY_DEFAULT. The herald's tidings add the keep, the sample and the posted
+  // file behind the same FIL.tide.cried. The fog only reads it: asking for the day never fetches.
+  var FOG_DAY_DEFAULT=400, FIL_AB0=494280;
+  FIL.tide={cried:null,url:null,subs:[]};
+  function filTideDay(){var c=FIL.tide.cried;return Number.isInteger(c)?c-FIL_AB0:FOG_DAY_DEFAULT;}
+  function filTide(){
+    var x=filParts().filter(function(p){return p.k==='notices';})[0], v=x&&x.v, u;
+    if(!FIL.on||!v||v==='kept'||v===FIL.tide.url||!window.fetch)return;
+    FIL.tide.url=v;
+    try{u=new URL(decodeURIComponent(v),location.href);}catch(e){return;}
+    if(u.protocol!=='https:'&&u.origin!==location.origin)return;
+    fetch(u.href,{cache:'no-cache'}).then(function(r){return r.ok?r.arrayBuffer():null;}).then(function(b){
+      if(!b||b.byteLength>262144||FIL.tide.url!==v)return;
+      var f=JSON.parse(new TextDecoder().decode(b));
+      if(!f||f.schema!=='annals-notices/1'||!Number.isInteger(f.cried_ab)||f.cried_ab===FIL.tide.cried)return;
+      FIL.tide.cried=f.cried_ab;
+      FIL.tide.subs.forEach(function(s){s();});
+    }).catch(function(){});
+  }
+  FIL.subs.push(function(on){if(on)filTide();});
+  // Fog (S-s03-22..25, S-s11-12): every fog cell (a hex whose centre lies within 3 x footR + 16 atlas px of the placed
+  // anchor) seeds mulberry32(xmur3('fog_wash|'+cellId+'|'+day)()) and draws its density d, then three banks (a centre in
+  // the hex, a radius 10 + 14 x draw, Gaussian sigma radius / 2) of weight 0.45 + 0.55 d, all joined as one soft union
+  // F = 1 - prod(1 - w g): every cell has fog whatever the day. Alpha = F x place, place 1.0 over print water, 0.3 in the
+  // built core (0.6 footR), 0.55 on land within footR, 0.8 beyond, tapered over the raster's last 12 atlas px, and 0 over
+  // dark ink grown 1 atlas px: the print's (the baked shore mask holds no channel on it), and the chart's (luminance < 0.35)
+  // where it is drawn; on the city sheet the chart's ink alone rules its box. One canvas per city at 2 px per atlas px
+  // whatever the DPR, from the mask the relief already fetched and the chart already in the page: no request. Its fill is
+  // the fog step over the print land washMake samples. A(z) is the overlay's own opacity, set on the live zoom.
+  var FIL_FOG={reach:3,pad:16,core:0.6,place:[1,0.8,0.55,0.3],taper:12,ink:0.35*255,ks:8,
+        ramp:[[Z_FIL_VALLEY,0.32],[Z_TIER_D,0.32],[9.3,0.12]]};
+  function filFogA(z){
+    var r=FIL_FOG.ramp;
+    if(z<r[0][0]-1e-9)return 0;
+    for(var i=1;i<r.length;i++)if(z<r[i][0])return r[i-1][1]+(r[i][1]-r[i-1][1])*(z-r[i-1][0])/(r[i][0]-r[i-1][0]);
+    return r[r.length-1][1];
+  }
+  function filFogGeo(c){
+    var a=placedAnchor(c.key), r=footR(a.kind), R=FIL_FOG.reach*r+FIL_FOG.pad, h=R+FIL_HEX/2, cells=[];
+    for(var hy=Math.floor((a.atlasY-R)/FIL_HEX)*FIL_HEX;hy<=a.atlasY+R;hy+=FIL_HEX)
+      for(var hx=Math.floor((a.atlasX-R)/FIL_HEX)*FIL_HEX;hx<=a.atlasX+R;hx+=FIL_HEX){
+        var mx=hx+FIL_HEX/2, my=hy+FIL_HEX/2;
+        if(Math.hypot(mx-a.atlasX,my-a.atlasY)<=R&&filIn(mx,my,FIL_WIN))cells.push([hx,hy]);
+      }
+    return {a:a,r:r,box:[a.atlasX-h,a.atlasY-h,a.atlasX+h,a.atlasY+h],n:Math.round(4*h),cells:cells};
+  }
+  function filFogBox(c){return filFogGeo(c).box;}
+  // grow a raster px mask by 1 atlas px (a disc of 2 raster px)
+  function filFogGrow(m,n){
+    var o=new Uint8Array(n*n);
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){if(!m[y*n+x])continue;
+      for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++){var X=x+dx,Y=y+dy;
+        if(dx*dx+dy*dy<=4&&X>=0&&Y>=0&&X<n&&Y<n)o[Y*n+X]=1;}}
+    return o;
+  }
+  // the place weight with its edge taper, and the print's grown ink, from the 2x shore mask (nearest sample)
+  function filFogBase(G,M){
+    var n=G.n, N=n*n, b=G.box, F=FIL_FOG, sc=FIL.fc||(FIL.fc=document.createElement('canvas')),
+        sx=sc.getContext('2d',{willReadFrequently:true}), pt=new Float32Array(N), ink=new Uint8Array(N);
+    sc.width=sc.height=n; sx.imageSmoothingEnabled=false; sx.clearRect(0,0,n,n);
+    sx.drawImage(M,(FIL_WIN[0]-b[0])*2,(FIL_WIN[1]-b[1])*2,(FIL_WIN[2]-FIL_WIN[0])*2,(FIL_WIN[3]-FIL_WIN[1])*2);
+    var d=sx.getImageData(0,0,n,n).data, T=2*F.taper;
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+      var i=y*n+x, j=4*i, on=d[j+3]>0, ax=b[0]+(x+0.5)/2, ay=b[1]+(y+0.5)/2,
+          e=Math.min(1,Math.min(x+0.5,n-x-0.5,y+0.5,n-y-0.5)/T), r=Math.hypot(ax-G.a.atlasX,ay-G.a.atlasY);
+      if(on&&d[j]<8&&d[j+1]<8&&d[j+2]<8){ink[i]=1;continue;}
+      pt[i]=(on&&d[j+1]<128?F.place[0]:r<F.core*G.r?F.place[3]:r<G.r?F.place[2]:F.place[1])*e*e*(3-2*e);
+    }
+    return {pt:pt,ink:filFogGrow(ink,n)};
+  }
+  // the chart's grown ink over the raster px its box covers, read at ks samples per raster px; and that box as a mask
+  function filFogInk(G,cb,im){
+    var n=G.n, b=G.box, K=FIL_FOG.ks, i0=Math.max(0,Math.floor((cb[0]-b[0])*2)), j0=Math.max(0,Math.floor((cb[1]-b[1])*2)),
+        i1=Math.min(n,Math.ceil((cb[2]-b[0])*2)), j1=Math.min(n,Math.ceil((cb[3]-b[1])*2)), w=(i1-i0)*K, h=(j1-j0)*K,
+        sc=FIL.fc||(FIL.fc=document.createElement('canvas')), sx=sc.getContext('2d',{willReadFrequently:true}),
+        m=new Uint8Array(n*n);
+    if(w<=0||h<=0)return m;
+    sc.width=w; sc.height=h; sx.imageSmoothingEnabled=true; sx.imageSmoothingQuality='high'; sx.clearRect(0,0,w,h);
+    sx.drawImage(im,((cb[0]-b[0])*2-i0)*K,((cb[1]-b[1])*2-j0)*K,(cb[2]-cb[0])*2*K,(cb[3]-cb[1])*2*K);
+    var d=sx.getImageData(0,0,w,h).data;
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){var j=4*(y*w+x);
+      if(d[j+3]>127&&d[j]*0.299+d[j+1]*0.587+d[j+2]*0.114<FIL_FOG.ink)m[(j0+(y/K|0))*n+i0+(x/K|0)]=1;}
+    return filFogGrow(m,n);
+  }
+  function filFog(g,c){
+    var key=c.key, G=filFogGeo(c), n=G.n, N=n*n, b=G.box, cv=L.DomUtil.create('canvas'), fields={}, base=null,
+        ink={src:null,m:null}, inBox=new Uint8Array(N), ov=null, aim='', job=0, mq=false,
+        ly=g.add(L.svgOverlay(cv,L.latLngBounds(px(b[0],b[1]),px(b[2],b[3])),{interactive:false,opacity:filFogA(map.getZoom())}));
+    cv.width=cv.height=n;
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++)inBox[y*n+x]=filIn(b[0]+(x+0.5)/2,b[1]+(y+0.5)/2,c.box)?1:0;
+    // one fog_wash per fog cell, held 0.05 inside its hex so a neighbour's box never counts here
+    G.cells.forEach(function(h){
+      g.feat({cls:'fog_wash',x0:Math.max(h[0],b[0])+0.05,y0:Math.max(h[1],b[1])+0.05,
+        x1:Math.min(h[0]+FIL_HEX,b[2])-0.05,y1:Math.min(h[1]+FIL_HEX,b[3])-0.05,hex:h,key:key});});
+    function chartImg(){
+      var o=overlayCache.get(key), im=o&&o.getElement&&o.getElement();
+      if(o&&o!==ov){ov=o;o.on('load',function(){if(FIL.on&&map.hasLayer(ly))go();});}
+      return im&&im.complete&&im.naturalWidth?im:null;
+    }
+    // the day's banks in their drawn order, one idle step each, multiplied into 1 - F
+    function banks(day){
+      var out=[];
+      G.cells.forEach(function(h){
+        var R=mulberry32(xmur3('fog_wash|'+h[0]/FIL_HEX+','+h[1]/FIL_HEX+'|'+day)()), w=0.45+0.55*R();
+        for(var k=0;k<3;k++){var bx=h[0]+FIL_HEX*R(), by=h[1]+FIL_HEX*R(), s=(10+14*R())/2;out.push([bx,by,s,w]);}
+      });
+      return out;
+    }
+    function bank(P,q){
+      var s=q[2], e=3.5*s, k=-1/(2*s*s), x0=Math.max(0,Math.floor((q[0]-e-b[0])*2)), x1=Math.min(n,Math.ceil((q[0]+e-b[0])*2)),
+          y0=Math.max(0,Math.floor((q[1]-e-b[1])*2)), y1=Math.min(n,Math.ceil((q[1]+e-b[1])*2));
+      for(var y=y0;y<y1;y++){var dy=b[1]+(y+0.5)/2-q[1];
+        for(var x=x0;x<x1;x++){var dx=b[0]+(x+0.5)/2-q[0];P[y*n+x]*=1-q[3]*Math.exp((dx*dx+dy*dy)*k);}}
+      return Math.max(1,(x1-x0)*(y1-y0));
+    }
+    function paint(day,city,land,nt,over){
+      var P=fields[day], cx=cv.getContext('2d'), out=cx.createImageData(n,n), o=out.data,
+          cn=filFill('fog',land,nt), cd=nt?filFill('fog',land,false):cn, cm=ink.m, pt=base.pt, pi=base.ink;
+      for(var i=0;i<N;i++){
+        var ib=inBox[i], ko=city&&ib&&cm?cm[i]:pi[i]||(cm&&cm[i]);
+        if(ko)continue;
+        var a=(1-P[i])*pt[i], cc=over&&ib?cd:cn, j=4*i;
+        o[j]=cc[0]; o[j+1]=cc[1]; o[j+2]=cc[2]; o[j+3]=Math.round(255*a);
+      }
+      cx.putImageData(out,0,0);
+      filKnockSoon();
+      return N;
+    }
+    // drawn again only when the day, the sheet, the chart image, the sampled land or the theme changes; each step runs at
+    // the front of the idle queue and hands on to the next
+    function go(){
+      if(!FIL.on||!map.hasLayer(ly))return;
+      var z=FIL.z==null?map.getZoom():FIL.z, day=filTideDay(), city=z>=Z_TIER_D-FIL_EDGE, im=chartImg(),
+          src=im?(im.currentSrc||im.src)+'|'+im.naturalWidth+'x'+im.naturalHeight:'', q=MASKQ[key],
+          land=(q&&q.s&&q.m&&q.m.land)||LAND_TAN, nt=filNightNow(),
+          over=nt&&CITYVIEW.name===key&&!!CITYVIEW.overlay&&overlayOpacity(z)>0, k=[day,city,src,land.join(','),nt,over].join('|');
+      if(q&&!q.s&&!mq){mq=true;q.cbs.push(function(){mq=false;go();});}
+      else if(!q&&!mq){mq=true;filTask(function(){mq=false;if(MASKQ[key])go();return 1;});}
+      if(k===aim)return;
+      aim=k;
+      var tok=++job, live=function(){return tok===job&&FIL.on&&map.hasLayer(ly);}, steps=[], P=null;
+      steps.push(function(){
+        if(!base)base=filFogBase(G,FIL.fogM);
+        if(ink.src!==src){ink.src=src;ink.m=im?filFogInk(G,c.box,im):null;}
+        return N;
+      });
+      if(!fields[day]){
+        steps.push(function(){P=new Float64Array(N).fill(1);return N/16;});
+        banks(day).forEach(function(q2){steps.push(function(){return bank(P,q2);});});
+        steps.push(function(){for(var d in fields)if(+d!==day&&+d!==FOG_DAY_DEFAULT)delete fields[d];fields[day]=P;return 1;});
+      }
+      steps.push(function(){return paint(day,city,land,nt,over);});
+      function next(i){if(i<steps.length)filTask(function(){if(!live())return 1;var r=steps[i]();next(i+1);return r;},true);}
+      filImg(FIL_DATA+'mask.png').then(function(M){FIL.fogM=M;if(live())next(0);},function(){});
+    }
+    ly.filSettle=function(z){ly.setOpacity(filFogA(z));go();};
+    ly.filTheme=go;
+    FIL.lives.push(function(z){if(map.hasLayer(ly))ly.setOpacity(filFogA(z));});
+    FIL.tide.subs.push(go);
+    FIL.subs.push(function(on){if(!on){aim='';mq=false;}});
+    go();
+  }
+  filGroup({cls:'fog_wash',pane:'pFilFog',on:function(){return filCities().some(filCityNear(filFogBox));},
+    build:function(g){filCities().forEach(function(c){filFog(g,c);});}});
   // Selective masking (S-s02-14, S-s05-12): under each name box + 2 CSS px the overlay rivers, forks, blazed paths and fog
   // are erased and relief, cover, reserve wash and city tone lowered to 40 percent with a 2 px soft edge; the rust road,
   // marks, the shield, tidings, built grain and the print are never touched. Each layer takes it on its own drawing:
@@ -2974,9 +3703,67 @@ function swOn(){
     FILG.forEach(function(g){
       if(!g.at||!(g.cls in FIL_KO))return;
       var keep=FIL_KO[g.cls], r=map._paneRenderers&&map._paneRenderers[g.key];
-      g.layers.forEach(function(l){if(l._image&&l.getBounds&&/^canvas$/i.test(l._image.tagName))filKnockImg(l,B,keep,1/s);});
+      g.layers.forEach(function(l){if(l._image&&l.getBounds&&/^(canvas|img)$/i.test(l._image.tagName))filKnockImg(l,B,keep,1/s);});
       if(r)filKnockSvg(r,B,keep);
     });
+  });
+  // ---- the city at rest (U23, 2026-12-31): nothing drawn at rest on the city sheet, every halo still reachable ----
+  // Steadings (S-s03-09): while the city sheet holds, a homestead gives way, dot and name together, where its dot or its
+  // placed name (the baked box at the anchor of the settled zoom's step) meets a painted footprint: the union of the
+  // radius disc and the cityBox box that S-s01-09 names, the disc round the anchor itself as the bake's footprints draw
+  // it (filigree-reserves.json, "from": "anchor"). The mint keeps every dot out of it; a name set towards the city can
+  // still reach in.
+  function filCityHeld(z){var lk=FIL.lock;return lk?lk==='city':z>=Z_TIER_D-FIL_EDGE;}
+  function filFootOut(b,z){
+    if(!b||!filCityHeld(z))return false;
+    var q=[b.x,b.y,b.x,b.y];
+    if(b.st&&b.w){var s=Math.pow(2,z-NZ), o=filAnchorOff({a:filStepAt(b.st,z),mr:b.mr,w:b.w,h:b.h},z);
+      q=[Math.min(b.x,b.x+o[0]/s),Math.min(b.y,b.y+o[1]/s),Math.max(b.x,b.x+(o[0]+b.w)/s),Math.max(b.y,b.y+(o[1]+b.h)/s)];}
+    return filCities().some(function(c){
+      var a=CITY_ANCHORS[c.key], r=footR(a.kind),
+          dx=Math.max(q[0]-a.atlasX,0,a.atlasX-q[2]), dy=Math.max(q[1]-a.atlasY,0,a.atlasY-q[3]);
+      return dx*dx+dy*dy<r*r||filMeet(q,c.box);});
+  }
+  // Halos (S-s03-16/17/19/21): the shipped halos stay in pCityPOI, unpainted at rest on every pointer, never faded or
+  // tier-hidden, so the one tap resolver takes each as a drawn glyph (one centre within 22 px opens its card, two or more
+  // the chooser; a 600 ms hold names it). With the switch on and a painted city's plan on the city sheet, a touch screen
+  // draws no ring at rest either (#map.fil-city). A halo's card, opened by a tap, a click or a deep link, lights its
+  // ring until the card is replaced or closed; the marker's icon is remade on each add, so the light is laid again then.
+  function filCityRest(){
+    var k=CITYVIEW.name, on=FIL.on&&!CHART.on&&!!k&&filCityHeld(map.getZoom())&&filCities().some(function(c){return c.key===k;});
+    map.getContainer().classList.toggle('fil-city',on);
+  }
+  function filHaloPaint(){var el=FIL.haloM&&FIL.haloM.getElement(), d=el&&el.querySelector('.poi-mk');if(d)d.classList.add('lit');}
+  function filHaloOff(){
+    var mk=FIL.haloM, el=mk&&mk.getElement(), d=el&&el.querySelector('.poi-mk');
+    if(d)d.classList.remove('lit');
+    if(mk)mk.off('add',filHaloPaint);
+    if(FIL.haloW)FIL.haloW.disconnect();
+    FIL.haloM=FIL.haloW=FIL.haloCard=null;
+  }
+  function filHalo(p){
+    filHaloOff();
+    var mk=p&&p._wmk;
+    if(!FIL.on||!mk||!window.MutationObserver)return;
+    FIL.haloM=mk; FIL.haloCard=panelBody.firstChild;
+    mk.on('add',filHaloPaint); filHaloPaint();
+    FIL.haloW=new MutationObserver(function(){
+      if(!panel.classList.contains('open')||!panelBody.contains(FIL.haloCard))filHaloOff();});
+    FIL.haloW.observe(panel,{attributes:true,attributeFilter:['class']});
+    FIL.haloW.observe(panelBody,{childList:true});
+  }
+  // Seeded plans (S-s03-20): with the switch on a plan is drawn bare (genCityCanvas leaves out its title cartouche and
+  // hearsay mark, drawn after its last seeded draw, so it is the same plan) and the hearsay line rides the city's card.
+  // A flip redraws the plan on show now and every other seeded plan when it is next wanted.
+  function filHearsay(reg){
+    return FIL.on&&!(reg&&reg.prov==='canon')?'<div class="prov-banner">✶ drawn from hearsay — awaiting a true survey</div>':'';
+  }
+  FIL.subs.push(function(on){
+    if(on)map.on('zoomend moveend',filCityRest);else{map.off('zoomend moveend',filCityRest);filHaloOff();}
+    filCityRest();
+    for(var k in CITYREG)if(CITYREG[k].prov==='invented'&&MASKQ[k])MASKQ[k].applied=false;
+    var v=CITYVIEW.name;
+    if(v&&CITYREG[v]&&CITYREG[v].prov==='invented')ensureCityGen(v);
   });
   /* /FILIGREE */
 
@@ -3004,7 +3791,7 @@ function swOn(){
       esc(canon)+'</button>';
     if(traits){                                // anchored city → provenance + patron line
       // chart provenance: canon overlay → archives; else the plan is not yet surveyed
-      h+=(reg&&reg.prov==='canon')?provBlock('canon'):provBlock('invented');
+      h+=((reg&&reg.prov==='canon')?provBlock('canon'):provBlock('invented'))+filHearsay(reg);
       if(traits.patron){var cp=traits.patron.prov==='canon';
         h+='<div class="city-traits"><div class="ct-row"><span class="ct-k">Patron:</span> '+
            esc(traits.patron.name)+(cp?'':provStar('invented'))+
@@ -3883,7 +4670,7 @@ function swOn(){
       (p.wikiSlug?'<a class="co-link" target="_blank" rel="noopener" href="https://princexizor.ddns.net/'+
         p.wikiSlug.split('/').map(encodeURIComponent).join('/')+'">Read on the wiki ↗</a><br/>':'')+
       '<a class="co-link" data-backcity="1">Part of '+esc(name)+' — back to the city ↗</a>';
-    showPanel(h);
+    showPanel(h); filHalo(p);
     setHash('#chart='+encodeURIComponent(name)+'&poi='+p.n);
     var b=panelBody.querySelector('[data-backcity]');
     if(b)b.addEventListener('click',function(){var m=MREF[fold(name)];
@@ -4207,7 +4994,7 @@ function swOn(){
     a._appr=res; return res;
   }
 
-  function genCityCanvas(name,t,a,mask){
+  function genCityCanvas(name,t,a,mask,bare){
     var seed=xmur3(name)(),R=mulberry32(seed);
     function rr(lo,hi){return lo+(hi-lo)*R();}
     function ri(lo,hi){return Math.floor(lo+(hi-lo+1)*R());}
@@ -4908,7 +5695,8 @@ function swOn(){
     g.drawImage(vgc2,0,0,S,S);
     g.globalCompositeOperation='source-over';
 
-    // --- title cartouche + baked hearsay watermark ---
+    // --- title cartouche + baked hearsay watermark (left out of a bare plan: the table map's, U23) ---
+    if(!bare){
     g.save();
     var ttl=name.toUpperCase(), sub=({capital:'a Māgos',town:'a walled town',village:'a village',ruin:'a ruin · sacked 745 A.B.'})[t.kind]||'';
     g.font='bold 42px Georgia, "Times New Roman", serif';
@@ -4927,6 +5715,7 @@ function swOn(){
     g.fillRect(28,S-58,wmw+28,38);g.strokeRect(28,S-58,wmw+28,38);
     g.fillStyle='#6a4326';g.fillText(wm,42,S-33);
     g.restore();
+    }
 
     // street-tier stubs (route continuity §): gate → just outside the plan edge, in ATLAS
     // coords, one per land approach — drawn later in the pCity pane so the world road reads
@@ -5020,7 +5809,7 @@ function swOn(){
         delete WASHC[key];                     // re-tone the wash with the sampled hue
         var t=traitsFor(key),reg=CITYREG[key];
         if(t&&(!reg||reg.prov==='invented')){
-          var gen=genCityCanvas(key,t,a,m);
+          var gen=genCityCanvas(key,t,a,m,FIL.on);
           registerCityOverlay(key,gen.canvas,{prov:'invented',w:gen.w,h:gen.h,
             pois:gen.pois,poiRef:{w:gen.w,h:gen.h},stubs:gen.stubs});
         }
@@ -5036,7 +5825,7 @@ function swOn(){
       if(CITYREG[key])return;
       var a=CITY_ANCHORS[key],t=traitsFor(key); if(!t||!a)return;
       var q=MASKQ[key],m=(q&&q.s)?q.m:null;
-      var gen=genCityCanvas(key,t,a,m);
+      var gen=genCityCanvas(key,t,a,m,FIL.on);
       registerCityOverlay(key,gen.canvas,{prov:'invented',w:gen.w,h:gen.h,
         pois:gen.pois,poiRef:{w:gen.w,h:gen.h},stubs:gen.stubs});
       if(m)q.applied=true;
@@ -5586,8 +6375,9 @@ function swOn(){
     // a fired click opens the layer's tooltip; only a finger on that icon ever leaves it
     function go(l,e,on){shutChooser();l.fire('click',{originalEvent:e,latlng:l.getLatLng()});
       if(!on&&l.closeTooltip)l.closeTooltip();}
-    // a finger held on a mark names it and opens nothing; the name stays till the next touch or move
-    var holdT=0, holdAt=null, peekTip=null, held=false;
+    // a finger held on a mark names it and opens nothing; the name stays till the next touch or move. The hold is
+    // Leaflet's 600 ms on every pointer, the table map on or off (R7, owner-answers.json long_press)
+    var LONG_PRESS_MS=600, holdT=0, holdAt=null, peekTip=null, held=false;
     function holdOff(){clearTimeout(holdT); holdT=0;}
     function unpeek(){if(peekTip){map.removeLayer(peekTip); peekTip=null;}}
     function peek(t){
@@ -5603,7 +6393,7 @@ function swOn(){
       var t=e.target;
       if(!CQ||!CQ.matches||!e.isPrimary||e.pointerType==='mouse'||!map.getContainer().contains(t)||!t.closest('.leaflet-map-pane'))return;
       holdAt={x:e.clientX,y:e.clientY};
-      holdT=setTimeout(function(){peek(t);},500);
+      holdT=setTimeout(function(){peek(t);},LONG_PRESS_MS);
     },true);
     document.addEventListener('pointermove',function(e){
       if(holdT&&e.isPrimary&&Math.hypot(e.clientX-holdAt.x,e.clientY-holdAt.y)>10)holdOff();},true);

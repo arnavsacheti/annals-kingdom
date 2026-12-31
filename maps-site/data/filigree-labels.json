@@ -1,5 +1,5 @@
 {
-  "version": "filigree-labels/1 U16 2026-12-31",
+  "version": "filigree-labels/1 U21 2026-12-31",
   "date": "2026-12-31",
   "tool": "tools/filigree-labels.js",
   "prov": "derived",
@@ -40,9 +40,11 @@
   "counts": {
     "principal_peak": 3,
     "town_name": 30,
-    "landform_name": 400,
+    "landform_name": 401,
     "reserve_wash": 17,
-    "homestead": 376
+    "homestead": 376,
+    "arterial": 1,
+    "built_grain": 7
   },
   "shipped_obstacles": 7,
   "fixture": {
@@ -56,6 +58,27 @@
         "coarse": 5
       }
     },
+    "ok": true
+  },
+  "city_cap": {
+    "view": [
+      1280,
+      800
+    ],
+    "names": 24,
+    "rank8": 8,
+    "max_names": 11,
+    "max_rank8": 8,
+    "at": {
+      "city": "Epēshu",
+      "z": 8.5,
+      "x": 1225.81,
+      "y": 1406.88
+    },
+    "held": {
+      "built_grain|Epēshu|16": 9
+    },
+    "v6_names": 14,
     "ok": true
   },
   "pass": {
@@ -315,7 +338,7 @@
     {"id":"landform_name|37,55","class":"landform_name","rank":5,"x":1184.48,"y":1791.56,"text":"Old Rhosh","height":"109","box":[51,30.8],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NE"]],"coarse":[[120,"NE"]]}},
     {"id":"landform_name|42,61","class":"landform_name","rank":5,"x":1375.1,"y":1983.23,"text":"High Uthphel","height":"92","box":[64,30.8],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NE"]],"coarse":[[120,"NE"]]}},
     {"id":"landform_name|38,43","class":"landform_name","rank":5,"x":1246.98,"y":1407.19,"text":"Mount Karkōban","height":"72","box":[83,30.8],"z":{"fine":6,"coarse":6.3},"steps":{"fine":[[120,"SE+2"],[121,"N"],[150,"W"],[172,"SW"],[183,"SW+2"],[184,"SW+4"],[185,"SW+6"],[186,"SW+8"],[187,"SW+10"],[188,"SW+12"],[189,"SW+16"],[191,"SW+24"],[195,"SW+32"],[198,"S+32"],[201,"S+40"],[207,"S+48"],[212,"S+64"],[218,"S+80"]],"coarse":[[126,"NW"],[127,"W"],[172,"SW"],[183,"SW+2"],[184,"SW+4"],[185,"SW+6"],[186,"SW+8"],[187,"SW+10"],[188,"SW+12"],[189,"SW+16"],[191,"SW+24"],[195,"SW+32"],[198,"S+32"],[201,"S+40"],[207,"S+48"],[212,"S+64"],[218,"S+80"]]}},
-    {"id":"landform_name|38,44","class":"landform_name","rank":5,"x":1246.98,"y":1439.48,"text":"High Drāg","height":"99","box":[52,30.8],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"W"],[121,"N"]],"coarse":[[120,"W"],[121,"SW"],[122,"W"],[129,"SW"],[135,"N"]]}},
+    {"id":"landform_name|38,44","class":"landform_name","rank":5,"x":1246.98,"y":1439.48,"text":"Mount Mastery","height":"99","box":[75,30.8],"hex_top":"Epēshu","name_prov":"canon","z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"SW"],[122,"W"],[123,"NW"],[124,"W"],[131,"N"]],"coarse":[[120,"SW"],[122,"W"],[123,"NW"],[124,"W"],[135,"SW"],[138,"W"],[140,"N"]]}},
     {"id":"landform_name|36,45","class":"landform_name","rank":5,"x":1183.44,"y":1471.77,"text":"High Sōtulus","height":"108","box":[60,30.8],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NW"],[124,"W"]],"coarse":[[120,"NW"],[124,"W"]]}},
     {"id":"landform_name|39,55","class":"landform_name","rank":5,"x":1248.02,"y":1791.56,"text":"Mount Negril","height":"107","box":[67,30.8],"z":{"fine":6,"coarse":6.2},"steps":{"fine":[[120,"N"],[121,"NW"],[122,"N"],[124,"E"]],"coarse":[[124,"NE"],[134,"E"]]}},
     {"id":"landform_name|48,48","class":"landform_name","rank":5,"x":1536.56,"y":1566.56,"text":"Old Ītor","height":"149","box":[40,30.8],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NE"]],"coarse":[[120,"NE"]]}},
@@ -896,7 +919,16 @@
     {"id":"homestead|57,60","class":"homestead","rank":5,"x":1825.1,"y":1933.23,"text":"Nenaldor","height":null,"box":[47,16.4],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NE"]],"coarse":[[120,"NE"]]}},
     {"id":"homestead|57,61","class":"homestead","rank":5,"x":1838.65,"y":1958.23,"text":"Heszōrauk","height":null,"box":[52,16.4],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NE"]],"coarse":[[120,"NE"]]}},
     {"id":"homestead|57,62","class":"homestead","rank":5,"x":1830.31,"y":1989.48,"text":"Empherbōl","height":null,"box":[54,16.4],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NE"]],"coarse":[[120,"NE"]]}},
-    {"id":"homestead|57,63","class":"homestead","rank":5,"x":1839.69,"y":2018.65,"text":"Ephilhaub","height":null,"box":[51,16.4],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NW"]],"coarse":[[120,"NW"]]}}
+    {"id":"homestead|57,63","class":"homestead","rank":5,"x":1839.69,"y":2018.65,"text":"Ephilhaub","height":null,"box":[51,16.4],"z":{"fine":6,"coarse":6},"steps":{"fine":[[120,"NW"]],"coarse":[[120,"NW"]]}},
+    {"id":"landform_name|Epēshu|18","class":"landform_name","rank":8,"x":1225.98,"y":1411.44,"text":"Bangeph Rock","height":null,"box":[73,16.4],"city":"Epēshu","type":"city_landform","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"NE"]],"coarse":[[170,"NE"]]}},
+    {"id":"arterial|Epēshu|0","class":"arterial","rank":8,"x":1239.41,"y":1417.18,"text":"Road That Walks with the Sun","height":null,"box":[160,16.4],"city":"Epēshu","type":"city_name","mr":2,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"SE"],[180,"NE"],[195,"E"]],"coarse":[[170,"SE"],[180,"NE"],[195,"E"]]}},
+    {"id":"built_grain|Epēshu|2","class":"built_grain","rank":8,"x":1228.06,"y":1416.68,"text":"Wood Quay","height":null,"box":[63,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"NE"],[212,"E"],[213,"SE"],[215,"W"]],"coarse":[[170,"NE"],[212,"E"],[213,"SE"],[215,"W"]]}},
+    {"id":"built_grain|Epēshu|3","class":"built_grain","rank":8,"x":1225.81,"y":1422.52,"text":"Whitestreet","height":null,"box":[62,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"N"],[177,"NW"]],"coarse":[[170,"N"],[177,"NW"]]}},
+    {"id":"built_grain|Epēshu|4","class":"built_grain","rank":8,"x":1231.34,"y":1414.28,"text":"Marble Quarter","height":null,"box":[83,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"SE"],[180,"NW"]],"coarse":[[170,"SE"],[180,"NW"]]}},
+    {"id":"built_grain|Epēshu|11","class":"built_grain","rank":8,"x":1235.77,"y":1413.7,"text":"Outwall","height":null,"box":[45,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"NE"],[176,"NW"],[189,"W"],[213,"NE"],[217,"E"]],"coarse":[[170,"NE"],[176,"NW"],[189,"W"],[213,"NE"],[217,"E"]]}},
+    {"id":"built_grain|Epēshu|12","class":"built_grain","rank":8,"x":1231.02,"y":1406.88,"text":"Eelwynd","height":null,"box":[47,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"E"],[214,"NW"]],"coarse":[[170,"E"],[214,"NW"]]}},
+    {"id":"built_grain|Epēshu|13","class":"built_grain","rank":8,"x":1244.22,"y":1413.27,"text":"Kohabron","height":null,"box":[55,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":8.5,"coarse":8.5},"steps":{"fine":[[170,"NE"]],"coarse":[[170,"NE"]]}},
+    {"id":"built_grain|Epēshu|16","class":"built_grain","rank":8,"x":1231.09,"y":1431.89,"text":"Old Quarry Lot","height":null,"box":[84,16.4],"city":"Epēshu","type":"city_name","mr":13,"z":{"fine":9,"coarse":8.5},"steps":{"fine":[[180,"NE"]],"coarse":[[170,"NE"]]}}
   ],
   "failures": [],
   "inputs": {
@@ -910,6 +942,8 @@
     "data/filigree-mask-1x.png": "7d6180f98d3852dff230166321bac634df0fd602a15073aced4c6a1a710fe7ec",
     "data/maps_markers.json": "84a12251d66c0b7e000286f65dd55af0bf73a55d255c51faab9d2540f4c8eee3",
     "data/named-ways.json": "025079434272730d9bbd3f5c98409b617c2d944db4281ba8bea93e64c7b58a9d",
+    "data/filigree-city.json": "311506a5321c5c2b50bd67661e0cd197b9f99c8ff7d9621769ed10d2a63f813a",
+    "data/chart-pois.json": "df8e2895525dccc29507cf8f3e467c8e8ff21b0a6934816aee2cdf61e6164c40",
     "tiles/5 (the ink mask, DEM window)": "4d94c077416b0334e9e501c537c0b0b8fdef3923733043e7e9f92794f3e7ce44",
     "vendor/fonts/eb-garamond-LICENSE.txt": "f03c8eda63076cd52317dcd40aa04db8472d4cb592dfaafa385129dfdafc7f9c",
     "vendor/fonts/eb-garamond-latin-400-italic.woff2": "fc5851c4466e73bec048bb62d65f8abadf70d602816687e6d364214e35fa8abb",

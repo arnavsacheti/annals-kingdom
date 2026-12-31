@@ -1,0 +1,53 @@
+{
+  "id": "fix-C11",
+  "title": "Cover wash seen only where it is painted: in the FILIGREE block, filSeen hands each feature's vis the box it is being read through (the view meet the asked bbox) and the cover_wash hex feature made in the cover_wash filGroup (the more() of its filHexFeats call) counts as seen only while its hex box cut to that read box is not wholly inside a FIL.cityCut footprint; today vis() tests the whole hex box, so a hex straddling the Epēshu footprint edge counts in any bbox that meets it, even one lying wholly inside the footprint where the cut has cleared the paint (the desktop page reads 2 cover_wash inside the portrait phone frame [1228.55,1404.28,1243.66,1425.74] at V6, a frame the city sheet alone holds and where the phone, rightly, makes no cover pane, so C.phone_parity reads a dropped class); other vis functions ignore the argument, and with no cut (below z 7.49) nothing changes",
+  "slice": "C",
+  "kind": "logic",
+  "files": [
+    "maps-site/index.html"
+  ],
+  "paint_order": 1,
+  "depends_on": [
+    "U00",
+    "U06"
+  ],
+  "requires": [],
+  "covers": [
+    "S-s11-10",
+    "S-s02-21",
+    "S-s12-16"
+  ],
+  "model": "sonnet",
+  "effort": "medium",
+  "acceptance": [
+    {
+      "kind": "capture",
+      "cmd": "PORT=8632 node server.js >/dev/null 2>&1 & S=$!; sleep 2; NODE_PATH=/opt/node22/lib/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node -e 'const pw=require(\"playwright\"),U=\"http://localhost:8632/maps-site/#view=\";(async()=>{const b=await pw.chromium.launch({args:[\"--enable-unsafe-swiftshader\"]}),E=[],o=[];const go=async v=>{const p=await b.newPage({viewport:{width:1280,height:800}});p.on(\"pageerror\",e=>E.push(String(e)));await p.goto(U+v+\"&filigree=1\");await p.waitForFunction(()=>window.ATLAS&&window.ATLAS.ready&&window.ATLAS.filigree,null,{timeout:60000});await p.waitForTimeout(4000);return p};let p=await go(\"1236.1,1415,8.69\");o.push(...await p.evaluate(()=>{const n=b=>window.ATLAS.filigree.count(b).cover_wash;return [n([1228.55,1404.28,1243.66,1425.74]),n([1215,1395,1229,1435])>0,n()>0]}));await p.close();p=await go(\"1448.6,1527.5,7\");o.push(await p.evaluate(()=>window.ATLAS.filigree.count().cover_wash>0));await p.close();o.push(E.length);console.log(JSON.stringify(o));await b.close()})().catch(e=>{console.log(\"ERR \"+e.message);process.exit(1)})'; kill $S",
+      "expect": "[0,true,true,true,0]",
+      "ok": true,
+      "out": "[0,true,true,true,0]"
+    },
+    {
+      "kind": "capture",
+      "cmd": "mkdir -p /tmp/filigree-acc && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --phone 390x664@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-acc/fix-C11-p >&2 && node tools/filigree-capture.js --views docs/filigree/gates/views.json --only V6 --modes dense --phone 844x340@3 --cells docs/filigree/gates/hexes.json --metrics counts,phone --out /tmp/filigree-acc/fix-C11-l >&2 && node -e 'const o=[];for(const d of [\"p\",\"l\"]){const m=JSON.parse(require(\"fs\").readFileSync(\"/tmp/filigree-acc/fix-C11-\"+d+\"/metrics.json\",\"utf8\")),p=m.phone||{},r=(p.parity_ref||{}).V6||{},c=(p.counts||{}).V6||{};o.push(Object.keys(r).filter(k=>r[k]>0&&!(c[k]>0)),m.infra_error)}console.log(JSON.stringify(o))'",
+      "expect": "[[],null,[],null]",
+      "ok": true,
+      "out": "[[],null,[],null]"
+    }
+  ],
+  "failed_criterion": "G3.C6",
+  "date": "2026-12-31",
+  "spec_sha256": "c3169bf3d662dc438ca554783a3f9aa12f6753723e2739a997e8395f8f4f342c",
+  "status": "done",
+  "shas": [
+    {
+      "path": "maps-site/index.html",
+      "sha256": "4a580af868a88a28e8ce3aee1c5f9539ccf5f323091dec1f877a54bcf410edb2"
+    }
+  ],
+  "attempts": 1,
+  "fix_attempts": 0,
+  "runs_failed": 0,
+  "last_failure": "",
+  "dry": false
+}
