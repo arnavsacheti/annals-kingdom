@@ -66,5 +66,14 @@
     "answer": "Only inside the city (Recommended)",
     "consequence": "city-sheet forbidden classes are judged inside the painted footprint only; central fix-D13 is reverted and G4.10 counts forbidden classes inside the footprint (S-s01-02, S-s01-14)",
     "source": "docs/filigree/preview/punch-list.md (review c1 preview); fix plan questions Q1-Q4"
+  },
+  "answered_5": "2027-01-01",
+  "name_spacing_q5": {
+    "question": "To keep every pair of names 8 px apart on phones, the label placer moved some names far from their dots (High Minraulos 195 CSS px; Mount Laego, High Phaes, High Hethdor about 130 px; before, at most 84 px). Which rule gives way?",
+    "answer": "Cap at 48 px, wait a step",
+    "means": "A name looks no further than 48 CSS px from its dot (every ring of the placement search, the solve step and the last resort included). If no spot clear at the profile gap exists within 48 px, the name arrives one zoom step band later, never past its sheet's band; R2 gives way by that one band. Both pointer profiles.",
+    "errata_owed": [
+      "E9: R2 (rulings.json) and the label bake note the 48 px cap and the one-band wait"
+    ]
   }
 }
