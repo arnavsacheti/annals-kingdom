@@ -382,6 +382,37 @@
         "atlas_fn_sha": "unchanged",
         "cityCanvasSha": "unchanged"
       }
+    },
+    "AFP-U1": {
+      "status": "failed",
+      "item": "Anchor later · Frame seam probe",
+      "date": "2027-01-01",
+      "attempts": 4,
+      "why": "restored from the snapshot (2 path(s) put back)",
+      "failing": [
+        {
+          "key": "review.acceptance.major",
+          "op": "loop",
+          "expected": "no surviving blocker or major",
+          "got": "The keep rule in frameStatus adds a clip test at CSS-pixel centres that bullet 31 does not have, which drops contract-kept Epēshu samples from kept_px and coverage_missing_px :: Bullet 31 says a sample is kept iff the inward normal [0.05, 2.6] atlas px lies inside the clip polygon, the print 0.25 at"
+        }
+      ],
+      "captures": {
+        "anchor": "docs/anchor/captures/AFP-U1.anchor.json",
+        "anchor_before": "docs/anchor/captures/AFP-U1-before.anchor.json",
+        "mobile": null,
+        "mobile_before": null,
+        "anchor_sha256": "4f40cca2b76f63fb24146bd59de61db50fb08f04585dca594e20b5d0cc92cc92",
+        "mobile_sha256": null,
+        "tools_sha256": "62a03ba3b142d2ce70f39a50f09f102012d9adcc2f4d491adc748ea3b46d886e"
+      },
+      "files_sha": {
+        "docs/anchor/measure/probes.json": "6af51969b968fa8aca0509ef6ae20b743f53d8ee974d7f20f02565728d1a9b13",
+        "tools/anchor-measure.js": "f8172421b99626a2422b57db63db000ac3e3c8270ca91517f36c49882d87571f"
+      },
+      "rulings_overrides": {
+        "AN11": "As stated, plus (central ruling 2026-12-30) the sea fill fades out past the registered chart box: its alpha is the product of an x ramp and a y ramp, each 1 across the chart box and 0 at the fill box's edge, so where the print fades (baseOpacity 0.12 from z8) the fill's box edge never shows; P16 scores it as fill.edge_step_deltaE76 <= 3 at z8.6 (the unfeathered prototype reads 8.31). The record is JSON.stringify(rows.record, null, 1) + newline of the central docs/anchor/measure/anchor-4-rows.json; tools/anchor-register.js derives no geometry. Central ruling 2026-12-31 (Anchor later · DM chart frames blend into the atlas, unit AF-U1): a DM chart may also wear a deterministic frame feather, a PNG data-URL alpha mask (canvas toDataURL 'image/png', seeded mulberry32(xmur3('frame|'+key)())) applied as inline CSS mask-image in the chart img's own percent box and on the four table-map layers that copy the chart's clip, plus one band-tint img (className chart-feather) in pCityWash at zIndex 3 under the chart, wearing the chart's clip. The feather leaves the coast clip in place and acts only on frame segments whose outward print is land; the clip-path string, the sea fill and every registration and seam probe stay as shipped. The 'No PNG mask' clause rules out a mask that replaces or reshapes the coast clip, not this frame feather. It is not a fade of the plan in the AN28 sense: the chart's opacity at every zoom (worldOpacityUpdate, overlayOpacity) is unchanged and the mask is fixed in the chart's own box."
+      }
     }
   },
   "items": {
