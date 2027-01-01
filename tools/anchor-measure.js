@@ -182,7 +182,10 @@ async function openAtlas(ctx, profile, hook, tolerant, opt = {}) {
       const src = read(path.join(ctx.root, 'maps-site/index.html')), i = src.indexOf(HOOK_AT)
       if (i < 0) fail('maps-site/index.html lost the literal ' + HOOK_AT)
       const mask = "window.__am.maskApplied=function(k){return typeof MASKQ==='undefined'?null:!!(MASKQ[k]&&MASKQ[k].applied);};"   // the melded plan has replaced the synthetic one
-      let body = src.slice(0, i) + 'window.__am={' + HOOKS.concat(opt.hooks || []).map(n => n + ':typeof ' + n + "==='function'?" + n + ':null').join(',') + '};' + mask + src.slice(i)
+      const frame = "window.__am.filBusy=function(){return typeof FIL==='undefined'?0:FIL.q.length+FIL.pq.length+(FIL.pump?1:0)+(FIL.pt?1:0);};" +   // the table map's queued work
+        "window.__am.filData=function(){return typeof FIL==='undefined'?Promise.resolve(0):Promise.all([FIL.cty,FIL.ctr].filter(Boolean)).then(function(){return 0;});};" +   // 0, never the data: nothing is serialised back
+        "window.__am.frameBusy=function(){return typeof FEATHERQ==='number'?FEATHERQ:0;};"
+      let body = src.slice(0, i) + 'window.__am={' + HOOKS.concat(opt.hooks || []).map(n => n + ':typeof ' + n + "==='function'?" + n + ':null').join(',') + '};' + mask + frame + src.slice(i)
       if (opt.boot) for (const fn of ['worldCityUpdate', 'handleHash']) {
         const head = 'function ' + fn + '(){'
         if (body.split(head).length !== 2) fail('maps-site/index.html lost the literal ' + head)
@@ -3432,6 +3435,389 @@ async function probeP17(ctx) {   // the chart-conditioned build of the prototype
   return {out: {timing: {P17: by}}}
 }
 
+// ---------------------------------------------------------------- frame-seam and frame-cost (AFP-U1): straight hard frame seams of the DM charts over print land
+const FRAME_CITIES = [['Epēshu', 'epeshu', 8.69, [1236.1, 1415]], ['Summarch', 'summarch', 8.3, [542, 45]]]   // Z_FLAG and the POLISH view
+const FRAME_D = 2.6, FRAME_DEN = 60, FRAME_HOLD = 0.36, FRAME_SIDE = 0.12, FRAME_STEP = 0.8, FRAME_EDGES = ['T', 'B', 'L', 'R']
+const FRAME_STATES = ['off', 'flatK', 'flatW', 'flatbareK', 'flatbareW'], FRAME_CTL = ['ctlRK', 'ctlRW', 'ctlIK', 'ctlIW'], FRAME_KEEP = ['on', 'bare']
+const FRAME_PER = ['max_straight_run_px', 'bare_max_straight_run_px', 'table_max_straight_run_px', 'night_max_straight_run_px', 'hard_share_pct', 'coverage_missing_px', 'unmasked_layers',
+  'keep_changed_px', 'keep_px_measured', 'feather_changed_px', 'band_px_measured', 'interior_changed_px', 'interior_px_measured', 'sea_px', 'control_ramp_run_px', 'control_inset_run_px']
+const FRAME_KEYS = ['frame.views_without_chart', 'frame.epeshu.table_chart_layers', 'frame.epeshu.table_clip_layers_unpicked'].concat(FRAME_CITIES.flatMap(([, c]) => FRAME_PER.map(k => 'frame.' + c + '.' + k)))
+const zLabel = z => 'z' + String(r2(z)).replace('.', '_')
+const frameSeries = (zf, zn) => [
+  {name: 'base', table: false, night: false, at: {desktop: [7.3, 8, zf, zn], iphone13: [7.3, 8, zf, zn]}},
+  {name: 'table', table: true, night: false, at: {desktop: [7.3, zf, zn], iphone13: [zf]}},
+  {name: 'night', table: false, night: true, at: {desktop: [zf]}},
+  {name: 'night_table', table: true, night: true, at: {desktop: [zf]}}]
+// the first d in [-1, W - 2] where a rises by 0.6 over three px, when a reaches 0.5 somewhere in [0, W]; a[d + 2] holds depth d
+function frameHard(a, W) {
+  let top = 0
+  for (let d = 0; d <= W; d++) top = Math.max(top, a[d + 2])
+  if (top < 0.5) return null
+  for (let d = -1; d <= W - 2; d++) if (a[d + 4] - a[d + 1] >= 0.6) return d
+  return null
+}
+// S[d + 2] = channel sums [off, flatK, flatW, flatbareK, flatbareW, then more flat K/W pairs] at d = -2..W; per pixel the pair with the larger
+// denominator (K against black, W against white) cancels the under; alpha_eff = flat / bare coverage, beta = bare coverage / its value at W.
+function frameProfile(S, W) {
+  const n = W + 3, pairs = 1 + (S[0].length - 5) / 2, den = new Array(n), ref = new Array(n), flat = Array.from({length: pairs}, () => new Array(n))
+  for (let i = 0; i < n; i++) {
+    const s = S[i], o = s[0], k = o - s[3], w = s[4] - o, K = Math.abs(k) >= Math.abs(w)
+    if (i >= 3 && Math.max(Math.abs(k), Math.abs(w)) < FRAME_DEN) return null
+    den[i] = K ? k : w; ref[i] = K ? o : 765 - o
+    for (let p = 0; p < pairs; p++) { const j = p ? 3 + 2 * p : 1; flat[p][i] = K ? o - s[j] : s[j + 1] - o }
+  }
+  const cov = i => ref[i] > 0 ? den[i] / ref[i] : 0, top = cov(n - 1)
+  return {h: flat.map(f => frameHard(f.map((v, i) => i < 2 || Math.abs(den[i]) < FRAME_DEN ? 0 : v / den[i]), W)), hb: frameHard(den.map((v, i) => i < 2 || !top ? 0 : cov(i) / top), W)}
+}
+// the longest stretch of consecutive kept, measured, hard samples of one edge whose h stays within 3
+function frameRuns(line, get) {
+  const h = line.map(s => s.st === 'kept' && s.r ? get(s.r) : null)
+  let best = 0, at = -1
+  for (let i = 0; i < h.length;) {
+    if (h[i] === null) { i++; continue }
+    let j = i
+    while (j < h.length && h[j] !== null) j++
+    const mx = [], mn = []
+    for (let k = i, lo = i; k < j; k++) {
+      while (mx.length && h[mx[mx.length - 1]] <= h[k]) mx.pop()
+      while (mn.length && h[mn[mn.length - 1]] >= h[k]) mn.pop()
+      mx.push(k); mn.push(k)
+      while (h[mx[0]] - h[mn[0]] > 3) { lo++; if (mx[0] < lo) mx.shift(); if (mn[0] < lo) mn.shift() }
+      if (k - lo + 1 > best) { best = k - lo + 1; at = lo }
+    }
+    i = j
+  }
+  return {run: best, at}
+}
+function frameCount(lines, get) {
+  const c = {kept: 0, held: 0, sea: 0, clipped: 0, measured: 0, hard: 0}
+  for (const l of lines) for (const s of l) { c[s.st]++; if (s.st === 'kept' && s.r) { c.measured++; if (get(s.r) !== null) c.hard++ } }
+  return {...c, missing: c.kept - c.measured}
+}
+const frameShare = c => c.measured ? Math.round(c.hard / c.measured * 1000) / 10 : null
+const frameTake = (line, i, r) => { if (!r || line[i].r) return 0; line[i].r = r; return 1 }   // stitched: the first view that measures a grid point keeps it
+// the flat shots a chart of coverage cov(d) under masks alphas(d) leaves over a grey under(d), rounded as a screenshot is
+function frameSynth(W, under, cov, ...alphas) {
+  const S = []
+  for (let d = -2; d <= W; d++) {
+    const U = under(d), c = d < 0 ? 0 : cov(d), row = [3 * U, 0, 0, 3 * Math.round(U * (1 - c)), 3 * Math.round(U + (255 - U) * c)]
+    alphas.forEach((al, p) => { const a = d < 0 ? 0 : al(d), j = p ? 3 + 2 * p : 1; row[j] = 3 * Math.round(U * (1 - c * a)); row[j + 1] = 3 * Math.round(U + (255 - U) * c * a) })
+    S.push(row)
+  }
+  return S
+}
+// keep shapes, held by the seam rule and counted by the keep/band split alike: the trace-masks legend, the compass as its inscribed ellipse,
+// and discs of the badge r + 40 poiRef px at the registered POIs (not the badge centres, up to 32 trace px off), in atlas px
+function frameGeom(box, clip, water, trace, pois, poiRef) {
+  const [x0, y0, x1, y1] = box, fx = (x1 - x0) / trace.size[0], fy = (y1 - y0) / trace.size[1], shapes = [{rect: [x0 + trace.legend.x0 * fx, y0 + trace.legend.y0 * fy, x0 + trace.legend.x1 * fx, y0 + trace.legend.y1 * fy]}]
+  const c = trace.compass
+  if (c) shapes.push({ell: [x0 + (c.x0 + c.x1) / 2 * fx, y0 + (c.y0 + c.y1) / 2 * fy, (c.x1 - c.x0) / 2 * fx, (c.y1 - c.y0) / 2 * fy]})
+  const r = Math.max(...trace.badges.map(b => b.r)), gx = (x1 - x0) / poiRef.w, gy = (y1 - y0) / poiRef.h
+  const keep = shapes.concat(pois.map(([x, y]) => ({ell: [x0 + x * gx, y0 + y * gy, (r + 40) * gx, (r + 40) * gy]})))
+  return {box, poly: clip && placeUV(clip, box), water, keep, hold: keep}
+}
+const inShape = (s, x, y, g) => s.rect ? x >= s.rect[0] - g && x <= s.rect[2] + g && y >= s.rect[1] - g && y <= s.rect[3] + g
+  : s.ell[2] + g > 0 && s.ell[3] + g > 0 && ((x - s.ell[0]) / (s.ell[2] + g)) ** 2 + ((y - s.ell[1]) / (s.ell[3] + g)) ** 2 <= 1
+const frameEdge = (box, e) => ({T: [box[0], box[2], t => [t, box[1]], [0, 1]], B: [box[0], box[2], t => [t, box[3]], [0, -1]],
+  L: [box[1], box[3], t => [box[0], t], [1, 0]], R: [box[1], box[3], t => [box[2], t], [-1, 0]]})[e]
+// s = CSS px per atlas px at the rung: past s = 10 the profile's first px (d = 1, its centre 0.5 to 1.5 CSS px in) lies shallower than 0.05 atlas px,
+// so the clip is also read at those px centres, else a coast that meets the frame within 0.05 leaves a kept sample no view can measure
+function frameStatus(g, e, t, s) {   // clipped, sea, held, in that order, else kept
+  const [, , at, [nx, ny]] = frameEdge(g.box, e), [px, py] = at(t), p = d => [px + nx * d, py + ny * d]
+  if (g.poly) for (let k = 1; k <= 52; k++) { const q = p(k * 0.05); if (!inPoly(q[0], q[1], g.poly)) return 'clipped' }
+  if (g.poly) for (let d = 0.5; d / s < 0.05; d += 0.5) { const q = p(d / s); if (!inPoly(q[0], q[1], g.poly)) return 'clipped' }
+  const o = p(-0.25)
+  if (winAt(g.water, g.water.waterMask, o[0], o[1])) return 'sea'
+  for (let k = -1; k <= 52; k++) { const q = p(k * 0.05); if (g.hold.some(s => inShape(s, q[0], q[1], FRAME_HOLD))) return 'held' }
+  return 'kept'
+}
+function frameGrid(g, z) {   // one sample a CSS px at the rung, on one atlas-anchored grid per edge
+  const s = Math.pow(2, z - NZ), out = {}
+  for (const e of FRAME_EDGES) {
+    const [a, b] = frameEdge(g.box, e)
+    out[e] = Array.from({length: Math.floor((b - a) * s)}, (_, i) => { const t = a + (i + 0.5) / s; return {t, st: frameStatus(g, e, t, s), r: null} })
+  }
+  return out
+}
+const central = rect => { const [l, t, r, b] = rect, dx = 0.05 * (r - l), dy = 0.05 * (b - t); return [l + dx, t + dy, r - dx, b - dy] }
+// every unmeasured kept sample whose whole profile lies in the central 90 % of the map; imgs in FRAME_STATES order, then the control pairs
+function frameRead(g, grid, v, imgs, rect, W) {
+  const [cl, ct, cr, cb] = central(rect), w = imgs[0].w, ins = ([x, y]) => x >= cl && x + 1 <= cr && y >= ct && y + 1 <= cb
+  let got = 0, occluded = 0
+  for (const e of FRAME_EDGES) {
+    const [, , at, [nx, ny]] = frameEdge(g.box, e), line = grid[e]
+    for (let i = 0; i < line.length; i++) {
+      if (line[i].st !== 'kept' || line[i].r) continue
+      const [px, py] = at(line[i].t), X = Math.floor(v.origin[0] + px * v.scale), Y = Math.floor(v.origin[1] + py * v.scale), pix = d => [X + nx * d, Y + ny * d]
+      if (!ins(pix(-2)) || !ins(pix(W))) continue
+      const S = []
+      for (let d = -2; d <= W; d++) { const [x, y] = pix(d), o = (y * w + x) * 4; S.push(imgs.map(im => im.data[o] + im.data[o + 1] + im.data[o + 2])) }
+      if (frameTake(line, i, frameProfile(S, W))) got++; else occluded++
+    }
+  }
+  return [got, occluded]
+}
+// on against bare inside the box: the eroded keep shapes and the band within 2.6 atlas px of the frame, and the interior; a pixel is read by the
+// first view of its rung whose central 90 % holds it
+function frameKeepPx(g, v, on, bare, rect, acc) {
+  const [cl, ct, cr, cb] = central(rect), S = v.scale, [ox, oy] = v.origin, [x0, y0, x1, y1] = g.box, er = -Math.max(2 / S, 1 / 12), w = on.w
+  const A = [(cl - ox) / S, (ct - oy) / S, (cr - ox) / S, (cb - oy) / S], X1 = Math.min(cr, ox + x1 * S + 1, w), Y1 = Math.min(cb, oy + y1 * S + 1, on.h)
+  for (let y = Math.max(0, Math.ceil(ct), Math.floor(oy + y0 * S)); y + 1 <= Y1; y++) for (let x = Math.max(0, Math.ceil(cl), Math.floor(ox + x0 * S)); x + 1 <= X1; x++) {
+    const ax = (x + 0.5 - ox) / S, ay = (y + 0.5 - oy) / S
+    if (ax < x0 || ax >= x1 || ay < y0 || ay >= y1 || acc.seen.some(q => ax >= q[0] && ax < q[2] && ay >= q[1] && ay < q[3])) continue
+    const o = (y * w + x) * 4, moved = Math.max(Math.abs(on.data[o] - bare.data[o]), Math.abs(on.data[o + 1] - bare.data[o + 1]), Math.abs(on.data[o + 2] - bare.data[o + 2])) > 8
+    const cls = Math.min(ax - x0, x1 - ax, ay - y0, y1 - ay) > FRAME_D ? 'interior' : g.keep.some(s => inShape(s, ax, ay, er)) ? 'keep' : 'band'
+    acc[cls]++
+    if (moved) acc[cls + '_changed']++
+  }
+  acc.seen.push(A)
+}
+// page side: pick the chart layers (mode pick), build a control mask (mode ctl), or set one state (mode set); every set first restores the last
+async function pageFrame([mode, a]) {
+  const F = window.__amF || (window.__amF = {saved: new Map(), css: null, ctl: {}})
+  const PANES = ['.leaflet-pCity-pane', '.leaflet-pFilCityPool-pane', '.leaflet-pFilCity-pane']
+  const PROPS = ['filter', 'maskImage', 'webkitMaskImage', 'maskSize', 'webkitMaskSize', 'maskPosition', 'webkitMaskPosition', 'maskRepeat', 'webkitMaskRepeat']
+  for (const [e, v] of F.saved) PROPS.forEach((p, i) => { e.style[p] = v[i] })
+  F.saved.clear()
+  if (F.css) F.css.textContent = ''
+  document.querySelectorAll('[data-am-up]').forEach(e => e.removeAttribute('data-am-up'))
+  if (mode === 'pick') {
+    document.querySelectorAll('[data-am-chart],[data-am-keep]').forEach(e => { e.removeAttribute('data-am-chart'); e.removeAttribute('data-am-keep') })
+    const [l, t, r, b] = a, pc = document.querySelector(PANES[0]), fil = []
+    const img = pc ? [...pc.children].filter(e => /^(IMG|CANVAS)$/.test(e.tagName) && (q => q.right > l && q.left < r && q.bottom > t && q.top < b)(e.getBoundingClientRect())) : []
+    for (const s of PANES.slice(1)) for (const g of document.querySelectorAll(s + ' div.fil-g')) for (const e of g.children) {
+      const q = e.getBoundingClientRect()
+      if (Math.abs(q.left - l) <= 1 && Math.abs(q.top - t) <= 1 && Math.abs(q.right - r) <= 1 && Math.abs(q.bottom - b) <= 1) { fil.push(e); g.setAttribute('data-am-keep', '') }
+    }
+    img.concat(fil).forEach(e => e.setAttribute('data-am-chart', ''))
+    const clip = img.length ? img[0].style.clipPath : '', none = v => !v || v === 'none'
+    return {table: fil.length, unpicked: clip ? PANES.slice(1).flatMap(s => [...document.querySelectorAll(s + ' *')]).filter(e => e.style && e.style.clipPath === clip && !e.hasAttribute('data-am-chart')).length : 0,
+      unmasked: img.concat(fil).filter(e => { const c = getComputedStyle(e); return none(c.getPropertyValue('mask-image')) && none(c.getPropertyValue('-webkit-mask-image')) }).length}
+  }
+  if (mode === 'ctl') {   // R: a smoothstep over the first 1.5 atlas px of every edge; I: 0 within 0.4 atlas px of any edge, 1 beyond; 12 texels an atlas px
+    const [kind, fw, fh] = a, key = kind + fw + 'x' + fh
+    if (!F.ctl[key]) {
+      const mw = Math.ceil(fw * 12), mh = Math.ceil(fh * 12), c = document.createElement('canvas'), sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x) }
+      c.width = mw; c.height = mh
+      const g = c.getContext('2d'), im = g.createImageData(mw, mh)
+      for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+        const u = (i + 0.5) * fw / mw, v = (j + 0.5) * fh / mh, d = [u, fw - u, v, fh - v]
+        im.data[(j * mw + i) * 4 + 3] = Math.round(255 * (kind === 'R' ? d.reduce((p, x) => p * sm(x / 1.5), 1) : d.every(x => x >= 0.4) ? 1 : 0))
+      }
+      g.putImageData(im, 0, 0)
+      F.ctl[key] = c.toDataURL('image/png')
+    }
+    return key
+  }
+  const st = a.st, hide = []
+  if (st !== 'restore') {
+    document.querySelectorAll('.leaflet-map-pane > .leaflet-pane').forEach(p => { if (+getComputedStyle(p).zIndex > 452) p.setAttribute('data-am-up', '') })
+    hide.push('[data-am-up]')
+    if (st === 'off') hide.push(...PANES, '.chart-feather')
+    if (/^(flat|ctl)/.test(st)) hide.push(...PANES.map(s => s + ' > :not([data-am-chart]):not([data-am-keep])'), '.fil-g[data-am-keep] > :not([data-am-chart])', '.chart-feather')
+    if (st === 'bare') hide.push('.chart-feather')
+    for (const e of document.querySelectorAll('[data-am-chart]')) {
+      F.saved.set(e, PROPS.map(p => e.style[p]))
+      if (/K$/.test(st)) e.style.filter = 'brightness(0)'
+      if (/W$/.test(st)) e.style.filter = 'brightness(0) invert(1)'
+      if (/^flatbare/.test(st) || st === 'bare') e.style.maskImage = e.style.webkitMaskImage = 'none'
+      if (/^ctl/.test(st)) {
+        const q = e.getBoundingClientRect(), [l, t, r, b] = a.box
+        e.style.maskImage = e.style.webkitMaskImage = 'url("' + F.ctl[a.ctl[st[3]]] + '")'
+        e.style.maskSize = e.style.webkitMaskSize = (r - l) + 'px ' + (b - t) + 'px'
+        e.style.maskPosition = e.style.webkitMaskPosition = (l - q.left) + 'px ' + (t - q.top) + 'px'
+        e.style.maskRepeat = e.style.webkitMaskRepeat = 'no-repeat'
+      }
+    }
+  }
+  if (hide.length) { F.css = F.css || document.head.appendChild(document.createElement('style')); F.css.textContent = hide.map(s => s + ',' + s + ' *').join(',') + '{visibility:hidden!important}' }
+  const urls = new Set()
+  for (const e of document.querySelectorAll(PANES.map(s => s + ' > *').concat(['.fil-g > *', '.chart-feather']).join(','))) {
+    const c = getComputedStyle(e)
+    for (const p of ['mask-image', '-webkit-mask-image']) { const m = /url\("?(data:[^")]+)"?\)/.exec(c.getPropertyValue(p) || ''); if (m) urls.add(m[1]) }
+  }
+  await Promise.all([...urls].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => 0) }))
+  window.__vc.pump(2)
+  return urls.size
+}
+async function frameSet(P, st, box, ctl) {
+  await P.page.evaluate(pageFrame, ['set', {st, box: box || null, ctl: ctl || null}])
+  await settle(P, 300)
+}
+async function frameWait(P, name, table) {   // the sampled hue, the table map's data and queue, and the feather's queue, then a settled page
+  if (!await P.page.evaluate(pageGen, name)) fail('the ' + name + ' chart never took its sampled hue')
+  await P.page.evaluate(() => window.__am.filData())
+  for (let i = 0; ; i++) {
+    if (!await P.page.evaluate(t => (t ? window.__am.filBusy() : 0) + window.__am.frameBusy(), table)) break
+    if (i >= 1200) fail('the table map or the frame feather never drained its queue')
+    await sleep(100)
+  }
+  await settle(P)
+}
+const screenBox = (v, b) => [v.origin[0] + b[0] * v.scale, v.origin[1] + b[1] * v.scale, v.origin[0] + b[2] * v.scale, v.origin[1] + b[3] * v.scale]
+async function probeFrameSeam(ctx) {
+  const model = await printModel(ctx), trace = readJson(path.join(ctx.root, 'docs/anchor/data/trace-masks.json')), shots = {}
+  const C = Object.fromEntries(FRAME_CITIES.map(([, c]) => [c, {walks: [], unmasked: 0, table: 0, unpicked: 0, empty: 0, keep: {}}]))
+  for (const profile of ['desktop', 'iphone13']) await withAtlas(ctx, profile, async P => {
+    await bareMap(P)
+    const mr = await P.page.evaluate(() => { const r = window.ATLAS.map.getContainer().getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] })
+    for (const [name, slug, zf, pv] of FRAME_CITIES) {
+      const c = C[slug], site = await siteOf(P, name)
+      await P.page.evaluate(() => { window.ATLAS.filigree.sparse(true); window.__atlasSetTheme('day', false) })
+      await view(P, site.x, site.y, zf)
+      const chart = await P.page.evaluate(pageChart, [NZ, artStem(name)])
+      if (!chart) fail('no ' + name + ' chart at z' + zf)
+      const reg = await P.page.evaluate(k => { const r = window.ATLAS.cityReg[k]; return {pois: (r.pois || []).map(p => [p.x, p.y]), ref: r.poiRef || {w: r.w, h: r.h}} }, name)
+      const g = frameGeom(site.box, clipOf(chart.clip), model.windows[name], trace[slug], reg.pois, reg.ref)
+      const ctl = {}
+      for (const k of ['R', 'I']) ctl[k] = await P.page.evaluate(pageFrame, ['ctl', [k, site.box[2] - site.box[0], site.box[3] - site.box[1]]])
+      for (const sr of frameSeries(zf, site.maxZ)) for (const z of sr.at[profile] || []) {
+        await P.page.evaluate(([t, th]) => { window.ATLAS.filigree.sparse(!t); window.__atlasSetTheme(th, false) }, [sr.table, sr.night ? 'night' : 'day'])
+        const grid = frameGrid(g, z), s = Math.pow(2, z - NZ), W = Math.floor(FRAME_D * s), mw = mr[2] - mr[0], mh = mr[3] - mr[1]
+        const control = profile === 'desktop' && z === zf && sr.name === 'table', keepView = profile === 'desktop' && (z === zf || z === site.maxZ) && /^(base|table)$/.test(sr.name)
+        const walk = {series: sr.name, profile, z, zl: zLabel(z), box: g.box, grid, zoom: null, control}, acc = keepView ? (c.keep[sr.name + ' ' + walk.zl] = {seen: [], keep: 0, keep_changed: 0, band: 0, band_changed: 0, interior: 0, interior_changed: 0}) : null
+        const states = FRAME_STATES.concat(control ? FRAME_CTL : [])
+        const shootView = async ([x, y]) => {
+          await view(P, x, y, z)
+          await frameWait(P, name, sr.table)
+          const v = await atlasView(P), box = screenBox(v, g.box), pick = await P.page.evaluate(pageFrame, ['pick', box]), imgs = {}
+          c.unmasked = Math.max(c.unmasked, pick.unmasked)
+          if (sr.table) c.unpicked += pick.unpicked
+          if (sr.name === 'table' && profile === 'desktop' && z === zf) c.table = Math.max(c.table, pick.table)
+          for (const st of states.concat(keepView ? FRAME_KEEP : [])) { await frameSet(P, st, box, ctl); imgs[st] = M.pngDecode(await shoot(P)) }
+          await frameSet(P, 'restore')
+          if (walk.zoom === null) walk.zoom = r4(NZ + Math.log2(v.scale))
+          const [got] = frameRead(g, grid, v, states.map(st => imgs[st]), mr, W)
+          if (keepView) frameKeepPx(g, v, imgs.on, imgs.bare, mr, acc)
+          return got
+        }
+        for (const e of FRAME_EDGES) {
+          const line = grid[e], kept = line.filter(q => q.st === 'kept')
+          if (!kept.length) continue
+          const flat = e === 'T' || e === 'B', along = (flat ? mw : mh) / s, inward = (0.5 - FRAME_SIDE) * (flat ? mh : mw) / s
+          const at = t => ({T: [t, g.box[1] + inward], B: [t, g.box[3] - inward], L: [g.box[0] + inward, t], R: [g.box[2] - inward, t]})[e]
+          for (let k = 0, t = kept[0].t + 0.4 * along; t - 0.45 * along <= kept[kept.length - 1].t; t = kept[0].t + 0.4 * along + ++k * FRAME_STEP * along) {
+            if (!line.some(q => q.st === 'kept' && !q.r && Math.abs(q.t - t) <= 0.45 * along)) continue
+            if (!await shootView(at(t)) && !await shootView(at(t + 0.25 * along))) c.empty++
+          }
+        }
+        c.walks.push(walk)
+      }
+      for (const table of [false, true]) {
+        await P.page.evaluate(t => { window.ATLAS.filigree.sparse(!t); window.__atlasSetTheme('day', false) }, table)
+        await view(P, pv[0], pv[1], zf)
+        await frameWait(P, name, table)
+        const box = screenBox(await atlasView(P), g.box)
+        await P.page.evaluate(pageFrame, ['pick', box])
+        for (const st of ['off', 'on']) {
+          await frameSet(P, st, box)
+          shots[[slug, profile, table ? 'table' : 'plain', st].join(' ')] = (await shotFile(ctx, P, ['frame-seam', slug, profile, table ? 'table' : 'plain', st].join('-'))).rec
+        }
+        await frameSet(P, 'restore')
+      }
+      await P.page.evaluate(() => { window.ATLAS.filigree.sparse(true); window.__atlasSetTheme('day', false) })
+    }
+  })
+  const A = r => r.h[0], lines = ws => ws.flatMap(w => FRAME_EDGES.map(e => w.grid[e]))
+  const best = (ws, get) => {
+    let b = {run: 0, at: null, edge: null}
+    for (const w of ws) for (const e of FRAME_EDGES) {
+      const r = frameRuns(w.grid[e], get)
+      if (r.run > b.run) b = {run: r.run, at: frameEdge(w.box, e)[2](w.grid[e][r.at].t).map(r2), edge: e}
+    }
+    return b
+  }
+  const frame = {views_without_chart: 0}, detail = {}
+  for (const [, slug, zf] of FRAME_CITIES) {
+    const c = C[slug], of = f => c.walks.filter(f), base = of(w => w.series === 'base'), ctlw = of(w => w.control)
+    const sum = k => Object.values(c.keep).reduce((n, a) => n + a[k], 0)
+    frame.views_without_chart += c.empty
+    const o = {max_straight_run_px: best(base, A).run, bare_max_straight_run_px: best(base.filter(w => w.z <= zf), r => r.hb).run, table_max_straight_run_px: best(of(w => w.series === 'table'), A).run,
+      night_max_straight_run_px: best(of(w => /^night/.test(w.series)), A).run, hard_share_pct: frameShare(frameCount(lines(base), A)), coverage_missing_px: frameCount(lines(c.walks), A).missing,
+      unmasked_layers: c.unmasked, keep_changed_px: sum('keep_changed'), keep_px_measured: sum('keep'), feather_changed_px: sum('band_changed'), band_px_measured: sum('band'),
+      interior_changed_px: sum('interior_changed'), interior_px_measured: sum('interior'), sea_px: frameCount(lines(base), A).sea,
+      control_ramp_run_px: best(ctlw, r => r.h[1]).run, control_inset_run_px: best(ctlw, r => r.h[2]).run}
+    frame[slug] = slug === 'epeshu' ? {table_chart_layers: c.table, table_clip_layers_unpicked: c.unpicked, ...o} : o
+    for (const w of c.walks) {
+      const put = (series, get) => {
+        const n = frameCount(lines([w]), get), b = best([w], get)
+        ;(((detail[slug] = detail[slug] || {})[w.profile] = detail[slug][w.profile] || {})[w.zl] = detail[slug][w.profile][w.zl] || {})[series] =
+          {run: b.run, run_at: b.at, edge: b.edge, kept_px: n.kept, held_px: n.held, sea_px: n.sea, clipped_px: n.clipped, hard_px: n.hard, occluded_px: n.missing, zoom: w.zoom}
+      }
+      put(w.series, A)
+      if (w.control) { put('control_ramp', r => r.h[1]); put('control_inset', r => r.h[2]) }
+    }
+  }
+  return {out: {frame, 'frame-seam': detail, shots: {'frame-seam': shots}}}
+}
+// frame-cost (AN25, advisory): the real clock on a phone profile, masked as shipped and unmasked; rAF stamps and long tasks only
+async function pageFrameCost([k, nz, bare]) {
+  const map = window.ATLAS.map, a = window.ATLAS.cityAnchors[k], to = map.unproject([a.atlasX, a.atlasY], nz)
+  if (bare) {
+    const s = document.createElement('style'), p = ['pCity', 'pFilCityPool', 'pFilCity'].map(n => '.leaflet-' + n + '-pane, .leaflet-' + n + '-pane *').join(',')
+    s.textContent = p + '{mask-image:none!important;-webkit-mask-image:none!important}.chart-feather{visibility:hidden!important}'
+    document.head.appendChild(s)
+  }
+  const frame = () => new Promise(r => requestAnimationFrame(r)), idle = async n => { for (let i = 0; i < n; i++) await frame() }
+  const zoom = async f => { const end = new Promise(r => map.once('zoomend', r)); f(); await Promise.race([end, idle(900)]) }
+  const win = async go => {
+    await idle(60)
+    window.__lt.length = 0
+    const ts = []
+    let on = true
+    const rec = t => { ts.push(t); if (on) requestAnimationFrame(rec) }
+    requestAnimationFrame(rec)
+    await go()
+    await idle(30)
+    on = false
+    const dt = ts.slice(1).map((t, i) => t - ts[i]).sort((p, q) => p - q), lt = window.__lt.slice(), R = v => Math.round(v * 10) / 10
+    return {raf_p95_ms: dt.length ? R(dt[Math.floor(dt.length * 0.95)]) : null, raf_max_ms: dt.length ? R(dt[dt.length - 1]) : null, frames: ts.length,
+      longtasks: {count: lt.length, total_ms: Math.round(lt.reduce((s, v) => s + v, 0)), max_ms: Math.round(Math.max(0, ...lt))}}
+  }
+  map.setView(to, 5, {animate: false})
+  await idle(120)
+  const warm = await win(() => zoom(() => map.flyTo(to, 7.3)))
+  map.setView(to, 7.3, {animate: false})
+  const fly = await win(() => zoom(() => map.flyTo(to, 9, {duration: 2})))
+  map.setView(to, 7.3, {animate: false})
+  const steps = await win(async () => { for (let i = 0; i < 7; i++) await zoom(() => map.setZoom(map.getZoom() + 0.25, {animate: true})) })
+  return {warm, fly, steps}
+}
+async function probeFrameCost(ctx) {
+  const by = {}
+  for (const state of ['masked', 'unmasked']) by[state] = await rawPage(ctx, 'iphone13', {cpu: 4}, async P => {
+    await atlasUp(ctx, P)
+    await P.page.evaluate(pageLongTasks)
+    return P.page.evaluate(pageFrameCost, ['Epēshu', NZ, state === 'unmasked'])
+  })
+  return {out: {timing: {'frame-cost': {iphone13: by}}}}
+}
+// the self-test's pure cases (AFP-U1 contract cases 1-12), on profiles frameSynth composes
+function frameCases(ok) {
+  const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x) }, edge = f => d => Math.max(0, Math.min(1, d + 1 - f)), one = () => 1, grey = () => 180, W = 67
+  const kept = S => ({st: 'kept', r: frameProfile(S, W)}), line = (n, f) => Array.from({length: n}, (_, i) => f(i)), A = r => r.h[0]
+  const hard = frameSynth(W, grey, edge(0.3), one), wavy = line(400, i => kept(frameSynth(W, grey, one, edge(6 + 5 * Math.sin(2 * Math.PI * i / 12)))))
+  const runOf = l => frameRuns(l, A).run, stripes = d => d & 2 ? 220 : 60
+  ok('frame 1: a hard straight edge of 400 px runs 400', runOf(line(400, () => kept(hard))) === 400, runOf(line(400, () => kept(hard))))
+  ok('frame 2: a 12 px smoothstep ramp runs 0', runOf(line(400, () => kept(frameSynth(W, grey, one, d => sm(d / 12))))) === 0)
+  ok('frame 3: a hard edge wandering +-5 px with a 12 px period runs under 24', runOf(wavy) < 24 && runOf(wavy) > 0, runOf(wavy))
+  ok('frame 4: a held span ends a run', runOf(line(400, i => i >= 100 && i < 120 ? {st: 'held', r: null} : kept(hard))) === 280)
+  ok('frame 5: sea samples end a run', runOf(line(400, i => i >= 200 && i < 210 ? {st: 'sea', r: null} : kept(hard))) === 200)
+  const stitched = line(400, () => ({st: 'kept', r: null})), first = frameProfile(hard, W), second = frameProfile(frameSynth(W, grey, edge(0.8), one), W)
+  for (let i = 0; i < 250; i++) frameTake(stitched, i, first)
+  for (let i = 150; i < 400; i++) frameTake(stitched, i, second)
+  ok('frame 6: two stitched views give the one-view run', runOf(stitched) === 400 && stitched[200].r === first && stitched[300].r === second, runOf(stitched))
+  ok('frame 7: stripes in the under and the art behind a 12 px ramp run 0', runOf(line(400, () => kept(frameSynth(W, stripes, d => d & 2 ? 1 : 0.9, d => sm(d / 12))))) === 0)
+  const inset = [9.85, 25.8, 109.9].map(s => { const w = Math.floor(FRAME_D * s), r = frameProfile(frameSynth(w, grey, one, edge(0.4 * s)), w); return r && r.h[0] })
+  ok('frame 8: a hard line inset 0.4 atlas px is caught at 9.85, 25.8 and 109.9 px per atlas px', inset.every(h => h !== null), inset)
+  ok('frame 9: a black under at one depth and a near-white one at another stay measured', frameProfile(frameSynth(W, d => d === 5 ? 0 : d === 9 ? 250 : 150, one, one), W) !== null)
+  const dim = line(10, i => kept(frameSynth(W, () => 128, d => i === 4 && d === 7 ? 0.05 : 1, one))), Wn = Math.floor(FRAME_D * 109.9)
+  const near = line(10, i => ({st: 'kept', r: frameProfile(frameSynth(Wn, () => 128, d => i === 4 && d === 1 ? 0.05 : 1, one), Wn)}))
+  ok('frame 10: a pixel dim in both pairs counts in coverage_missing, at d = 1 at 109.9 px per atlas px too', frameCount([dim], A).missing === 1 && frameCount([near], A).missing === 1, [frameCount([dim], A), frameCount([near], A)])
+  const ink = frameProfile(frameSynth(W, d => d === 0 ? 0 : 200, edge(0), one), W)
+  ok('frame 11: dark ink in the under at d = 0 still gives a hard bare step', !!ink && ink.hb !== null, ink)
+  ok('frame 12: the wavy edge is all hard', frameShare(frameCount([wavy], A)) === 100, frameShare(frameCount([wavy], A)))
+}
 // ---------------------------------------------------------------- S13 and S22: reports for the sim side (ST1: the sim is never edited here)
 const HANDED_SIM = 'Sim ↔ atlas continuity; Street 1 q11'
 const S13_LABELS = ['Epēshīn Forum', 'Whitestreet', 'the Marble Quarter', 'Wood Quay'], S13_MOVE = 20   // the frozen street views SV1, SV3, SV6, SV8
@@ -3647,6 +4033,7 @@ const PROBES = {   // in capture order
   P18: reg(probeP18, ['P18']),
   P19: reg(probeP19, ['P19.era_move']),
   R1: reg(probeR1, ['R1.img_vs_box']),
+  'frame-seam': {unit: 'AFP-U1', browser: true, run: probeFrameSeam, keys: FRAME_KEYS},
   R2: reg(probeR2, ['R2']),
   'stub-miss': reg(probeStubMiss, ['stub_miss.median', 'stub_miss.max']),
   rings: {unit: 'A1b-U2', run: probeRings, keys: ['rings.within3px_of_98', 'rings.over3px_set_mismatch', 'rings.gt5px_count', 'rings.convention_blocks', 'penthelon.literal_to_ring', 'summarch.literal_to_ring',
@@ -3657,7 +4044,8 @@ const PROBES = {   // in capture order
   S22: {unit: 'A1b-U3', browser: true, cdn: true, run: probeS22, keys: ['S22']},
   P10: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP10, keys: []},
   P11: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP11, keys: []},
-  P17: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP17, keys: []}
+  P17: {unit: 'A1b-U3', browser: true, cdn: true, timing: true, run: probeP17, keys: []},
+  'frame-cost': {unit: 'AFP-U1', browser: true, cdn: true, timing: true, run: probeFrameCost, keys: []}
 }
 const BEFORE_STATE = ['pins', 'sim-fingerprint']   // every capture holds these: an --only before-capture is still the state a later --ref is compared with
 async function capture(ctx, ids) {
@@ -4200,6 +4588,7 @@ async function selfTest(atlasRoot = REPO) {   // atlasRoot: the tree whose maps-
     const remeasure = path.join(REPO, 'docs/anchor/measure/remeasure.json')
     const units = ['atlas_px', 'atlas_px2', 'screen_px', 'zoom', 'deg', 'deltaE', 'ms', 'count', 'bool', 'categorical']
     modelSynth(same, ok)
+    frameCases(ok)
     same('every plan §2.4 unit has its floor', units.map(u => FLOORS[u]), [0.5, 1, 1, 0.05, 1, 1, 50, 0, 0, 0])
     same('every remeasure row of this unit has a floor', ROWS.map(r => r[2]).filter(u => !(u in FLOORS)), [])
     same('verdict: confirmed within max(10 %, floor) of the figure or inside its range, else revised',

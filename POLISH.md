@@ -1544,7 +1544,7 @@ Agents never run git.
     On pass the owner may flip the table map on by default (R18).
   - Known, deferred: the default-on ' ⌖ Named ways' Sun Road sits about 31 px off the printed road until Anchor 6 rewrites it (owner answers `approach_bearings` and `trio_recut`), so it is not a Filigree 4 finding; a punch line raising it is closed by pointing to Anchor 6.
   - Known, deferred: the week question turns on ' ⋯ Roads of the chart' by owner answer `roads_card` (docs/research/roads-and-census.owner.json, 2026-12-27); W1 re-checks it; it is not a Filigree 4 finding.
-- [ ] **Anchor later · Frame seam probe (tool, for the DM chart frames)** — central plan 2026-12-31. The DM chart
+- [x] **Anchor later · Frame seam probe (tool, for the DM chart frames)** — central plan 2026-12-31. The DM chart
   frame entry below needs a measurement no probe makes: the longest straight frame seam over print land, z7.3 to
   z_native, desktop and 390x664@3, table map on and off, and at night. `probe_registry.rule` ("a probe exists before
   the accept file that cites it is made red") puts it in a measuring unit of its own. Unit `AFP-U1` (runner
@@ -1558,6 +1558,14 @@ Agents never run git.
   **Prerequisites** Anchor 4 and "Anchor later · Summarch scale" (both checked). It may run while Filigree 4 is open
   when `anchor-drift --hold` is clear: it holds while a `Filigree 4 punch c` line is open and the newest Filigree 4
   gate has not passed, and while a mobile or street tool runs.
+  Done 2027-01-01 (anchor-build wf_cc3bfc0d-962, AFP-U1 passed on attempt 1 of its third run): self-test exit 0
+  (frameRuns 1-12), write-vs-expected 0; bare seam 306 px Epēshu and 442 px Summarch; control inset 295 and 434,
+  control ramp 0; coverage_missing, keep_changed, interior_changed and sea 0 for both cities. Red failed exactly its
+  23 targets; the rehearsal on a tar copy passed. Central ruling with it: the keep rule also tests the clip at the
+  CSS pixel centres shallower than 0.05 atlas px (units.json bullet 31, 2027-01-01), since the coverage profile reads
+  from d = 1 CSS px. The first run failed review on that clash; the second failed scope on a central edit made during
+  the build. Review: six lenses, one minor (frame-cost flies to the raw CITY_ANCHORS point, advisory timing only) and
+  one nit (walk zoom recorded once per walk), both left for AF-U1's author.
 - [ ] **Anchor later · DM chart frames blend into the atlas (USER FLAG, central plan then anchor-build)** —
   found 2026-12-31 while checking Filigree 3 slice C. At city zoom both painted DM charts still read as pasted
   rectangles on the faded atlas, the shift the owner flagged in the anchoring request. Summarch (no clip; `s` 1,
